@@ -1997,6 +1997,9 @@
     "reportEmpty": "Save the analysis with results to show it here."
   },
   "labiia": {
+    "codeMerge": {
+      "question": "Merge <b>{{source}}</b> into <b>{{target}}</b>? <b>{{target}}</b> stays, and <b>{{source}}</b> leaves the list."
+    },
     "codebookImport": {
       "wordHeadings": "Word headings",
       "boldAndNumber": "Bold and number",

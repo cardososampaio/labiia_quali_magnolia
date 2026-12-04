@@ -382,7 +382,7 @@
       </div>
 
       <h3>Mesclar dois códigos</h3>
-      <p>Mesclar faz todas as codificações de um código passarem para outro. Use quando, por exemplo, você tiver criado <em>Salário</em> e <em>Salario mensal</em> para a mesma ideia.</p>
+      <p>Mesclar faz todas as codificações de um código passarem para outro. Use quando, por exemplo, você tiver criado <em>Salário</em> e <em>Salario mensal</em> para a mesma ideia. <strong>Fica o código em que você solta</strong>; o código que você arrastou sai da lista, e os trechos dele passam para o que fica.</p>
       <ol class="passos">
         <li>
           <strong>Arraste o código que vai desaparecer</strong>
@@ -394,15 +394,15 @@
         </li>
         <li>
           <strong>Confirme</strong>
-          <p>A caixa pergunta “Mesclar X em Y?” e informa quantos trechos serão recodificados. Clique em Mesclar para concluir.</p>
+          <p>A caixa pergunta “Mesclar X em Y? Fica Y, e X sai da lista.” e informa quantos trechos serão recodificados. Clique em Mesclar para concluir.</p>
         </li>
       </ol>
       <div class="cuidado">
         <strong>Antes de mesclar</strong>
         <ul>
-          <li><strong>Os subcódigos do código que sai também saem do painel.</strong> Antes de mesclar, mova os subcódigos que quer manter para outro lugar.</li>
-          <li><strong>O programa não verifica se o trecho já tinha o código de destino.</strong> Por isso, um trecho que tinha os dois códigos pode ficar com o de destino duas vezes. Confira depois com a busca.</li>
-          <li>A caixa diz que a mesclagem não pode ser desfeita, mas o Ctrl + Z também a desfaz. Salve o projeto antes, para ter um ponto de volta seguro.</li>
+          <li><strong>Subcódigos do código que sai:</strong> a caixa pergunta o que fazer com eles. Eles podem passar a ser subcódigos do código que fica, ou ser mesclados nele também.</li>
+          <li>Um trecho que tinha os dois códigos fica com o código que fica uma vez só.</li>
+          <li>O Ctrl + Z desfaz a mesclagem. Salve o projeto antes, para ter um ponto de volta seguro.</li>
         </ul>
       </div>
 
@@ -420,12 +420,12 @@
       <p>O botão de controles deslizantes no cabeçalho do painel Códigos abre as opções de visualização. Elas valem só para este computador e não mudam o projeto.</p>
       <ul>
         <li><strong>Ordem:</strong> a ordem em que você arrumou os códigos, mais usados ou menos usados primeiro, ou por nome. Os subcódigos continuam sob o seu código-pai.</li>
-        <li><strong>Somar subcódigos:</strong> o número de cada código passa a contar também os trechos de todos os seus subcódigos. Vale para todos os códigos de uma vez e substitui o que tiver sido escolhido código a código.</li>
+        <li><strong>Somar subcódigos:</strong> o número de cada código conta também os trechos de todos os seus subcódigos. Vem ligado, porque um código-pai representa tudo o que está abaixo dele. Ligar ou desligar vale para todos os códigos de uma vez e substitui o que tiver sido escolhido código a código.</li>
         <li><strong>Tamanho do texto:</strong> aumenta ou diminui só a lista de códigos. Também funciona com <kbd>Ctrl</kbd> + roda do mouse sobre a lista.</li>
       </ul>
 
       <h3 id="contagem-dos-subcodigos">Contagem dos subcódigos, código a código</h3>
-      <p>Cada código que tem subcódigos pode escolher como o seu número soma os trechos de baixo. Clique com o botão direito no código e escolha, em <strong>Contagem dos subcódigos</strong>:</p>
+      <p>Cada código que tem subcódigos pode escolher como o seu número soma os trechos de baixo. Sem escolha própria, ele soma todos os níveis. Clique com o botão direito no código e escolha, em <strong>Contagem dos subcódigos</strong>:</p>
       <ul>
         <li><strong>Não somar os subcódigos:</strong> o número conta só os trechos do próprio código.</li>
         <li><strong>Somar o nível logo abaixo:</strong> conta os trechos do código e dos seus filhos diretos, sem os níveis mais fundos.</li>

@@ -55,8 +55,16 @@ describe('code order', () => {
 })
 
 describe('saved view', () => {
-  it('starts 30% larger, keeps the arranged order and subcodes apart', () => {
-    expect(parseSavedView(null)).toEqual({ sort: 'manual', aggregateSubcodes: false, fontScale: 1.3, subcodeSums: {} })
+  it('starts 30% larger, keeps the arranged order and adds up all levels of subcodes', () => {
+    expect(parseSavedView(null)).toEqual({ sort: 'manual', aggregateSubcodes: true, fontScale: 1.3, subcodeSums: {} })
+  })
+
+  it('adds up all levels of subcodes by default, also for a view saved before that default, keeping each code\'s own choice', () => {
+    const old = parseSavedView(JSON.stringify({ aggregateSubcodes: false, subcodeSums: { A: 'children' } }))
+    expect(old.aggregateSubcodes).toBe(true)
+    expect(old.subcodeSums).toEqual({ A: 'children' })
+    // Turned off after the new default: the choice stays.
+    expect(parseSavedView(JSON.stringify({ version: 2, aggregateSubcodes: false })).aggregateSubcodes).toBe(false)
     // A code's own choice is kept only when it is one of the three ways.
     expect(parseSavedView(JSON.stringify({ subcodeSums: { A: 'children', B: 'bogus' } })).subcodeSums).toEqual({ A: 'children' })
     expect(parseSavedView('not json').fontScale).toBe(CODE_FONT_SCALE_DEFAULT)

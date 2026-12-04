@@ -3,6 +3,22 @@
 As novidades do Magnolia, em que o labiia_quali se baseia, estão em
 [CHANGELOG.md](CHANGELOG.md).
 
+## Próxima versão (ainda sem instalador)
+
+### Mudanças
+- **Somar todos os níveis vem ligado.** O número de um código com subcódigos
+  passa a contar os trechos de todos os níveis abaixo dele, também nos
+  projetos que já existem. As escolhas feitas código a código pelo botão
+  direito continuam valendo, e Somar subcódigos pode ser desligado no botão
+  de visualização do painel Códigos.
+- **A caixa de mesclar diz qual código fica:** "Mesclar X em Y? Fica Y, e X
+  sai da lista." Fica sempre o código em que se solta o arrastado.
+
+### Correções
+- **O menu do botão direito no código não fica mais cortado.** Ele é
+  desenhado sobre a janela inteira e, numa janela mais baixa que ele, passa
+  a rolar, para que os últimos itens (como Excluir) continuem ao alcance.
+
 ## 0.3.2
 
 ### Correções

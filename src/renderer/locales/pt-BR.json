@@ -2073,6 +2073,9 @@
     "reportEmpty": "Salve a análise com resultados para mostrá-la aqui."
   },
   "labiia": {
+    "codeMerge": {
+      "question": "Mesclar <b>{{source}}</b> em <b>{{target}}</b>? Fica <b>{{target}}</b>, e <b>{{source}}</b> sai da lista."
+    },
     "codebookImport": {
       "wordHeadings": "Títulos do Word",
       "boldAndNumber": "Negrito e número",

@@ -531,3 +531,12 @@ p.labiia-diag-bad { color: var(--danger, #c0392b); overflow-wrap: anywhere; }
 
 /* Zotero import: the option to bring highlights and comments. */
 .zotero-annotations-option { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; font-size: var(--font-size-sm); cursor: pointer; }
+
+/* A context menu never runs past the window's bottom edge: in a short
+   window (or the Codes panel in its own window) it scrolls instead, so its
+   last items (such as Excluir) stay reachable. */
+.context-menu {
+  max-height: calc(100vh - 8px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}

@@ -47,9 +47,16 @@ interface SavedView {
   subcodeSums: Record<string, SubcodeSum>
 }
 
+/** Version of the panel's defaults. A view saved under an older version
+ *  takes the defaults that replaced old ones: from version 2 on, a code's
+ *  number adds up all levels of its subcodes unless the person turns that
+ *  off, because a parent code stands for everything beneath it. The codes'
+ *  own choices are kept. */
+const VIEW_VERSION = 2
+
 const DEFAULT_VIEW: SavedView = {
   sort: 'manual',
-  aggregateSubcodes: false,
+  aggregateSubcodes: true,
   fontScale: CODE_FONT_SCALE_DEFAULT,
   subcodeSums: {}
 }
@@ -74,10 +81,11 @@ export function clampFontScale(scale: number): number {
 export function parseSavedView(raw: string | null): SavedView {
   if (!raw) return { ...DEFAULT_VIEW }
   try {
-    const v = JSON.parse(raw) as Partial<SavedView>
+    const v = JSON.parse(raw) as Partial<SavedView> & { version?: number }
+    const current = typeof v.version === 'number' && v.version >= VIEW_VERSION
     return {
       sort: CODE_SORTS.includes(v.sort as CodeSort) ? (v.sort as CodeSort) : DEFAULT_VIEW.sort,
-      aggregateSubcodes: typeof v.aggregateSubcodes === 'boolean' ? v.aggregateSubcodes : DEFAULT_VIEW.aggregateSubcodes,
+      aggregateSubcodes: current && typeof v.aggregateSubcodes === 'boolean' ? v.aggregateSubcodes : DEFAULT_VIEW.aggregateSubcodes,
       fontScale: typeof v.fontScale === 'number' ? clampFontScale(v.fontScale) : DEFAULT_VIEW.fontScale,
       subcodeSums: parseSubcodeSums(v.subcodeSums)
     }
@@ -91,7 +99,7 @@ function readSaved(): SavedView {
 }
 
 function writeSaved(view: SavedView): void {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(view)) } catch { /* viewing convenience only */ }
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: VIEW_VERSION, ...view })) } catch { /* viewing convenience only */ }
 }
 
 interface CodePanelViewState extends SavedView {

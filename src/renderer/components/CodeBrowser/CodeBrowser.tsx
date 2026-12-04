@@ -1,4 +1,5 @@
 import { useState, useCallback, useRef, useEffect, useMemo } from 'react'
+import { createPortal } from 'react-dom' // labiia_quali: the code menu is drawn over the whole window
 import { Trans, useTranslation } from 'react-i18next'
 import { useCodeStore } from '../../stores/code-store'
 import { useDocumentStore } from '../../stores/document-store'
@@ -520,7 +521,8 @@ function CodeTreeItem({
           />
         ))}
 
-      {contextMenu && (
+      {/* labiia_quali: drawn at the window's level, so no panel edge cuts it off. */}
+      {contextMenu && createPortal(
         <div
           ref={menuPos.ref}
           className="context-menu"
@@ -622,7 +624,8 @@ function CodeTreeItem({
           >
             {t('common.delete')}
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {showColorPicker && (
@@ -1164,7 +1167,8 @@ export function CodeBrowser({ onNewCode, onClose, onPopOut, isPoppedOut }: Props
             <div className="modal" onClick={(e) => e.stopPropagation()} style={{ minWidth: 400, maxWidth: 480 }}>
               <h2>{t('codes.mergeTitle')}</h2>
               <p style={{ fontSize: 'var(--font-size-sm)', lineHeight: 1.5, marginBottom: 12 }}>
-                <Trans i18nKey="codes.mergeQuestion" values={{ source: sourceCode.name, target: targetCode.name }} components={{ b: <strong /> }} />
+                {/* labiia_quali: says which code stays (the one dropped on) and which leaves. */}
+                <Trans i18nKey="labiia.codeMerge.question" values={{ source: sourceCode.name, target: targetCode.name }} components={{ b: <strong /> }} />
                 {recodedCount > 0 && (
                   <> <Trans i18nKey="codes.mergeRecoded" count={recodedCount} values={{ target: targetCode.name }} components={{ b: <strong /> }} /></>
                 )}
