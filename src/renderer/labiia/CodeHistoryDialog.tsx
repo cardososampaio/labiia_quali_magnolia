@@ -65,8 +65,8 @@ function CodeHistoryWindow() {
     return newestFirst ? [...list].reverse() : list
   }, [history, relationOf, action, query, newestFirst])
 
-  const toggleEnabled = () => {
-    if (history.enabled && !window.confirm(t('labiia.codeHistory.pauseConfirm'))) return
+  const toggleEnabled = async () => {
+    if (history.enabled && !(await window.api.askConfirm(t('labiia.codeHistory.pauseConfirm')))) return
     setHistoryEnabled(!history.enabled)
   }
 

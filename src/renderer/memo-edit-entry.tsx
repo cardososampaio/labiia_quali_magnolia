@@ -6,12 +6,14 @@ import ReactDOM from 'react-dom/client'
 import { MemoEditWindow } from './components/Memos/MemoEditWindow'
 import './styles/global.css'
 import './labiia/labiia-shell.css'
+// Keyboard and screen-reader access to the right-click menus.
+import './utils/keyboard-access'
 import { applyStoredAppearance, installAppearanceListeners } from './utils/apply-theme'
 
 document.addEventListener('dragover', (e) => e.preventDefault())
 document.addEventListener('drop', (e) => e.preventDefault())
 
-applyStoredAppearance()
+void applyStoredAppearance()
 installAppearanceListeners()
 
 // The first frame is already in the user's language (see i18n/index.ts).

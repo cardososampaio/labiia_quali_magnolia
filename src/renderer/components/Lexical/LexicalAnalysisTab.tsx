@@ -112,6 +112,8 @@ export function LexicalAnalysisTab({ test, data: propData, savedConfig, inTab }:
     params: defaultParams(test, savedConfig?.params),
     usePreparation: savedConfig?.usePreparation ?? true,
     ranAt: resultStamp(savedConfig?.result)
+  // The baseline is what the tab opened with, so it is computed once.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }), [])
   const { dirty, baseline, setBaseline } = useToolDirtyState(currentConfig, initialBaseline, inTab)
 
@@ -124,6 +126,8 @@ export function LexicalAnalysisTab({ test, data: propData, savedConfig, inTab }:
     setParams(baseline.params)
     setUsePreparation(baseline.usePreparation)
     setResult(savedConfig?.result)
+  // Discarding goes back to the saved result the tab opened with.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [baseline])
 
   const filteredSourceGuids = useMemo(
@@ -402,7 +406,7 @@ export function LexicalAnalysisTab({ test, data: propData, savedConfig, inTab }:
           </div>
           {docSectionOpen && (
             <div style={{ marginTop: 10, minHeight: 160 }}>
-              <DocumentSelector sources={data.sources} tags={data.tags} categories={data.categories} folders={data.folders} sourceFolder={data.sourceFolder} tagMembers={data.tagMembers} respondentTagMembers={data.respondentTagMembers} questionTagMembers={data.questionTagMembers} surveyEntityLabels={data.surveyEntityLabels} filter={docFilter} onChange={setDocFilter} />
+              <DocumentSelector flatFilter="union" sources={data.sources} tags={data.tags} categories={data.categories} folders={data.folders} sourceFolder={data.sourceFolder} tagMembers={data.tagMembers} respondentTagMembers={data.respondentTagMembers} questionTagMembers={data.questionTagMembers} surveyEntityLabels={data.surveyEntityLabels} filter={docFilter} onChange={setDocFilter} />
             </div>
           )}
           {skipped.length > 0 && (

@@ -9,6 +9,9 @@
     "outDir": "./out",
     "rootDir": ".",
     "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
     "skipLibCheck": true,
     "resolveJsonModule": true,
     "target": "ESNext",
@@ -21,6 +24,7 @@
     "src/renderer/locales/*.json",
     "src/renderer/locales/labiia/*.json",
     "src/helper/lexical/analyses/graph.ts",
-    "src/helper/lexical/plot/random.ts"
+    "src/helper/lexical/plot/random.ts",
+    "src/renderer/utils/ai/*.json"
   ]
 }

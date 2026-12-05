@@ -13,9 +13,14 @@
  * live rather than frozen to the doc set that matched at save time).
  */
 import { sourceTypeFromFilename } from './format-registry'
-import type { SurveyEntityRef } from '../models/types'
+import type { GeoLocation, SurveyEntityRef } from '../models/types'
+import { overlapsRegion, withinKm } from './geo'
 
-export type DNodeKind = 'docs' | 'tag' | 'type' | 'folder' | 'allDocs' | 'setOp' | 'result'
+export type DNodeKind = 'docs' | 'tag' | 'type' | 'folder' | 'location' | 'allDocs' | 'setOp' | 'result'
+
+/** How a Location box matches: documents whose location lies inside a
+ *  place, within a distance of it, or that have (or haven't) a location. */
+export type GeoMode = 'inside' | 'within' | 'has' | 'none'
 export type SetOp = 'union' | 'intersect' | 'subtract'
 
 export interface DNode {
@@ -42,6 +47,11 @@ export interface DNode {
   typeExt?: string
   /** folder node: a single folder guid (descendants included automatically) */
   folderGuid?: string
+  /** location node: how it matches (default 'inside'), the place chosen,
+   *  and for 'within' the distance from the place's centre, in km */
+  geoMode?: GeoMode
+  geoPlace?: GeoLocation
+  geoRadiusKm?: number
   /** setOp node: operators between consecutive input slots */
   setOps?: (SetOp | undefined)[]
 }
@@ -87,7 +97,10 @@ export function categoryOfSource(source: { name: string; sourceType?: string }):
   // identified by their sourceType rather than the name.
   if (source.sourceType === 'survey') return 'survey'
   if (source.sourceType === 'note') return 'note'
-  const st = sourceTypeFromFilename(source.name)
+  // The stored type first: the name decides only for a source without one.
+  // A video imported as .avi by 2.2 or earlier is still a video, though
+  // .avi is no longer an extension Magnolia imports.
+  const st = source.sourceType || sourceTypeFromFilename(source.name)
   if (st === 'video') return 'video'
   if (st === 'audio') return 'audio'
   if (st === 'image') return 'image'
@@ -152,7 +165,9 @@ function dateRangeMembers(
 }
 
 export interface DocGraphData {
-  sources: { guid: string; name: string; sourceType?: string }[]
+  /** With each document's location, for Location boxes (none: no
+   *  document has one). */
+  sources: { guid: string; name: string; sourceType?: string; location?: GeoLocation }[]
   tags: { guid: string; name: string; categoryGuid?: string; value?: string }[]
   /** tag guid → member source guids (documents/surveys tagged with it) */
   tagMembers: Record<string, string[]>
@@ -269,6 +284,10 @@ function walkNode(
     return result
   }
 
+  if (n.kind === 'location') {
+    return new Set(data.sources.filter((s) => locationMatches(n, s)).map((s) => s.guid))
+  }
+
   if (n.kind === 'allDocs') {
     return new Set(allSet)
   }
@@ -295,4 +314,22 @@ function walkNode(
   }
 
   return new Set()
+}
+
+/** The distance a Within box uses when none is set. */
+export const DEFAULT_RADIUS_KM = 25
+
+/** Whether a Location box takes a document in. A box with no place chosen
+ *  takes in nothing (but Has/No location need none). Surveys never have a
+ *  location. */
+export function locationMatches(n: DNode, s: { sourceType?: string; location?: GeoLocation }): boolean {
+  const loc = s.sourceType === 'survey' ? undefined : s.location
+  const mode = n.geoMode ?? 'inside'
+  if (mode === 'has') return !!loc
+  if (mode === 'none') return !loc && s.sourceType !== 'survey'
+  if (!loc || !n.geoPlace) return false
+  if (mode === 'within') return withinKm(loc, n.geoPlace, n.geoRadiusKm ?? DEFAULT_RADIUS_KM)
+  // Inside a point (an address): within a few metres of it.
+  if (n.geoPlace.kind !== 'region') return withinKm(loc, n.geoPlace, 0.05)
+  return overlapsRegion(loc, n.geoPlace)
 }

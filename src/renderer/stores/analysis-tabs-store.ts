@@ -11,7 +11,7 @@
  *   - config (the most recent serialised tool config; for ad-hoc tabs this
  *     is what gets persisted into magnolia-tabs.json so the tab rehydrates
  *     on next project open)
- *   - poppedOut (true while the tool is open in its own BrowserWindow; the
+ *   - poppedOut (true while the tool is open in its own window; the
  *     tab is hidden in that case so we don't double-render)
  *
  * `perToolCounters` records the next ad-hoc number per tool ("Code
@@ -26,21 +26,32 @@
 import { create } from 'zustand'
 import { useProjectStore } from './project-store'
 import { makeHmrSafe } from './hmr-preserve'
+import type { ToolConfig } from '../models/types'
+import { LEXICAL_R_PACKAGES, type LexicalToolType } from '../models/lexical-api' // labiia_quali
 
+export const TOOL_KINDS = [
+  'code-cooccurrences',
+  'codes-in-documents',
+  'framework-matrix',
+  'intercoder-agreement',
+  'results-in-documents',
+  'code-frequencies',
+  'code-orders',
+  'word-frequencies',
+  'word-combinations',
+  'reports',
+  'query-builder'
+] as const
 export type ToolKind =
-  | 'code-cooccurrences'
-  | 'codes-in-documents'
-  | 'framework-matrix'
-  | 'intercoder-agreement'
-  | 'results-in-documents'
-  | 'code-frequencies'
-  | 'code-orders'
-  | 'word-frequencies'
-  | 'word-combinations'
-  | 'reports'
-  | 'query-builder'
+  | (typeof TOOL_KINDS)[number]
   // labiia_quali: the lexical analyses.
-  | import('../models/lexical-api').LexicalToolType
+  | LexicalToolType
+
+/** Whether `kind` (read from a project file) is a tool Magnolia has. */
+export function isToolKind(kind: string): kind is ToolKind {
+  // labiia_quali: a lexical analysis tab reopens with the project too.
+  return (TOOL_KINDS as readonly string[]).includes(kind) || (kind.startsWith('lexical-') && kind.slice(8) in LEXICAL_R_PACKAGES)
+}
 
 export interface AnalysisTabInstance {
   toolType: ToolKind
@@ -49,8 +60,8 @@ export interface AnalysisTabInstance {
   title: string
   /** Last config the tool reported (or seeded from a SavedAnalysis on open).
    *  Persisted so an ad-hoc tab survives project save → reopen. */
-  config: any
-  /** True while the tool is open in its own popped-out BrowserWindow. */
+  config: ToolConfig | undefined
+  /** True while the tool is open in its own popped-out window. */
   poppedOut: boolean
   /** True when the tool has unsaved edits relative to its last save (or
    *  to the empty defaults for never-saved tools). Drives the unsaved-
@@ -65,7 +76,7 @@ interface AnalysisTabsState {
   perToolCounters: Record<string, number>
 
   add: (tabId: string, inst: AnalysisTabInstance) => void
-  setConfig: (tabId: string, config: any) => void
+  setConfig: (tabId: string, config: ToolConfig | undefined) => void
   setTitle: (tabId: string, title: string) => void
   setSavedGuid: (tabId: string, savedGuid: string | undefined) => void
   setPoppedOut: (tabId: string, poppedOut: boolean) => void

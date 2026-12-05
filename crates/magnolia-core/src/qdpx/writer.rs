@@ -6,12 +6,15 @@
 
 use super::archive::Archive;
 use super::archive_write::AtomicZip;
-use super::checkout::{EDITOR_ENTRY, LOCK_ENTRY, PROJECT_ID_ENTRY};
+use super::checkout::{
+    EDITOR_ENTRY, LOCK_ENTRY, PROJECT_ID_ENTRY, lock_entry_bytes, parse_lock_entry, parse_project_id,
+};
+use super::format::{FORMAT_ENTRY, format_entry, newer_format_at};
 use super::serializer::{audio_extension_for, representation_guid_for, serialize_project};
 use super::transcript_refi::build_transcript;
-use crate::binary_store::BinaryStore;
+use crate::binary_store::{BinaryStore, MediaSource};
 use crate::message::{tr, tr_count};
-use crate::util::{Obj, get_arr, get_nonempty, get_str, has, now_iso, truthy};
+use crate::util::{Obj, get_arr, get_nonempty, get_str, has, internal_name, now_iso, truthy};
 use base64::Engine;
 use serde_json::{Map, Value, json};
 use std::collections::HashSet;
@@ -34,7 +37,32 @@ impl std::fmt::Display for WriteError {
 
 impl From<std::io::Error> for WriteError {
     fn from(e: std::io::Error) -> Self {
-        WriteError::Io(e.to_string())
+        WriteError::Io(save_error_text(&e))
+    }
+}
+
+/// Why a save failed, in words a person can act on ("Permission denied
+/// (os error 13)" says little); the system's own message for anything
+/// less common.
+pub fn save_error_text(e: &std::io::Error) -> String {
+    use std::io::ErrorKind;
+    match e.kind() {
+        ErrorKind::PermissionDenied | ErrorKind::ReadOnlyFilesystem => tr(
+            "save.noPermission",
+            "Magnolia isn’t allowed to change the project file or the folder it’s in. Check that the folder isn’t locked or read-only, or save a copy somewhere else.",
+            &[],
+        ),
+        ErrorKind::StorageFull | ErrorKind::QuotaExceeded => tr(
+            "save.diskFull",
+            "There isn’t enough free space on the disk. Free up some space and try again.",
+            &[],
+        ),
+        ErrorKind::NotFound => tr(
+            "save.notFound",
+            "The project’s folder can’t be found. It may have been moved or renamed, or be on a disk that isn’t connected.",
+            &[],
+        ),
+        _ => e.to_string(),
     }
 }
 
@@ -47,6 +75,10 @@ pub struct WriteOptions<'a> {
     pub store: Option<&'a BinaryStore>,
     /// "Create a Copy": don't carry the checkout lock / project id forward.
     pub drop_lock: bool,
+    /// The caller knows the project was emptied on purpose (the user
+    /// deleted everything): skip the guards against overwriting a file
+    /// that has content with an empty project.
+    pub allow_empty: bool,
     pub app_version: &'a str,
     /// Stamped into magnolia-editor.json (from the user's preferences).
     pub editor_name: &'a str,
@@ -114,8 +146,21 @@ pub fn write_qdpx(
 ) -> Result<(), WriteError> {
     let sources = get_arr(project, "sources").to_vec();
 
-    // Document-loss guard: never overwrite on-disk sources with zero sources.
-    if sources.is_empty() {
+    // Format guard: a project a newer Magnolia saved may hold what this one
+    // doesn't understand, which saving over it — or copying it — would lose.
+    for from in [Some(path), opts.carry_forward_from].into_iter().flatten() {
+        if let Some(newer) = newer_format_at(from) {
+            return Err(WriteError::Guard(tr(
+                "guard.newerFormat",
+                "“{{file}}” was saved by a newer version of Magnolia ({{savedBy}}). This version can show it but not save it, so that nothing the newer version added is lost. Update Magnolia to work on this project.",
+                &[("file", &from.display().to_string()), ("savedBy", &newer.saved_by)],
+            )));
+        }
+    }
+
+    // Document-loss guard: never overwrite on-disk sources with zero sources
+    // — unless the user deleted them.
+    if sources.is_empty() && !opts.allow_empty {
         let on_disk = existing_source_count_on_disk(path);
         if on_disk > 0 {
             return Err(WriteError::Guard(tr_count(
@@ -128,7 +173,8 @@ pub fn write_qdpx(
         }
     }
     // All-empty safety net.
-    if is_payload_empty(project)
+    if !opts.allow_empty
+        && is_payload_empty(project)
         && let Some(size) = file_size(path).filter(|s| *s > 2048)
     {
         return Err(WriteError::Guard(tr(
@@ -204,8 +250,44 @@ pub fn write_qdpx(
     }
     prepared["sources"] = prepared_sources.into();
     let xml = serialize_project(&prepared, opts.app_version);
+    // The XML must read back before it replaces anything: a project file
+    // that doesn't parse can't be opened again, here or anywhere.
+    if let Err(e) = crate::xml_read::parse(&xml) {
+        return Err(WriteError::Io(tr(
+            "save.invalidXml",
+            "Magnolia couldn’t write this project correctly ({{detail}}), so “{{file}}” was left as it was. Please report this problem.",
+            &[("detail", &e.to_string()), ("file", &path.display().to_string())],
+        )));
+    }
+
+    // Entry names are built from guids: one that isn't a guid could name a
+    // file outside the archive's folders for whatever unpacks it, and two
+    // entries with one name make the whole save fail. The reader gives
+    // every source and memo a usable, distinct guid; this is the backstop.
+    let bad_guid = |s: &Value| {
+        WriteError::Guard(tr(
+            "guard.badGuid",
+            "Refusing to save “{{file}}”: the document “{{name}}” has an identifier ({{guid}}) that is missing, malformed or shared with another document, so it can’t be stored safely. Reopen the project and try again.",
+            &[
+                ("file", &path.display().to_string()),
+                ("name", get_str(s, "name").unwrap_or("")),
+                ("guid", get_str(s, "guid").unwrap_or("")),
+            ],
+        ))
+    };
+    let mut source_guids: HashSet<&str> = HashSet::new();
+    for s in &sources {
+        let guid = get_str(s, "guid").unwrap_or("");
+        if !crate::util::is_entry_safe_guid(guid) || !source_guids.insert(guid) {
+            return Err(bad_guid(s));
+        }
+    }
+
+    let carry_path = opts.carry_forward_from.unwrap_or(path);
 
     let mut zip = AtomicZip::create(path)?;
+    // The text entries written so far (each name once: see above).
+    let mut text_entries: HashSet<String> = HashSet::new();
     zip.add(
         &qde_filename_for(get_str(project, "name").unwrap_or("")),
         xml.as_bytes(),
@@ -217,16 +299,33 @@ pub fn write_qdpx(
             continue;
         }
         let guid = get_str(s, "guid").unwrap_or("");
-        let Some(content) = contents.get(guid) else {
-            continue;
-        };
-        let text = crate::util::js_to_string(content);
         let name = if kind == "pdf" {
             representation_guid_for(guid)
         } else {
             guid.to_string()
         };
-        zip.add(&format!("sources/{name}.txt"), text.as_bytes())?;
+        let dest = format!("sources/{name}.txt");
+        if !text_entries.insert(dest.clone()) {
+            return Err(bad_guid(s));
+        }
+        let Some(content) = contents.get(guid) else {
+            // Not sent (a fault elsewhere): the text the file already has
+            // is kept, rather than the document saved with none.
+            if let Ok(mut a) = Archive::open(carry_path) {
+                let dir = a.sources_dir();
+                let src = [Some(format!("{name}.txt")), internal_name(get_str(s, "plainTextPath")).map(str::to_string)]
+                    .into_iter()
+                    .flatten()
+                    .map(|n| format!("{dir}/{n}"))
+                    .find(|n| a.has(n));
+                if let Some(src) = src {
+                    zip.copy_from(a.inner(), &src, &dest)?;
+                }
+            }
+            continue;
+        };
+        let text = crate::util::js_to_string(content);
+        zip.add(&dest, text.as_bytes())?;
     }
 
     let json_entry =
@@ -241,19 +340,32 @@ pub fn write_qdpx(
             &project["logbookEntries"],
         )?;
     }
+    // AI Assistance: whether AI apps may use this project, what they did,
+    // and the changes they proposed (Magnolia's own; the standard has no
+    // place for it).
+    let ai = &project["ai"];
+    if ai.get("appsAllowed").is_some_and(|v| v == true) || !get_arr(ai, "sessions").is_empty() || !get_arr(ai, "proposals").is_empty() {
+        json_entry(&mut zip, "magnolia-ai.json", ai)?;
+    }
     let memos = get_arr(project, "memos");
     if !memos.is_empty() {
         json_entry(&mut zip, "magnolia-memos.json", &project["memos"])?;
+        // Each memo's text as a file too, for other programs (Magnolia
+        // reads it from magnolia-memos.json). One whose guid can't name a
+        // file of its own is left out of these rather than fail the save.
         for m in memos {
+            let guid = get_str(m, "guid").unwrap_or("");
+            if !crate::util::is_entry_safe_guid(guid)
+                || !text_entries.insert(format!("sources/{guid}.txt"))
+            {
+                continue;
+            }
             let body = m
                 .get("content")
                 .filter(|v| !v.is_null())
                 .map(crate::util::js_to_string)
                 .unwrap_or_default();
-            zip.add(
-                &format!("sources/{}.txt", get_str(m, "guid").unwrap_or("")),
-                body.as_bytes(),
-            )?;
+            zip.add(&format!("sources/{guid}.txt"), body.as_bytes())?;
         }
     }
     if !get_arr(project, "quotes").is_empty() {
@@ -292,13 +404,17 @@ pub fn write_qdpx(
         json_entry(&mut zip, "magnolia-folders.json", &v)?;
     }
 
-    // Tag categories + the Magnolia-only bits of each tag.
+    // Tag categories, each with its tags whole (what they're read back from:
+    // they're variables in the XML, see tag_variables.rs), and the
+    // Magnolia-only bits of each tag that's a set.
     let mut tag_ext = Obj::new();
     if !get_arr(project, "tagCategories").is_empty() {
-        tag_ext.insert("categories".into(), project["tagCategories"].clone());
+        tag_ext.insert("categories".into(), super::tag_variables::categories_with_backup(project).into());
     }
+    let tag_vars = super::tag_variables::TagVariables::of(project);
     let tag_meta: Vec<Value> = get_arr(project, "sets")
         .iter()
+        .filter(|s| !tag_vars.is_categorised(s))
         .filter(|s| {
             has(s, "categoryGuid")
                 || has(s, "value")
@@ -347,10 +463,10 @@ pub fn write_qdpx(
     }
 
     // ── Embed every imported binary ──
-    // Bytes come from (in order) inline base64, the import overlay, a legacy
-    // temp path, or the copy already inside the archive on disk — so a
-    // re-save can never drop a binary the project once held.
-    let carry_path = opts.carry_forward_from.unwrap_or(path);
+    // Bytes come from (in order) inline base64, the import overlay, or the
+    // copy already inside the archive on disk — so a re-save can never drop
+    // a binary the project once held. (Opened only now: a save that
+    // finished meanwhile may have moved an overlay binary into it.)
     let mut existing = Archive::open(carry_path).ok();
     let existing_dir = existing
         .as_ref()
@@ -373,6 +489,17 @@ pub fn write_qdpx(
             "audio" => audio_extension_for(s),
             _ => get_nonempty(fd, "videoExt").unwrap_or("mp4").to_string(),
         };
+        if !crate::util::is_safe_ext(&ext) {
+            return Err(WriteError::Guard(tr(
+                "guard.badExtension",
+                "Refusing to save “{{file}}”: the document “{{name}}” has a file type (“{{ext}}”) that can’t be stored safely. Reopen the project and try again.",
+                &[
+                    ("file", &path.display().to_string()),
+                    ("name", get_str(s, "name").unwrap_or("")),
+                    ("ext", &ext),
+                ],
+            )));
+        }
         let internal = format!("{guid}.{ext}");
         let handle_key = match kind {
             "pdf" => "pdfFilePath",
@@ -382,7 +509,6 @@ pub fn write_qdpx(
         };
         let handle = get_nonempty(fd, handle_key);
         let is_overlay = handle.is_some_and(|h| h.starts_with("magnolia-bin://overlay/"));
-        let is_handle = handle.is_some_and(|h| h.starts_with("magnolia-bin://"));
         // An archive handle names the binary's real in-archive file (other
         // tools don't use `<guid>.<ext>`); we still WRITE it as `<guid>.<ext>`.
         let carry_name = handle
@@ -390,23 +516,29 @@ pub fn write_qdpx(
             .map(str::to_string)
             .unwrap_or_else(|| internal.clone());
 
-        let mut bytes: Option<Vec<u8>> = None;
+        // Where the bytes to embed are: copied from there into the archive,
+        // so a large import (kept in a temporary file) is never read into
+        // memory to be saved.
+        let mut bytes: Option<MediaSource> = None;
         if kind == "pdf"
             && let Some(b64) = get_nonempty(fd, "pdfBase64")
         {
-            bytes = base64::engine::general_purpose::STANDARD.decode(b64).ok();
+            bytes = base64::engine::general_purpose::STANDARD
+                .decode(b64)
+                .ok()
+                .map(|b| MediaSource::Memory(std::sync::Arc::new(b)));
         } else if is_overlay {
-            bytes = opts
-                .store
-                .and_then(|st| st.overlay_bytes(handle.unwrap()))
-                .map(|b| b.as_ref().clone());
-        } else if let Some(p) = handle.filter(|_| !is_handle) {
-            bytes = std::fs::read(p).ok();
+            bytes = opts.store.and_then(|st| st.overlay_source(handle.unwrap()));
         }
+        // Anything else that isn't a handle is a path on disk. Imports never
+        // give one (their bytes are in the overlay), so it's a stale legacy
+        // temp path or one a crafted file put there — and reading it would
+        // copy whatever file it names into the project. It's never read:
+        // the binary comes from the archive below, as a legacy one would.
 
         let dest = format!("sources/{internal}");
         if let Some(b) = bytes {
-            zip.add(&dest, &b)?;
+            zip.add_source(&dest, &b)?;
             written.insert(guid.clone());
             if is_overlay {
                 persisted_overlays.push((handle.unwrap().to_string(), guid.clone()));
@@ -439,6 +571,7 @@ pub fn write_qdpx(
             get_nonempty(s, "sourceType").is_some_and(|t| t != "text")
                 || has(s, "formatData")
                 || has(s, "zoteroLink")
+                || super::geo_variables::location_of(s).is_some()
                 || get_arr(s, "selections")
                     .iter()
                     .any(|sel| has(sel, "pdfRegion"))
@@ -490,16 +623,29 @@ pub fn write_qdpx(
     }
 
     // Carry the checkout lock + project id forward, re-reading them as late
-    // as possible: a check-out racing this save must not be erased by it.
-    if !opts.drop_lock
-        && let Ok(mut latest) = Archive::open(carry_path)
-    {
-        for name in [LOCK_ENTRY, PROJECT_ID_ENTRY] {
-            if let Some(b) = latest.read(name) {
-                zip.add(name, &b)?;
-            }
-        }
-    }
+    // as possible: a check-out racing this save must not be erased by it. A
+    // copy (drop_lock) starts unlocked, as a project of its own. Either way
+    // the lock is written as its fixed slot and the project gets an id, so
+    // checking out and in can update the slot in place (see checkout).
+    let (marker, project_id) = match Archive::open(carry_path) {
+        Ok(mut latest) if !opts.drop_lock => (
+            latest.read_limited(LOCK_ENTRY, super::archive::MAX_MARKER_READ).and_then(|b| parse_lock_entry(&b)),
+            latest.read_limited(PROJECT_ID_ENTRY, super::archive::MAX_MARKER_READ).and_then(|b| parse_project_id(&b)),
+        ),
+        _ => (None, None),
+    };
+    let project_id = project_id.unwrap_or_else(|| uuid::Uuid::new_v4().to_string());
+    zip.add(
+        PROJECT_ID_ENTRY,
+        json!({ "projectId": project_id }).to_string().as_bytes(),
+    )?;
+    zip.add_stored(LOCK_ENTRY, &lock_entry_bytes(marker.as_ref()))?;
+
+    // The format this save is in (see format.rs).
+    zip.add(
+        FORMAT_ENTRY,
+        format_entry(opts.app_version).to_string().as_bytes(),
+    )?;
 
     // Who last saved this project, written fresh on every save.
     zip.add(
@@ -533,6 +679,10 @@ fn source_meta_for(s: &Value, written: &HashSet<String>) -> Value {
     // The Zotero item a document was imported from (zotero://select/…).
     if let Some(link) = get_nonempty(s, "zoteroLink") {
         meta.insert("zoteroLink".into(), link.into());
+    }
+    // Its location whole, with a region's outline (geo_variables.rs).
+    if let Some(loc) = super::geo_variables::location_of(s) {
+        meta.insert("location".into(), loc.clone());
     }
     // Image regions live in the XML as <PictureSelection>s instead.
     if st != "image" {

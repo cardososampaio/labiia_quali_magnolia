@@ -64,6 +64,7 @@
       "copy": "Kopiera",
       "paste": "Klistra in",
       "selectAll": "Markera allt",
+      "fullScreen": "Helskärm",
       "codes": "Koder",
       "newCode": "Ny kod",
       "codebook": "Kodbok",
@@ -88,7 +89,9 @@
       "github": "Magnolia på GitHub",
       "sponsor": "Sponsra Magnolia…",
       "aboutCredits": "Fri programvara med öppen källkod för kvalitativ dataanalys.",
-      "aboutBuiltWith": "Byggt med Tauri, Rust, React, TipTap och PDF.js. Ikoner från Lucide."
+      "aboutBuiltWith": "Byggt med Tauri, Rust, React, TipTap och PDF.js. Ikoner från Lucide.",
+      "diagnostics": "Diagnostikinformation…",
+      "aiAssistance": "AI-assistans"
     },
     "dialog": {
       "openProject": "Öppna QDPX-projekt",
@@ -111,7 +114,17 @@
       "codebookFileName": "Kodbok",
       "importCodebook": "Importera kodbok",
       "qdcCodebook": "REFI-QDA-kodbok",
-      "exportPdf": "Exportera som PDF"
+      "exportPdf": "Exportera som PDF",
+      "unsavedTitle": "Dina senaste ändringar kunde inte sparas",
+      "unsavedMessage": "De senaste ändringarna i ”{{name}}” kunde inte sparas: {{error}}\n\nOm du öppnar det andra projektet nu går de förlorade.",
+      "unsavedMessageClose": "De senaste ändringarna i ”{{name}}” kunde inte sparas: {{error}}\n\nOm du stänger det nu går de förlorade.",
+      "unsavedLockedBy": "{{name}} har nu kontrollen över projektet",
+      "openAnyway": "Öppna ändå",
+      "closeAnyway": "Stäng ändå",
+      "replaceTitle": "”{{name}}” finns redan. Vill du ersätta den?",
+      "replaceMessage": "Det finns redan en fil med samma namn i ”{{folder}}”. Om du ersätter den skrivs dess nuvarande innehåll över.",
+      "replace": "Ersätt",
+      "cancel": "Avbryt"
     },
     "import": {
       "legacyDoc": "Äldre Microsoft Word-filer (.doc) stöds inte. Öppna filen i Word och spara den som .docx.",
@@ -128,7 +141,8 @@
       "intercoder": "Överensstämmelse mellan kodare",
       "memo": "Memo",
       "softwareUpdate": "Programuppdatering",
-      "magnoliaUpdate": "Uppdatering av Magnolia"
+      "magnoliaUpdate": "Uppdatering av Magnolia",
+      "resultsMap": "Resultatkarta"
     },
     "update": {
       "checkFailed": "Det gick inte att söka efter uppdateringar",
@@ -144,7 +158,8 @@
       "webview2Failed": "WebView2 kunde inte skriva ut dokumentet",
       "pdfTimedOut": "Tidsgränsen nåddes vid utskrift till PDF",
       "noWindow": "Det gick inte att skapa utskriftsfönstret: {{detail}}",
-      "noPdf": "Utskriften gav ingen PDF: {{detail}}"
+      "noPdf": "Utskriften gav ingen PDF: {{detail}}",
+      "noFilePrinter": "Magnolia skapar PDF-filer med systemets skrivare ”Skriv ut till fil” och kunde inte hitta den. Installera systemets GTK-utskriftsstöd och försök igen."
     },
     "core": {
       "stage": {
@@ -156,6 +171,7 @@
       "openProject": "Det gick inte att öppna projektet: {{detail}}",
       "qdpxNoProject": "Ogiltig QDPX-fil: project.qde saknas",
       "qdpxUnreadableProject": "Ogiltig QDPX-fil: project.qde går inte att läsa",
+      "qdpxTextTooLarge": "Projektet innehåller mer text på ett ställe (”{{entry}}”) än Magnolia kan öppna: över 512 MB. Inget i projektet har ändrats.",
       "invalidProjectXml": "Ogiltig projekt-XML: {{detail}}",
       "notAProject": "Ogiltig projekt-XML: rotelementet är inte <Project>",
       "invalidCodebookXml": "Ogiltig kodboks-XML: {{detail}}",
@@ -181,9 +197,21 @@
         "noText_one": "Vägrar skriva över ”{{file}}”: projektet har {{count}} dokument, men dess text är inte inläst. Det betyder oftast att projektet inte öppnades helt, och att spara nu skulle radera dokumentets text. Öppna projektet igen, och återställ det från en säkerhetskopia om problemet kvarstår.",
         "noText_other": "Vägrar skriva över ”{{file}}”: projektet har {{count}} dokument, men ingen av deras text är inläst. Det betyder oftast att projektet inte öppnades helt, och att spara nu skulle radera dokumentens text. Öppna projektet igen, och återställ det från en säkerhetskopia om problemet kvarstår.",
         "missingFiles_one": "Vägrar spara ”{{file}}”: innehållet i {{count}} importerat dokument kunde inte hittas ({{names}}). Det fanns inte i minnet, i den tillfälliga cachen eller i den befintliga projektfilen, så att spara nu skulle spara det tomt. Importera dokumentet igen och försök på nytt.",
-        "missingFiles_other": "Vägrar spara ”{{file}}”: innehållet i {{count}} importerade dokument kunde inte hittas ({{names}}). De fanns inte i minnet, i den tillfälliga cachen eller i den befintliga projektfilen, så att spara nu skulle spara dem tomma. Importera dokumenten igen och försök på nytt."
+        "missingFiles_other": "Vägrar spara ”{{file}}”: innehållet i {{count}} importerade dokument kunde inte hittas ({{names}}). De fanns inte i minnet, i den tillfälliga cachen eller i den befintliga projektfilen, så att spara nu skulle spara dem tomma. Importera dokumenten igen och försök på nytt.",
+        "newerFormat": "”{{file}}” sparades med en nyare version av Magnolia ({{savedBy}}). Den här versionen kan visa det men inte spara det, så att inget av det som den nyare versionen har lagt till går förlorat. Uppdatera Magnolia för att arbeta med det här projektet.",
+        "badGuid": "Vägrar spara ”{{file}}”: dokumentet ”{{name}}” har ett id ({{guid}}) som saknas, är felaktigt eller delas med ett annat dokument, så det kan inte sparas säkert. Öppna projektet igen och försök på nytt.",
+        "badExtension": "Vägrar spara ”{{file}}”: dokumentet ”{{name}}” har en filtyp (”{{ext}}”) som inte kan sparas säkert. Öppna projektet igen och försök på nytt."
       },
-      "typesetFailed": "Magnolia kunde inte sätta upp dokumentet som sidor. Försök spara det igen i programmet det kom från, eller spara det som PDF och importera den."
+      "typesetFailed": "Magnolia kunde inte sätta upp dokumentet som sidor. Försök spara det igen i programmet det kom från, eller spara det som PDF och importera den.",
+      "save": {
+        "noPermission": "Magnolia får inte ändra projektfilen eller mappen den ligger i. Kontrollera att mappen inte är låst eller skrivskyddad, eller spara en kopia någon annanstans.",
+        "diskFull": "Det finns inte tillräckligt med ledigt utrymme på disken. Frigör utrymme och försök igen.",
+        "notFound": "Projektets mapp hittas inte. Den kan ha flyttats eller bytt namn, eller ligga på en disk som inte är ansluten.",
+        "invalidXml": "Magnolia kunde inte skriva projektet korrekt ({{detail}}), så ”{{file}}” lämnades oförändrad. Rapportera gärna problemet."
+      },
+      "caseCategory": "Fall",
+      "documentDescription": "Beskrivning av {{name}}",
+      "layoutChanged": "Dokumentets layout ändrades medan det skrevs som PDF. Försök importera det igen."
     }
   },
   "tools": {
@@ -269,8 +297,6 @@
     "mergeTitle": "Sammanfoga ett annat projekt med det här",
     "preferences": "Inställningar",
     "updateAvailableTitle": "En ny version finns – öppna Inställningar → Uppdateringar",
-    "openPreferences": "Öppna Inställningar",
-    "openPreferencesUpdate": "Öppna Inställningar – uppdatering finns",
     "codebook": "Kodbok",
     "logbook": "Loggbok",
     "memos": "Memon",
@@ -284,22 +310,17 @@
     "manualDescription": "Öppna Magnolias användarhandbok i webbläsaren.",
     "licence": "Licens",
     "licenceAttributions": "Licens och erkännanden",
-    "licenceDescription": "Magnolias licens (EUPL-1.2) och erkännanden för medföljande bibliotek.",
     "donate": "Donera",
     "donateDescription": "Magnolia är gratis att använda, men kostar mig pengar att utveckla. Om du har nytta av det, överväg gärna att donera för att täcka mina kostnader.",
-    "help": "Hjälp",
-    "analyse": "Analysera",
-    "analysisTools": "Analysverktyg",
-    "studio": "Studio",
-    "studioTitle": "Visa eller göm arbetsytans paneler",
-    "panels": "Paneler",
     "locked": "Låst",
     "lockedTitle": "{{name}} arbetar med filen sedan {{time}} – du har inte kontrollen. Klicka för att ta över.",
     "minimise": "Minimera",
     "maximise": "Maximera",
     "restore": "Återställ",
     "close": "Stäng",
-    "groupTeam": "Team"
+    "groupTeam": "Team",
+    "groupAi": "AI",
+    "aiReviewTitle": "Ändringarna som AI-appar har föreslagit, att godkänna eller avvisa"
   },
   "project": {
     "lockedTitle": "{{name}} arbetar med filen – ta över eller skapa en kopia för att redigera",
@@ -377,7 +398,8 @@
     "saving": "Sparar…",
     "clear": "Rensa",
     "discardChanges": "Släng ändringar",
-    "createdOn": "Skapad {{date}}"
+    "createdOn": "Skapad {{date}}",
+    "exportFailed": "Filen kunde inte exporteras.\n\n{{detail}}"
   },
   "panel": {
     "popIn": "Fäst igen",
@@ -690,7 +712,16 @@
     "exportCodedPdfTitle": "Exportera dokumentet som PDF, med de kodade segmenten markerade och märkta",
     "exportingPdf": "Exporterar…",
     "exportPdfWithCodes": "Exportera som PDF med koder",
-    "exportPdfPlain": "Exportera som PDF"
+    "exportPdfPlain": "Exportera som PDF",
+    "keyboardHint": "Piltangenterna flyttar genom texten, och med Skift markerar de den. En kods kortkommando, eller Skift+F10 för menyn, kodar sedan markeringen.",
+    "selectedText": "Markerat: {{text}}",
+    "videoKeysHint": "Mellanslag spelar upp och pausar. I markerar början på en del att koda och O dess slut; sedan kodar en kods kortkommando, en ny kod eller att klistra in en kod den. Escape tar bort markeringarna.",
+    "markedStart": "Början markerad vid {{time}}.",
+    "markedStretch": "Markerat från {{start}} till {{end}}.",
+    "markEndBeforeStart": "Slutet måste komma efter början.",
+    "marksCleared": "Markeringarna borttagna.",
+    "areaKeysHint": "Retur ritar ett område mitt på sidan. Piltangenterna flyttar det; med Skift ändrar de storleken, med Alt i mindre steg. Sedan kodar en kods kortkommando, Skift+F10, en ny kod eller att klistra in en kod det. Escape tar bort det.",
+    "areaAt": "Område på sidan {{page}}: {{left}} % från vänster, {{top}} % från toppen, {{width}} % brett, {{height}} % högt."
   },
   "tabs": {
     "untitledMap": "Namnlös karta",
@@ -700,7 +731,8 @@
     "mergeProjects": "Sammanfoga projekt",
     "unsavedChanges": "Osparade ändringar",
     "closeTab": "Stäng fliken",
-    "unsavedQuestion": "”{{name}}” har osparade ändringar. Vad vill du göra?"
+    "unsavedQuestion": "”{{name}}” har osparade ändringar. Vad vill du göra?",
+    "openDocuments": "Öppna dokument"
   },
   "notes": {
     "untitled": "Namnlös anteckning",
@@ -730,7 +762,10 @@
     "unmute": "Ljud på",
     "volumeDown": "Sänk volymen",
     "volume": "Volym",
-    "volumeUp": "Höj volymen"
+    "volumeUp": "Höj volymen",
+    "cantPlay": "Den här inspelningen kan inte spelas upp.",
+    "cantPlayLinux": "Magnolia spelar upp inspelningar med systemets GStreamer-kodekar. Installera dem (i Debian och Ubuntu: gstreamer1.0-libav och gstreamer1.0-plugins-good) och öppna sedan dokumentet igen.",
+    "cantPlayAppImage": "AppImage kan bara spela upp de format som följer med. Installerat från .deb- eller .rpm-paketet använder Magnolia i stället systemets kodekar, som du kan lägga till fler av."
   },
   "transcript": {
     "switchToCoding": "Byt till kodningsläge",
@@ -857,6 +892,16 @@
     "reimport": "Importera igen…",
     "reimporting": "Importerar igen…"
   },
+  "saveFailed": {
+    "title": "Dina ändringar sparas inte",
+    "retrying": "Magnolia fortsätter att försöka. Du kan också spara projektet någon annanstans.",
+    "tryAgain": "Försök igen",
+    "saveAs": "Spara som…",
+    "saving": "Sparar…",
+    "lockedBy": "{{name}} har nu kontrollen över projektet.",
+    "pill": "Inte sparat",
+    "pillTitle": "Det gick inte att spara projektet, så dina senaste ändringar är inte sparade. Klicka för detaljer."
+  },
   "memoEdit": {
     "deleteConfirm": "Radera memot ”{{title}}”? Det går inte att ångra.",
     "newMemo": "Nytt memo",
@@ -878,8 +923,7 @@
     "alignLeft": "Vänsterjustera",
     "alignCenter": "Centrera",
     "alignRight": "Högerjustera",
-    "fontColour": "Teckenfärg",
-    "size": "Storlek"
+    "fontColour": "Teckenfärg"
   },
   "codebook": {
     "title": "Kodbok",
@@ -1091,7 +1135,17 @@
     "save": "Spara sökfråga",
     "fromDocuments": "Från dessa dokument",
     "findContent": "Hitta detta innehåll",
-    "namePlaceholder": "Sökfrågans namn…"
+    "namePlaceholder": "Sökfrågans namn…",
+    "canvas": "Fråga",
+    "connectTo": "Koppla till",
+    "replaces": "ersätter {{name}}",
+    "disconnectFrom": "Koppla från {{name}}",
+    "takes": "Tar emot {{names}}.",
+    "goesTo": "Går till {{names}}.",
+    "boxKeysHint": "Piltangenterna flyttar den. Skift+F10 kopplar den till en annan ruta, kopplar från eller tar bort den.",
+    "operatorLabel": "Operator",
+    "removeInputN": "Ta bort indata {{n}}",
+    "searchTextLabel": "Text att söka efter"
   },
   "queryDesc": {
     "docs_one": "{{count}} dok.",
@@ -1203,6 +1257,7 @@
       "tag": "Tagg",
       "type": "Typ",
       "folder": "Mapp",
+      "location": "Plats",
       "allDocs": "Alla dok.",
       "setOp": "Logisk",
       "result": "Resultat"
@@ -1212,6 +1267,7 @@
       "tag": "Alla dokument som har en viss tagg",
       "type": "Alla dokument med en viss filändelse",
       "folder": "Alla dokument i en mapp (inklusive undermappar)",
+      "location": "Dokument efter var de kommer ifrån: inom en plats, inom ett visst avstånd från den, eller med eller utan plats",
       "allDocs": "Alla dokument i projektet",
       "setOp": "Kombinera dokumentmängder med union, snitt eller differens",
       "result": "Det slutliga dokumenturvalet – koppla en indata eller operation hit"
@@ -1257,7 +1313,15 @@
     "selectedDocuments": "Valda dokument",
     "noneSelected": "Inga dokument valda. Koppla noderna till Resultat.",
     "survey": "Enkät",
-    "statusHint": "Dra dokument och taggar till arbetsytan · Koppla noderna till Resultat · Dra enkätfrågor och respondenter hit för att välja dem"
+    "statusHint": "Dra dokument och taggar till arbetsytan · Koppla noderna till Resultat · Dra enkätfrågor och respondenter hit för att välja dem",
+    "canvas": "Dokumenturval",
+    "categoryLabel": "Kategori",
+    "valueLabel": "Värde",
+    "value2Label": "Andra värdet",
+    "typeLabel": "Dokumenttyp",
+    "folderLabel": "Mapp",
+    "removeDoc": "Ta bort {{name}}",
+    "documentsInBox": "Dokument i den här rutan"
   },
   "prefs": {
     "cat": {
@@ -1266,11 +1330,8 @@
       "mediaPlayback": "Mediauppspelning",
       "paperSize": "Pappersstorlek",
       "updates": "Uppdateringar",
-      "support": "Stöd Magnolia"
-    },
-    "toolbarStyle": {
-      "ribbon": "Menyfliksområde",
-      "icons": "Ikoner"
+      "support": "Stöd Magnolia",
+      "aiAssistance": "AI-assistans"
     },
     "theme": {
       "magnolia": "Magnolia",
@@ -1281,9 +1342,6 @@
     "themeHeading": "Tema",
     "default": "(standard)",
     "interfaceScale": "Gränssnittets storlek",
-    "toolbarStyleHeading": "Verktygsfältets stil",
-    "colour": "Färg",
-    "colourful": "Färgglatt gränssnitt",
     "yourName": "Ditt namn",
     "yourNameText": "Med ditt namn kan kolleger se vilka ändringar du har gjort i ett projekt när olika versioner sammanfogas. Det sparas i själva projektfilen när du är den som senast redigerade den.",
     "enterName": "Ange ditt namn",
@@ -1326,7 +1384,8 @@
     "supportText1": "Magnolia är fri programvara med öppen källkod, utan reklam, prenumerationer eller inlåsning i molnet. Den byggs och underhålls självständigt. Om du har nytta av den i ditt arbete hjälper en sponsring till att hålla den gratis och finansierar nya funktioner, rättningar och fortsatt support.",
     "supportText2": "Du kan sponsra varje månad eller ge ett engångsbidrag via GitHub Sponsors. Länken öppnas i webbläsaren.",
     "createdBy": "Magnolia har skapats och underhålls av dr Cale Davis.",
-    "sponsorOnGithub": "Sponsra Magnolia på GitHub"
+    "sponsorOnGithub": "Sponsra Magnolia på GitHub",
+    "saveFailed": "Magnolia kunde inte spara dina inställningar, så ändringen finns inte kvar nästa gång Magnolia öppnas.\n\n{{detail}}"
   },
   "app": {
     "report": "Rapport",
@@ -1345,16 +1404,20 @@
       "logbook": "Loggbok",
       "memos": "Memon",
       "quotes": "Citat",
-      "tabs": "Flikar"
+      "tabs": "Flikar",
+      "ai": "AI-assistans"
     },
     "mergeBlocks": "Slutför eller avbryt sammanfogningen för att använda andra paneler",
     "noCodesInReport": "Koder kan inte läggas till i en rapport",
     "noQuotesInQuery": "Citat kan inte läggas till i en sökfråga",
     "noAnalysesInQuery": "Analyser kan inte läggas till i en sökfråga",
-    "projectInfo": "Projektinformation",
     "progressOf": "{{current}}/{{total}}",
     "dropToImport": "Släpp för att importera",
-    "dropToImportHint": "Släpp på en mapp i Dokument för att importera till den mappen"
+    "dropToImportHint": "Släpp på en mapp i Dokument för att importera till den mappen",
+    "otherProjectWindow": "Det fönstret hör till ett projekt som inte längre är öppet, så det du gjorde i det har inte gjorts här. Stäng det och öppna det igen från det här projektet.",
+    "openFailed": "Magnolia kunde inte öppna ”{{name}}”: {{error}}",
+    "saveUntitledFirst": "”{{name}}” har inte sparats än.\n\nVill du spara det innan du fortsätter?",
+    "untitledNotSaved": "det har inte sparats som en fil än"
   },
   "analysis": {
     "save": "Spara analys",
@@ -1407,7 +1470,8 @@
     "query": "Sökfråga",
     "item": "Objekt",
     "sankeyHidden_one": "{{count}} objekt utan resultat visas inte",
-    "sankeyHidden_other": "{{count}} objekt utan resultat visas inte"
+    "sankeyHidden_other": "{{count}} objekt utan resultat visas inte",
+    "viewMap": "Karta"
   },
   "words": {
     "countIn": "Räkna ord i",
@@ -1481,7 +1545,21 @@
     "sankeyTitle": "Visa rutnätet som ett Sankeydiagram där sökresultat flödar in i dokument.",
     "binaryTitle": "Visa varje cell som 1 (sökfrågan gav träff) eller 0 (ingen träff); summorna räknar cellerna.",
     "dropHint": "Dra sparade sökfrågor från panelen Sökfrågor för att bygga rutnätet",
-    "removeQuery": "Ta bort sökfråga"
+    "removeQuery": "Ta bort sökfråga",
+    "mapTitle": "Visa på en karta varifrån dokumenten som varje sökning hittar kommer",
+    "mapDocTitle": "Visa sökningens resultat i det här dokumentet",
+    "mapKey": "Teckenförklaring",
+    "mapLabel": "Karta över varifrån varje söknings dokument kommer",
+    "mapDocs_one": "{{count}} dokument på kartan",
+    "mapDocs_other": "{{count}} dokument på kartan",
+    "mapWith_one": "{{count}} dokument med en plats",
+    "mapWith_other": "{{count}} dokument med en plats",
+    "mapWithout_one": "{{count}} dokument utan plats",
+    "mapWithout_other": "{{count}} dokument utan plats",
+    "mapDot_one": "{{place}}: {{count}} dokument",
+    "mapDot_other": "{{place}}: {{count}} dokument",
+    "mapShow": "Visa",
+    "mapGroupTitle": "Visa bara dokumenten i {{group}}"
   },
   "codeFreq": {
     "howCalculated": "Hur beräknas procentsatserna?",
@@ -1672,7 +1750,14 @@
     "networkNote": "{{shown}}. Linjerna förbinder orden som följer på varandra i dem; utelämnade ord ritas inte.",
     "comingSoon": "{{name}} – tabeller för {{tool}} kommer snart.",
     "couldNotRegenerate": "Det gick inte att återskapa analysen.",
-    "respondentN": "Respondent {{n}}"
+    "respondentN": "Respondent {{n}}",
+    "codeOrder": "Kodernas ordning",
+    "preview": "Förhandsvisning",
+    "previewUpdating": "Uppdaterar…",
+    "showPreview": "Visa förhandsvisning",
+    "hidePreview": "Dölj förhandsvisning",
+    "includeMap": "Ta med karta",
+    "mapUnavailable": "Kartan kan inte ritas utan internetanslutning."
   },
   "map": {
     "doubleClickToEdit": "Dubbelklicka för att redigera",
@@ -1682,10 +1767,6 @@
     "exportSvg": "Exportera som SVG",
     "fileName": "relationskarta",
     "addText": "Lägg till text – klicka på arbetsytan för att placera texten",
-    "togglePalette": "Visa/göm paletten",
-    "popBack": "Fäst i huvudfönstret igen",
-    "unsavedText": "Kartan har osparade ändringar. Vad vill du göra?",
-    "saveTitle": "Spara relationskarta",
     "zoomOut": "Zooma ut",
     "zoomIn": "Zooma in",
     "resetZoom": "Återställ till 100 %",
@@ -1693,21 +1774,8 @@
     "map": "Karta",
     "openMemo": "Öppna fäst memo",
     "untitledMemo": "Namnlöst memo",
-    "none": "Ingen",
-    "filterPlaceholder": "Filtrera…",
-    "sectionDocuments": "Dokument ({{count}})",
-    "sectionSurveys": "Enkäter ({{count}})",
     "sectionRespondents": "Respondenter ({{count}})",
     "sectionQuestions": "Frågor ({{count}})",
-    "cells": "Celler",
-    "sectionCodes": "Koder ({{count}})",
-    "sectionQueries": "Sökfrågor ({{count}})",
-    "sectionAnalyses": "Analyser ({{count}})",
-    "sectionMemos": "Memon ({{count}})",
-    "project": "Projekt",
-    "unlinked": "Okopplade",
-    "analysis": "Analys",
-    "sectionQuotes": "Citat ({{count}})",
     "empty": "Tom relationskarta",
     "kind": {
       "document": "DOK",
@@ -1723,7 +1791,12 @@
       "survey-respondent": "RESP",
       "survey-question": "FRÅGA",
       "survey-cell": "SVAR"
-    }
+    },
+    "text": "Text",
+    "connectTo": "Koppla till",
+    "disconnectFrom": "Koppla från {{name}}",
+    "linkedTo": "Kopplad till {{names}}.",
+    "boxKeysHint": "Piltangenterna flyttar den, Retur öppnar den, Delete tar bort den. Skift+F10 kopplar den till en annan ruta eller kopplar från den."
   },
   "memoPlace": {
     "deletedDocuments": "Raderade dokument",
@@ -1765,7 +1838,7 @@
   },
   "platform": {
     "altClickMac": "⌥-klick",
-    "altClick": "Alt-klick"
+    "shiftClick": "Skift-klick"
   },
   "codedPdf": {
     "fileName": "{{name}} (kodad)",
@@ -1979,5 +2052,191 @@
     "singleProject": "bara i ett projekt",
     "computed": "Beräknat",
     "reportEmpty": "Spara analysen med resultat för att visa den här."
+  },
+  "newerFormat": {
+    "title": "Öppnat skrivskyddat",
+    "text": "Det här projektet sparades med en nyare version av Magnolia ({{savedBy}}). Du kan titta igenom det här, men ändringar sparas inte, så att inget av det som den nyare versionen har lagt till går förlorat. Uppdatera Magnolia för att arbeta med det.",
+    "cantSave": "Det här projektet sparades med en nyare version av Magnolia ({{savedBy}}), så den här versionen kan varken spara det eller spara en kopia av det. Uppdatera Magnolia för att arbeta med det.",
+    "pill": "Skrivskyddat",
+    "pillTitle": "En nyare Magnolia sparade det här projektet, så ändringar kan inte sparas. Klicka för detaljer."
+  },
+  "notKept": {
+    "title": "En del av projektet kan inte behållas i Magnolia",
+    "intro": "Det skapades i ett annat program och innehåller saker som Magnolia inte har plats för:",
+    "documentCodings_one": "Kodningar av hela inspelningar utan transkription: {{count}}",
+    "documentCodings_other": "Kodningar av hela inspelningar utan transkription: {{count}}",
+    "memoCodings_one": "Kodningar i memon: {{count}}",
+    "memoCodings_other": "Kodningar i memon: {{count}}",
+    "memoAttachments_one": "Memon kopplade till en kod, en kodning, en länk eller en del av en inspelning (memot behålls, men fristående): {{count}}",
+    "memoAttachments_other": "Memon kopplade till en kod, en kodning, en länk eller en del av en inspelning (memot behålls, men fristående): {{count}}",
+    "descriptions_one": "Beskrivningar av transkriptioner, memon eller variabler: {{count}}",
+    "descriptions_other": "Beskrivningar av transkriptioner, memon eller variabler: {{count}}",
+    "attachedTexts_one": "Texter kopplade till bilder eller områden i PDF:er: {{count}}",
+    "attachedTexts_other": "Texter kopplade till bilder eller områden i PDF:er: {{count}}",
+    "links_one": "Länkar mellan objekt: {{count}}",
+    "links_other": "Länkar mellan objekt: {{count}}",
+    "caseLinks_one": "Länkar från fall till koder eller passager: {{count}}",
+    "caseLinks_other": "Länkar från fall till koder eller passager: {{count}}",
+    "setMemos_one": "Memon i mängder: {{count}}",
+    "setMemos_other": "Memon i mängder: {{count}}",
+    "extraTranscripts_one": "Extra transkriptioner av inspelningar (bara den första behålls): {{count}}",
+    "extraTranscripts_other": "Extra transkriptioner av inspelningar (bara den första behålls): {{count}}",
+    "advice": "Inget har ändrats i filen än, men när Magnolia sparar projektet över den försvinner dessa ur den. Spara projektet som en ny fil nu om du vill behålla originalet som det är.",
+    "pill": "Allt behålls inte",
+    "pillTitle": "Filen innehåller saker som Magnolia inte kan behålla: sparar du över den försvinner de. Klicka för detaljer."
+  },
+  "keys": {
+    "pickedUp": "{{name}} har plockats upp. Gå dit det hör hemma och tryck {{paste}} för att lägga det där, eller Escape för att avbryta.",
+    "put": "{{name}} lades där.",
+    "cantPut": "{{name}} kan inte hamna där.",
+    "cancelled": "Lades ifrån."
+  },
+  "diagnostics": {
+    "title": "Diagnostikinformation",
+    "short": "Diagnostik",
+    "description": "Versioner, inställningar och senaste fel, att bifoga när du rapporterar ett problem",
+    "explain": "Bifoga detta när du rapporterar ett problem. Det innehåller Magnolias och ditt systems versioner, några inställningar, hur stort projektet är och de senaste felen Magnolia stött på, men inget från själva projektet (felmeddelanden kan nämna ett dokument).",
+    "gathering": "Samlar in…",
+    "copy": "Kopiera",
+    "copied": "Kopierat. Klistra in det i din rapport.",
+    "copyFailed": "Det gick inte att kopiera: markera texten och kopiera den."
+  },
+  "ai": {
+    "log": {
+      "title_one": "AI-assistans: {{count}} ändring godkänd",
+      "title_other": "AI-assistans: {{count}} ändringar godkända",
+      "newCode": "Ny kod **{{name}}**",
+      "editCode": "Ändrade koden **{{name}}**",
+      "addCoding": "Kodade ”{{quote}}” i {{document}} med **{{code}}**",
+      "removeCoding": "Tog bort **{{code}}** från ”{{quote}}” i {{document}}",
+      "proposedBy": "Föreslagen av {{model}}."
+    },
+    "fail": {
+      "noParent": "Koden som den skulle ligga under finns inte längre i projektet.",
+      "noCode": "Koden finns inte längre i projektet.",
+      "noDocument": "Dokumentet finns inte längre i projektet.",
+      "textChanged": "Dokumentets text har ändrats där sedan förslaget gjordes.",
+      "codingGone": "Den kodningen finns inte längre i projektet."
+    },
+    "pane": {
+      "openSettings": "Öppna Inställningar",
+      "appAsks": "{{name}} vill använda det här projektet.",
+      "appsTitle": "Låta AI-appar på den här datorn använda det här projektet?",
+      "allowApps": "Tillåt",
+      "notNow": "Inte nu",
+      "stopApps": "Återkalla AI-åtkomst",
+      "responsibility": "Det är ditt ansvar att se till att din användning av artificiell intelligens uppfyller alla rättsliga och etiska skyldigheter som du har gentemot berörda intressenter."
+    },
+    "review": {
+      "title": "AI-assistans",
+      "show": "Visa",
+      "filter": {
+        "pending": "Att granska ({{count}})",
+        "approved": "Godkända ({{count}})",
+        "denied": "Avvisade ({{count}})"
+      },
+      "empty": {
+        "pending": "Inget att granska. Be din AI-skrivbordsapp föreslå koder eller kodningar.",
+        "approved": "Inga ändringar godkända än.",
+        "denied": "Inga ändringar avvisade."
+      },
+      "approve": "Godkänn",
+      "deny": "Avvisa",
+      "approveAll": "Godkänn alla",
+      "denyAll": "Avvisa alla",
+      "applied_one": "{{count}} ändring gjord. Ångra tar tillbaka den.",
+      "applied_other": "{{count}} ändringar gjorda. Ångra tar tillbaka dem.",
+      "appliedSome": "{{count}} gjorda; {{failed}} gick inte att göra (se Avvisade).",
+      "denied_one": "{{count}} ändring avvisad.",
+      "denied_other": "{{count}} ändringar avvisade.",
+      "kind": {
+        "newCode": "Ny kod",
+        "removal": "Ta bort kodning",
+        "editCode": "Ändring av kod",
+        "coding": "Ny kodning"
+      },
+      "rename": "Byt namn till ”{{name}}”",
+      "describe": "Ny beskrivning",
+      "noDescription": "ingen",
+      "moveUnder": "Flytta under {{name}}",
+      "moveTop": "Flytta till översta nivån",
+      "missingCode": "(en kod som inte längre finns i projektet)",
+      "missingDocument": "(ett dokument som inte längre finns i projektet)",
+      "reason": "AI:ns motivering: {{reason}}",
+      "alsoApproves_one": "Om du godkänner detta godkänns också den nya kod som behövs.",
+      "alsoApproves_other": "Om du godkänner detta godkänns också de {{count}} nya koder som behövs.",
+      "failed": "Kunde inte göras: {{why}}",
+      "showInDocument": "Visa i dokumentet",
+      "status": {
+        "approved": "Godkänd",
+        "denied": "Avvisad",
+        "failed": "Inte gjord",
+        "pending": "Att granska"
+      },
+      "appsOff": "AI-appar på den här datorn kan inte använda Magnolia än: tillåt dem i Inställningar. Sedan visas de koder och kodningar som Claude Desktop (eller en annan AI-app) föreslår här, så att du kan godkänna eller avvisa dem.",
+      "position": "{{n}} av {{count}}",
+      "listLabel": "Föreslagna ändringar",
+      "viewFocused": "Fokuserad",
+      "viewList": "Lista",
+      "keyApprove": "W",
+      "keyReject": "Q",
+      "keysMove": "↑ ↓ för att flytta",
+      "keysList": "↑ ↓ för att flytta · → för att öppna i dokumentet · Blanksteg för att öppna eller stänga",
+      "back": "Tillbaka till granskning"
+    },
+    "apps": {
+      "allow": "Låt AI-appar på den här datorn använda Magnolia",
+      "addToClaude": "Lägg till Magnolia i Claude Desktop",
+      "added": "Tillagt. Avsluta och öppna Claude Desktop igen, så visas Magnolia under Connectors.",
+      "noClaude": "Claude Desktop är inte installerat på den här datorn.",
+      "badSettings": "Magnolia kunde inte läsa inställningsfilen för Claude Desktop och lämnade den därför som den var. Lägg till Magnolia manuellt (se Andra appar).",
+      "addFailed": "Magnolia kunde inte ändra inställningarna för Claude Desktop ({{detail}}).",
+      "otherApps": "Andra appar",
+      "otherAppsText": "Lägg till detta i en annan apps inställningar för MCP-servrar:"
+    },
+    "addedBy": "[Tillagd av {{app}} den {{date}} kl. {{time}}]",
+    "codedWithAi": "Kodad med AI-assistans"
+  },
+  "geo": {
+    "editLocation": "Redigera plats",
+    "editLocationEllipsis": "Redigera plats…",
+    "searchPlaceholder": "Sök efter en adress eller plats",
+    "search": "Sök",
+    "searching": "Söker…",
+    "results": "Hittade platser",
+    "noResults": "Inga platser hittades. Prova en annan stavning eller lägg till landet.",
+    "offlineSearch": "Kan inte söka efter platser: ingen internetanslutning.",
+    "searchFailed": "Det gick inte att söka efter platser just nu. Försök igen om en stund.",
+    "region": "Region",
+    "point": "Punkt",
+    "mapLabel": "Karta: klicka för att placera platsen",
+    "lookingUp": "Slår upp adressen…",
+    "removeLocation": "Ta bort plats",
+    "noLocation": "Ingen plats",
+    "offline": "Ingen internetanslutning: kartan kan inte visas. Sparade platser behålls, och filtrering efter dem fungerar fortfarande.",
+    "pinTitle": "Plats: {{name}}",
+    "node": {
+      "modeLabel": "Villkor",
+      "inside": "Inom",
+      "within": "Inom ett avstånd från",
+      "has": "Har en plats",
+      "none": "Har ingen plats",
+      "distance": "Avstånd",
+      "km": "km",
+      "preview": "Karta över {{name}}",
+      "insideName": "Inom {{place}}",
+      "withinName": "Inom {{km}} km från {{place}}"
+    },
+    "showMap": "Visa karta",
+    "showMapTitle": "Visa på en karta var dokumenten i de här resultaten kommer ifrån",
+    "resultsMap": {
+      "title": "Resultatkarta",
+      "with_one": "{{count}} resultat med plats",
+      "with_other": "{{count}} resultat med plats",
+      "without_one": "{{count}} resultat utan plats",
+      "without_other": "{{count}} resultat utan plats",
+      "mapLabel": "Karta över var dokumenten i resultaten kommer ifrån",
+      "showResults": "Visa dokumentets resultat i Sökresultat"
+    }
   }
 }

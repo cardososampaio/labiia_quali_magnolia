@@ -1,55 +1,53 @@
 //! Magnolia desktop app: a Tauri shell around the React renderer, with all
 //! project I/O, conversion and system integration in Rust.
 
+pub mod mcp;
+mod access;
 mod automation;
 mod commands;
+mod geocode;
 mod i18n;
 mod labiia;
+#[cfg(target_os = "linux")]
+mod linux;
+mod logging;
+mod media;
 mod menu;
 mod print;
 mod state;
 mod storage;
 mod updater;
+#[cfg(target_os = "windows")]
+mod win32;
 mod windows;
 mod zotero;
 
 use state::AppState;
 use tauri::{AppHandle, Manager, RunEvent};
 
-/// A .qdpx path from the command line (Windows/Linux file association, or a
-/// dev launch with a path appended).
-fn qdpx_from_args(args: &[String]) -> Option<String> {
+/// A .qdpx path from the command line (Windows/Linux file association, or
+/// `magnolia project.qdpx` in a terminal), made absolute against `cwd`, the
+/// folder it was started in: a second launch hands its arguments to the
+/// running Magnolia, whose own folder is somewhere else.
+fn qdpx_from_args(args: &[String], cwd: &std::path::Path) -> Option<String> {
     args.iter()
         .skip(1)
-        .find(|a| a.to_lowercase().ends_with(".qdpx") && std::path::Path::new(a).exists())
-        .cloned()
+        .filter(|a| a.to_lowercase().ends_with(".qdpx"))
+        .map(|a| cwd.join(a))
+        .find(|p| p.is_file())
+        .map(|p| p.to_string_lossy().into_owned())
 }
 
 fn open_path(app: &AppHandle, path: String) {
     windows::open_project_in_main(app, &path);
 }
 
-/// labiia_quali: macOS hands over a project opened from the Finder before
-/// setup has run, when the data folder (where window sizes are kept) isn't
-/// known yet, so opening the window then made the program abort. Such
-/// projects wait here and open once setup is done.
-#[cfg(target_os = "macos")]
-static SETUP_DONE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
-#[cfg(target_os = "macos")]
-static FINDER_OPENS: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
-
-/// Projects the Finder asked to open before setup ended.
-#[cfg(target_os = "macos")]
-fn finder_opens_before_setup() -> Vec<String> {
-    SETUP_DONE.store(true, std::sync::atomic::Ordering::SeqCst);
-    std::mem::take(&mut *FINDER_OPENS.lock().unwrap())
-}
-
-/// Elsewhere a project to open comes on the command line instead.
-#[cfg(not(target_os = "macos"))]
-fn finder_opens_before_setup() -> Vec<String> {
-    Vec::new()
-}
+/// Finder opens that arrive before `setup` has run. macOS delivers the
+/// double-clicked file as `RunEvent::Opened` before the app has finished
+/// launching, when storage, preferences and the menu aren't set up yet —
+/// opening a window then panicked (storage::init not called), which
+/// macOS reports as a crash. `None` once setup is done.
+static EARLY_OPENS: std::sync::Mutex<Option<Vec<String>>> = std::sync::Mutex::new(Some(Vec::new()));
 
 /// Underline misspelt words as you type, in every window. WebKit checks
 /// spelling while typing only when its `WebContinuousSpellCheckingEnabled`
@@ -78,10 +76,10 @@ pub fn run() {
     let builder = if automation::active() {
         builder
     } else {
-        builder.plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
+        builder.plugin(tauri_plugin_single_instance::init(|app, args, cwd| {
             // A second launch (e.g. double-clicking another .qdpx on
             // Windows/Linux) hands its arguments to this instance.
-            match qdpx_from_args(&args) {
+            match qdpx_from_args(&args, std::path::Path::new(&cwd)) {
                 Some(path) => open_path(app, path),
                 None => {
                     if let Some(w) = app
@@ -109,27 +107,54 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(AppState::default())
         .register_uri_scheme_protocol(print::SCHEME, |_ctx, request| {
-            let body = print::serve(request.uri().path());
             let builder =
                 tauri::http::Response::builder().header("Content-Type", "text/html; charset=utf-8");
-            match body {
-                Some(html) => builder.status(200).body(html.into_bytes()),
+            match print::serve(request.uri().path()) {
+                Some((html, csp)) => builder
+                    .header("Content-Security-Policy", csp)
+                    .status(200)
+                    .body(html.into_bytes()),
                 None => builder.status(404).body(Vec::new()),
             }
             .unwrap()
         })
+        .register_asynchronous_uri_scheme_protocol(media::SCHEME, |ctx, request, responder| {
+            media::handle(ctx.app_handle(), request, responder)
+        })
         .on_menu_event(|app, event| menu::handle_event(app, event.id().as_ref()))
+        .on_page_load(|webview, payload| {
+            #[cfg(target_os = "linux")]
+            if matches!(payload.event(), tauri::webview::PageLoadEvent::Started) {
+                linux::setup_webview(webview);
+            }
+            #[cfg(target_os = "windows")]
+            if matches!(payload.event(), tauri::webview::PageLoadEvent::Started) {
+                win32::setup_webview(webview);
+            }
+            #[cfg(target_os = "macos")]
+            let _ = (webview, payload);
+        })
         .invoke_handler(tauri::generate_handler![
+            mcp::mcp_reply,
+            mcp::mcp_set_enabled,
+            mcp::mcp_connector_settings,
+            mcp::mcp_add_to_claude_desktop,
+            mcp::mcp_claude_desktop_found,
             commands::open_external,
+            commands::diagnostics_info,
             commands::open_project,
             zotero::zotero_get,
             zotero::zotero_file_path,
+            geocode::geocode_search,
+            geocode::geocode_reverse,
             commands::pick_project_file,
             commands::pick_project_files,
             commands::open_project_path,
             commands::set_active_project_path,
             commands::get_file_size,
             commands::read_media,
+            media::media_size,
+            media::read_media_range,
             commands::read_checkout_marker,
             commands::check_out_project,
             commands::check_in_project,
@@ -138,11 +163,15 @@ pub fn run() {
             commands::import_merge_binary,
             commands::read_compare_binary,
             commands::save_project,
+            commands::confirm_losing_changes,
+            commands::show_message,
+            commands::ask_confirm,
             commands::save_project_as,
             commands::create_project_copy,
             commands::create_new_project_file,
             commands::pick_import_files,
             commands::read_text_files,
+            commands::dropped_file_path,
             commands::read_dropped_file,
             commands::reimport_document,
             commands::import_transcript,
@@ -157,15 +186,19 @@ pub fn run() {
             commands::update_query_results_window,
             commands::query_results_popped_out,
             commands::update_intercoder_results_window,
+            commands::update_results_map_window,
             commands::close_child_window,
             commands::update_memos_window,
             commands::get_window_data,
             commands::drain_queued_events,
             commands::raise_other_windows,
             commands::focus_main_window,
+            commands::quit_app,
             commands::update_panel_visibility,
             commands::flush_complete,
+            commands::close_memo_windows,
             commands::flush_heartbeat,
+            commands::flush_cancelled,
             commands::window_title_changed,
             commands::get_recent_projects,
             commands::track_recent_project,
@@ -209,27 +242,39 @@ pub fn run() {
             automation::automation_input,
             automation::automation_window_frame,
             automation::automation_set_position,
+            automation::automation_grant,
         ])
         .setup(|app| {
+            // An automated run works alongside whatever the user is doing:
+            // on macOS it's an accessory app, so its windows don't make it
+            // the active app or take the focus.
+            #[cfg(target_os = "macos")]
+            if automation::active() {
+                app.set_activation_policy(tauri::ActivationPolicy::Accessory);
+            }
             storage::init(app.handle());
             // labiia_quali: the log file and the crash record (Help → Program diagnostics).
             labiia::diagnostics::init(app.handle());
+            // Before anything that might have something to report: until
+            // now log::warn! and friends go nowhere (logging.rs).
+            logging::init(&app.package_info().version.to_string());
             i18n::init_from_preferences(&storage::load_preferences());
+            // AI apps on this computer may use Magnolia (Preferences → AI
+            // Assistance): listen for them.
+            if storage::load_preferences().get("aiAppsEnabled") == Some(&serde_json::Value::Bool(true)) {
+                mcp::set_enabled(app.handle(), true);
+            }
             i18n::install_core_translator();
+            windows::listen_for_memo_cancel(app.handle());
             updater::preview_at_launch(app.handle());
             menu::rebuild(app.handle());
             // Launched by double-clicking a project (or with a path argument):
             // skip the welcome screen.
             let args: Vec<String> = std::env::args().collect();
-            let finder_opens = finder_opens_before_setup(); // labiia_quali
-            match qdpx_from_args(&args) {
+            let early = EARLY_OPENS.lock().unwrap().take().unwrap_or_default();
+            let cwd = std::env::current_dir().unwrap_or_default();
+            match qdpx_from_args(&args, &cwd).or_else(|| early.last().cloned()) {
                 Some(path) => open_path(app.handle(), path),
-                // labiia_quali: a project opened from the Finder during launch.
-                None if !finder_opens.is_empty() => {
-                    for path in finder_opens {
-                        open_path(app.handle(), path);
-                    }
-                }
                 None => {
                     // macOS delivers Finder opens as RunEvent::Opened right
                     // after launch; give it a moment before showing welcome.
@@ -258,11 +303,10 @@ pub fn run() {
                         .is_some_and(|e| e.eq_ignore_ascii_case("qdpx"))
                 {
                     let path = path.to_string_lossy().into_owned();
-                    // labiia_quali: before setup, wait for it (see FINDER_OPENS).
-                    if SETUP_DONE.load(std::sync::atomic::Ordering::SeqCst) {
-                        open_path(app, path);
+                    if let Some(early) = EARLY_OPENS.lock().unwrap().as_mut() {
+                        early.push(path);
                     } else {
-                        FINDER_OPENS.lock().unwrap().push(path);
+                        open_path(app, path);
                     }
                 }
             }
@@ -284,16 +328,38 @@ pub fn run() {
         RunEvent::ExitRequested { api, code, .. } => {
             let ui = app.state::<AppState>();
             let quitting = ui.ui.lock().unwrap().is_quitting;
-            if code.is_none() && !quitting {
+            if code.is_none() && (!quitting || updater::installing()) {
                 // The last window closed during main → welcome churn, or on
                 // macOS where apps outlive their windows: stay alive. Real
                 // quits go through windows::quit, which flushes first and
-                // exits with an explicit code.
+                // exits with an explicit code — after installing a
+                // downloaded update, which runs on a thread of its own
+                // once the windows have gone.
                 api.prevent_exit();
             }
         }
         // labiia_quali: stop the lexical helper and any R it started.
-        RunEvent::Exit => labiia::helper::shutdown(),
+        // Quitting: AI apps can't reach this Magnolia any more, so don't
+        // leave them its address. labiia_quali: and stop the lexical helper
+        // and any R it started.
+        RunEvent::Exit => {
+            mcp::stop_listening();
+            labiia::helper::shutdown();
+        }
         _ => {}
     });
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn a_project_argument_is_found_from_the_folder_it_was_given_in() {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::write(dir.path().join("Study.QDPX"), b"").unwrap();
+        let args = ["magnolia".to_string(), "--flag".to_string(), "Study.QDPX".to_string()];
+        let found = super::qdpx_from_args(&args, dir.path()).unwrap();
+        assert_eq!(std::path::Path::new(&found), dir.path().join("Study.QDPX"));
+        // Not there (relative to some other folder): nothing to open.
+        assert!(super::qdpx_from_args(&args, std::path::Path::new("/nonexistent")).is_none());
+    }
 }

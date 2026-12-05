@@ -3,7 +3,58 @@
 As novidades do Magnolia, em que o labiia_quali se baseia, estão em
 [CHANGELOG.md](CHANGELOG.md).
 
-## Próxima versão (ainda sem instalador)
+## 0.4.0
+
+Esta versão passa a se basear no Magnolia atual (2.3.1 e as correções
+publicadas depois dela), em vez do Magnolia 2.2. Tudo o que é próprio do
+labiia_quali continua igual.
+
+### Novidades vindas do Magnolia
+- **Assistência de IA** (aba Análises → Assistência de IA, e Preferências → Assistência de IA).
+  O Claude Desktop, ou outro aplicativo de IA no computador, lê o projeto
+  aberto e propõe códigos e codificações. Nada muda sem você: cada proposta
+  aparece no Visualizador da Assistência de IA, para aprovar ou recusar. O
+  labiia_quali entra no Claude Desktop com o nome próprio, sem mexer numa
+  conexão do Magnolia que já exista.
+- **Desfazer e Refazer valem para o projeto inteiro** (Editar → Desfazer),
+  não só para o texto que se está digitando.
+- **Relatórios com pré-visualização** ao lado das escolhas.
+- **Localização dos documentos e mapa dos resultados** de uma consulta.
+- **Diagnóstico mais completo:** os avisos e erros internos do programa
+  passam a ser registrados.
+
+### Correções vindas do Magnolia
+- Um projeto danificado ou adulterado não derruba o programa nem consegue
+  ler arquivos do computador.
+- O que se edita enquanto o projeto está sendo salvo também é salvo; fechar
+  espera o salvamento e as janelas de memorando; um projeto não pode ser
+  gravado por cima de outro.
+- Salvar espera um arquivo preso por outro programa e mantém as permissões
+  do arquivo.
+- Os atalhos do menu e o F11 passam a funcionar no Windows, e Ctrl + clique
+  acrescenta à seleção.
+- Memorandos não perdem o que ainda não foi salvo; PDFs liberam memória e
+  mantêm a posição na tela; a busca encontra frases.
+- Bibliotecas com falhas de segurança conhecidas foram atualizadas.
+
+### Mudanças
+- **Somar todos os níveis vem ligado.** O número de um código com subcódigos
+  passa a contar os trechos de todos os níveis abaixo dele, também nos
+  projetos que já existem. As escolhas feitas código a código pelo botão
+  direito continuam valendo, e Somar subcódigos pode ser desligado no botão
+  de visualização do painel Códigos.
+- **A caixa de mesclar diz qual código fica:** "Mesclar X em Y? Fica Y, e X
+  sai da lista." Fica sempre o código em que se solta o arrastado.
+- **Características dentro de um Atributo são gravadas no formato padrão
+  REFI-QDA**, como variáveis, o que ajuda a abrir o projeto em outros
+  programas. Um projeto salvo na 0.4.0 e aberto na 0.3.2 não mostra essas
+  Características; projetos da 0.3.2 abrem normalmente na 0.4.0.
+- Vídeos `.avi` deixam de ser importados (só tocavam no Linux).
+
+### Correções
+- **O menu do botão direito no código não fica mais cortado.** Ele é
+  desenhado sobre a janela inteira e, numa janela mais baixa que ele, passa
+  a rolar, para que os últimos itens (como Excluir) continuem ao alcance.
 
 ### Mudanças
 - **Somar todos os níveis vem ligado.** O número de um código com subcódigos

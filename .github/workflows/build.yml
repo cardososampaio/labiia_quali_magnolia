@@ -42,6 +42,7 @@ jobs:
       - name: Interface and helper typecheck and tests
         run: |
           npm run typecheck
+          npm run lint
           npx vitest run
 
       - name: Core tests (QDPX, converters, codebooks, lexical results)
@@ -49,3 +50,22 @@ jobs:
 
       - name: Build the app
         run: npx tauri build --no-bundle
+
+      # The app itself, driven as a user drives it (e2e/README.md), in a
+      # development build (automation is compiled out of release builds).
+      # Linux has no screen here, so it gets a virtual one.
+      - name: End-to-end tests
+        shell: bash
+        run: |
+          cargo build -p magnolia
+          ${{ runner.os == 'Linux' && 'xvfb-run -a' || '' }} node e2e/run.mjs
+
+      # PDF export again with the system in Spanish: GTK's print-to-file
+      # printer has a translated name, and Magnolia once asked for it by its
+      # English one, so no PDF was made (GitHub #38).
+      - name: PDF export in another language (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          sudo apt-get install -y language-pack-es-base language-pack-gnome-es-base
+          LANGUAGE=es LANG=es_ES.UTF-8 LC_ALL=es_ES.UTF-8 xvfb-run -a node e2e/run.mjs pdf-export

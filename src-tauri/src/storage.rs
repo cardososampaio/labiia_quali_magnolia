@@ -39,14 +39,43 @@ fn read_json(name: &str) -> Option<Value> {
     serde_json::from_slice(&std::fs::read(file(name)).ok()?).ok()
 }
 
-fn write_json(name: &str, v: &Value, pretty: bool) {
+/// Write `name` whole (see write_atomically). A failure is logged and
+/// returned; the file keeps its old contents.
+fn write_json(name: &str, v: &Value, pretty: bool) -> std::io::Result<()> {
     let text = if pretty {
         serde_json::to_string_pretty(v)
     } else {
         serde_json::to_string(v)
     }
     .unwrap_or_default();
-    let _ = std::fs::write(file(name), text);
+    write_atomically(&file(name), text.as_bytes()).inspect_err(|e| log::warn!("could not save {name}: {e}"))
+}
+
+/// Replace `path` with `bytes` all at once: write a temporary file beside
+/// it, flush it to disk, then move it over (`util::replace_file`, which
+/// waits out another program holding the file open on Windows). A crash or
+/// a full disk leaves the old file whole rather than half-written (and,
+/// for the preferences, the user's name — the project lock's identity —
+/// lost with it).
+fn write_atomically(path: &std::path::Path, bytes: &[u8]) -> std::io::Result<()> {
+    use std::io::Write;
+    use std::sync::atomic::{AtomicU64, Ordering};
+    static NEXT: AtomicU64 = AtomicU64::new(0);
+    let tmp = path.with_extension(format!(
+        "{}.{}.tmp",
+        std::process::id(),
+        NEXT.fetch_add(1, Ordering::Relaxed)
+    ));
+    let result = (|| {
+        let mut f = std::fs::File::create(&tmp)?;
+        f.write_all(bytes)?;
+        f.sync_all()?;
+        magnolia_core::util::replace_file(&tmp, path)
+    })();
+    if result.is_err() {
+        let _ = std::fs::remove_file(&tmp);
+    }
+    result
 }
 
 // ── Preferences ──
@@ -57,14 +86,17 @@ pub fn load_preferences() -> Value {
     let mut prefs = read_json(PREFS).unwrap_or(Value::Null);
     // labiia_quali: 0.1.x preferences open with the ribbon.
     if crate::labiia::prefs::migrate(&mut prefs) {
-        write_json(PREFS, &prefs, true);
+        // A migration that cannot be saved is done again at the next launch.
+        let _ = write_json(PREFS, &prefs, true);
     }
     prefs
 }
 
-pub fn save_preferences(prefs: &Value) {
+/// Save the preferences; the error, if they couldn't be (the user is told:
+/// a change that isn't saved is gone at the next launch).
+pub fn save_preferences(prefs: &Value) -> std::io::Result<()> {
     // labiia_quali: mark the file as saved by this version.
-    write_json(PREFS, &crate::labiia::prefs::stamp(prefs), true);
+    write_json(PREFS, &crate::labiia::prefs::stamp(prefs), true)
 }
 
 /// The user's display name, stamped into magnolia-editor.json on save.
@@ -98,7 +130,7 @@ pub fn load_recent_projects() -> Vec<Value> {
 }
 
 fn save_recents(list: &[Value]) {
-    write_json(RECENTS, &Value::Array(list.to_vec()), false);
+    let _ = write_json(RECENTS, &Value::Array(list.to_vec()), false);
 }
 
 pub fn track_recent_project(name: &str, path: &str) {
@@ -109,6 +141,13 @@ pub fn track_recent_project(name: &str, path: &str) {
     list.insert(0, json!({ "name": name, "path": path }));
     list.truncate(10);
     save_recents(&list);
+}
+
+/// Whether `path` is on the recent list, as the welcome window shows it.
+pub fn is_recent_project(path: &str) -> bool {
+    load_recent_projects()
+        .iter()
+        .any(|r| r.get("path").and_then(Value::as_str) == Some(path))
 }
 
 /// Drop entries whose file no longer exists and return the live ones.
@@ -159,7 +198,7 @@ pub fn set_last_import_dir(project: Option<&str>, dir: &Path) {
         .filter(Value::is_object)
         .unwrap_or(json!({}));
     all[project] = dir.to_string_lossy().into();
-    write_json(IMPORT_DIRS, &all, true);
+    let _ = write_json(IMPORT_DIRS, &all, true);
 }
 
 // ── Window layout ──
@@ -177,7 +216,7 @@ pub fn query_results_popped_out() -> bool {
 }
 
 pub fn set_query_results_popped_out(popped_out: bool) {
-    write_json(WINDOW_LAYOUT, &json!({ "queryResultsPoppedOut": popped_out }), true);
+    let _ = write_json(WINDOW_LAYOUT, &json!({ "queryResultsPoppedOut": popped_out }), true);
 }
 
 /// Each remembered window's last size in points (windows.rs).
@@ -191,7 +230,7 @@ pub fn window_sizes() -> serde_json::Map<String, Value> {
 }
 
 pub fn save_window_sizes(sizes: &serde_json::Map<String, Value>) {
-    write_json(WINDOW_SIZES, &Value::Object(sizes.clone()), true);
+    let _ = write_json(WINDOW_SIZES, &Value::Object(sizes.clone()), true);
 }
 
 // ── Updater state ──
@@ -206,5 +245,30 @@ pub fn skipped_version() -> Option<String> {
 }
 
 pub fn set_skipped_version(v: &str) {
-    write_json(UPDATE_STATE, &json!({ "skippedVersion": v }), true);
+    let _ = write_json(UPDATE_STATE, &json!({ "skippedVersion": v }), true);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::write_atomically;
+
+    #[test]
+    fn replaces_the_file_whole_and_leaves_nothing_behind() {
+        let d = tempfile::tempdir().unwrap();
+        let path = d.path().join("magnolia-preferences.json");
+        std::fs::write(&path, "old").unwrap();
+        write_atomically(&path, b"{\"new\":true}").unwrap();
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), "{\"new\":true}");
+        let names: Vec<_> = std::fs::read_dir(d.path()).unwrap().map(|e| e.unwrap().file_name()).collect();
+        assert_eq!(names.len(), 1, "{names:?}");
+    }
+
+    #[test]
+    fn a_failed_write_keeps_the_old_file() {
+        let d = tempfile::tempdir().unwrap();
+        // The target's folder is missing: the write fails before any rename.
+        let path = d.path().join("gone").join("prefs.json");
+        assert!(write_atomically(&path, b"x").is_err());
+        assert!(!path.exists());
+    }
 }

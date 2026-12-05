@@ -1,6 +1,6 @@
 [package]
 name = "magnolia"
-version = "0.3.2"
+version = "0.4.0"
 description = "labiia_quali: qualitative data analysis, based on Magnolia"
 authors = ["Cale Davis <cale@caledavis.eu>"]
 license = "EUPL-1.2"
@@ -9,7 +9,7 @@ edition = "2024"
 
 [lib]
 name = "magnolia_lib"
-crate-type = ["staticlib", "cdylib", "rlib"]
+crate-type = ["cdylib", "rlib"]
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
@@ -33,16 +33,27 @@ lopdf = "0.46"
 resvg = "0.45"
 urlencoding = "2"
 encoding_rs = "0.8.42" # labiia_quali: plain-text files saved in the old Windows encoding
+# Place search for geotags (geocode.rs): the same HTTP client and TLS the
+# updater already brings in.
+reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "system-proxy"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std"] }
 icu_plurals = "2.4"
 icu_decimal = "2.4"
 icu_locale_core = "2.4"
 fixed_decimal = "0.7.3"
 tauri-plugin-window-state = "2"
+# AI apps on this computer (mcp.rs): the listener, and the connector's
+# random token.
+dirs = "6"
+uuid = { version = "1", features = ["v4"] }
+tokio = { version = "1", features = ["net", "io-util", "time", "sync"] }
+# A private folder for the PDF being printed (print/mod.rs).
+tempfile = "3.27.0"
 
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2 = "0.6"
 objc2-foundation = { version = "0.3", features = ["NSString", "NSURL", "NSArray", "NSDictionary", "NSValue", "NSGeometry", "NSUserDefaults"] }
-objc2-app-kit = { version = "0.3", features = ["NSPrintInfo", "NSPrintOperation", "NSView", "NSWindow", "NSResponder", "NSApplication", "NSButton", "NSControl"] }
+objc2-app-kit = { version = "0.3", features = ["NSPrintInfo", "NSPrintOperation", "NSView", "NSWindow", "NSResponder", "NSApplication", "NSButton", "NSControl", "NSPasteboard"] }
 objc2-web-kit = { version = "0.3", features = ["WKWebView", "objc2-app-kit"] }
 
 # labiia_quali: stopping the helper's process group when the app quits (labiia/helper.rs).

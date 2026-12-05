@@ -158,6 +158,8 @@ export function NetworkTextView({ data: initial, onChange }: { data: NetworkData
     () => (style.resolution === null ? new Map(data.nodes.map((n) => [n.id, n.community])) : recompute(lg, style.resolution)),
     [data, lg, style.resolution]
   )
+  // Only the merges and moves change the communities, not the other style choices.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const comm = useMemo(() => applyEdits(base, style), [base, style.merged, style.moved])
   const editedCommunities = style.resolution !== null || Object.keys(style.merged).length > 0 || Object.keys(style.moved).length > 0
   const modularity = useMemo(() => (editedCommunities ? partitionModularity(lg, comm) : data.stats.modularity), [editedCommunities, lg, comm, data])

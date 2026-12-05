@@ -4,22 +4,19 @@ import { Markdown, markdownToHtml } from '../Markdown'
 import { MarkdownEditor } from '../MarkdownEditor'
 import { Icon, faChevronDown, faChevronRight } from '../Icon'
 import type { Code, CodebookInitData } from '../../models/types'
+import { noteWindowProject, sendCodebookUpdate } from '../to-main-window'
 import { exportPdfWithHeader, buildPdfDocument, escHtml } from '../../utils/pdf-export'
 import { modKey, isMac } from '../../utils/platform'
 import { useCodeColourPresets } from '../../utils/code-colours'
 import { useClampedMenuPosition } from '../../utils/use-clamped-menu-position'
 import { useTranslation } from 'react-i18next'
 import { t, formatDateTime, formatNumber } from '../../i18n'
-import { useCodebookImport } from './CodebookOutlineDialog'
-
-function flattenCodes(codes: Code[]): Code[] {
-  const result: Code[] = []
-  for (const c of codes) {
-    result.push(c)
-    result.push(...flattenCodes(c.children))
-  }
-  return result
-}
+import { flattenCodes } from '../../utils/code-tree'
+import type { CodeMenuAction } from '../../models/window-messages'
+import { useTreeKeyboard } from '../../utils/use-tree-keyboard'
+import { keyActivate } from '../../utils/key-activate'
+import { reportExportFailure } from '../../utils/report-export-failure'
+import { useCodebookImport } from './CodebookOutlineDialog' // labiia_quali
 
 /** A row of the code list, drawn exactly like a row of the Codes pane
  *  (CodeTreeItem in CodeBrowser.tsx): chevron slot, colour pip, name,
@@ -79,6 +76,10 @@ function CompactCodeEntry({
           onSelectCode(code.guid)
         }}
         onDoubleClick={() => onEditCode(code.guid)}
+        role="treeitem"
+        aria-level={depth + 1}
+        aria-selected={selectedGuid === code.guid}
+        aria-expanded={code.children.length > 0 ? expanded : undefined}
         onContextMenu={(e) => {
           e.preventDefault()
           e.stopPropagation()
@@ -88,6 +89,7 @@ function CompactCodeEntry({
         title={t('common.doubleClickToEdit')}
       >
         <span
+          data-tree-toggle
           onClick={code.children.length > 0 ? (e) => {
             e.stopPropagation()
             setExpanded(!expanded)
@@ -179,6 +181,7 @@ function EditCodeDialog({
           <div style={{ position: 'relative', flexShrink: 0 }}>
             <span
               className="color-pip"
+              {...keyActivate({ label: t('codes.changeColor'), expanded: showColorPicker })}
               onClick={() => setShowColorPicker((v) => !v)}
               style={{
                 background: color,
@@ -211,6 +214,7 @@ function EditCodeDialog({
                 {colourPresets.map((c) => (
                   <div
                     key={c}
+                    {...keyActivate({ label: `${t('codes.changeColor')} ${c}` })}
                     onClick={() => {
                       setColor(c)
                       setShowColorPicker(false)
@@ -263,6 +267,7 @@ function EditCodeDialog({
             {t('codes.description')}
           </label>
           <MarkdownEditor
+            label={t('codes.description')}
             value={memo}
             onChange={setMemo}
           />
@@ -386,6 +391,7 @@ const HEADER_BUTTON: React.CSSProperties = { fontSize: 11, padding: '2px 8px', t
 
 export function CodebookWindow() {
   const { t } = useTranslation()
+  const codeTree = useTreeKeyboard(t('panes.codes'))
   const [codes, setCodes] = useState<Code[]>([])
   const [codeCounts, setCodeCounts] = useState<Record<string, number>>({})
   // The right-click menu, the code being renamed in place and the code
@@ -401,6 +407,7 @@ export function CodebookWindow() {
   const allCodes = flattenCodes(codes)
 
   const applyInitData = useCallback((initData: CodebookInitData) => {
+    noteWindowProject(initData)
     if (initData.theme !== undefined) {
       document.documentElement.setAttribute('data-theme', initData.theme)
     }
@@ -413,7 +420,7 @@ export function CodebookWindow() {
   }, [])
 
   useEffect(() => {
-    window.api.getCodebookData().then((initData) => {
+    void window.api.getCodebookData().then((initData) => {
       if (initData) applyInitData(initData)
     })
     const unsub = window.api.onCodebookData((initData) => {
@@ -438,17 +445,19 @@ export function CodebookWindow() {
 
   const handleSaveCode = useCallback((guid: string, name: string, color: string, description: string, hotkey: number | undefined) => {
     setCodes((prev) => updateCodeInTree(prev, guid, (c) => ({ ...c, name, color, description, hotkey })))
-    window.api.sendCodebookUpdate('save-code', guid, name, color, description, hotkey)
+    sendCodebookUpdate('save-code', guid, name, color, description, hotkey)
     setEditingCodeGuid(null)
   }, [updateCodeInTree])
 
   const handleExportPdf = useCallback(async () => {
     const html = buildCodebookHtml(codes)
     await exportPdfWithHeader(html, t('codebook.title'))
-  }, [codes])
+  }, [codes, t])
 
+  // Like the menu's Export and Import Codebook, a file that can't be
+  // written or read says so, rather than nothing.
   const handleExportQdc = useCallback(async () => {
-    await window.api.exportCodebook(codes)
+    await window.api.exportCodebook(codes).catch(reportExportFailure)
   }, [codes])
 
   // labiia_quali: .qdc files and codebooks written in documents (with a preview).
@@ -458,7 +467,7 @@ export function CodebookWindow() {
       const newCodes = imported.filter((c) => !existingGuids.has(c.guid))
       return [...prev, ...newCodes]
     })
-    window.api.sendCodebookUpdate('merge-codes', imported)
+    sendCodebookUpdate('merge-codes', imported)
   })
 
   const selectedCode = selectedCodeGuid ? findCode(selectedCodeGuid) : null
@@ -475,7 +484,7 @@ export function CodebookWindow() {
               <span style={{ flex: 1 }}>{t('panes.codes')}</span>
               <span style={{ fontWeight: 400, letterSpacing: 0 }}>{formatNumber(allCodes.length)}</span>
             </div>
-            <div className="panel-content">
+            <div className="panel-content" {...codeTree}>
               {codes.length === 0 ? (
                 <div className="empty-state" style={{ padding: 20, textAlign: 'center', color: 'var(--text-muted)', fontSize: 'var(--font-size-sm)' }}>
                   {t('codes.empty')}
@@ -492,7 +501,7 @@ export function CodebookWindow() {
                     onEditCode={setEditingCodeGuid}
                     onSelectCode={setSelectedCodeGuid}
                     onContextMenu={(guid, x, y) => setContextMenu({ guid, x, y })}
-                    onRename={(guid, name) => window.api.sendCodebookUpdate('rename-code', guid, name)}
+                    onRename={(guid, name) => sendCodebookUpdate('rename-code', guid, name)}
                     onStopRenaming={() => setRenamingGuid(null)}
                   />
                 ))
@@ -524,9 +533,9 @@ export function CodebookWindow() {
 
       {contextMenu && (() => {
         const guid = contextMenu.guid
-        const send = (action: string, ...args: unknown[]) => {
+        const send = (action: CodeMenuAction) => {
           setContextMenu(null)
-          window.api.sendCodebookUpdate(action, guid, ...args)
+          sendCodebookUpdate(action, guid)
         }
         return (
           <>
@@ -551,7 +560,7 @@ export function CodebookWindow() {
       {colourGuid && (() => {
         const code = findCode(colourGuid)
         if (!code) return null
-        const recolor = (color: string) => window.api.sendCodebookUpdate('recolor-code', colourGuid, color)
+        const recolor = (color: string) => sendCodebookUpdate('recolor-code', colourGuid, color)
         return (
           <div className="modal-overlay" onClick={() => setColourGuid(null)} style={{ position: 'fixed' }}>
             <div className="modal" onClick={(e) => e.stopPropagation()} style={{ minWidth: 250 }}>
@@ -560,6 +569,7 @@ export function CodebookWindow() {
                 {colourPresets.map((c) => (
                   <div
                     key={c}
+                    {...keyActivate({ label: `${t('codes.changeColor')} ${c}` })}
                     onClick={() => { recolor(c); setColourGuid(null) }}
                     style={{
                       width: 28,

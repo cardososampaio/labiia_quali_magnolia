@@ -37,5 +37,5 @@ export async function importAnnotationsFor(
 export function reportAnnotations(total: AnnotationSummary): void {
   let message = total.found > 0 ? t('labiia.zotero.annotations.summary', { count: total.found }) : t('labiia.zotero.annotations.none')
   if (total.notFound > 0) message += '\n\n' + t('labiia.zotero.annotations.notFound', { count: total.notFound })
-  try { window.alert(message) } catch { /* no window (tests) */ }
+  try { void window.api.showMessage(message, 'info') } catch { /* no window (tests) */ }
 }

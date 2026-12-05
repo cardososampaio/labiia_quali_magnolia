@@ -7,13 +7,28 @@
     "beforeDevCommand": "npm run prepare:helper && npm run dev:web",
     "devUrl": "http://localhost:5173",
     "beforeBuildCommand": "node scripts/write-r-packages.mjs && npm run prepare:helper && npm run build:web",
+    "beforeBundleCommand": "node scripts/stage-appimage-gstreamer.mjs",
     "frontendDist": "../out/renderer"
   },
   "app": {
     "withGlobalTauri": false,
     "windows": [],
     "security": {
-      "csp": null
+      "csp": {
+        "default-src": "'self'",
+        "script-src": "'self' 'wasm-unsafe-eval'",
+        "style-src": "'self' 'unsafe-inline'",
+        "img-src": "'self' data: blob: https://tiles.openfreemap.org",
+        "media-src": "'self' blob: magnolia-media: http://magnolia-media.localhost http://127.0.0.1:*",
+        "font-src": "'self' data:",
+        "connect-src": "'self' ipc: http://ipc.localhost data: blob: https://tiles.openfreemap.org https://fonts.openmaptiles.org",
+        "worker-src": "'self' blob:",
+        "object-src": "'none'",
+        "frame-src": "'none'",
+        "base-uri": "'self'",
+        "form-action": "'none'"
+      },
+      "dangerousDisableAssetCspModification": ["style-src"]
     },
     "macOSPrivateApi": false
   },
@@ -76,7 +91,39 @@
       "binaries/labiia-node"
     ],
     "licenseFile": "../build/license.txt",
-    "publisher": "labiia_quali"
+    "publisher": "labiia_quali",
+    "linux": {
+      "appimage": {
+        "bundleMediaFramework": true,
+        "files": {
+          "/usr/share/common-licenses": "linux/licenses",
+          "/usr/share/doc": "../target/appimage-gstreamer/notices"
+        }
+      },
+      "deb": {
+        "section": "education",
+        "desktopTemplate": "linux/magnolia.desktop",
+        "files": {
+          "/usr/share/mime/packages/magnolia.xml": "linux/magnolia-mime.xml"
+        },
+        "recommends": [
+          "gstreamer1.0-plugins-good",
+          "gstreamer1.0-libav"
+        ],
+        "postInstallScript": "linux/postinst.sh"
+      },
+      "rpm": {
+        "desktopTemplate": "linux/magnolia.desktop",
+        "files": {
+          "/usr/share/mime/packages/magnolia.xml": "linux/magnolia-mime.xml"
+        },
+        "recommends": [
+          "gstreamer1-plugins-good",
+          "gstreamer1-plugin-libav"
+        ],
+        "postInstallScript": "linux/postinst.sh"
+      }
+    }
   },
   "plugins": {
     "updater": {

@@ -6,6 +6,8 @@ import ReactDOM from 'react-dom/client'
 import { MemosWindow } from './components/Memos/MemosWindow'
 import './styles/global.css'
 import './labiia/labiia-shell.css'
+// Keyboard and screen-reader access to the right-click menus.
+import './utils/keyboard-access'
 import { applyStoredAppearance, installAppearanceListeners } from './utils/apply-theme'
 
 // Prevent default drag/drop navigation
@@ -13,7 +15,7 @@ document.addEventListener('dragover', (e) => e.preventDefault())
 document.addEventListener('drop', (e) => e.preventDefault())
 
 // Apply the stored theme on first paint, then listen for live changes.
-applyStoredAppearance()
+void applyStoredAppearance()
 installAppearanceListeners()
 
 // The first frame is already in the user's language (see i18n/index.ts).

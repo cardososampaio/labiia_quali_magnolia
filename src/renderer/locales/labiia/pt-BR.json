@@ -6,7 +6,8 @@
   "app": {
     "step": {
       "tags": "Características"
-    }
+    },
+    "openFailed": "O labiia_quali não conseguiu abrir \"{{name}}\": {{error}}"
   },
   "common": {
     "tag": "Característica"
@@ -20,7 +21,8 @@
     "tip": {
       "tag": "Todos os documentos com uma determinada característica"
     },
-    "uncategorised": "Sem atributo"
+    "uncategorised": "Sem atributo",
+    "categoryLabel": "Atributo"
   },
   "framework": {
     "deletedCategory": "Atributo excluído",
@@ -60,13 +62,21 @@
         "noSources_other": "O labiia_quali não vai substituir “{{file}}”: este projeto não tem documentos, mas o arquivo contém {{count}} documentos. Isso geralmente significa que uma falha apagou os documentos depois que o arquivo foi aberto. Se quiser mesmo salvar um projeto vazio, use Salvar projeto como para salvá-lo em um novo arquivo.",
         "noText_many": "O labiia_quali não vai substituir “{{file}}”: o projeto tem {{count}} documentos, mas o texto de nenhum deles está carregado. Isso geralmente significa que o projeto não abriu por completo, e salvar agora apagaria o texto dos documentos. Abra o projeto de novo e, se o problema continuar, restaure-o de um backup.",
         "noText_one": "O labiia_quali não vai substituir “{{file}}”: o projeto tem {{count}} documento, mas o texto dele não está carregado. Isso geralmente significa que o projeto não abriu por completo, e salvar agora apagaria o texto do documento. Abra o projeto de novo e, se o problema continuar, restaure-o de um backup.",
-        "noText_other": "O labiia_quali não vai substituir “{{file}}”: o projeto tem {{count}} documentos, mas o texto de nenhum deles está carregado. Isso geralmente significa que o projeto não abriu por completo, e salvar agora apagaria o texto dos documentos. Abra o projeto de novo e, se o problema continuar, restaure-o de um backup."
+        "noText_other": "O labiia_quali não vai substituir “{{file}}”: o projeto tem {{count}} documentos, mas o texto de nenhum deles está carregado. Isso geralmente significa que o projeto não abriu por completo, e salvar agora apagaria o texto dos documentos. Abra o projeto de novo e, se o problema continuar, restaure-o de um backup.",
+        "newerFormat": "“{{file}}” foi salvo por uma versão mais recente do labiia_quali ({{savedBy}}). Esta versão pode mostrá-lo, mas não salvá-lo, para que nada do que a versão mais recente acrescentou se perca. Atualize o labiia_quali para trabalhar neste projeto.",
+        "badGuid": "O labiia_quali não vai salvar “{{file}}”: o documento “{{name}}” tem um identificador ({{guid}}) ausente, inválido ou compartilhado com outro documento, então não pode ser salvo com segurança. Reabra o projeto e tente de novo.",
+        "badExtension": "O labiia_quali não vai salvar “{{file}}”: o documento “{{name}}” tem um tipo de arquivo (“{{ext}}”) que não pode ser salvo com segurança. Reabra o projeto e tente de novo."
       },
       "decodeTiff": "Esta imagem TIFF está danificada ou em um formato que o labiia_quali não consegue ler. Tente salvá-la novamente como PNG ou JPEG.",
       "decodeHeic": "Esta foto HEIC está danificada ou em um formato que o labiia_quali não consegue ler. Tente exportá-la como JPEG.",
       "heicColourSpace": "Esta foto HEIC está danificada ou em um formato que o labiia_quali não consegue ler. Tente exportá-la como JPEG.",
       "heicMalformed": "Esta foto HEIC está danificada ou em um formato que o labiia_quali não consegue ler. Tente exportá-la como JPEG.",
-      "typesetFailed": "O labiia_quali não conseguiu diagramar este documento em páginas. Tente salvá-lo novamente no programa de origem, ou salvá-lo como PDF e importar esse arquivo."
+      "typesetFailed": "O labiia_quali não conseguiu diagramar este documento em páginas. Tente salvá-lo novamente no programa de origem, ou salvá-lo como PDF e importar esse arquivo.",
+      "qdpxTextTooLarge": "Este projeto contém em um só lugar (“{{entry}}”) mais texto do que o labiia_quali consegue abrir: mais de 512 MB. Nada no projeto foi alterado.",
+      "save": {
+        "noPermission": "O labiia_quali não tem permissão para alterar o arquivo do projeto nem a pasta em que ele está. Verifique se a pasta não está bloqueada ou somente leitura, ou salve uma cópia em outro lugar.",
+        "invalidXml": "O labiia_quali não conseguiu gravar este projeto corretamente ({{detail}}), então “{{file}}” foi mantido como estava. Informe este problema, por favor."
+      }
     },
     "import": {
       "unsupported": "O labiia_quali não pode importar arquivos .{{ext}}.",
@@ -86,6 +96,9 @@
     },
     "window": {
       "magnoliaUpdate": "Atualização do labiia_quali"
+    },
+    "print": {
+      "noFilePrinter": "O labiia_quali cria PDFs com a impressora “Imprimir em arquivo” do sistema e não a encontrou. Instale o suporte de impressão GTK do sistema e tente de novo."
     }
   },
   "preferences": {
@@ -96,7 +109,8 @@
   "prefs": {
     "paperSizeText": "Tamanho de página dos PDFs que o labiia_quali exporta (documentos codificados, resultados de consultas, livros de códigos, o diário de bordo e resumos de pesquisas).",
     "updateItself": "Se o labiia_quali não se atualizar sozinho, baixe a versão mais recente na página de versões.",
-    "updatesText": "O labiia_quali busca atualizações automaticamente em segundo plano. Se isso não funcionar no seu computador (por exemplo, em uma máquina gerenciada ou restrita), você pode buscar uma nova versão aqui a qualquer momento."
+    "updatesText": "O labiia_quali busca atualizações automaticamente em segundo plano. Se isso não funcionar no seu computador (por exemplo, em uma máquina gerenciada ou restrita), você pode buscar uma nova versão aqui a qualquer momento.",
+    "saveFailed": "O labiia_quali não conseguiu salvar suas preferências, então esta alteração não será mantida na próxima vez que o labiia_quali abrir.\n\n{{detail}}"
   },
   "results": {
     "selectDocsTitle": "Seleciona no painel de documentos todos os documentos e respondentes destes resultados — depois arraste uma característica para eles para atribuí-la a todos de uma vez"
@@ -137,7 +151,6 @@
   },
   "toolbar": {
     "groupMagnolia": "labiia_quali",
-    "licenceDescription": "A licença do labiia_quali (EUPL-1.2, a mesma do Magnolia, em que ele se baseia) e os créditos das bibliotecas incluídas.",
     "manualDescription": "Abra o manual do usuário do labiia_quali no navegador.",
     "tags": "Características",
     "tagsTitle": "Gerenciar características",
@@ -159,5 +172,38 @@
     "notRunning": "O labiia_quali não consegue acessar o Zotero. Abra o Zotero neste computador e tente novamente.",
     "tooOld": "Esta versão do Zotero não consegue compartilhar a biblioteca. O labiia_quali precisa do Zotero 7 ou posterior.",
     "unsupportedFile": "O labiia_quali não consegue importar este tipo de arquivo"
+  },
+  "media": {
+    "cantPlayLinux": "O labiia_quali reproduz gravações com os codecs GStreamer do sistema. Instale-os (no Debian e no Ubuntu: gstreamer1.0-libav e gstreamer1.0-plugins-good) e abra o documento novamente.",
+    "cantPlayAppImage": "O AppImage só reproduz os formatos que traz consigo. Instalado pelo pacote .deb ou .rpm, o labiia_quali usa os codecs do seu sistema, aos quais você pode adicionar outros."
+  },
+  "saveFailed": {
+    "retrying": "O labiia_quali continua tentando. Você também pode salvar o projeto em outro lugar."
+  },
+  "newerFormat": {
+    "text": "Este projeto foi salvo por uma versão mais recente do labiia_quali ({{savedBy}}). Você pode consultá-lo aqui, mas as alterações não serão salvas, para que nada do que a versão mais recente acrescentou se perca. Atualize o labiia_quali para trabalhar nele.",
+    "cantSave": "Este projeto foi salvo por uma versão mais recente do labiia_quali ({{savedBy}}), então esta versão não pode salvá-lo nem salvar uma cópia dele. Atualize o labiia_quali para trabalhar nele.",
+    "pillTitle": "Uma versão mais recente do labiia_quali salvou este projeto, então as alterações não podem ser salvas. Clique para ver detalhes."
+  },
+  "notKept": {
+    "title": "Parte deste projeto não pode ser mantida no labiia_quali",
+    "intro": "Ele foi criado em outro programa e contém coisas que o labiia_quali não consegue guardar:",
+    "advice": "Nada mudou no arquivo ainda, mas quando o labiia_quali salvar o projeto por cima dele, isso será perdido. Para manter o original como está, salve agora o projeto como um arquivo novo.",
+    "pillTitle": "Este arquivo contém coisas que o labiia_quali não pode manter: salvar por cima as deixa de fora. Clique para ver detalhes."
+  },
+  "diagnostics": {
+    "explain": "Ao relatar um problema, inclua isto. Contém as versões do labiia_quali e do seu sistema, algumas configurações, o tamanho do projeto e os últimos erros que o labiia_quali encontrou, mas nada do projeto em si (mensagens de erro podem citar um documento)."
+  },
+  "ai": {
+    "review": {
+      "appsOff": "Os aplicativos de IA deste computador ainda não podem usar o labiia_quali: permita-os em Preferências. Depois, os códigos e codificações que o Claude Desktop (ou outro aplicativo de IA) sugerir aparecerão aqui para você aprovar ou recusar."
+    },
+    "apps": {
+      "allow": "Permitir que aplicativos de IA neste computador usem o labiia_quali",
+      "addToClaude": "Adicionar o labiia_quali ao Claude Desktop",
+      "added": "Adicionado. Feche e abra de novo o Claude Desktop, e o labiia_quali aparecerá entre os conectores dele.",
+      "badSettings": "O labiia_quali não conseguiu ler o arquivo de configurações do Claude Desktop, então o deixou como estava. Adicione o labiia_quali manualmente (veja Outros aplicativos).",
+      "addFailed": "O labiia_quali não conseguiu alterar as configurações do Claude Desktop ({{detail}})."
+    }
   }
 }

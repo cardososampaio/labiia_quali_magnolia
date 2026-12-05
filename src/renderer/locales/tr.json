@@ -64,6 +64,7 @@
       "copy": "Kopyala",
       "paste": "Yapıştır",
       "selectAll": "Tümünü seç",
+      "fullScreen": "Tam Ekran",
       "codes": "Kodlar",
       "newCode": "Yeni kod",
       "codebook": "Kod kitabı",
@@ -88,7 +89,9 @@
       "github": "GitHub’da Magnolia",
       "sponsor": "Magnolia’ya sponsor ol…",
       "aboutCredits": "Özgür ve açık kaynaklı nitel veri analizi.",
-      "aboutBuiltWith": "Tauri, Rust, React, TipTap ve PDF.js ile geliştirildi. Simgeler Lucide’dan."
+      "aboutBuiltWith": "Tauri, Rust, React, TipTap ve PDF.js ile geliştirildi. Simgeler Lucide’dan.",
+      "diagnostics": "Tanılama bilgileri…",
+      "aiAssistance": "Yapay zekâ yardımı"
     },
     "dialog": {
       "openProject": "QDPX projesi aç",
@@ -111,7 +114,17 @@
       "codebookFileName": "Kod kitabı",
       "importCodebook": "Kod kitabını içe aktar",
       "qdcCodebook": "REFI-QDA kod kitabı",
-      "exportPdf": "PDF olarak dışa aktar"
+      "exportPdf": "PDF olarak dışa aktar",
+      "unsavedTitle": "Son değişiklikleriniz kaydedilemedi",
+      "unsavedMessage": "“{{name}}” projesindeki son değişiklikler kaydedilemedi: {{error}}\n\nDiğer projeyi şimdi açarsanız bu değişiklikler kaybolur.",
+      "unsavedMessageClose": "“{{name}}” projesindeki son değişiklikler kaydedilemedi: {{error}}\n\nŞimdi kapatırsanız bu değişiklikler kaybolur.",
+      "unsavedLockedBy": "projenin denetimi artık {{name}} adlı kişide",
+      "openAnyway": "Yine de aç",
+      "closeAnyway": "Yine de kapat",
+      "replaceTitle": "“{{name}}” zaten var. Değiştirmek istiyor musunuz?",
+      "replaceMessage": "“{{folder}}” içinde aynı ada sahip bir dosya zaten var. Değiştirirseniz mevcut içeriğinin üzerine yazılır.",
+      "replace": "Değiştir",
+      "cancel": "Vazgeç"
     },
     "import": {
       "legacyDoc": "Eski Microsoft Word .doc dosyaları desteklenmiyor. Dosyayı Word’de açıp .docx olarak kaydedin.",
@@ -128,7 +141,8 @@
       "intercoder": "Kodlayıcılar arası uyum",
       "memo": "Memo",
       "softwareUpdate": "Yazılım güncellemesi",
-      "magnoliaUpdate": "Magnolia güncellemesi"
+      "magnoliaUpdate": "Magnolia güncellemesi",
+      "resultsMap": "Sonuç haritası"
     },
     "update": {
       "checkFailed": "Güncellemeler denetlenemedi",
@@ -144,7 +158,8 @@
       "webview2Failed": "WebView2 belgeyi yazdıramadı",
       "pdfTimedOut": "PDF’ye yazdırılırken zaman aşımı oldu",
       "noWindow": "Yazdırma penceresi oluşturulamadı: {{detail}}",
-      "noPdf": "Yazdırma bir PDF üretmedi: {{detail}}"
+      "noPdf": "Yazdırma bir PDF üretmedi: {{detail}}",
+      "noFilePrinter": "Magnolia PDF’leri sistemin “Dosyaya Yazdır” yazıcısıyla oluşturur ve bu yazıcıyı bulamadı. Sisteminizin GTK yazdırma desteğini kurun ve yeniden deneyin."
     },
     "core": {
       "stage": {
@@ -156,6 +171,7 @@
       "openProject": "Proje açılamadı: {{detail}}",
       "qdpxNoProject": "Geçersiz QDPX dosyası: project.qde eksik",
       "qdpxUnreadableProject": "Geçersiz QDPX dosyası: project.qde okunamıyor",
+      "qdpxTextTooLarge": "Bu proje tek bir yerde (“{{entry}}”) Magnolia’nın açabileceğinden fazla metin içeriyor: 512 MB’tan fazla. Projede hiçbir şey değiştirilmedi.",
       "invalidProjectXml": "Geçersiz proje XML’i: {{detail}}",
       "notAProject": "Geçersiz proje XML’i: kök öğe <Project> değil",
       "invalidCodebookXml": "Geçersiz kod kitabı XML’i: {{detail}}",
@@ -181,9 +197,21 @@
         "noText_one": "“{{file}}” üzerine yazılmadı: projede {{count}} belge var, ancak metni yüklenmemiş. Bu genellikle projenin tam açılmadığı anlamına gelir; şimdi kaydetmek belgenin metnini siler. Projeyi yeniden açın; sorun sürerse bir yedekten geri yükleyin.",
         "noText_other": "“{{file}}” üzerine yazılmadı: projede {{count}} belge var, ancak hiçbirinin metni yüklenmemiş. Bu genellikle projenin tam açılmadığı anlamına gelir; şimdi kaydetmek belgelerin metnini siler. Projeyi yeniden açın; sorun sürerse bir yedekten geri yükleyin.",
         "missingFiles_one": "“{{file}}” kaydedilmedi: içe aktarılan {{count}} belgenin içeriği bulunamadı ({{names}}). İçerik bellekte, geçici önbellekte ya da mevcut proje dosyasında değildi; şimdi kaydetmek belgeyi boş kaydeder. Belgeyi yeniden içe aktarıp tekrar deneyin.",
-        "missingFiles_other": "“{{file}}” kaydedilmedi: içe aktarılan {{count}} belgenin içeriği bulunamadı ({{names}}). İçerikler bellekte, geçici önbellekte ya da mevcut proje dosyasında değildi; şimdi kaydetmek belgeleri boş kaydeder. Belgeleri yeniden içe aktarıp tekrar deneyin."
+        "missingFiles_other": "“{{file}}” kaydedilmedi: içe aktarılan {{count}} belgenin içeriği bulunamadı ({{names}}). İçerikler bellekte, geçici önbellekte ya da mevcut proje dosyasında değildi; şimdi kaydetmek belgeleri boş kaydeder. Belgeleri yeniden içe aktarıp tekrar deneyin.",
+        "newerFormat": "“{{file}}” Magnolia’nın daha yeni bir sürümüyle kaydedildi ({{savedBy}}). Bu sürüm onu gösterebilir ama kaydedemez; böylece yeni sürümün eklediği hiçbir şey kaybolmaz. Bu proje üzerinde çalışmak için Magnolia’yı güncelleyin.",
+        "badGuid": "“{{file}}” kaydedilmedi: “{{name}}” belgesinin tanımlayıcısı ({{guid}}) eksik, hatalı ya da başka bir belgeyle ortak olduğundan güvenle saklanamıyor. Projeyi yeniden açıp tekrar deneyin.",
+        "badExtension": "“{{file}}” kaydedilmedi: “{{name}}” belgesinin dosya türü (“{{ext}}”) güvenle saklanamıyor. Projeyi yeniden açıp tekrar deneyin."
       },
-      "typesetFailed": "Magnolia bu belgeyi sayfalara dizemedi. Belgeyi geldiği programda yeniden kaydetmeyi ya da PDF olarak kaydedip onu içe aktarmayı deneyin."
+      "typesetFailed": "Magnolia bu belgeyi sayfalara dizemedi. Belgeyi geldiği programda yeniden kaydetmeyi ya da PDF olarak kaydedip onu içe aktarmayı deneyin.",
+      "save": {
+        "noPermission": "Magnolia’nın proje dosyasını veya bulunduğu klasörü değiştirme izni yok. Klasörün kilitli ya da salt okunur olmadığını denetleyin veya bir kopyasını başka bir yere kaydedin.",
+        "diskFull": "Diskte yeterli boş alan yok. Biraz yer açın ve yeniden deneyin.",
+        "notFound": "Projenin klasörü bulunamıyor. Taşınmış ya da yeniden adlandırılmış veya bağlı olmayan bir diskte olabilir.",
+        "invalidXml": "Magnolia bu projeyi doğru yazamadı ({{detail}}), bu yüzden “{{file}}” olduğu gibi bırakıldı. Lütfen bu sorunu bildirin."
+      },
+      "caseCategory": "Vaka",
+      "documentDescription": "{{name}} açıklaması",
+      "layoutChanged": "Belgenin düzeni PDF olarak yazılırken değişti. Yeniden içe aktarmayı deneyin."
     }
   },
   "tools": {
@@ -269,8 +297,6 @@
     "mergeTitle": "Başka bir projeyi bu projeyle birleştir",
     "preferences": "Ayarlar",
     "updateAvailableTitle": "Yeni bir sürüm var — Ayarlar → Güncellemeler’i açın",
-    "openPreferences": "Ayarları aç",
-    "openPreferencesUpdate": "Ayarları aç — güncelleme var",
     "codebook": "Kod kitabı",
     "logbook": "Günlük",
     "memos": "Memolar",
@@ -284,22 +310,17 @@
     "manualDescription": "Magnolia kullanım kılavuzunu tarayıcınızda açın.",
     "licence": "Lisans",
     "licenceAttributions": "Lisans ve atıflar",
-    "licenceDescription": "Magnolia’nın lisansı (EUPL-1.2) ve paketlenmiş kitaplıkların atıfları.",
     "donate": "Bağış yap",
     "donateDescription": "Magnolia’yı kullanmak ücretsizdir, ancak geliştirmek bana para harcatıyor. İşinize yarıyorsa, masraflarımı karşılamak için bağış yapmayı düşünün.",
-    "help": "Yardım",
-    "analyse": "Analiz",
-    "analysisTools": "Analiz araçları",
-    "studio": "Stüdyo",
-    "studioTitle": "Çalışma alanı panellerini göster ya da gizle",
-    "panels": "Paneller",
     "locked": "Kilitli",
     "lockedTitle": "{{name}}, {{time}} zamanından beri bu dosya üzerinde çalışıyor — denetim sizde değil. Devralmak için tıklayın.",
     "minimise": "Simge durumuna küçült",
     "maximise": "Ekranı kapla",
     "restore": "Geri yükle",
     "close": "Kapat",
-    "groupTeam": "Ekip"
+    "groupTeam": "Ekip",
+    "groupAi": "Yapay zekâ",
+    "aiReviewTitle": "Yapay zekâ uygulamalarının önerdiği, onaylanacak ya da reddedilecek değişiklikler"
   },
   "project": {
     "lockedTitle": "{{name}} bu dosya üzerinde çalışıyor — düzenlemek için devralın ya da bir kopya oluşturun",
@@ -377,7 +398,8 @@
     "saving": "Kaydediliyor…",
     "clear": "Temizle",
     "discardChanges": "Değişikliklerden vazgeç",
-    "createdOn": "Oluşturulma: {{date}}"
+    "createdOn": "Oluşturulma: {{date}}",
+    "exportFailed": "Dosya dışa aktarılamadı.\n\n{{detail}}"
   },
   "panel": {
     "popIn": "Geri yerleştir",
@@ -690,7 +712,16 @@
     "exportCodedPdfTitle": "Bu belgeyi, kodlanmış bölümleri vurgulanıp etiketlenmiş olarak PDF’ye aktarın",
     "exportingPdf": "Dışa aktarılıyor…",
     "exportPdfWithCodes": "Kodlarla PDF olarak dışa aktar",
-    "exportPdfPlain": "PDF olarak dışa aktar"
+    "exportPdfPlain": "PDF olarak dışa aktar",
+    "keyboardHint": "Ok tuşları metinde ilerler, Shift ile birlikte metni seçer. Ardından bir kodun kısayolu ya da menü için Shift+F10 seçimi kodlar.",
+    "selectedText": "Seçildi: {{text}}",
+    "videoKeysHint": "Boşluk oynatır ve duraklatır. I kodlanacak bir bölümün başını, O sonunu işaretler; ardından bir kodun kısayolu, yeni bir kod ya da bir kodu yapıştırmak onu kodlar. Escape işaretleri temizler.",
+    "markedStart": "Başlangıç {{time}} olarak işaretlendi.",
+    "markedStretch": "{{start}} – {{end}} işaretlendi.",
+    "markEndBeforeStart": "Bitiş başlangıçtan sonra olmalı.",
+    "marksCleared": "İşaretler temizlendi.",
+    "areaKeysHint": "Enter sayfanın ortasına bir alan çizer. Oklar onu taşır; Shift ile boyutunu, Alt ile daha küçük adımlarla değiştirir. Ardından bir kodun kısayolu, Shift+F10, yeni bir kod ya da bir kodu yapıştırmak onu kodlar. Escape onu temizler.",
+    "areaAt": "{{page}}. sayfada alan: soldan %{{left}}, üstten %{{top}}, %{{width}} genişlik, %{{height}} yükseklik."
   },
   "tabs": {
     "untitledMap": "Adsız harita",
@@ -700,7 +731,8 @@
     "mergeProjects": "Projeleri birleştir",
     "unsavedChanges": "Kaydedilmemiş değişiklikler",
     "closeTab": "Sekmeyi kapat",
-    "unsavedQuestion": "“{{name}}” içinde kaydedilmemiş değişiklikler var. Ne yapmak istersiniz?"
+    "unsavedQuestion": "“{{name}}” içinde kaydedilmemiş değişiklikler var. Ne yapmak istersiniz?",
+    "openDocuments": "Açık belgeler"
   },
   "notes": {
     "untitled": "Adsız not",
@@ -730,7 +762,10 @@
     "unmute": "Sesi aç",
     "volumeDown": "Sesi azalt",
     "volume": "Ses düzeyi",
-    "volumeUp": "Sesi artır"
+    "volumeUp": "Sesi artır",
+    "cantPlay": "Bu kayıt oynatılamıyor.",
+    "cantPlayLinux": "Magnolia kayıtları sisteminizin GStreamer codec’leriyle oynatır. Bunları yükleyin (Debian ve Ubuntu’da: gstreamer1.0-libav ve gstreamer1.0-plugins-good), ardından belgeyi yeniden açın.",
+    "cantPlayAppImage": "AppImage yalnızca kendisiyle gelen biçimleri oynatabilir. Magnolia .deb veya .rpm paketinden yüklendiğinde ise sisteminizin codec’lerini kullanır; bunlara yenilerini ekleyebilirsiniz."
   },
   "transcript": {
     "switchToCoding": "Kodlama moduna geç",
@@ -857,6 +892,16 @@
     "reimport": "Yeniden içe aktar…",
     "reimporting": "Yeniden içe aktarılıyor…"
   },
+  "saveFailed": {
+    "title": "Değişiklikleriniz kaydedilmiyor",
+    "retrying": "Magnolia denemeye devam ediyor. Projeyi başka bir yere de kaydedebilirsiniz.",
+    "tryAgain": "Yeniden dene",
+    "saveAs": "Farklı kaydet…",
+    "saving": "Kaydediliyor…",
+    "lockedBy": "Projenin denetimi artık {{name}} adlı kişide.",
+    "pill": "Kaydedilmedi",
+    "pillTitle": "Proje kaydedilemedi, bu yüzden son değişiklikleriniz kaydedilmedi. Ayrıntılar için tıklayın."
+  },
   "memoEdit": {
     "deleteConfirm": "“{{title}}” memosu silinsin mi? Bu işlem geri alınamaz.",
     "newMemo": "Yeni memo",
@@ -878,8 +923,7 @@
     "alignLeft": "Sola hizala",
     "alignCenter": "Ortala",
     "alignRight": "Sağa hizala",
-    "fontColour": "Yazı rengi",
-    "size": "Boyut"
+    "fontColour": "Yazı rengi"
   },
   "codebook": {
     "title": "Kod kitabı",
@@ -1091,7 +1135,17 @@
     "save": "Sorguyu kaydet",
     "fromDocuments": "Şu belgelerden",
     "findContent": "Şu içeriği bul",
-    "namePlaceholder": "Sorgu adı…"
+    "namePlaceholder": "Sorgu adı…",
+    "canvas": "Sorgu",
+    "connectTo": "Bağla:",
+    "replaces": "{{name}} yerine geçer",
+    "disconnectFrom": "{{name}} bağlantısını kes",
+    "takes": "{{names}} alır.",
+    "goesTo": "{{names}} öğesine gider.",
+    "boxKeysHint": "Oklar onu taşır. Shift+F10 onu başka bir kutuya bağlar, bağlantısını keser ya da siler.",
+    "operatorLabel": "İşleç",
+    "removeInputN": "{{n}}. girişi kaldır",
+    "searchTextLabel": "Aranacak metin"
   },
   "queryDesc": {
     "docs_one": "{{count}} belge",
@@ -1203,6 +1257,7 @@
       "tag": "Etiket",
       "type": "Tür",
       "folder": "Klasör",
+      "location": "Konum",
       "allDocs": "Tüm belgeler",
       "setOp": "Mantıksal",
       "result": "Sonuç"
@@ -1212,6 +1267,7 @@
       "tag": "Belirli bir etiket atanmış tüm belgeler",
       "type": "Bir dosya uzantısıyla eşleşen tüm belgeler",
       "folder": "Bir klasördeki tüm belgeler (alt klasörler dahil)",
+      "location": "Belgeler geldikleri yere göre: bir yerin içinde, ona belirli bir uzaklıkta, konumu olan ya da olmayan",
       "allDocs": "Projedeki tüm belgeler",
       "setOp": "Belge kümelerini birleşim, kesişim ya da fark ile birleştirin",
       "result": "Nihai belge seçimi — buraya bir girdi ya da işlem bağlayın"
@@ -1257,7 +1313,15 @@
     "selectedDocuments": "Seçilen belgeler",
     "noneSelected": "Belge seçilmedi. Düğümleri Sonuç’a bağlayın.",
     "survey": "Anket",
-    "statusHint": "Belgeleri ve etiketleri tuvale sürükleyin · Düğümleri Sonuç’a bağlayın · Seçmek için anket sorularını ve katılımcıları buraya sürükleyin"
+    "statusHint": "Belgeleri ve etiketleri tuvale sürükleyin · Düğümleri Sonuç’a bağlayın · Seçmek için anket sorularını ve katılımcıları buraya sürükleyin",
+    "canvas": "Belge seçimi",
+    "categoryLabel": "Kategori",
+    "valueLabel": "Değer",
+    "value2Label": "İkinci değer",
+    "typeLabel": "Belge türü",
+    "folderLabel": "Klasör",
+    "removeDoc": "{{name}} öğesini kaldır",
+    "documentsInBox": "Bu kutudaki belgeler"
   },
   "prefs": {
     "cat": {
@@ -1266,11 +1330,8 @@
       "mediaPlayback": "Medya oynatma",
       "paperSize": "Kâğıt boyutu",
       "updates": "Güncellemeler",
-      "support": "Magnolia’yı destekleyin"
-    },
-    "toolbarStyle": {
-      "ribbon": "Şerit",
-      "icons": "Simgeler"
+      "support": "Magnolia’yı destekleyin",
+      "aiAssistance": "Yapay zekâ yardımı"
     },
     "theme": {
       "magnolia": "Magnolia",
@@ -1281,9 +1342,6 @@
     "themeHeading": "Tema",
     "default": "(varsayılan)",
     "interfaceScale": "Arayüz ölçeği",
-    "toolbarStyleHeading": "Araç çubuğu stili",
-    "colour": "Renk",
-    "colourful": "Renkli arayüz",
     "yourName": "Adınız",
     "yourNameText": "Adınız, farklı sürümler birleştirilirken iş arkadaşlarınızın bir projede yaptığınız değişiklikleri tanımasını sağlar ve dosyayı en son siz düzenlediğinizde proje dosyasının içine kaydedilir.",
     "enterName": "Adınızı girin",
@@ -1326,7 +1384,8 @@
     "supportText1": "Magnolia reklamsız, aboneliksiz ve buluta bağımlılık olmadan özgür ve açık kaynaklıdır. Bağımsız olarak geliştirilir ve sürdürülür. İşinizde yararlı oluyorsa, geliştirilmesine sponsor olmak onu ücretsiz tutmaya ve yeni özellikleri, düzeltmeleri ve sürekli desteği finanse etmeye yardımcı olur.",
     "supportText2": "GitHub Sponsors üzerinden aylık sponsor olabilir ya da tek seferlik katkıda bulunabilirsiniz. Bağlantı tarayıcınızda açılır.",
     "createdBy": "Magnolia, Dr. Cale Davis tarafından oluşturulmuş ve sürdürülmektedir.",
-    "sponsorOnGithub": "GitHub’da Magnolia’ya sponsor olun"
+    "sponsorOnGithub": "GitHub’da Magnolia’ya sponsor olun",
+    "saveFailed": "Magnolia tercihlerinizi kaydedemedi, bu yüzden bu değişiklik Magnolia bir dahaki açılışta korunmayacak.\n\n{{detail}}"
   },
   "app": {
     "report": "Rapor",
@@ -1345,16 +1404,20 @@
       "logbook": "Günlük",
       "memos": "Memolar",
       "quotes": "Alıntılar",
-      "tabs": "Sekmeler"
+      "tabs": "Sekmeler",
+      "ai": "Yapay zekâ yardımı"
     },
     "mergeBlocks": "Diğer panelleri kullanmak için birleştirmeyi bitirin ya da iptal edin",
     "noCodesInReport": "Kodlar rapora eklenemez",
     "noQuotesInQuery": "Alıntılar sorguya eklenemez",
     "noAnalysesInQuery": "Analizler sorguya eklenemez",
-    "projectInfo": "Proje bilgileri",
     "progressOf": "{{current}} / {{total}}",
     "dropToImport": "İçe aktarmak için bırakın",
-    "dropToImportHint": "O klasöre aktarmak için Belgeler’deki bir klasörün üzerine bırakın"
+    "dropToImportHint": "O klasöre aktarmak için Belgeler’deki bir klasörün üzerine bırakın",
+    "otherProjectWindow": "Bu pencere artık açık olmayan bir projeye ait, bu yüzden içinde yaptıklarınız burada uygulanmadı. Pencereyi kapatıp bu projeden yeniden açın.",
+    "openFailed": "Magnolia “{{name}}” projesini açamadı: {{error}}",
+    "saveUntitledFirst": "“{{name}}” henüz kaydedilmedi.\n\nDevam etmeden önce kaydedilsin mi?",
+    "untitledNotSaved": "henüz bir dosya olarak kaydedilmedi"
   },
   "analysis": {
     "save": "Analizi kaydet",
@@ -1407,7 +1470,8 @@
     "query": "Sorgu",
     "item": "Öğe",
     "sankeyHidden_one": "Sonucu olmayan {{count}} öğe gösterilmiyor",
-    "sankeyHidden_other": "Sonucu olmayan {{count}} öğe gösterilmiyor"
+    "sankeyHidden_other": "Sonucu olmayan {{count}} öğe gösterilmiyor",
+    "viewMap": "Harita"
   },
   "words": {
     "countIn": "Sözcüklerin sayılacağı yer",
@@ -1481,7 +1545,21 @@
     "sankeyTitle": "Izgarayı, sorgu sonuçlarının belgelere aktığı bir Sankey diyagramı olarak göster.",
     "binaryTitle": "Her hücreyi 1 (sorgu eşleşti) ya da 0 (eşleşme yok) olarak göster; toplamlar hücreleri sayar.",
     "dropHint": "Izgarayı oluşturmak için Sorgular panelinden kayıtlı sorguları sürükleyin",
-    "removeQuery": "Sorguyu kaldır"
+    "removeQuery": "Sorguyu kaldır",
+    "mapTitle": "Her sorgunun bulduğu belgelerin nereden geldiğini haritada göster",
+    "mapDocTitle": "Bu sorgunun bu belgedeki sonuçlarını göster",
+    "mapKey": "Açıklama",
+    "mapLabel": "Her sorgunun belgelerinin nereden geldiğini gösteren harita",
+    "mapDocs_one": "Haritada {{count}} belge",
+    "mapDocs_other": "Haritada {{count}} belge",
+    "mapWith_one": "Konumu olan {{count}} belge",
+    "mapWith_other": "Konumu olan {{count}} belge",
+    "mapWithout_one": "Konumu olmayan {{count}} belge",
+    "mapWithout_other": "Konumu olmayan {{count}} belge",
+    "mapDot_one": "{{place}}: {{count}} belge",
+    "mapDot_other": "{{place}}: {{count}} belge",
+    "mapShow": "Göster",
+    "mapGroupTitle": "Yalnızca {{group}} içindeki belgeleri göster"
   },
   "codeFreq": {
     "howCalculated": "Bu yüzdeler nasıl hesaplanıyor?",
@@ -1672,7 +1750,14 @@
     "networkNote": "{{shown}}. Çizgiler, ifadelerde birbirini izleyen sözcükleri birleştirir; dışarıda bırakılan sözcükler çizilmez.",
     "comingSoon": "{{name}} — {{tool}} için tablo oluşturma yakında geliyor.",
     "couldNotRegenerate": "Bu analiz yeniden oluşturulamadı.",
-    "respondentN": "Katılımcı {{n}}"
+    "respondentN": "Katılımcı {{n}}",
+    "codeOrder": "Kodların sırası",
+    "preview": "Önizleme",
+    "previewUpdating": "Güncelleniyor…",
+    "showPreview": "Önizlemeyi göster",
+    "hidePreview": "Önizlemeyi gizle",
+    "includeMap": "Haritayı ekle",
+    "mapUnavailable": "İnternet bağlantısı olmadan harita çizilemez."
   },
   "map": {
     "doubleClickToEdit": "Düzenlemek için çift tıklayın",
@@ -1682,10 +1767,6 @@
     "exportSvg": "SVG olarak dışa aktar",
     "fileName": "iliski-haritasi",
     "addText": "Metin ekle — metni yerleştirmek için tuvale tıklayın",
-    "togglePalette": "Paleti aç/kapat",
-    "popBack": "Ana pencereye geri yerleştir",
-    "unsavedText": "Bu haritada kaydedilmemiş değişiklikler var. Ne yapmak istersiniz?",
-    "saveTitle": "İlişki haritasını kaydet",
     "zoomOut": "Uzaklaştır",
     "zoomIn": "Yakınlaştır",
     "resetZoom": "%100’e sıfırla",
@@ -1693,21 +1774,8 @@
     "map": "Harita",
     "openMemo": "Ekli memoyu aç",
     "untitledMemo": "Adsız memo",
-    "none": "Yok",
-    "filterPlaceholder": "Süz…",
-    "sectionDocuments": "Belgeler ({{count}})",
-    "sectionSurveys": "Anketler ({{count}})",
     "sectionRespondents": "Katılımcılar ({{count}})",
     "sectionQuestions": "Sorular ({{count}})",
-    "cells": "Hücreler",
-    "sectionCodes": "Kodlar ({{count}})",
-    "sectionQueries": "Sorgular ({{count}})",
-    "sectionAnalyses": "Analizler ({{count}})",
-    "sectionMemos": "Memolar ({{count}})",
-    "project": "Proje",
-    "unlinked": "Bağlantısız",
-    "analysis": "Analiz",
-    "sectionQuotes": "Alıntılar ({{count}})",
     "empty": "Boş ilişki haritası",
     "kind": {
       "document": "BELGE",
@@ -1723,7 +1791,12 @@
       "survey-respondent": "KATILIMCI",
       "survey-question": "SORU",
       "survey-cell": "YANIT"
-    }
+    },
+    "text": "Metin",
+    "connectTo": "Bağla:",
+    "disconnectFrom": "{{name}} bağlantısını kes",
+    "linkedTo": "{{names}} ile bağlantılı.",
+    "boxKeysHint": "Oklar onu taşır, Enter açar, Delete siler. Shift+F10 onu başka bir kutuya bağlar ya da bağlantısını keser."
   },
   "memoPlace": {
     "deletedDocuments": "Silinmiş belgeler",
@@ -1765,7 +1838,7 @@
   },
   "platform": {
     "altClickMac": "⌥-tıklama",
-    "altClick": "Alt-tıklama"
+    "shiftClick": "Shift-tıklama"
   },
   "codedPdf": {
     "fileName": "{{name}} (kodlanmış)",
@@ -1979,5 +2052,191 @@
     "singleProject": "yalnızca bir projede",
     "computed": "Hesaplandı",
     "reportEmpty": "Burada göstermek için analizi sonuçlarıyla birlikte kaydedin."
+  },
+  "newerFormat": {
+    "title": "Salt okunur açıldı",
+    "text": "Bu proje Magnolia’nın daha yeni bir sürümüyle kaydedildi ({{savedBy}}). Burada inceleyebilirsiniz, ancak yeni sürümün eklediği hiçbir şey kaybolmasın diye değişiklikler kaydedilmeyecek. Proje üzerinde çalışmak için Magnolia’yı güncelleyin.",
+    "cantSave": "Bu proje Magnolia’nın daha yeni bir sürümüyle kaydedildi ({{savedBy}}), bu yüzden bu sürüm ne projeyi ne de kopyasını kaydedebilir. Proje üzerinde çalışmak için Magnolia’yı güncelleyin.",
+    "pill": "Salt okunur",
+    "pillTitle": "Bu projeyi daha yeni bir Magnolia kaydetti, bu yüzden değişiklikler kaydedilemez. Ayrıntılar için tıklayın."
+  },
+  "notKept": {
+    "title": "Bu projenin bir kısmı Magnolia’da tutulamıyor",
+    "intro": "Başka bir programda hazırlanmış ve Magnolia’nın yer veremeyeceği öğeler içeriyor:",
+    "documentCodings_one": "Dökümü olmayan kayıtların tamamına yapılan kodlamalar: {{count}}",
+    "documentCodings_other": "Dökümü olmayan kayıtların tamamına yapılan kodlamalar: {{count}}",
+    "memoCodings_one": "Notlardaki kodlamalar: {{count}}",
+    "memoCodings_other": "Notlardaki kodlamalar: {{count}}",
+    "memoAttachments_one": "Bir koda, kodlamaya, bağlantıya veya kaydın bir bölümüne bağlı notlar (not tutulur, ama bağsız): {{count}}",
+    "memoAttachments_other": "Bir koda, kodlamaya, bağlantıya veya kaydın bir bölümüne bağlı notlar (not tutulur, ama bağsız): {{count}}",
+    "descriptions_one": "Dökümlerin, notların veya değişkenlerin açıklamaları: {{count}}",
+    "descriptions_other": "Dökümlerin, notların veya değişkenlerin açıklamaları: {{count}}",
+    "attachedTexts_one": "Resimlere veya PDF alanlarına bağlı metinler: {{count}}",
+    "attachedTexts_other": "Resimlere veya PDF alanlarına bağlı metinler: {{count}}",
+    "links_one": "Öğeler arası bağlantılar: {{count}}",
+    "links_other": "Öğeler arası bağlantılar: {{count}}",
+    "caseLinks_one": "Vakalardan kodlara veya pasajlara bağlantılar: {{count}}",
+    "caseLinks_other": "Vakalardan kodlara veya pasajlara bağlantılar: {{count}}",
+    "setMemos_one": "Kümelerdeki notlar: {{count}}",
+    "setMemos_other": "Kümelerdeki notlar: {{count}}",
+    "extraTranscripts_one": "Kayıtların ek dökümleri (yalnızca ilki tutulur): {{count}}",
+    "extraTranscripts_other": "Kayıtların ek dökümleri (yalnızca ilki tutulur): {{count}}",
+    "advice": "Dosyada henüz hiçbir şey değişmedi, ancak Magnolia projeyi dosyanın üzerine kaydettiğinde bunlar dosyadan kaybolacak. Orijinali olduğu gibi tutmak için projeyi şimdi yeni bir dosya olarak kaydedin.",
+    "pill": "Hepsi korunmuyor",
+    "pillTitle": "Bu dosya Magnolia'nın koruyamadığı şeyler içeriyor: üzerine kaydetmek onları dışarıda bırakır. Ayrıntılar için tıklayın."
+  },
+  "keys": {
+    "pickedUp": "{{name}} alındı. Ait olduğu yere gidin ve oraya koymak için {{paste}} tuşuna, iptal etmek için Escape tuşuna basın.",
+    "put": "{{name}} oraya kondu.",
+    "cantPut": "{{name}} oraya konamaz.",
+    "cancelled": "Bırakıldı."
+  },
+  "diagnostics": {
+    "title": "Tanılama bilgileri",
+    "short": "Tanılama",
+    "description": "Bir sorunu bildirirken eklenecek sürümler, ayarlar ve son hatalar",
+    "explain": "Bir sorun bildirirken bunu ekleyin. Magnolia'nın ve sisteminizin sürümlerini, birkaç ayarı, projenin boyutunu ve Magnolia'nın karşılaştığı son hataları içerir; projenin kendisinden hiçbir şey içermez (hata iletileri bir belgenin adını içerebilir).",
+    "gathering": "Toplanıyor…",
+    "copy": "Kopyala",
+    "copied": "Kopyalandı. Bildiriminize yapıştırın.",
+    "copyFailed": "Kopyalanamadı: metni seçip kendiniz kopyalayın."
+  },
+  "ai": {
+    "log": {
+      "title_one": "Yapay zekâ yardımı: {{count}} değişiklik onaylandı",
+      "title_other": "Yapay zekâ yardımı: {{count}} değişiklik onaylandı",
+      "newCode": "Yeni kod **{{name}}**",
+      "editCode": "Kod değiştirildi: **{{name}}**",
+      "addCoding": "{{document}} içinde “{{quote}}”, **{{code}}** koduyla kodlandı",
+      "removeCoding": "{{document}} içinde “{{quote}}” alıntısından **{{code}}** kaldırıldı",
+      "proposedBy": "Öneren: {{model}}."
+    },
+    "fail": {
+      "noParent": "Altına girmesi gereken kod artık projede yok.",
+      "noCode": "Kod artık projede yok.",
+      "noDocument": "Belge artık projede yok.",
+      "textChanged": "Öneri yapıldıktan sonra belgenin o kısımdaki metni değişti.",
+      "codingGone": "Bu kodlama artık projede yok."
+    },
+    "pane": {
+      "openSettings": "Ayarları aç",
+      "appAsks": "{{name}} bu projeyi kullanmak istiyor.",
+      "appsTitle": "Bu bilgisayardaki yapay zekâ uygulamaları bu projeyi kullanabilsin mi?",
+      "allowApps": "İzin ver",
+      "notNow": "Şimdi değil",
+      "stopApps": "Yapay zekâ erişimini kaldır",
+      "responsibility": "Yapay zekâyı kullanımınızın, ilgili paydaşlara karşı tüm yasal ve etik yükümlülüklerinize uygun olmasını sağlamak sizin sorumluluğunuzdadır."
+    },
+    "review": {
+      "title": "Yapay zekâ yardımı",
+      "show": "Göster",
+      "filter": {
+        "pending": "İncelenecek ({{count}})",
+        "approved": "Onaylanan ({{count}})",
+        "denied": "Reddedilen ({{count}})"
+      },
+      "empty": {
+        "pending": "İncelenecek bir şey yok. Masaüstü yapay zekâ uygulamanızdan kod veya kodlama önermesini isteyin.",
+        "approved": "Henüz onaylanan değişiklik yok.",
+        "denied": "Reddedilen değişiklik yok."
+      },
+      "approve": "Onayla",
+      "deny": "Reddet",
+      "approveAll": "Tümünü onayla",
+      "denyAll": "Tümünü reddet",
+      "applied_one": "{{count}} değişiklik yapıldı. Geri al ile geri alabilirsiniz.",
+      "applied_other": "{{count}} değişiklik yapıldı. Geri al ile geri alabilirsiniz.",
+      "appliedSome": "{{count}} değişiklik yapıldı; {{failed}} değişiklik yapılamadı (Reddedilen bölümüne bakın).",
+      "denied_one": "{{count}} değişiklik reddedildi.",
+      "denied_other": "{{count}} değişiklik reddedildi.",
+      "kind": {
+        "newCode": "Yeni kod",
+        "removal": "Kodlamayı kaldırma",
+        "editCode": "Kod değişikliği",
+        "coding": "Yeni kodlama"
+      },
+      "rename": "Yeni ad: “{{name}}”",
+      "describe": "Yeni açıklama",
+      "noDescription": "yok",
+      "moveUnder": "Şu kodun altına taşı: {{name}}",
+      "moveTop": "En üst düzeye taşı",
+      "missingCode": "(artık projede olmayan bir kod)",
+      "missingDocument": "(artık projede olmayan bir belge)",
+      "reason": "Yapay zekânın gerekçesi: {{reason}}",
+      "alsoApproves_one": "Bunu onaylamak, gerektirdiği yeni kodu da onaylar.",
+      "alsoApproves_other": "Bunu onaylamak, gerektirdiği {{count}} yeni kodu da onaylar.",
+      "failed": "Yapılamadı: {{why}}",
+      "showInDocument": "Belgede göster",
+      "status": {
+        "approved": "Onaylandı",
+        "denied": "Reddedildi",
+        "failed": "Yapılamadı",
+        "pending": "İncelenecek"
+      },
+      "appsOff": "Bu bilgisayardaki yapay zekâ uygulamaları henüz Magnolia’yı kullanamaz: Ayarlar’dan izin verin. Ardından Claude Desktop’ın (veya başka bir yapay zekâ uygulamasının) önerdiği kodlar ve kodlamalar, onaylamanız ya da reddetmeniz için burada görünür.",
+      "position": "{{n}} / {{count}}",
+      "listLabel": "Önerilen değişiklikler",
+      "viewFocused": "Odaklı",
+      "viewList": "Liste",
+      "keyApprove": "W",
+      "keyReject": "Q",
+      "keysMove": "↑ ↓ ile gezinin",
+      "keysList": "↑ ↓ ile gezinin · Belgede açmak için → · Açmak veya kapatmak için Boşluk",
+      "back": "İncelemeye dön"
+    },
+    "apps": {
+      "allow": "Bu bilgisayardaki yapay zekâ uygulamalarının Magnolia’yı kullanmasına izin ver",
+      "addToClaude": "Magnolia’yı Claude Desktop’a ekle",
+      "added": "Eklendi. Claude Desktop’tan çıkıp yeniden açın; Magnolia bağlayıcıları arasında görünür.",
+      "noClaude": "Claude Desktop bu bilgisayarda yüklü değil.",
+      "badSettings": "Magnolia, Claude Desktop’ın ayar dosyasını okuyamadığı için dosyayı olduğu gibi bıraktı. Magnolia’yı elle ekleyin (bkz. Diğer uygulamalar).",
+      "addFailed": "Magnolia, Claude Desktop’ın ayarlarını değiştiremedi ({{detail}}).",
+      "otherApps": "Diğer uygulamalar",
+      "otherAppsText": "Başka bir uygulamanın MCP sunucusu ayarlarına şunu ekleyin:"
+    },
+    "addedBy": "[{{app}} tarafından {{date}} {{time}} tarihinde eklendi]",
+    "codedWithAi": "Yapay zekâ yardımıyla kodlandı"
+  },
+  "geo": {
+    "editLocation": "Konumu düzenle",
+    "editLocationEllipsis": "Konumu düzenle…",
+    "searchPlaceholder": "Bir adres ya da yer arayın",
+    "search": "Ara",
+    "searching": "Aranıyor…",
+    "results": "Bulunan yerler",
+    "noResults": "Yer bulunamadı. Başka bir yazım deneyin ya da ülkeyi ekleyin.",
+    "offlineSearch": "Yer aranamıyor: internet bağlantısı yok.",
+    "searchFailed": "Şu anda yer aranamadı. Biraz sonra yeniden deneyin.",
+    "region": "Bölge",
+    "point": "Nokta",
+    "mapLabel": "Harita: konumu yerleştirmek için tıklayın",
+    "lookingUp": "Adres aranıyor…",
+    "removeLocation": "Konumu kaldır",
+    "noLocation": "Konum yok",
+    "offline": "İnternet bağlantısı yok: harita gösterilemiyor. Kaydedilen konumlar korunur ve bunlara göre filtreleme çalışmaya devam eder.",
+    "pinTitle": "Konum: {{name}}",
+    "node": {
+      "modeLabel": "Koşul",
+      "inside": "İçinde",
+      "within": "Belirli bir uzaklıkta",
+      "has": "Konumu var",
+      "none": "Konumu yok",
+      "distance": "Uzaklık",
+      "km": "km",
+      "preview": "Harita: {{name}}",
+      "insideName": "İçinde: {{place}}",
+      "withinName": "En fazla {{km}} km uzakta: {{place}}"
+    },
+    "showMap": "Haritayı göster",
+    "showMapTitle": "Bu sonuçlardaki belgelerin nereden geldiğini haritada göster",
+    "resultsMap": {
+      "title": "Sonuç haritası",
+      "with_one": "Konumu olan {{count}} sonuç",
+      "with_other": "Konumu olan {{count}} sonuç",
+      "without_one": "Konumu olmayan {{count}} sonuç",
+      "without_other": "Konumu olmayan {{count}} sonuç",
+      "mapLabel": "Sonuçlardaki belgelerin nereden geldiğini gösteren harita",
+      "showResults": "Bu belgenin sonuçlarını Sorgu sonuçları'nda göster"
+    }
   }
 }

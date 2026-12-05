@@ -9,18 +9,32 @@ import { sourceTypeFromFilename } from '../../utils/format-registry'
 import { SavedQueries } from '../SavedQueries/SavedQueries'
 import { QueryResultsBody, groupByDocument } from './QueryResultsBody'
 import { QueryLoadingBar } from './QueryLoadingBar'
+import { useStackedHeader } from './use-stacked-header'
 import { exportPdfWithHeader, buildPdfDocument, escHtml } from '../../utils/pdf-export'
 import { EditableTitleSuffix } from '../EditableTitleSuffix'
 import { useTranslation } from 'react-i18next'
+import { draggedCodeGuids } from '../../utils/code-drag'
+
+// Fallbacks that are the same value every render, so hooks that depend on
+// them don't rerun for nothing.
+const NO_SELECTIONS: Record<string, PlainTextSelection[]> = {}
+const NO_PATHS: Record<string, string> = {}
 
 export function QueryResultsWindow() {
   const { t } = useTranslation()
   const [data, setData] = useState<QueryResultsInitData | null>(null)
   const [expandedKeys, setExpandedKeys] = useState<Set<string>>(new Set())
   const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set())
+  // A document the Results Map asked to show (through the main window).
+  const [reveal, setReveal] = useState<{ guid: string; seq: number } | null>(null)
+  // The header stacks its buttons under the title when they don't fit.
+  const headerRef = useRef<HTMLDivElement>(null)
+  const actionsRef = useRef<HTMLDivElement>(null)
+  const stackedHeader = useStackedHeader(headerRef, actionsRef, !!data?.isActive)
+  useEffect(() => window.api.onQueryResultsReveal((guid) => setReveal((r) => ({ guid, seq: (r?.seq ?? 0) + 1 }))), [])
 
   useEffect(() => {
-    window.api.getQueryResultsData().then((initData) => {
+    void window.api.getQueryResultsData().then((initData) => {
       if (initData) {
         setData(initData)
         const theme = (initData as any).theme
@@ -47,8 +61,8 @@ export function QueryResultsWindow() {
 
   const findCode = useCallback((guid: string) => codeMap.get(guid), [codeMap])
 
-  const sourceSelections = data?.sourceSelections ?? {}
-  const pdfFilePaths = data?.pdfFilePaths ?? {}
+  const sourceSelections = data?.sourceSelections ?? NO_SELECTIONS
+  const pdfFilePaths = data?.pdfFilePaths ?? NO_PATHS
 
   const handleOpenResult = useCallback((result: QueryResult) => {
     const selections = sourceSelections[result.sourceGuid] || []
@@ -145,18 +159,10 @@ export function QueryResultsWindow() {
   const handleDropCodes = useCallback((e: React.DragEvent) => {
     e.preventDefault()
     setDropOver(false)
-    const multiJson = e.dataTransfer.getData('application/x-magnolia-codes')
-    const singleJson = e.dataTransfer.getData('application/x-magnolia-code')
-    try {
-      let codeItems: { guid: string }[]
-      if (multiJson) codeItems = JSON.parse(multiJson)
-      else if (singleJson) codeItems = [JSON.parse(singleJson)]
-      else return
-      for (const c of codeItems) {
-        window.api.sendQueryResultsAction('code-all-existing-code', { guid: c.guid })
-      }
-      setCodeAllMenu(null)
-    } catch { /* ignore malformed drag payload */ }
+    const guids = draggedCodeGuids(e)
+    if (guids.length === 0) return
+    for (const guid of guids) window.api.sendQueryResultsAction('code-all-existing-code', { guid })
+    setCodeAllMenu(null)
   }, [])
 
   // Mirror handleSelectDocuments — fires an IPC; main does the selection
@@ -278,7 +284,7 @@ export function QueryResultsWindow() {
 
     const safeName = (data.queryName || t('results.title')).replace(/[^\p{L}\p{N} _-]/gu, '').trim()
     await exportPdfWithHeader(html, safeName)
-  }, [data, groups])
+  }, [data, groups, pdfFilePaths, sourceSelections, t])
 
   // sourceSelections is plain Record<sourceGuid, selections> in the IPC
   // payload; QueryResultsBody wants a Map for O(1) lookup, so wrap once.
@@ -323,7 +329,7 @@ export function QueryResultsWindow() {
   // so the sidebar can span the full popout height — the same pattern
   // QueryResultViewer uses when a sidebar is present.
   const header = (
-    <div className="panel-header query-results-header">
+    <div ref={headerRef} className={`panel-header query-results-header${stackedHeader ? ' stacked' : ''}`}>
       {/* Same title as the popped-in pane (QueryResultViewer): "Query",
           plus ": <name>" while a saved query is running. */}
       <span>{t('queryDesc.query')}{activeSavedQuery ? ':' : ''}</span>
@@ -335,9 +341,8 @@ export function QueryResultsWindow() {
           />
         </span>
       )}
-      <span style={{ flex: 1 }} />
       {data.isActive && (
-        <>
+        <div ref={actionsRef} className="query-results-actions">
           {data.results.length > 0 && (
             <button
               className="secondary"
@@ -347,6 +352,17 @@ export function QueryResultsWindow() {
               title={t('results.selectDocsTitle')}
             >
               {t('results.selectDocs')}
+            </button>
+          )}
+          {data.results.length > 0 && (
+            <button
+              className="secondary"
+              style={{ fontSize: 11, padding: '2px 8px', marginInlineEnd: 4 }}
+              onClick={() => window.api.sendQueryResultsAction('show-map')}
+              disabled={data.isLoading}
+              title={t('geo.showMapTitle')}
+            >
+              {t('geo.showMap')}
             </button>
           )}
           {data.results.length > 0 && (
@@ -480,7 +496,7 @@ export function QueryResultsWindow() {
               {t('queryBuilder.save')}
             </button>
           )}
-        </>
+        </div>
       )}
       <button
         className="panel-header-popout"
@@ -553,6 +569,7 @@ export function QueryResultsWindow() {
             <QueryLoadingBar active={!!data.isLoading} />
             <div className="panel-content" aria-busy={!!data.isLoading} style={data.isLoading ? { opacity: 0.5, pointerEvents: 'none' } : undefined}>
               <QueryResultsBody
+                reveal={reveal}
                 results={data.results}
                 isActive={data.isActive}
                 expandedKeys={expandedKeys}

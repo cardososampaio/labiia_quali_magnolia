@@ -6,11 +6,14 @@ pub mod checkout;
 pub mod codebook;
 pub mod codebook_outline;
 pub mod deserializer;
+pub mod format;
+pub mod geo_variables;
 pub mod graph_refi;
 pub mod labiia_code_history; // labiia_quali
 pub mod labiia_lexical;
 pub mod reader;
 pub mod serializer;
 pub mod survey_refi;
+pub mod tag_variables;
 pub mod transcript_refi;
 pub mod writer;

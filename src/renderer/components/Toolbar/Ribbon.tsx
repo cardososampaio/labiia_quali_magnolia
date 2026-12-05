@@ -1,6 +1,5 @@
 /**
- * Ribbon — an Office-style tabbed toolbar, shown when Preferences →
- * Appearance → Toolbar Style is "Ribbon". Adapted from the ribbon in
+ * Ribbon — Magnolia's toolbar, Office-style and tabbed. Adapted from the ribbon in
  * labiia_quali (https://github.com/cardososampaio/labiia_quali_magnolia,
  * EUPL-1.2), a fork of Magnolia.
  *
@@ -149,7 +148,10 @@ export function RibbonTabs({ ribbon }: { ribbon: RibbonState }) {
     strip?.querySelectorAll<HTMLButtonElement>('.ribbon-tab')[next]?.focus()
   }
   return (
-    <div className={`ribbon-tabs${collapsed && !peek ? ' ribbon-collapsed' : ''}`} role="tablist" aria-label={t('toolbar.label')}>
+    <div className={`ribbon-tabs${collapsed && !peek ? ' ribbon-collapsed' : ''}`}>
+      {/* The tabs alone are the tab list (the show/hide button isn't a
+          tab); it takes no box of its own, so the layout is the strip's. */}
+      <div role="tablist" aria-label={t('toolbar.label')} style={{ display: 'contents' }}>
       {tabs.map((tab, index) => (
         <button
           key={tab.id}
@@ -165,6 +167,7 @@ export function RibbonTabs({ ribbon }: { ribbon: RibbonState }) {
           {tab.label}
         </button>
       ))}
+      </div>
       <button
         type="button"
         className="ribbon-collapse"

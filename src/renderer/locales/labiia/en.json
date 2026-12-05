@@ -6,7 +6,8 @@
   "app": {
     "step": {
       "tags": "Characteristics"
-    }
+    },
+    "openFailed": "labiia_quali couldn’t open “{{name}}”: {{error}}"
   },
   "common": {
     "tag": "Characteristic"
@@ -19,7 +20,8 @@
     "statusHint": "Drag documents & characteristics onto canvas · Connect nodes to Result · Drag survey questions & respondents here to choose them",
     "tip": {
       "tag": "All documents assigned to a particular characteristic"
-    }
+    },
+    "categoryLabel": "Attribute"
   },
   "framework": {
     "deletedCategory": "Deleted attribute",
@@ -72,7 +74,18 @@
       "decodeHeic": "This HEIC photo is damaged or in a form labiia_quali can’t read. Try exporting it as a JPEG.",
       "heicColourSpace": "This HEIC photo is damaged or in a form labiia_quali can’t read. Try exporting it as a JPEG.",
       "heicMalformed": "This HEIC photo is damaged or in a form labiia_quali can’t read. Try exporting it as a JPEG.",
-      "typesetFailed": "labiia_quali couldn’t lay this document out as pages. Try saving it again in the program it came from, or saving it as a PDF and importing that."
+      "typesetFailed": "labiia_quali couldn’t lay this document out as pages. Try saving it again in the program it came from, or saving it as a PDF and importing that.",
+      "qdpxTextTooLarge": "This project holds more text in one place (“{{entry}}”) than labiia_quali can open: over 512 MB. Nothing in the project has been changed.",
+      "guard": {
+        "newerFormat": "“{{file}}” was saved by a newer version of labiia_quali ({{savedBy}}). This version can show it but not save it, so that nothing the newer version added is lost. Update labiia_quali to work on this project."
+      },
+      "save": {
+        "noPermission": "labiia_quali isn’t allowed to change the project file or the folder it’s in. Check that the folder isn’t locked or read-only, or save a copy somewhere else.",
+        "invalidXml": "labiia_quali couldn’t write this project correctly ({{detail}}), so “{{file}}” was left as it was. Please report this problem."
+      }
+    },
+    "print": {
+      "noFilePrinter": "labiia_quali makes PDFs with your system’s “Print to File” printer, and couldn’t find it. Install your system’s GTK printing support and try again."
     }
   },
   "preferences": {
@@ -83,7 +96,8 @@
   "prefs": {
     "paperSizeText": "Page size for PDFs labiia_quali exports (coded documents, query results, codebooks, the logbook, and survey summaries).",
     "updateItself": "If labiia_quali doesn't update itself, download the latest version from the releases page.",
-    "updatesText": "labiia_quali checks for updates automatically in the background. If that doesn't work on your computer (for example on a managed or restricted machine), you can check for a new version here at any time."
+    "updatesText": "labiia_quali checks for updates automatically in the background. If that doesn't work on your computer (for example on a managed or restricted machine), you can check for a new version here at any time.",
+    "saveFailed": "labiia_quali couldn’t save your preferences, so this change won’t be kept the next time labiia_quali opens.\n\n{{detail}}"
   },
   "results": {
     "selectDocsTitle": "Select all documents and respondents in these results in the Document Browser — then drag a characteristic onto them to assign it to all at once"
@@ -119,7 +133,6 @@
   },
   "toolbar": {
     "groupMagnolia": "labiia_quali",
-    "licenceDescription": "The licence of labiia_quali (EUPL-1.2, the same as Magnolia, on which it is based) and the credits of the bundled libraries.",
     "manualDescription": "Open labiia_quali's user manual in your browser.",
     "tags": "Characteristics",
     "tagsTitle": "Manage characteristics",
@@ -141,5 +154,38 @@
     "notRunning": "labiia_quali can’t reach Zotero. Open Zotero on this computer, then try again.",
     "tooOld": "This version of Zotero can’t share its library. labiia_quali needs Zotero 7 or later.",
     "unsupportedFile": "labiia_quali can’t import this kind of file"
+  },
+  "media": {
+    "cantPlayLinux": "labiia_quali plays recordings with your system’s GStreamer codecs. Install them (on Debian and Ubuntu: gstreamer1.0-libav and gstreamer1.0-plugins-good), then open the document again.",
+    "cantPlayAppImage": "The AppImage can only play the formats it comes with. Installed from the .deb or .rpm package instead, labiia_quali uses your system’s codecs, which you can add to."
+  },
+  "saveFailed": {
+    "retrying": "labiia_quali keeps trying. You can also save the project somewhere else."
+  },
+  "newerFormat": {
+    "text": "This project was saved by a newer version of labiia_quali ({{savedBy}}). You can look through it here, but changes won’t be saved, so that nothing the newer version added is lost. Update labiia_quali to work on it.",
+    "cantSave": "This project was saved by a newer version of labiia_quali ({{savedBy}}), so this version can’t save it or a copy of it. Update labiia_quali to work on it.",
+    "pillTitle": "A newer labiia_quali saved this project, so changes can't be saved. Click for details."
+  },
+  "notKept": {
+    "title": "Some of this project can’t be kept in labiia_quali",
+    "intro": "It was made in another program, and holds things labiia_quali has no place for:",
+    "advice": "Nothing has changed in the file yet, but once labiia_quali saves the project over it, these will be gone from it. To keep the original as it is, save the project as a new file now.",
+    "pillTitle": "This file holds things labiia_quali can't keep: saving over it leaves them out. Click for details."
+  },
+  "diagnostics": {
+    "explain": "When you report a problem, include this. It holds labiia_quali's and your system's versions, a few settings, how large the project is, and the last errors labiia_quali met, but nothing from the project itself (error messages can name a document)."
+  },
+  "ai": {
+    "review": {
+      "appsOff": "AI apps on this computer can't use labiia_quali yet: allow them in Preferences. Then the codes and codings that Claude Desktop (or another AI app) suggests appear here, for you to approve or reject."
+    },
+    "apps": {
+      "allow": "Let AI apps on this computer use labiia_quali",
+      "addToClaude": "Add labiia_quali to Claude Desktop",
+      "added": "Added. Quit and reopen Claude Desktop, and labiia_quali appears among its connectors.",
+      "badSettings": "labiia_quali couldn't read Claude Desktop's settings file, so it left it as it was. Add labiia_quali by hand (see Other apps).",
+      "addFailed": "labiia_quali couldn't change Claude Desktop's settings ({{detail}})."
+    }
   }
 }

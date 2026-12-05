@@ -37,6 +37,13 @@ interface ProjectState {
    *  tracks who actually holds the lock right now; this is just "should
    *  the dialog be showing." */
   checkoutConflictMarker: CheckoutMarker | null
+  /** Who saved the open project ("Magnolia 3.0.0") when that was a newer
+   *  Magnolia, in a format this one may not fully understand: it's open
+   *  read-only (see NewerFormatAlert). Null for every other project. */
+  newerFormat: string | null
+  /** Whether NewerFormatAlert is showing: from opening, and again at each
+   *  refused edit. */
+  newerFormatNotice: boolean
 
   createNewProject: () => void
   loadProject: (data: {
@@ -53,7 +60,13 @@ interface ProjectState {
   }) => void
   setFilePath: (path: string) => void
   markDirty: () => void
+  /** The project now matches its file (just opened, or created). After a
+   *  save, use markSavedAt instead. */
   markClean: () => void
+  /** A save of the project as it was at `generation` (editGeneration(),
+   *  read before the project was collected) succeeded: clean, unless it
+   *  was edited while saving. Returns whether it's clean now. */
+  markSavedAt: (generation: number) => boolean
   setName: (name: string) => void
   setDescription: (description: string) => void
   setSavedAnalyses: (analyses: SavedAnalysis[]) => void
@@ -67,6 +80,9 @@ interface ProjectState {
    *  caller read it, but the implicit form always reflects this instant). */
   promptCheckoutConflict: (marker?: CheckoutMarker | null) => void
   dismissCheckoutConflict: () => void
+  /** Set when a project opens: who saved it, if a newer Magnolia did. */
+  setNewerFormat: (savedBy: string | null) => void
+  dismissNewerFormatNotice: () => void
 }
 
 const defaultUserGuid = generateGuid()
@@ -77,6 +93,36 @@ const defaultUserGuid = generateGuid()
 export function isUntitledName(name: string): boolean {
   return name === 'Untitled Project' || name === t('project.untitled')
 }
+
+/** Every file the open project has been saved as since it was opened or
+ *  created (Save As, Create a Copy and a first save give it another).
+ *  Windows left open from another project are told apart by these (see
+ *  app/window-project.ts). */
+let openProjectPaths = new Set<string | null>([null])
+function projectOpened(filePath: string | null): void {
+  openProjectPaths = new Set([filePath])
+}
+
+/** Whether this file is (or was, before a Save As) the open project's. */
+export function isOpenProjectPath(path: string | null): boolean {
+  return openProjectPaths.has(path)
+}
+
+/** Counts edits: every markDirty (and setter that dirties) adds one. A
+ *  save reads it before collecting the project and is only clean if it is
+ *  unchanged once the write finishes: an edit made while the file was
+ *  being written isn't in it. Marking clean regardless lost those edits —
+ *  isDirty was already true, so the edit didn't change it, and the
+ *  autosave (which runs when it changes) never ran again. */
+let edits = 0
+
+/** The edit count, read before a save collects the project (markSavedAt). */
+export function editGeneration(): number {
+  return edits
+}
+
+/** When the read-only alert was last closed (see markDirty). */
+let newerFormatDismissedAt = 0
 
 export const useProjectStore = create<ProjectState>((set, get) => ({
   name: 'Untitled Project',
@@ -90,9 +136,12 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
   savedAnalyses: [],
   checkoutMarker: null,
   checkoutConflictMarker: null,
+  newerFormat: null,
+  newerFormatNotice: false,
 
   createNewProject: () => {
     const userGuid = generateGuid()
+    projectOpened(null)
     set({
       name: 'Untitled Project',
       origin: `labiia_quali ${__APP_VERSION__}`, // labiia_quali: the program that wrote the project
@@ -106,11 +155,14 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
       isDirty: false,
       savedAnalyses: [],
       checkoutMarker: null,
-      checkoutConflictMarker: null
+      checkoutConflictMarker: null,
+      newerFormat: null,
+      newerFormatNotice: false
     })
   },
 
-  loadProject: (data) =>
+  loadProject: (data) => {
+    projectOpened(data.filePath ?? null)
     set({
       name: data.name && data.name.trim() ? data.name : (data.filePath ? deriveNameFromPath(data.filePath) : t('project.untitled')),
       origin: data.origin,
@@ -122,14 +174,20 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
       modifiedDateTime: data.modifiedDateTime,
       filePath: data.filePath ?? null,
       isDirty: false,
-      savedAnalyses: data.savedAnalyses ?? []
-    }),
+      savedAnalyses: data.savedAnalyses ?? [],
+      // An opened project's is set once it's loaded (setNewerFormat).
+      newerFormat: null,
+      newerFormatNotice: false
+    })
+  },
 
-  setFilePath: (path) =>
+  setFilePath: (path) => {
+    openProjectPaths.add(path)
     set((state) => ({
       filePath: path,
       name: !state.name || isUntitledName(state.name) ? deriveNameFromPath(path) : state.name
-    })),
+    }))
+  },
   // Enforced lock: while someone else's checkoutMarker is on the project,
   // refuse to flip dirty at all — every store's mutation methods call this
   // right after mutating their own state, so this is the one funnel point
@@ -158,6 +216,13 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
   // hazard — the outer updater's stale returned snapshot would win the
   // Object.assign merge and silently clobber the inner call's update.
   markDirty: () => {
+    // Read-only (saved by a newer Magnolia): the edit stays unsaved, and
+    // the alert says why again (not more than once a minute: it's a
+    // dialog, and an edit is often a keystroke).
+    if (get().newerFormat) {
+      if (Date.now() - newerFormatDismissedAt > 60_000) set({ newerFormatNotice: true })
+      return
+    }
     const marker = get().checkoutMarker
     if (marker) {
       const myName = usePreferencesStore.getState().userName.trim()
@@ -166,19 +231,30 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
         return
       }
     }
+    edits++
     set({ isDirty: true })
   },
   markClean: () => set({ isDirty: false }),
-  setName: (name) => set({ name, isDirty: true }),
-  setDescription: (description) => set({ description, isDirty: true }),
-  setSavedAnalyses: (analyses) => set({ savedAnalyses: analyses, isDirty: true }),
+  markSavedAt: (generation) => {
+    if (generation !== edits) return false
+    set({ isDirty: false })
+    return true
+  },
+  setName: (name) => { edits++; set({ name, isDirty: true }) },
+  setDescription: (description) => { edits++; set({ description, isDirty: true }) },
+  setSavedAnalyses: (analyses) => { edits++; set({ savedAnalyses: analyses, isDirty: true }) },
   setCheckoutMarker: (marker) => set({ checkoutMarker: marker }),
   promptCheckoutConflict: (marker) =>
     set((state) => {
       const target = marker !== undefined ? marker : state.checkoutMarker
       return target ? { checkoutConflictMarker: target } : state
     }),
-  dismissCheckoutConflict: () => set({ checkoutConflictMarker: null })
+  dismissCheckoutConflict: () => set({ checkoutConflictMarker: null }),
+  setNewerFormat: (savedBy) => set({ newerFormat: savedBy, newerFormatNotice: !!savedBy }),
+  dismissNewerFormatNotice: () => {
+    newerFormatDismissedAt = Date.now()
+    set({ newerFormatNotice: false })
+  }
 }))
 
 makeHmrSafe('projectStore', useProjectStore)

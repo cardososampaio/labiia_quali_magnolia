@@ -8,12 +8,13 @@ import { OPEN_PROJECT_ID } from '../Analysis/intercoder/intercoder-model'
 import type { AnalysisToolType, SavedAnalysis } from '../../models/types'
 import { TOOL_REGISTRY } from '../../utils/tool-registry'
 import { PALETTE_ICON_CLASS } from '../../utils/icon-tint'
-import { toolColors } from '../../utils/tool-colors'
+import { toolColors } from '../../utils/tool-registry'
 import { makeMapTabId } from '../../utils/tab-ids'
 import { useClampedMenuPosition } from '../../utils/use-clamped-menu-position'
 import { useTranslation } from 'react-i18next'
 import { compareText, formatNumber } from '../../i18n'
 import { LEXICAL_TESTS, lexicalToolType } from '../Lexical/lexical-catalog'
+import { useTreeKeyboard } from '../../utils/use-tree-keyboard'
 
 interface Props {
   onOpen: (toolType: AnalysisToolType, savedConfig: any) => void
@@ -47,15 +48,19 @@ const TOOL_ORDER: AnalysisToolType[] = [
   ...LEXICAL_TESTS.map((d) => lexicalToolType(d.id))
 ]
 
+/** One empty list, so "no analyses" is the same value every render. */
+const NO_ANALYSES: SavedAnalysis[] = []
+
 export function SavedAnalyses({ onOpen, onClose, onPopOut, isPoppedOut, findMemoGuidForAnalysis, onOpenAnalysisMemo }: Props) {
   const { t } = useTranslation()
+  const analysisTree = useTreeKeyboard(t('panes.analyses'))
   // Enforced checkout lock: opening/browsing saved analyses stays live;
   // rename/delete/memo controls stay clickable but intercept and prompt
   // (Take Over / Create a Copy / Cancel) while someone else holds the
   // lock, rather than performing the mutation or silently doing nothing.
   const lockedBy = useCheckoutLockedBy()
   const promptCheckoutLocked = () => useProjectStore.getState().promptCheckoutConflict()
-  const savedAnalyses = useProjectStore((s) => s.savedAnalyses) ?? []
+  const savedAnalyses = useProjectStore((s) => s.savedAnalyses) ?? NO_ANALYSES
   const setSavedAnalyses = useProjectStore((s) => s.setSavedAnalyses)
 
   // Inter-coder analyses with a coder's project that's no longer where it
@@ -307,7 +312,7 @@ export function SavedAnalyses({ onOpen, onClose, onPopOut, isPoppedOut, findMemo
         {onPopOut && <button className="panel-header-popout" onClick={onPopOut} title={isPoppedOut ? t('panel.popIn') : t('panel.popOut')} aria-label={isPoppedOut ? t('panel.popInLabel') : t('panel.popOutLabel')}><Icon icon={isPoppedOut ? faDownLeftAndUpRightToCenter : faUpRightFromSquare} /></button>}
         {onClose && <button className="panel-header-close" onClick={onClose} title={t('panel.close')} aria-label={t('panel.close')}><Icon icon={faXmark} /></button>}
       </div>
-      <div className="panel-content">
+      <div className="panel-content" {...analysisTree}>
         {savedAnalyses.length === 0 && (
           <div className="empty-state" style={{ padding: 20, textAlign: 'center', color: 'var(--text-muted)', fontSize: 'var(--font-size-sm)' }}>
             {t('analyses.empty')}
@@ -331,6 +336,10 @@ export function SavedAnalyses({ onOpen, onClose, onPopOut, isPoppedOut, findMemo
                   between sections. */}
               <div
                 onClick={() => toggleCollapsed(group.toolType)}
+                role="treeitem"
+                aria-level={1}
+                aria-expanded={!isCollapsed}
+                data-tree-enter="click"
                 style={{
                   display: 'flex',
                   alignItems: 'center',
@@ -356,6 +365,9 @@ export function SavedAnalyses({ onOpen, onClose, onPopOut, isPoppedOut, findMemo
                 return (
                   <div
                     key={sa.guid}
+                    role="treeitem"
+                    aria-level={2}
+                    aria-selected={isSelected}
                     draggable
                     onDragStart={(e) => {
                       // Relationship-map JSON payload so the user can drag a saved

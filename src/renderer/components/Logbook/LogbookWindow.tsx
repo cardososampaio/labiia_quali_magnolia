@@ -1,24 +1,18 @@
-import { formatDateTime, formatLocale, formatNumber } from '../../i18n'
+import { formatDate, formatDateTime, formatNumber } from '../../i18n'
 import { useState, useCallback, useEffect } from 'react'
 import { Panel, PanelGroup, PanelResizeHandle } from 'react-resizable-panels'
 import { Icon, faPlus } from '../Icon'
 import { Markdown } from '../Markdown'
 import { MarkdownEditor } from '../MarkdownEditor'
 import type { LogbookEntry, LogbookInitData } from '../../models/types'
+import { noteWindowProject, sendLogbookUpdate } from '../to-main-window'
 import { generateGuid } from '../../utils/guid'
 import { exportPdfWithHeader, buildPdfDocument, escHtml } from '../../utils/pdf-export'
 import { useTranslation } from 'react-i18next'
+import { keyActivate } from '../../utils/key-activate'
 
-function formatDate(iso: string): string {
-  const d = new Date(iso)
-  return d.toLocaleDateString(formatLocale(), {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit'
-  })
-}
+/** How logbook times are shown: date and time. */
+const ENTRY_TIME: Intl.DateTimeFormatOptions = { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }
 
 function EntryRow({
   entry,
@@ -33,7 +27,7 @@ function EntryRow({
 }) {
   const { t } = useTranslation()
   return (
-    <div
+    <div {...keyActivate({ pressed: isSelected })}
       style={{
         padding: '6px 10px',
         borderBottom: '1px solid var(--border-color)',
@@ -54,9 +48,9 @@ function EntryRow({
         {entry.title || t('logbook.untitledEntry')}
       </div>
       <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 2 }}>
-        {formatDate(entry.createdDateTime)}
+        {formatDate(entry.createdDateTime, ENTRY_TIME)}
         {entry.modifiedDateTime && (
-          <span> · {t('common.editedOn', { date: formatDate(entry.modifiedDateTime) })}</span>
+          <span> · {t('common.editedOn', { date: formatDate(entry.modifiedDateTime, ENTRY_TIME) })}</span>
         )}
       </div>
     </div>
@@ -100,6 +94,7 @@ function EditEntryDialog({
             {t('logbook.content')}
           </label>
           <MarkdownEditor
+            label={t('logbook.content')}
             value={content}
             onChange={setContent}
           />
@@ -135,9 +130,9 @@ function EntryDetailPane({ entry }: { entry: LogbookEntry | null }) {
         {entry.title || t('logbook.untitledEntry')}
       </div>
       <div style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 10 }}>
-        {t('common.createdOn', { date: formatDate(entry.createdDateTime) })}
+        {t('common.createdOn', { date: formatDate(entry.createdDateTime, ENTRY_TIME) })}
         {entry.modifiedDateTime && (
-          <span> · {t('common.editedOn', { date: formatDate(entry.modifiedDateTime) })}</span>
+          <span> · {t('common.editedOn', { date: formatDate(entry.modifiedDateTime, ENTRY_TIME) })}</span>
         )}
       </div>
       {entry.content ? (
@@ -163,6 +158,7 @@ export function LogbookWindow() {
   const [entryContextMenu, setEntryContextMenu] = useState<{ x: number; y: number; guid: string } | null>(null)
 
   const applyInitData = useCallback((initData: LogbookInitData) => {
+    noteWindowProject(initData)
     if (initData.theme !== undefined) {
       document.documentElement.setAttribute('data-theme', initData.theme)
     }
@@ -170,7 +166,7 @@ export function LogbookWindow() {
   }, [])
 
   useEffect(() => {
-    window.api.getLogbookData().then((initData) => {
+    void window.api.getLogbookData().then((initData) => {
       if (initData) applyInitData(initData)
     })
     const unsub = window.api.onLogbookData((initData) => {
@@ -190,7 +186,7 @@ export function LogbookWindow() {
       const newEntry: LogbookEntry = { guid, title, content, createdDateTime: now }
       setEntries((prev) => [newEntry, ...prev])
       setSelectedGuid(guid)
-      window.api.sendLogbookUpdate('add-entry', newEntry)
+      sendLogbookUpdate('add-entry', newEntry)
     } else if (editingEntry) {
       const updated = {
         ...editingEntry,
@@ -199,7 +195,7 @@ export function LogbookWindow() {
         modifiedDateTime: new Date().toISOString()
       }
       setEntries((prev) => prev.map((e) => (e.guid === updated.guid ? updated : e)))
-      window.api.sendLogbookUpdate('update-entry', updated.guid, updated.title, updated.content)
+      sendLogbookUpdate('update-entry', updated.guid, updated.title, updated.content)
     }
     setEditingEntry(null)
   }, [editingEntry])
@@ -207,7 +203,7 @@ export function LogbookWindow() {
   const handleDeleteEntry = useCallback((guid: string) => {
     setEntries((prev) => prev.filter((e) => e.guid !== guid))
     if (selectedGuid === guid) setSelectedGuid(null)
-    window.api.sendLogbookUpdate('remove-entry', guid)
+    sendLogbookUpdate('remove-entry', guid)
     setDeleteConfirm(null)
   }, [selectedGuid])
 
@@ -219,7 +215,7 @@ export function LogbookWindow() {
       const contentHtml = e.content ? markdownToHtml(e.content) : `<em>${escHtml(t('common.noContent'))}</em>`
       return `<div class="entry">
         <div class="entry-title">${escHtml(e.title || t('logbook.untitledEntry'))}</div>
-        <div class="entry-date">${escHtml(formatDate(e.createdDateTime))}${e.modifiedDateTime ? ` · ${escHtml(t('common.editedOn', { date: formatDate(e.modifiedDateTime) }))}` : ''}</div>
+        <div class="entry-date">${escHtml(formatDate(e.createdDateTime, ENTRY_TIME))}${e.modifiedDateTime ? ` · ${escHtml(t('common.editedOn', { date: formatDate(e.modifiedDateTime, ENTRY_TIME) }))}` : ''}</div>
         <div class="entry-content">${contentHtml}</div>
       </div>`
     }).join('')
@@ -244,7 +240,7 @@ export function LogbookWindow() {
     })
 
     await exportPdfWithHeader(html, t('logbook.title'))
-  }, [entries])
+  }, [entries, t])
 
   const selectedEntry = selectedGuid ? entries.find((e) => e.guid === selectedGuid) ?? null : null
 

@@ -1,20 +1,22 @@
-import React, { memo, useMemo, useRef, useCallback, useState, useEffect, useLayoutEffect } from 'react'
+import React, { memo, useMemo, useRef, useCallback, useState, useEffect, useLayoutEffect, useId } from 'react'
 import type { PlainTextSelection, Code, Memo, SourceType } from '../../models/types'
 import { codepointCount } from '../../utils/unicode'
 import { Icon, QUOTE_ICON, MEMO_POINT_ICON, MEMO_RANGED_ICON } from '../Icon'
 import { useQuoteStore } from '../../stores/quote-store'
-import { getFormat, type LineAnnotation, type InlineRange } from '../../utils/format-registry'
+import { getFormat, type LineAnnotation } from '../../utils/format-registry'
 import { layoutBrackets, capGeometry, bracketPieces, COL_W, LABEL_H, LABEL_GAP } from './bracketLayout'
 import { layoutIcons, buildIconItems, iconRoomAt, ICON_COL_W, LABEL_TO_ICON_GAP, LINE_GROUP_TOLERANCE, type IconGroup } from './iconLayout'
 import { measureLabelWidth } from '../../utils/measure-text'
 import { MemoQuoteIcons } from './MemoQuoteIcons'
 import { TranscriptGutter, TRANSCRIPT_ROW_STYLE } from './TranscriptGutter'
 import { CodeLabel } from './CodeLabel'
+import { useAiCodings } from '../../utils/ai/ai-codings'
 import { useMemoStore } from '../../stores/memo-store'
-import { blendColors, multiColorUnderline } from '../../utils/code-highlight'
+import { blendColors, highlightCorners, highlightFill, multiColorUnderline } from '../../utils/code-highlight'
 import { computeTextEdit } from '../../utils/text-edit-offsets'
 import { continueListEdit, toggleMarkEdit } from '../../utils/notes'
 import { useTranslation } from 'react-i18next'
+import { moveCaret, type Caret } from '../../utils/text-caret'
 
 interface Props {
   text: string
@@ -107,6 +109,12 @@ function lineAtCp(lineStarts: number[], cp: number): number {
  *  front took seconds for a book-length text. A block is kept once
  *  built, so a text selection or a measured overlay never loses the
  *  DOM it refers to. */
+/** Read by screen readers, not shown. */
+const VISUALLY_HIDDEN: React.CSSProperties = {
+  position: 'absolute', width: 1, height: 1, margin: -1, padding: 0, overflow: 'hidden',
+  clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap', border: 0
+}
+
 const BLOCK_LINES = 100
 /** Documents shorter than this render in full, as they always have. */
 const BLOCK_MIN_LINES = 400
@@ -119,6 +127,55 @@ const LINE_PX = 22
  *  a non-cpoffset element (e.g. whitespace between spans, a line wrapper
  *  past its last atom), falls back to the nearest preceding cpoffset span's
  *  end position. */
+/** The DOM point of code point `cp` in the text (none if its line isn't
+ *  rendered). The reverse of resolveCpInContainer. */
+function domPointAt(container: HTMLElement, cp: number): { node: Node; offset: number } | null {
+  let last: { node: Node; offset: number } | null = null
+  for (const span of container.querySelectorAll<HTMLElement>('[data-cpoffset]')) {
+    if (span.closest('[data-coding-overlay]')) continue
+    const start = parseInt(span.dataset.cpoffset!, 10)
+    const chars = [...(span.textContent || '')]
+    let node: Node = span
+    while (node.firstChild && node.firstChild.nodeType !== Node.TEXT_NODE) node = node.firstChild
+    const textNode = node.firstChild ?? node
+    if (cp >= start && cp <= start + chars.length) {
+      return { node: textNode, offset: chars.slice(0, cp - start).join('').length }
+    }
+    if (start <= cp) last = { node: textNode, offset: (textNode.textContent || '').length }
+  }
+  return last
+}
+
+/** Scroll `from`'s scrolling ancestors just enough to show `rect`, the
+ *  way scrollIntoView({ block: 'nearest' }) would for an element; leaves
+ *  them alone when it is already in view, or when it fills the view. */
+function revealRect(from: HTMLElement, rect: DOMRect): void {
+  let top = rect.top, bottom = rect.bottom, left = rect.left, right = rect.right
+  const nearest = (lo: number, hi: number, viewLo: number, viewHi: number): number => {
+    if (lo >= viewLo && hi <= viewHi) return 0
+    if (lo < viewLo && hi > viewHi) return 0
+    if (hi - lo > viewHi - viewLo) return lo < viewLo ? hi - viewHi : lo - viewLo
+    return lo < viewLo ? lo - viewLo : hi - viewHi
+  }
+  for (let p = from.parentElement; p; p = p.parentElement) {
+    const style = getComputedStyle(p)
+    const scrollsY = /(auto|scroll|overlay)/.test(style.overflowY) && p.scrollHeight > p.clientHeight
+    const scrollsX = /(auto|scroll|overlay)/.test(style.overflowX) && p.scrollWidth > p.clientWidth
+    if (!scrollsY && !scrollsX) continue
+    const view = p.getBoundingClientRect()
+    const viewTop = view.top + p.clientTop
+    const viewLeft = view.left + p.clientLeft
+    const dy = scrollsY ? nearest(top, bottom, viewTop, viewTop + p.clientHeight) : 0
+    const dx = scrollsX ? nearest(left, right, viewLeft, viewLeft + p.clientWidth) : 0
+    if (dy === 0 && dx === 0) continue
+    const beforeTop = p.scrollTop, beforeLeft = p.scrollLeft
+    p.scrollTop += dy
+    p.scrollLeft += dx
+    const movedY = p.scrollTop - beforeTop, movedX = p.scrollLeft - beforeLeft
+    top -= movedY; bottom -= movedY; left -= movedX; right -= movedX
+  }
+}
+
 function resolveCpInContainer(container: HTMLElement, node: Node, offset: number): number | null {
   let targetNode: Node
   let charOffset: number
@@ -215,6 +272,20 @@ function CodedTextViewImpl({
 
   const activeRange = externalHighlightRange || lockedRange || hoveredRange
 
+  // The keyboard's caret in a read-only text (utils/text-caret.ts): its
+  // selection goes through lockedRange, as a clicked label's does, so it
+  // is a real selection that can be coded. A collapsed caret is drawn.
+  const [caret, setCaretState] = useState<Caret | null>(null)
+  // Each key sees the caret the previous one left, even if the view hasn't
+  // re-rendered in between (key repeat).
+  const caretRef = useRef<Caret | null>(null)
+  const setCaret = useCallback((c: Caret | null) => { caretRef.current = c; setCaretState(c) }, [])
+  const [caretBox, setCaretBox] = useState<{ left: number; top: number; height: number } | null>(null)
+  const [announcement, setAnnouncement] = useState('')
+  const hintId = useId()
+
+  // Codings made by an AI coder: a sparkle beside their code names.
+  const aiCodings = useAiCodings(selections)
   const codeMap = useMemo(() => {
     const m = new Map<string, Code>()
     const walk = (list: Code[]) => {
@@ -411,6 +482,11 @@ function CodedTextViewImpl({
     const sel = window.getSelection()
     if (!sel || sel.isCollapsed || sel.rangeCount === 0) {
       if (editable) onSelectionCleared?.()
+      // A click puts the keyboard's caret there.
+      if (!editable && sel && sel.rangeCount > 0) {
+        const cp = resolveCpInContainer(containerRef.current, sel.anchorNode!, sel.anchorOffset)
+        if (cp !== null) setCaret({ anchor: cp, focus: cp })
+      }
       return
     }
 
@@ -420,18 +496,98 @@ function CodedTextViewImpl({
     const startCp = resolveCpInContainer(container, range.startContainer, range.startOffset)
     const endCp = resolveCpInContainer(container, range.endContainer, range.endOffset)
     if (startCp === null || endCp === null) return
+    // The keyboard carries on from a mouse selection.
+    if (!editable) setCaret({ anchor: startCp, focus: endCp })
 
     if (startCp < endCp) {
       const selectedText = [...text].slice(startCp, endCp).join('')
       onTextSelected(startCp, endCp, selectedText)
     }
-  }, [text, onTextSelected, editable, onSelectionCleared])
+  }, [text, onTextSelected, editable, onSelectionCleared, setCaret])
+
+  // ── The keyboard's caret (read-only text) ──
+  const textCps = useMemo(() => [...text], [text])
+  const [textFocused, setTextFocused] = useState(false)
+  const handleCaretKey = useCallback((e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (editable || e.target !== e.currentTarget) return
+    const current = caretRef.current ?? { anchor: 0, focus: 0 }
+    const wasSelection = current.anchor !== current.focus
+    let next: Caret | null = null
+    let said = ''
+    if (e.key === 'Escape' && wasSelection) {
+      next = { anchor: current.focus, focus: current.focus }
+    } else if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 'a') {
+      next = { anchor: 0, focus: textCps.length }
+    } else {
+      const moved = moveCaret(current, e, textCps, lineStarts, getComputedStyle(e.currentTarget).direction === 'rtl')
+      if (!moved) return
+      next = moved.caret
+      said = moved.passed
+    }
+    e.preventDefault()
+    setCaret(next)
+    const start = Math.min(next.anchor, next.focus)
+    const end = Math.max(next.anchor, next.focus)
+    if (start !== end && (e.shiftKey || e.key.toLowerCase() === 'a')) {
+      const chosen = textCps.slice(start, end).join('')
+      said = t('viewer.selectedText', { text: chosen.length > 300 ? chosen.slice(0, 300) + '…' : chosen })
+    } else if (start === end && wasSelection) {
+      onSelectionCleared?.()
+    }
+    setAnnouncement(said.trim() === '' ? (said.length > 0 ? ' ' : '') : said)
+  }, [editable, setCaret, textCps, lineStarts, t, onSelectionCleared])
+
+  // The caret's selection is the view's selection (lockedRange), so a
+  // code's shortcut, its menu (Shift+F10) or a new code applies to it.
+  useEffect(() => {
+    if (editable || !caret) return
+    const start = Math.min(caret.anchor, caret.focus)
+    const end = Math.max(caret.anchor, caret.focus)
+    setLockedRange(start !== end ? { startCp: start, endCp: end } : null)
+  }, [caret, editable])
+
+  // Draw a collapsed caret where it is, while the text has the focus, and
+  // keep it in view when it moves. Only when it moves: the text getting the
+  // focus back leaves the view be. After Find or a result moved the view,
+  // the caret is still where it was last put, often far off; a click to
+  // focus the text again scrolled back there, so the click landed on
+  // another page (#41).
+  const revealedCaret = useRef<Caret | null>(null)
+  useLayoutEffect(() => {
+    const el = containerRef.current
+    if (editable || !caret || !el || !textFocused) { setCaretBox(null); return }
+    const point = domPointAt(el, caret.focus)
+    if (!point) { setCaretBox(null); return }
+    const holder = point.node.nodeType === Node.TEXT_NODE ? point.node.parentElement : (point.node as HTMLElement)
+    const r = document.createRange()
+    r.setStart(point.node, Math.min(point.offset, (point.node.textContent || '').length))
+    r.collapse(true)
+    let rect: DOMRect | undefined = r.getClientRects()[0]
+    if (!rect || rect.height === 0) rect = holder?.getBoundingClientRect()
+    // Scroll by the caret's own line, not its holder: the holder can be a
+    // whole paragraph taller than the view, and scrolling that into view
+    // jumps to one of its edges (#39).
+    if (rect && caret !== revealedCaret.current) revealRect(el, rect)
+    revealedCaret.current = caret
+    if (caret.anchor !== caret.focus) { setCaretBox(null); return }
+    rect = r.getClientRects()[0]
+    if (!rect || rect.height === 0) rect = holder?.getBoundingClientRect()
+    if (!rect) { setCaretBox(null); return }
+    const box = el.getBoundingClientRect()
+    setCaretBox({ left: rect.left - box.left, top: rect.top - box.top, height: rect.height || 18 })
+  }, [caret, editable, textFocused])
+
+  // Precompute memo ranges for highlighting
+  const memoRanges = useMemo(() => {
+    if (!contentMemos || contentMemos.length === 0) return []
+    return contentMemos
+      .filter((m) => m.startPosition !== undefined && m.endPosition !== undefined && m.startPosition !== m.endPosition)
+      .map((m) => ({ startCp: m.startPosition!, endCp: m.endPosition!, title: m.title }))
+  }, [contentMemos])
 
   const handleContextMenu = useCallback(
     (e: React.MouseEvent, span: Span) => {
       e.preventDefault()
-
-      const hasExisting = span.activeCodes.length > 0
 
       // Also check if there's a pending text selection
       const sel = window.getSelection()
@@ -488,7 +644,7 @@ function CodedTextViewImpl({
         overlappingMemos: overlappingMemos.length > 0 ? overlappingMemos : undefined
       })
     },
-    [text, onCodingRightClick]
+    [memoRanges, onCodingRightClick, text, contentMemos, t, selections]
   )
 
   // Build margin annotations: map each line to its active codings
@@ -767,30 +923,23 @@ function CodedTextViewImpl({
     }
   }, [activeRange, text, onTextSelected, externalHighlightRange, lockedRange, editable])
 
-  // Precompute memo ranges for highlighting
-  const memoRanges = useMemo(() => {
-    if (!contentMemos || contentMemos.length === 0) return []
-    return contentMemos
-      .filter((m) => m.startPosition !== undefined && m.endPosition !== undefined && m.startPosition !== m.endPosition)
-      .map((m) => ({ startCp: m.startPosition!, endCp: m.endPosition!, title: m.title }))
-  }, [contentMemos])
-
-  // Precompute quote ranges for highlighting
-  const quoteRanges = useMemo(() => {
-    if (!quotesProp || quotesProp.length === 0) return []
-    return quotesProp.map((q) => ({ startCp: q.startCp, endCp: q.endCp, guid: q.guid }))
-  }, [quotesProp])
-
   type SpanAtom = { cpStart: number; cpEnd: number; node: React.ReactNode }
 
-  const buildSpanAtoms = (span: LineSpan, key: string): SpanAtom[] => {
+  /** `joins`: whether the coded text runs on into the span before and
+   *  after this one (a passage coded with several codes is several spans),
+   *  so only the run's own ends are rounded. */
+  const buildSpanAtoms = (span: LineSpan, key: string, joins: { before: boolean; after: boolean }): SpanAtom[] => {
     const hasHighlight = span.activeCodes.length > 0
     const uniqueColors = [...new Set(span.activeCodes.map((ac) => ac.color))]
     const isMultiCode = uniqueColors.length > 1
 
-    const codeBg = hasHighlight
-      ? blendColors(uniqueColors, isMultiCode ? 0.15 : 0.12)
-      : 'transparent'
+    const alpha = isMultiCode ? 0.15 : 0.12
+    const codeBg = hasHighlight ? blendColors(uniqueColors, alpha) : 'transparent'
+    // As if drawn with a highlighter: a touch more ink towards the bottom
+    // of each line, and rounded ends (highlightCorners).
+    const codeFill = hasHighlight
+      ? highlightFill(uniqueColors, alpha)
+      : ''
 
     const underlineStyle = hasHighlight ? multiColorUnderline(uniqueColors) : {}
 
@@ -832,11 +981,23 @@ function CodedTextViewImpl({
     // Memo wave is rendered on a WRAPPER span (not per-atom) to keep it continuous.
     // Atoms just get paddingBottom for spacing.
     const codeStyle: React.CSSProperties = {
-      backgroundColor: codeBg,
-      borderRadius: hasHighlight ? 2 : 0,
       position: 'relative' as const,
+      // Each line of a wrapped passage its own rounded stroke, with its own
+      // gradient, rather than one box cut across the lines.
+      ...(hasHighlight ? { WebkitBoxDecorationBreak: 'clone', boxDecorationBreak: 'clone' } : {}),
       // When no annotations: use original underlineStyle (borderBottom or backgroundImage)
+      // over the highlight's fill.
       ...(!hasAnyAnnotation ? underlineStyle : {}),
+      ...(!hasAnyAnnotation && hasHighlight
+        ? (underlineStyle.backgroundImage
+          ? {
+              backgroundImage: `${underlineStyle.backgroundImage as string}, ${codeFill}`,
+              backgroundSize: `${(underlineStyle.backgroundSize as string) || '4px 2.5px'}, 100% 100%`,
+              backgroundPosition: 'bottom left, top left',
+              backgroundRepeat: 'repeat-x, no-repeat'
+            }
+          : { backgroundImage: codeFill })
+        : {}),
       // When annotations: use combined background images for all underlines + waves.
       // The highlight colour is added as the last (bottom) background layer,
       // sized to cover only the content area (not the padding where waves render).
@@ -844,7 +1005,7 @@ function CodedTextViewImpl({
         const allBgRepeats: string[] = allBgImages.map(() => 'repeat-x')
         // Add highlight as the last (bottom) background layer, covering only content area
         if (hasHighlight && codeBg !== 'transparent') {
-          allBgImages.push(`linear-gradient(${codeBg}, ${codeBg})`)
+          allBgImages.push(codeFill)
           allBgSizes.push('100% calc(100% - 8px)')
           allBgPositions.push('top left')
           allBgRepeats.push('no-repeat')
@@ -875,7 +1036,7 @@ function CodedTextViewImpl({
           <span
             key={key}
             data-cpoffset={cpOffset}
-            style={codeStyle}
+            style={hasHighlight ? { ...codeStyle, ...highlightCorners(!joins.before, !joins.after) } : codeStyle}
             onContextMenu={(e) => handleContextMenu(e, span)}
             title={codeTitles}
           >
@@ -921,7 +1082,7 @@ function CodedTextViewImpl({
           <span
             key={`${key}-${i}`}
             data-cpoffset={segStart}
-            style={codeStyle}
+            style={hasHighlight ? { ...codeStyle, ...highlightCorners(i === 0 && !joins.before, i === sorted.length - 2 && !joins.after) } : codeStyle}
             onContextMenu={(e) => handleContextMenu(e, span)}
             title={titleParts.length > 0 ? titleParts.join(' | ') : undefined}
           >
@@ -939,8 +1100,7 @@ function CodedTextViewImpl({
   // Breathing room kept clear between a fully-expanded label and the
   // true right edge of the pane.
   const LABEL_EDGE_PAD = 8
-  const LABEL_LINE_H = 14 // height per label row
-  const { perLine, maxCol } = marginAnnotations
+  const { maxCol } = marginAnnotations
   // Always reserve margin space so adding the first code doesn't cause a reflow.
   const effectiveMaxCol = Math.max(maxCol, 1)
   const bracketZoneW = effectiveMaxCol * MARGIN_COL_W + 6
@@ -974,7 +1134,7 @@ function CodedTextViewImpl({
   // Re-measure on container resize (e.g. when the user drags a split-pane).
   // The overlay effect below has no deps and re-runs on every render; this
   // state bump triggers that re-render after the resize has settled.
-  const [resizeTick, setResizeTick] = useState(0)
+  const [, setResizeTick] = useState(0)
   useEffect(() => {
     const container = containerRef.current
     if (!container) return
@@ -990,6 +1150,10 @@ function CodedTextViewImpl({
       if (frameId) cancelAnimationFrame(frameId)
     }
   }, [])
+  // Measures the laid-out text after every render, so it has no dependency
+  // list. It can't loop: it sets bracketLabels only through updaters that
+  // hand back the previous value when nothing changed.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!containerRef.current || !bracketOverlayRef.current) return
     const container = containerRef.current
@@ -1532,10 +1696,11 @@ function CodedTextViewImpl({
     }
     add(externalHighlightRange)
     add(lockedRange)
+    if (caret) add({ startCp: Math.min(caret.anchor, caret.focus), endCp: Math.max(caret.anchor, caret.focus) + 1 })
     add(playbackHighlightRange)
     if (activeTimestampLine != null) out.add(Math.floor(activeTimestampLine / BLOCK_LINES))
     return out
-  }, [blocked, lineStarts, externalHighlightRange, lockedRange, playbackHighlightRange, activeTimestampLine])
+  }, [blocked, lineStarts, externalHighlightRange, lockedRange, playbackHighlightRange, activeTimestampLine, caret])
 
   const shownBlocks = useMemo(() => {
     const out = new Set(builtBlocks)
@@ -1646,6 +1811,28 @@ function CodedTextViewImpl({
       className="text-document"
       onMouseUp={handleMouseUp}
       onMouseDown={() => { if (lockedRange) setLockedRange(null) }}
+      // Read-only text takes the focus, for its keyboard caret.
+      {...(editable ? {} : {
+        tabIndex: 0,
+        'aria-describedby': hintId,
+        onKeyDown: handleCaretKey,
+        // A menu opened from the keyboard (Shift+F10) lands on the view
+        // itself: pass it to the text at the caret, where right-clicks are
+        // handled, and open it there.
+        onContextMenu: (e: React.MouseEvent) => {
+          if (e.target !== e.currentTarget || !containerRef.current) return
+          const point = domPointAt(containerRef.current, caretRef.current?.focus ?? 0)
+          const holder = point && (point.node.nodeType === Node.TEXT_NODE ? point.node.parentElement : (point.node as HTMLElement))
+          const span = holder?.closest<HTMLElement>('[data-cpoffset]')
+          if (!span) return
+          e.preventDefault()
+          e.stopPropagation()
+          const r = span.getBoundingClientRect()
+          span.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2, clientX: r.left + 4, clientY: r.bottom }))
+        },
+        onFocus: (e: React.FocusEvent) => { if (e.target === e.currentTarget) setTextFocused(true) },
+        onBlur: (e: React.FocusEvent) => { if (e.target === e.currentTarget) setTextFocused(false) }
+      })}
       style={{
         fontFamily: 'var(--font-doc)',
         fontSize: 14,
@@ -1655,6 +1842,21 @@ function CodedTextViewImpl({
         userSelect: 'text'
       }}
     >
+      {!editable && (
+        <div data-coding-overlay="1" style={{ userSelect: 'none', WebkitUserSelect: 'none' }}>
+          {/* What the keyboard does here, and what it just did, for a
+              screen reader (not shown). */}
+          <span id={hintId} style={VISUALLY_HIDDEN}>{t('viewer.keyboardHint')}</span>
+          <span aria-live="polite" style={VISUALLY_HIDDEN}>{announcement}</span>
+          {caretBox && (
+            <div
+              aria-hidden="true"
+              className="text-caret"
+              style={{ position: 'absolute', left: caretBox.left, top: caretBox.top, height: caretBox.height, width: 2, background: 'var(--text-primary)', pointerEvents: 'none', zIndex: 2 }}
+            />
+          )}
+        </div>
+      )}
       {/* Bracket overlay — positioned by DOM measurement, independent of line wrapping */}
       <div ref={bracketOverlayRef} data-coding-overlay="1" data-bracket-overlay="1" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, pointerEvents: 'none', userSelect: 'none', WebkitUserSelect: 'none', zIndex: 1 }} />
       {/* Label overlay — React-rendered so mouseenter/click handlers
@@ -1678,6 +1880,7 @@ function CodedTextViewImpl({
               color={lb.color}
               maxWidth={lb.maxWidth}
               text={lb.codeName}
+              ai={aiCodings.has(lb.codingGuid)}
               onMouseEnter={() => setHoveredRange(range)}
               onMouseLeave={() => { if (!lockedRange) setHoveredRange(null) }}
               onClick={() => {
@@ -1747,7 +1950,6 @@ function CodedTextViewImpl({
         />
       </div>
       {wrapEditable(renderLines((line, lineIdx) => {
-        const lineAnns = perLine[lineIdx]?.annotations ?? []
         const fmtLine = formatAnnotations?.[lineIdx]
         // While the caret is on a line its Markdown syntax shows (muted)
         // instead of collapsing, so it can be edited.
@@ -1824,8 +2026,9 @@ function CodedTextViewImpl({
               {(() => {
                 // Build precise atoms (sub-split at memo boundaries) for all spans.
                 let atoms: SpanAtom[] = []
+                const coded = (si: number) => (line.spans[si]?.activeCodes.length ?? 0) > 0
                 for (let si = 0; si < line.spans.length; si++) {
-                  atoms.push(...buildSpanAtoms(line.spans[si], `${lineIdx}-${si}`))
+                  atoms.push(...buildSpanAtoms(line.spans[si], `${lineIdx}-${si}`, { before: coded(si - 1), after: coded(si + 1) }))
                 }
                 if (atoms.length === 0) return null
 

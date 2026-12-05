@@ -7,14 +7,17 @@ import { useDocumentStore, surveyEntityKey } from '../../stores/document-store'
 import { useCodeStore } from '../../stores/code-store'
 import { useSurveyViewStore } from '../../stores/survey-view-store'
 import { Icon, faUpRightFromSquare, faXmark } from '../Icon'
-import type { QueryResult, PlainTextSelection, SurveyFormatData } from '../../models/types'
+import type { PlainTextSelection, SurveyFormatData } from '../../models/types'
 import { stripFormatting } from '../../utils/strip-formatting'
 import { sourceTypeFromFilename } from '../../utils/format-registry'
 import { EditableTitleSuffix } from '../EditableTitleSuffix'
 import { QueryResultsBody, groupByDocument } from './QueryResultsBody'
+import { useStackedHeader } from './use-stacked-header'
 import { QueryLoadingBar } from './QueryLoadingBar'
 import { exportPdfWithHeader, buildPdfDocument, escHtml } from '../../utils/pdf-export'
 import { useTranslation } from 'react-i18next'
+import { draggedCodeGuids } from '../../utils/code-drag'
+import { useResultsMapStore, useQueryResultsReveal } from '../../app/results-map'
 
 interface Props {
   onSaveQuery?: () => void
@@ -85,6 +88,12 @@ export function QueryResultViewer({ onSaveQuery, onEditQuery, queryName, onCodeA
 
   const [expandedKeys, setExpandedKeys] = useState<Set<string>>(new Set())
   const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set())
+  // A document the Results Map asked to show.
+  const reveal = useQueryResultsReveal((s) => s.target)
+  // The header stacks its buttons under the title when they don't fit.
+  const headerRef = useRef<HTMLDivElement>(null)
+  const actionsRef = useRef<HTMLDivElement>(null)
+  const stackedHeader = useStackedHeader(headerRef, actionsRef, isActive)
   const [codeAllMenu, setCodeAllMenu] = useState<null | 'context' | 'drop-zone'>(null)
   const [dropOver, setDropOver] = useState(false)
   const codeAllRef = useRef<HTMLDivElement>(null)
@@ -107,11 +116,11 @@ export function QueryResultViewer({ onSaveQuery, onEditQuery, queryName, onCodeA
   // Suppress raising child windows while the drop-zone is open
   useEffect(() => {
     if (codeAllMenu === 'drop-zone') {
-      ;(window as any).__suppressRaiseChildWindows = true
+      window.__suppressRaiseChildWindows = true
     } else {
-      ;(window as any).__suppressRaiseChildWindows = false
+      window.__suppressRaiseChildWindows = false
     }
-    return () => { (window as any).__suppressRaiseChildWindows = false }
+    return () => { window.__suppressRaiseChildWindows = false }
   }, [codeAllMenu])
 
   // Compute popover position when opening. Anchors above the button;
@@ -136,18 +145,10 @@ export function QueryResultViewer({ onSaveQuery, onEditQuery, queryName, onCodeA
   const handleDropCodes = useCallback((e: React.DragEvent) => {
     e.preventDefault()
     setDropOver(false)
-    const multiJson = e.dataTransfer.getData('application/x-magnolia-codes')
-    const singleJson = e.dataTransfer.getData('application/x-magnolia-code')
-    try {
-      let codeItems: { guid: string }[]
-      if (multiJson) codeItems = JSON.parse(multiJson)
-      else if (singleJson) codeItems = [JSON.parse(singleJson)]
-      else return
-      for (const c of codeItems) {
-        onApplyCodeToResults?.(c.guid)
-      }
-      setCodeAllMenu(null)
-    } catch { /* ignore */ }
+    const guids = draggedCodeGuids(e)
+    if (guids.length === 0) return
+    for (const g of guids) onApplyCodeToResults?.(g)
+    setCodeAllMenu(null)
   }, [onApplyCodeToResults])
 
   const groups = useMemo(() => groupByDocument(results), [results])
@@ -282,7 +283,7 @@ export function QueryResultViewer({ onSaveQuery, onEditQuery, queryName, onCodeA
 
     const safeName = (queryName || t('results.title')).replace(/[^\p{L}\p{N} _-]/gu, '').trim()
     await exportPdfWithHeader(html, safeName)
-  }, [groups, results, queryName])
+  }, [groups, queryName, t, results.length, sourceSelectionsMap, sources])
 
   const toggleExpand = (key: string) => {
     setExpandedKeys((prev) => {
@@ -306,7 +307,7 @@ export function QueryResultViewer({ onSaveQuery, onEditQuery, queryName, onCodeA
     <div className="panel query-results-panel">
       {(() => {
       const header = (
-        <div className="panel-header query-results-header">
+        <div ref={headerRef} className={`panel-header query-results-header${stackedHeader ? ' stacked' : ''}`}>
         {/* Title + (when an active saved query is running) ": <name>"
             with click-to-rename. Mirrors the Tool: Name pattern used
             in the analysis tools, Query Builder, and Relationships
@@ -317,9 +318,8 @@ export function QueryResultViewer({ onSaveQuery, onEditQuery, queryName, onCodeA
             <EditableTitleSuffix name={activeSavedQuery.name} onRename={handleRenameQuery} />
           </span>
         )}
-        <span style={{ flex: 1 }} />
         {isActive && (
-          <>
+          <div ref={actionsRef} className="query-results-actions">
             {results.length > 0 && (
               <button
                 className="secondary"
@@ -329,6 +329,17 @@ export function QueryResultViewer({ onSaveQuery, onEditQuery, queryName, onCodeA
                 title={t('results.selectDocsTitle')}
               >
                 {t('results.selectDocs')}
+              </button>
+            )}
+            {results.length > 0 && (
+              <button
+                className="secondary"
+                style={{ fontSize: 11, padding: '2px 8px', marginInlineEnd: 4 }}
+                onClick={() => useResultsMapStore.getState().show()}
+                disabled={isLoading}
+                title={t('geo.showMapTitle')}
+              >
+                {t('geo.showMap')}
               </button>
             )}
             {results.length > 0 && (
@@ -464,7 +475,7 @@ export function QueryResultViewer({ onSaveQuery, onEditQuery, queryName, onCodeA
                 {t('queryBuilder.save')}
               </button>
             )}
-          </>
+          </div>
         )}
         {onPopOut && (
           <button
@@ -494,6 +505,7 @@ export function QueryResultViewer({ onSaveQuery, onEditQuery, queryName, onCodeA
               rows that are about to be replaced. */}
           <div className="panel-content" aria-busy={isLoading} style={isLoading ? { opacity: 0.5, pointerEvents: 'none' } : undefined}>
             <QueryResultsBody
+              reveal={reveal}
               results={results}
               isActive={isActive}
               expandedKeys={expandedKeys}

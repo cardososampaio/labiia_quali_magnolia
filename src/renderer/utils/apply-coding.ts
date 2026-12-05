@@ -55,6 +55,16 @@ export function applyCodeToSelection(ps: PendingSelection, codeGuid: string): vo
     return
   }
 
+  // A stretch of a video marked with the keyboard (I and O): a time range.
+  if (ps.kind === 'time') {
+    const existing = src.selections.find(
+      (s) => s.timeRange && s.timeRange.startTime === ps.startTime && s.timeRange.endTime === ps.endTime
+    )
+    if (existing) codeOnto(existing.guid, existing.codings)
+    else ds.addCodingToSelection(ps.sourceGuid, ds.addTimeRangeSelection(ps.sourceGuid, ps.startTime, ps.endTime), codeGuid)
+    return
+  }
+
   if (ps.kind === 'text') {
     const existing = src.selections.find(
       (s) => !s.timeRange && !s.pdfRegion && s.startPosition === ps.startCp && s.endPosition === ps.endCp
@@ -119,6 +129,7 @@ function clock(seconds: number): string {
  *  surveys. */
 export function selectionPositionLabel(ps: PendingSelection): string {
   if (ps.kind === 'text' && ps.timeRange) return `${clock(ps.timeRange.startTime)}–${clock(ps.timeRange.endTime)}`
+  if (ps.kind === 'time') return `${clock(ps.startTime)}–${clock(ps.endTime)}`
   if (ps.kind === 'text') return `${formatNumber(ps.startCp)}–${formatNumber(ps.endCp)}`
   if (ps.kind === 'region') {
     const src = useDocumentStore.getState().sources.find((s) => s.guid === ps.sourceGuid)

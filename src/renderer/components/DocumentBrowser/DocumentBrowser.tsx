@@ -2,12 +2,13 @@ import { useState, useCallback, useRef, useMemo, useEffect } from 'react'
 import { Panel, PanelGroup, PanelResizeHandle } from 'react-resizable-panels'
 import { useDocumentStore, surveyEntityKey, parseSurveyEntityKey, type DocumentFolder } from '../../stores/document-store'
 import { useTagStore } from '../../stores/tag-store'
-import { Icon, faFolder, faFolderPlus, faFile, faFileAlt, faTag, faTags, faChevronDown, faChevronRight, faXmark, faUpRightFromSquare, faDownLeftAndUpRightToCenter, faHeadphones, faVideo, faImage, faPlus, faMagnifyingGlass, faNotebookPen, faStickyNote, SURVEY_ICON, SURVEY_RESPONDENT_ICON, SURVEY_QUESTION_ICON } from '../Icon'
-import type { TextSource, TagCategory, TagCategoryType, SurveyFormatData, SurveyEntityRef } from '../../models/types'
-import { toolColors } from '../../utils/tool-colors'
+import { Icon, faFolder, faFolderPlus, faFile, faTag, faChevronDown, faChevronRight, faXmark, faUpRightFromSquare, faDownLeftAndUpRightToCenter, faHeadphones, faVideo, faImage, faPlus, faMagnifyingGlass, faNotebookPen, faStickyNote, faLocationDot, SURVEY_ICON, SURVEY_RESPONDENT_ICON, SURVEY_QUESTION_ICON } from '../Icon'
+import type { TextSource, TagCategory, TagCategoryType, SurveyFormatData, SurveyEntityRef, GeoLocation } from '../../models/types'
+import { EditLocationDialog } from '../Geo/EditLocationDialog'
+import { useEditLocationStore } from '../Geo/edit-location-store'
 import { sourceTypeFromExtension, sourceTypeFromFilename } from '../../utils/format-registry'
 import { useClampedMenuPosition } from '../../utils/use-clamped-menu-position'
-import { useIconTint, iconTintKindForSourceType, PALETTE_ICON_CLASS } from '../../utils/icon-tint'
+import { useIconTint, PALETTE_ICON_CLASS } from '../../utils/icon-tint'
 import { sortTagsForCategory, sortListOptions } from '../../utils/sort-tags'
 import { useSurveyViewStore } from '../../stores/survey-view-store'
 import { buildCellText } from '../../utils/survey/cell-text'
@@ -20,6 +21,8 @@ import { formatNumber } from '../../i18n'
 import { SourceTypeTile, sourceTileKind } from './SourceTypeTile'
 import { describeImportErrors } from '../../utils/import-errors'
 import { useTagsPanel } from '../../labiia/tags-panel' // labiia_quali
+import { useTreeKeyboard } from '../../utils/use-tree-keyboard'
+import { keyActivate } from '../../utils/key-activate'
 
 // Prefer the source's declared type (set on import for audio/video/image/
 // pdf). Only fall back to sniffing the filename for sources whose type is
@@ -41,6 +44,7 @@ function iconForSource(source: { name: string; sourceType?: string }) {
 }
 
 interface Props {
+  /** labiia_quali: the panel header's import button. */
   onImport: () => void
   /** Called when the user drags a CSV onto the document browser. The
    *  caller is responsible for parsing the CSV, queuing the survey-
@@ -296,12 +300,25 @@ function FolderItem({
         }}
         onContextMenu={(e) => onContextMenuFolder(e, folder.guid)}
         data-notebook-guid={notebook ? folder.guid : undefined}
+        role="treeitem"
+        aria-level={depth + 1}
+        aria-expanded={effectiveExpanded}
+        aria-selected={overviewOpen}
+        data-tree-enter="click"
       >
-        <Icon
-          icon={effectiveExpanded ? faChevronDown : faChevronRight}
-          style={{ fontSize: 9, flexShrink: 0, width: 10, textAlign: 'center', opacity: 0.6 }}
+        {/* The fold control (for the keyboard, too: use-tree-keyboard). A
+            folder folds wherever it's clicked, so its arrow passes the
+            click on; a notebook's arrow folds it, its row opens it. */}
+        <span
+          data-tree-toggle
+          style={{ display: 'contents' }}
           onClick={notebook ? (e: React.MouseEvent) => { e.stopPropagation(); setExpanded(!expanded) } : undefined}
-        />
+        >
+          <Icon
+            icon={effectiveExpanded ? faChevronDown : faChevronRight}
+            style={{ fontSize: 9, flexShrink: 0, width: 10, textAlign: 'center', opacity: 0.6 }}
+          />
+        </span>
         <Icon className={PALETTE_ICON_CLASS} icon={notebook ? faNotebookPen : faFolder} style={{ fontSize: 13, flexShrink: 0, width: 16, textAlign: 'center', opacity: 0.75, color: 'var(--text-muted)', ...tint('folder') }} />
         <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {folder.name}
@@ -433,7 +450,6 @@ function DocItem({
 
 }) {
   const { t } = useTranslation()
-  const tint = useIconTint()
   const docTags = getTagsForDocument(source.guid)
   const isSelected = selectedGuids.has(source.guid)
   const isViewed = viewedGuid === source.guid
@@ -527,7 +543,7 @@ function DocItem({
           }
         }
       }}
-      onDragLeave={(e) => {
+      onDragLeave={() => {
         tagDragCounter.current--
         if (tagDragCounter.current <= 0) {
           tagDragCounter.current = 0
@@ -590,6 +606,10 @@ function DocItem({
       }}
       onContextMenu={(e) => onContextMenu(e, source.guid)}
       data-document-guid={source.guid}
+      role="treeitem"
+      aria-level={depth + 1}
+      aria-selected={isSelected}
+      aria-current={isViewed ? 'page' : undefined}
     >
       {/* Drop position indicator line */}
       {dropPosition && (
@@ -635,6 +655,8 @@ function DocItem({
           <NameWithTags
             name={source.name}
             tags={docTags}
+            location={source.sourceType === 'survey' ? undefined : source.location}
+            onLocationClick={() => useEditLocationStore.getState().open(source.guid)}
             onTagCountClick={(anchor) => onTagCountClick({ kind: 'document', sourceGuid: source.guid }, anchor)}
           />
         )}
@@ -649,12 +671,19 @@ function DocItem({
 function NameWithTags({
   name,
   tags,
+  location,
+  onLocationClick,
   onTagCountClick
 }: {
   name: string
   tags: { guid: string; name: string; value?: string }[]
+  /** A document's location: a pin, named in its tooltip; clicking it
+   *  opens Edit Location. */
+  location?: GeoLocation
+  onLocationClick?: () => void
   onTagCountClick: (anchor: DOMRect) => void
 }) {
+  const { t } = useTranslation()
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
       <div
@@ -669,6 +698,21 @@ function NameWithTags({
       >
         {name}
       </div>
+      {location && (
+        <span
+          className="location-pin"
+          role="button"
+          tabIndex={-1}
+          title={t('geo.pinTitle', { name: location.name })}
+          aria-label={t('geo.pinTitle', { name: location.name })}
+          onMouseDown={(e) => e.stopPropagation()}
+          onClick={(e) => { e.stopPropagation(); onLocationClick?.() }}
+          onDoubleClick={(e) => e.stopPropagation()}
+          style={{ display: 'inline-flex', alignItems: 'center', color: 'var(--text-muted)', cursor: 'pointer', flexShrink: 0 }}
+        >
+          <Icon icon={faLocationDot} style={{ fontSize: 10 }} />
+        </span>
+      )}
       <TagCountChip tags={tags} onClick={onTagCountClick} />
     </div>
   )
@@ -952,6 +996,10 @@ function SurveyItem({
           onViewSurveyChild(source.guid, 'summary')
         }}
         onContextMenu={(e) => onContextMenu(e, source.guid)}
+        role="treeitem"
+        aria-level={depth + 1}
+        aria-selected={isSelected || rootIsActiveView}
+        data-tree-enter="click"
       >
         {/* No chevron on the survey root — surveys are always
             expanded, so the survey icon aligns with peer DocItems
@@ -1004,6 +1052,10 @@ function SurveyItem({
               e.dataTransfer.setData('text/plain', t('survey.respondents'))
             }}
             onClick={() => setRespondentsOpen(!respondentsOpen)}
+            role="treeitem"
+            aria-level={depth + 2}
+            aria-expanded={respondentsOpen}
+            data-tree-enter="click"
             title={t('survey.respondentsDragTitle')}
           >
             <span style={{ width: 12, display: 'inline-flex', justifyContent: 'center', flexShrink: 0 }}>
@@ -1059,6 +1111,11 @@ function SurveyItem({
                     else onViewSurveyChild(source.guid, 'respondent', r.id)
                   }}
                   onContextMenu={(e) => onContextMenuSurveyChild(e, source.guid, 'respondent', r.id, r.displayName)}
+                  role="treeitem"
+                  aria-level={depth + 3}
+                  aria-selected={active || selected}
+                  aria-expanded={cells.length > 0 ? isExpanded : undefined}
+                  data-tree-enter="click"
                   {...tagDropHandlers('respondent', r.id)}
                   title={r.rawRespondentId ? t('survey.respondentId', { id: r.rawRespondentId }) : undefined}
                 >
@@ -1070,6 +1127,7 @@ function SurveyItem({
                       the indentation still lines up with neighbours. */}
                   {cells.length > 0 ? (
                     <span
+                      data-tree-toggle
                       onClick={(e) => {
                         e.stopPropagation()
                         toggleRespondent(r.id)
@@ -1130,6 +1188,9 @@ function SurveyItem({
                         })
                       }}
                       style={{ ...rowStyle(60, false), cursor: 'pointer' }}
+                      role="treeitem"
+                      aria-level={depth + 4}
+                      data-tree-enter="click"
                       title={`${q.text}\n\n${text}`}
                     >
                       <span style={{ flexShrink: 0, color: 'var(--text-muted)', fontVariantNumeric: 'tabular-nums', marginInlineEnd: 4, minWidth: 14, fontSize: 10 }}>
@@ -1149,6 +1210,10 @@ function SurveyItem({
           <div
             style={rowStyle(20, false)}
             onClick={() => setQuestionsOpen(!questionsOpen)}
+            role="treeitem"
+            aria-level={depth + 2}
+            aria-expanded={questionsOpen}
+            data-tree-enter="click"
           >
             <span style={{ width: 12, display: 'inline-flex', justifyContent: 'center', flexShrink: 0 }}>
               <Icon icon={questionsOpen ? faChevronDown : faChevronRight} style={{ fontSize: 9, color: 'var(--text-muted)' }} />
@@ -1190,6 +1255,10 @@ function SurveyItem({
                   else onViewSurveyChild(source.guid, 'question', q.id)
                 }}
                 onContextMenu={(e) => onContextMenuSurveyChild(e, source.guid, 'question', q.id, q.text)}
+                role="treeitem"
+                aria-level={depth + 3}
+                aria-selected={active || selected}
+                data-tree-enter="click"
                 {...tagDropHandlers('question', q.id)}
                 title={q.text}
               >
@@ -1234,6 +1303,9 @@ function TagItem({
   const { t } = useTranslation()
   return (
     <div
+      role="treeitem"
+      aria-level={depth > 1 ? 2 : 1}
+      aria-selected={!!isSelected}
       draggable
       onDragStart={(e) => {
         // If this tag is selected and there are other selected tags, drag them all
@@ -1332,6 +1404,10 @@ function TagCategoryItem({
   return (
     <div>
       <div
+        role="treeitem"
+        aria-level={1}
+        aria-expanded={effectiveExpanded}
+        data-tree-enter="click"
         draggable
         onDragStart={(e) => {
           // Drag all tags in this category
@@ -1484,6 +1560,7 @@ function ApplyDocumentTagsDialog({
             <div style={{ marginBottom: 8 }}>
               <div
                 onClick={() => toggleSection('__general')}
+                {...keyActivate({ expanded: !collapsedSections.has('__general') })}
                 style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 4, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4, userSelect: 'none' }}
               >
                 <Icon icon={collapsedSections.has('__general') ? faChevronRight : faChevronDown} style={{ fontSize: 8 }} />
@@ -1502,6 +1579,7 @@ function ApplyDocumentTagsDialog({
               <div key={cat.guid} style={{ marginBottom: 8 }}>
                 <div
                   onClick={() => toggleSection(cat.guid)}
+                  {...keyActivate({ expanded: !isCollapsed })}
                   style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 600, marginBottom: 4, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4, userSelect: 'none' }}
                 >
                   <Icon icon={isCollapsed ? faChevronRight : faChevronDown} style={{ fontSize: 8 }} />
@@ -1800,6 +1878,7 @@ function ManageDocumentTagsDialog({
         ) : (
           <span
             style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', cursor: 'text' }}
+            {...keyActivate()}
             onClick={(e) => { e.stopPropagation(); setRenamingTag(tag.guid); setRenameTagVal(label) }}
           >
             {label}
@@ -1871,10 +1950,15 @@ function ManageDocumentTagsDialog({
               <div key={cat.guid} style={{ marginBottom: 2 }}>
                 {/* Header row */}
                 <div style={sectionHeaderStyle} onClick={() => toggle(cat.guid)}>
-                  <Icon
-                    icon={isOpen ? faChevronDown : faChevronRight}
-                    style={{ fontSize: 9, color: 'var(--text-muted)', width: 10, textAlign: 'center' }}
-                  />
+                  {/* The fold control for the keyboard (the row folds on a
+                      click anywhere, the click passes on to it); the name
+                      beside it renames. */}
+                  <span style={{ display: 'inline-flex' }} {...keyActivate({ expanded: isOpen, label: cat.name })}>
+                    <Icon
+                      icon={isOpen ? faChevronDown : faChevronRight}
+                      style={{ fontSize: 9, color: 'var(--text-muted)', width: 10, textAlign: 'center' }}
+                    />
+                  </span>
                   {isRenamingCat ? (
                     <input
                       autoFocus
@@ -1897,6 +1981,7 @@ function ManageDocumentTagsDialog({
                   ) : (
                     <span
                       style={{ flex: 1, fontSize: 'var(--font-size-sm)', fontWeight: 600, cursor: 'text' }}
+                      {...keyActivate()}
                       onClick={(e) => { e.stopPropagation(); setRenamingCat(cat.guid); setRenameCatVal(cat.name) }}
                     >
                       {cat.name}
@@ -1941,7 +2026,7 @@ function ManageDocumentTagsDialog({
           {/* ── General (uncategorised) section ── */}
           {(uncategorised.length > 0 || categories.length === 0) && (
             <div style={{ marginBottom: 2 }}>
-              <div style={sectionHeaderStyle} onClick={() => toggle('__general')}>
+              <div style={sectionHeaderStyle} onClick={() => toggle('__general')} {...keyActivate({ expanded: expanded.has('__general') })}>
                 <Icon
                   icon={expanded.has('__general') ? faChevronDown : faChevronRight}
                   style={{ fontSize: 9, color: 'var(--text-muted)', width: 10, textAlign: 'center' }}
@@ -2116,6 +2201,8 @@ function ManageDocumentTagsDialog({
 
 export function DocumentBrowser({ onImport, onSurveyImport, showManageDocTags, onCloseManageDocTags, onClose, onPopOut, isPoppedOut }: Props) {
   const { t } = useTranslation()
+  const documentTree = useTreeKeyboard(t('panes.documents'))
+  const tagTree = useTreeKeyboard(t('tags.heading'))
   // Enforced checkout lock: reading/browsing documents stays live no
   // matter who holds the lock. The mutating controls below (new folder,
   // drop-to-import, rename/delete/move via context menu) stay clickable —
@@ -2143,6 +2230,12 @@ export function DocumentBrowser({ onImport, onSurveyImport, showManageDocTags, o
   const moveSourceToFolder = useDocumentStore((s) => s.moveSourceToFolder)
   const moveSourceNear = useDocumentStore((s) => s.moveSourceNear)
   const moveFolderToFolder = useDocumentStore((s) => s.moveFolderToFolder)
+  const setSourceLocation = useDocumentStore((s) => s.setSourceLocation)
+  const editLocationGuid = useEditLocationStore((s) => s.guid)
+  const closeEditLocation = useEditLocationStore((s) => s.close)
+  // Its document, while the dialog is open (not for a survey, nor one
+  // that's gone).
+  const editLocationSource = editLocationGuid ? sources.find((s) => s.guid === editLocationGuid && s.sourceType !== 'survey') : undefined
   const addNote = useDocumentStore((s) => s.addNote)
   const updateNote = useDocumentStore((s) => s.updateNote)
   const getTagsForDocument = useTagStore((s) => s.getTagsForDocument)
@@ -2362,8 +2455,6 @@ export function DocumentBrowser({ onImport, onSurveyImport, showManageDocTags, o
   const [tagContextMenu, setTagContextMenu] = useState<{ x: number; y: number; tagGuid: string } | null>(null)
   const [betweenFilter, setBetweenFilter] = useState<{ tagGuid: string; categoryGuid: string; value2: string; mode: 'between' | 'not-between' } | null>(null)
 
-  const dragCounterRef = useRef(0)
-  const [isDragOverRoot, setIsDragOverRoot] = useState(false)
 
   const handleTagDrop = useCallback((tagGuids: string[], sourceGuid: string) => {
     // If the dropped-on document is part of the current selection, the
@@ -2589,8 +2680,8 @@ export function DocumentBrowser({ onImport, onSurveyImport, showManageDocTags, o
     const errors: string[] = []
     for (const f of files) {
       // Files that couldn't be read are listed in the import dialog.
-      if ((f as any).error) continue
-      const ext = (f as any).extension || f.name.split('.').pop()?.toLowerCase() || ''
+      if (f.error !== undefined) continue
+      const ext = f.extension || f.name.split('.').pop()?.toLowerCase() || ''
       // CSV / XLSX → defer to the survey-import preview dialog
       // (handled in App.tsx). XLSX is converted to CSV text in the
       // main process so the same pipeline handles both. Without this
@@ -2606,16 +2697,16 @@ export function DocumentBrowser({ onImport, onSurveyImport, showManageDocTags, o
         continue
       }
       const st = sourceTypeFromExtension(ext)
-      const formatting = (f as any).formatting
+      const formatting = f.formatting
       const guid = addSource(f.name, f.content, st !== 'text' ? st : undefined, formatting)
       if (folderGuid) {
         useDocumentStore.getState().moveSourceToFolder(guid, folderGuid)
       }
     }
     if (errors.length > 0) {
-      window.alert(t('documents.importFailed', { count: errors.length, errors: describeImportErrors(errors) }))
+      void window.api.showMessage(t('documents.importFailed', { count: errors.length, errors: describeImportErrors(errors) }), 'error') // labiia_quali: explains antivirus blocks
     }
-  }, [addSource, onSurveyImport])
+  }, [addSource, onSurveyImport, t])
 
   // Top-level (root) folders and documents
   const rootFolders = visibleFolders.filter((f) => f.parentGuid === null)
@@ -2714,6 +2805,7 @@ export function DocumentBrowser({ onImport, onSurveyImport, showManageDocTags, o
       <div
         className="panel-content"
         style={{ height: '100%' }}
+        {...documentTree}
         onDragEnter={(e) => {
           if (lockedBy) return
           if (
@@ -2722,8 +2814,6 @@ export function DocumentBrowser({ onImport, onSurveyImport, showManageDocTags, o
             e.dataTransfer.types.includes('Files')
           ) {
             e.preventDefault()
-            dragCounterRef.current++
-            setIsDragOverRoot(true)
           }
         }}
         onDragOver={(e) => {
@@ -2737,25 +2827,17 @@ export function DocumentBrowser({ onImport, onSurveyImport, showManageDocTags, o
             e.dataTransfer.dropEffect = e.dataTransfer.types.includes('Files') ? 'copy' : 'move'
           }
         }}
-        onDragLeave={() => {
-          dragCounterRef.current--
-          if (dragCounterRef.current <= 0) {
-            dragCounterRef.current = 0
-            setIsDragOverRoot(false)
-          }
-        }}
         onDrop={(e) => {
           e.preventDefault()
           e.stopPropagation()
-          dragCounterRef.current = 0
-          setIsDragOverRoot(false)
           if (lockedBy) { promptCheckoutLocked(); return }
 
           // Handle file drops from OS
           if (e.dataTransfer.files.length > 0) {
             const paths = Array.from(e.dataTransfer.files).map((f) => window.api.getPathForFile(f)).filter(Boolean)
             if (paths.length > 0) {
-              handleFileDrop(paths)
+              // Files that can't be read are listed in the import dialog.
+              void handleFileDrop(paths)
               return
             }
           }
@@ -2926,6 +3008,7 @@ export function DocumentBrowser({ onImport, onSurveyImport, showManageDocTags, o
               ) : (
                 <span
                   onClick={toggleTagsCollapsed}
+                  {...keyActivate({ expanded: !tagsCollapsed })}
                   title={tagsCollapsed ? t('tags.show') : t('tags.hide')}
                   style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 4, cursor: 'pointer', userSelect: 'none' }}
                 >
@@ -2959,7 +3042,7 @@ export function DocumentBrowser({ onImport, onSurveyImport, showManageDocTags, o
               {/* labiia_quali: close the Características panel; View brings it back. */}
               <button className="panel-header-close" onClick={() => useTagsPanel.getState().setVisible(false)} title={t('panel.close')} aria-label={t('panel.close')}><Icon icon={faXmark} /></button>
             </div>
-            <div className="panel-content" style={{ height: '100%', display: tagsCollapsed ? 'none' : undefined }}>
+            <div className="panel-content" style={{ height: '100%', display: tagsCollapsed ? 'none' : undefined }} {...tagTree}>
               {tags.length === 0 && categories.length === 0 && (
                 <div
                   className="empty-state"
@@ -3236,6 +3319,19 @@ export function DocumentBrowser({ onImport, onSurveyImport, showManageDocTags, o
           >
             {t('tags.editTagsEllipsis')}
           </div>
+          {sources.find((s) => s.guid === contextMenu.sourceGuid)?.sourceType !== 'survey' && (
+            <div
+              className="context-menu-item"
+              title={lockedBy ? checkoutLockedTitle(lockedBy) : undefined}
+              onClick={() => {
+                closeContextMenu()
+                if (lockedBy) { promptCheckoutLocked(); return }
+                useEditLocationStore.getState().open(contextMenu.sourceGuid!)
+              }}
+            >
+              {t('geo.editLocationEllipsis')}
+            </div>
+          )}
           {(() => {
             // Notes move between notebooks; everything else between folders.
             const menuIsNote = sources.find((s) => s.guid === contextMenu.sourceGuid)?.sourceType === 'note'
@@ -3424,14 +3520,15 @@ export function DocumentBrowser({ onImport, onSurveyImport, showManageDocTags, o
             className="context-menu-item"
             style={{ color: 'var(--menu-fg-danger)' }}
             title={lockedBy ? checkoutLockedTitle(lockedBy) : undefined}
-            onClick={() => {
+            onClick={async () => {
               closeContextMenu()
               if (lockedBy) { promptCheckoutLocked(); return }
+              const folderGuid = contextMenu.folderGuid!
               if (menuNotebook) {
-                const count = sources.filter((s) => sourceFolder[s.guid] === contextMenu.folderGuid).length
-                if (count > 0 && !window.confirm(t('documents.deleteNotebookConfirm', { name: menuFolder!.name, count }))) return
+                const count = sources.filter((s) => sourceFolder[s.guid] === folderGuid).length
+                if (count > 0 && !(await window.api.askConfirm(t('documents.deleteNotebookConfirm', { name: menuFolder!.name, count }), t('common.delete')))) return
               }
-              removeFolder(contextMenu.folderGuid!)
+              removeFolder(folderGuid)
             }}
           >
             {menuNotebook ? t('documents.deleteNotebook') : t('documents.deleteFolder')}
@@ -3497,6 +3594,15 @@ export function DocumentBrowser({ onImport, onSurveyImport, showManageDocTags, o
 
       {/* Apply Tags dialog — targets a document/survey or a survey
           respondent/question, binding the matching tag-store actions. */}
+      {editLocationSource && (
+        <EditLocationDialog
+          documentName={editLocationSource.name}
+          location={editLocationSource.location}
+          onSave={(loc) => setSourceLocation(editLocationSource.guid, loc)}
+          onClose={closeEditLocation}
+        />
+      )}
+
       {showTagDialog && (
         <ApplyDocumentTagsDialog
           title={t('tags.editTags')}

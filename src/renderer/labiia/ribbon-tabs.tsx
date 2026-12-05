@@ -28,6 +28,7 @@ import {
   faHistory,
   faPanelsTopLeft,
   faScale,
+  faSparkles,
   faSquareArrowRightEnter,
   faSun,
   faTags,
@@ -38,6 +39,7 @@ import {
 import { t } from '../i18n'
 import { MANUAL_URL } from './config'
 import { isMac } from '../utils/platform'
+import type { ThemeId } from '../utils/theme-id'
 
 export type LabiiaPanel = 'documents' | 'codes' | 'tags' | 'queries' | 'memos' | 'quotes' | 'analyses'
 
@@ -54,6 +56,8 @@ export interface RibbonActions {
   openLogbook: () => void
   openMemos: () => void
   openCodeHistory: () => void
+  /** The AI Assistance Viewer: what AI apps proposed, to approve or reject. */
+  openAiReview: () => void
   openQuery: () => void
   openAnalysis: (toolType: AnalysisToolType) => void
   openPreferences: () => void
@@ -66,7 +70,7 @@ export interface RibbonActions {
 }
 
 /** Light and dark versions of each look, for the Dark mode button. */
-const DARK_PAIR: Record<string, string> = {
+const DARK_PAIR: Record<string, ThemeId> = {
   windows: 'windows-dark',
   'windows-dark': 'windows',
   magnolia: 'magnolia-dark',
@@ -79,7 +83,7 @@ const isDark = (theme: string): boolean => theme.endsWith('dark')
 
 async function toggleDarkLook(): Promise<void> {
   const theme = currentTheme()
-  const next = DARK_PAIR[theme] ?? (isDark(theme) ? 'windows' : 'windows-dark')
+  const next: ThemeId = DARK_PAIR[theme] ?? (isDark(theme) ? 'windows' : 'windows-dark')
   document.documentElement.setAttribute('data-theme', next)
   window.api.broadcastTheme(next)
   const prefs = (await window.api.loadPreferences()) ?? {}
@@ -212,6 +216,12 @@ export function labiiaRibbonTabs(a: RibbonActions): RibbonTabDef[] {
           buttons: [
             ...(['reports'] as AnalysisToolType[]).map(analysisButton('reports')),
             { id: 'code-history', label: t('labiia.codeHistory.ribbon'), title: t('labiia.codeHistory.ribbonTitle'), icon: faHistory, family: 'reports', onClick: a.openCodeHistory }
+          ]
+        },
+        {
+          label: t('toolbar.groupAi'),
+          buttons: [
+            { id: 'ai-review', label: t('ai.review.title'), title: t('toolbar.aiReviewTitle'), icon: faSparkles, family: 'reports', onClick: a.openAiReview }
           ]
         }
       ]

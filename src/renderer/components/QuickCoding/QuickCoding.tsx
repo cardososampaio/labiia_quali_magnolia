@@ -54,6 +54,7 @@ function selectionKey(ps: PendingSelection): string {
     const r = ps.pdfRegion
     return `region:${ps.sourceGuid}:${r.page}:${Math.round(r.x)},${Math.round(r.y)},${Math.round(r.width)},${Math.round(r.height)}`
   }
+  if (ps.kind === 'time') return `time:${ps.sourceGuid}:${ps.startTime}-${ps.endTime}`
   return `cells:${ps.sourceGuid}:${ps.cells.map((c) => `${c.respondentId}/${c.questionId}/${c.start}-${c.end}`).join('|')}`
 }
 

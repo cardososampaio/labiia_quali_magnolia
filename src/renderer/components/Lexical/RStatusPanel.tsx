@@ -38,7 +38,9 @@ function useRPackages(packages: string[]) {
   useEffect(() => { void refresh() }, [refresh])
   useEffect(() => {
     if (status?.found && packages.some((p) => known[p] === undefined)) void checkPackages(packages)
-    // Re-check when R changes or new packages are asked about.
+    // Re-check when R changes or new packages are asked about, not on every
+    // answer (that would ask again for the packages just checked).
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status, key])
   const missing = packages.filter((p) => known[p] === false)
   const pending = status?.found === true && packages.some((p) => known[p] === undefined)
@@ -64,8 +66,8 @@ function InstallButton({ missing }: { missing: string[] }) {
   return (
     <button
       className="lex-small-btn"
-      onClick={() => {
-        const ok = window.confirm(t(
+      onClick={async () => {
+        const ok = await window.api.askConfirm(t(
           'labiia.lexical.labiiaQualiWillDownloadAnd',
           { list: missing.join(', ') }
         ))
@@ -149,6 +151,8 @@ export function RSettingsPanel() {
   const { status, checking, packages: known, refresh, setPath, checkPackages } = useLexicalRStore()
   const allPackages = useMemo(() => [...new Set(LEXICAL_TESTS.flatMap((d) => d.rPackages))].sort(), [])
   useEffect(() => { void refresh() }, [refresh])
+  // Check the packages again whenever R is found or changes.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { if (status?.found) void checkPackages(allPackages) }, [status])
 
   const missing = allPackages.filter((p) => known[p] === false)

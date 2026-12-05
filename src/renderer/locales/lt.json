@@ -64,6 +64,7 @@
       "copy": "Kopijuoti",
       "paste": "Įklijuoti",
       "selectAll": "Pažymėti viską",
+      "fullScreen": "Visas ekranas",
       "codes": "Kodai",
       "newCode": "Naujas kodas",
       "codebook": "Kodų knyga",
@@ -88,7 +89,9 @@
       "github": "Magnolia „GitHub“ svetainėje",
       "sponsor": "Remti Magnolia…",
       "aboutCredits": "Laisva atvirojo kodo kokybinių duomenų analizė.",
-      "aboutBuiltWith": "Sukurta naudojant Tauri, Rust, React, TipTap ir PDF.js. Piktogramos – Lucide."
+      "aboutBuiltWith": "Sukurta naudojant Tauri, Rust, React, TipTap ir PDF.js. Piktogramos – Lucide.",
+      "diagnostics": "Diagnostinė informacija…",
+      "aiAssistance": "DI pagalba"
     },
     "dialog": {
       "openProject": "Atverti QDPX projektą",
@@ -111,7 +114,17 @@
       "codebookFileName": "Kodų knyga",
       "importCodebook": "Importuoti kodų knygą",
       "qdcCodebook": "REFI-QDA kodų knyga",
-      "exportPdf": "Eksportuoti kaip PDF"
+      "exportPdf": "Eksportuoti kaip PDF",
+      "unsavedTitle": "Naujausių pakeitimų nepavyko įrašyti",
+      "unsavedMessage": "Naujausių „{{name}}“ pakeitimų nepavyko įrašyti: {{error}}\n\nJei dabar atversite kitą projektą, jie bus prarasti.",
+      "unsavedMessageClose": "Naujausių „{{name}}“ pakeitimų nepavyko įrašyti: {{error}}\n\nJei dabar jį užversite, jie bus prarasti.",
+      "unsavedLockedBy": "dabar projektą valdo {{name}}",
+      "openAnyway": "Vis tiek atverti",
+      "closeAnyway": "Vis tiek užverti",
+      "replaceTitle": "„{{name}}“ jau yra. Ar norite jį pakeisti?",
+      "replaceMessage": "Aplanke „{{folder}}“ jau yra failas tokiu pačiu pavadinimu. Jį pakeitus, dabartinis turinys bus perrašytas.",
+      "replace": "Pakeisti",
+      "cancel": "Atšaukti"
     },
     "import": {
       "legacyDoc": "Senieji „Microsoft Word“ .doc failai nepalaikomi. Atverkite failą „Word“ programoje ir įrašykite jį kaip .docx.",
@@ -128,7 +141,8 @@
       "intercoder": "Koduotojų sutapimas",
       "memo": "Pastaba",
       "softwareUpdate": "Programos naujinimas",
-      "magnoliaUpdate": "Magnolia naujinimas"
+      "magnoliaUpdate": "Magnolia naujinimas",
+      "resultsMap": "Rezultatų žemėlapis"
     },
     "update": {
       "checkFailed": "Nepavyko patikrinti naujinimų",
@@ -144,7 +158,8 @@
       "webview2Failed": "WebView2 nepavyko išspausdinti dokumento",
       "pdfTimedOut": "Baigėsi spausdinimo į PDF laikas",
       "noWindow": "Nepavyko sukurti spausdinimo lango: {{detail}}",
-      "noPdf": "Spausdinant nesukurtas PDF: {{detail}}"
+      "noPdf": "Spausdinant nesukurtas PDF: {{detail}}",
+      "noFilePrinter": "Magnolia kuria PDF sistemos spausdintuvu „Spausdinti į failą“ ir jo nerado. Įdiekite sistemos GTK spausdinimo palaikymą ir bandykite dar kartą."
     },
     "core": {
       "stage": {
@@ -156,6 +171,7 @@
       "openProject": "Nepavyko atverti projekto: {{detail}}",
       "qdpxNoProject": "Netinkamas QDPX failas: trūksta project.qde",
       "qdpxUnreadableProject": "Netinkamas QDPX failas: project.qde neperskaitomas",
+      "qdpxTextTooLarge": "Šiame projekte vienoje vietoje („{{entry}}“) yra daugiau teksto, nei Magnolia gali atidaryti: daugiau nei 512 MB. Projekte niekas nepakeista.",
       "invalidProjectXml": "Netinkamas projekto XML: {{detail}}",
       "notAProject": "Netinkamas projekto XML: šakninis elementas nėra <Project>",
       "invalidCodebookXml": "Netinkamas kodų knygos XML: {{detail}}",
@@ -187,9 +203,21 @@
         "missingFiles_one": "Atsisakyta įrašyti „{{file}}“: nepavyko rasti {{count}} importuoto dokumento turinio ({{names}}). Jo nebuvo nei atmintyje, nei laikinojoje talpykloje, nei esamame projekto faile, todėl įrašius dabar jis būtų tuščias. Importuokite dokumentą dar kartą ir bandykite vėl.",
         "missingFiles_few": "Atsisakyta įrašyti „{{file}}“: nepavyko rasti {{count}} importuotų dokumentų turinio ({{names}}). Jo nebuvo nei atmintyje, nei laikinojoje talpykloje, nei esamame projekto faile, todėl įrašius dabar jie būtų tušti. Importuokite dokumentus dar kartą ir bandykite vėl.",
         "missingFiles_many": "Atsisakyta įrašyti „{{file}}“: nepavyko rasti {{count}} importuoto dokumento turinio ({{names}}). Jo nebuvo nei atmintyje, nei laikinojoje talpykloje, nei esamame projekto faile, todėl įrašius dabar jie būtų tušti. Importuokite dokumentus dar kartą ir bandykite vėl.",
-        "missingFiles_other": "Atsisakyta įrašyti „{{file}}“: nepavyko rasti {{count}} importuotų dokumentų turinio ({{names}}). Jo nebuvo nei atmintyje, nei laikinojoje talpykloje, nei esamame projekto faile, todėl įrašius dabar jie būtų tušti. Importuokite dokumentus dar kartą ir bandykite vėl."
+        "missingFiles_other": "Atsisakyta įrašyti „{{file}}“: nepavyko rasti {{count}} importuotų dokumentų turinio ({{names}}). Jo nebuvo nei atmintyje, nei laikinojoje talpykloje, nei esamame projekto faile, todėl įrašius dabar jie būtų tušti. Importuokite dokumentus dar kartą ir bandykite vėl.",
+        "newerFormat": "„{{file}}“ įrašytas naujesne Magnolia versija ({{savedBy}}). Ši versija gali jį parodyti, bet ne įrašyti, kad nedingtų niekas, ką pridėjo naujesnė versija. Atnaujinkite Magnolia, kad galėtumėte dirbti su šiuo projektu.",
+        "badGuid": "Atsisakyta įrašyti „{{file}}“: dokumento „{{name}}“ identifikatoriaus ({{guid}}) nėra, jis netinkamas arba bendras su kitu dokumentu, todėl jo negalima saugiai įrašyti. Iš naujo atverkite projektą ir bandykite dar kartą.",
+        "badExtension": "Atsisakyta įrašyti „{{file}}“: dokumento „{{name}}“ failo tipo („{{ext}}“) negalima saugiai įrašyti. Iš naujo atverkite projektą ir bandykite dar kartą."
       },
-      "typesetFailed": "Magnolia nepavyko išdėstyti šio dokumento puslapiais. Pabandykite vėl jį įrašyti programoje, iš kurios jis atkeliavo, arba įrašykite jį kaip PDF ir importuokite tą failą."
+      "typesetFailed": "Magnolia nepavyko išdėstyti šio dokumento puslapiais. Pabandykite vėl jį įrašyti programoje, iš kurios jis atkeliavo, arba įrašykite jį kaip PDF ir importuokite tą failą.",
+      "save": {
+        "noPermission": "Magnolia neturi leidimo keisti projekto failo ar aplanko, kuriame jis yra. Patikrinkite, ar aplankas neužrakintas ir nėra skirtas tik skaityti, arba įrašykite kopiją kitur.",
+        "diskFull": "Diske nepakanka laisvos vietos. Atlaisvinkite vietos ir bandykite dar kartą.",
+        "notFound": "Nepavyksta rasti projekto aplanko. Galbūt jis perkeltas ar pervadintas arba yra neprijungtame diske.",
+        "invalidXml": "Magnolia nepavyko teisingai įrašyti šio projekto ({{detail}}), todėl „{{file}}“ paliktas nepakeistas. Praneškite apie šią problemą."
+      },
+      "caseCategory": "Atvejis",
+      "documentDescription": "Aprašas: {{name}}",
+      "layoutChanged": "Dokumento išdėstymas pasikeitė, kol jis buvo rašomas kaip PDF. Pabandykite jį importuoti dar kartą."
     }
   },
   "tools": {
@@ -275,8 +303,6 @@
     "mergeTitle": "Sulieti kitą projektą su šiuo",
     "preferences": "Nuostatos",
     "updateAvailableTitle": "Yra nauja versija – atverkite „Nuostatos“ → „Naujinimai“",
-    "openPreferences": "Atverti nuostatas",
-    "openPreferencesUpdate": "Atverti nuostatas – yra naujinimas",
     "codebook": "Kodų knyga",
     "logbook": "Žurnalas",
     "memos": "Pastabos",
@@ -290,22 +316,17 @@
     "manualDescription": "Atverti Magnolia naudotojo vadovą naršyklėje.",
     "licence": "Licencija",
     "licenceAttributions": "Licencija ir autorystė",
-    "licenceDescription": "Magnolia licencija (EUPL-1.2) ir padėkos įtrauktų bibliotekų autoriams.",
     "donate": "Paaukoti",
     "donateDescription": "Magnolia naudotis nemokama, bet jos kūrimas man kainuoja pinigų. Jei ji jums naudinga, apsvarstykite galimybę paaukoti mano išlaidoms padengti.",
-    "help": "Žinynas",
-    "analyse": "Analizė",
-    "analysisTools": "Analizės įrankiai",
-    "studio": "Studija",
-    "studioTitle": "Rodyti arba slėpti darbo srities polangius",
-    "panels": "Polangiai",
     "locked": "Užrakinta",
     "lockedTitle": "{{name}} dirba su šiuo failu nuo {{time}} – valdymas ne jūsų rankose. Spustelėkite, kad perimtumėte.",
     "minimise": "Sumažinti",
     "maximise": "Išdidinti",
     "restore": "Atkurti",
     "close": "Užverti",
-    "groupTeam": "Komanda"
+    "groupTeam": "Komanda",
+    "groupAi": "DI",
+    "aiReviewTitle": "DI programų pasiūlyti pakeitimai, kuriuos galite patvirtinti arba atmesti"
   },
   "project": {
     "lockedTitle": "{{name}} dirba su šiuo failu – perimkite valdymą arba sukurkite kopiją redaguoti",
@@ -383,7 +404,8 @@
     "saving": "Įrašoma…",
     "clear": "Išvalyti",
     "discardChanges": "Atmesti pakeitimus",
-    "createdOn": "Sukurta {{date}}"
+    "createdOn": "Sukurta {{date}}",
+    "exportFailed": "Nepavyko eksportuoti failo.\n\n{{detail}}"
   },
   "panel": {
     "popIn": "Grąžinti atgal",
@@ -734,7 +756,16 @@
     "exportCodedPdfTitle": "Eksportuoti šį dokumentą kaip PDF, paryškinant ir pažymint užkoduotus fragmentus",
     "exportingPdf": "Eksportuojama…",
     "exportPdfWithCodes": "Eksportuoti kaip PDF su kodais",
-    "exportPdfPlain": "Eksportuoti kaip PDF"
+    "exportPdfPlain": "Eksportuoti kaip PDF",
+    "keyboardHint": "Rodyklių klavišai juda tekstu, o su Shift jį pažymi. Tada kodo spartusis klavišas arba Shift+F10 meniu užkoduoja pažymėtą tekstą.",
+    "selectedText": "Pažymėta: {{text}}",
+    "videoKeysHint": "Tarpo klavišas paleidžia ir pristabdo. I pažymi koduojamos atkarpos pradžią, O – pabaigą; tada kodo spartusis klavišas, naujas kodas ar kodo įklijavimas ją užkoduoja. Escape panaikina žymes.",
+    "markedStart": "Pradžia pažymėta ties {{time}}.",
+    "markedStretch": "Pažymėta nuo {{start}} iki {{end}}.",
+    "markEndBeforeStart": "Pabaiga turi būti po pradžios.",
+    "marksCleared": "Žymės panaikintos.",
+    "areaKeysHint": "Enter nubrėžia sritį puslapio viduryje. Rodyklės ją perkelia; su Shift keičia jos dydį, su Alt – mažesniais žingsniais. Tada kodo spartusis klavišas, Shift+F10, naujas kodas ar kodo įklijavimas ją užkoduoja. Escape ją panaikina.",
+    "areaAt": "Sritis {{page}} puslapyje: {{left}} % nuo kairės, {{top}} % nuo viršaus, {{width}} % pločio, {{height}} % aukščio."
   },
   "tabs": {
     "untitledMap": "Žemėlapis be pavadinimo",
@@ -744,7 +775,8 @@
     "mergeProjects": "Projektų suliejimas",
     "unsavedChanges": "Neįrašyti pakeitimai",
     "closeTab": "Užverti kortelę",
-    "unsavedQuestion": "„{{name}}“ turi neįrašytų pakeitimų. Ką norite daryti?"
+    "unsavedQuestion": "„{{name}}“ turi neįrašytų pakeitimų. Ką norite daryti?",
+    "openDocuments": "Atidaryti dokumentai"
   },
   "notes": {
     "untitled": "Užrašas be pavadinimo",
@@ -776,7 +808,10 @@
     "unmute": "Įjungti garsą",
     "volumeDown": "Tyliau",
     "volume": "Garsumas",
-    "volumeUp": "Garsiau"
+    "volumeUp": "Garsiau",
+    "cantPlay": "Šio įrašo paleisti negalima.",
+    "cantPlayLinux": "Magnolia leidžia įrašus naudodama sistemos GStreamer kodekus. Įdiekite juos („Debian“ ir „Ubuntu“: gstreamer1.0-libav ir gstreamer1.0-plugins-good), tada vėl atverkite dokumentą.",
+    "cantPlayAppImage": "„AppImage“ gali leisti tik kartu su ja pateiktus formatus. Įdiegta iš .deb ar .rpm paketo, Magnolia naudoja jūsų sistemos kodekus, kuriuos galite papildyti."
   },
   "transcript": {
     "switchToCoding": "Perjungti į kodavimo režimą",
@@ -915,6 +950,16 @@
     "reimport": "Importuoti iš naujo…",
     "reimporting": "Importuojama iš naujo…"
   },
+  "saveFailed": {
+    "title": "Jūsų pakeitimai neįrašomi",
+    "retrying": "Magnolia vis bando. Projektą taip pat galite įrašyti kitur.",
+    "tryAgain": "Bandyti dar kartą",
+    "saveAs": "Įrašyti kaip…",
+    "saving": "Įrašoma…",
+    "lockedBy": "Dabar projektą valdo {{name}}.",
+    "pill": "Neįrašyta",
+    "pillTitle": "Projekto įrašyti nepavyko, todėl naujausi pakeitimai neįrašyti. Spustelėkite, kad sužinotumėte daugiau."
+  },
   "memoEdit": {
     "deleteConfirm": "Šalinti pastabą „{{title}}“? Šio veiksmo atšaukti negalima.",
     "newMemo": "Nauja pastaba",
@@ -936,8 +981,7 @@
     "alignLeft": "Lygiuoti kairėje",
     "alignCenter": "Centruoti",
     "alignRight": "Lygiuoti dešinėje",
-    "fontColour": "Šrifto spalva",
-    "size": "Dydis"
+    "fontColour": "Šrifto spalva"
   },
   "codebook": {
     "title": "Kodų knyga",
@@ -1165,7 +1209,17 @@
     "save": "Įrašyti užklausą",
     "fromDocuments": "Iš šių dokumentų",
     "findContent": "Rasti šį turinį",
-    "namePlaceholder": "Užklausos pavadinimas…"
+    "namePlaceholder": "Užklausos pavadinimas…",
+    "canvas": "Užklausa",
+    "connectTo": "Sujungti su",
+    "replaces": "pakeis {{name}}",
+    "disconnectFrom": "Atjungti nuo {{name}}",
+    "takes": "Gauna {{names}}.",
+    "goesTo": "Eina į {{names}}.",
+    "boxKeysHint": "Rodyklės jį perkelia. Shift+F10 sujungia jį su kitu langeliu, atjungia arba ištrina.",
+    "operatorLabel": "Operatorius",
+    "removeInputN": "Pašalinti įvestį {{n}}",
+    "searchTextLabel": "Ieškomas tekstas"
   },
   "queryDesc": {
     "docs_one": "{{count}} dok.",
@@ -1293,6 +1347,7 @@
       "tag": "Žyma",
       "type": "Tipas",
       "folder": "Aplankas",
+      "location": "Vieta",
       "allDocs": "Visi dokumentai",
       "setOp": "Loginis",
       "result": "Rezultatas"
@@ -1302,6 +1357,7 @@
       "tag": "Visi dokumentai, turintys tam tikrą žymą",
       "type": "Visi dokumentai, turintys tam tikrą failo plėtinį",
       "folder": "Visi dokumentai aplanke (įskaitant poaplankius)",
+      "location": "Dokumentai pagal kilmės vietą: vietos ribose, tam tikru atstumu nuo jos arba su vieta ar be jos",
       "allDocs": "Visi projekto dokumentai",
       "setOp": "Sujungti dokumentų rinkinius sąjunga, sankirta arba atimtimi",
       "result": "Galutinis dokumentų pasirinkimas – prijunkite čia įvestį ar operaciją"
@@ -1347,7 +1403,15 @@
     "selectedDocuments": "Pasirinkti dokumentai",
     "noneSelected": "Dokumentų nepasirinkta. Prijunkite mazgus prie „Rezultato“.",
     "survey": "Apklausa",
-    "statusHint": "Tempkite dokumentus ir žymas į drobę · Prijunkite mazgus prie „Rezultato“ · Nutempkite čia apklausos klausimus ir respondentus, kad juos pasirinktumėte"
+    "statusHint": "Tempkite dokumentus ir žymas į drobę · Prijunkite mazgus prie „Rezultato“ · Nutempkite čia apklausos klausimus ir respondentus, kad juos pasirinktumėte",
+    "canvas": "Dokumentų atranka",
+    "categoryLabel": "Kategorija",
+    "valueLabel": "Reikšmė",
+    "value2Label": "Antra reikšmė",
+    "typeLabel": "Dokumento tipas",
+    "folderLabel": "Aplankas",
+    "removeDoc": "Pašalinti {{name}}",
+    "documentsInBox": "Dokumentai šiame langelyje"
   },
   "prefs": {
     "cat": {
@@ -1356,11 +1420,8 @@
       "mediaPlayback": "Medijos atkūrimas",
       "paperSize": "Popieriaus dydis",
       "updates": "Naujinimai",
-      "support": "Remti Magnolia"
-    },
-    "toolbarStyle": {
-      "ribbon": "Juostelė",
-      "icons": "Piktogramos"
+      "support": "Remti Magnolia",
+      "aiAssistance": "DI pagalba"
     },
     "theme": {
       "magnolia": "Magnolia",
@@ -1371,9 +1432,6 @@
     "themeHeading": "Tema",
     "default": "(numatytoji)",
     "interfaceScale": "Sąsajos mastelis",
-    "toolbarStyleHeading": "Įrankių juostos stilius",
-    "colour": "Spalva",
-    "colourful": "Spalvinga sąsaja",
     "yourName": "Jūsų vardas",
     "yourNameText": "Pagal jūsų vardą kolegos gali atpažinti jūsų projekto pakeitimus liejant skirtingas versijas, ir jis įrašomas pačiame projekto faile kiekvieną kartą, kai jį redaguojate paskutiniai.",
     "enterName": "Įveskite savo vardą",
@@ -1416,7 +1474,8 @@
     "supportText1": "Magnolia yra nemokama ir atvirojo kodo, be reklamų, prenumeratų ir priklausomybės nuo debesijos. Ji kuriama ir prižiūrima nepriklausomai. Jei ji naudinga jūsų darbe, rėmimas padeda išlaikyti ją nemokamą ir finansuoja naujas funkcijas, pataisymus ir nuolatinę priežiūrą.",
     "supportText2": "Galite remti kas mėnesį arba skirti vienkartinę paramą per „GitHub Sponsors“. Nuoroda atsivers jūsų naršyklėje.",
     "createdBy": "Magnolia sukūrė ir prižiūri dr. Cale Davis.",
-    "sponsorOnGithub": "Remti Magnolia per „GitHub“"
+    "sponsorOnGithub": "Remti Magnolia per „GitHub“",
+    "saveFailed": "Magnolia nepavyko įrašyti jūsų nuostatų, todėl kitą kartą atvėrus Magnolia šis pakeitimas neišliks.\n\n{{detail}}"
   },
   "app": {
     "report": "Ataskaita",
@@ -1435,16 +1494,20 @@
       "logbook": "Žurnalas",
       "memos": "Pastabos",
       "quotes": "Citatos",
-      "tabs": "Kortelės"
+      "tabs": "Kortelės",
+      "ai": "DI pagalba"
     },
     "mergeBlocks": "Užbaikite arba atšaukite suliejimą, kad galėtumėte naudoti kitus polangius",
     "noCodesInReport": "Kodų negalima pridėti prie ataskaitos",
     "noQuotesInQuery": "Citatų negalima pridėti prie užklausos",
     "noAnalysesInQuery": "Analizių negalima pridėti prie užklausos",
-    "projectInfo": "Projekto informacija",
     "progressOf": "{{current}} / {{total}}",
     "dropToImport": "Paleiskite, kad importuotumėte",
-    "dropToImportHint": "Paleiskite ant aplanko „Dokumentuose“, kad importuotumėte į tą aplanką"
+    "dropToImportHint": "Paleiskite ant aplanko „Dokumentuose“, kad importuotumėte į tą aplanką",
+    "otherProjectWindow": "Tas langas priklauso projektui, kuris nebeatvertas, todėl tai, ką jame padarėte, čia neatlikta. Užverkite jį ir vėl atverkite iš šio projekto.",
+    "openFailed": "Magnolia nepavyko atverti „{{name}}“: {{error}}",
+    "saveUntitledFirst": "„{{name}}“ dar neįrašytas.\n\nĮrašyti prieš tęsiant?",
+    "untitledNotSaved": "jis dar neįrašytas kaip failas"
   },
   "analysis": {
     "save": "Įrašyti analizę",
@@ -1503,7 +1566,8 @@
     "sankeyHidden_one": "Nerodomas {{count}} elementas be rezultatų",
     "sankeyHidden_few": "Nerodomi {{count}} elementai be rezultatų",
     "sankeyHidden_many": "Nerodoma {{count}} elemento be rezultatų",
-    "sankeyHidden_other": "Nerodoma {{count}} elementų be rezultatų"
+    "sankeyHidden_other": "Nerodoma {{count}} elementų be rezultatų",
+    "viewMap": "Žemėlapis"
   },
   "words": {
     "countIn": "Skaičiuoti žodžius",
@@ -1593,7 +1657,29 @@
     "sankeyTitle": "Rodyti tinklelį kaip Sankey diagramą, kurioje užklausų rezultatai teka į dokumentus.",
     "binaryTitle": "Rodyti kiekvieną langelį kaip 1 (užklausa rado atitikmenį) arba 0 (nerado); sumos skaičiuoja langelius.",
     "dropHint": "Nutempkite įrašytas užklausas iš polangio „Užklausos“, kad sudarytumėte tinklelį",
-    "removeQuery": "Pašalinti užklausą"
+    "removeQuery": "Pašalinti užklausą",
+    "mapTitle": "Žemėlapyje rodyti, iš kur kilę kiekvienos užklausos randami dokumentai",
+    "mapDocTitle": "Rodyti šios užklausos rezultatus šiame dokumente",
+    "mapKey": "Legenda",
+    "mapLabel": "Žemėlapis, iš kur kilę kiekvienos užklausos dokumentai",
+    "mapDocs_one": "Žemėlapyje: {{count}} dokumentas",
+    "mapDocs_few": "Žemėlapyje: {{count}} dokumentai",
+    "mapDocs_many": "Žemėlapyje: {{count}} dokumento",
+    "mapDocs_other": "Žemėlapyje: {{count}} dokumentų",
+    "mapWith_one": "Su vieta: {{count}} dokumentas",
+    "mapWith_few": "Su vieta: {{count}} dokumentai",
+    "mapWith_many": "Su vieta: {{count}} dokumento",
+    "mapWith_other": "Su vieta: {{count}} dokumentų",
+    "mapWithout_one": "Be vietos: {{count}} dokumentas",
+    "mapWithout_few": "Be vietos: {{count}} dokumentai",
+    "mapWithout_many": "Be vietos: {{count}} dokumento",
+    "mapWithout_other": "Be vietos: {{count}} dokumentų",
+    "mapDot_one": "{{place}}: {{count}} dokumentas",
+    "mapDot_few": "{{place}}: {{count}} dokumentai",
+    "mapDot_many": "{{place}}: {{count}} dokumento",
+    "mapDot_other": "{{place}}: {{count}} dokumentų",
+    "mapShow": "Rodyti",
+    "mapGroupTitle": "Rodyti tik grupės {{group}} dokumentus"
   },
   "codeFreq": {
     "howCalculated": "Kaip apskaičiuojami šie procentai?",
@@ -1802,7 +1888,14 @@
     "networkNote": "{{shown}}. Linijos jungia jose vienas po kito einančius žodžius; praleisti žodžiai nepiešiami.",
     "comingSoon": "{{name}} – {{tool}} lentelės netrukus.",
     "couldNotRegenerate": "Nepavyko iš naujo sugeneruoti šios analizės.",
-    "respondentN": "Respondentas {{n}}"
+    "respondentN": "Respondentas {{n}}",
+    "codeOrder": "Kodų tvarka",
+    "preview": "Peržiūra",
+    "previewUpdating": "Atnaujinama…",
+    "showPreview": "Rodyti peržiūrą",
+    "hidePreview": "Slėpti peržiūrą",
+    "includeMap": "Įtraukti žemėlapį",
+    "mapUnavailable": "Be interneto ryšio žemėlapio nupiešti negalima."
   },
   "map": {
     "doubleClickToEdit": "Dukart spustelėkite, kad redaguotumėte",
@@ -1812,10 +1905,6 @@
     "exportSvg": "Eksportuoti kaip SVG",
     "fileName": "rysiu-zemelapis",
     "addText": "Pridėti tekstą – spustelėkite drobėje, kad padėtumėte tekstą",
-    "togglePalette": "Rodyti ar slėpti paletę",
-    "popBack": "Grąžinti į pagrindinį langą",
-    "unsavedText": "Šis žemėlapis turi neįrašytų pakeitimų. Ką norite daryti?",
-    "saveTitle": "Įrašyti ryšių žemėlapį",
     "zoomOut": "Tolinti",
     "zoomIn": "Artinti",
     "resetZoom": "Atkurti 100 %",
@@ -1823,21 +1912,8 @@
     "map": "Žemėlapis",
     "openMemo": "Atverti pridėtą pastabą",
     "untitledMemo": "Pastaba be pavadinimo",
-    "none": "Nėra",
-    "filterPlaceholder": "Filtruoti…",
-    "sectionDocuments": "Dokumentai ({{count}})",
-    "sectionSurveys": "Apklausos ({{count}})",
     "sectionRespondents": "Respondentai ({{count}})",
     "sectionQuestions": "Klausimai ({{count}})",
-    "cells": "Langeliai",
-    "sectionCodes": "Kodai ({{count}})",
-    "sectionQueries": "Užklausos ({{count}})",
-    "sectionAnalyses": "Analizės ({{count}})",
-    "sectionMemos": "Pastabos ({{count}})",
-    "project": "Projektas",
-    "unlinked": "Nesusieta",
-    "analysis": "Analizė",
-    "sectionQuotes": "Citatos ({{count}})",
     "empty": "Tuščias ryšių žemėlapis",
     "kind": {
       "document": "DOK",
@@ -1853,7 +1929,12 @@
       "survey-respondent": "RESP",
       "survey-question": "KLAUSIMAS",
       "survey-cell": "ATSAKYMAS"
-    }
+    },
+    "text": "Tekstas",
+    "connectTo": "Sujungti su",
+    "disconnectFrom": "Atjungti nuo {{name}}",
+    "linkedTo": "Susieta su {{names}}.",
+    "boxKeysHint": "Rodyklės jį perkelia, Enter atidaro, Delete ištrina. Shift+F10 sujungia jį su kitu langeliu arba atjungia."
   },
   "memoPlace": {
     "deletedDocuments": "Pašalinti dokumentai",
@@ -1897,7 +1978,7 @@
   },
   "platform": {
     "altClickMac": "⌥ ir spustelėjimas",
-    "altClick": "Alt ir spustelėjimas"
+    "shiftClick": "Spustelėjimas su Shift"
   },
   "codedPdf": {
     "fileName": "{{name}} (užkoduota)",
@@ -2131,5 +2212,221 @@
     "singleProject": "tik viename projekte",
     "computed": "Apskaičiuota",
     "reportEmpty": "Įrašykite analizę su rezultatais, kad ji būtų rodoma čia."
+  },
+  "newerFormat": {
+    "title": "Atidaryta tik skaitymui",
+    "text": "Šis projektas įrašytas naujesne Magnolia versija ({{savedBy}}). Čia galite jį peržiūrėti, bet pakeitimai nebus įrašyti, kad nedingtų niekas, ką pridėjo naujesnė versija. Atnaujinkite Magnolia, kad galėtumėte su juo dirbti.",
+    "cantSave": "Šis projektas įrašytas naujesne Magnolia versija ({{savedBy}}), todėl ši versija negali įrašyti nei jo, nei jo kopijos. Atnaujinkite Magnolia, kad galėtumėte su juo dirbti.",
+    "pill": "Tik skaityti",
+    "pillTitle": "Šį projektą įrašė naujesnė Magnolia, todėl pakeitimų įrašyti negalima. Spustelėkite, kad sužinotumėte daugiau."
+  },
+  "notKept": {
+    "title": "Dalies šio projekto Magnolia negali išsaugoti",
+    "intro": "Jis sukurtas kita programa ir turi dalykų, kuriems Magnolia neturi vietos:",
+    "documentCodings_few": "Visų įrašų be transkripcijos kodavimai: {{count}}",
+    "documentCodings_many": "Visų įrašų be transkripcijos kodavimai: {{count}}",
+    "documentCodings_one": "Visų įrašų be transkripcijos kodavimai: {{count}}",
+    "documentCodings_other": "Visų įrašų be transkripcijos kodavimai: {{count}}",
+    "memoCodings_few": "Kodavimai pastabose: {{count}}",
+    "memoCodings_many": "Kodavimai pastabose: {{count}}",
+    "memoCodings_one": "Kodavimai pastabose: {{count}}",
+    "memoCodings_other": "Kodavimai pastabose: {{count}}",
+    "memoAttachments_few": "Pastabos, susietos su kodu, kodavimu, nuoroda ar įrašo atkarpa (pastaba išliks, bet nesusieta): {{count}}",
+    "memoAttachments_many": "Pastabos, susietos su kodu, kodavimu, nuoroda ar įrašo atkarpa (pastaba išliks, bet nesusieta): {{count}}",
+    "memoAttachments_one": "Pastabos, susietos su kodu, kodavimu, nuoroda ar įrašo atkarpa (pastaba išliks, bet nesusieta): {{count}}",
+    "memoAttachments_other": "Pastabos, susietos su kodu, kodavimu, nuoroda ar įrašo atkarpa (pastaba išliks, bet nesusieta): {{count}}",
+    "descriptions_few": "Transkripcijų, pastabų ar kintamųjų aprašai: {{count}}",
+    "descriptions_many": "Transkripcijų, pastabų ar kintamųjų aprašai: {{count}}",
+    "descriptions_one": "Transkripcijų, pastabų ar kintamųjų aprašai: {{count}}",
+    "descriptions_other": "Transkripcijų, pastabų ar kintamųjų aprašai: {{count}}",
+    "attachedTexts_few": "Tekstai, susieti su paveikslėliais ar PDF sritimis: {{count}}",
+    "attachedTexts_many": "Tekstai, susieti su paveikslėliais ar PDF sritimis: {{count}}",
+    "attachedTexts_one": "Tekstai, susieti su paveikslėliais ar PDF sritimis: {{count}}",
+    "attachedTexts_other": "Tekstai, susieti su paveikslėliais ar PDF sritimis: {{count}}",
+    "links_few": "Nuorodos tarp elementų: {{count}}",
+    "links_many": "Nuorodos tarp elementų: {{count}}",
+    "links_one": "Nuorodos tarp elementų: {{count}}",
+    "links_other": "Nuorodos tarp elementų: {{count}}",
+    "caseLinks_few": "Nuorodos iš atvejų į kodus ar ištraukas: {{count}}",
+    "caseLinks_many": "Nuorodos iš atvejų į kodus ar ištraukas: {{count}}",
+    "caseLinks_one": "Nuorodos iš atvejų į kodus ar ištraukas: {{count}}",
+    "caseLinks_other": "Nuorodos iš atvejų į kodus ar ištraukas: {{count}}",
+    "setMemos_few": "Pastabos rinkiniuose: {{count}}",
+    "setMemos_many": "Pastabos rinkiniuose: {{count}}",
+    "setMemos_one": "Pastabos rinkiniuose: {{count}}",
+    "setMemos_other": "Pastabos rinkiniuose: {{count}}",
+    "extraTranscripts_few": "Papildomos įrašų transkripcijos (išlieka tik pirmoji): {{count}}",
+    "extraTranscripts_many": "Papildomos įrašų transkripcijos (išlieka tik pirmoji): {{count}}",
+    "extraTranscripts_one": "Papildomos įrašų transkripcijos (išlieka tik pirmoji): {{count}}",
+    "extraTranscripts_other": "Papildomos įrašų transkripcijos (išlieka tik pirmoji): {{count}}",
+    "advice": "Faile dar niekas nepasikeitė, bet kai Magnolia įrašys projektą ant jo, šių dalykų jame nebeliks. Jei norite išsaugoti originalą tokį, koks yra, dabar įrašykite projektą kaip naują failą.",
+    "pill": "Ne viskas išsaugoma",
+    "pillTitle": "Šiame faile yra dalykų, kurių Magnolia negali išsaugoti: įrašius ant viršaus jie dings. Spustelėkite, kad sužinotumėte daugiau."
+  },
+  "keys": {
+    "pickedUp": "{{name}} paimta. Eikite ten, kur tai priklauso, ir paspauskite {{paste}}, kad padėtumėte, arba Escape, kad atšauktumėte.",
+    "put": "{{name}} padėta ten.",
+    "cantPut": "{{name}} negali būti ten.",
+    "cancelled": "Padėta atgal."
+  },
+  "diagnostics": {
+    "title": "Diagnostinė informacija",
+    "short": "Diagnostika",
+    "description": "Versijos, nuostatos ir paskutinės klaidos, pridedamos pranešant apie problemą",
+    "explain": "Pridėkite tai pranešdami apie problemą. Čia yra Magnolia ir jūsų sistemos versijos, kelios nuostatos, projekto dydis ir paskutinės Magnolia patirtos klaidos, bet nieko iš paties projekto (klaidų pranešimuose gali būti minimas dokumentas).",
+    "gathering": "Renkama…",
+    "copy": "Kopijuoti",
+    "copied": "Nukopijuota. Įklijuokite į savo pranešimą.",
+    "copyFailed": "Nepavyko nukopijuoti: pažymėkite tekstą ir nukopijuokite jį."
+  },
+  "ai": {
+    "log": {
+      "title_one": "DI pagalba: patvirtintas {{count}} pakeitimas",
+      "title_few": "DI pagalba: patvirtinti {{count}} pakeitimai",
+      "title_many": "DI pagalba: patvirtinta {{count}} pakeitimo",
+      "title_other": "DI pagalba: patvirtinta {{count}} pakeitimų",
+      "newCode": "Naujas kodas **{{name}}**",
+      "editCode": "Pakeistas kodas **{{name}}**",
+      "addCoding": "„{{quote}}“ dokumente {{document}} užkoduota kodu **{{code}}**",
+      "removeCoding": "**{{code}}** pašalintas iš „{{quote}}“ dokumente {{document}}",
+      "proposedBy": "Pasiūlė {{model}}."
+    },
+    "fail": {
+      "noParent": "Kodo, po kuriuo jis turėjo būti, projekte nebėra.",
+      "noCode": "Kodo projekte nebėra.",
+      "noDocument": "Dokumento projekte nebėra.",
+      "textChanged": "Nuo pasiūlymo dokumento tekstas toje vietoje pasikeitė.",
+      "codingGone": "To kodavimo projekte nebėra."
+    },
+    "pane": {
+      "openSettings": "Atverti nuostatas",
+      "appAsks": "{{name}} nori naudoti šį projektą.",
+      "appsTitle": "Leisti šio kompiuterio DI programoms naudoti šį projektą?",
+      "allowApps": "Leisti",
+      "notNow": "Ne dabar",
+      "stopApps": "Atšaukti DI prieigą",
+      "responsibility": "Jūs atsakote už tai, kad dirbtinio intelekto naudojimas atitiktų visus teisinius ir etinius įsipareigojimus, kuriuos turite atitinkamoms suinteresuotosioms šalims."
+    },
+    "review": {
+      "title": "DI pagalba",
+      "show": "Rodyti",
+      "filter": {
+        "pending": "Laukia peržiūros ({{count}})",
+        "approved": "Patvirtinta ({{count}})",
+        "denied": "Atmesta ({{count}})"
+      },
+      "empty": {
+        "pending": "Nėra ką peržiūrėti. Paprašykite savo kompiuterio DI programos pasiūlyti kodų ar kodavimų.",
+        "approved": "Dar nepatvirtinta jokių pakeitimų.",
+        "denied": "Jokių pakeitimų neatmesta."
+      },
+      "approve": "Patvirtinti",
+      "deny": "Atmesti",
+      "approveAll": "Patvirtinti visus",
+      "denyAll": "Atmesti visus",
+      "applied_one": "Atliktas {{count}} pakeitimas. Komanda „Atšaukti“ jį atšauks.",
+      "applied_few": "Atlikti {{count}} pakeitimai. Komanda „Atšaukti“ juos atšauks.",
+      "applied_many": "Atlikta {{count}} pakeitimo. Komanda „Atšaukti“ juos atšauks.",
+      "applied_other": "Atlikta {{count}} pakeitimų. Komanda „Atšaukti“ juos atšauks.",
+      "appliedSome": "Atlikta: {{count}}; nepavyko: {{failed}} (žr. „Atmesta“).",
+      "denied_one": "Atmestas {{count}} pakeitimas.",
+      "denied_few": "Atmesti {{count}} pakeitimai.",
+      "denied_many": "Atmesta {{count}} pakeitimo.",
+      "denied_other": "Atmesta {{count}} pakeitimų.",
+      "kind": {
+        "newCode": "Naujas kodas",
+        "removal": "Kodavimo šalinimas",
+        "editCode": "Kodo pakeitimas",
+        "coding": "Naujas kodavimas"
+      },
+      "rename": "Pervardyti į „{{name}}“",
+      "describe": "Naujas aprašas",
+      "noDescription": "nėra",
+      "moveUnder": "Perkelti po {{name}}",
+      "moveTop": "Perkelti į aukščiausią lygį",
+      "missingCode": "(kodas, kurio projekte nebėra)",
+      "missingDocument": "(dokumentas, kurio projekte nebėra)",
+      "reason": "DI pagrindimas: {{reason}}",
+      "alsoApproves_one": "Tai patvirtinus, bus patvirtintas ir jam reikalingas naujas kodas.",
+      "alsoApproves_few": "Tai patvirtinus, bus patvirtinti ir {{count}} jam reikalingi nauji kodai.",
+      "alsoApproves_many": "Tai patvirtinus, bus patvirtinta ir {{count}} jam reikalingo naujo kodo.",
+      "alsoApproves_other": "Tai patvirtinus, bus patvirtinta ir {{count}} jam reikalingų naujų kodų.",
+      "failed": "Nepavyko atlikti: {{why}}",
+      "showInDocument": "Rodyti dokumente",
+      "status": {
+        "approved": "Patvirtinta",
+        "denied": "Atmesta",
+        "failed": "Neatlikta",
+        "pending": "Laukia peržiūros"
+      },
+      "appsOff": "Šio kompiuterio DI programos dar negali naudoti Magnolia: leiskite jas nuostatose. Tada čia bus rodomi Claude Desktop (ar kitos DI programos) siūlomi kodai ir kodavimai, kuriuos galėsite patvirtinti arba atmesti.",
+      "position": "{{n}} iš {{count}}",
+      "listLabel": "Siūlomi pakeitimai",
+      "viewFocused": "Sutelktas",
+      "viewList": "Sąrašas",
+      "keyApprove": "W",
+      "keyReject": "Q",
+      "keysMove": "↑ ↓ judėti",
+      "keysList": "↑ ↓ judėti · → – atverti dokumente · Tarpas – atverti arba užverti",
+      "back": "Grįžti į peržiūrą"
+    },
+    "apps": {
+      "allow": "Leisti šio kompiuterio DI programoms naudoti Magnolia",
+      "addToClaude": "Pridėti Magnolia prie Claude Desktop",
+      "added": "Pridėta. Išeikite iš Claude Desktop ir vėl jį atverkite – Magnolia atsiras tarp jo jungčių.",
+      "noClaude": "Claude Desktop šiame kompiuteryje neįdiegtas.",
+      "badSettings": "Magnolia nepavyko perskaityti Claude Desktop nuostatų failo, todėl jis paliktas nepakeistas. Pridėkite Magnolia rankiniu būdu (žr. „Kitos programos“).",
+      "addFailed": "Magnolia nepavyko pakeisti Claude Desktop nuostatų ({{detail}}).",
+      "otherApps": "Kitos programos",
+      "otherAppsText": "Kitos programos MCP serverių nuostatose pridėkite tai:"
+    },
+    "addedBy": "[Pridėjo {{app}} {{date}} {{time}}]",
+    "codedWithAi": "Koduota su DI pagalba"
+  },
+  "geo": {
+    "editLocation": "Keisti vietą",
+    "editLocationEllipsis": "Keisti vietą…",
+    "searchPlaceholder": "Ieškoti adreso ar vietos",
+    "search": "Ieškoti",
+    "searching": "Ieškoma…",
+    "results": "Rastos vietos",
+    "noResults": "Vietų nerasta. Pabandykite kitaip parašyti arba pridėkite šalį.",
+    "offlineSearch": "Negalima ieškoti vietų: nėra interneto ryšio.",
+    "searchFailed": "Šiuo metu nepavyko ieškoti vietų. Pabandykite vėl po akimirkos.",
+    "region": "Regionas",
+    "point": "Taškas",
+    "mapLabel": "Žemėlapis: spustelėkite, kad nustatytumėte vietą",
+    "lookingUp": "Ieškoma adreso…",
+    "removeLocation": "Pašalinti vietą",
+    "noLocation": "Vieta nenurodyta",
+    "offline": "Nėra interneto ryšio: žemėlapio parodyti negalima. Įrašytos vietos išlieka, o filtravimas pagal jas vis tiek veikia.",
+    "pinTitle": "Vieta: {{name}}",
+    "node": {
+      "modeLabel": "Sąlyga",
+      "inside": "Viduje",
+      "within": "Tam tikru atstumu",
+      "has": "Turi vietą",
+      "none": "Neturi vietos",
+      "distance": "Atstumas",
+      "km": "km",
+      "preview": "Žemėlapis: {{name}}",
+      "insideName": "Vietos {{place}} ribose",
+      "withinName": "Iki {{km}} km nuo vietos {{place}}"
+    },
+    "showMap": "Rodyti žemėlapį",
+    "showMapTitle": "Parodyti žemėlapyje, iš kur kilę šių rezultatų dokumentai",
+    "resultsMap": {
+      "title": "Rezultatų žemėlapis",
+      "with_one": "{{count}} rezultatas su vieta",
+      "with_few": "{{count}} rezultatai su vieta",
+      "with_many": "{{count}} rezultato su vieta",
+      "with_other": "{{count}} rezultatų su vieta",
+      "without_one": "{{count}} rezultatas be vietos",
+      "without_few": "{{count}} rezultatai be vietos",
+      "without_many": "{{count}} rezultato be vietos",
+      "without_other": "{{count}} rezultatų be vietos",
+      "mapLabel": "Žemėlapis, iš kur kilę rezultatų dokumentai",
+      "showResults": "Rodyti šio dokumento rezultatus Užklausos rezultatuose"
+    }
   }
 }

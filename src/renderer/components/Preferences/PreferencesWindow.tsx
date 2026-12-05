@@ -12,12 +12,14 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { normaliseThemeId, type ThemeId } from '../../utils/theme-id'
 import { Icon, faGear } from '../Icon'
-import { COLOURFUL_INTERFACE_ENABLED, colourfulInterfaceFromSaved } from '../../utils/colourful-interface'
 import { useTranslation } from 'react-i18next'
 import { LANGUAGE_IDS, normaliseLanguagePreference, resolveLanguage, setLanguagePreference, setDigitsPreference, digitChoices, digitsSample, type LanguagePreference, type DigitsPreference } from '../../i18n'
 import { keyCombo } from '../../utils/keys'
 import { UPDATES_ENABLED, OFFERED_LANGUAGES } from '../../labiia/config'
 import { RSettingsPanel } from '../Lexical/RStatusPanel'
+import { keyComboLabel } from '../../utils/platform'
+import { keyActivate } from '../../utils/key-activate'
+import { AiAssistanceSettings } from './AiAssistanceSettings'
 
 interface FootPedalMappings {
   playPause: string
@@ -31,11 +33,6 @@ interface FootPedalMappings {
 /** Paper size for exported PDFs (see src-tauri/src/print). */
 type PaperSize = 'A4' | 'A3' | 'A5' | 'Letter' | 'Legal' | 'Tabloid'
 
-/** Toolbar button display: 'ribbon' (the default) is the tabbed ribbon
- *  (see Toolbar/Ribbon.tsx); 'icons' is the compact macOS Mail-style
- *  icon-only row (grouped in pills). */
-type ToolbarStyle = 'icons' | 'ribbon'
-
 interface Preferences {
   footPedalMappings: FootPedalMappings
   defaultPlaybackSpeed: number
@@ -45,14 +42,13 @@ interface Preferences {
   interfaceScale: number
   /** Shown to teammates when this user checks out a shared project. */
   userName: string
-  toolbarStyle: ToolbarStyle
-  /** Dark toolbar plus colour-coded icons. */
-  colourfulInterface: boolean
   /** The interface language, or "system" to follow the computer's. */
   language: LanguagePreference
   /** The digits numbers are written in, for languages with a choice:
    *  "system" (the computer's region decides) or a CLDR numbering system. */
   digits: DigitsPreference
+  /** AI apps on this computer may use Magnolia (see src-tauri/src/mcp.rs). */
+  aiAppsEnabled: boolean
 }
 
 const DEFAULT_PREFS: Preferences = {
@@ -73,16 +69,10 @@ const DEFAULT_PREFS: Preferences = {
   paperSize: 'A4',
   interfaceScale: 1,
   userName: '',
-  toolbarStyle: 'ribbon',
-  colourfulInterface: COLOURFUL_INTERFACE_ENABLED,
   language: 'system',
-  digits: 'system'
+  digits: 'system',
+  aiAppsEnabled: false
 }
-
-const TOOLBAR_STYLE_OPTIONS: { id: ToolbarStyle; labelKey: string }[] = [
-  { id: 'ribbon', labelKey: 'prefs.toolbarStyle.ribbon' },
-  { id: 'icons', labelKey: 'prefs.toolbarStyle.icons' }
-]
 
 const SPEED_OPTIONS = [0.5, 0.75, 1, 1.25, 1.5, 2]
 
@@ -105,7 +95,7 @@ const THEME_OPTIONS: ThemeOption[] = [
   { id: 'high-contrast', labelKey: 'prefs.theme.highContrast', swatch: { bg: '#000000', surface: '#ffffff', accent: '#ffff00' } }
 ]
 
-type CategoryId = 'appearance' | 'general' | 'media-playback' | 'paper-size' | 'r' | 'updates' | 'support'
+type CategoryId = 'appearance' | 'general' | 'media-playback' | 'paper-size' | 'r' | 'ai-assistance' | 'updates' | 'support' // labiia_quali: + r
 
 interface Category {
   id: CategoryId
@@ -118,6 +108,7 @@ const CATEGORIES: Category[] = [
   { id: 'media-playback', labelKey: 'prefs.cat.mediaPlayback' },
   { id: 'paper-size',     labelKey: 'prefs.cat.paperSize' },
   { id: 'r',              labelKey: 'labiia.prefs.r' },
+  { id: 'ai-assistance',  labelKey: 'prefs.cat.aiAssistance' },
   { id: 'updates',        labelKey: 'prefs.cat.updates' },
   { id: 'support',        labelKey: 'prefs.cat.support' }
 ].filter((c) => UPDATES_ENABLED || c.id !== 'updates') as Category[]
@@ -171,11 +162,15 @@ function KeyCaptureInput({ value, onChange, label }: { value: string; onChange: 
       <input
         ref={inputRef}
         readOnly
-        value={capturing ? t('prefs.pressKey') : value}
+        value={capturing ? t('prefs.pressKey') : keyComboLabel(value)}
         onClick={() => setCapturing(true)}
         onBlur={() => setCapturing(false)}
         style={{
-          flex: 1,
+          // Wide enough for a key combination, or "Press a key…" in any
+          // language (French's is the longest), not the whole window.
+          width: 200,
+          maxWidth: '100%',
+          boxSizing: 'border-box',
           padding: '4px 8px',
           fontSize: 12,
           fontFamily: 'var(--font-mono)',
@@ -196,30 +191,22 @@ function AppearanceSettings({
   value,
   onChange,
   scale,
-  onScaleChange,
-  toolbarStyle,
-  onToolbarStyleChange,
-  colourful,
-  onColourfulChange
+  onScaleChange
 }: {
   value: ThemeId
   onChange: (v: ThemeId) => void
   scale: number
   onScaleChange: (v: number) => void
-  toolbarStyle: ToolbarStyle
-  onToolbarStyleChange: (v: ToolbarStyle) => void
-  colourful: boolean
-  onColourfulChange: (v: boolean) => void
 }) {
   const { t } = useTranslation()
   return (
     <div style={{ marginBottom: 24 }}>
       <h3 style={{ fontSize: 13, fontWeight: 600, marginBottom: 14, color: 'var(--text-secondary)' }}>{t('prefs.themeHeading')}</h3>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+      <div role="radiogroup" aria-label={t('prefs.themeHeading')} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
         {THEME_OPTIONS.map((opt) => {
           const selected = opt.id === value
           return (
-            <div
+            <div {...keyActivate({ role: 'radio', checked: selected })}
               key={opt.id}
               onClick={() => onChange(opt.id)}
               style={{
@@ -279,32 +266,6 @@ function AppearanceSettings({
         ))}
       </select>
 
-      <h3 style={{ fontSize: 13, fontWeight: 600, marginTop: 24, marginBottom: 10, color: 'var(--text-secondary)' }}>{t('prefs.toolbarStyleHeading')}</h3>
-      <select
-        value={toolbarStyle}
-        onChange={(e) => onToolbarStyleChange(e.target.value as ToolbarStyle)}
-        style={{
-          padding: '4px 8px', fontSize: 12,
-          border: '1px solid var(--border-color)', borderRadius: 'var(--radius-sm)',
-          background: 'var(--bg-input)', color: 'var(--text-primary)', cursor: 'pointer'
-        }}
-      >
-        {TOOLBAR_STYLE_OPTIONS.map((opt) => (
-          <option key={opt.id} value={opt.id}>{t(opt.labelKey)}</option>
-        ))}
-      </select>
-
-      {/* Hidden while the Colourful interface is switched off — see
-          COLOURFUL_INTERFACE_ENABLED in utils/colourful-interface.ts. */}
-      {COLOURFUL_INTERFACE_ENABLED && (
-        <>
-          <h3 style={{ fontSize: 13, fontWeight: 600, marginTop: 24, marginBottom: 10, color: 'var(--text-secondary)' }}>{t('prefs.colour')}</h3>
-          <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: 'var(--text-primary)', cursor: 'pointer' }}>
-            <input type="checkbox" checked={colourful} onChange={(e) => onColourfulChange(e.target.checked)} />
-            {t('prefs.colourful')}
-          </label>
-        </>
-      )}
     </div>
   )
 }
@@ -533,11 +494,11 @@ function UpdatesSettings() {
 
   useEffect(() => {
     let cancelled = false
-    window.api.getAppVersion().then((v) => {
+    void window.api.getAppVersion().then((v) => {
       if (!cancelled) setVersion(v)
     })
     // Initial nudge-badge state + live updates (same source as the toolbar dot).
-    window.api.getUpdateBadge().then((s) => {
+    void window.api.getUpdateBadge().then((s) => {
       if (!cancelled) setBadge({ available: !!s?.available, latestVersion: s?.latestVersion ?? null })
     })
     const offBadge = window.api.onUpdateBadge((s) =>
@@ -720,17 +681,20 @@ export function PreferencesWindow({ onClose }: PreferencesWindowProps = {}) {
     // Preferences live in the main-window tab now (toolbar wordmark →
     // openToolTab). Read once from disk on mount; the previous
     // popped-out window's staged-init / on-refocus paths are gone.
-    ;(async () => {
+    // (Reading them can't fail: the backend falls back to none.)
+    void (async () => {
       const data = await window.api.loadPreferences()
       if (cancelled) return
       if (data) {
+        // The retired Colourful interface's setting, which earlier versions
+        // saved: dropped, so it isn't saved again.
+        const saved = { ...data }
+        delete (saved as Record<string, unknown>).colourfulInterface
         setPrefs({
           ...DEFAULT_PREFS,
-          ...data,
+          ...saved,
           theme: normaliseThemeId(data.theme),
           interfaceScale: typeof data.interfaceScale === 'number' ? data.interfaceScale : DEFAULT_PREFS.interfaceScale,
-          toolbarStyle: (data.toolbarStyle === 'icons' || data.toolbarStyle === 'ribbon') ? data.toolbarStyle : DEFAULT_PREFS.toolbarStyle,
-          colourfulInterface: colourfulInterfaceFromSaved(data.colourfulInterface),
           language: normaliseLanguagePreference(data.language),
           digits: typeof data.digits === 'string' ? data.digits : 'system',
           footPedalMappings: { ...DEFAULT_PREFS.footPedalMappings, ...(data.footPedalMappings || {}) }
@@ -746,7 +710,7 @@ export function PreferencesWindow({ onClose }: PreferencesWindowProps = {}) {
 
   const save = useCallback((updated: Preferences) => {
     setPrefs(updated)
-    window.api.savePreferences(updated)
+    void window.api.savePreferences(updated)
     window.api.sendPreferencesUpdate(updated)
   }, [])
 
@@ -780,17 +744,6 @@ export function PreferencesWindow({ onClose }: PreferencesWindowProps = {}) {
   const setDigits = useCallback((digits: DigitsPreference) => {
     save({ ...prefs, digits })
     setDigitsPreference(digits)
-  }, [prefs, save])
-
-  const setToolbarStyle = useCallback((toolbarStyle: ToolbarStyle) => {
-    save({ ...prefs, toolbarStyle })
-  }, [prefs, save])
-
-  const setColourfulInterface = useCallback((colourfulInterface: boolean) => {
-    save({ ...prefs, colourfulInterface })
-    // Preferences is a main-window tab, so this applies it to the main
-    // window at once; popped-out windows pick it up when next opened.
-    document.documentElement.toggleAttribute('data-colourful', colourfulInterface)
   }, [prefs, save])
 
   if (!loaded) return <div style={{ padding: 20, color: 'var(--text-muted)' }}>{t('common.loading')}</div>
@@ -833,7 +786,7 @@ export function PreferencesWindow({ onClose }: PreferencesWindowProps = {}) {
           category's settings). Fills remaining height. */}
       <div style={{ display: 'flex', flex: 1, minHeight: 0 }}>
         {/* Categories sidebar */}
-        <div style={{
+        <div role="tablist" aria-orientation="vertical" aria-label={t('tabs.preferences')} style={{
           width: 180,
           flexShrink: 0,
           borderInlineEnd: '1px solid var(--border-color)',
@@ -843,7 +796,7 @@ export function PreferencesWindow({ onClose }: PreferencesWindowProps = {}) {
           {CATEGORIES.map((cat) => {
             const active = cat.id === selectedCategory
             return (
-              <div
+              <div {...keyActivate({ role: 'tab', selected: active })}
                 key={cat.id}
                 data-pref-cat={cat.id}
                 onClick={() => setSelectedCategory(cat.id)}
@@ -875,10 +828,6 @@ export function PreferencesWindow({ onClose }: PreferencesWindowProps = {}) {
               onChange={setTheme}
               scale={prefs.interfaceScale}
               onScaleChange={setInterfaceScale}
-              toolbarStyle={prefs.toolbarStyle}
-              onToolbarStyleChange={setToolbarStyle}
-              colourful={prefs.colourfulInterface}
-              onColourfulChange={setColourfulInterface}
             />
           )}
           {selected.id === 'media-playback' && (
@@ -888,6 +837,7 @@ export function PreferencesWindow({ onClose }: PreferencesWindowProps = {}) {
             <PaperSizeSettings prefs={prefs} save={save} />
           )}
           {selected.id === 'r' && <RSettingsPanel />}
+          {selected.id === 'ai-assistance' && <AiAssistanceSettings prefs={prefs} save={save} />}
           {selected.id === 'updates' && <UpdatesSettings />}
           {selected.id === 'support' && <SupportSettings />}
         </div>

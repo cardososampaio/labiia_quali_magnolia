@@ -62,7 +62,7 @@ import type {
   SurveyRespondent,
   TextSource
 } from '../../models/types'
-import { useSurveyViewStore, type SurveyView, type SurveyViewMode } from '../../stores/survey-view-store'
+import { useSurveyViewStore, type SurveyView } from '../../stores/survey-view-store'
 import { getViewSetting, setViewSetting } from '../../stores/view-position-store'
 import { useRememberedScroll } from '../../utils/use-remembered-scroll'
 import { useDocumentStore } from '../../stores/document-store'
@@ -76,13 +76,16 @@ import { Icon, faCheck } from '../Icon'
 import { MemoFab } from '../Memos/MemoFab'
 import { cleanCellText, buildCellText } from '../../utils/survey/cell-text'
 import { exportPdfWithHeader, buildPdfDocument, escHtml } from '../../utils/pdf-export'
-import { COLOURFUL_CODE_COLOURS } from '../../utils/code-colours'
+import { STANDARD_CODE_COLOURS } from '../../utils/code-colours'
 import { ExportMenuButton, usePdfExportItems } from '../DocumentViewer/DocumentToolbar'
 import { SelectionMenuButton, textSelectionAnchor } from '../DocumentViewer/SelectionMenuButton'
 import { ApplyCodeMenuList } from '../DocumentViewer/ApplyCodeMenuList'
 import { useTranslation } from 'react-i18next'
 import { t, formatDateTime, formatPercent, formatNumber, compareText } from '../../i18n'
 import { digitKey } from '../../utils/keys'
+import { draggedCodeGuids, isCodeDrag } from '../../utils/code-drag'
+import { gridCell, useGridKeyboard } from '../../utils/use-grid-keyboard'
+import { keyActivate } from '../../utils/key-activate'
 
 interface Props {
   source: TextSource
@@ -561,6 +564,7 @@ function QuestionTypeBadge({
         flexShrink: 0
       }}
       title={isClickable ? t('survey.changeTypeTitle') : undefined}
+      {...(isClickable ? keyActivate({ expanded: open }) : {})}
       onClick={(e) => {
         if (!isClickable) return
         e.stopPropagation()
@@ -772,7 +776,7 @@ function OptionListCell({
  *  coral, teal, violet, gold…). Cycles if a question has more options
  *  than colours. Kept fixed rather than derived from --accent so
  *  segments don't all collapse to one hue. */
-const SEGMENT_PALETTE = [COLOURFUL_CODE_COLOURS[1], COLOURFUL_CODE_COLOURS[0], ...COLOURFUL_CODE_COLOURS.slice(2, 10)]
+const SEGMENT_PALETTE = [STANDARD_CODE_COLOURS[1], STANDARD_CODE_COLOURS[0], ...STANDARD_CODE_COLOURS.slice(2, 10)]
 
 function segmentColor(index: number): string {
   return SEGMENT_PALETTE[index % SEGMENT_PALETTE.length]
@@ -1954,6 +1958,7 @@ function SummaryView({
   onJumpToRespondent: (rid: string) => void
 }) {
   const { t } = useTranslation()
+  const tableKeys = useGridKeyboard(t('survey.summaryDefaultName'))
   const totalRespondents = survey.respondents.length
   const totalQuestions = survey.questions.length
 
@@ -1966,7 +1971,7 @@ function SummaryView({
     const fallback = t('survey.summaryDefaultName')
     const safeName = (displayName || fallback).replace(/[^\p{L}\p{N} _-]/gu, '').trim() || fallback
     await exportPdfWithHeader(html, safeName, t('survey.exportSummaryDialog'))
-  }, [survey, displayName])
+  }, [survey, displayName, t])
   // Without codes, the export is the summary, which already includes
   // each respondent's open answers.
   const pdfExport = usePdfExportItems(source, '', {
@@ -1999,7 +2004,7 @@ function SummaryView({
 
       <section style={{ marginTop: 28 }}>
         <h2 style={summaryHeadingStyle}>{t('survey.questions')}</h2>
-        <table style={summaryTableStyle}>
+        <table {...tableKeys} style={summaryTableStyle}>
           <thead>
             <tr>
               <th style={summaryThStyle}>#</th>
@@ -2029,7 +2034,7 @@ function SummaryView({
                     ? computeMultiSelectDistribution(survey, q)
                     : null
               return (
-                <tr
+                <tr {...gridCell()}
                   key={q.id}
                   className="survey-summary-row"
                   onClick={() => onJumpToQuestion(q.id)}
@@ -2085,7 +2090,7 @@ function SummaryView({
               for (const q of survey.questions) if (respondentAnsweredQuestion(r, q)) answered++
               const pct = totalQuestions === 0 ? 0 : Math.round((answered / totalQuestions) * 100)
               return (
-                <tr
+                <tr {...gridCell()}
                   key={r.id}
                   className="survey-summary-row"
                   onClick={() => onJumpToRespondent(r.id)}
@@ -2153,11 +2158,15 @@ const summaryTdStyle: React.CSSProperties = {
 
 // ── Main viewer ────────────────────────────────────────────────────
 
+/** The view a survey opens in until one is chosen; one value, so hooks
+ *  that depend on the view don't rerun every render. */
+const DEFAULT_VIEW: SurveyView = { mode: 'summary' }
+
 export function SurveyViewer({ source }: Props) {
   const { t } = useTranslation()
   const survey: SurveyData | undefined = (source.formatData as SurveyFormatData | undefined)?.survey
   const chosenView = useSurveyViewStore((s) => s.viewBySurveyGuid[source.guid])
-  const view = chosenView ?? { mode: 'summary' as SurveyViewMode }
+  const view = chosenView ?? DEFAULT_VIEW
   const setView = useSurveyViewStore((s) => s.setView)
   const scrollTarget = useSurveyViewStore((s) => s.scrollTarget)
   const clearScrollTarget = useSurveyViewStore((s) => s.setScrollTarget)
@@ -2561,19 +2570,11 @@ export function SurveyViewer({ source }: Props) {
   // Drop code anywhere in the viewer → apply to every pending cell.
   const handleDrop = useCallback(
     (e: React.DragEvent) => {
-      const multi = e.dataTransfer.getData('application/x-magnolia-codes')
-      const single = e.dataTransfer.getData('application/x-magnolia-code')
-      if (!multi && !single) return
+      if (!isCodeDrag(e)) return
       e.preventDefault()
       e.stopPropagation()
       if (!pending) return
-      const guids: string[] = []
-      if (multi) {
-        try { guids.push(...(JSON.parse(multi) as { guid: string }[]).map((c) => c.guid)) } catch { /* */ }
-      } else if (single) {
-        try { guids.push((JSON.parse(single) as { guid: string }).guid) } catch { /* */ }
-      }
-      for (const g of guids) applyCodeToPending(g)
+      for (const g of draggedCodeGuids(e)) applyCodeToPending(g)
     },
     [pending, applyCodeToPending]
   )
@@ -2680,7 +2681,7 @@ export function SurveyViewer({ source }: Props) {
         overlappingMemos: overlapping
       })
     },
-    [memos, source.guid]
+    [memos, source.guid, t]
   )
 
   // Close menu on outside click / Escape.

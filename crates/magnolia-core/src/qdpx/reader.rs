@@ -10,6 +10,8 @@
 //! (foreign files and fresh imports) are flagged `_pendingPdfText`, because
 //! Magnolia's character offsets are defined by pdf.js — see `pdf_info`.
 
+use super::geo_variables as geo;
+use crate::util::normalize_guid;
 use super::archive::Archive;
 use super::deserializer::deserialize_project;
 use super::graph_refi::{GraphEntity, graph_to_map};
@@ -45,6 +47,11 @@ const IMAGE_MIME: &[(&str, &str)] = &[
     ("gif", "image/gif"),
     ("webp", "image/webp"),
 ];
+/// `avi` is here although Magnolia no longer imports one: versions up to
+/// 2.2 did, so a project may hold one, and it keeps its document, its
+/// transcript and its codings, and is carried forward when the project is
+/// saved. It won't play — it never did outside Linux — and no new one can
+/// be imported.
 const VIDEO_MIME: &[(&str, &str)] = &[
     ("mp4", "video/mp4"),
     ("mov", "video/quicktime"),
@@ -83,6 +90,7 @@ fn finish_selection(mut o: Obj, raw: &Value) -> Value {
         "creationDateTime",
         "modifyingUser",
         "modifiedDateTime",
+        "description",
     ] {
         if let Some(v) = raw.get(k) {
             o.insert(k.into(), v.clone());
@@ -122,56 +130,39 @@ fn convert_picture_selection(raw: &Value) -> Value {
     finish_selection(o, raw)
 }
 
-/// Per-origin quirks for `<PDFSelection>` coordinates. The spec says points
-/// with a top-left origin; MAXQDA and Atlas.ti write PDF-native bottom-left
-/// coordinates with 0-based pages.
-struct PdfQuirks {
-    page_base: i64,
-    unit_scale: f64,
-    y_flip: bool,
-}
-
-fn pdf_quirks(origin: &str) -> PdfQuirks {
-    let o = origin.to_lowercase();
-    if o.starts_with("maxqda") || o.starts_with("atlas") {
-        PdfQuirks {
-            page_base: 1,
-            unit_scale: 1.0,
-            y_flip: true,
-        }
-    } else {
-        PdfQuirks {
-            page_base: 0,
-            unit_scale: 1.0,
-            y_flip: false,
-        }
-    }
-}
-
-/// A standalone `<PDFSelection>` is a box coding and stays one.
-fn convert_pdf_selection(raw: &Value, q: &PdfQuirks, page_sizes: &[Value]) -> Value {
-    let page = raw
-        .get("page")
-        .and_then(Value::as_i64)
-        .map(|p| p + q.page_base);
+/// A `<PDFSelection>` is a box coding and stays one. The standard (§10.3)
+/// gives its page (counted from 0, as its examples do) and its corners in
+/// PDF points from the bottom-left of the page's media box; Magnolia keeps a
+/// region as drawn (top-left origin, pages from 1). Without the PDF there's
+/// no page geometry to convert with: the region is then approximate, and
+/// the file's own coordinates are kept (`refiRect`) to be written back as
+/// they were.
+fn convert_pdf_selection(raw: &Value, page_sizes: &[Value]) -> Value {
+    let page = raw.get("page").and_then(Value::as_i64).map(|p| p + 1);
     let (fx, fy, sx, sy) = raw_rect(raw);
-    let s = q.unit_scale;
-    let x = fx.min(sx) * s;
-    let width = (sx - fx).abs() * s;
-    let height = (sy - fy).abs() * s;
-    let page_height = page
+    let geometry = page
         .and_then(|p| usize::try_from(p).ok())
         .and_then(|p| page_sizes.get(p))
-        .and_then(|p| get_f64(p, "height"));
-    let y = match (q.y_flip, page_height) {
-        (true, Some(ph)) => ph - fy.max(sy) * s,
-        _ => fy.min(sy) * s,
+        .and_then(crate::pdf_info::PageGeometry::of);
+    let (x, y, width, height) = match geometry {
+        Some(g) => {
+            let (ax, ay) = g.from_standard(fx, fy);
+            let (bx, by) = g.from_standard(sx, sy);
+            (ax.min(bx), ay.min(by), (bx - ax).abs(), (by - ay).abs())
+        }
+        None => (fx.min(sx), fy.min(sy), (sx - fx).abs(), (sy - fy).abs()),
     };
     let mut o = selection_from_raw(raw);
     o.insert(
         "pdfRegion".into(),
         json!({ "page": page.map(Value::from).unwrap_or(Value::Null), "x": num(x), "y": num(y), "width": num(width), "height": num(height) }),
     );
+    if geometry.is_none() {
+        o.insert(
+            "refiRect".into(),
+            json!({ "page": raw.get("page"), "firstX": raw.get("firstX"), "firstY": raw.get("firstY"), "secondX": raw.get("secondX"), "secondY": raw.get("secondY") }),
+        );
+    }
     finish_selection(o, raw)
 }
 
@@ -180,7 +171,8 @@ fn take(o: &mut Value, key: &str) -> Option<Value> {
 }
 
 fn json_entry(a: &mut Archive, name: &str) -> Option<Value> {
-    a.read(name).and_then(|b| serde_json::from_slice(&b).ok())
+    a.read_limited(name, super::archive::MAX_TEXT_READ)
+        .and_then(|b| serde_json::from_slice(&b).ok())
 }
 
 pub fn read_qdpx(path: &Path, progress: Option<Progress>) -> Result<Value, String> {
@@ -220,6 +212,9 @@ pub fn read_qdpx(path: &Path, progress: Option<Progress>) -> Result<Value, Strin
         0,
     );
     let xml = zip.read_utf8(&qde).ok_or_else(|| {
+        if !zip.refused_text().is_empty() {
+            return too_big(&qde);
+        }
         crate::message::tr(
             "qdpxUnreadableProject",
             "Invalid QDPX file: unreadable project.qde",
@@ -227,6 +222,11 @@ pub fn read_qdpx(path: &Path, progress: Option<Progress>) -> Result<Value, Strin
         )
     })?;
     let mut project = deserialize_project(&xml)?;
+    give_sources_their_own_guids(&mut project);
+    // Saved by a newer Magnolia: shown, but not saved over (see format.rs).
+    if let Some(newer) = super::format::newer_format_in(&mut zip) {
+        project["newerFormat"] = json!({ "savedBy": newer.saved_by });
+    }
     let in_sources = |name: &str| format!("{sources_dir}/{name}");
 
     // Capture per-source references before the loop below clears paths.
@@ -260,7 +260,6 @@ pub fn read_qdpx(path: &Path, progress: Option<Progress>) -> Result<Value, Strin
         }
     }
 
-    let origin = get_str(&project, "origin").unwrap_or("").to_string();
     let mut source_contents = Map::new();
     let mut sources: Vec<Value> = take(&mut project, "sources")
         .and_then(|v| v.as_array().cloned())
@@ -272,7 +271,6 @@ pub fn read_qdpx(path: &Path, progress: Option<Progress>) -> Result<Value, Strin
             source,
             &mut zip,
             &sources_dir,
-            &origin,
             &mut source_contents,
         );
         report(&loading, done + 1, total);
@@ -386,21 +384,90 @@ pub fn read_qdpx(path: &Path, progress: Option<Progress>) -> Result<Value, Strin
     }
 
     // ── Survey REFI reconciliation ──
-    let refi_variables = take(&mut project, "_refiVariables")
+    // Magnolia's own tags in a category are variables in the file, with the
+    // category's guid (tag_variables.rs); they're read from the categories'
+    // records, so the file's copies are left out of everything below.
+    // A location is three variables of fixed guids (geo_variables.rs): never
+    // tags either.
+    // A file without them may have variables named Latitude and Longitude
+    // (another program's, or tags a version of Magnolia without locations
+    // made of them): they're the location too, when every document with a
+    // value in them gets one, and are then no longer variables or tags.
+    let all_variables: Vec<Value> = take(&mut project, "_refiVariables")
         .and_then(|v| v.as_array().cloned())
         .unwrap_or_default();
-    let refi_cases = take(&mut project, "_refiCases")
+    let named = geo::LocationVariables::named(&all_variables).filter(|named| {
+        let guids = named.guids();
+        sources.iter().all(|s| {
+            let values = get_arr(s, "_refiVariableValues");
+            let has = values.iter().any(|v| guids.contains(&normalize_guid(get_str(v, "variableGuid"))));
+            !has || (get_str(s, "sourceType") != Some("survey") && named.location_from(values).is_some())
+        })
+    });
+    let mut own = super::tag_variables::own_variable_guids(&project);
+    for g in [geo::LOCATION_GUID, geo::LATITUDE_GUID, geo::LONGITUDE_GUID] {
+        own.insert(g.to_string());
+    }
+    if let Some(named) = &named {
+        let guids = named.guids();
+        own.extend(guids.iter().cloned());
+        let in_named = |x: &Value, key: &str| guids.contains(&normalize_guid(get_str(x, key)));
+        if let Some(cats) = project.get_mut("tagCategories").and_then(Value::as_array_mut) {
+            cats.retain(|c| !in_named(c, "guid"));
+        }
+        if let Some(sets) = project.get_mut("sets").and_then(Value::as_array_mut) {
+            sets.retain(|t| !in_named(t, "categoryGuid"));
+        }
+    }
+    let not_own = |v: &Value| !own.contains(&normalize_guid(get_str(v, "variableGuid")));
+    let refi_variables: Vec<Value> = all_variables
+        .into_iter()
+        .filter(|v| !own.contains(&normalize_guid(get_str(v, "guid"))))
+        .collect();
+    let refi_cases: Vec<Value> = take(&mut project, "_refiCases")
         .and_then(|v| v.as_array().cloned())
-        .unwrap_or_default();
-    if !refi_cases.is_empty() {
+        .unwrap_or_default()
+        .into_iter()
+        .map(|mut c| {
+            let kept: Vec<Value> = get_arr(&c, "values").iter().filter(|v| not_own(v)).cloned().collect();
+            c["values"] = kept.into();
+            c
+        })
+        .collect();
+    // A document's own variable values, taken off before anything else.
+    let document_values: Vec<(String, Vec<Value>)> = sources
+        .iter_mut()
+        .filter_map(|s| {
+            let values = take(s, "_refiVariableValues")?.as_array()?.clone();
+            // A location only in the variables (another program kept them
+            // but not the side table): a point from them.
+            if s.get("location").is_none_or(|l| !l.is_object())
+                && get_str(s, "sourceType") != Some("survey")
+                && let Some(loc) = geo::location_from_values(&values).or_else(|| named.as_ref()?.location_from(&values))
+            {
+                s["location"] = loc;
+            }
+            let values: Vec<Value> = values.into_iter().filter(not_own).collect();
+            Some((get_str(s, "guid").unwrap_or("").to_string(), values))
+        })
+        .filter(|(_, v)| !v.is_empty())
+        .collect();
+    // Cases describing documents (as NVivo writes its cases) become tags on
+    // those documents; the rest are a survey's respondents.
+    let (case_tags, survey_cases) = split_cases(&refi_variables, &refi_cases, &sources);
+    if !survey_cases.is_empty() {
         reconcile_survey(
             &mut project,
             &mut sources,
             &mut source_contents,
             &refi_variables,
-            &refi_cases,
+            &survey_cases,
         );
     }
+    variables_as_tags(&mut project, &sources, &refi_variables, &case_tags, &document_values);
+    place_document_codings(&mut sources, &source_contents, &mut zip, &sources_dir, &binary_ref_by_guid);
+    attach_memos_to_selections(&mut project, &sources);
+    describe_documents_in_memos(&mut project, &mut sources);
 
     // ── Missing binaries ──
     let missing: Vec<Value> = sources
@@ -423,6 +490,8 @@ pub fn read_qdpx(path: &Path, progress: Option<Progress>) -> Result<Value, Strin
         .collect();
 
     project["sources"] = sources.into();
+    // Tags in a category, from their categories' records.
+    super::tag_variables::restore_from_backup(&mut project);
     for k in [
         "_refiNotes",
         "_refiNoteAnchors",
@@ -431,9 +500,66 @@ pub fn read_qdpx(path: &Path, progress: Option<Progress>) -> Result<Value, Strin
     ] {
         take(&mut project, k);
     }
+    give_memos_their_own_guids(&mut project);
+    // A text left unread for its size would open empty, and be saved
+    // empty: refuse the project instead, which leaves the file as it is.
+    if let Some(name) = zip.refused_text().first() {
+        return Err(too_big(name));
+    }
     project["sourceContents"] = Value::Object(source_contents);
     project["missingBinaries"] = missing.into();
     Ok(project)
+}
+
+/// The project holds text (`entry`) too big for Magnolia to read.
+fn too_big(entry: &str) -> String {
+    crate::message::tr(
+        "qdpxTextTooLarge",
+        "This project holds more text in one place (“{{entry}}”) than Magnolia can open: over 512 MB. Nothing in the project has been changed.",
+        &[("entry", entry)],
+    )
+}
+
+/// A document's guid names its files in the archive (`sources/<guid>.txt`),
+/// so each needs one of its own: a document with none, or one another
+/// document already has (a fault, or another program's file), gets a new
+/// one, before anything is keyed by it. Otherwise every save of the project
+/// would fail on the clashing file names.
+fn give_sources_their_own_guids(project: &mut Value) {
+    let Some(sources) = project.get_mut("sources").and_then(Value::as_array_mut) else {
+        return;
+    };
+    let mut seen = HashSet::new();
+    for s in sources.iter_mut().filter(|s| s.is_object()) {
+        let guid = get_str(s, "guid").unwrap_or("").to_string();
+        if guid.is_empty() || !seen.insert(guid) {
+            let fresh = new_guid();
+            seen.insert(fresh.clone());
+            s["guid"] = fresh.into();
+        }
+    }
+}
+
+/// The same for memos, whose text is saved as `sources/<guid>.txt` too:
+/// one with no usable guid, or one a document or another memo already has,
+/// gets a new one.
+fn give_memos_their_own_guids(project: &mut Value) {
+    let mut seen: HashSet<String> = get_arr(project, "sources")
+        .iter()
+        .filter_map(|s| get_str(s, "guid"))
+        .map(|g| normalize_guid(Some(g)))
+        .collect();
+    let Some(memos) = project.get_mut("memos").and_then(Value::as_array_mut) else {
+        return;
+    };
+    for m in memos.iter_mut().filter(|m| m.is_object()) {
+        let guid = normalize_guid(get_str(m, "guid"));
+        if !crate::util::is_entry_safe_guid(&guid) || !seen.insert(guid) {
+            let fresh = new_guid();
+            seen.insert(fresh.clone());
+            m["guid"] = fresh.into();
+        }
+    }
 }
 
 /// Pass 1: attach one source's text / media handle from the archive.
@@ -441,7 +567,6 @@ fn load_source(
     source: &mut Value,
     zip: &mut Archive,
     sources_dir: &str,
-    origin: &str,
     contents: &mut Map<String, Value>,
 ) {
     let guid = get_str(source, "guid").unwrap_or("").to_string();
@@ -477,8 +602,10 @@ fn load_source(
             // the archive handle so it plays. Magnolia's side table later
             // overwrites this with richer recorded metadata.
             if let Some(name) = internal.as_ref().filter(|n| zip.has(&in_sources(n))) {
+                // An entry may have no extension, or one Magnolia can't
+                // name a file with: the kind's usual one stands in.
                 let ext = Some(ext_of(name))
-                    .filter(|e| !e.is_empty())
+                    .filter(|e| crate::util::is_safe_ext(e))
                     .unwrap_or_else(|| "m4a".into());
                 obj.insert(
                     "formatData".into(),
@@ -514,7 +641,6 @@ fn load_source(
                 .cloned()
                 .unwrap_or_default();
             if !raw.is_empty() {
-                let q = pdf_quirks(origin);
                 let existing: HashSet<String> =
                     get_arr(&Value::Object(obj.clone()), "selections")
                         .iter()
@@ -528,7 +654,7 @@ fn load_source(
                 sels.extend(
                     raw.iter()
                         .filter(|r| !existing.contains(get_str(r, "guid").unwrap_or("")))
-                        .map(|r| convert_pdf_selection(r, &q, &page_sizes)),
+                        .map(|r| convert_pdf_selection(r, &page_sizes)),
                 );
                 obj.insert("selections".into(), sels.into());
             }
@@ -540,14 +666,34 @@ fn load_source(
                 obj.insert("_pendingPdfText".into(), true.into());
                 contents.insert(guid.clone(), "".into());
             }
+            // The PDF's text is its plain-text representation, which the
+            // file carries (REFI-QDA §10.3): its text selections are
+            // positions in it. The renderer still reads the PDF with pdf.js,
+            // to draw it, and takes that reading as the text only when the
+            // file has none.
+            let representation = obj
+                .remove("_representationText")
+                .and_then(|v| v.as_str().map(str::to_string))
+                .or_else(|| {
+                    internal_name(obj.get("_representationPlainTextPath").and_then(Value::as_str))
+                        .and_then(|m| zip.read_text(&in_sources(m)))
+                })
+                .filter(|t| !t.is_empty());
+            if let Some(t) = representation {
+                contents.insert(guid.clone(), t.into());
+                obj.insert("_textFromFile".into(), true.into());
+            }
             obj.remove("plainTextPath");
             obj.remove("_rawPdfSelections");
+            obj.remove("_representationPlainTextPath");
             contents.entry(guid).or_insert("".into());
         }
         "video" if has_path => {
             if let Some(name) = internal.as_ref().filter(|n| zip.has(&in_sources(n))) {
+                // An entry may have no extension, or one Magnolia can't
+                // name a file with: the kind's usual one stands in.
                 let ext = Some(ext_of(name))
-                    .filter(|e| !e.is_empty())
+                    .filter(|e| crate::util::is_safe_ext(e))
                     .unwrap_or_else(|| "mp4".into());
                 obj.insert(
                     "formatData".into(),
@@ -585,8 +731,10 @@ fn load_source(
                 );
             }
             if let Some(name) = internal.as_ref().filter(|n| zip.has(&in_sources(n))) {
+                // An entry may have no extension, or one Magnolia can't
+                // name a file with: the kind's usual one stands in.
                 let ext = Some(ext_of(name))
-                    .filter(|e| !e.is_empty())
+                    .filter(|e| crate::util::is_safe_ext(e))
                     .unwrap_or_else(|| "png".into());
                 obj.insert(
                     "formatData".into(),
@@ -628,8 +776,11 @@ fn restore_side_tables(
     if let Some(v) = json_entry(zip, "magnolia-logbook.json") {
         project["logbookEntries"] = v;
     }
+    if let Some(v) = json_entry(zip, "magnolia-ai.json").filter(Value::is_object) {
+        project["ai"] = v;
+    }
     if let Some(ext) = json_entry(zip, "magnolia-tags.json") {
-        if let Some(c) = ext.get("categories").filter(|v| truthy(v)) {
+        if let Some(c) = ext.get("categories").filter(|v| v.is_array()) {
             project["tagCategories"] = c.clone();
         }
         if let (Some(meta), Some(sets)) = (
@@ -637,10 +788,16 @@ fn restore_side_tables(
             project.get_mut("sets").and_then(Value::as_array_mut),
         ) {
             for m in meta {
-                let Some(set) = sets.iter_mut().find(|s| s.get("guid") == m.get("guid")) else {
+                let Some(guid) = get_str(m, "guid") else {
                     continue;
                 };
-                let so = set.as_object_mut().unwrap();
+                let Some(so) = sets
+                    .iter_mut()
+                    .find(|s| get_str(s, "guid") == Some(guid))
+                    .and_then(Value::as_object_mut)
+                else {
+                    continue;
+                };
                 for k in ["categoryGuid", "value"] {
                     match m.get(k) {
                         Some(v) => so.insert(k.into(), v.clone()),
@@ -681,8 +838,11 @@ fn restore_side_tables(
             if free_text.contains(guid) {
                 continue;
             }
+            // Its text file, or else the text held inline in the note.
             let content = internal_name(get_str(n, "plainTextPath"))
                 .and_then(|m| zip.read_text(&in_sources(m)))
+                .filter(|t| !t.is_empty())
+                .or_else(|| get_str(n, "plainTextContent").map(str::to_string))
                 .unwrap_or_default();
             let created = get_nonempty(n, "creationDateTime")
                 .or_else(|| get_nonempty(n, "modifiedDateTime"))
@@ -701,7 +861,11 @@ fn restore_side_tables(
             }
             if let Some(a) = anchors.get(guid) {
                 let sg = a.get("sourceGuid").cloned().unwrap_or(Value::Null);
-                if a.get("startPosition").is_some() {
+                if let Some(sel) = a.get("selectionGuid") {
+                    // On an area or a transcript passage: attached once the
+                    // sources are complete (attach_memos_to_selections).
+                    m.insert("_onSelection".into(), sel.clone());
+                } else if a.get("startPosition").is_some() {
                     m.insert("type".into(), "content".into());
                     m.insert("sourceGuid".into(), sg);
                     m.insert("startPosition".into(), a["startPosition"].clone());
@@ -963,6 +1127,9 @@ fn apply_source_meta(
     if let Some(link) = meta.get("zoteroLink").filter(|v| truthy(v)) {
         source["zoteroLink"] = link.clone();
     }
+    if let Some(loc) = meta.get("location").filter(|v| v.is_object()) {
+        source["location"] = loc.clone();
+    }
     if source.get("selections").and_then(Value::as_array).is_none() {
         source["selections"] = json!([]);
     }
@@ -987,16 +1154,23 @@ fn apply_source_meta(
         }
     }
     if let Some(cells) = meta.get("surveyCellSelections").and_then(Value::as_array) {
+        // Only selections (objects): anything else is from a fault or a
+        // crafted file, and would crash whatever reads them as selections.
         source["selections"]
             .as_array_mut()
             .unwrap()
-            .extend(cells.iter().cloned());
+            .extend(cells.iter().filter(|c| c.is_object()).cloned());
     }
     // Video codings' char anchors (legacy files stored whole lines).
     if let Some(anchors) = meta.get("videoSelectionAnchors").and_then(Value::as_array) {
         let line_offsets = line_start_offsets_with_end(text);
         for sel in source["selections"].as_array_mut().unwrap() {
-            let Some(a) = anchors.iter().find(|a| a.get("guid") == sel.get("guid")) else {
+            // Matched by guid, so an anchor and a selection that both lack
+            // one aren't taken for each other.
+            let Some(guid) = get_str(sel, "guid") else {
+                continue;
+            };
+            let Some(a) = anchors.iter().find(|a| get_str(a, "guid") == Some(guid)) else {
                 continue;
             };
             if let Some(sc) = a.get("startChar").filter(|v| !v.is_null()) {
@@ -1076,7 +1250,7 @@ fn apply_source_meta(
             source["formatData"] = Value::Object(out);
         }
     } else if flag("hasAudioBinary") {
-        let audio_ext = get_nonempty(fd, "audioExt").unwrap_or("audio").to_string();
+        let audio_ext = safe_ext(fd, "audioExt").unwrap_or("audio").to_string();
         let mut resolved =
             Some(audio_ext.clone()).filter(|e| zip.has(&in_sources(&format!("{guid}.{e}"))));
         if resolved.is_none()
@@ -1104,7 +1278,7 @@ fn apply_source_meta(
             source["formatData"] = Value::Object(out);
         }
     } else if flag("hasVideoBinary") {
-        let ext = get_nonempty(fd, "videoExt").unwrap_or("mp4").to_string();
+        let ext = safe_ext(fd, "videoExt").unwrap_or("mp4").to_string();
         let existing = source
             .get("formatData")
             .and_then(Value::as_object)
@@ -1146,7 +1320,7 @@ fn apply_source_meta(
         };
         source["formatData"] = Value::Object(merged);
     } else if flag("hasImageBinary") {
-        let ext = get_nonempty(fd, "imageExt").unwrap_or("png").to_string();
+        let ext = safe_ext(fd, "imageExt").unwrap_or("png").to_string();
         if zip.has(&in_sources(&format!("{guid}.{ext}"))) {
             put(
                 &mut out,
@@ -1158,7 +1332,364 @@ fn apply_source_meta(
             source["formatData"] = Value::Object(out);
         }
     } else {
-        source["formatData"] = fd.clone();
+        source["formatData"] = without_paths(fd);
+    }
+}
+
+/// A side table's file extension, if it's one that can name a file.
+fn safe_ext<'a>(fd: &'a Value, key: &str) -> Option<&'a str> {
+    get_nonempty(fd, key).filter(|e| crate::util::is_safe_ext(e))
+}
+
+/// A side table's formatData without paths on disk or odd extensions.
+/// Magnolia writes neither (its binaries are `magnolia-bin://` handles and
+/// the flags above), and a path left in would have the next save copy that
+/// file — any file the user can read — into the project.
+fn without_paths(fd: &Value) -> Value {
+    let Some(o) = fd.as_object() else {
+        return fd.clone();
+    };
+    let kept = o
+        .iter()
+        .filter(|(k, v)| {
+            if k.ends_with("FilePath") {
+                return v.as_str().is_some_and(crate::binary_store::is_binary_handle);
+            }
+            if k.ends_with("Ext") {
+                return v.as_str().is_some_and(crate::util::is_safe_ext);
+            }
+            true
+        })
+        .map(|(k, v)| (k.clone(), v.clone()))
+        .collect();
+    Value::Object(kept)
+}
+
+/// Codings of a whole document (a `<Coding>` on the source itself) on a
+/// passage covering all of it: all of a text's or a transcript's text, or
+/// all of a picture. A PDF's passage is flagged `_wholeDocument` and given
+/// its length once its text is read (in the renderer, with pdf.js). A
+/// recording with no transcript has nowhere to put one (the open notice
+/// counts those).
+fn place_document_codings(
+    sources: &mut [Value],
+    contents: &Map<String, Value>,
+    zip: &mut Archive,
+    sources_dir: &str,
+    binary_ref_by_guid: &HashMap<String, String>,
+) {
+    for source in sources.iter_mut() {
+        let Some(Value::Array(codings)) = take(source, "_documentCodings") else {
+            continue;
+        };
+        if codings.is_empty() {
+            continue;
+        }
+        let guid = get_str(source, "guid").unwrap_or("").to_string();
+        let text = contents.get(&guid).and_then(Value::as_str).unwrap_or("");
+        let mut sel = Obj::new();
+        sel.insert("guid".into(), new_guid().into());
+        sel.insert("startPosition".into(), 0.into());
+        match get_str(source, "sourceType").unwrap_or("text") {
+            "image" => {
+                let size = binary_ref_by_guid
+                    .get(&guid)
+                    .and_then(|name| zip.read(&format!("{sources_dir}/{name}")))
+                    .and_then(|bytes| displayed_image_size(&bytes));
+                let Some((w, h)) = size else {
+                    continue;
+                };
+                sel.insert("endPosition".into(), 0.into());
+                sel.insert("pdfRegion".into(), json!({ "page": 1, "x": 0, "y": 0, "width": w, "height": h }));
+            }
+            "pdf" => {
+                sel.insert("endPosition".into(), crate::util::cp_len(text).into());
+                sel.insert("_wholeDocument".into(), true.into());
+            }
+            "audio" | "video" if text.trim().is_empty() => continue,
+            kind => {
+                let end = crate::util::cp_len(text);
+                sel.insert("endPosition".into(), end.into());
+                // A video's codings show on its timeline too.
+                if kind == "video"
+                    && let Some(tr) = derive_line_time_range(
+                        text,
+                        0.0,
+                        end as f64,
+                        source.get("formatData").and_then(|f| f.get("lineTimes")),
+                    )
+                {
+                    sel.insert("timeRange".into(), tr);
+                }
+            }
+        }
+        sel.insert("codings".into(), codings.into());
+        let mut sels = get_arr(source, "selections").to_vec();
+        sels.push(Value::Object(sel));
+        source["selections"] = sels.into();
+    }
+}
+
+/// A picture's size as shown: turned as its EXIF orientation says, which
+/// is the space the standard's picture coordinates are in (§9.1.5).
+fn displayed_image_size(bytes: &[u8]) -> Option<(u32, u32)> {
+    use image::ImageDecoder;
+    use image::metadata::Orientation;
+    let mut decoder = image::ImageReader::new(std::io::Cursor::new(bytes))
+        .with_guessed_format()
+        .ok()?
+        .into_decoder()
+        .ok()?;
+    let (w, h) = decoder.dimensions();
+    let turned = matches!(
+        decoder.orientation().unwrap_or(Orientation::NoTransforms),
+        Orientation::Rotate90 | Orientation::Rotate270 | Orientation::Rotate90FlipH | Orientation::Rotate270FlipH
+    );
+    Some(if turned { (h, w) } else { (w, h) })
+}
+
+/// Memos another program attached to an area of a PDF or picture, or to a
+/// passage of a transcript, attached to what that became: the area, or the
+/// passage of text. One whose selection didn't survive stays a project memo.
+fn attach_memos_to_selections(project: &mut Value, sources: &[Value]) {
+    let Some(memos) = project.get_mut("memos").and_then(Value::as_array_mut) else {
+        return;
+    };
+    for memo in memos.iter_mut() {
+        let Some(Value::String(target)) = take(memo, "_onSelection") else {
+            continue;
+        };
+        let found = sources.iter().find_map(|s| {
+            get_arr(s, "selections")
+                .iter()
+                .find(|sel| get_str(sel, "guid").is_some_and(|g| g.eq_ignore_ascii_case(&target)))
+                .map(|sel| (s, sel))
+        });
+        let Some((source, sel)) = found else {
+            continue;
+        };
+        let (start, end) = (get_f64(sel, "startPosition").unwrap_or(0.0), get_f64(sel, "endPosition").unwrap_or(0.0));
+        let region = sel.get("pdfRegion").filter(|r| truthy(r));
+        if region.is_none() && end <= start {
+            continue;
+        }
+        memo["type"] = "content".into();
+        memo["sourceGuid"] = source.get("guid").cloned().unwrap_or(Value::Null);
+        memo["startPosition"] = sel.get("startPosition").cloned().unwrap_or(0.into());
+        memo["endPosition"] = sel.get("endPosition").cloned().unwrap_or(0.into());
+        if let Some(r) = region {
+            memo["pdfRegion"] = r.clone();
+        }
+    }
+}
+
+/// A document's description (from another program) as a memo on it.
+fn describe_documents_in_memos(project: &mut Value, sources: &mut [Value]) {
+    let mut added = Vec::new();
+    for source in sources.iter_mut() {
+        let Some(Value::String(text)) = take(source, "_description") else {
+            continue;
+        };
+        let guid = get_str(source, "guid").unwrap_or("").to_string();
+        let name = get_str(source, "name").unwrap_or("").to_string();
+        added.push(json!({
+            "guid": new_guid(),
+            "type": "document",
+            "title": crate::message::tr("documentDescription", "Description of {{name}}", &[("name", &name)]),
+            "content": text,
+            "createdDateTime": source.get("creationDateTime").cloned().unwrap_or("".into()),
+            "sourceGuids": [guid],
+        }));
+    }
+    if added.is_empty() {
+        return;
+    }
+    let mut memos = get_arr(project, "memos").to_vec();
+    memos.extend(added);
+    project["memos"] = memos.into();
+}
+
+/// Which Cases describe documents, and which are a survey's respondents.
+/// Magnolia writes each survey respondent as a Case: its values are of
+/// Magnolia's survey variables (marked in their descriptions), and its one
+/// document holds the respondent's answers under `[[MQ:…]]` headings.
+/// Another program's case that refers to documents describes them, and
+/// becomes tags on them; one that refers to none stays a respondent, as
+/// before (its values would have nowhere else to go).
+fn split_cases(variables: &[Value], cases: &[Value], sources: &[Value]) -> (Vec<Value>, Vec<Value>) {
+    let magnolia_variables: HashSet<&str> = variables
+        .iter()
+        .filter(|v| get_str(v, "description").is_some_and(|d| d.starts_with("magnolia:v1:")))
+        .filter_map(|v| get_str(v, "guid"))
+        .collect();
+    let mut answer_documents: HashSet<&str> = HashSet::new();
+    let mut documents: HashSet<&str> = HashSet::new();
+    for s in sources {
+        let Some(guid) = get_str(s, "guid") else {
+            continue;
+        };
+        documents.insert(guid);
+        if get_str(s, "plainTextContent").is_some_and(|t| t.split('\n').any(|l| l.starts_with("[[MQ:"))) {
+            answer_documents.insert(guid);
+        }
+    }
+    let (mut tags, mut respondents) = (Vec::new(), Vec::new());
+    for c in cases {
+        let refs: Vec<&str> = get_arr(c, "sourceRefGuids").iter().filter_map(Value::as_str).collect();
+        let magnolia = get_arr(c, "values")
+            .iter()
+            .any(|v| get_str(v, "variableGuid").is_some_and(|g| magnolia_variables.contains(g)))
+            || refs.iter().any(|g| answer_documents.contains(g));
+        if !magnolia && refs.iter().any(|g| documents.contains(g)) {
+            tags.push(c.clone());
+        } else {
+            respondents.push(c.clone());
+        }
+    }
+    (tags, respondents)
+}
+
+/// Cases and document variables as tags. A case becomes a tag in the
+/// category "Case" on the documents it refers to; each of its variable
+/// values becomes a tag in a category named after the variable, on the same
+/// documents. A document's own variable values become tags on it the same
+/// way. Categories and tags already in the project (by name, and by value)
+/// are used rather than made again.
+fn variables_as_tags(
+    project: &mut Value,
+    sources: &[Value],
+    variables: &[Value],
+    cases: &[Value],
+    document_values: &[(String, Vec<Value>)],
+) {
+    if cases.is_empty() && document_values.is_empty() {
+        return;
+    }
+    let documents: HashSet<String> = sources
+        .iter()
+        .filter_map(|s| get_str(s, "guid").map(str::to_string))
+        .collect();
+    let mut tags = TagBuilder {
+        categories: get_arr(project, "tagCategories").to_vec(),
+        sets: get_arr(project, "sets").to_vec(),
+    };
+    // Made only for a file that has such cases.
+    let case_category = (!cases.is_empty()).then(|| tags.category(&crate::message::tr("caseCategory", "Case", &[]), "text"));
+    // Each variable's category, made in the order the file declares them.
+    let used: HashSet<&str> = cases
+        .iter()
+        .flat_map(|c| get_arr(c, "values"))
+        .chain(document_values.iter().flat_map(|(_, v)| v))
+        .filter_map(|v| get_str(v, "variableGuid"))
+        .collect();
+    let mut category_of: HashMap<String, (String, String)> = HashMap::new();
+    for v in variables {
+        let Some(guid) = get_str(v, "guid").filter(|g| used.contains(g)) else {
+            continue;
+        };
+        let Some(name) = get_nonempty(v, "name").map(str::trim).filter(|n| !n.is_empty()) else {
+            continue;
+        };
+        let kind = match get_str(v, "typeOfVariable") {
+            Some("Integer" | "Float") => "numeric",
+            Some("Date") => "date",
+            _ => "text",
+        };
+        category_of.insert(guid.to_string(), tags.category(name, kind));
+    }
+    let tag_values = |tags: &mut TagBuilder, values: &[Value], members: &[String]| {
+        for v in values {
+            let Some((category, name)) = get_str(v, "variableGuid").and_then(|g| category_of.get(g)) else {
+                continue;
+            };
+            let value = super::survey_refi::value_to_string(v);
+            let value = value.trim();
+            if value.is_empty() {
+                continue;
+            }
+            let tag = tags.tag(category, name, value, None);
+            tags.add_members(tag, members);
+        }
+    };
+    for (n, c) in cases.iter().enumerate() {
+        let members: Vec<String> = get_arr(c, "sourceRefGuids")
+            .iter()
+            .filter_map(Value::as_str)
+            .filter(|g| documents.contains(*g))
+            .map(str::to_string)
+            .collect();
+        let name = get_nonempty(c, "name")
+            .map(str::trim)
+            .filter(|n| !n.is_empty())
+            .map(str::to_string)
+            .unwrap_or_else(|| format!("{}", n + 1));
+        if let Some((category, category_name)) = &case_category {
+            let tag = tags.tag(category, category_name, &name, get_nonempty(c, "description"));
+            tags.add_members(tag, &members);
+        }
+        tag_values(&mut tags, get_arr(c, "values"), &members);
+    }
+    for (doc, values) in document_values {
+        if documents.contains(doc) {
+            tag_values(&mut tags, values, std::slice::from_ref(doc));
+        }
+    }
+    project["tagCategories"] = tags.categories.into();
+    project["sets"] = tags.sets.into();
+}
+
+struct TagBuilder {
+    categories: Vec<Value>,
+    sets: Vec<Value>,
+}
+
+impl TagBuilder {
+    /// The category named `name` (ignoring case and surrounding spaces),
+    /// made with `kind` if there's none: (guid, name).
+    fn category(&mut self, name: &str, kind: &str) -> (String, String) {
+        let same = |c: &&Value| get_str(c, "name").is_some_and(|n| n.trim().to_lowercase() == name.trim().to_lowercase());
+        if let Some(c) = self.categories.iter().find(same) {
+            return (get_str(c, "guid").unwrap_or("").to_string(), get_str(c, "name").unwrap_or("").to_string());
+        }
+        let guid = new_guid();
+        self.categories.push(json!({ "guid": guid, "name": name, "type": kind }));
+        (guid, name.to_string())
+    }
+
+    /// The category's tag for `value`, made if there's none: its index.
+    fn tag(&mut self, category: &str, category_name: &str, value: &str, description: Option<&str>) -> usize {
+        if let Some(i) = self.sets.iter().position(|s| {
+            get_str(s, "categoryGuid") == Some(category)
+                && get_str(s, "value").or_else(|| get_str(s, "name")) == Some(value)
+        }) {
+            return i;
+        }
+        let mut set = json!({
+            "guid": new_guid(),
+            "name": format!("{category_name}:{value}"),
+            "categoryGuid": category,
+            "value": value,
+            "memberSourceGuids": [],
+            "memberCodeGuids": [],
+        });
+        if let Some(d) = description {
+            set["description"] = d.into();
+        }
+        self.sets.push(set);
+        self.sets.len() - 1
+    }
+
+    fn add_members(&mut self, tag: usize, documents: &[String]) {
+        let set = &mut self.sets[tag];
+        if !set.get("memberSourceGuids").is_some_and(Value::is_array) {
+            set["memberSourceGuids"] = json!([]);
+        }
+        let members = set["memberSourceGuids"].as_array_mut().unwrap();
+        for d in documents {
+            if !members.iter().any(|m| m.as_str() == Some(d)) {
+                members.push(d.as_str().into());
+            }
+        }
     }
 }
 

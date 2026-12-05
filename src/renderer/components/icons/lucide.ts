@@ -13,6 +13,8 @@
  * never need to know which library is active.
  */
 import {
+  MapPin,
+  Pentagon,
   Folder,
   Hand,
   FolderPlus,
@@ -40,7 +42,6 @@ import {
   ListOrdered,
   Type,
   Network,
-  Share2,
   Search,
   ArrowLeftRight,
   Palette,
@@ -86,7 +87,6 @@ import {
   SquaresIntersect,
   Book,
   NotebookPen,
-  NotebookTabs,
   PenLine,
   Settings,
   MessageSquare,
@@ -98,9 +98,11 @@ import {
   AppWindow,
   ClockArrowRight,
   ClockArrowLeft,
-  GitMerge,
   Heart,
   WholeWord,
+  Sparkles,
+  ArrowUp,
+  Square,
   createLucideIcon
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
@@ -176,6 +178,8 @@ export const faFile = File
 export const faFileAlt = FileText
 export const faTags = Tags
 export const faTag = Tag
+export const faLocationDot = MapPin
+export const faDrawPolygon = Pentagon
 export const faHand = Hand
 export const faPaperclip = Paperclip
 export const faThumbtack = Pin
@@ -253,6 +257,10 @@ export const faGear = Settings
 export const faMessageSquare = MessageSquare
 export const faClipboardPen = ClipboardPen
 export const faCheck = Check
+/** AI Assistance. */
+export const faSparkles = Sparkles
+export const faArrowUp = ArrowUp
+export const faStop = Square
 export const faUser = User
 export const faUsers = Users
 export const faQuestion = MessageCircleQuestionMark

@@ -1,7 +1,10 @@
 :root {
   --panel-header-height: 28px;
-  --font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen,
-    Ubuntu, Cantarell, sans-serif;
+  /* system-ui is the desktop's own interface font on Linux (Adwaita Sans
+   * on GNOME 48, Noto Sans on KDE); after Segoe UI, so macOS and Windows
+   * keep theirs. */
+  --font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, Roboto,
+    Oxygen, Ubuntu, Cantarell, sans-serif;
   /* Optional display face — kept as a hook so future themes can set
    * --font-display to a distinct family for headings / modal titles
    * without rewiring callsites. All currently shipped themes let this
@@ -141,7 +144,8 @@
   background: #ffff00;
   color: #000000;
 }
-:root[data-theme="high-contrast"] .context-menu-item:hover {
+:root[data-theme="high-contrast"] .context-menu-item:hover,
+:root[data-theme="high-contrast"] .context-menu-item:focus {
   color: #000000;
 }
 
@@ -188,8 +192,8 @@
  * primary action — but every rule is written explicitly here so
  * there's no inheritance trail or shared rule body with Lab.
  * Every selector that interacts with a Magnolia-themed surface
- * lives inside this block, including the analysis-popover hover
- * (so it can't get lost to specificity / cascade questions).
+ * lives inside this block (so it can't get lost to specificity /
+ * cascade questions).
  * ============================================================ */
 :root[data-theme="magnolia"] {
   /* The panel cards' drop shadow, shared with the ribbon. */
@@ -201,10 +205,12 @@
   --border-color: #A0AEC0;
   --text-primary: #1A2633;
   --text-secondary: #3A4A60;
-  --text-muted: #5A7088;
+  /* 4.5:1 or better (WCAG AA) on every surface, selection included. */
+  --text-muted: #536880;
   --accent: #2563EB;
   --accent-hover: #1D55D9;
-  --danger: #EF4444;
+  /* Red text, and white on red, at 4.8:1 (WCAG AA). */
+  --danger: #DC2626;
   --success: #10B981;
   --selection-bg: #DBE9FF;
   --btn-text: #FFFFFF;
@@ -310,11 +316,7 @@
   border-bottom: none !important;
   --text-secondary: var(--text-primary);
 }
-/* Excludes .analysis-popover-tile via :not() — the Analysis-tools
- * popover is rendered inside .analysis-popover-anchor (inside the
- * toolbar), so without the exclusion this rule matches the popover
- * tile buttons too, defeating their own theme-scoped hover styling. */
-:root[data-theme="magnolia"] .app-toolbar button:not(.analysis-popover-tile):not(.studio-popover-row):not(.checkout-btn):hover {
+:root[data-theme="magnolia"] .app-toolbar button:not(.checkout-btn):hover {
   background: rgba(255, 255, 255, 0.22) !important;
 }
 :root[data-theme="magnolia"] .app-toolbar-btn .toolbar-label {
@@ -324,18 +326,6 @@
 :root[data-theme="magnolia"] .app-toolbar-btn .toolbar-label,
 :root[data-theme="magnolia"] .app-toolbar-btn svg {
   opacity: 1;
-}
-
-/* Analysis-tools popover tile hover. Explicit, theme-scoped,
- * literal hex value, !important — every dial cranked so this
- * rule lands no matter what the global cascade is doing. */
-:root[data-theme="magnolia"] .analysis-popover-tile:hover,
-:root[data-theme="magnolia"] .analysis-popover-tile:focus-visible {
-  /* Matches the Welcome-screen recent-projects rollover (which sets
-   * --bg-secondary inline). Single source of truth: change Magnolia's
-   * --bg-secondary token and both surfaces follow. */
-  background: var(--bg-secondary) !important;
-  border-color: var(--border-color) !important;
 }
 
 :root[data-theme="magnolia"] ::selection {
@@ -389,14 +379,16 @@
   --border-color: #3A4250;
   --text-primary: #E6EAF0;
   --text-secondary: #A8B0BC;
-  --text-muted: #6E7682;
+  /* Muted text reads at 4.5:1 or better (WCAG AA) on every dark surface. */
+  --text-muted: #9AA2AE; /* 4.5:1 on the shaded subtotal columns too */
   --accent: #5B8FFF;
   --link: #8ab4ff;
   --accent-hover: #7AA5FF;
   --danger: #F87171;
   --success: #34D399;
   --selection-bg: #2D3F5C;
-  --btn-text: #FFFFFF;
+  /* Dark text on the light blue of a filled button: white on it is 3:1. */
+  --btn-text: #0B1220;
   --btn-secondary-hover: #2D343F;
   --scrollbar-bg: transparent;
   --scrollbar-thumb: #404858;
@@ -466,11 +458,8 @@
 }
 
 /* Translucent-white toolbar button hover — a readable lift on the
- * dark canvas. Excludes .analysis-popover-tile so the popover's
- * own theme-scoped hover styling lands instead (otherwise the
- * toolbar rule's higher specificity wins because the popover is
- * rendered inside .app-toolbar via the anchor). */
-:root[data-theme="magnolia-dark"] .app-toolbar button:not(.analysis-popover-tile):not(.studio-popover-row):not(.checkout-btn):hover {
+ * dark canvas. */
+:root[data-theme="magnolia-dark"] .app-toolbar button:not(.checkout-btn):hover {
   background: rgba(255, 255, 255, 0.08) !important;
 }
 
@@ -481,16 +470,6 @@
 :root[data-theme="magnolia-dark"] .app-toolbar-btn .toolbar-label,
 :root[data-theme="magnolia-dark"] .app-toolbar-btn svg {
   opacity: 1;
-}
-
-/* Analysis-tools popover tile hover — explicit, theme-scoped, literal
- * hex, !important. Same approach as light Magnolia. */
-:root[data-theme="magnolia-dark"] .analysis-popover-tile:hover,
-:root[data-theme="magnolia-dark"] .analysis-popover-tile:focus-visible {
-  /* Same single-source-of-truth as light Magnolia — popover hover
-   * tracks --bg-secondary, matching the Welcome rollover. */
-  background: var(--bg-secondary) !important;
-  border-color: var(--border-color) !important;
 }
 
 :root[data-theme="magnolia-dark"] ::selection {
@@ -634,7 +613,9 @@ button {
   font-family: var(--font-family);
   font-size: var(--font-size-sm);
   cursor: pointer;
-  border: none;
+  /* Invisible, in the button's own colour: a filled button is the same
+     height as a secondary one, whose border is visible. */
+  border: 1px solid transparent;
   border-radius: var(--radius-sm);
   padding: 4px 10px;
   background: var(--accent);
@@ -708,8 +689,7 @@ textarea:focus {
    * a darker --bg-secondary stripe. No bottom border either — the
    * title sits flush with the content beneath. */
   background: var(--bg-panel);
-  /* Section-label small-caps treatment — matches the Analysis Tools
-   * popover title (.analysis-popover-title further down). Bold +
+  /* Section-label small-caps treatment. Bold +
    * uppercase + tracked-out letterspacing + dimmer --text-muted
    * colour reads as a category label rather than running text, so
    * "Documents" / "Codes" / "Memos" feel like sidebar section
@@ -721,10 +701,13 @@ textarea:focus {
   color: var(--text-muted);
   user-select: none;
   gap: 8px;
-  /* Acts as a query container for .compact-add-btn so its label can hide
-     when the header is squeezed past the point where the full button text
-     would fit. inline-size containment is layout-safe here because the
-     header's width comes from its flex parent, never its own contents. */
+  /* Inline-size containment: the header's width never depends on its
+     contents, so a long title or a row of buttons can't widen the pane.
+     It also makes the header the containing block for fixed-position
+     children (see MemosPane's menu). Its one container query has gone,
+     but removing it coincided with the analysis-tools e2e spec stalling
+     (which may instead be that spec running near its time limit), so it
+     stays until that's understood. */
   container-type: inline-size;
   container-name: panel-header;
 }
@@ -752,6 +735,55 @@ textarea:focus {
   text-transform: none;
   color: var(--text-secondary);
 }
+/* Its buttons keep their labels on one line. When they don't fit beside
+ * the title, use-stacked-header.ts adds .stacked: the title and icons stay
+ * on top, the buttons go on a row of their own beneath. */
+.panel-header.query-results-header {
+  height: auto;
+  min-height: var(--panel-header-height);
+}
+.panel-header.query-results-header > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.panel-header.query-results-header > span:first-child {
+  flex-shrink: 0;
+}
+.query-results-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 1 0 auto;
+  margin-inline-start: 8px;
+}
+.query-results-actions > * {
+  flex-shrink: 0;
+}
+.query-results-actions button {
+  white-space: nowrap;
+}
+.query-results-header.stacked {
+  flex-wrap: wrap;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  row-gap: 4px;
+}
+/* The name fills the top row (shortened to fit), the icons after it. */
+.query-results-header.stacked > span:nth-child(2) {
+  flex: 1 1 0;
+}
+.query-results-header.stacked .panel-header-popout {
+  margin-inline-start: auto;
+}
+.query-results-header.stacked .query-results-actions {
+  order: 3;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  row-gap: 4px;
+  margin-inline-start: 0;
+}
 /* ...but the leading static label span ("Query" / "Query:") gets
  * the small-caps treatment back so it reads as a section header,
  * matching the other panes. The :first-child + direct-span
@@ -762,22 +794,6 @@ textarea:focus {
   letter-spacing: 0.6px;
   text-transform: uppercase;
   color: var(--text-muted);
-}
-
-/* "+" buttons in panel headers (e.g. "+ Memo", "+ Code", "+ Folder").
-   When the header is wide enough they show "+ Label"; when the user
-   resizes the panel narrow, the trailing label is hidden so the button
-   collapses to just "+" instead of wrapping its text onto a new line. */
-.compact-add-btn {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: clip;
-  flex-shrink: 0;
-}
-@container panel-header (max-width: 180px) {
-  .compact-add-btn-label {
-    display: none;
-  }
 }
 
 .panel-header-close,
@@ -1024,36 +1040,6 @@ div:hover > .folder-row-add,
   app-region: drag;
 }
 
-/* The toolbar's own overflow stays hidden — it's the inner
- * .app-toolbar-scroll section (see App.tsx) that scrolls, so the
- * pinned project name (left) and window controls (right) around it
- * never get scrolled out of view themselves (GitHub issue #15).
- *
- * The actual button track (.app-toolbar-scroll-inner, the centered
- * child holding every button) opts out of the toolbar's drag region
- * entirely, not just on its buttons: .app-toolbar marks its whole area
- * draggable so the frameless window can be moved, but a drag region
- * under the cursor swallows scroll gestures. Without that
- * override, the gaps between buttons stayed draggable and killed
- * horizontal scrolling the moment the cursor drifted off a button. This
- * outer .app-toolbar-scroll element deliberately stays plain — it's the
- * flex item that grows to fill leftover toolbar width, and any empty
- * margin beyond the (centered) button track should stay draggable, the
- * same as the rest of the toolbar. */
-.app-toolbar-scroll {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-.app-toolbar-scroll-inner {
-  -webkit-app-region: no-drag;
-  app-region: no-drag;
-}
-.app-toolbar-scroll::-webkit-scrollbar {
-  display: none;
-}
-.app-toolbar-scroll-hint {
-  color: var(--text-secondary);
-}
 /* macOS keeps the traffic lights (titleBarStyle: 'hiddenInset') —
  * indent the toolbar's left edge so the wordmark sits clear of
  * them. The cluster spans ~52 px starting at x=20 (set via
@@ -1172,53 +1158,6 @@ div:hover > .folder-row-add,
   color: var(--text-secondary) !important;
 }
 
-/* Preferences → Appearance → "Toolbar Style" 'icons' (the ribbon,
- * the default, is styled under "Ribbon" below), keyed off the data
- * attribute App.tsx sets on .app-toolbar. */
-
-/* Icons: macOS Mail-style — the visible label is hidden and the
- * button shrinks to fit just the icon; the tool's name still reaches
- * the user via the button's `title` attribute (native OS tooltip on
- * hover) rather than an on-toolbar caption. Buttons within a group sit
- * in a rounded pill chip (distinct from a button's own hover fill,
- * var(--bg-tertiary), so hovering a button inside still reads as a
- * visible highlight). */
-.app-toolbar[data-toolbar-style="icons"] .app-toolbar-pill {
-  background: var(--bg-secondary);
-  border-radius: 999px;
-  padding: 3px;
-}
-/* Magnolia's canvas is pale enough that the usual pill colour all but
- * matches it, so the pills are white there, and a button inside one
- * hovers in the pale blue instead of the theme's white wash. */
-:root[data-theme="magnolia"] .app-toolbar[data-toolbar-style="icons"] .app-toolbar-pill {
-  background: var(--bg-panel);
-}
-:root[data-theme="magnolia"] .app-toolbar[data-toolbar-style="icons"] .app-toolbar-pill button:not(.analysis-popover-tile):not(.studio-popover-row):not(.checkout-btn):hover {
-  background: var(--bg-secondary) !important;
-}
-.app-toolbar[data-toolbar-style="icons"] .app-toolbar-btn {
-  gap: 0 !important;
-  padding: 6px 10px !important;
-}
-/* Buttons inside a pill hover as capsules, so the hover fill follows the
- * pill's own rounded ends (concentric inside its 3px padding) instead of
- * showing a square-cornered block within them. Overrides the inline
- * --radius-sm each button sets; Check Out and the project name sit
- * outside the pills and keep theirs. */
-.app-toolbar[data-toolbar-style="icons"] .app-toolbar-pill .app-toolbar-btn {
-  border-radius: 999px !important;
-}
-.app-toolbar[data-toolbar-style="icons"] .app-toolbar-btn .toolbar-label {
-  display: none !important;
-}
-/* FontAwesome free-solid icons render heavy at any size; 16 px reads
- * as a confident toolbar glyph now that it's the button's only
- * content (icon-only, no label alongside it to balance against). */
-.app-toolbar[data-toolbar-style="icons"] .app-toolbar-btn svg {
-  font-size: 16px !important;
-}
-
 /* Check Out / Check In toggle (components/Toolbar/CheckOutButton.tsx) —
  * unlike every other toolbar button, this one's background switches to a
  * solid accent/danger fill to show who has the project checked out, so
@@ -1227,222 +1166,17 @@ div:hover > .folder-row-add,
 .checkout-btn svg {
   color: inherit !important;
 }
-/* Rest-state background comes from an inline style (per-status, computed
- * in CheckOutButton.tsx). Hover uses real CSS :hover rather than JS-driven
- * onMouseEnter/onMouseLeave (unlike the Preferences button elsewhere in
- * App.tsx) because this button's inline background is itself dynamic
- * (status-dependent) — a real :hover rule is immune to a React re-render
- * discarding a JS-mutated inline style, which a plain generic
- * button:hover can't be, hence !important, scoped per status. */
-.checkout-btn.checkout-btn--none:hover {
-  background: var(--bg-tertiary) !important;
-  color: var(--text-primary) !important;
-}
-.checkout-btn.checkout-btn--mine:hover {
-  background: var(--accent-hover) !important;
-}
+/* The button shows only while someone else has the project checked out
+ * (CheckOutButton.tsx), its background an inline style. Its hover is a
+ * real CSS :hover (with !important, over that inline style) rather than
+ * JS onMouseEnter/onMouseLeave, which a React re-render could undo. */
 .checkout-btn.checkout-btn--other:hover {
   background: var(--danger) !important;
 }
 .checkout-btn:disabled:hover {
   background: transparent !important;
 }
-/* The var(--bg-tertiary) hover above is invisible in the Magnolia
- * themes specifically: that theme sets the WHOLE toolbar's own
- * background to var(--bg-tertiary) too (see :root[data-theme="magnolia"]
- * .app-toolbar, elsewhere in this file), so hovering a neutral-status
- * Check Out visually does nothing there — every other toolbar button
- * avoids this because .checkout-btn is deliberately excluded from
- * their translucent-white hover rule (it needs its own accent/danger
- * hover for the 'mine'/'other' statuses) — give the neutral 'none'
- * status that same translucent-white treatment explicitly, so it
- * reads as hoverable/consistent like every other button when nothing
- * is checked out. Icons mode overrides this again to no highlight at
- * all (further down) — that wins there via a more specific selector
- * regardless of source order. */
-:root[data-theme="magnolia"] .checkout-btn.checkout-btn--none:hover {
-  background: rgba(255, 255, 255, 0.22) !important;
-}
-:root[data-theme="magnolia-dark"] .checkout-btn.checkout-btn--none:hover {
-  background: rgba(255, 255, 255, 0.08) !important;
-}
 
-/* Icons mode only: move the status background from the button to its
- * wrapping .checkout-pill (see CheckOutButton.tsx), so Check Out reads
- * as one pill turning blue/red — matching every other toolbar group's
- * pill treatment — instead of a small, sharper-cornered colored square
- * sitting inside an otherwise plain pill. The button itself is forced
- * transparent (rest AND hover) so its own background (still set inline,
- * what Check Out shows with the ribbon) doesn't paint over the
- * pill's color. No :hover rule on the pill itself, by design — every
- * other Icons-mode pill's own background is static (only the
- * individual button inside gets a hover highlight), so Check Out's
- * single-button pill stays static on hover too instead of standing out
- * as the one pill whose background shifts under the cursor. */
-.app-toolbar[data-toolbar-style="icons"] .checkout-pill .checkout-btn,
-.app-toolbar[data-toolbar-style="icons"] .checkout-pill .checkout-btn:hover {
-  background: transparent !important;
-}
-.app-toolbar[data-toolbar-style="icons"] .checkout-pill.checkout-pill--mine {
-  background: var(--accent) !important;
-}
-.app-toolbar[data-toolbar-style="icons"] .checkout-pill.checkout-pill--other {
-  background: var(--danger) !important;
-}
-
-/* ============================================================
- * Analysis popover — single "Analysis ▾" toolbar button that
- * opens a tile-grid menu listing every analysis tool. Replaces
- * the old row of seven inline analysis-tool buttons; see
- * components/Toolbar/AnalysisPopover.tsx.
- * ============================================================ */
-.analysis-popover-anchor {
-  position: relative;
-  display: inline-flex;
-}
-.analysis-popover {
-  position: absolute;
-  /* Offset clears the toolbar's bottom edge: trigger button is ~28
-   * px tall, centred in a 54 px toolbar, so the button bottom sits
-   * ~13 px above the toolbar bottom. 22 px puts the popover ~9 px
-   * below the toolbar's border with the arrow tip just touching it
-   * from outside. */
-  top: calc(100% + 22px);
-  left: 50%;
-  transform: translateX(-50%);
-  background: var(--bg-panel);
-  border: 1px solid var(--border-color);
-  border-radius: 12px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
-  padding: 14px;
-  width: 540px;
-  z-index: 1000;
-}
-.analysis-popover-arrow {
-  position: absolute;
-  top: -7px;
-  left: 50%;
-  transform: translateX(-50%) rotate(45deg);
-  width: 12px;
-  height: 12px;
-  background: var(--bg-panel);
-  border-top: 1px solid var(--border-color);
-  border-left: 1px solid var(--border-color);
-}
-.analysis-popover-title {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  margin: 0 0 8px 4px;
-}
-.analysis-popover-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-}
-.analysis-popover-tile {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  padding: 10px 12px;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  cursor: pointer;
-  background: transparent;
-  font: inherit;
-  color: var(--text-primary);
-  text-align: start;
-  transition: background 0.12s, border-color 0.12s;
-}
-.analysis-popover-tile:hover,
-.analysis-popover-tile:focus-visible {
-  background: var(--bg-secondary);
-  border-color: var(--border-color);
-  outline: none;
-}
-.analysis-popover-tile svg {
-  color: var(--text-secondary);
-  transition: color 0.12s;
-}
-.analysis-popover-tile:hover svg,
-.analysis-popover-tile:focus-visible svg {
-  color: var(--text-primary);
-}
-.analysis-popover-tile-name {
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.2;
-}
-.analysis-popover-tile-desc {
-  font-size: 11px;
-  color: var(--text-muted);
-  line-height: 1.3;
-}
-
-/* Studio popover — reuses the .analysis-popover container chrome but
- * presents a single-column checklist of panel toggles rather than the
- * analysis tile grid, so it's much narrower. */
-.studio-popover {
-  width: 220px;
-}
-.studio-popover-list {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.studio-popover-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  padding: 7px 8px;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  cursor: pointer;
-  background: transparent;
-  font: inherit;
-  color: var(--text-primary);
-  text-align: start;
-  transition: background 0.12s, border-color 0.12s;
-}
-.studio-popover-row:hover,
-.studio-popover-row:focus-visible {
-  background: var(--bg-secondary);
-  border-color: var(--border-color);
-  outline: none;
-}
-/* Fixed-width gutter so labels align whether or not the row is
- * checked — the checkmark only fills it when the panel is visible. */
-.studio-popover-check {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  flex-shrink: 0;
-  color: var(--accent-color, var(--text-primary));
-}
-.studio-popover-row-name {
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.2;
-}
-
-/* Help popover — reuses the .analysis-popover container chrome AND its
- * .analysis-popover-tile cells (icon/name/description), laid out as a
- * 3-column grid exactly like .analysis-popover-grid — just 3 columns
- * instead of 4, since Help only has three actions (Licence &
- * Attributions / Manual / Donate). See components/Toolbar/HelpPopover.tsx. */
-.help-popover {
-  width: 480px;
-}
-.help-popover-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-}
 
 /* Themed range slider — used by the audio/video volume control. The
  * filled portion of the track is drawn with a CSS gradient driven by
@@ -1628,6 +1362,13 @@ div:hover > .folder-row-add,
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+/* The item the keyboard is on (hovering focuses it too, see
+ * utils/keyboard-access.ts) looks like the one the mouse is over. */
+.context-menu-item:focus {
+  outline: none;
+  background: var(--selection-bg);
 }
 
 .context-menu-item:hover {
@@ -2008,7 +1749,7 @@ div:hover > .folder-row-add,
  * utils/icon-tint.ts); analysis header icons are always in. Documents,
  * folders and their tabs also set --mg-kind (via useIconTint) to their
  * type's colour (the --icon-* tokens), which the file, folder and media
- * glyphs use. The Icons toolbar doesn't opt in.
+ * glyphs use.
  *
  * High Contrast is never coloured: these rules skip it, and the ribbon
  * draws its icons in the text colour there. */
@@ -2108,60 +1849,16 @@ div:hover > .folder-row-add,
 :root:not([data-theme="high-contrast"]) :is(svg.mg-icon, svg.analysis-header-icon).lucide-tag > :nth-child(2) { stroke: var(--rb-coral); fill: var(--rb-coral); }
 :root:not([data-theme="high-contrast"]) :is(svg.mg-icon, svg.analysis-header-icon).lucide-bookmark > * { stroke: var(--rb-gold); fill: color-mix(in srgb, var(--rb-gold) var(--rb-tint), transparent); }
 :root:not([data-theme="high-contrast"]) :is(svg.mg-icon, svg.analysis-header-icon).lucide-lightbulb > :nth-child(1) { stroke: var(--rb-gold); fill: color-mix(in srgb, var(--rb-gold) var(--rb-tint), transparent); }
+/* AI Assistance: a gold star, its small cross blue, its dot red. */
+:root:not([data-theme="high-contrast"]) :is(svg.mg-icon, svg.analysis-header-icon).lucide-sparkles > :nth-child(1) { stroke: var(--rb-gold); fill: color-mix(in srgb, var(--rb-gold) var(--rb-tint), transparent); }
+:root:not([data-theme="high-contrast"]) :is(svg.mg-icon, svg.analysis-header-icon).lucide-sparkles > :nth-child(n+2) { stroke: var(--rb-blue); }
+:root:not([data-theme="high-contrast"]) :is(svg.mg-icon, svg.analysis-header-icon).lucide-sparkles > :nth-child(4) { stroke: var(--rb-coral); fill: var(--rb-coral); }
 :root:not([data-theme="high-contrast"]) :is(svg.mg-icon, svg.analysis-header-icon).lucide-settings > :nth-child(2),
 :root:not([data-theme="high-contrast"]) :is(svg.mg-icon, svg.analysis-header-icon).lucide-file-text > :nth-child(n+3),
 :root:not([data-theme="high-contrast"]) :is(svg.mg-icon, svg.analysis-header-icon).lucide-scale > :nth-child(2n) { stroke: var(--rb-blue); }
 :root:not([data-theme="high-contrast"]) :is(svg.mg-icon, svg.analysis-header-icon).lucide-heart > * { stroke: var(--rb-coral); fill: color-mix(in srgb, var(--rb-coral) var(--rb-tint), transparent); }
 
-/* ── Colourful interface ──────────────────────────────────────────────
- * Colourful interface (Preferences → Appearance → Colour; apply-theme.ts
- * / Preferences set [data-colourful] on <html>): on the light themes, a
- * dark slate toolbar that frames the window, with each tool's icon in
- * its own colour. The dark themes already have a dark toolbar and just
- * get the coloured icons. High Contrast is left alone. */
-
-/* Dark toolbar on the light themes. Rebinding the text / surface tokens
- * inside .app-toolbar recolours everything that reads them — project
- * name, Magnolia mark, labels, pills, dividers, hover fills, Check Out,
- * window controls. The popovers are portalled to <body>, so they keep
- * the theme's own light tokens. */
-:root[data-colourful]:not([data-theme="high-contrast"]):not([data-theme$="dark"]) .app-toolbar {
-  background: #2b3343 !important;
-  border-bottom: none !important;
-  --text-primary: #ffffff;
-  --text-secondary: #dfe4ee;
-  --text-muted: #a3acbe;
-  --bg-secondary: rgba(255, 255, 255, 0.08);
-  --bg-tertiary: rgba(255, 255, 255, 0.14);
-  --border-color: rgba(255, 255, 255, 0.2);
-}
-/* The main window's chrome (the gaps around the panel cards) takes the
- * toolbar's slate too, so the dark band and the light chrome don't meet
- * in a hard edge — the white panels float on one continuous dark frame.
- * Scoped to .app-shell (the main window's root) rather than rebinding
- * --bg-primary, which also feeds canvases, inputs and popped-out windows. */
-:root[data-colourful]:not([data-theme="high-contrast"]):not([data-theme$="dark"]) .app-shell {
-  background: #2b3343;
-}
-:root[data-colourful]:not([data-theme="high-contrast"]):not([data-theme$="dark"]) .app-toolbar button:not(.checkout-btn):hover {
-  background: rgba(255, 255, 255, 0.14) !important;
-}
-
-/* One colour per toolbar tool. Bright values, since the toolbar is dark
- * on every theme this applies to. Query takes the Query Builder's
- * registry colour family (tool-registry.ts) so its tab matches. */
-:root[data-colourful]:not([data-theme="high-contrast"]) .app-toolbar .app-toolbar-btn svg.lucide-square-arrow-right-enter { color: #4fd17f !important; }
-:root[data-colourful]:not([data-theme="high-contrast"]) .app-toolbar .app-toolbar-btn svg.lucide-book { color: #ff9f4a !important; }
-:root[data-colourful]:not([data-theme="high-contrast"]) .app-toolbar .app-toolbar-btn svg.lucide-notebook-pen { color: #c792ff !important; }
-:root[data-colourful]:not([data-theme="high-contrast"]) .app-toolbar .app-toolbar-btn svg.lucide-tags { color: #3fd6c6 !important; }
-:root[data-colourful]:not([data-theme="high-contrast"]) .app-toolbar .app-toolbar-btn svg.lucide-git-merge { color: #ff7eb6 !important; }
-:root[data-colourful]:not([data-theme="high-contrast"]) .app-toolbar .app-toolbar-btn svg.lucide-search { color: #ff8a4c !important; }
-:root[data-colourful]:not([data-theme="high-contrast"]) .app-toolbar .app-toolbar-btn svg.lucide-lightbulb { color: #ffd23f !important; }
-:root[data-colourful]:not([data-theme="high-contrast"]) .app-toolbar .app-toolbar-btn svg.lucide-app-window { color: #5cc4ff !important; }
-:root[data-colourful]:not([data-theme="high-contrast"]) .app-toolbar .app-toolbar-btn svg.lucide-settings { color: #a9b6ff !important; }
-:root[data-colourful]:not([data-theme="high-contrast"]) .app-toolbar .app-toolbar-btn svg.lucide-circle-question-mark { color: #7fb2ff !important; }
-
-/* ── Ribbon (Toolbar Style "Ribbon"; see components/Toolbar/Ribbon.tsx) ──
+/* ── Ribbon, the toolbar (components/Toolbar/Ribbon.tsx) ──
  * Adapted from labiia_quali's ribbon. The tab strip sits in the toolbar
  * row; the active tab's buttons sit in .ribbon-body below it. */
 :root {
@@ -2174,11 +1871,11 @@ div:hover > .folder-row-add,
 }
 :root .app-toolbar[data-toolbar-style="ribbon"] { background: var(--ribbon-shade-top) !important; }
 :root[data-theme="magnolia"] { --ribbon-hover: var(--bg-secondary); }
-:root[data-theme="magnolia"] .app-toolbar[data-toolbar-style="ribbon"] button:not(.analysis-popover-tile):not(.studio-popover-row):not(.checkout-btn):hover {
+:root[data-theme="magnolia"] .app-toolbar[data-toolbar-style="ribbon"] button:not(.checkout-btn):hover {
   background: var(--ribbon-hover) !important;
 }
 /* The tabs and the chevron have no hover fill, like the ribbon buttons. */
-:root[data-theme="magnolia"] .app-toolbar[data-toolbar-style="ribbon"] .ribbon-tabs button:not(.analysis-popover-tile):not(.studio-popover-row):not(.checkout-btn):hover {
+:root[data-theme="magnolia"] .app-toolbar[data-toolbar-style="ribbon"] .ribbon-tabs button:not(.checkout-btn):hover {
   background: transparent !important;
 }
 .ribbon-tabs {
@@ -2686,4 +2383,271 @@ textarea {
 @media (prefers-reduced-motion: reduce) {
   .file-drop-cue { animation: none; }
   .import-progress-spinner { animation-duration: 2.4s; }
+}
+
+/* The row of a list or tree the keyboard is on (utils/use-tree-keyboard.ts).
+ * An inset ring rather than an outline: rows set their own outline inline
+ * (drop targets), which would override one here. */
+[role="treeitem"]:focus { outline: none; }
+[role="treeitem"]:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+/* A control or table cell the keyboard is on (utils/key-activate.ts,
+ * utils/use-grid-keyboard.ts). */
+[data-key-activate]:focus,
+[data-grid-cell]:focus { outline: none; }
+[data-key-activate]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-radius: 3px;
+}
+[data-grid-cell]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* A read-only text the keyboard is in (its caret: CodedTextView). */
+.text-document:focus { outline: none; }
+.text-document:focus-visible { box-shadow: inset 2px 0 0 var(--accent); }
+@keyframes text-caret-blink { 50% { opacity: 0; } }
+.text-caret { animation: text-caret-blink 1.1s step-end infinite; }
+@media (prefers-reduced-motion: reduce) { .text-caret { animation: none; } }
+
+/* In a selected row, muted text (a count, a date) takes the secondary
+ * colour: on the selection's tint the muted one falls below 4.5:1. */
+[aria-selected="true"], [aria-current="page"] { --text-muted: var(--text-secondary); }
+
+/* An area that takes drops, the keyboard on it (utils/key-activate.ts). */
+[data-drop-zone]:focus { outline: none; }
+[data-drop-zone]:focus-visible { outline: 2px dashed var(--accent); outline-offset: -2px; }
+.pdf-scroll-area:focus { outline: none; }
+.pdf-scroll-area:focus-visible { box-shadow: inset 2px 0 0 var(--accent); }
+
+/* The video, or a coded stretch on its track, the keyboard is on. */
+.video-frame:focus { outline: none; }
+.video-frame:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+[data-bracket][role="button"]:focus { outline: none; }
+[data-bracket][role="button"]:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 1px; }
+.image-scroll-area:focus { outline: none; }
+.image-scroll-area:focus-visible { box-shadow: inset 2px 0 0 var(--accent); }
+[data-query-node]:focus { outline: none; }
+[data-query-node]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+[data-map-element]:focus { outline: none; }
+[data-map-element]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+[data-selector-node]:focus { outline: none; }
+[data-selector-node]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* The AI Assistance Viewer's list (AiReviewTab.tsx): it scrolls smoothly
+ * and settles with a card in the middle; the cards fade by their distance
+ * from it as it scrolls. */
+.ai-barrel { scroll-snap-type: y mandatory; scrollbar-width: none; }
+.ai-barrel::-webkit-scrollbar { display: none; }
+.ai-barrel > .ai-barrel-item { scroll-snap-align: center; }
+.ai-barrel-item { transition: box-shadow 0.3s ease; }
+@media (prefers-reduced-motion: reduce) {
+  .ai-barrel-item { transition: none; }
+}
+
+/* The List view's highlighted row (moved with ↑ ↓), shown while the list
+ * has the keyboard. */
+.ai-list:focus { outline: none; }
+.ai-list:focus-visible > li[data-active], .ai-list:focus > li[data-active] { box-shadow: 0 0 0 2px var(--accent); }
+
+/* AI Assistance's lists: a label, or a row just decided, fades away
+ * (FADE_MS in AiReviewTab.tsx). */
+.ai-fade { transition: opacity 0.42s ease; }
+.ai-fade.out { opacity: 0; }
+.ai-leaving { pointer-events: none; overflow: hidden; animation: ai-leave 0.42s cubic-bezier(0.32, 0.72, 0, 1) forwards; }
+@keyframes ai-leave {
+  0% { opacity: 1; max-height: var(--ai-h, 80px); }
+  35% { opacity: 0; max-height: var(--ai-h, 80px); }
+  100% { opacity: 0; max-height: 0; padding-top: 0; padding-bottom: 0; border-width: 0; margin-top: -6px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-fade { transition: none; }
+  .ai-leaving { animation: none; display: none; }
+}
+
+/* A List row's details fade in as it opens (AiReviewTab.tsx). */
+.ai-row-details { animation: ai-row-open 0.28s ease; }
+@keyframes ai-row-open { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ai-row-details { animation: none; } }
+
+/* The Results Map's list of a dot's documents (a MapLibre popup), in the
+ * app's colours rather than MapLibre's white. */
+.maplibregl-popup-content:has(.results-map-popup) {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: var(--font-size-sm);
+  padding: 8px 24px 8px 10px;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+.maplibregl-popup:has(.results-map-popup) .maplibregl-popup-tip {
+  border-top-color: var(--bg-primary);
+  border-bottom-color: var(--bg-primary);
+}
+.maplibregl-popup-content:has(.results-map-popup) .maplibregl-popup-close-button {
+  color: var(--text-secondary);
+}
+.results-map-popup {
+  max-height: 240px;
+  overflow-y: auto;
+}
+.results-map-popup-place {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+/* A document's name: shows its results in Query Results. A plain link,
+   not a button (the popup's own selector outranks button:hover's fill). */
+.results-map-popup .results-map-popup-doc {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 2px 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  transition: none;
+}
+.results-map-popup .results-map-popup-doc:hover,
+.results-map-popup .results-map-popup-doc:focus-visible {
+  background: none;
+  text-decoration: underline;
+}
+.results-map-popup .results-map-popup-doc:active {
+  opacity: 0.7;
+}
+/* Results in Documents' Map view: a dot per place in its queries' colours
+   (QueriesMap.tsx), with how many documents are there beside it. */
+.queries-map-marker {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  pointer-events: none;
+}
+.queries-map-dot {
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3), 0 1px 3px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+  pointer-events: auto;
+}
+.queries-map-dot:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.queries-map-count {
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  color: #222;
+  background: #fff;
+  border-radius: 8px;
+  padding: 2px 5px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
+}
+.queries-map-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.queries-map-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 11px;
+}
+.queries-map-key-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+.queries-map-key-name {
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.queries-map-key-count {
+  color: var(--text-muted);
+}
+.queries-map-groups {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin-top: 8px;
+  font-size: 11px;
+}
+.queries-map-groups-label {
+  color: var(--text-secondary);
+  font-weight: 600;
+  margin-inline-end: 2px;
+}
+.queries-map-groups-band {
+  color: var(--text-muted);
+  margin-inline-start: 4px;
+  margin-inline-end: -6px;
+}
+.queries-map-groups-band::after {
+  content: ':';
+}
+.queries-map-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.queries-map-check input {
+  margin: 0;
+}
+.queries-map-check.empty {
+  color: var(--text-muted);
+}
+.queries-map-check-count {
+  color: var(--text-muted);
+}
+.queries-map-doc {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 6px;
+}
+.results-map-popup .queries-map-doc .results-map-popup-doc {
+  width: auto;
+  flex: 0 1 auto;
+}
+.queries-map-doc-groups {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.queries-map-popup-query {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.queries-map-popup-query ~ .queries-map-doc {
+  padding-inline-start: 15px;
+}
+
+/* A document group the Results Map asked to show, flashed so it's found. */
+.query-results-group-flash {
+  animation: query-pulse 1.4s ease-out;
 }

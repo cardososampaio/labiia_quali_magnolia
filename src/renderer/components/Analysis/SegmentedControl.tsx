@@ -42,4 +42,4 @@ export function SegmentedControl<T extends string>({ options, value, onChange, l
 }
 
 /** The grid tools' three ways of showing results. */
-export type GridView = 'table' | 'visual' | 'sankey'
+export type GridView = 'table' | 'visual' | 'sankey' | 'map'

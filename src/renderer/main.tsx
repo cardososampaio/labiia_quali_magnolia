@@ -6,12 +6,25 @@ import ReactDOM from 'react-dom/client'
 import App from './App'
 import './styles/global.css'
 import './labiia/labiia-shell.css'
+// Keyboard and screen-reader access to the right-click menus.
+import './utils/keyboard-access'
+import { installErrorLog } from './utils/diagnostics'
 import { applyStoredAppearance, installAppearanceListeners } from './utils/apply-theme'
 // Initialize undo system (subscriptions activate on import)
 import './stores/undo-store'
 // labiia_quali: record the history of the codes (labiia/code-history-store.ts).
 import { installCodeHistory } from './labiia/code-history-store'
 installCodeHistory()
+
+installErrorLog()
+
+// For the screenshot scripts (working_materials/screenshots): the stores,
+// so a script can set a scene up directly. Not in a release build.
+if (import.meta.env.DEV) {
+  void Promise.all([import('./stores/document-store'), import('./stores/query-store'), import('./stores/project-store')]).then(([d, q, p]) => {
+    Object.assign(window, { __magnoliaStores: { document: d.useDocumentStore, query: q.useQueryStore, project: p.useProjectStore } })
+  })
+}
 
 // Prevent the webview from opening dropped files in the window.
 // Individual components (e.g. DocumentBrowser) selectively handle drops.
@@ -23,7 +36,7 @@ document.addEventListener('drop', (e) => e.preventDefault())
 // pushed from other windows (e.g. Preferences) so the main window keeps
 // up too — historically the main window was the only initiator of theme
 // changes, so it never had to listen.
-applyStoredAppearance()
+void applyStoredAppearance()
 installAppearanceListeners()
 
 // data-platform on <html> (the toolbar's traffic-light indent hangs off

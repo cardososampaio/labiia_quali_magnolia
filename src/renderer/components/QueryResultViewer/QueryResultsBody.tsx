@@ -19,7 +19,7 @@
  * `groupByDocument` and `buildHighlightedSpans` are exported here too so
  * both viewers consume them from the same module.
  */
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { memo, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import {
   Icon,
   faChevronDown,
@@ -29,21 +29,27 @@ import type {
   QueryResult,
   PlainTextSelection,
   PdfRegionSelection,
-  TimeRange,
   SourceType,
   SurveyData
 } from '../../models/types'
 import { stripFormatting } from '../../utils/strip-formatting'
 import { sourceTypeFromFilename } from '../../utils/format-registry'
 import { PdfRegionThumbnail } from '../DocumentViewer/PdfRegionThumbnail'
-import { blendColors, multiColorUnderline } from '../../utils/code-highlight'
+import { highlightCorners, highlightStyle } from '../../utils/code-highlight'
 import { useClampedMenuPosition } from '../../utils/use-clamped-menu-position'
 import { renderPdfRegionThumbnail } from '../../utils/pdf-thumbnail'
 import { renderImageRegionThumbnail } from '../../utils/image-thumbnail'
 import { useDocumentStore } from '../../stores/document-store'
 import { useTranslation } from 'react-i18next'
+import { keyActivate } from '../../utils/key-activate'
 
 /** Group results by sourceGuid, preserving order of first appearance. */
+/** Where a result is: its passage, and its range (or time) in it. */
+function resultKey(r: QueryResult): string {
+  const time = r.timeRange ? `@${r.timeRange.startTime}-${r.timeRange.endTime}` : ''
+  return `${r.sourceGuid}:${r.selectionGuid}:${r.startPosition}-${r.endPosition}${time}`
+}
+
 export function groupByDocument(
   results: QueryResult[]
 ): { sourceGuid: string; sourceName: string; results: QueryResult[] }[] {
@@ -97,6 +103,7 @@ export function buildHighlightedSpans(
   const sorted = Array.from(breaks).sort((a, b) => a - b)
   const chars = Array.from(text)
   const spans: React.ReactNode[] = []
+  const coveredAt = (i: number) => i >= 0 && i < sorted.length - 1 && highlights.some((h) => h.start <= sorted[i] && h.end >= sorted[i + 1])
   for (let i = 0; i < sorted.length - 1; i++) {
     const s = sorted[i], e = sorted[i + 1]
     const segment = chars.slice(s, e).join('')
@@ -105,11 +112,9 @@ export function buildHighlightedSpans(
       const tooltip = [...new Set(covering.map((h) => h.codeName))].join(', ')
       const uniqueColors = [...new Set(covering.map((h) => h.color))]
       const isMultiCode = uniqueColors.length > 1
-      const style: React.CSSProperties = {
-        backgroundColor: blendColors(uniqueColors, isMultiCode ? 0.15 : 0.12),
-        borderRadius: 'var(--radius-sm)',
-        ...multiColorUnderline(uniqueColors)
-      }
+      // As in the documents (CodedTextView): a highlighter stroke, square
+      // where it runs on into the next code's.
+      const style = highlightStyle(uniqueColors, isMultiCode ? 0.15 : 0.12, { before: coveredAt(i - 1), after: coveredAt(i + 1) })
       spans.push(<span key={i} title={tooltip} style={style}>{segment}</span>)
     } else {
       spans.push(<span key={i}>{segment}</span>)
@@ -148,7 +153,7 @@ async function copyQueryResult(
       return
     }
     const src = useDocumentStore.getState().sources.find((s) => s.guid === result.sourceGuid)
-    const fd = (src as any)?.formatData
+    const fd = src?.formatData
     const filePath = pdfFilePath ?? (fd?.imageFilePath as string | undefined) ?? (fd?.pdfFilePath as string | undefined)
     const pdfBase64 = fd?.pdfBase64 as string | undefined
     const isImage = sourceType === 'image' || (!!filePath && sourceTypeFromFilename(filePath) === 'image')
@@ -278,8 +283,13 @@ export function ResultItem({
         padding: '6px 10px 6px 18px',
         cursor: 'pointer',
         fontSize: 'var(--font-size-sm)',
-        borderBottom: '1px solid var(--border-color)'
-      }}
+        borderBottom: '1px solid var(--border-color)',
+        // A long list's cards out of view aren't laid out or painted until
+        // they scroll near (thousands of results otherwise freeze the
+        // window); 90 px is a typical card's height, kept for its place.
+        contentVisibility: 'auto',
+        containIntrinsicSize: 'auto 90px'
+      } as React.CSSProperties}
     >
       {/* Code badges + position */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginBottom: 3 }}>
@@ -365,14 +375,15 @@ export function ResultItem({
           >
             {(() => {
               const matchedColor = result.matchedCodes[0]?.color
-              const highlightColor = matchedColor ? matchedColor + '40' : 'var(--selection-bg)'
               const matchedCodeGuids = new Set(result.matchedCodes.map((c) => c.guid))
+              // The same highlighter stroke as the codes around it, a little
+              // stronger and in bold: it's what the query found. A text
+              // search with no code is tinted as a text selection is.
               const matchStyle: React.CSSProperties = {
-                background: highlightColor,
-                borderRadius: 'var(--radius-sm)',
-                padding: '1px 2px 0',
-                fontWeight: 600,
-                ...(matchedColor ? { borderBottom: `2px solid ${matchedColor}` } : {})
+                ...(matchedColor && /^#[0-9a-f]{6}$/i.test(matchedColor)
+                  ? highlightStyle([matchedColor], 0.25)
+                  : { backgroundColor: matchedColor ?? 'var(--selection-bg)', WebkitBoxDecorationBreak: 'clone', boxDecorationBreak: 'clone', ...highlightCorners(true, true) }),
+                fontWeight: 600
               }
               if (result.timeRange) {
                 return <span style={matchStyle}>{result.matchedText}</span>
@@ -410,6 +421,7 @@ export function ResultItem({
           </div>
 
           <div
+            {...keyActivate({ expanded: isExpanded })}
             onClick={(e) => {
               e.stopPropagation()
               onToggleExpand()
@@ -419,8 +431,7 @@ export function ResultItem({
               color: 'var(--text-muted)',
               marginTop: 2,
               cursor: 'pointer',
-              userSelect: 'none',
-              opacity: 0.7
+              userSelect: 'none'
             }}
           >
             {isExpanded ? t('results.showLess') : t('results.showMore')}
@@ -430,6 +441,18 @@ export function ResultItem({
     </div>
   )
 }
+
+/** A result in the list, redrawn only when what it shows changes (so a
+ *  batch of new results doesn't redraw the thousands before it). */
+const ListedResult = memo(function ListedResult({ itemKey, toggle, ...rest }: Omit<ResultItemProps, 'onToggleExpand'> & { itemKey: string; toggle: (key: string) => void }) {
+  const onToggleExpand = useCallback(() => toggle(itemKey), [toggle, itemKey])
+  return <ResultItem {...rest} onToggleExpand={onToggleExpand} />
+})
+const NO_SELECTIONS: PlainTextSelection[] = []
+
+/** Results drawn at once, and per batch after that (see QueryResultsBody). */
+const FIRST_RESULTS = 150
+const MORE_RESULTS = 300
 
 interface QueryResultsBodyProps {
   results: QueryResult[]
@@ -463,6 +486,9 @@ interface QueryResultsBodyProps {
   /** Optional missing-document warning (inline only — popout doesn't
    *  surface this currently). */
   missingDocuments?: string[]
+  /** Scroll to this document's results (opening its group) and flash its
+   *  header: the Results Map asked for it. A new `seq` asks again. */
+  reveal?: { guid: string; seq: number } | null
 }
 
 export function QueryResultsBody({
@@ -480,10 +506,63 @@ export function QueryResultsBody({
   pdfFilePathForGuid,
   pdfPageOffsetsForGuid,
   surveyForGuid,
-  missingDocuments
+  missingDocuments,
+  reveal
 }: QueryResultsBodyProps) {
   const { t } = useTranslation()
   const groups = useMemo(() => groupByDocument(results), [results])
+
+  // Thousands of results are drawn a batch at a time: the first at once,
+  // then more after each frame until all are there, so the window never
+  // stops for long (7,000 results at once froze it for over a second).
+  const [growth, setGrowth] = useState<{ results: QueryResult[]; count: number }>({ results, count: FIRST_RESULTS })
+  const shownCount = growth.results === results ? growth.count : FIRST_RESULTS
+  useEffect(() => {
+    if (shownCount >= results.length) return
+    const timer = setTimeout(() => setGrowth({ results, count: shownCount + MORE_RESULTS }), 0)
+    return () => clearTimeout(timer)
+  }, [results, shownCount])
+  let budget = shownCount
+
+  // Bring a document's results into view. Its group may not be drawn yet
+  // (results come a batch at a time), so look for it each frame, a while.
+  const scope = useId()
+  const revealLatest = useRef({ collapsedGroups, toggleGroup })
+  revealLatest.current = { collapsedGroups, toggleGroup }
+  useEffect(() => {
+    if (!reveal) return
+    const { collapsedGroups: collapsed, toggleGroup: toggle } = revealLatest.current
+    if (collapsed.has(reveal.guid)) toggle(reveal.guid)
+    let frame = 0
+    let tries = 0
+    const look = (): void => {
+      const el = document.querySelector<HTMLElement>(`[data-results-body="${CSS.escape(scope)}"][data-result-group="${CSS.escape(reveal.guid)}"]`)
+      if (el) {
+        // Scroll the list itself, at once: scrollIntoView also shifts the
+        // panes around it, and a smooth scroll is dropped in a window
+        // that's behind another (the map's) as it starts.
+        let list = el.parentElement
+        while (list && !/(auto|scroll)/.test(getComputedStyle(list).overflowY)) list = list.parentElement
+        if (list) list.scrollTop += el.getBoundingClientRect().top - list.getBoundingClientRect().top
+        const head = el.querySelector<HTMLElement>('.query-results-group-header')
+        if (head) {
+          head.classList.remove('query-results-group-flash')
+          void head.offsetWidth
+          head.classList.add('query-results-group-flash')
+        }
+        return
+      }
+      if (++tries < 120) frame = requestAnimationFrame(look)
+    }
+    frame = requestAnimationFrame(look)
+    return () => cancelAnimationFrame(frame)
+  }, [reveal, scope])
+  // What each listed result is given stays the same from batch to batch.
+  const latest = useRef({ toggleExpand, onOpenResult })
+  latest.current = { toggleExpand, onOpenResult }
+  const toggleOne = useCallback((key: string) => latest.current.toggleExpand(key), [])
+  const openOne = useCallback((result: QueryResult, selection?: PlainTextSelection) => latest.current.onOpenResult(result, selection), [])
+  const menuOn = useCallback((e: React.MouseEvent, copy: () => void) => setContextMenu({ x: e.clientX, y: e.clientY, copy }), [])
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number; copy: () => void } | null>(null)
   const menuPos = useClampedMenuPosition(contextMenu)
 
@@ -510,7 +589,8 @@ export function QueryResultsBody({
         <div
           style={{
             padding: '8px 12px',
-            margin: '8px 8px 0',
+            // Space under it too, before the first document's results.
+            margin: 8,
             borderRadius: 'var(--radius-sm)',
             background: 'color-mix(in srgb, var(--warning, #e0a020) 12%, transparent)',
             border: '1px solid color-mix(in srgb, var(--warning, #e0a020) 30%, transparent)',
@@ -527,9 +607,12 @@ export function QueryResultsBody({
         </div>
       )}
       {groups.map((group) => {
+        if (budget <= 0) return null
         const isCollapsed = collapsedGroups.has(group.sourceGuid)
+        const drawn = isCollapsed ? group.results : group.results.slice(0, budget)
+        if (!isCollapsed) budget -= drawn.length
         return (
-          <div key={group.sourceGuid}>
+          <div key={group.sourceGuid} data-results-body={scope} data-result-group={group.sourceGuid}>
             <div
               className="query-results-group-header"
               style={{
@@ -546,6 +629,7 @@ export function QueryResultsBody({
                 zIndex: 1
               }}
               onClick={() => toggleGroup(group.sourceGuid)}
+              {...keyActivate({ expanded: !isCollapsed })}
             >
               <Icon
                 icon={isCollapsed ? faChevronRight : faChevronDown}
@@ -562,6 +646,7 @@ export function QueryResultsBody({
                   whiteSpace: 'nowrap',
                   cursor: onOpenSource ? 'pointer' : undefined
                 }}
+                {...(onOpenSource ? keyActivate() : {})}
                 onClick={onOpenSource
                   ? (e) => { e.stopPropagation(); onOpenSource(group.sourceGuid) }
                   : undefined}
@@ -574,25 +659,35 @@ export function QueryResultsBody({
               </span>
             </div>
 
-            {!isCollapsed && group.results.map((result) => {
-              const key = `${result.sourceGuid}:${result.selectionGuid}`
+            {!isCollapsed && (() => {
+              // A result's key: one passage can give several results (an
+              // overlap query gives each place it overlaps), so the key has
+              // where in the passage, and a count for any still alike.
+              const seen = new Map<string, number>()
+              return drawn.map((result) => {
+              const base = resultKey(result)
+              const n = seen.get(base) ?? 0
+              seen.set(base, n + 1)
+              const key = n === 0 ? base : `${base}#${n}`
               return (
-                <ResultItem
+                <ListedResult
                   key={key}
+                  itemKey={key}
                   result={result}
                   isExpanded={expandedKeys.has(key)}
-                  onToggleExpand={() => toggleExpand(key)}
-                  onOpenResult={onOpenResult}
-                  selections={sourceSelectionsByGuid.get(result.sourceGuid) || []}
+                  toggle={toggleOne}
+                  onOpenResult={openOne}
+                  selections={sourceSelectionsByGuid.get(result.sourceGuid) || NO_SELECTIONS}
                   findCode={findCode}
                   sourceType={sourceTypeForGuid?.(result.sourceGuid)}
                   pdfFilePath={pdfFilePathForGuid?.(result.sourceGuid)}
                   pdfPageOffsets={pdfPageOffsetsForGuid?.(result.sourceGuid)}
                   survey={surveyForGuid?.(result.sourceGuid)}
-                  onContextMenu={(e, copy) => setContextMenu({ x: e.clientX, y: e.clientY, copy })}
+                  onContextMenu={menuOn}
                 />
               )
-            })}
+              })
+            })()}
           </div>
         )
       })}

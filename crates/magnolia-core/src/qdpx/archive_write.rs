@@ -1,13 +1,15 @@
 //! Atomic .qdpx writing.
 //!
 //! The archive streams into a sibling temp file which is fsynced and then
-//! renamed over the target. The rename is atomic on every platform, so a
-//! crash or quit mid-save can never leave a half-written project behind —
-//! worst case is a stray `.tmp` beside an intact original.
+//! renamed over the target (`util::replace_file`). The rename is atomic on
+//! every platform, so a crash or quit mid-save can never leave a
+//! half-written project behind — worst case is a stray `.tmp` beside an
+//! intact original.
 
 use std::fs::File;
 use std::io::{BufReader, BufWriter, Write};
 use std::path::{Path, PathBuf};
+use crate::binary_store::MediaSource;
 use zip::write::SimpleFileOptions;
 use zip::{CompressionMethod, ZipArchive, ZipWriter};
 
@@ -79,6 +81,42 @@ impl AtomicZip {
         self.zip().write_all(bytes)
     }
 
+    /// Add an entry uncompressed, whatever its name (the lock slot, which is
+    /// later rewritten in place).
+    pub fn add_stored(&mut self, name: &str, bytes: &[u8]) -> std::io::Result<()> {
+        let opts = SimpleFileOptions::default()
+            .compression_method(CompressionMethod::Stored)
+            .large_file(false);
+        self.zip()
+            .start_file(name, opts)
+            .map_err(std::io::Error::other)?;
+        self.zip().write_all(bytes)
+    }
+
+    /// Add an entry from wherever its bytes are, copying a file a buffer at
+    /// a time rather than reading it into memory first.
+    pub fn add_source(&mut self, name: &str, source: &MediaSource) -> std::io::Result<()> {
+        let (Some((path, offset)), len) = (source.file(), source.len()) else {
+            let MediaSource::Memory(bytes) = source else { unreachable!() };
+            return self.add(name, bytes);
+        };
+        use std::io::{Read, Seek, SeekFrom};
+        let mut f = File::open(path)?;
+        f.seek(SeekFrom::Start(offset))?;
+        let opts = options_for(name).large_file(len >= u32::MAX as u64);
+        self.zip()
+            .start_file(name, opts)
+            .map_err(std::io::Error::other)?;
+        let copied = std::io::copy(&mut f.take(len), self.zip())?;
+        if copied != len {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::UnexpectedEof,
+                format!("{} ended early", path.display()),
+            ));
+        }
+        Ok(())
+    }
+
     /// Copy an entry from another archive without recompressing it — a
     /// multi-GB video carried forward costs one sequential copy.
     pub fn copy_from(
@@ -103,9 +141,24 @@ impl AtomicZip {
                 .finish()
                 .map_err(std::io::Error::other)?;
             let file = writer.into_inner().map_err(|e| e.into_error())?;
+            // The new file takes the old one's permissions, so a project
+            // shared through a group-writable folder stays writable by the
+            // group (the temp file was made with the default ones). Owner
+            // and group can't be carried over without privileges: the file
+            // becomes the saver's, as any program's atomic save makes it.
+            // Only the read/write/execute bits, and the owner can always
+            // write it (the project lock is written into it in place). And
+            // never at the cost of the save: macOS refuses the sticky bit on
+            // a file, and some network and FAT volumes refuse any change.
+            #[cfg(unix)]
+            if let Ok(meta) = std::fs::metadata(&self.target) {
+                use std::os::unix::fs::PermissionsExt;
+                let mode = (meta.permissions().mode() & 0o777) | 0o200;
+                let _ = file.set_permissions(std::fs::Permissions::from_mode(mode));
+            }
             file.sync_all()?;
             drop(file);
-            std::fs::rename(&self.tmp, &self.target)
+            crate::util::replace_file(&self.tmp, &self.target)
         })();
         if result.is_err() {
             let _ = std::fs::remove_file(&self.tmp);

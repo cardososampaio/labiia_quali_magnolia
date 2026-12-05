@@ -98,10 +98,10 @@ export function CodePanelViewButton() {
             aria-checked={aggregateSubcodes}
             style={{ display: 'flex', alignItems: 'flex-start', gap: 6 }}
             title={t('labiia.codesView.aggregateHint')}
-            onClick={() => {
+            onClick={async () => {
               // The panel's choice replaces what each code chose on its own.
               const own = Object.keys(useCodePanelView.getState().subcodeSums).length
-              if (own > 0 && !window.confirm(t('labiia.codesView.subcodeSum.replaceConfirm', { count: own }))) return
+              if (own > 0 && !(await window.api.askConfirm(t('labiia.codesView.subcodeSum.replaceConfirm', { count: own })))) return
               setAggregateSubcodes(!aggregateSubcodes)
             }}
           >

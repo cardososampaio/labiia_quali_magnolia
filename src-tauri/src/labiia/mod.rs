@@ -23,6 +23,11 @@ use std::path::PathBuf;
 /// chosen Rscript carry over.
 pub const DATA_FOLDER: &str = "labiia_quali";
 
+/// The name labiia_quali takes among an AI app's connections (Claude
+/// Desktop's `mcpServers`). Not Magnolia's, so connecting labiia_quali
+/// keeps a Magnolia connection the researcher already has.
+pub const MCP_SERVER_NAME: &str = "labiia_quali";
+
 /// Automatic updates stay off until labiia_quali publishes signed update
 /// manifests of its own; checking Magnolia's would offer to replace
 /// labiia_quali with Magnolia. The interface has the same switch in

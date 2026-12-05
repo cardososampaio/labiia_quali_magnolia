@@ -39,8 +39,8 @@ Everyday commands:
 | `npm test` | Renderer tests (Vitest) + backend tests (`cargo test`) |
 | `npm run typecheck` | TypeScript check of the renderer |
 | `npm run build` | Release build + installers for this platform, into `target/…/release/bundle/` (for testing; nothing is uploaded) |
-| `npm run release:all` | The whole release, on the Mac: creates the draft if needed, runs the three below at once, then `release:finish` (see "Cutting a release") |
-| `npm run release:mac` | macOS release: builds arm64 + x64, collects and uploads to the draft (see "Cutting a release") |
+| `npm run release:all` | The whole release, from any machine: creates the draft if needed, runs the three below at once, then `release:finish` (see "Cutting a release") |
+| `npm run release:mac` | macOS release, from any machine: runs the **Release (macOS)** workflow on GitHub, which builds arm64 + x64, signs, notarizes, tests and uploads (see "Building for macOS") |
 | `npm run release:win` | Windows release, from any machine: runs the **Release (Windows)** workflow on GitHub, which builds, tests and uploads (see "Building for Windows") |
 | `npm run release:linux` | Linux release, from any machine: runs the **Release (Linux)** workflow on GitHub, which builds on Ubuntu 22.04, tests and uploads (see "Building for Linux") |
 | `npm run release:finish` | Writes and uploads the update manifests, once every platform is uploaded and the draft has its notes |
@@ -80,6 +80,46 @@ key lives at `~/.tauri/magnolia-updater.key` on the Mac it was generated on
 
 ## 1. Building for macOS
 
+**Build a release on GitHub; no Mac is needed.** The **Release (macOS)**
+workflow (`.github/workflows/release-macos.yml`) builds both architectures
+on GitHub's Macs, signs them with Magnolia's Developer ID, notarizes and
+staples them, then checks on a clean Mac that both are signed and
+notarized and that the Apple Silicon build starts and keeps running (the
+Intel build is checked but can't be started there), and only then uploads
+the `.dmg`s, update payloads and `.zip`s to the draft. Start it with
+`npm run release:mac` once the draft exists and your commit is pushed: it
+runs the workflow for GitHub's `main` and follows it, as `release:win`
+does. (You can also run it from the Actions tab; untick **upload** to build
+and test without uploading.)
+
+It needs these repository secrets, besides `TAURI_SIGNING_PRIVATE_KEY`
+(see "The updater signing key"). Add each with `gh secret set <NAME> --repo
+caledavis/Magnolia` in a Terminal (it asks for the value), or on GitHub in
+**Settings → Secrets and variables → Actions**:
+
+| Secret | What it holds |
+|---|---|
+| `APPLE_ID` | The Apple ID that notarizes |
+| `APPLE_PASSWORD` | Its app-specific password (see below) |
+| `APPLE_CERTIFICATE` | The Developer ID Application certificate with its private key, as a base64-encoded `.p12` |
+| `APPLE_CERTIFICATE_PASSWORD` | The password the `.p12` was exported with (not empty: GitHub won't store an empty secret) |
+
+To make `APPLE_CERTIFICATE`: in Keychain Access → My Certificates,
+right-click **Developer ID Application: Cale Davis (DTRLLXT8T7)** → Export,
+as a `.p12` with a strong password; then
+`base64 -i Certificates.p12 | gh secret set APPLE_CERTIFICATE --repo caledavis/Magnolia`,
+and delete the `.p12`. Do the same again when the certificate is renewed.
+The workflow imports it into a keychain of its own for the run. Keep write
+access to the repository to yourself: a workflow on it can read the
+secrets, and the certificate signs software as you.
+
+The `.dmg`'s window layout (`TAURI_BUNDLER_DMG_IGNORE_CI` in the workflow)
+is made by Finder on GitHub's Mac, as on yours.
+
+**Building on a Mac** (for testing, or if GitHub can't): the rest of this
+section. `npm run release:mac -- --no-upload` builds, signs and collects
+there, without uploading.
+
 **Machine:** any Mac. Apple Silicon builds **both** arm64 and x64.
 
 **One-time setup:**
@@ -117,8 +157,9 @@ Application: Cale Davis (DTRLLXT8T7)", unless `APPLE_SIGNING_IDENTITY` and
 password, since an unsigned build couldn't update Magnolia 1.x. (electron-builder
 found the certificate in the keychain by itself; Tauri needs its name.)
 
-**Build a release:** `npm run release:mac` builds both architectures, collects
-and uploads them (see "Cutting a release").
+**Build a release here:** `npm run release:mac -- --no-upload` builds both
+architectures and collects them into `release/`; upload them with the
+`gh release upload` command it prints.
 
 **Build by hand** (for testing): a plain `tauri build` isn't signed unless
 you also export `APPLE_SIGNING_IDENTITY`, `APPLE_TEAM_ID` and
@@ -250,14 +291,14 @@ can write releases, on every build machine.
 npm version X.Y.Z --no-git-tag-version   # and version = "X.Y.Z" in src-tauri/Cargo.toml
 (cd src-tauri && cargo build) && git commit -am "Bump version to X.Y.Z" && git push
 
-# On the Mac, everything at once — draft, all three platforms, manifests:
+# Everything at once — draft, all three platforms (built on GitHub), manifests:
 npm run release:all
 # Then publish the draft on GitHub.
 ```
 
-`release:all` creates the `vX.Y.Z` draft if there isn't one, then builds the
-Mac version here while the Windows and Linux workflows run on GitHub (their
-progress goes to `release/release-win.log` and `release/release-linux.log`).
+`release:all` creates the `vX.Y.Z` draft if there isn't one, then runs the
+macOS, Windows and Linux workflows on GitHub at once (their progress goes
+to `release/release-mac.log`, `release-win.log` and `release-linux.log`).
 When all three are uploaded it runs `release:finish`, which needs the
 release notes: write them in the draft on GitHub while the builds run. If
 they aren't there yet, it stops and says so — write them, then run
@@ -268,10 +309,9 @@ run that platform's release again, then `release:finish`.
 ```sh
 gh release create vX.Y.Z --draft --title "Magnolia X.Y.Z" --notes ""
 
-# On the Mac (Apple ID and password from the "Magnolia notarization" keychain item):
-npm run release:mac
-# Windows and Linux, from any machine (they build on GitHub; see
+# From any machine (each builds on GitHub; see "Building for macOS",
 # "Building for Windows" and "Building for Linux"):
+npm run release:mac
 npm run release:win
 npm run release:linux
 
@@ -298,17 +338,17 @@ The steps in detail:
    gh release create vX.Y.Z --draft --title "Magnolia X.Y.Z" --notes ""
    ```
 3. **Build and upload each platform** (all on the same commit, pushed to
-   `main`). From the Mac:
+   `main`), from any machine:
    ```sh
-   npm run release:mac     # macOS: both arm64 and x64
+   npm run release:mac     # macOS, both arm64 and x64: builds on GitHub
+   npm run release:win     # Windows: builds on GitHub
+   npm run release:linux   # Linux: builds on GitHub
    ```
-   ```sh
-   npm run release:win     # Windows, from any machine: builds on GitHub
-   npm run release:linux   # Linux, from any machine: builds on GitHub
-   ```
-   `release:win` and `release:linux` run the **Release (Windows)** and
-   **Release (Linux)** workflows on GitHub instead of building locally, and
-   upload to the same draft once their smoke tests pass.
+   Each runs its **Release (macOS)**, **Release (Windows)** or **Release
+   (Linux)** workflow on GitHub instead of building locally, and uploads to
+   the same draft once its smoke test passes. `npm run release:all` runs
+   all three at once. The rest of this step is about building locally, with
+   `-- --no-upload`.
    Each builds the installers and update payloads, collects them into
    `release/` under stable, version-less names (so the README's
    `…/releases/latest/download/…` links keep working), and uploads them to
@@ -538,6 +578,98 @@ and installs it when you quit or restart. Expect two things in its log:
 Back up `~/.config/Magnolia` (shared by the Electron and Tauri builds)
 before testing and restore it afterwards. The Tauri tests add
 `magnolia-update-state.json` there, which holds Skip This Version.
+
+### On Windows
+
+Needs a Windows PC (or VM) set up as "Building for Windows" describes, with
+the signing key and its password exported. The steps above carry over with
+these changes; run the commands in PowerShell.
+
+**Build the two versions** — only the installer is needed:
+```powershell
+npm version 2.0.0 --no-git-tag-version
+npm run tauri build -- --bundles nsis
+node scripts/release.mjs collect win
+mkdir $HOME\update-test; mv release $HOME\update-test\2.0.0
+
+npm version 2.0.1 --no-git-tag-version     # throwaway; don't commit it
+npm run tauri build -- --bundles nsis
+node scripts/release.mjs collect win
+mv release $HOME\update-test\2.0.1
+"Test release notes — **markdown** works." > $HOME\update-test\notes.md
+git checkout package.json package-lock.json src-tauri/Cargo.toml
+```
+
+**Tauri → Tauri (`latest.json`)**
+
+1. Install 2.0.0: run `$HOME\update-test\2.0.0\Magnolia-win-x64.exe`. It
+   installs per user, into `%LOCALAPPDATA%\Magnolia`, with no UAC prompt.
+   Windows builds are unsigned, so SmartScreen may ask first — "More info"
+   → "Run anyway". The updater's own install doesn't ask: it runs an
+   installer it wrote itself, which carries no download mark.
+2. Write the 2.0.1 manifest with local download links, and serve it
+   (`manifests` writes `latest.yml` beside `latest.json` whenever the
+   Windows installer is among the assets — that one is for 1.x):
+   ```powershell
+   node scripts/release.mjs manifests 2.0.1 $HOME\update-test\2.0.1 $HOME\update-test\notes.md --base-url http://localhost:8000/
+   python -m http.server 8000 -d $HOME\update-test\2.0.1
+   ```
+3. Launch 2.0.0 pointed at it, in another PowerShell window (quit Magnolia
+   first):
+   ```powershell
+   $env:MAGNOLIA_UPDATE_ENDPOINT = "http://localhost:8000/latest.json"
+   & "$env:LOCALAPPDATA\Magnolia\magnolia.exe"
+   ```
+4. Check the same run of things as on macOS: the prompt appears with the
+   notes; Remind Me Later; Skip This Version (then Help → Check for
+   Updates… still offers it); Install Update → progress → Cancel; Install
+   Update again → Install and Relaunch. Then, on Windows in particular:
+   - The NSIS installer runs in passive mode: a progress window appears,
+     Magnolia closes, and the new version opens by itself. Help → About
+     says 2.0.1.
+   - **"Installing…" vanishes rather than closing.** On Windows the
+     install hands the installer to Windows and ends Magnolia there and
+     then, so that the installer can replace a Magnolia which is no longer
+     running (`updater::install_then`); every window still open goes with
+     it. That is expected; a stray window left behind is not.
+   - Cancel is hard to reach: over localhost a 22 MB download finishes in
+     well under the time it takes to click. Serve it through a
+     rate-limited server (~5 MB/s) for that step, or treat it as untested
+     rather than passed.
+5. Reinstall 2.0.0 and check the **install-on-quit** path: Install Update,
+   let it reach "Ready to Install", close the update window without
+   installing, then quit. Magnolia installs as it goes and **stays
+   closed**. Check too that the project is saved first: edit something,
+   don't save, then quit.
+
+   This is also the only run that shows whether Magnolia tidies up before
+   it goes — turn on Preferences → AI Assistance first, note the port in
+   `%APPDATA%\Magnolia\mcp.json`, and it should be **gone** afterwards
+   (`install_then` removes it, since `RunEvent::Exit` never runs here).
+   Don't look for that after Install and Relaunch: the relaunched app
+   writes a fresh `mcp.json` of its own, so a stale one would be
+   overwritten either way and the check proves nothing.
+6. Preferences and the recent list are the ones from before the update.
+
+**Electron 1.x → Tauri (`latest.yml`)**
+
+The same shape as the Linux AppImage rehearsal: install 1.9.0 from its
+GitHub release, write `app-update.yml` (`provider: generic`, `url:
+http://localhost:8000/`, `updaterCacheDirName: magnolia-updater`) into the
+`resources` folder beside its `app.asar`, serve the 2.0.0 manifests, and
+let it update itself. Nothing is signed on Windows, so there is no
+re-signing step. Check that the Tauri 2.0.0 opens afterwards, that
+preferences and recent projects are still there (both builds keep them in
+`%APPDATA%\Magnolia`), and that the Start-menu shortcut points at the new
+app. The two builds install into different folders, so 1.x's entry stays
+in "Installed apps" until the user removes it — the known behaviour the
+first Tauri release's notes warn about.
+
+Back up `%APPDATA%\Magnolia` before testing and restore it afterwards,
+since every run reads and writes it. The Tauri tests add
+`magnolia-update-state.json` there, which holds Skip This Version. When
+done, uninstall from "Installed apps" (or
+`%LOCALAPPDATA%\Magnolia\uninstall.exe`) and install the real release.
 
 ---
 

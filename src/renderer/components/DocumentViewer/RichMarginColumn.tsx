@@ -8,10 +8,11 @@
  * - Quote icon column (18px) with badge count
  * - Memo icon column (18px) with badge count
  */
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { PlainTextSelection, Code, Memo } from '../../models/types'
 import { layoutBrackets, capGeometry, bracketPieces, COL_W, LABEL_H, LABEL_GAP } from './bracketLayout'
 import { CodeLabel } from './CodeLabel'
+import { useAiCodings } from '../../utils/ai/ai-codings'
 import { layoutIcons, buildIconItems, iconRoomAt, ICON_COL_W, LABEL_TO_ICON_GAP, LINE_GROUP_TOLERANCE, type IconGroup } from './iconLayout'
 import { MemoQuoteIcons } from './MemoQuoteIcons'
 import { useMemoStore } from '../../stores/memo-store'
@@ -170,7 +171,6 @@ function collectTextNodes(container: HTMLElement): { node: Text; cpStart: number
 }
 
 function getRangeYBounds(
-  contentEl: HTMLElement,
   containerEl: HTMLElement,
   cpStart: number,
   cpEnd: number,
@@ -284,7 +284,13 @@ export function RichMarginColumn({ contentRef, containerRef, selections, codes, 
     return Math.max(LABEL_W, available)
   }
   const [iconGroups, setIconGroups] = useState<IconGroup[]>([])
-  const codeMap = buildCodeMap(codes)
+  const codeMap = useMemo(() => buildCodeMap(codes), [codes])
+  const aiCodings = useAiCodings(selections)
+  // labelMaxWidthFor measures the DOM and is new every render; the
+  // measuring effect below reads the latest through this ref rather than
+  // rerunning (and setting state) on every render.
+  const labelMaxWidthForRef = useRef(labelMaxWidthFor)
+  useEffect(() => { labelMaxWidthForRef.current = labelMaxWidthFor })
 
   useEffect(() => {
     if (!rendered || !contentRef.current || !containerRef.current) return
@@ -314,7 +320,7 @@ export function RichMarginColumn({ contentRef, containerRef, selections, codes, 
         if (sel.pdfRegion) {
           bounds = getPdfRegionYBounds(containerRef.current!, sel.pdfRegion)
         } else {
-          bounds = getRangeYBounds(contentRef.current!, containerRef.current!, sel.startPosition, sel.endPosition, textNodes)
+          bounds = getRangeYBounds(containerRef.current!, sel.startPosition, sel.endPosition, textNodes)
         }
         if (!bounds) continue
 
@@ -360,18 +366,18 @@ export function RichMarginColumn({ contentRef, containerRef, selections, codes, 
         if (pdfRegion) return getPdfRegionYBounds(containerRef.current!, pdfRegion)
         if (startPosition === undefined) return null
         return getRangeYBounds(
-          contentRef.current!, containerRef.current!,
+          containerRef.current!,
           startPosition, endPosition ?? startPosition + 1, textNodes
         )
       })
       const baseGroups = layoutIcons(items)
-      const packedGroups = computeIconLefts(baseGroups, newBrackets, labelMaxWidthFor)
+      const packedGroups = computeIconLefts(baseGroups, newBrackets, labelMaxWidthForRef.current)
       setBrackets(newBrackets)
       setIconGroups(packedGroups)
     }, 150)
 
     return () => clearTimeout(timer)
-  }, [rendered, selections, contentMemos, quotes, codes, measureTick])
+  }, [rendered, selections, contentMemos, quotes, codeMap, measureTick, contentRef, containerRef])
 
   const maxCol = brackets.length > 0 ? Math.max(...brackets.map((b) => b.column)) : 0
   const bracketZoneW = (maxCol + 1) * COL_W + 6
@@ -420,6 +426,7 @@ export function RichMarginColumn({ contentRef, containerRef, selections, codes, 
               color={b.color}
               maxWidth={labelMaxWidthFor(b.labelLeft, b.labelTop, iconGroups)}
               text={b.codeName}
+              ai={aiCodings.has(b.codingGuid)}
               onMouseEnter={() => {
                 if (b.isRegion) {
                   onHoverSelectionGuid?.(b.selectionGuid)
