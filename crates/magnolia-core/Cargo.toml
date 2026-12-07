@@ -21,6 +21,7 @@ typst = "0.15.1"
 typst-kit = { version = "0.15.1", default-features = false, features = ["scan-fonts"] }
 typst-layout = "0.15.1"
 typst-pdf = "0.15.1"
+unicode-normalization = "0.1.26"
 uuid = { version = "1.29.0", features = ["v4"] }
 zip = "9.1.2"
 zune-heic = { version = "0.5.0", default-features = false }

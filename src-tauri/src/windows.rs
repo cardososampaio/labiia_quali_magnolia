@@ -600,6 +600,7 @@ pub fn quit(app: &AppHandle) {
         }
         None => {
             let restart = state(app).ui.lock().unwrap().restart_after_quit;
+            crate::labiia::close::pause_runs_before_exit(app); // labiia_quali: pause the AI run before the helper stops
             finish_quit(app, restart);
         }
     }

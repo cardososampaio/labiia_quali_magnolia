@@ -1,0 +1,13 @@
+[package]
+name = "labiia-docx"
+version = "0.1.0"
+edition = "2024"
+description = "labiia_quali's Word (.docx) writer for the AI analyses' files: Markdown, tables and plain text."
+license = "EUPL-1.2"
+
+[dependencies]
+zip = "9.1.2"
+pulldown-cmark = { version = "0.13", default-features = false }
+
+[dev-dependencies]
+roxmltree = "0.21.2"

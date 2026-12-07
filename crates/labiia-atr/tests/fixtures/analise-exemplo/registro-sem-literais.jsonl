@@ -1,0 +1,2 @@
+{"tipo": "fonte", "id": "F01", "arquivo": "p1.txt", "estatuto": "fala_primaria"}
+{"tipo": "excerto", "id": "Q001", "fonte": "F01", "texto": "resumo do que foi dito", "forma": "parafrase"}

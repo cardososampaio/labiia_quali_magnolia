@@ -316,6 +316,7 @@ span.color-pip-category {
 .status-bar-item:last-child { border-right: none; }
 .status-save { color: var(--success); font-weight: 600; }
 .status-save-pending { color: var(--text-secondary); font-weight: 400; }
+.status-ai-skipped { color: var(--warning, #b26a00); }
 
 /* Keyboard focus is always visible in the shell. */
 .app-titlebar button:focus-visible,

@@ -15,6 +15,7 @@ import { NoteHeader } from './NoteHeader'
 import { DocumentToolbarContext, DocumentExportButton } from './DocumentToolbar'
 import { sourceTypeFromFilename } from '../../utils/format-registry'
 import { isAnalysisTab, isMapTab, isPreferencesTab, isMergeTab, isAiReviewTab, isQueryBuilderTab, isToolTab, mapGuidFromTabId, isNotebookTab, notebookGuidFromTabId } from '../../utils/tab-ids'
+import { isAiResultsTab } from '../../utils/tab-ids' // labiia_quali: AI Results
 import { InlineAnalysisTab } from '../Analysis/InlineAnalysisTab'
 import { ToolTabShowingContext } from '../Analysis/use-live-analysis-data'
 import { PreferencesWindow } from '../Preferences/PreferencesWindow'
@@ -53,6 +54,7 @@ function renderToolTab(tabId: string): React.ReactNode {
   if (isAiReviewTab(tabId)) {
     return <AiReviewTab key={tabId} onClose={() => useDocumentStore.getState().closeTab(tabId)} />
   }
+  if (isAiResultsTab(tabId)) return <AiResultsTab key={tabId} /> // labiia_quali: AI Results
   if (isMergeTab(tabId)) {
     return (
       <MergeReviewWindow
@@ -65,6 +67,7 @@ function renderToolTab(tabId: string): React.ReactNode {
 }
 import { InlineRelationshipMap } from '../Analysis/RelationshipMap/InlineRelationshipMap'
 import { AiReviewTab } from '../AI/AiReviewTab'
+import { AiResultsTab } from '../AI/Auto/AiResultsTab' // labiia_quali: AI Results
 import { AiReviewBar } from '../AI/AiReviewBar'
 import { MemoFab } from '../Memos/MemoFab'
 import { Icon, faSquareSplitVertical } from '../Icon'

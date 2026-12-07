@@ -6,7 +6,9 @@
 #                packages installed the way the program installs them);
 #                the .dmg, and inside it the .app's files, signature and
 #                chip; the same analyses with the .app's own Node and files;
-#                the program opened on a project, with photos; and two
+#                the program opened on a project, with photos (Conexões de
+#                IA included); whether the Keychain works for the AI
+#                credentials (the "Cofre de credenciais" line); and two
 #                counter-checks: without R, and with the helper removed,
 #                the program must say so plainly
 #   windows      the same analyses on Windows, for comparison
@@ -115,6 +117,8 @@ jobs:
           test -f "$APP/Contents/Resources/helper/labiia-helper.cjs"
           test -f "$APP/Contents/Resources/lexical/dictionaries/lexique_pt.txt"
           test -f "$APP/Contents/Resources/document-icon.icns"
+          # The thematic analysis reads the ATR skill from the program's files.
+          test -f "$APP/Contents/Resources/ai/analise-tematica-reflexiva/SKILL.md"
           test ! -e "$APP/Contents/Resources/installer"
           "$APP/Contents/MacOS/labiia-node" --version
 
@@ -129,6 +133,18 @@ jobs:
 
       - name: The program on screen (development build, with photos)
         run: node scripts/mac-check/ui-check.mjs --out "$REPORT/ui" --data "$LABIIA_DATA"
+
+      # Whether the Keychain kept and gave back a test value, and which
+      # services have a credential saved (names only, never a value). With
+      # local signing the Keychain may ask for the password again on each new
+      # build; the line says whether it answered.
+      - name: Credential vault (Keychain) line of Program diagnostics
+        if: always()
+        run: |
+          line=$(node -e "const d=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')); console.log(d.vault?.line ?? 'Cofre de credenciais: linha ausente no Diagnóstico')" "$REPORT/ui/diagnostics.json") \
+            || line="Cofre de credenciais: o Diagnóstico não foi gravado"
+          echo "$line" | tee "$REPORT/cofre-de-credenciais.txt"
+          { echo "### Cofre de credenciais"; echo "$line"; } >> "$GITHUB_STEP_SUMMARY"
 
       - name: The installed program opens a project
         run: |

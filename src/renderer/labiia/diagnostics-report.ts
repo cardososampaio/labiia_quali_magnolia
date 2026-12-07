@@ -60,6 +60,7 @@ export interface DiagnosticsData {
   ping: HelperReply<{ node?: string; missingResources?: string[] }>
   selfCheck: HelperReply<SelfCheck>
   libreOffice: string | null
+  vault?: { line: string }
   crash: string | null
   logs: { folder: string; program: string[]; helper: string[] }
 }
@@ -221,6 +222,7 @@ export function diagnosticReport(d: DiagnosticsData, items: DiagnosticItem[], wh
     lines.push('', t('labiia.diagnostics.nodeLookedIn'))
     for (const p of d.node.lookedIn) lines.push(`  ${p}`)
   }
+  if (d.vault) lines.push('', d.vault.line)
   if (d.crash) lines.push('', '── crash ──', d.crash.trim())
   lines.push('', `── ${t('labiia.diagnostics.programLog')} ──`, ...(d.logs.program.length ? d.logs.program : ['—']))
   lines.push('', `── ${t('labiia.diagnostics.helperLog')} ──`, ...(d.logs.helper.length ? d.logs.helper : ['—']))

@@ -13,6 +13,14 @@ resources/lexical/** -text
 # Codebook samples are binary documents and must stay byte for byte.
 test/fixtures/codebooks/** -text
 
+# labiia_quali: the sample analysis the audit is compared on against the
+# skill's Python script stays byte for byte (line ends and BOM included).
+crates/labiia-atr/tests/fixtures/analise-exemplo/** -text
+
+# labiia_quali: the thematic analysis skill ships unchanged, byte for byte
+# as its repository holds it at the pinned commit (line ends included).
+resources/ai/analise-tematica-reflexiva/** -text
+
 # Installer scripts: byte for byte (the PowerShell scripts need their UTF-8 BOM).
 build/installer/** -text
 

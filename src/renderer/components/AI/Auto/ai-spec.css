@@ -1,0 +1,27 @@
+/* The settings screens of the automatic AI analyses (AtrSpecDialog, AcSpecDialog)
+   and their warning and notice (RunWarningDialog, FirstSendNotice). */
+.modal.labiia-ai-spec {
+  width: min(880px, 95vw);
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.modal.labiia-ai-spec:focus { outline: none; }
+.labiia-ai-spec-body { flex: 1; min-height: 0; overflow: auto; padding-right: 4px; }
+.labiia-ai-spec-section { margin-bottom: 14px; display: flex; flex-direction: column; gap: 6px; }
+.labiia-ai-spec-section textarea { width: 100%; resize: vertical; font: inherit; padding: 6px 8px; box-sizing: border-box; }
+.labiia-ai-spec-toggle { margin-top: 6px; }
+.labiia-ai-spec-documents { min-height: 160px; max-height: 300px; overflow: auto; }
+.labiia-ai-model-picker { display: flex; flex-direction: column; gap: 4px; }
+.labiia-ai-anonymize { font-weight: 600; }
+.labiia-ai-anonymize-caption { margin: 0 0 0 24px; }
+.labiia-ai-missing { border-left: 3px solid #b54708; padding-left: 10px; }
+.labiia-ai-missing ul { margin: 4px 0; padding-left: 18px; }
+.labiia-ai-missing li { margin: 6px 0; }
+.labiia-ai-draft { margin-top: 4px; }
+.labiia-ai-draft textarea { width: 100%; font: inherit; padding: 6px 8px; box-sizing: border-box; }
+.labiia-ai-blockers { margin: 6px 0; padding-left: 18px; color: var(--text-secondary); font-size: var(--font-size-sm); }
+.labiia-ai-estimate { margin: 8px 0; padding-left: 18px; }
+.modal-overlay.labiia-ai-stacked { z-index: 1100; }
+.modal.labiia-ai-run-warning, .modal.labiia-ai-first-send { width: min(480px, 92vw); }

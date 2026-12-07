@@ -20,10 +20,11 @@ import { useProjectStore } from '../stores/project-store'
 function flattenCodesWithParent(
   codes: Code[],
   parentGuid?: string
-): { guid: string; name: string; color?: string; isCodable: boolean; parentGuid?: string }[] {
-  const result: { guid: string; name: string; color?: string; isCodable: boolean; parentGuid?: string }[] = []
+): AnalysisInitData['codes'] { // labiia_quali: the type of AnalysisInitData, which carries `description`
+  const result: AnalysisInitData['codes'] = [] // labiia_quali: same type
   for (const c of codes) {
-    result.push({ guid: c.guid, name: c.name, color: c.color, isCodable: c.isCodable, parentGuid })
+    // labiia_quali: description (category definition of the AI content analysis).
+    result.push({ guid: c.guid, name: c.name, color: c.color, isCodable: c.isCodable, parentGuid, description: c.description })
     result.push(...flattenCodesWithParent(c.children, c.guid))
   }
   return result

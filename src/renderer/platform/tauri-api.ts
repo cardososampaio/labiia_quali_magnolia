@@ -12,6 +12,7 @@
  */
 import { rememberOpenedPreparation, withPreparation } from '../labiia/corpus-prep-state' // labiia_quali
 import { rememberOpenedHistory, withHistory } from '../labiia/code-history-model' // labiia_quali
+import { aiAfterSave, rememberOpenedAi, restoreOpenedAi, withAi } from '../labiia/ai/ai-project-state' // labiia_quali
 import { convertFileSrc, invoke } from '@tauri-apps/api/core'
 import { emit, emitTo } from '@tauri-apps/api/event'
 import { getCurrentWebview } from '@tauri-apps/api/webview'
@@ -23,6 +24,7 @@ import { t } from '../i18n'
 import { withDocumentLanguage } from '../utils/document-language'
 import { guardComposition } from '../utils/keys'
 import { lexicalApi } from '../labiia/lexical-bridge'
+import { aiApi } from '../labiia/ai/ai-bridge' // labiia_quali: automatic AI analyses
 import { buildPdfTextMap, forgetDrawnText, setDrawnText } from '../utils/pdf-text-map'
 
 const current = getCurrentWebviewWindow()
@@ -221,6 +223,9 @@ async function openedProject<T extends LoadedProject | null>(data: T): Promise<T
   rememberOpenedPreparation(data)
   // labiia_quali: the history of the project's codes.
   rememberOpenedHistory(data)
+  // labiia_quali: the AI analyses; those not on this machine come back from the file.
+  rememberOpenedAi(data)
+  void restoreOpenedAi(data as { filePath?: string })
   return completeProjectPdfText(data, async (h) => new Uint8Array(await invoke<ArrayBuffer>('read_media', { handle: h, archivePath })))
 }
 
@@ -450,6 +455,7 @@ function onFrom<T extends object>(event: string, callback: (body: T, from: Windo
 
 const api: MagnoliaAPI = {
   lexical: lexicalApi,
+  ai: aiApi, // labiia_quali: automatic AI analyses
   platform,
   getFileSize: (filePath) => invoke('get_file_size', { filePath }),
   readPdfFile: async (filePath) => new Uint8Array(await readMedia(filePath)),
@@ -486,15 +492,15 @@ const api: MagnoliaAPI = {
     const buf = await invoke<ArrayBuffer>('read_compare_binary', { comparisonFilePath, handle })
     return buf.byteLength ? new Uint8Array(buf) : null
   },
-  saveProject: (data) => invoke('save_project', { data: withHistory(withPreparation(data)) }), // labiia_quali: + corpus preparation, code history
-  saveProjectAs: (data) => invoke('save_project_as', { data: withHistory(withPreparation(data)) }), // labiia_quali: + corpus preparation, code history
+  saveProject: async (data) => aiAfterSave(data, await invoke<Awaited<ReturnType<MagnoliaAPI['saveProject']>>>('save_project', { data: withAi(withHistory(withPreparation(data))) })), // labiia_quali: + corpus preparation, code history, AI analyses (which follow a new path)
+  saveProjectAs: async (data) => aiAfterSave(data, await invoke<Awaited<ReturnType<MagnoliaAPI['saveProjectAs']>>>('save_project_as', { data: withAi(withHistory(withPreparation(data))) })), // labiia_quali: + corpus preparation, code history, AI analyses (which follow a new path)
   showMessage: (message, kind) => invoke('show_message', { message, kind: kind ?? null }),
   diagnosticsInfo: (filePath) => invoke('diagnostics_info', { filePath }),
   askConfirm: (message, okLabel) =>
     invoke<boolean>('ask_confirm', { message, okLabel: okLabel ?? t('common.ok'), cancelLabel: t('common.cancel') }),
   confirmLosingChanges: (name, why) =>
     invoke<boolean>('confirm_losing_changes', { name, error: why.error ?? null, lockedBy: why.lockedBy ?? null, closing: !!why.closing }),
-  createProjectCopy: (data) => invoke('create_project_copy', { data: withHistory(withPreparation(data)) }), // labiia_quali: + corpus preparation, code history
+  createProjectCopy: async (data) => aiAfterSave(data, await invoke<Awaited<ReturnType<MagnoliaAPI['createProjectCopy']>>>('create_project_copy', { data: withAi(withHistory(withPreparation(data))) })), // labiia_quali: + corpus preparation, code history, AI analyses (which follow a new path)
   createNewProjectFile: () => invoke('create_new_project_file'),
   importTextFile: async () => {
     const paths = await invoke<string[] | null>('pick_import_files')

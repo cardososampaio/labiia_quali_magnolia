@@ -30,10 +30,14 @@ struct Running {
     child: Child,
     stdin: ChildStdin,
     pending: Pending,
+    /// Which start this helper came from (labiia_quali: so the thread that
+    /// reads it knows whether the slot still holds it).
+    generation: u64,
 }
 
 static RUNNING: OnceLock<Mutex<Option<Running>>> = OnceLock::new();
 static NEXT_ID: AtomicU64 = AtomicU64::new(1);
+static GENERATION: AtomicU64 = AtomicU64::new(1);
 
 fn running() -> &'static Mutex<Option<Running>> {
     RUNNING.get_or_init(|| Mutex::new(None))
@@ -135,6 +139,16 @@ pub(crate) fn lexical_resources(app: &AppHandle) -> Option<PathBuf> {
     )
 }
 
+/// The packaged folder `rel` (e.g. `ai/analise-tematica-reflexiva`), looked
+/// for in the same places as `lexical/`. A place that has only part of the
+/// path (a stale `ai/` without that folder) is skipped for the next one.
+pub(crate) fn resource_folder(app: &AppHandle, rel: &str) -> Option<PathBuf> {
+    resource_dirs(app)
+        .into_iter()
+        .flat_map(|d| [d.join(rel), d.join("resources").join(rel)])
+        .find(|p| p.is_dir())
+}
+
 pub(crate) fn log_path() -> PathBuf {
     crate::storage::user_data_dir().join("logs").join("helper.log")
 }
@@ -152,7 +166,7 @@ fn open_log() -> Option<std::fs::File> {
         .ok()
 }
 
-fn log_line(text: &str) {
+pub(crate) fn log_line(text: &str) {
     if let Some(mut f) = open_log() {
         let _ = writeln!(f, "[{}] {}", chrono::Local::now().format("%Y-%m-%d %H:%M:%S"), text);
     }
@@ -186,7 +200,13 @@ fn start(app: &AppHandle) -> Result<Running, String> {
         .arg(&resources)
         .arg("--data")
         .arg(&data)
-        .stdin(Stdio::piped())
+        .arg("--app-version")
+        .arg(env!("CARGO_PKG_VERSION"));
+    // labiia_quali: development builds also get the ChatGPT tool-format probe.
+    if cfg!(debug_assertions) {
+        cmd.arg("--dev");
+    }
+    cmd.stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
     hide_window(&mut cmd);
@@ -203,6 +223,9 @@ fn start(app: &AppHandle) -> Result<Running, String> {
         log_line(&msg);
         msg
     })?;
+    // labiia_quali: no AI run is alive in a new helper; stale `running` states become `interrupted`.
+    super::ai::runs::reconcile(app);
+    let generation = GENERATION.fetch_add(1, Ordering::SeqCst);
 
     let stdin = child.stdin.take().ok_or("helper-unavailable: no stdin")?;
     let stdout = child.stdout.take().ok_or("helper-unavailable: no stdout")?;
@@ -219,7 +242,7 @@ fn start(app: &AppHandle) -> Result<Running, String> {
             line.clear();
             match reader.read_line(&mut line) {
                 Ok(0) | Err(_) => break,
-                Ok(_) => dispatch(&handle, &reader_pending, line.trim()),
+                Ok(_) => dispatch(&handle, &reader_pending, generation, line.trim()),
             }
         }
         // The helper has gone: nobody waiting on it should hang.
@@ -229,8 +252,14 @@ fn start(app: &AppHandle) -> Result<Running, String> {
         }
         log_line("helper exited");
         let mut slot = running().lock().unwrap();
-        if slot.as_mut().is_some_and(|r| r.child.try_wait().map(|s| s.is_some()).unwrap_or(true)) {
-            *slot = None;
+        // labiia_quali: the end of its output means this helper is gone, even before the system reports
+        // its exit (the pipes may close first); a newer helper in the slot is left alone.
+        if slot.as_ref().is_some_and(|r| r.generation == generation) {
+            if let Some(mut gone) = slot.take() {
+                let _ = gone.child.kill();
+                let _ = gone.child.wait();
+            }
+            drop(slot); super::ai::runs::on_helper_exit(&handle); // labiia_quali: its AI run is interrupted, and the window hears it
         }
     });
 
@@ -251,36 +280,79 @@ fn start(app: &AppHandle) -> Result<Running, String> {
         }
     });
 
-    Ok(Running { child, stdin, pending })
+    Ok(Running { child, stdin, pending, generation })
 }
 
-fn dispatch(app: &AppHandle, pending: &Pending, line: &str) {
+/// What a line from the helper is. A call is a question for the app: it is
+/// answered on the helper's stdin and never turned into an event.
+#[derive(Debug, PartialEq)]
+enum Line {
+    Call { call: u64, method: String, params: Value },
+    Event { name: String, payload: Value },
+    Response { id: u64, reply: Reply },
+    Other,
+}
+
+fn classify(msg: &Value) -> Line {
+    if let Some(call) = msg.get("call").and_then(Value::as_u64) {
+        return Line::Call {
+            call,
+            method: msg.get("method").and_then(Value::as_str).unwrap_or_default().to_string(),
+            params: msg.get("params").cloned().unwrap_or(Value::Null),
+        };
+    }
+    if let Some(event) = msg.get("event").and_then(Value::as_str) {
+        // `lexical:run-progress` -> `lexical-run-progress`, the style of
+        // Magnolia's other events.
+        return Line::Event { name: event.replace(':', "-"), payload: msg.get("payload").cloned().unwrap_or(Value::Null) };
+    }
+    let Some(id) = msg.get("id").and_then(Value::as_u64) else { return Line::Other };
+    let reply = if msg.get("ok").and_then(Value::as_bool) == Some(true) {
+        Ok(msg.get("result").cloned().unwrap_or(Value::Null))
+    } else {
+        Err(msg.get("error").and_then(Value::as_str).unwrap_or("helper-error").to_string())
+    };
+    Line::Response { id, reply }
+}
+
+fn dispatch(app: &AppHandle, pending: &Pending, generation: u64, line: &str) {
     if line.is_empty() {
         return;
     }
     let Ok(msg) = serde_json::from_str::<Value>(line) else {
-        log_line(&format!("unreadable message from helper: {}", line.chars().take(200).collect::<String>()));
+        // Only its length: a line from the helper may carry a credential or corpus text.
+        log_line(&format!("unreadable message from helper ({} characters)", line.chars().count()));
         return;
     };
-    if let Some(event) = msg.get("event").and_then(Value::as_str) {
-        // `lexical:run-progress` → `lexical-run-progress`, the style of
-        // Magnolia's other events.
-        let name = event.replace(':', "-");
-        let _ = app.emit(&name, msg.get("payload").cloned().unwrap_or(Value::Null));
-        return;
+    match classify(&msg) {
+        Line::Call { call, method, params } => super::ai::callbacks::spawn_call(app, generation, call, method, params),
+        Line::Event { name, payload } => {
+            if name == "ai-run-progress" {
+                super::ai::notify::on_progress(app, &payload);
+            }
+            let _ = app.emit(&name, payload);
+        }
+        Line::Response { id, reply } => {
+            if let Some(tx) = pending.lock().unwrap().remove(&id) {
+                let _ = tx.send(reply);
+            }
+        }
+        Line::Other => {}
     }
-    let Some(id) = msg.get("id").and_then(Value::as_u64) else { return };
-    let Some(tx) = pending.lock().unwrap().remove(&id) else { return };
-    let reply = if msg.get("ok").and_then(Value::as_bool) == Some(true) {
-        Ok(msg.get("result").cloned().unwrap_or(Value::Null))
-    } else {
-        Err(msg
-            .get("error")
-            .and_then(Value::as_str)
-            .unwrap_or("helper-error")
-            .to_string())
-    };
-    let _ = tx.send(reply);
+}
+
+/// Whether the helper started as `generation` is the one running now.
+pub(crate) fn is_current(generation: u64) -> bool {
+    running().lock().unwrap().as_ref().is_some_and(|r| r.generation == generation)
+}
+
+/// Writes one line to the stdin of the helper started as `generation`, under
+/// the lock `request` holds while writing, so lines never interleave. Fails
+/// when that helper no longer runs: a newer one never gets its replies.
+pub(crate) fn write_line_to(generation: u64, line: &str) -> Result<(), String> {
+    let mut slot = running().lock().unwrap();
+    let r = slot.as_mut().filter(|r| r.generation == generation).ok_or("helper-exited")?;
+    writeln!(r.stdin, "{line}").and_then(|_| r.stdin.flush()).map_err(|e| format!("helper-exited: {e}"))
 }
 
 /// Sends a request and waits for its answer without blocking the async
@@ -358,5 +430,31 @@ mod plain_path_tests {
         assert_eq!(plain_path(PathBuf::from(r"\\?\C:\Program Files\labiia_quali")), PathBuf::from(r"C:\Program Files\labiia_quali"));
         assert_eq!(plain_path(PathBuf::from(r"\\?\UNC\server\share\x")), PathBuf::from(r"\\server\share\x"));
         assert_eq!(plain_path(PathBuf::from(r"C:\Usuários\pasta com espaço")), PathBuf::from(r"C:\Usuários\pasta com espaço"));
+    }
+}
+
+#[cfg(test)]
+mod classify_tests {
+    use super::{Line, classify};
+    use serde_json::json;
+
+    #[test]
+    fn a_call_is_never_taken_for_an_event_so_its_reply_cannot_reach_the_window() {
+        let call = json!({ "call": 3, "method": "ai.token", "params": { "service": "openai" } });
+        assert!(matches!(classify(&call), Line::Call { call: 3, .. }));
+        // Even a line that carries both fields is a call.
+        let both = json!({ "call": 4, "event": "x:y", "method": "ai.token" });
+        assert!(matches!(classify(&both), Line::Call { call: 4, .. }));
+    }
+
+    #[test]
+    fn events_responses_and_noise_keep_their_kinds() {
+        assert_eq!(
+            classify(&json!({ "event": "lexical:run-progress", "payload": 1 })),
+            Line::Event { name: "lexical-run-progress".into(), payload: json!(1) }
+        );
+        assert_eq!(classify(&json!({ "id": 7, "ok": true, "result": 2 })), Line::Response { id: 7, reply: Ok(json!(2)) });
+        assert_eq!(classify(&json!({ "id": 8, "ok": false, "error": "boom" })), Line::Response { id: 8, reply: Err("boom".into()) });
+        assert_eq!(classify(&json!({ "hello": 1 })), Line::Other);
     }
 }

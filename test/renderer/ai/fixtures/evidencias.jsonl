@@ -1,0 +1,24 @@
+{"tipo": "fonte", "id": "F01", "arquivo": "p1.txt", "estatuto": "fala_primaria"}
+{"tipo": "fonte", "id": "F02", "arquivo": "p2.txt", "estatuto": "fala_primaria"}
+{"tipo": "fonte", "id": "F03", "arquivo": "nota-campo.txt", "estatuto": "nota_de_mediador"}
+{"tipo": "excerto", "id": "Q001", "fonte": "F01", "texto": "Quem cobra regra de mim tem que estar com a mão na terra também", "forma": "literal", "localizador": "linha 4", "contexto": "linhas 3-5", "falante": "P2"}
+{"tipo": "excerto", "id": "Q002", "fonte": "F02", "texto": "Levar alface para casa sem ter plantado não é roubo", "forma": "literal", "localizador": "linha 7", "contexto": "linhas 6-8", "falante": "P4"}
+{"tipo": "excerto", "id": "Q003", "fonte": "F01", "texto": "cada um passou a avisar o vizinho do lado", "forma": "literal", "localizador": "linha 9", "contexto": "linhas 8-10", "falante": "P1"}
+{"tipo": "excerto", "id": "Q004", "fonte": "F02", "texto": "não volto enquanto tiver fiscal de canteiro", "forma": "literal", "localizador": "linha 6", "falante": "P3"}
+{"tipo": "excerto", "id": "Q005", "fonte": "F03", "texto": "a coordenadora contou que o grupo se dividiu depois da reunião", "forma": "parafrase", "voz": "mediador"}
+{"tipo": "excerto", "id": "Q006", "fonte": "F02", "texto": "ela diz que só volta quando pararem de fiscalizar", "forma": "parafrase", "falante": "nao_atribuido"}
+{"tipo": "codigo", "id": "C01", "rotulo": "autoridade exige trabalho junto", "excertos": ["Q001"]}
+{"tipo": "codigo", "id": "C02", "rotulo": "colher sem plantar desloca o pertencimento", "excertos": ["Q002"]}
+{"tipo": "codigo", "id": "C03", "rotulo": "avisar o vizinho substitui o controle", "excertos": ["Q003", "Q009"]}
+{"tipo": "codigo", "id": "C04", "rotulo": "fiscalização afasta", "excertos": ["Q004", "Q006"], "estado": "fundido", "destino": "C01"}
+{"tipo": "codigo", "id": "C05", "rotulo": "divisão do grupo", "excertos": ["Q005"], "estado": "residuo", "justificativa": "relato de segunda mão, sem fala que o sustente"}
+{"tipo": "codigo", "id": "C06", "rotulo": "lazer", "estado": "recusado"}
+{"tipo": "tema", "id": "TC1", "fase": "candidato", "nome": "Regras da horta", "conceito": "regra", "codigos": ["C01", "C03"]}
+{"tipo": "tema", "id": "TC2", "fase": "candidato", "nome": "Colheita", "conceito": "colheita", "codigos": ["C02", "C04"]}
+{"tipo": "tema", "id": "TC3", "fase": "candidato", "nome": "Conflitos", "conceito": "conflito", "codigos": ["C05"]}
+{"tipo": "tema", "id": "TF1", "fase": "final", "nome": "A regra vale quando quem cobra trabalha junto", "conceito": "legitimidade pelo trabalho comum", "codigos": ["C01", "C02"], "origem": ["TC1", "TC2"], "ancoras": ["Q001", "Q002"], "evidencia_decisiva": ["Q001"], "tensoes": ["Q004"]}
+{"tipo": "tema", "id": "TF2", "fase": "final", "nome": "Avisar no lugar de vigiar", "conceito": "cuidado lateral", "codigos": ["C03"], "origem": ["TC1"], "ancoras": ["Q003"], "busca_contraevidencia": "procurei falas de quem desistiu da horta"}
+{"tipo": "hipotese", "id": "H1", "texto": "a horta seria vivida como lazer", "destino": "derrubada", "evidencia": "Q001 e Q002 tratam de regra e pertencimento"}
+{"tipo": "hipotese", "id": "H2", "texto": "a prefeitura seria a referência de autoridade", "destino": "pendente"}
+{"tipo": "nao_representado", "id": "N1", "excerto": "Q004", "tratamento": "preservado como tensão em TF1"}
+{"tipo": "citacao_externa", "id": "L1", "texto": "a subjetividade do pesquisador funciona como recurso analítico", "referencia": "fonte fornecida pelo usuário"}

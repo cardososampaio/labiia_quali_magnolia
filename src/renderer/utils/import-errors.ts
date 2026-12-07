@@ -1,7 +1,7 @@
 import { t } from '../i18n'
 
 /** A Mac build (checked when called, so the module also loads outside the window). */
-const onMac = (): boolean =>
+export const onMac = (): boolean =>
   typeof window !== 'undefined' && (window as { api?: { platform?: string } }).api?.platform === 'darwin'
 
 /** True when Windows refused to open the file ("Access is denied. (os error 5)"

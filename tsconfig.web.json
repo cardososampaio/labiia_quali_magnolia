@@ -25,6 +25,9 @@
     "src/renderer/locales/labiia/*.json",
     "src/helper/lexical/analyses/graph.ts",
     "src/helper/lexical/plot/random.ts",
+    "src/helper/ai/anonymize-text.ts",
+    "src/helper/ai/budget.ts",
+    "src/helper/ai/parts.ts",
     "src/renderer/utils/ai/*.json"
   ]
 }

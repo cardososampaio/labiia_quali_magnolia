@@ -1,0 +1,21 @@
+{
+  "tools": [
+    {
+      "type": "namespace",
+      "name": "labiia_quali",
+      "description": "Tools of the labiia_quali analysis workspace.",
+      "tools": [
+        {
+          "type": "function",
+          "name": "ler_arquivo",
+          "description": "Le um arquivo da pasta de trabalho.",
+          "parameters": {
+            "type": "object",
+            "properties": { "caminho": { "type": "string" } },
+            "required": ["caminho"]
+          }
+        }
+      ]
+    }
+  ]
+}

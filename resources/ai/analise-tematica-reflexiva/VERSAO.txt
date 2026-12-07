@@ -1,0 +1,6 @@
+Skill: analise-tematica-reflexiva (Análise Temática Reflexiva, labiia-lab)
+Versão: 2.0.0
+Commit: 3fb9a8984ad2d75e24e50fe1e076c0eb24a7fef9
+Data da cópia: 2026-12-06
+Licença: CC BY 4.0 (ver LICENSE)
+Cópia sem nenhuma alteração; gerada por scripts/ai/update-atr-skill.mjs.

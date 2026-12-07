@@ -1,0 +1,14 @@
+data: {"id":"chatcmpl-fake","choices":[{"index":0,"delta":{"role":"assistant","content":null,"tool_calls":[{"index":0,"id":"call_g1","type":"function","function":{"name":"ler_arquivo","arguments":""},"extra_content":{"google":{"thought_signature":"SIG-FAKE-1"}}}]}}]}
+
+data: {"id":"chatcmpl-fake","choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"function":{"arguments":"{\"caminho\":"}}]}}]}
+
+data: {"id":"chatcmpl-fake","choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"function":{"arguments":"\"corpus/a.txt\"}"}}]}}]}
+
+data: {"id":"chatcmpl-fake","choices":[{"index":0,"delta":{"tool_calls":[{"index":1,"id":"call_g2","type":"function","function":{"name":"listar_arquivos","arguments":"{}"}}]}}]}
+
+data: {"id":"chatcmpl-fake","choices":[{"index":0,"delta":{},"finish_reason":"tool_calls"}]}
+
+data: {"id":"chatcmpl-fake","choices":[],"usage":{"prompt_tokens":500,"completion_tokens":40,"total_tokens":540}}
+
+data: [DONE]
+

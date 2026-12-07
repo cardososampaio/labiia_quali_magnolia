@@ -80,6 +80,12 @@ import { useCodebookImport } from './components/Codebook/CodebookOutlineDialog'
 import { labiiaRibbonTabs } from './labiia/ribbon-tabs'
 import { useTagsPanel, tagsPanelShown, toggleTagsPanelFromView } from './labiia/tags-panel' // labiia_quali
 import { CodeHistoryDialog } from './labiia/CodeHistoryDialog' // labiia_quali
+import { AiConnectionsDialog } from './labiia/ai/AiConnectionsDialog' // labiia_quali
+import { AiSpecDialogs, openAiSpec } from './components/AI/Auto/AiSpecDialogs' // labiia_quali
+import { AiResultsWatcher } from './components/AI/Auto/AiResultsTab' // labiia_quali
+import { aiProjectOpened, aiProjectOpenFailed } from './labiia/ai/ai-runs-store' // labiia_quali
+import { openAiResults } from './labiia/ai/ai-runs-store' // labiia_quali
+import { checkAiSaveSkipped } from './labiia/ai/ai-save-notice' // labiia_quali
 import { openCodeHistory } from './labiia/code-history-store' // labiia_quali
 import { StartMenu } from './components/Toolbar/StartMenu'
 import { StatusBar } from './components/StatusBar'
@@ -833,10 +839,12 @@ function App() {
       setNotKeptNames(data.notKeptNames ?? null)
       setNotKeptOpen(notKeptKinds(data.notKept ?? null).length > 0)
       applyCheckoutInfo(data)
+      aiProjectOpened() // labiia_quali: finished AI analyses due to this project go to the Viewer now
       window.api.trackRecentProject(project.name, data.filePath ?? filePath)
       return 'opened'
     } catch (err) {
       console.error('Failed to open project:', err)
+      aiProjectOpenFailed() // labiia_quali: no project stays waiting for its opening to end
       if (storesChanged) {
         // Failed part-way: the stores hold some of each project, and the
         // project store may already name the new file, marked edited. Left
@@ -1002,6 +1010,7 @@ function App() {
       setSaveFailure(null)
       noteStateMatchesFile()
       projectStore.setFilePath(result)
+      void checkAiSaveSkipped(result) // labiia_quali: AI analysis files the save left out
       // Edited while it was writing: still unsaved, so save again soon.
       if (!projectStore.markSavedAt(generation)) armAutoSaveRef.current()
       // Freshly-imported binaries are now embedded in the .qdpx: graduate their
@@ -1103,6 +1112,7 @@ function App() {
       setSaveFailure(null)
       noteStateMatchesFile()
       projectStore.setFilePath(result)
+      void checkAiSaveSkipped(result) // labiia_quali: AI analysis files the save left out
       if (!projectStore.markSavedAt(generation)) armAutoSaveRef.current()
       useDocumentStore.getState().promoteImportedBinariesToArchive()
       window.api.trackRecentProject(useProjectStore.getState().name, result)
@@ -1217,6 +1227,7 @@ function App() {
     if (typeof result === 'string') {
       noteStateMatchesFile()
       projectStore.setFilePath(result)
+      void checkAiSaveSkipped(result) // labiia_quali: AI analysis files the save left out
       // create-project-copy writes the copy with dropLock — it's never
       // stamped with a lock, unlike a normal Save As — but the marker on
       // projectStore still reflects the original file's checkout by
@@ -2062,6 +2073,9 @@ function App() {
     openMemos: () => openMemos(),
     openCodeHistory: () => openCodeHistory(), // labiia_quali
     openAiReview: () => useDocumentStore.getState().openToolTab(AI_REVIEW_TAB_ID),
+    openAiThematic: () => openAiSpec('atr'), // labiia_quali: settings of the AI thematic analysis
+    openAiContent: () => openAiSpec('ac'), // labiia_quali: settings of the AI content analysis
+    openAiResults: () => openAiResults(), // labiia_quali: AI Results
     openQuery: () => openQueryBuilder(),
     openAnalysis: (toolType) => openAnalysis(toolType),
     openPreferences: () => useDocumentStore.getState().openToolTab(PREFERENCES_TAB_ID),
@@ -2668,6 +2682,9 @@ function App() {
       {/* labiia_quali: Help → Program diagnostics, and the notice when a part did not start. */}
       <LabiiaDiagnostics />
       <CodeHistoryDialog />{/* labiia_quali: history of the codes */}
+      <AiSpecDialogs />{/* labiia_quali: settings of the automatic AI analyses */}
+      <AiResultsWatcher />{/* labiia_quali: AI Results opens when an analysis starts; statuses follow the runs */}
+      <AiConnectionsDialog />{/* labiia_quali: AI connections */}
       {codebookImportDialog}
     </div>
   )

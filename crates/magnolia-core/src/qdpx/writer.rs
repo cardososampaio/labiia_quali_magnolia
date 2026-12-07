@@ -384,6 +384,12 @@ pub fn write_qdpx(
     super::labiia_lexical::write_preparation(project, &mut zip)?;
     // labiia_quali: the history of the codes.
     super::labiia_code_history::write_code_history(project, &mut zip)?;
+    // labiia_quali: the AI analyses, with their working files; what did not fit is kept for the program to report.
+    let ai_skipped = match project.get(super::labiia_ai::FIELD).filter(|v| v.is_object()) {
+        Some(ai) => super::labiia_ai::pack(ai, &mut zip, opts.carry_forward_from.unwrap_or(path))?.skipped,
+        None => Vec::new(),
+    };
+    super::labiia_ai::record_skipped(path, ai_skipped);
     if let Some(tabs) = project.get("tabState").filter(|t| truthy(t)) {
         let has_tabs = !get_arr(tabs, "openTabs").is_empty();
         let has_counters = tabs

@@ -53,6 +53,7 @@
       "../THIRD-PARTY-LICENSES.txt": "THIRD-PARTY-LICENSES.txt",
       "../helper/dist/": "helper/",
       "../resources/lexical/": "lexical/",
+      "../resources/ai/": "ai/",
       "../build/installer/": "installer/"
     },
     "fileAssociations": [

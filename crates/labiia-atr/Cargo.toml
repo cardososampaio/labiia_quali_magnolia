@@ -1,0 +1,18 @@
+[package]
+name = "labiia-atr"
+version = "0.1.0"
+edition = "2024"
+description = "labiia_quali's tools for the reflexive thematic analysis (ATR) skill, rewritten from its Python scripts with the same results."
+# The rewritten scripts keep the skill's licence; see LICENSE-ATR.md.
+license = "CC-BY-4.0"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+sha2 = "0.10"
+unicode-normalization = "0.1.26"
+fancy-regex = "0.16"
+regex = "1"
+
+[dev-dependencies]
+tempfile = "3.27.0"

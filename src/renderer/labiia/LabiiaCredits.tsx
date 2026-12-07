@@ -3,10 +3,10 @@
  * in Help → Licence & Attributions: where the lexical analyses come from
  * (labiia_lex, IRaMuTeQ), the dictionaries and lexicons shipped with the
  * program, the methods reimplemented, and R with the CRAN packages the
- * R-based analyses run on.
+ * R-based analyses run on, and the work the AI analyses build on.
  */
 import { useTranslation } from 'react-i18next'
-import { LEXICAL_CREDITS, R_CREDITS, type CreditRow } from '../components/Licence/credits'
+import { AI_CREDITS, LEXICAL_CREDITS, R_CREDITS, type CreditRow } from '../components/Licence/credits'
 import { isMac } from '../utils/platform'
 
 function SectionTitle({ children }: { children: string }) {
@@ -59,6 +59,10 @@ export function LabiiaCredits() {
       <SectionTitle>{t('labiia.credits.rTitle')}</SectionTitle>
       <SectionIntro>{t(isMac ? 'labiia.credits.rIntroMac' : 'labiia.credits.rIntro')}</SectionIntro>
       <CreditTable rows={R_CREDITS} />
+
+      <SectionTitle>{t('labiia.ai.credits.title')}</SectionTitle>
+      <SectionIntro>{t('labiia.ai.credits.intro')}</SectionIntro>
+      <CreditTable rows={AI_CREDITS} />
     </>
   )
 }

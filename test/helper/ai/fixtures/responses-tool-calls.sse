@@ -1,0 +1,15 @@
+event: response.created
+data: {"type":"response.created","response":{"id":"resp_fake_1","status":"in_progress"}}
+
+event: response.output_item.done
+data: {"type":"response.output_item.done","output_index":0,"item":{"id":"rs_fake_1","type":"reasoning","summary":[],"encrypted_content":"ENCRYPTED-FAKE-REASONING-1"}}
+
+event: response.output_item.done
+data: {"type":"response.output_item.done","output_index":1,"item":{"id":"fc_fake_1","type":"function_call","status":"completed","call_id":"call_fake_a","name":"ler_arquivo","arguments":"{\"caminho\":\"corpus/doc-01.txt\"}"}}
+
+event: response.output_item.done
+data: {"type":"response.output_item.done","output_index":2,"item":{"id":"fc_fake_2","type":"function_call","status":"completed","call_id":"call_fake_b","name":"listar_arquivos","arguments":"{}"}}
+
+event: response.completed
+data: {"type":"response.completed","response":{"id":"resp_fake_1","status":"completed","output":[],"usage":{"input_tokens":1200,"output_tokens":80}}}
+

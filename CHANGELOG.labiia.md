@@ -3,6 +3,104 @@
 As novidades do Magnolia, em que o labiia_quali se baseia, estão em
 [CHANGELOG.md](CHANGELOG.md).
 
+## Próxima versão (ainda sem instalador)
+
+### Novidades
+- **Análises com IA** (aba IA). O labiia_quali conversa sozinho com um
+  serviço de IA e faz duas análises do material escolhido (documentos ou
+  trechos de códigos). Os resultados ficam guardados no projeto e viram
+  propostas no Visualizador da Assistência de IA, para aprovar ou recusar.
+  - **Conexões de IA:** login com o plano do ChatGPT, sem chave, ou chaves de
+    API de OpenAI, Anthropic, Google Gemini, OpenRouter e OpenCode Go
+    (experimental), guardadas no cofre de credenciais do sistema e nunca no
+    projeto; ou o Ollama, no próprio computador ou na rede.
+  - **Análise temática:** Análise Temática Reflexiva com a skill ATR 2.0.0 do
+    labiia-lab, fases F0 a F6, do começo ao fim sem parar para perguntar.
+    Gera o relatório final, o dossiê de auditoria e a verificação de cada
+    citação contra os documentos. O botão "Trazer temas para o projeto"
+    propõe os temas finais como códigos e os excertos conferidos como
+    codificações, no lugar exato do documento. O contexto e o instrumento de
+    coleta podem ir como anexo em Word, PDF, ODT, RTF, TXT ou Markdown.
+  - **Esforço de raciocínio** de Baixo a Máximo; um modelo que não aceita o
+    Máximo recebe o Extra alto.
+  - **Acompanhar a análise:** Resultados de IA mostra as etapas do método
+    (concluídas e atual), o que a análise está fazendo agora e há quanto
+    tempo, contagens com total conhecido (documentos abertos, citações
+    localizadas, unidades classificadas, trechos anonimizados) e o tempo em
+    execução, sem contar pausas. Ao terminar, parar ou ser interrompida com o
+    programa em segundo plano, o sistema mostra um aviso.
+  - **Análise temática mais rápida e mais segura contra interrupções:** a IA
+    acrescenta partes a um arquivo e corrige trechos sem regravá-lo inteiro; a
+    conferência de citações aponta quais falharam; os avaliadores
+    independentes que produzem muito texto gravam o trabalho por partes; e um
+    avaliador interrompido continua de onde parou ao retomar a análise.
+  - **Modelo dos avaliadores independentes:** a opção (antes "Usar outro
+    modelo para contestação e avaliação") já vem marcada, com o modelo
+    principal em esforço Alto, e vale para todos os avaliadores
+    independentes. O dossiê registra o modelo e o esforço de cada avaliador.
+    A decisão final sobre os temas fica com o analista principal.
+  - **Análise temática sem repetições:** um avaliador de portão por fase
+    (mais uma reavaliação só do que deu insuficiente), um analista rival por
+    análise, que só termina depois de ler o corpus inteiro, e no máximo duas
+    rodadas de correção de citações; o que não se confirmar sai como citação
+    literal.
+  - **Análise temática conduzida passo a passo:** o programa confere os
+    passos do método que podem ser conferidos. O corpus é lido em blocos, com
+    uma decisão registrada sobre cada bloco na familiarização, na codificação
+    e na revisão dos temas; cada fase começa só depois do portão da anterior,
+    e uma fase reprovada exige ler o parecer e registrar a correção; o
+    analista principal só vê o mapa do rival depois de gravar os próprios
+    temas, e o dossiê tira o estatuto do rival desse registro; o rival confere
+    as próprias citações; o rival, o contestador e o guardião trabalham ao
+    mesmo tempo que o analista principal; e a tela "Antes de rodar" mostra
+    uma faixa de chamadas e de tempo. Para não alongar a análise, cada bloco
+    é gravado, conferido e fechado num pedido só à IA; o programa confere as
+    citações sozinho a cada mudança no registro de evidências e não repete
+    uma auditoria quando nada mudou; o texto de um bloco já fechado sai da
+    conversa com a IA; e o programa abre o analista rival assim que a
+    familiarização é gravada. Uma citação achada em outra linha do mesmo
+    documento é corrigida pelo próprio programa, e o rival não termina com
+    citações quebradas sem antes corrigi-las ou retirá-las como literais. O
+    esforço do analista principal começa em Alto, e a tela "Antes de rodar"
+    o recomenda na primeira análise temática: o Extra alto aprofunda a
+    codificação, mas pode levar várias vezes mais tempo. Análises criadas antes seguem com as regras com
+    que começaram.
+  - **Medição do tempo:** cada análise temática grava, para cada pedido à IA,
+    quanto tempo levou e quanto texto foi enviado e recebido (só números, sem
+    o texto da análise).
+  - **Análise de conteúdo:** classifica parágrafo por parágrafo, três vezes,
+    e fica a categoria da maioria. As categorias vêm do livro de códigos do
+    projeto (a descrição de cada código é a definição) ou são construídas
+    pela IA. Um PDF sem linhas em branco é analisado inteiro, como uma
+    unidade só.
+  - **Resultados de IA:** o andamento de cada análise, os arquivos para ler,
+    pausar, retomar e cancelar. Fechar o programa pausa a análise; ao
+    atingir um limite de uso, ela é retomada sozinha quando o serviço diz o
+    horário de volta (o ChatGPT não diz: retome à mão).
+  - **Exportação** (em Resultados de IA): ao lado de "Exportar", os botões
+    Word (.docx), Texto (.txt) e Original salvam o arquivo aberto; ao lado de
+    "Exportar tudo", Em uma pasta e Em um .zip salvam todos os arquivos da
+    análise, nas três versões. A tabela de anonimização, as cópias do
+    corpus e o estado da análise nunca são exportados. Quando o antivírus ou a privacidade do
+    sistema impedem salvar, a tela explica e pede outra pasta.
+  - **Anonimizar a saída:** troca nomes e contatos do corpus por marcações
+    no que a IA lê e escreve e nos documentos gerados. O texto original do
+    corpus ainda vai para o serviço, para a IA achar os nomes; o contexto da
+    análise, o anexo, os rascunhos de definição e os exemplos do livro de
+    códigos do projeto vão como estão.
+- **Diagnóstico do programa:** o relatório diz se o cofre de credenciais
+  funciona e quais serviços têm credencial salva (nunca a chave).
+- **Manual:** nova página "Análises com IA".
+
+### Mudanças
+- O botão **Assistência de IA** passou da aba Análises para a aba IA, grupo
+  Resultados.
+
+### Correções
+- A auditoria do relatório da análise temática deixou de apontar "resto de
+  modelo" na palavra "todo" ("concentram todo o argumento"); só o marcador
+  TODO, em maiúsculas, conta como rascunho.
+
 ## 0.4.0
 
 Esta versão passa a se basear no Magnolia atual (2.3.1 e as correções

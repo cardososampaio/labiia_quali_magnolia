@@ -1,7 +1,8 @@
 /**
  * labiia_quali's ribbon: the tabs and buttons, organised as in labiia_quali
  * 0.1 (Home, Analyses, Lexical analyses, View, Help), with Magnolia's
- * newer actions (the Memos window) in their place. A button's tile colour
+ * newer actions (the Memos window) in their place, and an AI tab for the
+ * automatic AI analyses, their connections and results. A button's tile colour
  * says which family its action belongs to, the same colour in every tab.
  *
  * App.tsx passes in the actions it owns; everything else is decided here,
@@ -26,6 +27,10 @@ import {
   faMoon,
   faNotebookPen,
   faHistory,
+  faKeyRound,
+  faLightbulb,
+  faClipboardList,
+  faFolder,
   faPanelsTopLeft,
   faScale,
   faSparkles,
@@ -39,6 +44,7 @@ import {
 import { t } from '../i18n'
 import { MANUAL_URL } from './config'
 import { isMac } from '../utils/platform'
+import { openAiConnections } from './ai/ai-connections-store'
 import type { ThemeId } from '../utils/theme-id'
 
 export type LabiiaPanel = 'documents' | 'codes' | 'tags' | 'queries' | 'memos' | 'quotes' | 'analyses'
@@ -58,6 +64,11 @@ export interface RibbonActions {
   openCodeHistory: () => void
   /** The AI Assistance Viewer: what AI apps proposed, to approve or reject. */
   openAiReview: () => void
+  /** The automatic AI analyses and their results. Without an action the
+   *  button stays dimmed and says the screen is not available yet. */
+  openAiThematic?: () => void
+  openAiContent?: () => void
+  openAiResults?: () => void
   openQuery: () => void
   openAnalysis: (toolType: AnalysisToolType) => void
   openPreferences: () => void
@@ -154,6 +165,15 @@ export function labiiaRibbonTabs(a: RibbonActions): RibbonTabDef[] {
       onClick: () => a.togglePanel(id)
     }
   }
+  const aiButton = (id: string, label: string, title: string, icon: IconComponent, family: RibbonFamily, onClick?: () => void): RibbonButtonDef => ({
+    id,
+    label: t(label),
+    title: t(title),
+    icon,
+    family,
+    disabledReason: onClick ? undefined : t('labiia.ai.ribbon.notYet'),
+    onClick: onClick ?? (() => {})
+  })
   const dark = isDark(currentTheme())
 
   return [
@@ -218,9 +238,27 @@ export function labiiaRibbonTabs(a: RibbonActions): RibbonTabDef[] {
             { id: 'code-history', label: t('labiia.codeHistory.ribbon'), title: t('labiia.codeHistory.ribbonTitle'), icon: faHistory, family: 'reports', onClick: a.openCodeHistory }
           ]
         },
+      ]
+    },
+    {
+      id: 'ai',
+      label: t('labiia.ai.tab'),
+      groups: [
         {
-          label: t('toolbar.groupAi'),
+          label: t('labiia.ai.ribbon.groupAnalyses'),
           buttons: [
+            aiButton('ai-thematic', 'labiia.ai.ribbon.thematic', 'labiia.ai.ribbon.thematicTitle', faLightbulb, 'analysis', a.openAiThematic),
+            aiButton('ai-content', 'labiia.ai.ribbon.content', 'labiia.ai.ribbon.contentTitle', faClipboardList, 'analysis', a.openAiContent)
+          ]
+        },
+        {
+          label: t('labiia.ai.ribbon.groupConnections'),
+          buttons: [aiButton('ai-connections', 'labiia.ai.ribbon.connections', 'labiia.ai.ribbon.connectionsTitle', faKeyRound, 'neutral', openAiConnections)]
+        },
+        {
+          label: t('labiia.ai.ribbon.groupResults'),
+          buttons: [
+            aiButton('ai-results', 'labiia.ai.ribbon.results', 'labiia.ai.ribbon.resultsTitle', faFolder, 'reports', a.openAiResults),
             { id: 'ai-review', label: t('ai.review.title'), title: t('toolbar.aiReviewTitle'), icon: faSparkles, family: 'reports', onClick: a.openAiReview }
           ]
         }

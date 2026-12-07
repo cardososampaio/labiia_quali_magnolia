@@ -91,6 +91,8 @@ export interface Project {
    *  re-opening a project restores the same tabs in the same order.
    *  Magnolia-specific (not part of REFI-QDA). */
   tabState?: PersistedTabState
+  /** labiia_quali: the project's id and index of AI analyses (labiia-ia/ in the .qdpx). */
+  labiiaAi?: import('../labiia/ai/ai-project-state').LabiiaAi
 }
 
 /** Persisted Document Viewer tab state. Lives in `magnolia-tabs.json`
@@ -650,6 +652,7 @@ export interface ImportState { items: ImportItem[]; finished: boolean }
 export interface MagnoliaAPI {
   /** labiia_quali's lexical analyses (src/renderer/labiia/lexical-bridge.ts). */
   lexical: import('./lexical-api').LexicalApi
+  ai: import('../labiia/ai/ai-bridge').AiApi // labiia_quali: automatic AI analyses (src/renderer/labiia/ai/ai-bridge.ts)
   /** The operating system Magnolia runs on. */
   platform: 'darwin' | 'win32' | 'linux'
   getFileSize: (filePath: string) => Promise<number | null>
@@ -1186,7 +1189,8 @@ export interface AnalysisInitData {
     location?: GeoLocation
   }[]
   folders: { guid: string; name: string; parentGuid: string | null; kind?: 'notebook' }[]
-  codes: { guid: string; name: string; color?: string; isCodable: boolean; parentGuid?: string }[]
+  // labiia_quali: `description` is the category definition of the AI content analysis.
+  codes: { guid: string; name: string; color?: string; isCodable: boolean; parentGuid?: string; description?: string }[]
   tags: { guid: string; name: string; categoryGuid?: string; value?: string }[]
   categories: { guid: string; name: string; type?: TagCategoryType; listOptions?: string[] }[]
   /** Source content keyed by source guid (for word frequencies, code frequencies) */

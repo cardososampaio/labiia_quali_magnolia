@@ -1,0 +1,122 @@
+[
+ {
+  "a": "",
+  "b": "",
+  "ratio": "1.0",
+  "autojunk_changes": false
+ },
+ {
+  "a": "abc",
+  "b": "",
+  "ratio": "0.0",
+  "autojunk_changes": false
+ },
+ {
+  "a": "",
+  "b": "abc",
+  "ratio": "0.0",
+  "autojunk_changes": false
+ },
+ {
+  "a": "abcd",
+  "b": "abcd",
+  "ratio": "1.0",
+  "autojunk_changes": false
+ },
+ {
+  "a": "abcd",
+  "b": "bcde",
+  "ratio": "0.75",
+  "autojunk_changes": false
+ },
+ {
+  "a": "o pior de todos",
+  "b": "Na minha opinião o pior de todos. É uma falta.",
+  "ratio": "0.4918032786885246",
+  "autojunk_changes": false
+ },
+ {
+  "a": "o nosso sistema eleitoral brasileiro é o melhor que tem do mundo",
+  "b": "Então, o sistema eleitoral brasileiro é o melhor que tem do mundo.",
+  "ratio": "0.9230769230769231",
+  "autojunk_changes": false
+ },
+ {
+  "a": "extrato parafraseado desconexo do corpus",
+  "b": "Primeira linha.",
+  "ratio": "0.18181818181818182",
+  "autojunk_changes": false
+ },
+ {
+  "a": "extrato parafraseado desconexo do corpus",
+  "b": "Primeira linha.\nNa minha opinião o pior de todos. É uma falta.",
+  "ratio": "0.29411764705882354",
+  "autojunk_changes": false
+ },
+ {
+  "a": "ação, coração e informação",
+  "b": "acao, coracao e informacao",
+  "ratio": "0.7692307692307693",
+  "autojunk_changes": false
+ },
+ {
+  "a": "café com pão",
+  "b": "café com pão",
+  "ratio": "0.7692307692307693",
+  "autojunk_changes": false
+ },
+ {
+  "a": "eu 😀 gosto 🎉 disso",
+  "b": "eu 😀 gosto disso 🎉",
+  "ratio": "0.8888888888888888",
+  "autojunk_changes": false
+ },
+ {
+  "a": "👩‍👩‍👧 família",
+  "b": "👩‍👧 família",
+  "ratio": "0.9166666666666666",
+  "autojunk_changes": false
+ },
+ {
+  "a": "linha um\r\nlinha dois",
+  "b": "linha um\nlinha dois",
+  "ratio": "0.9743589743589743",
+  "autojunk_changes": false
+ },
+ {
+  "a": "Fala com    espaços",
+  "b": "Fala com espaços",
+  "ratio": "0.9142857142857143",
+  "autojunk_changes": false
+ },
+ {
+  "a": "a falta de diálogo entre as pessoas aparece em todas as conversas da pesquisa",
+  "b": "Na minha opinião o pior de todos é a falta de diálogo entre as pessoas, e isso aparece em todas as conversas que tivemos ao longo da pesquisa; a gente sente que ninguém escuta ninguém, e aí fica difícil construir algo junto, sabe? É uma falta de respeito mesmo, uma falta de cuidado com o outro.",
+  "ratio": "0.3655913978494624",
+  "autojunk_changes": true
+ },
+ {
+  "a": "Na minha opinião o pior de todos é a falta de diálogo entre as pessoas, e isso aparece em todas as conversas que tivemos ao longo da pesquisa; a gente sente que ninguém escuta ninguém, e aí fica difícil construir algo junto, sabe? É uma falta de respeito mesmo, uma falta de cuidado com o outro.",
+  "b": "a falta de diálogo entre as pessoas aparece em todas as conversas da pesquisa",
+  "ratio": "0.41397849462365593",
+  "autojunk_changes": false
+ },
+ {
+  "a": "Na minha opinião o pior de todos é a falta de diálogo entre as pessoas, e isso aparece em todas as conversas que tivemos ao longo da pesquisa; a gente sente que ninguém escuta ninguém, e aí fica difícil construir algo junto, sabe? É uma falta de respeito mesmo, uma falta de cuidado com o outro.",
+  "b": "Na minha opinião o pior de todos é a ausência de diálogo entre as pessoas, e isso aparece em todas as conversas que tivemos ao longo da pesquisa; a gente sente que ninguém escuta ninguém, e aí fica difícil construir algo junto, sabe? É uma ausência de respeito mesmo, uma ausência de cuidado com o outro.",
+  "ratio": "0.9449081803005008",
+  "autojunk_changes": true
+ },
+ {
+  "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbb",
+  "b": "aaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaaabaaab",
+  "ratio": "0.02",
+  "autojunk_changes": true
+ },
+ {
+  "a": "xyz xyz xyz xyz xyz xyz xyz xyz xyz xyz ",
+  "b": "ab xyz ab xyz ab xyz ab xyz ab xyz ab xyz ab xyz ab xyz ab xyz ab xyz ab xyz ab xyz ab xyz ab xyz ab xyz ab xyz ab xyz ab xyz ab xyz ab xyz ab xyz ab xyz ab xyz ab xyz ab xyz ab xyz ab xyz ab xyz ab xyz ab xyz ab xyz ab xyz ab xyz ab xyz ab xyz ab xyz ab xyz ab xyz ab xyz ab xyz ",
+  "ratio": "0.0",
+  "autojunk_changes": true
+ }
+]

@@ -451,6 +451,7 @@ fn write(
 ) -> CmdResult<Option<Value>> {
     let version = app_version(app);
     let editor = storage::editor_name();
+    crate::labiia::ai::qdpx::stamp_dirs(&mut data.project); // labiia_quali: AI analyses' folders, set here only
     let opts = writer::WriteOptions {
         carry_forward_from: carry,
         store: Some(&state.store),
@@ -459,7 +460,9 @@ fn write(
         app_version: &version,
         editor_name: &editor,
     };
-    match writer::write_qdpx(path, &mut data.project, &data.source_contents, &opts) {
+    let written = writer::write_qdpx(path, &mut data.project, &data.source_contents, &opts); // labiia_quali: result kept for the AI log below
+    if written.is_ok() { crate::labiia::ai::qdpx::after_save(path); } // labiia_quali: logs AI analysis files left out of a saved project file
+    match written {
         Ok(()) => Ok(None),
         Err(writer::WriteError::Guard(m)) => {
             log::warn!("[save guard] {m}");

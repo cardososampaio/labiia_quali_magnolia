@@ -10,6 +10,7 @@ pub mod format;
 pub mod geo_variables;
 pub mod graph_refi;
 pub mod labiia_code_history; // labiia_quali
+pub mod labiia_ai; // labiia_quali
 pub mod labiia_lexical;
 pub mod reader;
 pub mod serializer;

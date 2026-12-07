@@ -6,6 +6,12 @@
  *             {"id": 7, "ok": false, "error": "message"}
  *   event     {"event": "lexical:run-progress", "payload": {...}}
  *
+ * The helper may also ask the app (a call, answered by a reply):
+ *
+ *   call      {"call": 3, "method": "ai.token", "params": {...}}
+ *   reply     {"reply": 3, "ok": true, "result": ...}
+ *             {"reply": 3, "ok": false, "error": "message"}
+ *
  * stdout carries only these messages, so anything printed with console.log
  * goes to stderr, which the Rust side writes to the helper's log.
  */
@@ -27,14 +33,60 @@ export function emit(event: string, payload: unknown): void {
   write({ event, payload })
 }
 
+interface PendingCall {
+  resolve: (value: any) => void
+  reject: (error: Error) => void
+  timer: ReturnType<typeof setTimeout>
+}
+
+const pendingCalls = new Map<number, PendingCall>()
+let nextCall = 1
+
+/** Asks the app a question and waits for its reply. Never log `params` or
+ *  the result: they may carry a credential. */
+export function callRust<T = unknown>(method: string, params: unknown, timeoutMs = 120000): Promise<T> {
+  const call = nextCall++
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => {
+      pendingCalls.delete(call)
+      reject(new Error(`timeout: ${method}`))
+    }, timeoutMs)
+    pendingCalls.set(call, { resolve, reject, timer })
+    write({ call, method, params })
+  })
+}
+
+/** Rejects every call still waiting, e.g. when the app side has gone. */
+export function failPendingCalls(reason: string): void {
+  for (const [call, pending] of [...pendingCalls]) {
+    pendingCalls.delete(call)
+    clearTimeout(pending.timer)
+    pending.reject(new Error(reason))
+  }
+}
+
+function handleReply(msg: { reply?: unknown; ok?: unknown; result?: unknown; error?: unknown }): void {
+  const pending = typeof msg.reply === 'number' ? pendingCalls.get(msg.reply) : undefined
+  if (!pending || typeof msg.reply !== 'number') return
+  pendingCalls.delete(msg.reply)
+  clearTimeout(pending.timer)
+  if (msg.ok === true) pending.resolve(msg.result ?? null)
+  else pending.reject(new Error(typeof msg.error === 'string' ? msg.error : 'call-failed'))
+}
+
 export async function handleLine(line: string): Promise<void> {
   const text = line.trim()
   if (!text) return
-  let msg: { id?: unknown; method?: unknown; params?: unknown }
+  let msg: { id?: unknown; method?: unknown; params?: unknown; reply?: unknown; ok?: unknown; result?: unknown; error?: unknown }
   try {
     msg = JSON.parse(text)
   } catch {
-    process.stderr.write(`[helper] malformed request ignored: ${text.slice(0, 200)}\n`)
+    // Only its length: a line from the program may carry a key (`ai.token`) or corpus text.
+    process.stderr.write(`[helper] malformed request ignored (${text.length} characters)\n`)
+    return
+  }
+  if (msg.reply !== undefined) {
+    handleReply(msg)
     return
   }
   const id = msg.id
@@ -73,6 +125,7 @@ export function serve(): void {
   })
   // Answer what was already asked before leaving.
   rl.on('close', () => {
+    failPendingCalls('app-exited')
     void Promise.allSettled([...inFlight]).then(() => process.exit(0))
   })
 }

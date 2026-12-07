@@ -7,6 +7,7 @@
 import { configurePaths, paths } from './paths'
 import { register, serve } from './protocol'
 import { registerLexicalMethods } from './methods'
+import { registerAiMethods } from './ai/methods' // labiia_quali: AI requests
 import { stopAllRuns } from './lexical/r-runner'
 import { missingResources, selfCheck } from './diagnostics'
 
@@ -21,6 +22,7 @@ register('ping', () => ({
 }))
 register('diagnostics.selfCheck', selfCheck)
 registerLexicalMethods()
+registerAiMethods()
 
 // The app asks the helper to stop with SIGTERM when it quits (outside
 // Windows, where it stops the whole process tree itself): any R still

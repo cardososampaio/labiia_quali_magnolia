@@ -17,6 +17,9 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 magnolia-core = { path = "../crates/magnolia-core" }
 labiia-prep = { path = "../crates/labiia-prep" }
+labiia-atr = { path = "../crates/labiia-atr" } # labiia_quali: the ATR skill's scripts as tools (labiia/ai/atr.rs)
+labiia-docx = { path = "../crates/labiia-docx" } # labiia_quali: AI analysis files exported as Word (labiia/ai/export.rs)
+zip = "9.1.2" # labiia_quali: AI analysis files exported as one zip (labiia/ai/export.rs)
 tauri = { version = "2.12", features = [] }
 tauri-plugin-dialog = "2"
 tauri-plugin-opener = "2"
@@ -49,6 +52,9 @@ uuid = { version = "1", features = ["v4"] }
 tokio = { version = "1", features = ["net", "io-util", "time", "sync"] }
 # A private folder for the PDF being printed (print/mod.rs).
 tempfile = "3.27.0"
+# labiia_quali: the system credential vault for AI keys (labiia/ai/vault.rs).
+keyring = "4"
+ring = "0.17"
 
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2 = "0.6"

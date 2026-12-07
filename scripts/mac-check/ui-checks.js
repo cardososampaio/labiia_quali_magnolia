@@ -130,12 +130,41 @@
     await log(offer ? `OK without R the analysis offers "${offer.textContent.trim()}"` : 'ISSUE without R there is no offer to download it')
   }
 
+  /** The IA tab opens AI connections and closes it; nothing is sent to any service. */
+  async function aiConnections() {
+    const tab = await waitFor(() => [...document.querySelectorAll('.ribbon-tab')].find((t) => t.textContent.trim() === 'IA'), 'the IA tab')
+    press(tab)
+    const button = await waitFor(() => { const b = document.querySelector('.ribbon-btn[data-ribbon-id="ai-connections"]'); return visible(b) && b }, 'the Conexões de IA button')
+    press(button)
+    const dialog = await waitFor(() => { const d = document.querySelector('.labiia-ai-connections'); return visible(d) && d }, 'the Conexões de IA window')
+    await sleep(1500)
+    await shot('02b-conexoes-ia')
+    const cards = dialog.querySelectorAll('.labiia-ai-cards > *').length
+    await log(cards ? `OK Conexões de IA opens with ${cards} service(s)` : 'ISSUE Conexões de IA opens without any service')
+    press(await waitFor(() => buttonWithText('Fechar', dialog), 'Fechar in Conexões de IA'))
+    const closed = await waitFor(() => !visible(document.querySelector('.labiia-ai-connections')), 'Conexões de IA to close', 5000).catch(() => false)
+    await log(closed ? 'OK Conexões de IA closes' : 'ISSUE Conexões de IA does not close with Fechar')
+  }
+
   try {
     await call('automation_set_size', { width: 1400, height: 900 })
     await sleep(6000)
     await shot('01-janela')
     await log('OK main window open: ' + document.title)
     await diagnostics()
+    // A failure here is logged and the lexical checks still run; the window
+    // is closed so it cannot cover the ribbon.
+    if (MODE === 'normal' && (!ONLY.length || ONLY.includes('ai'))) {
+      try {
+        await aiConnections()
+      } catch (e) {
+        await log('ISSUE Conexões de IA: ' + (e && e.message ? e.message : e))
+        await shot('99-conexoes-ia-erro')
+        const open = document.querySelector('.labiia-ai-connections')
+        if (visible(open)) press(buttonWithText('Fechar', open) ?? open.parentElement)
+        await sleep(500)
+      }
+    }
     if (MODE === 'no-r') {
       await noR()
       // Analyses without R keep working.

@@ -1,0 +1,259 @@
+/**
+ * The units of a content analysis: paragraphs of the documents' original
+ * text, each classified on its own and proposed back at its own place.
+ *
+ * - Always the original text (`sourceContents`, or the survey's codable
+ *   cells), never the cleaned text of the lexical analyses: the proposal
+ *   goes back to that place in the document.
+ * - `start`/`end` are Unicode code points of that text (of the cell, for a
+ *   survey answer), like every coding of the project; JavaScript indices
+ *   (UTF-16 units) are never used as positions.
+ * - Text, transcripts and notes: a paragraph is a line, trimmed. Empty
+ *   lines and lines holding only a speaker mark (`Entrevistador:`) are not
+ *   units: they say nothing to classify.
+ * - PDF: the extracted text has a line break per line of the page, so a
+ *   paragraph is a block between blank lines. A PDF with no blank line has
+ *   no paragraphs to find: the whole document is one unit, from its start
+ *   to its end, and is listed in `wholeSources` so the screen can say that
+ *   its proposal covers the whole text.
+ * - Surveys: one unit per answer.
+ * - Codes: only the paragraphs inside the passages coded with the chosen
+ *   codes (a subcode's passages count with `includeSubcodes`); passages
+ *   that overlap are joined first, so no text is classified twice.
+ * - Units are numbered `U1`, `U2`, ... in the order of the chosen
+ *   documents and, within a document, of their place.
+ */
+import type { AnalysisInitData } from '../../models/types'
+import type { LexicalSource } from '../../components/Lexical/lexical-units'
+import { expandCodes } from '../../components/Lexical/lexical-units'
+import { sourceTypeFromFilename } from '../../utils/format-registry'
+
+export interface Paragraph {
+  unitId: string
+  sourceGuid: string
+  start: number
+  end: number
+  text: string
+  surveyCell?: { respondentId: string; questionId: string }
+  /** A PDF without blank lines, taken whole (it goes alone in its call). */
+  whole?: true
+}
+
+type Source = AnalysisInitData['sources'][number]
+type Kind = 'text' | 'pdf' | 'survey'
+
+const utf8 = new TextEncoder()
+
+/**
+ * A short fingerprint of a unit's text (FNV-1a over its UTF-8 bytes, 8 hex
+ * digits), kept with the unit's place. When the analysis is delivered, a
+ * place whose text no longer has this fingerprint was edited since: a
+ * coding there would land on other words, so it is not proposed.
+ */
+export function unitHash(text: string): string {
+  let h = 0x811c9dc5
+  for (const byte of utf8.encode(text)) {
+    h ^= byte
+    h = Math.imul(h, 0x01000193) >>> 0
+  }
+  return h.toString(16).padStart(8, '0')
+}
+
+/** Model calls per batch of units: three independent runs. */
+export const AC_RUNS = 3
+/** Units per model call. */
+export const AC_BATCH = 20
+
+const SPEAKER_ONLY = /^\s*[\p{L} .]{1,40}:\s*$/u
+const SPACE = /\s/u
+
+function kindOf(src: Source): Kind | null {
+  switch (src.sourceType ?? sourceTypeFromFilename(src.name)) {
+    case 'image':
+      return null
+    case 'survey':
+      return 'survey'
+    case 'pdf':
+      return 'pdf'
+    default:
+      return 'text'
+  }
+}
+
+/** Code point range [start, end). */
+type Range = [number, number]
+
+/** The lines of `cps[from, to)` without their breaks (`\r\n`, `\r` or `\n`). */
+function lineRanges(cps: string[], from: number, to: number): Range[] {
+  const lines: Range[] = []
+  let start = from
+  for (let i = from; i < to; i++) {
+    const c = cps[i]
+    if (c !== '\n' && c !== '\r') continue
+    lines.push([start, i])
+    if (c === '\r' && i + 1 < to && cps[i + 1] === '\n') i++
+    start = i + 1
+  }
+  lines.push([start, to])
+  return lines
+}
+
+function trim(cps: string[], [s, e]: Range): Range {
+  while (s < e && SPACE.test(cps[s])) s++
+  while (e > s && SPACE.test(cps[e - 1])) e--
+  return [s, e]
+}
+
+function textOf(cps: string[], [s, e]: Range): string {
+  return cps.slice(s, e).join('')
+}
+
+/** A trimmed range that holds something to classify. */
+function keep(cps: string[], range: Range): boolean {
+  return range[1] > range[0] && !SPEAKER_ONLY.test(textOf(cps, range))
+}
+
+/** Paragraphs of `cps[from, to)`. `wholeIfNoBlank`: a PDF with no blank
+ *  line between its lines gives back the whole range, untrimmed. */
+function paragraphsOf(cps: string[], from: number, to: number, kind: Kind, wholeIfNoBlank: boolean): { ranges: Range[]; whole: boolean } {
+  // A survey answer is one paragraph, whatever lines it has.
+  if (kind === 'survey') {
+    const range = trim(cps, [from, to])
+    return { ranges: range[1] > range[0] ? [range] : [], whole: false }
+  }
+  const lines = lineRanges(cps, from, to).map((l) => trim(cps, l))
+  if (kind !== 'pdf') return { ranges: lines.filter((l) => keep(cps, l)), whole: false }
+  const blocks: Range[] = []
+  let current: Range | null = null
+  for (const line of lines) {
+    if (line[1] === line[0]) {
+      if (current) blocks.push(current)
+      current = null
+    } else if (current) current[1] = line[1]
+    else current = [line[0], line[1]]
+  }
+  if (current) blocks.push(current)
+  if (wholeIfNoBlank && blocks.length === 1) return { ranges: [[from, to]], whole: true }
+  return { ranges: blocks.filter((b) => keep(cps, b)), whole: false }
+}
+
+interface Found {
+  start: number
+  end: number
+  text: string
+  surveyCell?: Paragraph['surveyCell']
+  whole?: true
+}
+
+function documentParagraphs(data: AnalysisInitData, src: Source, kind: Kind): Found[] {
+  if (kind === 'survey') {
+    return (data.surveyCodableCells?.[src.guid] ?? []).flatMap((cell) => {
+      const cps = [...cell.text]
+      const surveyCell = { respondentId: cell.respondentId, questionId: cell.questionId }
+      return paragraphsOf(cps, 0, cps.length, 'survey', false).ranges.map((r) => ({ start: r[0], end: r[1], text: textOf(cps, r), surveyCell }))
+    })
+  }
+  const cps = [...(data.sourceContents[src.guid] ?? '')]
+  const { ranges, whole } = paragraphsOf(cps, 0, cps.length, kind, true)
+  return ranges.map((r) => ({ start: r[0], end: r[1], text: textOf(cps, r), ...(whole ? { whole: true as const } : {}) }))
+}
+
+/** Joins overlapping ranges. */
+function merge(ranges: Range[]): Range[] {
+  const sorted = [...ranges].sort((a, b) => a[0] - b[0] || a[1] - b[1])
+  const out: Range[] = []
+  for (const r of sorted) {
+    const last = out[out.length - 1]
+    if (last && r[0] < last[1]) last[1] = Math.max(last[1], r[1])
+    else out.push([r[0], r[1]])
+  }
+  return out
+}
+
+function codedParagraphs(data: AnalysisInitData, src: Source, kind: Kind, members: Set<string>): Found[] {
+  const raw = data.sourceContents[src.guid] ?? ''
+  const cells = data.surveyCodableCells?.[src.guid] ?? []
+  // Ranges per text: the document (key '') or one survey cell.
+  const byText = new Map<string, Range[]>()
+  for (const sel of data.sourceSelections?.[src.guid] ?? []) {
+    if (!sel.codings.some((c) => members.has(c.codeGuid))) continue
+    if (sel.endPosition <= sel.startPosition) continue
+    const key = sel.surveyCell ? `${sel.surveyCell.respondentId}\u0000${sel.surveyCell.questionId}` : ''
+    byText.set(key, [...(byText.get(key) ?? []), [sel.startPosition, sel.endPosition]])
+  }
+  const found: Found[] = []
+  const add = (text: string, ranges: Range[], k: Kind, surveyCell?: Paragraph['surveyCell']): void => {
+    const cps = [...text]
+    for (const [s, e] of merge(ranges)) {
+      const from = Math.max(0, s)
+      const to = Math.min(cps.length, e)
+      if (to <= from) continue
+      for (const r of paragraphsOf(cps, from, to, k, false).ranges) {
+        found.push({ start: r[0], end: r[1], text: textOf(cps, r), ...(surveyCell ? { surveyCell } : {}) })
+      }
+    }
+  }
+  const documentRanges = byText.get('')
+  if (documentRanges && kind !== 'survey') add(raw, documentRanges, kind)
+  if (kind === 'survey') {
+    for (const cell of cells) {
+      const ranges = byText.get(`${cell.respondentId}\u0000${cell.questionId}`)
+      if (ranges) add(cell.text, ranges, 'survey', { respondentId: cell.respondentId, questionId: cell.questionId })
+    }
+  }
+  return found
+}
+
+export function paragraphUnits(
+  data: AnalysisInitData,
+  source: LexicalSource,
+  documents: string[],
+  codes: string[],
+  includeSubcodes: boolean
+): { units: Paragraph[]; wholeSources: string[] } {
+  const byGuid = new Map(data.sources.map((s) => [s.guid, s]))
+  const members = source === 'codes' ? expandCodes(data, [...new Set(codes)], includeSubcodes) : new Set<string>()
+  const units: Paragraph[] = []
+  const wholeSources: string[] = []
+  for (const guid of [...new Set(documents)]) {
+    const src = byGuid.get(guid)
+    if (!src) continue
+    const kind = kindOf(src)
+    if (!kind) continue
+    const found = source === 'codes' ? codedParagraphs(data, src, kind, members) : documentParagraphs(data, src, kind)
+    for (const f of found) {
+      if (f.whole && !wholeSources.includes(src.guid)) wholeSources.push(src.guid)
+      units.push({ unitId: `U${units.length + 1}`, sourceGuid: src.guid, ...f })
+    }
+  }
+  return { units, wholeSources }
+}
+
+/** Whether a coding of `codeGuid` made in the project already overlaps the
+ *  paragraph, even partly: such a paragraph is not proposed again. */
+export function alreadyCoded(data: AnalysisInitData, p: Paragraph, codeGuid: string): boolean {
+  return (data.sourceSelections?.[p.sourceGuid] ?? []).some((sel) => {
+    const sameText = p.surveyCell
+      ? sel.surveyCell?.respondentId === p.surveyCell.respondentId && sel.surveyCell?.questionId === p.surveyCell.questionId
+      : !sel.surveyCell
+    return sameText && sel.startPosition < p.end && sel.endPosition > p.start && sel.codings.some((c) => c.codeGuid === codeGuid)
+  })
+}
+
+function words(text: string): number {
+  return text.split(/\s+/).filter(Boolean).length
+}
+
+/** The size of a run for the warning screen:
+ *  - `calls`: `k` calls per batch of `AC_BATCH` units, and `k` per whole
+ *    document, which goes alone in its call;
+ *  - `proposals`: the number of units that may get a proposal (not scaled
+ *    for multiple categories). */
+export function estimateAc(units: Paragraph[], k = AC_RUNS): { words: number; calls: number; proposals: number } {
+  const whole = units.filter((u) => u.whole).length
+  return {
+    words: units.reduce((n, u) => n + words(u.text), 0),
+    calls: (Math.ceil((units.length - whole) / AC_BATCH) + whole) * k,
+    proposals: units.length
+  }
+}

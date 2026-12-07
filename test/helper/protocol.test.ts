@@ -31,6 +31,22 @@ describe('helper protocol', () => {
     expect(out.lines).toEqual([{ id: 2, ok: false, error: 'boom' }])
   })
 
+  it('a malformed line is logged by its length only, never its text', async () => {
+    const logged: string[] = []
+    const spy = vi.spyOn(process.stderr, 'write').mockImplementation((chunk: string | Uint8Array) => {
+      logged.push(String(chunk))
+      return true
+    })
+    try {
+      const line = '{"reply": 4, "ok": true, "result": {"token": "sk-SECRET-123"'
+      await handleLine(line)
+      expect(logged.join('')).not.toContain('sk-SECRET')
+      expect(logged.join('')).toContain(`(${line.length} characters)`)
+    } finally {
+      spy.mockRestore()
+    }
+  })
+
   it('names an unknown method in the error', async () => {
     out = captureStdout()
     await handleLine(JSON.stringify({ id: 3, method: 'no.such' }))

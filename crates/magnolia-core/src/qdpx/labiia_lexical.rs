@@ -53,7 +53,7 @@ fn is_lexical(a: &Value) -> bool {
 }
 
 /// Analysis ids become folder names: letters, digits, `_` and `-` only.
-fn safe_guid(g: &str) -> bool {
+pub(crate) fn safe_guid(g: &str) -> bool {
     !g.is_empty() && g.chars().all(|c| c.is_alphanumeric() || c == '_' || c == '-')
 }
 

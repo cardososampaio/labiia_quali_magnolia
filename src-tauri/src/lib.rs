@@ -239,6 +239,14 @@ pub fn run() {
             labiia::diagnostics::labiia_diagnostics,
             labiia::diagnostics::labiia_dismiss_crash,
             labiia::diagnostics::labiia_open_logs_folder,
+            labiia::ai::vault::ai_set_key, labiia::ai::vault::ai_delete_key, labiia::ai::vault::ai_key_status, labiia::ai::settings::ai_settings_get, labiia::ai::settings::ai_settings_set, // labiia_quali: AI credentials and settings
+            labiia::ai::chatgpt::ai_chatgpt_login, labiia::ai::chatgpt::ai_chatgpt_status, labiia::ai::chatgpt::ai_chatgpt_logout, // labiia_quali: Sign in with ChatGPT
+            labiia::ai::connections::ai_list_models, labiia::ai::connections::ai_test_connection, labiia::ai::connections::ai_go_usage, labiia::ai::connections::ai_complete, labiia::ai::context_file::ai_context_text, // labiia_quali: models, connection test, Go usage, one answer and the text of a context attachment
+            #[cfg(debug_assertions)] labiia::ai::connections::ai_probe_chatgpt_tools, // labiia_quali: development probe of the ChatGPT tool format
+            labiia::ai::workspace::ai_analysis_files, labiia::ai::workspace::ai_analysis_read, labiia::ai::workspace::ai_analysis_read_all, labiia::ai::workspace::ai_analysis_delete, labiia::ai::qdpx::ai_analysis_restore, labiia::ai::qdpx::ai_save_skipped, // labiia_quali: working folder of an AI analysis, restored from the project; files a save left out
+            labiia::ai::anonymize::ai_unanonymize, // labiia_quali: names brought back into the output of an anonymised AI analysis
+            labiia::ai::export::ai_export_file, labiia::ai::export::ai_export_all, labiia::ai::export::ai_export_allowed, // labiia_quali: AI analysis files exported as the original, .txt and .docx
+            labiia::ai::runs::ai_run_start, labiia::ai::runs::ai_run_pause, labiia::ai::runs::ai_run_resume, labiia::ai::runs::ai_run_cancel, labiia::ai::runs::ai_run_list, // labiia_quali: long AI analysis runs
             automation::automation_input,
             automation::automation_window_frame,
             automation::automation_set_position,

@@ -261,6 +261,8 @@ pub async fn labiia_diagnostics(app: AppHandle, packages: Vec<String>) -> Value 
         "ping": match &ping { Ok(v) => json!({ "ok": v }), Err(e) => json!({ "error": e }) },
         "selfCheck": match &self_check { Ok(v) => json!({ "ok": v }), Err(e) => json!({ "error": e }) },
         "libreOffice": path_text(soffice),
+        // labiia_quali: whether the credential vault works and which services have a credential saved (no values).
+        "vault": { "line": super::ai::vault::diagnostics_line(&super::ai::vault::SystemStore, crate::labiia::data_dir_override().as_deref()) },
         "crash": crash_text(),
         "logs": {
             "folder": logs_dir().display().to_string(),

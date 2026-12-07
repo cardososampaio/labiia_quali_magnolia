@@ -1,0 +1,6 @@
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","delta":"parcial"}
+
+event: response.failed
+data: {"type":"response.failed","response":{"id":"resp_fake_3","status":"failed","error":{"code":"usage_limit_exceeded","message":"invented limit message"}}}
+

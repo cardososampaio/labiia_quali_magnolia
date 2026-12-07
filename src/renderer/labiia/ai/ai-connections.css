@@ -1,0 +1,35 @@
+/* The Conexões de IA window (AiConnectionsDialog.tsx). */
+.modal.labiia-ai-connections {
+  width: min(760px, 94vw);
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.labiia-ai-intro { color: var(--text-secondary); font-size: var(--font-size-sm); margin: 0 0 10px; }
+.labiia-ai-cards { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 2px; }
+.labiia-ai-card { border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 10px 12px; }
+.labiia-ai-card header { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.labiia-ai-card h3 { margin: 0; font-size: var(--font-size-md, 14px); flex: 1; }
+.labiia-ai-card p { margin: 4px 0; font-size: var(--font-size-sm); }
+.labiia-ai-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0; }
+.labiia-ai-row input[type='password'], .labiia-ai-row input[type='url'] { flex: 1; min-width: 220px; }
+.labiia-ai-status { font-size: 11px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--border-color); color: var(--text-muted); }
+.labiia-ai-status-on { color: var(--accent); border-color: var(--accent); }
+.labiia-ai-experimental {
+  font-size: 11px; padding: 1px 8px; border-radius: 999px;
+  background: color-mix(in srgb, #b54708 14%, transparent); color: #b54708; font-weight: 600;
+}
+.labiia-ai-warning { color: var(--text-secondary); border-left: 3px solid #b54708; padding-left: 8px; }
+.labiia-ai-note, .labiia-ai-muted { color: var(--text-muted); font-size: var(--font-size-sm); }
+.labiia-ai-detail { color: var(--text-muted); }
+.labiia-ai-ok { color: var(--accent); }
+.labiia-ai-error { color: var(--menu-fg-danger, #b42318); }
+.labiia-ai-siwc { font-weight: 600; }
+.labiia-ai-usage-box { margin-top: 8px; border-top: 1px solid var(--border-color); padding-top: 6px; }
+.labiia-ai-usage { display: grid; grid-template-columns: 70px 1fr 48px auto; align-items: center; gap: 8px; font-size: var(--font-size-sm); margin: 4px 0; }
+.labiia-ai-usage-bar { height: 8px; border-radius: 4px; background: var(--bg-tertiary, var(--bg-input)); overflow: hidden; }
+.labiia-ai-usage-bar > div { height: 100%; background: var(--accent); }
+.labiia-ai-usage-bar > div.labiia-ai-usage-full { background: var(--menu-fg-danger, #b42318); }
+.labiia-ai-usage-value { text-align: end; font-variant-numeric: tabular-nums; }
+.modal.labiia-ai-welcome { width: min(440px, 90vw); }

@@ -9,7 +9,12 @@
  *    published methods the code reproduces;
  *  - R and the CRAN packages the R-based tests run on, which are not bundled:
  *    the installer or the program downloads them from CRAN;
- *  - the font bundled for the lexical figures.
+ *  - the font bundled for the lexical figures;
+ *  - the AI analyses: the ATR skill shipped unchanged (and its scripts,
+ *    rewritten in Rust in crates/labiia-atr), the acR prompt the content
+ *    analysis adapts, the providers taken from the Escrita Acadêmica
+ *    extension, and the crates that keep keys, sign in, anonymise and write
+ *    Word files. CC BY 4.0 and MIT both ask for this credit.
  * Licences of R packages are the License field of each package as installed
  * from CRAN; keep them in step with LEXICAL_R_PACKAGES.
  */
@@ -64,4 +69,16 @@ export const R_CREDITS: CreditRow[] = [
   { name: 'jsonlite', get role() { return t('labiia.credits.exchangingDataBetweenRAnd') }, licence: 'MIT' },
   { name: 'png', get role() { return t('labiia.credits.wordCloudImage') }, licence: 'GPL-2 | GPL-3' },
   { name: 'RColorBrewer', get role() { return t('labiia.credits.colourPalettes') }, licence: 'Apache-2.0' }
+]
+
+/** Versions and licences as in resources/ai/analise-tematica-reflexiva/VERSAO.txt,
+ *  the header of labiia/ai/prompts/ac-sistema.md and Cargo.lock. */
+export const AI_CREDITS: CreditRow[] = [
+  { name: 'Análise Temática Reflexiva 2.0.0', get role() { return t('labiia.ai.credits.atrRole') }, licence: 'CC BY 4.0' },
+  { name: 'acR 0.6.1', get role() { return t('labiia.ai.credits.acrRole') }, licence: 'MIT' },
+  { name: 'Escrita Acadêmica', get role() { return t('labiia.ai.credits.writingRole') }, licence: 'MIT' },
+  { name: 'keyring', get role() { return t('labiia.ai.credits.keyringRole') }, licence: 'MIT / Apache-2.0' },
+  { name: 'ring', get role() { return t('labiia.ai.credits.ringRole') }, licence: 'Apache-2.0 AND ISC' },
+  { name: 'fancy-regex, regex', get role() { return t('labiia.ai.credits.regexRole') }, licence: 'MIT, MIT / Apache-2.0' },
+  { name: 'pulldown-cmark', get role() { return t('labiia.ai.credits.pulldownRole') }, licence: 'MIT' }
 ]

@@ -2,6 +2,7 @@ import { useState, useCallback, useRef } from 'react'
 import type { TextSource } from '../../models/types'
 import { Icon, faXmark, faFile, faHeadphones, faVideo, faImage, faGear, faGitMerge, faNotebookPen, faSparkles, SURVEY_ICON, type IconComponent } from '../Icon'
 import { isAnalysisTab, isMapTab, isPreferencesTab, isMergeTab, isAiReviewTab, isQueryBuilderTab, isNotebookTab, mapGuidFromTabId, notebookGuidFromTabId } from '../../utils/tab-ids'
+import { isAiResultsTab } from '../../utils/tab-ids' // labiia_quali: AI Results
 import { useDocumentStore } from '../../stores/document-store'
 import { useRelationshipMapStore } from '../../stores/relationship-map-store'
 import { useAnalysisTabsStore } from '../../stores/analysis-tabs-store'
@@ -98,6 +99,7 @@ export function TabBar({ openTabs, activeTab, sources, onSelectTab, onCloseTab, 
     if (isPreferencesTab(tabId)) return t('tabs.preferences')
     if (isMergeTab(tabId)) return t('tabs.mergeProjects')
     if (isAiReviewTab(tabId)) return t('ai.review.title')
+    if (isAiResultsTab(tabId)) return t('labiia.ai.results.title') // labiia_quali: AI Results
     if (isNotebookTab(tabId)) {
       const guid = notebookGuidFromTabId(tabId)
       return folders.find((f) => f.guid === guid)?.name || t('documents.notebook')
