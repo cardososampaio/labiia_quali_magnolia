@@ -3,7 +3,12 @@
 As novidades do Magnolia, em que o labiia_quali se baseia, estão em
 [CHANGELOG.md](CHANGELOG.md).
 
-## Próxima versão (ainda sem instalador)
+## 0.4.0
+
+Esta versão traz as análises com IA e passa a se basear no Magnolia atual
+(2.3.1 e as correções publicadas depois dela), em vez do Magnolia 2.2. Tudo
+o que já era do labiia_quali continua igual, e as análises léxicas dão os
+mesmos resultados.
 
 ### Novidades
 - **Análises com IA** (aba IA). O labiia_quali conversa sozinho com um
@@ -101,11 +106,6 @@ As novidades do Magnolia, em que o labiia_quali se baseia, estão em
   modelo" na palavra "todo" ("concentram todo o argumento"); só o marcador
   TODO, em maiúsculas, conta como rascunho.
 
-## 0.4.0
-
-Esta versão passa a se basear no Magnolia atual (2.3.1 e as correções
-publicadas depois dela), em vez do Magnolia 2.2. Tudo o que é próprio do
-labiia_quali continua igual.
 
 ### Novidades vindas do Magnolia
 - **Assistência de IA** (aba Análises → Assistência de IA, e Preferências → Assistência de IA).
