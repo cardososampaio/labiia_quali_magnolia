@@ -68,14 +68,18 @@ jobs:
       - name: Wait for this version's Mac check and download its .dmg
         run: |
           VERSION="${TAG#v}"
+          # Only a passing Mac check of this exact commit counts. The run is
+          # looked up by commit and its conclusion checked here, because GitHub's
+          # own "success" filter can leave out a recent passing run and return an
+          # older version's, whose .dmg never matches.
           for i in $(seq 1 28); do
-            RUN=$(gh run list -R "$GITHUB_REPOSITORY" --workflow mac.yml --branch mac --status success --limit 1 --json databaseId -q '.[0].databaseId')
+            RUN=$(gh run list -R "$GITHUB_REPOSITORY" --workflow mac.yml --branch mac --commit "$GITHUB_SHA" --limit 10 --json databaseId,conclusion -q '[.[] | select(.conclusion == "success")][0].databaseId // empty')
             rm -rf dmg
-            if [ -n "$RUN" ] && gh run download "$RUN" -R "$GITHUB_REPOSITORY" -n labiia_quali-mac-dmg -D dmg 2>/dev/null \
+            if [ -n "$RUN" ] && gh run download "$RUN" -R "$GITHUB_REPOSITORY" -n labiia_quali-mac-dmg -D dmg \
                && ls dmg/*"_${VERSION}_"*.dmg >/dev/null 2>&1; then
               echo "Mac check run $RUN"; ls -la dmg; exit 0
             fi
-            echo "no passing Mac check for $VERSION yet; waiting"
+            echo "no passing Mac check of commit $GITHUB_SHA (version $VERSION) yet; waiting (run found: ${RUN:-none})"
             sleep 300
           done
           echo "no passing Mac check for $VERSION"; exit 1
