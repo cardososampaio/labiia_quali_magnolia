@@ -23,6 +23,7 @@ npm run dev                 # abre o programa em modo de desenvolvimento
 npm run typecheck           # tipos da interface e do ajudante
 npx vitest run              # testes da interface e do motor léxico
 cargo test --workspace      # testes do Rust (projetos, livro de códigos, resultados léxicos)
+node scripts/manual-shots/run.mjs   # refaz as telas do manual (manuais/imagens/) com um projeto inventado
 npm run build               # instalador em <pasta de compilação>/release/bundle/nsis/labiia_quali_<versão>_x64-setup.exe (o executável é labiia_quali.exe)
 ```
 
