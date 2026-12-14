@@ -14,6 +14,7 @@ import { Icon, MEMO_POINT_ICON } from '../Icon'
 import { HIGHLIGHT_RADIUS, highlightFill } from '../../utils/code-highlight'
 import { useTranslation } from 'react-i18next'
 import { joinPageText, pageTextContent } from '../../utils/pdf-page-text'
+import { bindPdfSelection, pdfSelectionRects } from '../../labiia/pdf-selection'
 
 // SVG wave underline pattern for memos (matching CodedTextView)
 const MEMO_WAVE = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='2.25'%3E%3Cpath d='M0 2.25 L3 0 L6 2.25 L9 0 L12 2.25' fill='none' stroke='%234a90d9' stroke-width='1'/%3E%3C/svg%3E")`
@@ -99,7 +100,8 @@ export function PdfPageRenderer({
     const textLayer = textLayerRef.current
     if (!textLayer || !range.intersectsNode(textLayer)) return
 
-    const rects = range.getClientRects()
+    // labiia_quali: highlight only selected text when a drag crosses pages.
+    const rects = pdfSelectionRects(range, textLayer)
     const containerRect = container.getBoundingClientRect()
 
     // Collect valid rects relative to container
@@ -177,6 +179,7 @@ export function PdfPageRenderer({
     // would never get its text layer (so no selecting or coding on it).
     let renderTask: { promise: Promise<void>; cancel: () => void } | null = null
     let textLayer: { render: () => Promise<void>; cancel: () => void } | null = null
+    let releaseSelection: (() => void) | undefined
 
     // Mark the page as not-yet-rendered for the duration of this pass.
     // Without this, a scale change leaves `rendered` at true, and the
@@ -252,6 +255,8 @@ export function PdfPageRenderer({
         validIdx++
       }
 
+      // labiia_quali: keep drags through whitespace on the current passage.
+      releaseSelection = bindPdfSelection(textLayerEl)
       setRendered(true)
       onRendered?.()
     }
@@ -267,6 +272,7 @@ export function PdfPageRenderer({
       cancelled = true
       // Cancelling frees the canvas at once, so the next pass can draw.
       renderTask?.cancel()
+      releaseSelection?.()
       textLayer?.cancel()
     }
   }, [pdfDocument, pageNumber, pageTextOffset, scale]) // eslint-disable-line react-hooks/exhaustive-deps

@@ -11,6 +11,7 @@ import { readErrorInfo } from './error-info'
 import { listModels } from './models'
 import { CHATGPT_TOOL_NAMESPACE } from './responses'
 import { isKeyDestination } from './presets'
+import { isRedirect, noRedirect } from './no-redirect'
 import type { ToolSpec } from './types'
 
 export type ProbeFormat = 'top-level-function' | 'namespace' | 'additional-tools'
@@ -57,15 +58,19 @@ async function send(token: string, body: Record<string, unknown>): Promise<Probe
   if (!isKeyDestination('chatgpt', URL)) return { ok: false, status: 0, code: 'destination_refused' }
   let res: Response
   try {
-    res = await fetch(URL, {
-      method: 'POST',
-      headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json', accept: 'text/event-stream' },
-      body: JSON.stringify(body),
-      signal: AbortSignal.timeout(TIMEOUT_MS)
-    })
+    res = await fetch(
+      URL,
+      noRedirect({
+        method: 'POST',
+        headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json', accept: 'text/event-stream' },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(TIMEOUT_MS)
+      })
+    )
   } catch {
     return { ok: false, status: 0, code: 'network_error' }
   }
+  if (isRedirect(res)) return { ok: false, status: res.status, code: 'redirect_refused' }
   if (res.ok) {
     try {
       await res.body?.cancel()

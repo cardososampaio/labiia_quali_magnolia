@@ -12,6 +12,7 @@ pub mod corpus_prep;
 pub mod diagnostics;
 pub mod helper;
 pub mod lexical;
+pub mod mcp_setup;
 pub mod prefs;
 pub mod terms;
 pub mod text_encoding;

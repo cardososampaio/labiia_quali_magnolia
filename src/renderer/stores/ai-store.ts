@@ -88,7 +88,10 @@ export const useAiStore = create<AiState>((set, get) => ({
   setProjectAi: (data) => {
     const sessions = data?.sessions ?? []
     set({
-      appsAllowed: data?.appsAllowed,
+      // labiia_quali: allowing AI apps lasts while the project is open here,
+      // and is not read from the file, so a project received from someone
+      // else, or opened again later, does not let AI apps in by itself.
+      appsAllowed: undefined,
       sessions,
       refs: data?.refs ?? emptyRefs(),
       proposals: data?.proposals ?? [],
@@ -99,15 +102,14 @@ export const useAiStore = create<AiState>((set, get) => ({
   },
 
   projectAi: () => {
-    const { appsAllowed, sessions, refs, proposals, createdCodes, coders } = get()
+    const { sessions, refs, proposals, createdCodes, coders } = get() // labiia_quali: without appsAllowed, not written to the file (see setProjectAi)
     const passages = Object.entries(refs.passages)
     const kept = passages.length <= KEPT_PASSAGES ? refs : { ...refs, passages: Object.fromEntries(passages.slice(-KEPT_PASSAGES)) }
-    return { appsAllowed, sessions, refs: kept, proposals, createdCodes, ...(coders?.length ? { coders } : {}) }
+    return { sessions, refs: kept, proposals, createdCodes, ...(coders?.length ? { coders } : {}) }
   },
 
   allowApps: (allowed) => {
-    set({ appsAllowed: allowed || undefined, appRequest: null })
-    useProjectStore.getState().markDirty()
+    set({ appsAllowed: allowed || undefined, appRequest: null }) // labiia_quali: the file does not change (see setProjectAi)
   },
 
   setAppRequest: (name) => set({ appRequest: name }),

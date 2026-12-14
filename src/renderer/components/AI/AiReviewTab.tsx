@@ -102,6 +102,7 @@ export function AiReviewTab({ onClose }: { onClose: () => void }) {
               <div style={{ flex: 1 }}>
                 <strong style={{ color: 'var(--text-primary)' }}>{appRequest ? t('ai.pane.appAsks', { name: appRequest }) : t('ai.pane.appsTitle')}</strong>
                 <p style={{ margin: '4px 0 0' }}>{t('ai.pane.responsibility')}</p>
+                <p style={{ margin: '4px 0 0' }}>{t('labiia.mcp.sharedNote')}</p>{/* labiia_quali: what the app reads goes on to its AI service */}
               </div>
               {appRequest && <button type="button" className="secondary" onClick={() => useAiStore.getState().setAppRequest(null)}>{t('ai.pane.notNow')}</button>}
               <button type="button" onClick={() => useAiStore.getState().allowApps(true)}>{t('ai.pane.allowApps')}</button>

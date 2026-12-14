@@ -2373,7 +2373,8 @@
         "modelNotFound": "The service does not offer this model.",
         "failed": "The connection test did not work.",
         "goPathMissing": "OpenCode Go did not answer at the address the program uses for its models. The service is experimental and may have changed; try again later or use another service.",
-        "ollamaNoTools": "Ollama refused the request. This model may not support tools, which the analysis needs; choose a model that supports tools."
+        "ollamaNoTools": "Ollama refused the request. This model may not support tools, which the analysis needs; choose a model that supports tools.",
+        "redirectRefused": "The service answered with a redirect to another address. The program does not follow redirects in these requests, so that the key and the research text are not sent anywhere else. Try again later; if it keeps happening, check the connection or use another service."
       },
       "oneRunAtATime": "Another AI analysis is running. Wait for it to end, or pause it, before starting this one.",
       "export": {
@@ -2618,7 +2619,7 @@
         "part": "Part {{n}} of {{total}}",
         "readFailed": "The file could not be read.",
         "loading": "Loading…",
-        "cancelConfirm": "End this analysis for good? A cancelled analysis cannot be resumed; the files it already wrote are kept. To stop for now and continue later, use Pause.",
+        "cancelConfirm": "End this analysis for good? A cancelled analysis cannot be resumed; the files it already wrote are kept. To stop for now and continue later, use Pause. A request to the model already under way may still be charged by the service.",
         "cancelConfirmOk": "End analysis",
         "deleteRunning": "This analysis is running. Pause or cancel it before deleting it."
       },
@@ -3677,6 +3678,55 @@
         "notFound_one": "{{count}} highlight was not found in the PDF's text (a scanned PDF, for example) and was not imported.",
         "notFound_other": "{{count}} highlights were not found in the PDF's text (a scanned PDF, for example) and were not imported.",
         "none": "No highlight from Zotero came in."
+      }
+    },
+    "mcp": {
+      "title": "Connection with AI apps on this computer",
+      "mark": {
+        "ok": "Done:",
+        "problem": "Problem:",
+        "pending": "Waiting:"
+      },
+      "step": {
+        "serviceOn": "labiia_quali's local service is running.",
+        "serviceOff": "labiia_quali's local service did not start. Turn AI apps off and on again; if it keeps happening, copy the report in Start → Program diagnostics.",
+        "serviceNoAddress": "labiia_quali's local service could not write its address in the program's data folder (an antivirus may be blocking it).",
+        "addressFound": "The connector finds the address of this labiia_quali.",
+        "addressMissing": "The connector does not find the address of this labiia_quali.",
+        "addressOtherFolder": "The connector looks for the address in another folder than this labiia_quali uses (LABIIA_DATA_DIR differs between them), so it would not reach this window.",
+        "answers": "labiia_quali answers at that address.",
+        "noAnswer": "Nothing answers at that address yet.",
+        "appReached": "An AI app last reached labiia_quali at {{time}}.",
+        "appPending": "Whether an AI app reaches labiia_quali is only known when one makes a request. Ask your AI app something about the open project."
+      },
+      "registration": {
+        "unreadable": "Claude Desktop's settings could not be read (an antivirus may be blocking them).",
+        "badSettings": "Claude Desktop's settings are not valid, so labiia_quali leaves them as they are. Correct them in Claude Desktop, or add labiia_quali by hand (see Other apps).",
+        "missing": "labiia_quali is not in Claude Desktop yet.",
+        "current": "Claude Desktop starts this labiia_quali's connector.",
+        "otherProgram": "Claude Desktop starts the connector of another copy of labiia_quali. To use this one, point Claude Desktop at it.",
+        "programMissing": "Claude Desktop points at a labiia_quali program that is no longer there, so it cannot start the connector. Point it at this labiia_quali."
+      },
+      "checkAgain": "Check again",
+      "add": "Add labiia_quali to Claude Desktop",
+      "fix": "Point Claude Desktop at this labiia_quali",
+      "remove": "Remove labiia_quali from Claude Desktop",
+      "devBuild": "This is a development build of labiia_quali, which changes with each build, so it does not add itself to Claude Desktop. Use the installed labiia_quali for that.",
+      "sharedNote": "What an AI app reads from the project goes on to the AI service that app uses, under that service's terms.",
+      "outcome": {
+        "added": "Done. Close Claude Desktop completely and open it again for labiia_quali to appear among its connectors. A copy of its settings as they were is kept beside them.",
+        "alreadyCurrent": "Claude Desktop already starts this labiia_quali; nothing was changed. If it still does not appear, close Claude Desktop completely and open it again.",
+        "removed": "Removed. Claude Desktop's other connectors and settings stay as they were. Close and open Claude Desktop again.",
+        "notPresent": "labiia_quali was not in Claude Desktop.",
+        "devBuild": "A development build does not add itself to Claude Desktop. Use the installed labiia_quali.",
+        "noClaudeDesktop": "Claude Desktop is not installed on this computer.",
+        "badClaudeSettings": "Claude Desktop's settings are not valid, so labiia_quali left them as they were.",
+        "unreadableClaudeSettings": "Claude Desktop's settings could not be read, so labiia_quali left them as they were.",
+        "changedMeanwhile": "Claude Desktop changed its settings at the same moment, so labiia_quali left them as they were. Try again.",
+        "verifyFailed": "The change could not be confirmed, so Claude Desktop's settings were put back as they were.",
+        "backupFailed": "labiia_quali could not keep a copy of Claude Desktop's settings, so it did not change them.",
+        "writeFailed": "labiia_quali could not write Claude Desktop's settings, so they stay as they were.",
+        "failed": "labiia_quali could not change Claude Desktop's settings ({{detail}})."
       }
     }
   }

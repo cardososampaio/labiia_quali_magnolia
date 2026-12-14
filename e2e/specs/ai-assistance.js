@@ -49,7 +49,8 @@ async function spec(t) {
   { const box = [...review.querySelectorAll('[role="alert"]')][0]; const close = [...review.querySelectorAll('button')].find((b) => b.textContent === 'Close'); const scroller = box?.closest('div[style*="overflow-y: auto"]'); const bar = scroller ? scroller.offsetWidth - scroller.clientWidth : 0; t.check('the box lines up with the heading (allowing for a scrollbar beside it)', !!box && !!close && Math.abs(box.getBoundingClientRect().right + bar - close.getBoundingClientRect().right) < 2, `${box?.getBoundingClientRect().right} + ${bar} vs ${close?.getBoundingClientRect().right}`) }
   ;[...review.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Allow')?.click()
   await t.sleep(50)
-  t.check('allowing is kept with the project', ai.getState().projectAi().appsAllowed === true)
+  // labiia_quali: allowing lasts while the project is open, and is not saved in its file.
+  t.check('allowing lasts while the project is open, and is not saved in it', ai.getState().appsAllowed === true && ai.getState().projectAi().appsAllowed === undefined)
 
   // Closed, it opens again from View → AI Assistance.
   docs.getState().closeTab((await t.module('utils/tab-ids')).AI_REVIEW_TAB_ID)

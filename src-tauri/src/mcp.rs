@@ -94,6 +94,7 @@ pub fn set_enabled(app: &AppHandle, on: bool) {
         Ok(s) => s,
         Err(e) => {
             log::warn!("AI apps: couldn't listen: {e}");
+            crate::labiia::mcp_setup::note_listen(Err("bindFailed")); // labiia_quali: shown in Preferences
             return;
         }
     };
@@ -102,8 +103,10 @@ pub fn set_enabled(app: &AppHandle, on: bool) {
     let token = random_token();
     if write_endpoint(port, &token).is_err() {
         log::warn!("AI apps: couldn't write {ENDPOINT_FILE}");
+        crate::labiia::mcp_setup::note_listen(Err("endpointWriteFailed")); // labiia_quali: shown in Preferences
         return;
     }
+    crate::labiia::mcp_setup::note_listen(Ok(())); // labiia_quali: shown in Preferences
     let app = app.clone();
     let tok = token;
     let task = tauri::async_runtime::spawn(async move {
@@ -125,6 +128,11 @@ pub fn set_enabled(app: &AppHandle, on: bool) {
         }
     });
     *l = Some(Listener { task });
+}
+
+/// labiia_quali: whether the listener is running, for Preferences.
+pub(crate) fn is_listening() -> bool {
+    listener().lock().unwrap().is_some()
 }
 
 /// Magnolia is quitting: stop listening, and remove `mcp.json` — but only
@@ -185,6 +193,7 @@ async fn call_window(app: &AppHandle, req: Value) -> Value {
     let Some(window) = app.get_webview_window(crate::windows::MAIN) else {
         return json!({ "content": "labiia_quali has no project window open.", "isError": true });
     };
+    crate::labiia::mcp_setup::note_app_call(); // labiia_quali: shown in Preferences
     let call_id = uuid::Uuid::new_v4().to_string();
     let (tx, rx) = tokio::sync::oneshot::channel();
     waiting().lock().unwrap().insert(call_id.clone(), tx);
@@ -220,7 +229,7 @@ pub async fn mcp_set_enabled(app: AppHandle, enabled: bool) {
 }
 
 /// The command an AI app runs to start the connector.
-fn connector_command() -> Result<String, String> {
+pub(crate) fn connector_command() -> Result<String, String> { // labiia_quali: pub(crate), for labiia/mcp_setup.rs
     // Run from an AppImage, this executable lives in a temporary mount
     // (/tmp/.mount_…) that goes when Magnolia quits, so an AI app given
     // that path couldn't start the connector after a restart. The AppImage
@@ -239,7 +248,7 @@ pub async fn mcp_connector_settings() -> Result<Value, String> {
 }
 
 /// Claude Desktop's settings file, where it has one.
-fn claude_desktop_config() -> Option<PathBuf> {
+pub(crate) fn claude_desktop_config() -> Option<PathBuf> { // labiia_quali: pub(crate), for labiia/mcp_setup.rs
     #[cfg(target_os = "macos")]
     return dirs::home_dir().map(|h| h.join("Library/Application Support/Claude/claude_desktop_config.json"));
     #[cfg(target_os = "windows")]
@@ -293,33 +302,12 @@ fn claude_dir_under(parent: PathBuf, inside: impl Fn(PathBuf) -> PathBuf) -> Opt
 }
 
 /// Add Magnolia to Claude Desktop's settings (keeping everything else in
-/// them, and a copy of them as they were). Returns the file changed.
+/// them, and a copy of them as they were).
 #[tauri::command]
 pub async fn mcp_add_to_claude_desktop() -> Result<String, String> {
-    let path = claude_desktop_config().ok_or("noClaudeDesktop")?;
-    let dir = path.parent().ok_or("noClaudeDesktop")?;
-    if !dir.exists() {
-        return Err("noClaudeDesktop".into());
-    }
-    let mut config: Value = match std::fs::read_to_string(&path) {
-        Ok(text) if !text.trim().is_empty() => {
-            serde_json::from_str(&text).map_err(|_| "badClaudeSettings".to_string())?
-        }
-        _ => json!({}),
-    };
-    if !config.is_object() {
-        return Err("badClaudeSettings".into());
-    }
-    if path.exists() {
-        let _ = std::fs::copy(&path, path.with_extension("json.before-magnolia"));
-    }
-    if !config["mcpServers"].is_object() {
-        config["mcpServers"] = json!({});
-    }
-    config["mcpServers"][crate::labiia::MCP_SERVER_NAME] = json!({ "command": connector_command()?, "args": ["--mcp"] });
-    let text = serde_json::to_string_pretty(&config).map_err(|e| e.to_string())?;
-    std::fs::write(&path, text).map_err(|e| e.to_string())?;
-    Ok(path.to_string_lossy().into_owned())
+    // labiia_quali: checked, kept recoverable, replaced in one step and
+    // read back; an entry already right is not rewritten (labiia/mcp_setup.rs).
+    crate::labiia::mcp_setup::add_to_claude_desktop().map(str::to_string)
 }
 
 /// Whether Claude Desktop is on this computer (its settings folder exists).
@@ -332,7 +320,11 @@ pub async fn mcp_claude_desktop_found() -> bool {
 
 /// Magnolia's data folder, without the app running (as storage::init
 /// finds it).
-fn data_dir() -> Option<PathBuf> {
+pub(crate) fn data_dir() -> Option<PathBuf> { // labiia_quali: pub(crate), for labiia/mcp_setup.rs
+    // labiia_quali: only in tests. A MAGNOLIA_MCP_DIR left in the
+    // environment for Magnolia would otherwise send labiia_quali's calls to
+    // Magnolia's window.
+    #[cfg(test)]
     if let Some(d) = std::env::var_os("MAGNOLIA_MCP_DIR") {
         return Some(d.into());
     }
@@ -347,6 +339,7 @@ fn data_dir() -> Option<PathBuf> {
 
 /// Run as the connector: MCP over stdin/stdout until the AI app closes it.
 pub fn run_connector() {
+    crate::labiia::mcp_setup::connector_log("started"); // labiia_quali: steps in the AI app's log
     let session = uuid::Uuid::new_v4().to_string();
     let mut client = String::from("An AI app");
     let stdin = std::io::stdin();
@@ -377,7 +370,9 @@ fn handle(msg: &Value, session: &str, client: &mut String) -> Option<Value> {
             if let Some(name) = msg["params"]["clientInfo"]["name"].as_str() {
                 *client = name.to_string();
             }
-            let version = msg["params"]["protocolVersion"].as_str().unwrap_or("2025-06-18");
+            // labiia_quali: a version this connector speaks, never just the one asked.
+            let version = crate::labiia::mcp_setup::protocol_version(msg["params"]["protocolVersion"].as_str());
+            crate::labiia::mcp_setup::connector_log(&format!("initialize: protocol {version}"));
             json!({
                 "protocolVersion": version,
                 "capabilities": { "tools": { "listChanged": false } },
@@ -390,7 +385,9 @@ fn handle(msg: &Value, session: &str, client: &mut String) -> Option<Value> {
         "tools/call" => {
             let name = msg["params"]["name"].as_str().unwrap_or("");
             let input = msg["params"].get("arguments").cloned().unwrap_or_else(|| json!({}));
+            let started = std::time::Instant::now();
             let answer = forward(session, client, name, &input);
+            crate::labiia::mcp_setup::log_call(name, &answer, started.elapsed()); // labiia_quali: steps in the AI app's log
             json!({
                 "content": [{ "type": "text", "text": answer["content"].as_str().unwrap_or("") }],
                 "isError": answer["isError"].as_bool().unwrap_or(false),
@@ -420,13 +417,13 @@ fn forward(session: &str, client: &str, name: &str, input: &Value) -> Value {
     // left by a Magnolia that didn't quit cleanly.
     let Ok(port) = u16::try_from(port) else { return not_running };
     let Ok(mut sock) = std::net::TcpStream::connect_timeout(&([127, 0, 0, 1], port).into(), Duration::from_secs(3)) else {
-        return not_running;
+        return crate::labiia::mcp_setup::stale_address(); // labiia_quali: told apart from "not allowed"
     };
     let _ = sock.set_read_timeout(Some(CALL_TIMEOUT + Duration::from_secs(5)));
     let _ = sock.set_write_timeout(Some(Duration::from_secs(10)));
     let req = json!({ "token": endpoint["token"], "session": session, "client": client, "name": name, "input": input });
     if writeln!(sock, "{req}").is_err() {
-        return not_running;
+        return crate::labiia::mcp_setup::stale_address(); // labiia_quali: told apart from "not allowed"
     }
     // From a stale file, some other program may have the port now: read no
     // more than an answer could be.
@@ -434,7 +431,8 @@ fn forward(session: &str, client: &str, name: &str, input: &Value) -> Value {
     if BufReader::new(std::io::Read::take(sock, 64 << 20)).read_line(&mut line).is_err() || line.trim().is_empty() {
         return json!({ "content": "labiia_quali didn't answer.", "isError": true });
     }
-    serde_json::from_str(&line).unwrap_or_else(|_| json!({ "content": "labiia_quali's answer couldn't be read.", "isError": true }))
+    let answer = serde_json::from_str(&line).unwrap_or_else(|_| json!({ "content": "labiia_quali's answer couldn't be read.", "isError": true }));
+    crate::labiia::mcp_setup::explain_refusal(answer) // labiia_quali: an out-of-date address says so
 }
 
 #[cfg(test)]

@@ -12,6 +12,7 @@ import { credential } from './credential'
 import { readErrorInfo } from './error-info'
 import { AuthError, LimitError, ProviderError, describe } from './errors'
 import { GO_BASE } from './presets'
+import { noRedirect, refuseRedirect } from './no-redirect'
 import { isObject } from './stream'
 
 export const GO_MODELS_URL = `${GO_BASE}/v1/models`
@@ -41,15 +42,19 @@ export function goHeaders(sessionId?: string): Record<string, string> {
 export async function goGet(url: string, secret: string, signal?: AbortSignal, sessionId?: string): Promise<unknown> {
   let res: Response
   try {
-    res = await fetch(url, {
-      method: 'GET',
-      headers: { authorization: `Bearer ${secret}`, accept: 'application/json', ...goHeaders(sessionId) },
-      signal: signal ?? AbortSignal.timeout(GO_TIMEOUT_MS)
-    })
+    res = await fetch(
+      url,
+      noRedirect({
+        method: 'GET',
+        headers: { authorization: `Bearer ${secret}`, accept: 'application/json', ...goHeaders(sessionId) },
+        signal: signal ?? AbortSignal.timeout(GO_TIMEOUT_MS)
+      })
+    )
   } catch (err) {
     if (signal?.aborted) throw err
     throw new ProviderError('opencode-go: network_error', { code: 'network_error' })
   }
+  refuseRedirect('opencode-go', res)
   if (!res.ok) {
     const info = await readErrorInfo(res)
     const message = describe('opencode-go', res.status, info.code)

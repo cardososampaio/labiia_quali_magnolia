@@ -1,0 +1,549 @@
+//! labiia_quali's side of the AI-app connector (`mcp.rs`):
+//!
+//! - whether Claude Desktop's settings start *this* program's connector, so
+//!   Preferences can tell an entry that works from one left by another copy
+//!   of the program (a development build, a moved or removed installation);
+//! - adding or removing that entry without losing anything else in the
+//!   file: an unreadable file is left as it is, a copy is kept before any
+//!   change, the new file replaces the old in one step and is read back,
+//!   and an entry that is already right is not rewritten;
+//! - the state of the local connection as the researcher sees it, step by
+//!   step, without the address's token or any project content.
+
+use serde::Serialize;
+use serde_json::{Value, json};
+use std::path::{Path, PathBuf};
+use std::sync::Mutex;
+
+/// The arguments that start the connector.
+const ARGS: [&str; 1] = ["--mcp"];
+
+/// The copy of Claude Desktop's settings kept before labiia_quali changes
+/// them, beside the file.
+const BACKUP_SUFFIX: &str = "before-labiia_quali";
+
+/// What Claude Desktop's settings say about labiia_quali.
+#[derive(Serialize, Debug, PartialEq, Eq, Clone, Copy)]
+#[serde(rename_all = "camelCase")]
+pub enum Registration {
+    /// Claude Desktop's settings folder is not on this computer.
+    NoClaude,
+    /// The settings could not be read (permission, antivirus).
+    Unreadable,
+    /// The settings are not valid JSON; labiia_quali does not touch them.
+    BadSettings,
+    /// No labiia_quali entry.
+    Missing,
+    /// The entry starts this program's connector.
+    Current,
+    /// The entry starts another copy of labiia_quali that exists.
+    OtherProgram,
+    /// The entry starts a program that is no longer there, so Claude
+    /// Desktop cannot start the connector.
+    ProgramMissing,
+}
+
+/// Whether two program paths name the same file. Windows paths ignore case.
+fn same_program(a: &str, b: &str) -> bool {
+    let norm = |s: &str| s.replace('/', "\\");
+    if cfg!(windows) { norm(a).eq_ignore_ascii_case(&norm(b)) } else { a == b }
+}
+
+fn entry_of(config: &Value) -> Option<&Value> {
+    config.get("mcpServers")?.get(crate::labiia::MCP_SERVER_NAME)
+}
+
+fn starts(entry: &Value, program: &str) -> bool {
+    let args_ok = entry["args"].as_array().is_some_and(|a| a.len() == ARGS.len() && a.iter().zip(ARGS).all(|(x, y)| x == y));
+    args_ok && entry["command"].as_str().is_some_and(|c| same_program(c, program))
+}
+
+/// Reads the settings. `Ok(None)` when the file does not exist yet.
+fn read_settings(path: &Path) -> Result<Option<(Vec<u8>, Value)>, Registration> {
+    let bytes = match std::fs::read(path) {
+        Ok(b) => b,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(_) => return Err(Registration::Unreadable),
+    };
+    let text = String::from_utf8_lossy(&bytes);
+    let value = if text.trim().is_empty() { json!({}) } else { serde_json::from_str(&text).map_err(|_| Registration::BadSettings)? };
+    let servers_ok = value.get("mcpServers").is_none_or(Value::is_object);
+    if !value.is_object() || !servers_ok {
+        return Err(Registration::BadSettings);
+    }
+    Ok(Some((bytes, value)))
+}
+
+/// What the settings at `path` (Claude Desktop's, if it has a folder) say
+/// about the connector of `program`.
+pub fn registration(path: Option<&Path>, program: &str) -> Registration {
+    let Some(path) = path.filter(|p| p.parent().is_some_and(Path::is_dir)) else { return Registration::NoClaude };
+    let config = match read_settings(path) {
+        Ok(Some((_, v))) => v,
+        Ok(None) => return Registration::Missing,
+        Err(state) => return state,
+    };
+    let Some(entry) = entry_of(&config).filter(|e| e.is_object()) else { return Registration::Missing };
+    if starts(entry, program) {
+        return Registration::Current;
+    }
+    match entry["command"].as_str() {
+        Some(c) if Path::new(c).is_file() => Registration::OtherProgram,
+        _ => Registration::ProgramMissing,
+    }
+}
+
+fn with_suffix(path: &Path, suffix: &str) -> PathBuf {
+    let mut name = path.file_name().unwrap_or_default().to_os_string();
+    name.push(".");
+    name.push(suffix);
+    path.with_file_name(name)
+}
+
+/// Writes `config` over `path` in one step, after keeping a copy of
+/// `original`, and only if nobody changed the file since it was read.
+/// Read back afterwards; if it does not hold what was meant, the original
+/// is put back.
+fn replace_settings(path: &Path, original: Option<&[u8]>, config: &Value, holds: impl Fn(&Value) -> bool) -> Result<(), String> {
+    if let Some(bytes) = original {
+        std::fs::write(with_suffix(path, BACKUP_SUFFIX), bytes).map_err(|_| "backupFailed".to_string())?;
+    }
+    let text = serde_json::to_string_pretty(config).map_err(|_| "writeFailed".to_string())?;
+    let tmp = with_suffix(path, "labiia_quali-tmp");
+    let write = || -> std::io::Result<()> {
+        use std::io::Write;
+        let mut f = std::fs::File::create(&tmp)?;
+        f.write_all(text.as_bytes())?;
+        f.sync_all()
+    };
+    if write().is_err() {
+        let _ = std::fs::remove_file(&tmp);
+        return Err("writeFailed".into());
+    }
+    // Claude Desktop may have saved its own settings meanwhile: theirs win.
+    let now = std::fs::read(path).ok();
+    if now.as_deref() != original {
+        let _ = std::fs::remove_file(&tmp);
+        return Err("changedMeanwhile".into());
+    }
+    if std::fs::rename(&tmp, path).is_err() {
+        let _ = std::fs::remove_file(&tmp);
+        return Err("writeFailed".into());
+    }
+    match read_settings(path) {
+        Ok(Some((_, v))) if holds(&v) => Ok(()),
+        _ => {
+            match original {
+                Some(bytes) => {
+                    let _ = std::fs::write(path, bytes);
+                }
+                None => {
+                    let _ = std::fs::remove_file(path);
+                }
+            }
+            Err("verifyFailed".into())
+        }
+    }
+}
+
+fn settings_for_change(path: &Path) -> Result<(Option<Vec<u8>>, Value), String> {
+    if !path.parent().is_some_and(Path::is_dir) {
+        return Err("noClaudeDesktop".into());
+    }
+    match read_settings(path) {
+        Ok(Some((bytes, v))) => Ok((Some(bytes), v)),
+        Ok(None) => Ok((None, json!({}))),
+        Err(Registration::Unreadable) => Err("unreadableClaudeSettings".into()),
+        Err(_) => Err("badClaudeSettings".into()),
+    }
+}
+
+/// Points labiia_quali's entry in the settings at `program`, keeping every
+/// other entry and setting. `alreadyCurrent` when nothing had to change.
+pub fn register(path: &Path, program: &str) -> Result<&'static str, String> {
+    let (original, mut config) = settings_for_change(path)?;
+    if entry_of(&config).is_some_and(|e| starts(e, program)) {
+        return Ok("alreadyCurrent");
+    }
+    if config.get("mcpServers").is_none() {
+        config["mcpServers"] = json!({});
+    }
+    config["mcpServers"][crate::labiia::MCP_SERVER_NAME] = json!({ "command": program, "args": ARGS });
+    replace_settings(path, original.as_deref(), &config, |v| entry_of(v).is_some_and(|e| starts(e, program)))?;
+    Ok("added")
+}
+
+/// Takes labiia_quali's entry out of the settings, and nothing else.
+pub fn unregister(path: &Path) -> Result<&'static str, String> {
+    let (original, mut config) = settings_for_change(path)?;
+    let removed = config.get_mut("mcpServers").and_then(Value::as_object_mut).and_then(|s| s.shift_remove(crate::labiia::MCP_SERVER_NAME));
+    if removed.is_none() {
+        return Ok("notPresent");
+    }
+    replace_settings(path, original.as_deref(), &config, |v| entry_of(v).is_none())?;
+    Ok("removed")
+}
+
+// ─── The local connection, step by step ──────────────────────────────
+
+#[derive(Default)]
+struct Seen {
+    /// Why the listener could not start, if it could not.
+    listen_error: Option<&'static str>,
+    /// When an AI app last reached the window.
+    last_app_call: Option<String>,
+}
+
+fn seen() -> &'static Mutex<Seen> {
+    static S: std::sync::OnceLock<Mutex<Seen>> = std::sync::OnceLock::new();
+    S.get_or_init(Default::default)
+}
+
+/// The listener started (`Ok`) or could not (`Err` with its reason).
+pub fn note_listen(outcome: Result<(), &'static str>) {
+    seen().lock().unwrap().listen_error = outcome.err();
+}
+
+/// An AI app's call reached the window.
+pub fn note_app_call() {
+    seen().lock().unwrap().last_app_call = Some(chrono::Local::now().to_rfc3339());
+}
+
+/// Whether something answers on `port` as labiia_quali's listener does:
+/// a call without the token is refused with a line of JSON.
+fn answers(port: u16) -> bool {
+    use std::io::{BufRead, Write};
+    let Ok(mut sock) = std::net::TcpStream::connect_timeout(&([127, 0, 0, 1], port).into(), std::time::Duration::from_secs(2)) else {
+        return false;
+    };
+    let _ = sock.set_read_timeout(Some(std::time::Duration::from_secs(3)));
+    if writeln!(sock, "{}", json!({ "token": "" })).is_err() {
+        return false;
+    }
+    let mut line = String::new();
+    std::io::BufReader::new(std::io::Read::take(sock, 4096)).read_line(&mut line).is_ok()
+        && serde_json::from_str::<Value>(&line).is_ok_and(|v| v["isError"] == true)
+}
+
+/// The port in an `mcp.json`, if it holds one.
+fn endpoint_port(dir: &Path) -> Option<u16> {
+    let text = std::fs::read_to_string(dir.join("mcp.json")).ok()?;
+    let v: Value = serde_json::from_str(&text).ok()?;
+    u16::try_from(v["port"].as_u64()?).ok()
+}
+
+/// Each step of the connection the program can check by itself. The last
+/// one, an AI app reaching the program, is only known after a real call.
+#[derive(Serialize, Debug)]
+#[serde(rename_all = "camelCase")]
+pub struct McpStatus {
+    pub enabled: bool,
+    pub listening: bool,
+    pub listen_error: Option<&'static str>,
+    /// The connector reads the address from the folder the program wrote it to.
+    pub same_folder: bool,
+    pub endpoint_found: bool,
+    pub reachable: bool,
+    pub registration: Registration,
+    pub dev_build: bool,
+    pub last_app_call: Option<String>,
+}
+
+pub fn status(listening: bool, app_dir: &Path, connector_dir: Option<&Path>, claude: Option<&Path>, program: &str) -> McpStatus {
+    let enabled = crate::storage::load_preferences().get("aiAppsEnabled") == Some(&Value::Bool(true));
+    let same_folder = connector_dir.is_some_and(|d| d == app_dir);
+    let port = connector_dir.and_then(endpoint_port);
+    let s = seen().lock().unwrap();
+    McpStatus {
+        enabled,
+        listening,
+        listen_error: if listening { None } else { s.listen_error },
+        same_folder,
+        endpoint_found: port.is_some(),
+        reachable: port.is_some_and(answers),
+        registration: registration(claude, program),
+        dev_build: cfg!(debug_assertions),
+        last_app_call: s.last_app_call.clone(),
+    }
+}
+
+/// Claude Desktop's settings and this program's connector command.
+fn claude_and_program() -> Result<(PathBuf, String), String> {
+    let path = crate::mcp::claude_desktop_config().ok_or("noClaudeDesktop")?;
+    Ok((path, crate::mcp::connector_command()?))
+}
+
+/// Preferences → "Add to Claude Desktop". A development build does not
+/// register itself: its program is replaced or removed with each build, and
+/// an entry pointing at it leaves Claude Desktop unable to start the
+/// connector once it is gone.
+pub fn add_to_claude_desktop() -> Result<&'static str, String> {
+    if cfg!(debug_assertions) {
+        return Err("devBuild".into());
+    }
+    let (path, program) = claude_and_program()?;
+    register(&path, &program)
+}
+
+/// Preferences → "Remove from Claude Desktop": takes out only labiia_quali's entry.
+#[tauri::command]
+pub async fn mcp_remove_from_claude_desktop() -> Result<String, String> {
+    let path = crate::mcp::claude_desktop_config().ok_or("noClaudeDesktop")?;
+    unregister(&path).map(str::to_string)
+}
+
+/// Preferences → AI Assistance: each step of the connection the program can
+/// check by itself.
+#[tauri::command]
+pub async fn mcp_status() -> Result<McpStatus, String> {
+    let claude = crate::mcp::claude_desktop_config();
+    let program = crate::mcp::connector_command().unwrap_or_default();
+    let connector_dir = crate::mcp::data_dir();
+    Ok(status(
+        crate::mcp::is_listening(),
+        crate::storage::user_data_dir(),
+        connector_dir.as_deref(),
+        claude.as_deref(),
+        &program,
+    ))
+}
+
+// ─── In the connector, started by the AI app ─────────────────────────
+
+/// Protocol versions this connector speaks, newest first. It only offers
+/// tools, which these versions describe the same way.
+const PROTOCOL_VERSIONS: [&str; 4] = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
+
+/// The version to answer `initialize` with: the one asked, if spoken here,
+/// otherwise the newest, as the protocol's lifecycle says, so the app can
+/// tell it does not speak this one instead of being told it does.
+pub fn protocol_version(asked: Option<&str>) -> &'static str {
+    asked.and_then(|a| PROTOCOL_VERSIONS.iter().find(|v| **v == a).copied()).unwrap_or(PROTOCOL_VERSIONS[0])
+}
+
+/// A line in the AI app's log of this connector (its standard error, which
+/// Claude Desktop keeps as `mcp-server-labiia_quali.log`). Only the step,
+/// its kind and how long it took: never a path, a project, a document or the
+/// address's token.
+pub fn connector_log(line: &str) {
+    use std::io::Write;
+    let _ = writeln!(std::io::stderr(), "labiia_quali {} connector: {line}", env!("CARGO_PKG_VERSION"));
+}
+
+/// The kind of answer a tool call got, for the log.
+fn answer_kind(answer: &Value) -> &'static str {
+    if answer["isError"] != true {
+        return "ok";
+    }
+    let text = answer["content"].as_str().unwrap_or("");
+    [
+        ("labiia_quali isn't open", "program closed or AI apps not allowed"),
+        ("labiia_quali isn't running", "out-of-date address"),
+        ("labiia_quali refused", "address token refused"),
+        ("No project is open", "no project open"),
+        ("The user hasn't yet let", "waiting for the user to allow the project"),
+        ("labiia_quali didn't answer in time", "window did not answer in time"),
+        ("labiia_quali didn't answer", "no answer"),
+        ("labiia_quali has no project window", "no project window"),
+    ]
+    .iter()
+    .find(|(start, _)| text.starts_with(start))
+    .map_or("tool error", |(_, kind)| kind)
+}
+
+/// Logs one tool call: its name if it is one of the tools, the kind of
+/// answer and the time taken.
+pub fn log_call(name: &str, answer: &Value, took: std::time::Duration) {
+    let known: Vec<Value> = serde_json::from_str(include_str!("../../../src/renderer/utils/ai/tool-specs.json")).unwrap_or_default();
+    let name = if known.iter().any(|t| t["name"] == name) { name } else { "(unknown tool)" };
+    connector_log(&format!("tools/call {name}: {} in {} ms", answer_kind(answer), took.as_millis()));
+}
+
+/// The address in `mcp.json` led nowhere: the program is closed but did
+/// not tidy up when it quit, or it stopped listening.
+pub fn stale_address() -> Value {
+    json!({
+        "content": "labiia_quali isn't running: the address it left is out of date (it may have closed without tidying up). Ask the user to open labiia_quali and their project; if it is already open, to turn AI apps off and on again in its Preferences (Preferências → Assistência de IA), then try again.",
+        "isError": true
+    })
+}
+
+/// The listener refuses a call whose token is not the one it wrote: the
+/// address read was left by an earlier start of the program.
+pub fn explain_refusal(answer: Value) -> Value {
+    if answer["content"] == "Refused." && answer["isError"] == true {
+        return json!({
+            "content": "labiia_quali refused this call: the address the connector read is out of date. Ask the user to close and reopen labiia_quali, then try again.",
+            "isError": true
+        });
+    }
+    answer
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_protocol_version_is_one_this_connector_speaks() {
+        assert_eq!(protocol_version(Some("2025-06-18")), "2025-06-18");
+        assert_eq!(protocol_version(Some("2024-11-05")), "2024-11-05");
+        assert_eq!(protocol_version(Some("2099-01-01")), "2025-11-25");
+        assert_eq!(protocol_version(None), "2025-11-25");
+    }
+
+    #[test]
+    fn each_failure_has_its_own_kind_in_the_log() {
+        assert_eq!(answer_kind(&json!({ "content": "D1 | x", "isError": false })), "ok");
+        assert_eq!(answer_kind(&stale_address()), "out-of-date address");
+        assert_eq!(answer_kind(&explain_refusal(json!({ "content": "Refused.", "isError": true }))), "address token refused");
+        assert_eq!(answer_kind(&json!({ "content": "labiia_quali didn't answer in time.", "isError": true })), "window did not answer in time");
+        assert_eq!(answer_kind(&json!({ "content": "Unknown tool", "isError": true })), "tool error");
+        // A tool's own answer that happens to read "Refused." is not touched.
+        assert_eq!(explain_refusal(json!({ "content": "Refused.", "isError": false }))["content"], "Refused.");
+    }
+
+    struct Dir(PathBuf);
+    impl Drop for Dir {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+    fn temp() -> (Dir, PathBuf) {
+        let dir = std::env::temp_dir().join(format!("labiia-mcp-setup-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let file = dir.join("claude_desktop_config.json");
+        (Dir(dir), file)
+    }
+    fn program_in(dir: &Path) -> String {
+        let exe = dir.join("Programas com acento é espaço").join("labiia_quali.exe");
+        std::fs::create_dir_all(exe.parent().unwrap()).unwrap();
+        std::fs::write(&exe, b"").unwrap();
+        exe.to_string_lossy().into_owned()
+    }
+
+    #[test]
+    fn an_entry_for_a_program_that_is_gone_is_told_apart_from_one_that_works() {
+        let (d, file) = temp();
+        let me = program_in(&d.0);
+        assert_eq!(registration(None, &me), Registration::NoClaude);
+        assert_eq!(registration(Some(&d.0.join("nada").join("x.json")), &me), Registration::NoClaude);
+        assert_eq!(registration(Some(&file), &me), Registration::Missing);
+
+        let gone = d.0.join("target-live").join("debug").join("magnolia.exe");
+        std::fs::write(&file, json!({ "mcpServers": { "labiia_quali": { "command": gone, "args": ["--mcp"] } } }).to_string()).unwrap();
+        assert_eq!(registration(Some(&file), &me), Registration::ProgramMissing);
+
+        let other = d.0.join("outra.exe");
+        std::fs::write(&other, b"").unwrap();
+        std::fs::write(&file, json!({ "mcpServers": { "labiia_quali": { "command": other, "args": ["--mcp"] } } }).to_string()).unwrap();
+        assert_eq!(registration(Some(&file), &me), Registration::OtherProgram);
+
+        // Magnolia's own entry is not labiia_quali's.
+        std::fs::write(&file, json!({ "mcpServers": { "magnolia": { "command": me, "args": ["--mcp"] } } }).to_string()).unwrap();
+        assert_eq!(registration(Some(&file), &me), Registration::Missing);
+
+        std::fs::write(&file, "{ not json").unwrap();
+        assert_eq!(registration(Some(&file), &me), Registration::BadSettings);
+    }
+
+    #[test]
+    fn adding_keeps_every_other_setting_in_its_order_and_a_copy_of_the_file() {
+        let (d, file) = temp();
+        let me = program_in(&d.0);
+        let before = r#"{
+  "zeta": 1,
+  "mcpServers": {
+    "outro": { "command": "x.exe", "args": [], "env": { "TOKEN_DE_TERCEIRO": "valor-inventado" } },
+    "magnolia": { "command": "m.exe", "args": ["--mcp"] },
+    "labiia_quali": { "command": "C:\\sumiu\\magnolia.exe", "args": ["--mcp"] }
+  },
+  "alfa": { "b": 2, "a": 1 }
+}"#;
+        std::fs::write(&file, before).unwrap();
+        assert_eq!(register(&file, &me), Ok("added"));
+        let after: Value = serde_json::from_str(&std::fs::read_to_string(&file).unwrap()).unwrap();
+        let old: Value = serde_json::from_str(before).unwrap();
+        assert_eq!(after.as_object().unwrap().keys().collect::<Vec<_>>(), vec!["zeta", "mcpServers", "alfa"]);
+        assert_eq!(after["alfa"], old["alfa"]);
+        assert_eq!(after["mcpServers"]["outro"], old["mcpServers"]["outro"]);
+        assert_eq!(after["mcpServers"]["magnolia"], old["mcpServers"]["magnolia"]);
+        assert_eq!(after["mcpServers"]["labiia_quali"], json!({ "command": me, "args": ["--mcp"] }));
+        assert_eq!(std::fs::read_to_string(with_suffix(&file, BACKUP_SUFFIX)).unwrap(), before);
+        assert_eq!(registration(Some(&file), &me), Registration::Current);
+        assert!(!with_suffix(&file, "labiia_quali-tmp").exists());
+    }
+
+    #[test]
+    fn an_entry_that_is_already_right_is_not_rewritten() {
+        let (d, file) = temp();
+        let me = program_in(&d.0);
+        let text = format!("{{\"mcpServers\":{{\"labiia_quali\":{{\"command\":{},\"args\":[\"--mcp\"]}}}}}}", json!(me));
+        std::fs::write(&file, &text).unwrap();
+        assert_eq!(register(&file, &me), Ok("alreadyCurrent"));
+        assert_eq!(std::fs::read_to_string(&file).unwrap(), text);
+        assert!(!with_suffix(&file, BACKUP_SUFFIX).exists());
+    }
+
+    #[test]
+    fn settings_that_cannot_be_read_as_json_are_left_exactly_as_they_were() {
+        let (d, file) = temp();
+        let me = program_in(&d.0);
+        for broken in ["{ \"mcpServers\": ", "[1, 2]", "{\"mcpServers\": [\"não é objeto\"]}"] {
+            std::fs::write(&file, broken).unwrap();
+            assert_eq!(register(&file, &me), Err("badClaudeSettings".to_string()));
+            assert_eq!(unregister(&file), Err("badClaudeSettings".to_string()));
+            assert_eq!(std::fs::read_to_string(&file).unwrap(), broken);
+        }
+        assert!(!with_suffix(&file, BACKUP_SUFFIX).exists());
+        assert_eq!(register(&d.0.join("sem-pasta").join("c.json"), &me), Err("noClaudeDesktop".to_string()));
+    }
+
+    #[test]
+    fn a_missing_file_gets_only_labiia_quali() {
+        let (d, file) = temp();
+        let me = program_in(&d.0);
+        assert_eq!(register(&file, &me), Ok("added"));
+        let v: Value = serde_json::from_str(&std::fs::read_to_string(&file).unwrap()).unwrap();
+        assert_eq!(v, json!({ "mcpServers": { "labiia_quali": { "command": me, "args": ["--mcp"] } } }));
+    }
+
+    #[test]
+    fn removing_takes_out_only_labiia_quali_and_keeps_later_changes_by_others() {
+        let (d, file) = temp();
+        let me = program_in(&d.0);
+        std::fs::write(&file, json!({ "mcpServers": { "magnolia": { "command": "m.exe", "args": ["--mcp"] } } }).to_string()).unwrap();
+        register(&file, &me).unwrap();
+        // Another app adds its own entry after labiia_quali's.
+        let mut v: Value = serde_json::from_str(&std::fs::read_to_string(&file).unwrap()).unwrap();
+        v["mcpServers"]["depois"] = json!({ "command": "d.exe" });
+        v["preferencia"] = json!(true);
+        std::fs::write(&file, v.to_string()).unwrap();
+
+        assert_eq!(unregister(&file), Ok("removed"));
+        let after: Value = serde_json::from_str(&std::fs::read_to_string(&file).unwrap()).unwrap();
+        assert!(after["mcpServers"].get("labiia_quali").is_none());
+        assert_eq!(after["mcpServers"]["magnolia"], json!({ "command": "m.exe", "args": ["--mcp"] }));
+        assert_eq!(after["mcpServers"]["depois"], json!({ "command": "d.exe" }));
+        assert_eq!(after["preferencia"], true);
+        assert_eq!(unregister(&file), Ok("notPresent"));
+    }
+
+    #[test]
+    fn a_closed_port_is_not_taken_for_the_program() {
+        let free = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = free.local_addr().unwrap().port();
+        drop(free);
+        assert!(!answers(port));
+        // Something else listening that does not answer as the program does.
+        let other = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = other.local_addr().unwrap().port();
+        let t = std::thread::spawn(move || {
+            use std::io::Write;
+            let (mut s, _) = other.accept().unwrap();
+            let _ = writeln!(s, "HTTP/1.1 400 Bad Request");
+        });
+        assert!(!answers(port));
+        t.join().unwrap();
+    }
+}

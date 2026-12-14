@@ -922,6 +922,11 @@ export function PdfDocumentViewer({ source, content, pane = 'primary', active = 
         tabIndex={0}
         aria-describedby={hintId}
         onKeyDown={handleCaretKey}
+        // labiia_quali: returning by mouse must not restore the old selection under a new drag.
+        onPointerDownCapture={(e) => {
+          if (!caretFocused && selectionMode === 'text' && e.button === 0 && !e.shiftKey &&
+              e.target instanceof Element && e.target.closest('.textLayer')) setPdfCaret(null)
+        }}
         onFocus={(e) => { if (e.target === e.currentTarget) setCaretFocused(true) }}
         onBlur={(e) => { if (e.target === e.currentTarget) setCaretFocused(false) }}
         style={{

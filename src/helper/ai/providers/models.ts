@@ -16,6 +16,7 @@ import { ollamaChatUrl } from './ollama'
 import { GO_MODELS_URL, goGet, isGoEntitlementError } from './opencode-go'
 import { SERVICE_PRESETS, isKeyDestination } from './presets'
 import { isObject } from './stream'
+import { noRedirect, refuseRedirect } from './no-redirect'
 import type { ServiceId } from './types'
 
 export interface ModelInfo {
@@ -98,12 +99,12 @@ async function readJson(res: Response, service: ServiceId): Promise<unknown> {
  */
 async function ollamaContext(showUrl: string, model: string): Promise<number | undefined> {
   try {
-    const res = await fetch(showUrl, {
+    const res = await fetch(showUrl, noRedirect({
       method: 'POST',
       headers: { 'content-type': 'application/json', accept: 'application/json' },
       body: JSON.stringify({ model }),
       signal: AbortSignal.timeout(TIMEOUT_MS)
-    })
+    }))
     if (!res.ok) return undefined
     const data = await res.json()
     const info = isObject(data) && isObject(data.model_info) ? data.model_info : {}
@@ -126,10 +127,11 @@ async function ollamaModels(): Promise<ModelInfo[]> {
   const url = ollamaChatUrl(address).replace(/\/api\/chat$/, '/api/tags')
   let res: Response
   try {
-    res = await fetch(url, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(TIMEOUT_MS) })
+    res = await fetch(url, noRedirect({ headers: { accept: 'application/json' }, signal: AbortSignal.timeout(TIMEOUT_MS) }))
   } catch {
     throw new ProviderError('ollama: network_error', { code: 'network_error' })
   }
+  refuseRedirect('ollama', res)
   if (!res.ok) {
     const info = await readErrorInfo(res)
     throw new ProviderError(describe('ollama', res.status, info.code), { status: res.status, code: info.code })
@@ -156,10 +158,11 @@ async function fetchModels(service: ServiceId, secret: string): Promise<ModelInf
       : { authorization: `Bearer ${secret}`, accept: 'application/json' }
   let res: Response
   try {
-    res = await fetch(url, { method: 'GET', headers, signal: AbortSignal.timeout(TIMEOUT_MS) })
+    res = await fetch(url, noRedirect({ method: 'GET', headers, signal: AbortSignal.timeout(TIMEOUT_MS) }))
   } catch {
     throw new ProviderError(`${service}: network_error`, { code: 'network_error' })
   }
+  refuseRedirect(service, res)
   if (!res.ok) {
     const info = await readErrorInfo(res)
     const message = describe(service, res.status, info.code)

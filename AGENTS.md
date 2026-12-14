@@ -24,6 +24,7 @@ npm run typecheck           # tipos da interface e do ajudante
 npx vitest run              # testes da interface e do motor léxico
 cargo test --workspace      # testes do Rust (projetos, livro de códigos, resultados léxicos)
 node scripts/manual-shots/run.mjs   # refaz as telas do manual (manuais/imagens/) com um projeto inventado
+node scripts/mcp-check/run.mjs      # testa a conexão MCP com processos reais (conector, janela, projeto inventado)
 npm run build               # instalador em <pasta de compilação>/release/bundle/nsis/labiia_quali_<versão>_x64-setup.exe (o executável é labiia_quali.exe)
 ```
 
@@ -53,6 +54,8 @@ npm run build               # instalador em <pasta de compilação>/release/bund
 | Dicionários, léxicos e scripts R | `resources/lexical/` |
 | Instalador: etapa do R | `src-tauri/windows/hooks.nsh`, `build/installer/` |
 | Manual do usuário (HTML publicado no GitHub Pages) | `manuais/` |
+| Conexão MCP com aplicativos de IA: cadastro no Claude Desktop, estado por etapa em Preferências, registro do conector | `src-tauri/src/mcp.rs` (Magnolia), `src-tauri/src/labiia/mcp_setup.rs`, `src/renderer/labiia/McpConnectionStatus.tsx`, `scripts/mcp-check/` |
+| Requisições aos serviços de IA nunca seguem redirecionamentos | `src/helper/ai/providers/no-redirect.ts` |
 | Diagnóstico do programa (registro de erros, causa de fechamento, verificações, relatório) | `src-tauri/src/labiia/diagnostics.rs`, `src/helper/diagnostics.ts`, `src/renderer/labiia/Diagnostics.tsx`, `diagnostics-report.ts` |
 | Versão para Mac: configuração, ícones, Node do ajudante | `src-tauri/tauri.macos.conf.json`, `src-tauri/icons/*.icns`, `scripts/helper-node.json` |
 | Testes nos Macs do GitHub: corpus de teste, teste na tela, comparação Mac × Windows | `.github/workflows/mac.yml`, `scripts/mac-check/` |

@@ -2468,7 +2468,8 @@
         "modelNotFound": "O serviço não oferece este modelo.",
         "failed": "O teste de conexão não deu certo.",
         "goPathMissing": "O OpenCode Go não respondeu no endereço que o programa usa para os modelos dele. O serviço é experimental e pode ter mudado; tente mais tarde ou use outro serviço.",
-        "ollamaNoTools": "O Ollama recusou o pedido. Talvez este modelo não aceite ferramentas, de que a análise precisa; escolha um modelo que aceite ferramentas."
+        "ollamaNoTools": "O Ollama recusou o pedido. Talvez este modelo não aceite ferramentas, de que a análise precisa; escolha um modelo que aceite ferramentas.",
+        "redirectRefused": "O serviço respondeu com um redirecionamento para outro endereço. O programa não segue redirecionamentos nesses pedidos, para que a chave e o texto da pesquisa não sejam enviados a outro lugar. Tente mais tarde; se continuar, verifique a conexão ou use outro serviço."
       },
       "oneRunAtATime": "Há outra análise com IA em andamento. Espere que ela termine, ou pause-a, antes de começar esta.",
       "export": {
@@ -2719,7 +2720,7 @@
         "part": "Parte {{n}} de {{total}}",
         "readFailed": "Não foi possível ler o arquivo.",
         "loading": "Carregando…",
-        "cancelConfirm": "Encerrar esta análise de vez? Uma análise cancelada não pode ser retomada; os arquivos que ela já gravou ficam guardados. Para parar agora e continuar depois, use Pausar.",
+        "cancelConfirm": "Encerrar esta análise de vez? Uma análise cancelada não pode ser retomada; os arquivos que ela já gravou ficam guardados. Para parar agora e continuar depois, use Pausar. Um pedido ao modelo que já estiver em andamento ainda pode ser cobrado pelo serviço.",
         "cancelConfirmOk": "Encerrar análise",
         "deleteRunning": "Esta análise está em andamento. Pause ou cancele antes de excluí-la."
       },
@@ -3829,6 +3830,55 @@
         "notFound_many": "{{count}} grifos não foram achados no texto do PDF (um PDF escaneado, por exemplo) e não foram importados.",
         "notFound_other": "{{count}} grifos não foram achados no texto do PDF (um PDF escaneado, por exemplo) e não foram importados.",
         "none": "Nenhum grifo do Zotero foi importado."
+      }
+    },
+    "mcp": {
+      "title": "Conexão com aplicativos de IA neste computador",
+      "mark": {
+        "ok": "Concluído:",
+        "problem": "Problema:",
+        "pending": "Aguardando:"
+      },
+      "step": {
+        "serviceOn": "O serviço local do labiia_quali está ativo.",
+        "serviceOff": "O serviço local do labiia_quali não iniciou. Desligue e ligue de novo os aplicativos de IA; se continuar, copie o relatório em Iniciar → Diagnóstico do programa.",
+        "serviceNoAddress": "O serviço local do labiia_quali não conseguiu gravar seu endereço na pasta de dados do programa (talvez um antivírus esteja bloqueando).",
+        "addressFound": "O conector encontra o endereço deste labiia_quali.",
+        "addressMissing": "O conector não encontra o endereço deste labiia_quali.",
+        "addressOtherFolder": "O conector procura o endereço numa pasta diferente da que este labiia_quali usa (LABIIA_DATA_DIR difere entre os dois), então não chegaria a esta janela.",
+        "answers": "O labiia_quali responde nesse endereço.",
+        "noAnswer": "Ainda não há resposta nesse endereço.",
+        "appReached": "Um aplicativo de IA chegou ao labiia_quali pela última vez em {{time}}.",
+        "appPending": "Só dá para saber se um aplicativo de IA chega ao labiia_quali quando ele faz um pedido. Pergunte ao seu aplicativo de IA algo sobre o projeto aberto."
+      },
+      "registration": {
+        "unreadable": "Não foi possível ler as configurações do Claude Desktop (talvez um antivírus esteja bloqueando).",
+        "badSettings": "As configurações do Claude Desktop não são válidas, então o labiia_quali não mexe nelas. Corrija-as no Claude Desktop ou adicione o labiia_quali à mão (veja Outros aplicativos).",
+        "missing": "O labiia_quali ainda não está no Claude Desktop.",
+        "current": "O Claude Desktop inicia o conector deste labiia_quali.",
+        "otherProgram": "O Claude Desktop inicia o conector de outra cópia do labiia_quali. Para usar esta, aponte o Claude Desktop para ela.",
+        "programMissing": "O Claude Desktop aponta para um programa labiia_quali que não existe mais, então não consegue iniciar o conector. Aponte-o para este labiia_quali."
+      },
+      "checkAgain": "Verificar de novo",
+      "add": "Adicionar o labiia_quali ao Claude Desktop",
+      "fix": "Apontar o Claude Desktop para este labiia_quali",
+      "remove": "Remover o labiia_quali do Claude Desktop",
+      "devBuild": "Esta é uma versão de desenvolvimento do labiia_quali, que muda a cada compilação, por isso ela não se adiciona ao Claude Desktop. Use o labiia_quali instalado para isso.",
+      "sharedNote": "O que um aplicativo de IA lê do projeto segue para o serviço de IA que esse aplicativo usa, nas condições desse serviço.",
+      "outcome": {
+        "added": "Pronto. Feche o Claude Desktop por completo e abra de novo para o labiia_quali aparecer entre os conectores dele. Uma cópia das configurações como estavam fica guardada ao lado delas.",
+        "alreadyCurrent": "O Claude Desktop já inicia este labiia_quali; nada foi alterado. Se ainda não aparecer, feche o Claude Desktop por completo e abra de novo.",
+        "removed": "Removido. Os outros conectores e configurações do Claude Desktop ficaram como estavam. Feche e abra o Claude Desktop de novo.",
+        "notPresent": "O labiia_quali não estava no Claude Desktop.",
+        "devBuild": "Uma versão de desenvolvimento não se adiciona ao Claude Desktop. Use o labiia_quali instalado.",
+        "noClaudeDesktop": "O Claude Desktop não está instalado neste computador.",
+        "badClaudeSettings": "As configurações do Claude Desktop não são válidas, então o labiia_quali as deixou como estavam.",
+        "unreadableClaudeSettings": "Não foi possível ler as configurações do Claude Desktop, então o labiia_quali as deixou como estavam.",
+        "changedMeanwhile": "O Claude Desktop alterou as configurações no mesmo instante, então o labiia_quali as deixou como estavam. Tente de novo.",
+        "verifyFailed": "Não foi possível confirmar a alteração, então as configurações do Claude Desktop voltaram a ser como eram.",
+        "backupFailed": "O labiia_quali não conseguiu guardar uma cópia das configurações do Claude Desktop, então não as alterou.",
+        "writeFailed": "O labiia_quali não conseguiu gravar as configurações do Claude Desktop, então elas ficaram como estavam.",
+        "failed": "O labiia_quali não conseguiu alterar as configurações do Claude Desktop ({{detail}})."
       }
     }
   }

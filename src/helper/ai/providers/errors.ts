@@ -75,10 +75,12 @@ export function scrub(message: string, secrets: (string | null | undefined)[]): 
 /** "service: HTTP 400 code" */
 /** Failures with a message of their own on screen (i18n keys), by the code
  *  `complete` gives them: OpenCode Go's chat path not answering (the service
- *  is experimental), and a local model refusing a request with tools. */
+ *  is experimental), a local model refusing a request with tools, and a
+ *  service answering with a redirect, never followed (no-redirect.ts). */
 const KEYED_CODES: Record<string, string> = {
   go_path_not_found: 'labiia.ai.connection.goPathMissing',
-  tools_refused: 'labiia.ai.connection.ollamaNoTools'
+  tools_refused: 'labiia.ai.connection.ollamaNoTools',
+  redirect_refused: 'labiia.ai.connection.redirectRefused'
 }
 
 /** The i18n key of a failure that has one, else `undefined`. */

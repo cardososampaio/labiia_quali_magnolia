@@ -32,6 +32,7 @@ import { buildResponsesBody, chatgptError, readResponsesReply } from './response
 import { buildChatBody, readChatReply } from './chat-completions'
 import { ANTHROPIC_FALLBACK_MAX_TOKENS, anthropicHeaders, buildAnthropicBody, readAnthropicReply } from './anthropic'
 import { buildOllamaBody, ollamaChatUrl, readOllamaReply } from './ollama'
+import { noRedirect, refuseRedirect } from './no-redirect'
 
 /** Pauses between retries; replaceable so tests do not wait. */
 export const timing = {
@@ -183,12 +184,13 @@ async function exchange(wire: Wire, signal?: AbortSignal): Promise<ModelReply> {
   for (;;) {
     let res: Response
     try {
-      res = await fetch(wire.url, { method: 'POST', headers: wire.headers, body: JSON.stringify(body), signal })
+      res = await fetch(wire.url, noRedirect({ method: 'POST', headers: wire.headers, body: JSON.stringify(body), signal }))
     } catch (err) {
       if (isAbort(err, signal)) throw err
       if (await transientPause()) continue
       throw new ProviderError(`${service}: network_error`, { code: 'network_error' })
     }
+    refuseRedirect(service, res)
     if (!res.ok) {
       const status = res.status
       const info = await readErrorInfo(res)

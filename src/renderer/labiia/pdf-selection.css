@@ -1,0 +1,10 @@
+/* Ao atravessar páginas, a margem da próxima folha não deve selecionar
+   o texto abaixo dela antes que o ponteiro alcance a primeira linha. */
+.labiia-selecting-pdf .pdfTextLayerNoSelect:not(.selecting)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
