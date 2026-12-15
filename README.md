@@ -5,6 +5,13 @@ brasileiros, construído sobre o [Magnolia](https://github.com/caledavis/Magnoli
 de Cale Davis. O README original do Magnolia, com a descrição completa dos
 recursos herdados, está em [README.magnolia.md](README.magnolia.md).
 
+## Veja o programa em uso
+
+Um tutorial em vídeo mostra o labiia_quali em uso, do projeto aberto à
+codificação do material. Clique na miniatura para assistir no YouTube.
+
+[![Tutorial em vídeo do labiia_quali](https://img.youtube.com/vi/QVVkoND5OUU/maxresdefault.jpg)](https://www.youtube.com/watch?v=QVVkoND5OUU)
+
 ## O que muda em relação ao Magnolia
 
 - **Interface em português brasileiro**, com opção de inglês em
