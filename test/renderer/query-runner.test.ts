@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import {
   setQueryWorkerFactory,
   runQueryInWorker,
@@ -116,6 +116,25 @@ describe('query store with the worker', () => {
     useCodeStore.setState({ codes: [] })
     useTagStore.setState({ tags: [], categories: [] })
     useDocumentStore.setState({ sources: [source], sourceContents: { doc: source.plainTextContent! }, folders: [], sourceFolder: {} })
+  })
+
+  it('finishes once even when a detached analysis covers the main window', async () => {
+    vi.useFakeTimers()
+    vi.stubGlobal('requestAnimationFrame', () => 1)
+    vi.stubGlobal('cancelAnimationFrame', vi.fn())
+    try {
+      useQueryStore.getState().setComplexQuery(textQuery('alpha'))
+      await vi.advanceTimersByTimeAsync(500)
+      expect(fake.received).toHaveLength(1)
+      fake.answer()
+      await vi.advanceTimersByTimeAsync(500)
+      expect(useQueryStore.getState().isLoading).toBe(false)
+      expect(useQueryStore.getState().results.map((r) => r.matchedText)).toEqual(['alpha'])
+      expect(fake.received).toHaveLength(1)
+    } finally {
+      vi.useRealTimers()
+      vi.unstubAllGlobals()
+    }
   })
 
   it('stays loading until the worker answers, then publishes the latest text', async () => {

@@ -216,7 +216,17 @@ let runToken = 0
  *  main thread, which would otherwise block it from painting). */
 function afterNextPaint(): Promise<void> {
   if (typeof requestAnimationFrame === 'undefined') return Promise.resolve()
-  return new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)))
+  // labiia_quali: a covered window may never paint while a detached analysis waits.
+  return new Promise((resolve) => {
+    const fallback = setTimeout(() => {
+      cancelAnimationFrame(frame)
+      resolve()
+    }, 100)
+    const frame = requestAnimationFrame(() => {
+      clearTimeout(fallback)
+      setTimeout(resolve, 0)
+    })
+  })
 }
 
 /** Show the loading bar, let it paint, then run `query` in the background

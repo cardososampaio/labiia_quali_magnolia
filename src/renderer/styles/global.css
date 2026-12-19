@@ -527,6 +527,12 @@
   box-sizing: border-box;
 }
 
+/* labiia_quali: Windows chart fonts can display mixed case as capitals
+ * when they inherit the interface's stylistic sets. */
+svg text {
+  font-feature-settings: normal;
+}
+
 /* Empty-state placeholders ("No memos yet", "No matches found",
  * etc.) pick up --font-display so themes that define a distinct
  * heading face would surface it in the placeholder copy. The
@@ -555,6 +561,24 @@ body,
    * web font could opt out. Silently ignored when the rendered
    * fallback (e.g. Segoe UI on Windows) doesn't ship these features. */
   font-feature-settings: var(--body-font-features);
+}
+
+/* labiia_quali: keep controls out of drag selections while allowing
+ * document text, reports, fields and lexical data to be copied. */
+body {
+  -webkit-user-select: none;
+  user-select: none;
+}
+input,
+textarea,
+pre,
+[contenteditable]:not([contenteditable='false']),
+.markdown-content,
+.lex-table,
+.textLayer,
+.selectable-text {
+  -webkit-user-select: text;
+  user-select: text;
 }
 
 ::selection {

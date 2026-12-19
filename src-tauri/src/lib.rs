@@ -77,19 +77,26 @@ pub fn run() {
         builder
     } else {
         builder.plugin(tauri_plugin_single_instance::init(|app, args, cwd| {
-            // A second launch (e.g. double-clicking another .qdpx on
-            // Windows/Linux) hands its arguments to this instance.
-            match qdpx_from_args(&args, std::path::Path::new(&cwd)) {
-                Some(path) => open_path(app, path),
-                None => {
-                    if let Some(w) = app
-                        .get_webview_window(windows::MAIN)
-                        .or_else(|| app.get_webview_window(windows::WELCOME))
-                    {
-                        let _ = w.set_focus();
+            // labiia_quali: return from WM_COPYDATA before creating the project
+            // window. Otherwise WebView2 waits on the blocked Windows event loop.
+            // Calling run_on_main_thread here directly would run inline.
+            let handle = app.clone();
+            std::thread::spawn(move || {
+                let app = handle.clone();
+                let _ = handle.run_on_main_thread(move || {
+                    match qdpx_from_args(&args, std::path::Path::new(&cwd)) {
+                        Some(path) => open_path(&app, path),
+                        None => {
+                            if let Some(w) = app
+                                .get_webview_window(windows::MAIN)
+                                .or_else(|| app.get_webview_window(windows::WELCOME))
+                            {
+                                let _ = w.set_focus();
+                            }
+                        }
                     }
-                }
-            }
+                });
+            });
         }))
     };
     // Remember where windows sat — except under automation, whose

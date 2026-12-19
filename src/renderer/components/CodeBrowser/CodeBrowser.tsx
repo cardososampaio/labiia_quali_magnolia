@@ -1065,6 +1065,8 @@ export function CodeBrowser({ onNewCode, onClose, onPopOut, isPoppedOut }: Props
         {codes.length > 0 && <CodePanelViewButton />}{/* labiia_quali: order, subcodes, text size */}
         <button
           className="panel-header-add"
+          data-new-code
+          onMouseDown={(e) => e.preventDefault()} // labiia_quali: preserve the passage until the dialog opens.
           onClick={onNewCode}
           title={lockedBy ? checkoutLockedTitle(lockedBy) : t('codes.create')}
           aria-label={t('codes.create')}

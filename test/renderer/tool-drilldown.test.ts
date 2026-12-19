@@ -128,6 +128,18 @@ describe('a tool’s clicked number', () => {
 })
 
 describe('filteredSourcesOf', () => {
+  it('counts no documents when a previously matching selection loses all its documents', () => {
+    const filter = drawn(
+      [{ id: 'docs', kind: 'docs', x: 0, y: 0, docGuids: ['gone'] }, result],
+      [{ id: 'wire', from: 'docs', to: 'result', toPort: 0 }], []
+    )
+    expect(filteredSourcesOf(data, { ...filter, sourceGuids: [] })).toEqual([])
+  })
+
+  it('keeps the saved filter when an unfinished graph has no result', () => {
+    const graph = { nodes: [tagNode('a', 'A')], conns: [] }
+    expect(filteredSourcesOf(data, { graph, sourceGuids: ['d4'] })).toEqual(['d4'])
+  })
   it('takes a drawn filter’s documents from its graph, not adding up its tags', () => {
     expect(filteredSourcesOf(data, graphAandT).sort()).toEqual(['d2', 's1'])
     // The old reading added up the graph's documents and every tag it used.

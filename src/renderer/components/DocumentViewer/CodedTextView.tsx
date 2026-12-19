@@ -176,7 +176,7 @@ function revealRect(from: HTMLElement, rect: DOMRect): void {
   }
 }
 
-function resolveCpInContainer(container: HTMLElement, node: Node, offset: number): number | null {
+export function resolveCpInContainer(container: HTMLElement, node: Node, offset: number): number | null {
   let targetNode: Node
   let charOffset: number
 
@@ -481,7 +481,8 @@ function CodedTextViewImpl({
 
     const sel = window.getSelection()
     if (!sel || sel.isCollapsed || sel.rangeCount === 0) {
-      if (editable) onSelectionCleared?.()
+      // labiia_quali: a plain click also ends a selection in read-only text.
+      onSelectionCleared?.()
       // A click puts the keyboard's caret there.
       if (!editable && sel && sel.rangeCount > 0) {
         const cp = resolveCpInContainer(containerRef.current, sel.anchorNode!, sel.anchorOffset)
@@ -1839,6 +1840,9 @@ function CodedTextViewImpl({
         paddingTop: 4,
         cursor: 'text',
         position: 'relative',
+        // Both: the Mac's WebKit reads only the prefixed one, and the
+        // app's body turns it off (global.css).
+        WebkitUserSelect: 'text',
         userSelect: 'text'
       }}
     >
