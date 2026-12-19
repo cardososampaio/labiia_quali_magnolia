@@ -79,10 +79,14 @@ function sameText(x, y) {
   return worst <= 1e-6 ? { same: true, note: `numbers within ${worst.toExponential(1)}` } : { same: false, why: `numbers differ (up to ${worst.toExponential(2)})` }
 }
 
+const expected = process.env.TESTS?.split(',') ?? []
 const tests = [...new Set([...fs.readdirSync(a), ...fs.readdirSync(b)])]
   .filter((t) => fs.statSync(path.join(fs.existsSync(path.join(a, t)) ? a : b, t)).isDirectory())
   .sort()
 
+if (!tests.length || expected.some((id) => !tests.includes(id))) {
+  throw new Error('Missing analysis results: ' + expected.filter((id) => !tests.includes(id)).join(', '))
+}
 const lines = [`# Lexical analyses: ${path.basename(a)} × ${path.basename(b)}`, '']
 let broken = 0
 for (const test of tests) {

@@ -1,4 +1,4 @@
-# Builds and checks labiia_quali for Macs with Apple chips, on GitHub's own
+# Builds and checks separate native packages for Apple silicon and Intel on GitHub's
 # Macs: nobody on the team has one, so everything a person would check by
 # hand is checked here, and photos of the program are kept with the run.
 #
@@ -36,9 +36,24 @@ env:
 
 jobs:
   mac:
-    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-latest
+            target: aarch64-apple-darwin
+            cpu: arm64
+            suffix: ''
+          - runner: macos-15-intel
+            target: x86_64-apple-darwin
+            cpu: x86_64
+            suffix: '-intel'
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 150
     env:
+      TRIPLE: ${{ matrix.target }}
+      CPU: ${{ matrix.cpu }}
+      LABIIA_DATA_DIR: ${{ github.workspace }}/mac-check-report/data
       REPORT: ${{ github.workspace }}/mac-check-report
       LABIIA_DATA: ${{ github.workspace }}/mac-check-report/data
     steps:
@@ -51,7 +66,7 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: aarch64-apple-darwin
+          targets: ${{ matrix.target }}
 
       - uses: Swatinem/rust-cache@v2
 
@@ -65,12 +80,14 @@ jobs:
       - name: System
         run: |
           sw_vers; uname -m; sysctl -n machdep.cpu.brand_string
+          test "$(uname -m)" = "$CPU"
+          Rscript -e 'print(R.version$arch); stopifnot(R.version$arch %in% if (Sys.getenv("CPU") == "arm64") c("aarch64","arm64") else "x86_64")'
           Rscript --version; which Rscript
           mkdir -p "$REPORT"
 
       - run: npm ci
 
-      - name: Helper (Node for Apple chips and the lexical engine)
+      - name: Helper (native Node and the lexical engine)
         run: npm run prepare:helper
 
       - name: Interface and helper typecheck and tests
@@ -85,17 +102,18 @@ jobs:
         run: |
           node scripts/mac-check/corpus.mjs "$CORPUS"
           PARITY_DIR="$CORPUS" PARITY_OUT="$REPORT/runs/mac-source" PARITY_CATALOG="$CATALOG" \
-          PARITY_HELPER=helper/dist/labiia-helper.cjs PARITY_NODE=src-tauri/binaries/labiia-node-aarch64-apple-darwin \
+          PARITY_HELPER=helper/dist/labiia-helper.cjs PARITY_NODE="src-tauri/binaries/labiia-node-$TRIPLE" \
           PARITY_DATA="$LABIIA_DATA" PARITY_INSTALL=1 PARITY_TESTS="$TESTS" \
             npx vitest run test/helper/parity.local.test.ts 2>&1 | tee "$REPORT/analyses-source.log"
 
       - name: Build the .dmg
-        run: npx tauri build --target aarch64-apple-darwin 2>&1 | tee "$REPORT/build.log"
+        run: npx tauri build --target "$TRIPLE" 2>&1 | tee "$REPORT/build.log"
 
       - name: Check the .app inside the .dmg
         run: |
           set -x
-          DMG=$(ls target/aarch64-apple-darwin/release/bundle/dmg/*.dmg)
+          DMG=$(ls target/"$TRIPLE"/release/bundle/dmg/*.dmg)
+          shasum -a 256 "$DMG" | tee "$REPORT/installer.sha256"
           ls -la "$DMG"
           yes | hdiutil attach -nobrowse -mountpoint /tmp/labiia-dmg "$DMG"
           ls -la /tmp/labiia-dmg
@@ -103,6 +121,10 @@ jobs:
           cp -R /tmp/labiia-dmg/labiia_quali.app /Applications/
           hdiutil detach /tmp/labiia-dmg
           APP=/Applications/labiia_quali.app
+          for bin in labiia_quali labiia-node; do
+            test "$(lipo -archs "$APP/Contents/MacOS/$bin")" = "$CPU"
+          done
+          codesign --verify --deep --strict --verbose=2 "$APP"
           {
             echo "## .app"
             find "$APP/Contents" -maxdepth 2 | sort
@@ -134,6 +156,20 @@ jobs:
       - name: The program on screen (development build, with photos)
         run: node scripts/mac-check/ui-check.mjs --out "$REPORT/ui" --data "$LABIIA_DATA"
 
+      - name: Only the code created with a selection is attached in the saved project
+        run: |
+          python3 - "$REPORT/ui/run/Teste do Mac.qdpx" <<'PY'
+          import sys, zipfile, xml.etree.ElementTree as ET
+          with zipfile.ZipFile(sys.argv[1]) as archive:
+              root = ET.fromstring(archive.read(next(p for p in archive.namelist() if p.endswith('.qde'))))
+          names = {c.get('guid'): c.get('name') for c in root.findall('.//{*}Code')}
+          assert set(names.values()) == {'Com trecho', 'Sem trecho'}, names
+          links = [(names[c.get('targetGUID')], s.get('startPosition'), s.get('endPosition'))
+                   for s in root.findall('.//{*}PlainTextSelection') for c in s.findall('.//{*}CodeRef')]
+          assert links == [('Com trecho', '0', '10')], links
+          print('Saved codes:', names, 'Applied:', links)
+          PY
+
       # Whether the Keychain kept and gave back a test value, and which
       # services have a credential saved (names only, never a value). With
       # local signing the Keychain may ask for the password again on each new
@@ -149,10 +185,9 @@ jobs:
       - name: The installed program opens a project
         run: |
           APP=/Applications/labiia_quali.app
-          LOGS="$HOME/Library/Application Support/labiia_quali/logs"
-          rm -rf "$LOGS"
+          LOGS="$RUNNER_TEMP/installed/logs"
           cp "$REPORT/ui/run/Teste do Mac.qdpx" "$RUNNER_TEMP/Projeto.qdpx"
-          open -a "$APP" "$RUNNER_TEMP/Projeto.qdpx"
+          open --env "LABIIA_DATA_DIR=$RUNNER_TEMP/installed" -a "$APP" "$RUNNER_TEMP/Projeto.qdpx"
           sleep 40
           screencapture -x "$REPORT/06-programa-instalado.png" || true
           pgrep -fl labiia_quali | tee "$REPORT/processes.txt"
@@ -179,6 +214,7 @@ jobs:
           # The startup check opened the helper; the log says when it could not.
           if grep -q "startup check:" "$LOGS/labiia_quali.log"; then echo "::error::the installed program reported a problem at startup"; exit 1; fi
           grep -q "starting helper" "$LOGS/helper.log"
+          grep -q 'Projeto.qdpx' "$RUNNER_TEMP/installed/recent-projects.json"
 
       - name: Counter-check — without R, the program says R is missing and how to get it
         run: |
@@ -193,9 +229,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/broken"
           cp -R /Applications/labiia_quali.app "$BROKEN"
           rm "$BROKEN/Contents/MacOS/labiia-node"
-          LOGS="$HOME/Library/Application Support/labiia_quali/logs"
-          rm -rf "$LOGS"
-          open -a "$BROKEN" "$RUNNER_TEMP/Projeto.qdpx"
+          LOGS="$RUNNER_TEMP/incomplete/logs"
+          open --env "LABIIA_DATA_DIR=$RUNNER_TEMP/incomplete" -a "$BROKEN" "$RUNNER_TEMP/Projeto.qdpx"
           sleep 40
           screencapture -x "$REPORT/07-sem-componente.png" || true
           osascript -e 'tell application "labiia_quali" to quit' || true
@@ -208,16 +243,16 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: labiia_quali-mac-dmg
-          path: target/aarch64-apple-darwin/release/bundle/dmg/*.dmg
+          name: labiia_quali-mac-dmg${{ matrix.suffix }}
+          path: target/${{ matrix.target }}/release/bundle/dmg/*.dmg
           retention-days: 30
-          if-no-files-found: ignore
+          if-no-files-found: error
 
       - name: Keep the report (photos, logs, results)
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: mac-check-report
+          name: mac-check-report${{ matrix.suffix }}
           path: |
             mac-check-report
             !mac-check-report/data
@@ -268,16 +303,22 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
+          pattern: '*-report*'
           path: artifacts
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-runs
+          path: artifacts/windows-runs
       - name: Same corpus, same results on Mac and Windows
         run: |
-          node scripts/mac-check/compare-runs.mjs artifacts/windows-runs/windows artifacts/mac-check-report/runs/mac-app compare.md
-          status=$?
-          cat compare.md >> "$GITHUB_STEP_SUMMARY"
-          exit $status
-        shell: bash {0}
+          for report in mac-check-report mac-check-report-intel; do
+            node scripts/mac-check/compare-runs.mjs artifacts/windows-runs/windows "artifacts/$report/runs/mac-app" "$report.md"
+            cat "$report.md" >> "$GITHUB_STEP_SUMMARY"
+          done
+          node scripts/mac-check/compare-runs.mjs artifacts/mac-check-report/runs/mac-app artifacts/mac-check-report-intel/runs/mac-app mac-chips.md
+          cat mac-chips.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: compare-mac-windows
-          path: compare.md
+          path: mac-*.md

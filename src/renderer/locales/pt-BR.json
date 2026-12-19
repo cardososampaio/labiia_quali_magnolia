@@ -3576,7 +3576,7 @@
       "packagesAllPresent": "Todos instalados",
       "packagesAdvice": "Instale em Preferências → R (Instalar pacotes que faltam). Só as análises que usam esses pacotes precisam deles.",
       "rNotFound": "O R não foi encontrado ({{places}} lugares conferidos; a lista está no relatório).",
-      "rAdviceMac": "Instale o R para Mac pelo site oficial (Baixar o R para Mac, no painel do R de uma análise léxica), escolhendo o instalador para Apple silicon (arm64), e clique em Procurar de novo. Enquanto isso, as análises que não usam o R funcionam.",
+      "rAdviceMac": "No painel do R de uma análise léxica, clique em Baixar o R para Mac. Escolha o instalador compatível com o processador do seu Mac (Apple Silicon ou Intel) e com a versão do macOS. Após a instalação, clique em Procurar de novo. As análises que não usam o R continuam disponíveis.",
       "rAdviceWindows": "Instale o R (o instalador do labiia_quali oferece isso) ou escolha onde ele está em Preferências → R. Enquanto isso, as análises que não usam o R funcionam.",
       "libreOfficeMissing": "Não encontrado. Só é necessário para importar livros de códigos no formato antigo do Word (.doc).",
       "lastCrash": "Fechamento inesperado",

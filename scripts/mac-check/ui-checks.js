@@ -146,12 +146,59 @@
     await log(closed ? 'OK Conexões de IA closes' : 'ISSUE Conexões de IA does not close with Fechar')
   }
 
+  // A new code belongs only to the selection still active when + is pressed.
+  async function coding() {
+    const store = async (name) => {
+      const url = location.origin + '/stores/' + name + '-store.ts'
+      const loaded = performance.getEntriesByType('resource').map((e) => e.name).filter((n) => n.split('?')[0] === url).pop()
+      return import(loaded || url)
+    }
+    const docs = (await store('document')).useDocumentStore
+    const codes = (await store('code')).useCodeStore
+    const project = (await store('project')).useProjectStore
+    const source = docs.getState().sources[0]
+    docs.getState().viewDocument(source.guid)
+    const pane = await waitFor(() => [...document.querySelectorAll('[data-text-pane-scroller]')].find(visible), 'open interview')
+    const select = async () => {
+      const node = await waitFor(() => pane.querySelector('[data-cpoffset="0"]')?.firstChild, 'interview text')
+      const view = pane.querySelector('.text-document')
+      view.focus()
+      const range = document.createRange()
+      range.setStart(node, 0)
+      range.setEnd(node, 10)
+      getSelection().removeAllRanges()
+      getSelection().addRange(range)
+      node.parentElement.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }))
+      await waitFor(() => document.querySelector('[data-selection-menu-button]'), 'selection menu')
+      if (getSelection().toString() !== 'Entrevista') throw new Error('unexpected selection')
+    }
+    const create = async (name) => {
+      press(await waitFor(() => document.querySelector('[data-new-code]'), 'New Code button'))
+      const input = await waitFor(() => document.querySelector('.modal input[type="text"]'), 'code name')
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, name)
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+      await sleep(250)
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+      await waitFor(() => !input.isConnected && codes.getState().flatCodes().some((c) => c.name === name), name)
+    }
+    await select()
+    await create('Com trecho')
+    await select()
+    press(pane)
+    await waitFor(() => getSelection().isCollapsed, 'cleared selection')
+    await create('Sem trecho')
+    await waitFor(() => !project.getState().isDirty, 'saved project', 30000)
+    await shot('02c-codigos')
+    await log('OK created codes with and without a selection and saved the project')
+  }
+
   try {
     await call('automation_set_size', { width: 1400, height: 900 })
     await sleep(6000)
     await shot('01-janela')
     await log('OK main window open: ' + document.title)
     await diagnostics()
+    if (MODE === 'normal' && (!ONLY.length || ONLY.includes('coding'))) await coding()
     // A failure here is logged and the lexical checks still run; the window
     // is closed so it cannot cover the ribbon.
     if (MODE === 'normal' && (!ONLY.length || ONLY.includes('ai'))) {

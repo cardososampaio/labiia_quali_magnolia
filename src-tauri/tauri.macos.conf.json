@@ -14,7 +14,7 @@
       "../build/installer/": null
     },
     "macOS": {
-      "minimumSystemVersion": "13.0",
+      "minimumSystemVersion": "13.5",
       "signingIdentity": "-",
       "hardenedRuntime": false,
       "files": {

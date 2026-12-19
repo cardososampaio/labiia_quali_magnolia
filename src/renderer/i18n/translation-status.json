@@ -31610,7 +31610,7 @@
     "labiia.diagnostics.packagesAllPresent": "All installed",
     "labiia.diagnostics.packagesAdvice": "Install them from Preferences → R (Install missing packages). Only the analyses that use them need them.",
     "labiia.diagnostics.rNotFound": "R was not found ({{places}} places checked; the list is in the report).",
-    "labiia.diagnostics.rAdviceMac": "Install R for Mac from its official site (Download R for Mac, in a lexical analysis' R panel), choosing the installer for Apple silicon (arm64), then click Look again. Word frequencies and other analyses without R work meanwhile.",
+    "labiia.diagnostics.rAdviceMac": "In the R panel of a lexical analysis, click Download R for Mac. Choose the installer for your Mac (Apple silicon or Intel) and macOS version. After installation, click Look again. Analyses that do not need R still work.",
     "labiia.diagnostics.rAdviceWindows": "Install R (the labiia_quali installer offers to) or choose where it is in Preferences → R. Analyses without R work meanwhile.",
     "labiia.diagnostics.libreOfficeMissing": "Not found. Only needed to import codebooks saved in the old Word format (.doc).",
     "labiia.diagnostics.lastCrash": "Unexpected close",

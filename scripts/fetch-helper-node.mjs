@@ -20,6 +20,7 @@ const pins = JSON.parse(readFileSync(join(root, 'scripts', 'helper-node.json'), 
 function hostTriple() {
   if (process.platform === 'win32' && process.arch === 'x64') return 'x86_64-pc-windows-msvc'
   if (process.platform === 'darwin' && process.arch === 'arm64') return 'aarch64-apple-darwin'
+  if (process.platform === 'darwin' && process.arch === 'x64') return 'x86_64-apple-darwin'
   return `${process.arch}-${process.platform}`
 }
 
