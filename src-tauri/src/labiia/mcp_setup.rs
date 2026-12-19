@@ -106,7 +106,20 @@ fn with_suffix(path: &Path, suffix: &str) -> PathBuf {
 /// is put back.
 fn replace_settings(path: &Path, original: Option<&[u8]>, config: &Value, holds: impl Fn(&Value) -> bool) -> Result<(), String> {
     if let Some(bytes) = original {
-        std::fs::write(with_suffix(path, BACKUP_SUFFIX), bytes).map_err(|_| "backupFailed".to_string())?;
+        // Reconnecting or removing the connector must preserve the first settings.
+        use std::io::{ErrorKind, Write};
+        let backup = with_suffix(path, BACKUP_SUFFIX);
+        match std::fs::File::create_new(&backup) {
+            Ok(mut file) => {
+                if file.write_all(bytes).and_then(|_| file.sync_all()).is_err() {
+                    drop(file);
+                    let _ = std::fs::remove_file(backup);
+                    return Err("backupFailed".into());
+                }
+            }
+            Err(e) if e.kind() == ErrorKind::AlreadyExists && backup.is_file() => {}
+            Err(_) => return Err("backupFailed".into()),
+        }
     }
     let text = serde_json::to_string_pretty(config).map_err(|_| "writeFailed".to_string())?;
     let tmp = with_suffix(path, "labiia_quali-tmp");
@@ -445,6 +458,17 @@ mod tests {
 
         std::fs::write(&file, "{ not json").unwrap();
         assert_eq!(registration(Some(&file), &me), Registration::BadSettings);
+    }
+
+    #[test]
+    fn reconnecting_and_removing_preserve_the_first_copy_for_recovery() {
+        let (d, file) = temp();
+        let before = br#"{"other":true}"#;
+        std::fs::write(&file, before).unwrap();
+        register(&file, &program_in(&d.0)).unwrap();
+        register(&file, "another-install").unwrap();
+        unregister(&file).unwrap();
+        assert_eq!(std::fs::read(with_suffix(&file, BACKUP_SUFFIX)).unwrap(), before);
     }
 
     #[test]

@@ -24,7 +24,8 @@ import { useRememberedScroll } from '../../utils/use-remembered-scroll'
 import { paneScrollKey, type SplitPane } from '../../utils/split-view'
 import { SelectionMenuButton, textSelectionAnchor } from './SelectionMenuButton'
 import { ApplyCodeMenuList } from './ApplyCodeMenuList'
-import { CodedTextView, type CodingRightClickContext } from './CodedTextView'
+import { CodedTextView, resolveCpInContainer, type CodingRightClickContext } from './CodedTextView'
+import { publishTextSelection } from '../../labiia/current-text-selection'
 import type { Code, MemoEditInitData, SourceType, TextSource } from '../../models/types'
 import { useTranslation } from 'react-i18next'
 import { digitKey } from '../../utils/keys'
@@ -115,7 +116,10 @@ export function TextDocumentPane({ source, content, sourceType, pane, active, on
   useEffect(() => {
     if (!active) return
     if (pendingSelection) {
-      setGlobalPendingSelection({ kind: 'text', sourceGuid, ...pendingSelection })
+      // labiia_quali: only this open pane can confirm the passage for New Code.
+      const pane = containerRef.current
+      return publishTextSelection(pane, { kind: 'text', sourceGuid, ...pendingSelection }, pendingSelection,
+        (node, offset) => pane && resolveCpInContainer(pane, node, offset), () => setPendingSelection(null))
     } else {
       setGlobalPendingSelection(null)
     }
@@ -468,6 +472,7 @@ export function TextDocumentPane({ source, content, sourceType, pane, active, on
             quotes={quoteRangesForViewer}
             externalHighlightRange={reviewRange ?? menuHighlight}
             onTextSelected={handleTextSelected}
+            onSelectionCleared={() => setPendingSelection(null)}
             onMemoClick={openMemo}
             onCodingRightClick={handleRightClick}
           />
@@ -514,6 +519,7 @@ export function TextDocumentPane({ source, content, sourceType, pane, active, on
       {contextMenu && (
         <div
           className="context-menu"
+          onMouseDown={(e) => e.preventDefault()} // labiia_quali: keep the selection until the menu action runs.
           style={{ left: contextMenu.x, top: contextMenu.y }}
           onClick={(e) => e.stopPropagation()}
         >

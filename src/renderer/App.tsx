@@ -59,7 +59,8 @@ import { StealBackDialog } from './components/StealBackDialog'
 import { NameGateOverlay } from './components/NameGateOverlay'
 import { CheckOutButton } from './components/Toolbar/CheckOutButton'
 // ES import so Vite bundles + hashes the Magnolia toolbar icon for production.
-import { usePendingSelectionStore } from './stores/pending-selection-store'
+import type { PendingSelection } from './stores/pending-selection-store'
+import { selectionForNewCode } from './labiia/current-text-selection'
 import { useNewCodeTriggerStore } from './stores/new-code-trigger-store'
 import { generateGuid } from './utils/guid'
 import { ProjectDetailsDialog } from './components/ProjectDetails/ProjectDetailsDialog'
@@ -90,7 +91,6 @@ import { openCodeHistory } from './labiia/code-history-store' // labiia_quali
 import { StartMenu } from './components/Toolbar/StartMenu'
 import { StatusBar } from './components/StatusBar'
 import labiiaIconUrl from './assets/labiia-icon.png'
-import { QuickCoding } from './components/QuickCoding/QuickCoding'
 import { PRODUCT_NAME } from './labiia/config'
 import { emptySaveAllowed, noteBulkReset, noteStateMatchesFile } from './stores/empty-save-guard'
 import { memosWindowData, sendCodebookData } from './app/other-windows'
@@ -1546,8 +1546,11 @@ function App() {
     ds.openToolTab(tabId)
   }, [queryStore.savedQueries, t])
 
+  // labiia_quali: typing the code name can clear the document selection.
+  const newCodeTarget = useRef<PendingSelection | null>(null)
   const handleNewCode = useCallback(() => {
     if (checkoutLockedBy) { setCheckoutConflict(); return }
+    newCodeTarget.current = selectionForNewCode()
     setShowNewCodeDialog(true)
   }, [checkoutLockedBy, setCheckoutConflict])
 
@@ -1624,9 +1627,8 @@ function App() {
   const newCodeTriggerCount = useNewCodeTriggerStore((s) => s.count)
   useEffect(() => {
     if (newCodeTriggerCount === 0) return
-    if (checkoutLockedBy) { setCheckoutConflict(); return }
-    setShowNewCodeDialog(true)
-  }, [newCodeTriggerCount, checkoutLockedBy, setCheckoutConflict])
+    handleNewCode()
+  }, [newCodeTriggerCount, handleNewCode])
 
   const handleCreateCode = useCallback((name: string, color: string, description: string, hotkey: number | undefined) => {
     const guid = codeStore.addCode(name, color)
@@ -1649,12 +1651,10 @@ function App() {
     // clicked "+ Code", apply the freshly-created code to that
     // selection automatically. Saves the user from having to drag the
     // new code onto the selection. Reuses an existing selection at the
-    // same bounds (if any) so multiple "+ Code" rounds stack codings
-    // on the same range/region. The pendingSelection state in the
-    // viewer is left untouched so the user can chain another "+ Code"
-    // click.
+    // same bounds (if any) so multiple codes can share a range.
     if (guid) {
-      const ps = usePendingSelectionStore.getState().selection
+      const ps = newCodeTarget.current
+      newCodeTarget.current = null
       if (ps?.kind === 'text') {
         const ds = useDocumentStore.getState()
         const src = ds.sources.find((s) => s.guid === ps.sourceGuid)
@@ -2436,7 +2436,7 @@ function App() {
       {showNewCodeDialog && (
         <CodeEditDialog
           onSave={handleCreateCode}
-          onClose={() => { setShowNewCodeDialog(false); setPendingCodeAllNewCode(false) }}
+          onClose={() => { newCodeTarget.current = null; setShowNewCodeDialog(false); setPendingCodeAllNewCode(false) }}
           initialColor={(() => {
             const allCodes = codeStore.flatCodes()
             return nextCodeColour(codeColourPresets, allCodes[allCodes.length - 1]?.color)
@@ -2676,8 +2676,7 @@ function App() {
           }}
         />
       )}
-      {/* labiia_quali: coding without dragging, then save state along the bottom. */}
-      <QuickCoding />
+      {/* labiia_quali: show save state along the bottom. */}
       <StatusBar />
       {/* labiia_quali: Help → Program diagnostics, and the notice when a part did not start. */}
       <LabiiaDiagnostics />

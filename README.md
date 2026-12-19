@@ -21,13 +21,10 @@ codificação do material. Clique na miniatura para assistir no YouTube.
   palavras acentuadas inteiras e traz uma lista de palavras vazias em
   português, editável na ferramenta Frequência de palavras. Números e datas
   seguem o formato da região do computador.
-- **Codificação sem arrastar**: ao selecionar um trecho (texto, área de PDF ou
-  imagem, linhas da transcrição de vídeo, respostas de questionário) aparece o
-  balão "aplicar código". Ele abre a barra de codificação com a posição da
-  seleção, busca de código, "Codificar em" (janela com todos os códigos),
-  "Último", "Novo in vivo" e atalhos para os códigos usados recentemente.
-  Arrastar códigos, arrastar a seleção até um código e os atalhos continuam
-  funcionando.
+- **Codificação sem arrastar**. Selecione um trecho e clique na seta ao lado
+  da seleção para aplicar um código ou criar outro. Para criar um código sem
+  vinculá-lo a um trecho, desfaça a seleção antes de clicar em **+** no painel
+  **Códigos**. Assim, o trecho anterior não recebe o novo código por engano.
 - **Seleção manual em vez de arrastar**: o botão "Selecionar manualmente…"
   escolhe itens numa lista na Consulta, no seletor de documentos, em "Agrupar
   por", na Matriz de síntese, em Relatórios e no Mapa de relações.

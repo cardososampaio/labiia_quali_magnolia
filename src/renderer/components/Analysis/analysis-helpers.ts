@@ -357,7 +357,7 @@ export function toCsv(rows: string[][]): string {
  * added since count; its tags are only for narrowing survey cells (see
  * applySurveyCellScope). Its documents and tags mustn't be added up: for
  * "tag A AND tag B" that would take every document with either. A filter
- * saved before graphs (or a graph selecting nothing) adds its parts up as
+ * saved before graphs (or a graph without a Result node) adds its parts up as
  * it always has (resolveFilteredSources).
  */
 export function filteredSourcesOf(
@@ -375,7 +375,8 @@ export function filteredSourcesOf(
       respondentTagMembers: data.respondentTagMembers ?? {},
       questionTagMembers: data.questionTagMembers ?? {}
     })
-    if (resolved.length > 0) return resolved
+    // labiia_quali: an empty result must not expand to the whole project.
+    if (resolved.length > 0 || graph.nodes.some((node) => node.kind === 'result')) return resolved
   }
   return resolveFilteredSources(data, docFilter.sourceGuids ?? [], docFilter.tagGuids ?? [], docFilter.tagExcludeGuids, docFilter.typeInclude, docFilter.typeExclude)
 }

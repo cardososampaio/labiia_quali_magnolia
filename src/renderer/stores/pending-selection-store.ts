@@ -9,8 +9,8 @@
  * Code Browser's "+ Code" button lives in a sibling pane, though, and
  * the New Code modal is rendered in App.tsx — neither has direct access
  * to a viewer's local state. Each viewer mirrors its local
- * pendingSelection into this store so App.tsx can read it the moment
- * the user finishes creating a code.
+ * pendingSelection into this store so App.tsx can check it when opening
+ * the dialog, before the name field takes focus.
  *
  * Not persisted. Cleared whenever the active doc tab changes.
  */
@@ -19,6 +19,8 @@ import type { PdfRegionSelection } from '../models/types'
 
 export interface PendingTextSelection {
   kind: 'text'
+  /** labiia_quali: the same passage must still be selected in its open pane. */
+  isCurrent?: () => boolean
   /** The source document guid this selection belongs to. */
   sourceGuid: string
   startCp: number

@@ -20,6 +20,7 @@ import type { CodingRightClickContext } from './CodedTextView'
 import type { Code, Memo, MemoEditInitData, TextSource, PdfRegionSelection } from '../../models/types'
 import 'pdfjs-dist/web/pdf_viewer.css'
 import { usePendingSelectionStore } from '../../stores/pending-selection-store'
+import { publishTextSelection } from '../../labiia/current-text-selection'
 import { useNewCodeTriggerStore } from '../../stores/new-code-trigger-store'
 import { useRememberedScroll } from '../../utils/use-remembered-scroll'
 import { paneScrollKey, type SplitPane } from '../../utils/split-view'
@@ -208,7 +209,10 @@ export function PdfDocumentViewer({ source, content, pane = 'primary', active = 
       })
     } else if (pendingSelection) {
       const { start, end } = toText(pendingSelection.startCp, pendingSelection.endCp)
-      setGlobalPendingSelection({ kind: 'text', sourceGuid: source.guid, ...pendingSelection, startCp: start, endCp: end })
+      // labiia_quali: compare the live PDF offsets before applying the translated text offsets.
+      return publishTextSelection(scrollContainerRef.current,
+        { kind: 'text', sourceGuid: source.guid, ...pendingSelection, startCp: start, endCp: end },
+        pendingSelection, resolveCp, () => setPendingSelection(null))
     } else {
       setGlobalPendingSelection(null)
     }
@@ -455,12 +459,13 @@ export function PdfDocumentViewer({ source, content, pane = 'primary', active = 
 
   const handleMouseUp = useCallback(() => {
     const sel = window.getSelection()
-    if (!sel || sel.rangeCount === 0) return
+    if (!sel || sel.rangeCount === 0) { setPendingSelection(null); return }
     const range = sel.getRangeAt(0)
     // A click in the text puts the caret there, as in a text document, so
     // the keyboard carries on from where you clicked (not from a selection
     // pages back).
     if (sel.isCollapsed) {
+      setPendingSelection(null)
       const cp = resolveCp(range.startContainer, range.startOffset)
       if (cp === null) return
       const { start } = toText(cp, cp)
