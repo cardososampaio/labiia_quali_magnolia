@@ -29,6 +29,7 @@ import {
 import { applyEdits, louvainGraph, partitionModularity, recompute } from './network-communities'
 import { StylePanel, type CommunitySummary } from './StylePanel'
 import { networkSvg, nodesCsv, toBase64 } from './network-export'
+import { CanvasNetwork } from './CanvasNetwork'
 
 export interface NetworkData {
   version: 1
@@ -41,11 +42,12 @@ export interface NetworkData {
   style?: Partial<NetworkStyle>
 }
 
-type NodeAttrs = {
+export type NodeAttrs = {
   x: number; y: number; size: number; baseSize: number; label: string; color: string
   labelSize: number; labelWeight: string; labelColor: string; community: number; rank: number; fixed?: boolean
 }
-type EdgeAttrs = { size: number; color: string; hex: string; alpha: number; weight: number; type: string }
+export type EdgeAttrs = { size: number; color: string; hex: string; alpha: number; weight: number; type: string }
+type NetworkRenderer = Sigma<NodeAttrs, EdgeAttrs> | CanvasNetwork
 
 const DARK_BG = '#14181E'
 
@@ -99,7 +101,8 @@ const fmt = (v: number): string => formatNumber(v, { maximumFractionDigits: Math
  * (sigma fits the larger side into the smaller one, leaving a wide network
  * small in the middle).
  */
-function fitView(renderer: Sigma<NodeAttrs, EdgeAttrs>, graph: Graph<NodeAttrs, EdgeAttrs>, animate: boolean): number {
+function fitView(renderer: NetworkRenderer, graph: Graph<NodeAttrs, EdgeAttrs>, animate: boolean): number {
+  if (renderer instanceof CanvasNetwork) return renderer.fit()
   const camera = renderer.getCamera()
   camera.setState({ x: 0.5, y: 0.5, ratio: 1, angle: 0 })
   renderer.refresh()
@@ -131,7 +134,7 @@ function fa2Settings(l: NetworkStyle['layout']) {
 export function NetworkTextView({ data: initial, onChange }: { data: NetworkData; onChange?: (next: NetworkData) => void }) {
   const [data] = useState(initial)
   const box = useRef<HTMLDivElement>(null)
-  const sigmaRef = useRef<Sigma<NodeAttrs, EdgeAttrs> | null>(null)
+  const sigmaRef = useRef<NetworkRenderer | null>(null)
   const layoutRef = useRef<FA2Layout | null>(null)
   const graph = useMemo(() => buildGraph(data), [data])
   const [style, setStyleState] = useState<NetworkStyle>(() => withDefaults(data.style))
@@ -198,7 +201,8 @@ export function NetworkTextView({ data: initial, onChange }: { data: NetworkData
   // ── Sigma ──
   useEffect(() => {
     if (!box.current) return
-    const renderer = new Sigma<NodeAttrs, EdgeAttrs>(graph, box.current, {
+    const container = box.current
+    const start = () => new Sigma<NodeAttrs, EdgeAttrs>(graph, container, {
       // A saved analysis may open in a tab that is not showing yet (no width): the network is
       // drawn when the tab shows (the ResizeObserver below), instead of failing the window.
       allowInvalidContainer: true,
@@ -214,12 +218,33 @@ export function NetworkTextView({ data: initial, onChange }: { data: NetworkData
       zIndex: true,
       stagePadding: 24
     })
+    const updateZoom = (pct: number) => {
+      setZoom(pct)
+      setZoomText(String(pct))
+    }
+    let renderer: Sigma<NodeAttrs, EdgeAttrs>
+    try {
+      renderer = start()
+    } catch (error) {
+      // WebKit can provide a context but refuse Sigma's picking framebuffer.
+      // Keep the same graph and interactions even on a Mac without usable WebGL.
+      console.warn('WebGL unavailable, drawing the text network on Canvas 2D', error)
+      container.replaceChildren()
+      const canvas = new CanvasNetwork(graph, container, setHovered, setSelected, updateZoom, () => commitRef.current())
+      sigmaRef.current = canvas
+      fitRatioRef.current = canvas.fit()
+      return () => {
+        layoutRef.current?.kill()
+        layoutRef.current = null
+        canvas.kill()
+        sigmaRef.current = null
+      }
+    }
     sigmaRef.current = renderer
     fitRatioRef.current = fitView(renderer, graph, false)
     renderer.getCamera().on('updated', (state) => {
       const pct = Math.round((fitRatioRef.current / state.ratio) * 100)
-      setZoom(pct)
-      setZoomText(String(pct))
+      updateZoom(pct)
     })
 
     // Dragging a word moves it (the camera stays still meanwhile).
@@ -295,7 +320,7 @@ export function NetworkTextView({ data: initial, onChange }: { data: NetworkData
     const q = query.trim().toLowerCase()
     const shown = (node: string, attrs: NodeAttrs): boolean => visible.has(node) && !hiddenCommunities.has(attrs.community)
     // sigma 3 draws what the reducers return, so they return the whole data with the changes.
-    renderer.setSetting('nodeReducer', (node, attrs) => {
+    const nodeReducer = (node: string, attrs: NodeAttrs) => {
       const d = attrs as unknown as Partial<NodeDisplayData>
       if (!shown(node, attrs)) return { ...d, hidden: true }
       if (q && node.toLowerCase().includes(q)) return { ...d, highlighted: true, forceLabel: true, zIndex: 2 }
@@ -304,15 +329,20 @@ export function NetworkTextView({ data: initial, onChange }: { data: NetworkData
       if (focus && node === focus) return { ...d, forceLabel: true, zIndex: 2, highlighted: true }
       if (style.labelCount > 0 && attrs.rank >= style.labelCount && !(focus && neighbours!.has(node))) return { ...d, label: '' }
       return d
-    })
-    renderer.setSetting('edgeReducer', (edge, attrs) => {
+    }
+    const edgeReducer = (edge: string, attrs: EdgeAttrs) => {
       const d = attrs as unknown as Partial<EdgeDisplayData>
       if (attrs.weight < minWeight) return { ...d, hidden: true }
       const [s, tg] = graph.extremities(edge)
       if (!shown(s, graph.getNodeAttributes(s)) || !shown(tg, graph.getNodeAttributes(tg))) return { ...d, hidden: true }
       if (focus && s !== focus && tg !== focus) return { ...d, hidden: true }
       return d
-    })
+    }
+    if (renderer instanceof CanvasNetwork) renderer.setReducers(nodeReducer, edgeReducer)
+    else {
+      renderer.setSetting('nodeReducer', nodeReducer)
+      renderer.setSetting('edgeReducer', edgeReducer)
+    }
   }, [graph, hovered, selected, hiddenCommunities, minWeight, query, visible, style.labelCount])
 
   // ── Layout: ForceAtlas2 with the panel's settings; a change while it runs restarts it with them ──
@@ -382,7 +412,8 @@ export function NetworkTextView({ data: initial, onChange }: { data: NetworkData
     const renderer = sigmaRef.current
     if (!renderer || !Number.isFinite(pct)) return
     const p = Math.min(2000, Math.max(10, pct))
-    void renderer.getCamera().animate({ ratio: fitRatioRef.current / (p / 100) }, { duration: 200 })
+    if (renderer instanceof CanvasNetwork) renderer.zoom(p)
+    else void renderer.getCamera().animate({ ratio: fitRatioRef.current / (p / 100) }, { duration: 200 })
   }
   const ZOOM_STEPS = [10, 25, 50, 75, 100, 125, 150, 200, 300, 400, 600, 800, 1200, 2000]
   const zoomStep = (dir: 1 | -1): void => {
@@ -396,6 +427,10 @@ export function NetworkTextView({ data: initial, onChange }: { data: NetworkData
   const exportPng = async (): Promise<void> => {
     const renderer = sigmaRef.current
     if (!renderer) return
+    if (renderer instanceof CanvasNetwork) {
+      void window.api.lexical.saveFile({ name: 'rede_textual.png', mime: 'image/png', data: renderer.png(background) })
+      return
+    }
     const w = renderer.getContainer().clientWidth, h = renderer.getContainer().clientHeight
     const blob = await toBlob(renderer as unknown as Sigma, { format: 'png', backgroundColor: background, width: w * 3, height: h * 3, cameraState: renderer.getCamera().getState() })
     const buf = new Uint8Array(await blob.arrayBuffer())

@@ -111,6 +111,20 @@
       await log(`INFO ${id} screen: ${JSON.stringify(seen)}`)
       throw e
     })
+    if (id === 'network-text' && end.ok) {
+      // A result header alone can survive a failed graphics context.
+      const layer = await waitFor(() => inTab('.lex-network-canvas canvas[data-words], .lex-network-canvas canvas.sigma-labels'), 'network drawing')
+      await waitFor(() => {
+        if (!layer.width || !layer.height) return false
+        const pixels = layer.getContext('2d').getImageData(0, 0, layer.width, layer.height).data
+        return pixels.some((value, i) => i % 4 === 3 && value > 0)
+      }, 'painted network labels')
+      const zoom = inTab('.lex-network-zoom input')
+      const before = zoom.value
+      press(tab.querySelectorAll('.lex-network-zoom button')[1])
+      await waitFor(() => zoom.value !== before, 'zooming the network')
+      await log('OK network drawn and zoomed: ' + (layer.dataset.words ? 'Canvas 2D' : 'WebGL'))
+    }
     await shot(name)
     await log(end.ok ? `OK ${id} ran and shows its result` : `ISSUE ${id} failed: ${end.error}`)
   }
