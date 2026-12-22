@@ -114,6 +114,7 @@ export type ActivityKind =
   | 'classify'
   | 'block'
   | 'blockClose'
+  | 'guided'
   | 'tool'
 
 /** What a run is doing now: a tool and its file, never text. */
@@ -126,6 +127,10 @@ export interface Activity {
   /** The corpus block read or closed (`B04`), and the phase it is closed in. */
   block?: string
   phase?: string
+  /** The step of the analysis led by the program (`GuidedStep` in
+   *  src/helper/ai/progress-detail.ts), and how much of it is done. */
+  step?: string
+  count?: Count
 }
 
 export interface Count {

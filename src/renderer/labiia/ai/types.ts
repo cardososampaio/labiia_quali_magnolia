@@ -39,9 +39,11 @@ export interface RunSpec {
   ac?: AcRunSpec
   /** The estimate of the run's model calls; it sizes the helper's call ceiling. */
   estimatedCalls?: number
-  /** `2` for a thematic analysis created with the guided flow; mirrors
+  /** `3` for a thematic analysis led by the program, with the researcher's
+   *  choices in `atr`; `2` in analyses created before it. Mirrors
    *  `RunSpec.atrFlow` in src/helper/ai/run.ts. */
-  atrFlow?: 2
+  atrFlow?: 2 | 3
+  atr?: { question: string; depth: 'essencial' | 'aprofundada'; source: 'documents' | 'codes'; context?: string }
 }
 
 /** A file the program writes into a new analysis folder (`ai_run_start`'s

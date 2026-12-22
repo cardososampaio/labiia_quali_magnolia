@@ -117,23 +117,29 @@ export function atrAnonymizeCalls(corpus: { files: { path: string; text: string 
   return fileChunks(corpusFiles(corpus.files), anonymizeBudget(main)).length
 }
 
-/** Model calls of a run before its corpus blocks, by depth (provisional). */
-export const ATR_CALLS_BASE = { essencial: 45, aprofundada: 80 } as const
-/** Model calls each corpus block adds: read, coded and closed by two analysts (provisional). */
-export const ATR_CALLS_PER_BLOCK = 5
-/** How many times the minimum a run may take (provisional). */
+/** Model calls of the analysis led by the program that do not depend on the
+ *  size of the corpus: one per step, the rival's themes and the seven gates
+ *  included (`src/helper/ai/atr-conduzida/motor.ts`). */
+export const ATR_CALLS_BASE = { essencial: 23, aprofundada: 24 } as const
+/** Calls each corpus block adds: coded by both analysts and reread with the
+ *  revised themes; the deep analysis codes it once more. */
+export const ATR_CALLS_PER_BLOCK = { essencial: 3, aprofundada: 4 } as const
+/** Calls beyond one per step: a correction and a new evaluation of a gate,
+ *  answers asked again, second readings. */
 export const ATR_CALLS_SPREAD = 1.8
-/** Seconds a model call takes, tool work included (provisional). */
-export const ATR_SECONDS_PER_CALL = 10
+/** Block requests that go at the same time. Mirrors `SIMULTANEOS` in
+ *  src/helper/ai/atr-conduzida/pedido.ts. */
+const ATR_AT_ONCE = 4
+/** Seconds a step takes, from high effort (minimum) to extra high with
+ *  corrections (maximum). */
+export const ATR_SECONDS_PER_STEP = { min: 45, max: 100 } as const
 
 /**
- * The size of a run, as a range the screen calls approximate. In the guided
- * flow the main analyst and the rival read and close every corpus block, so
- * the calls grow with the blocks: the minimum is a base for the depth plus
- * `ATR_CALLS_PER_BLOCK` per block, and the maximum `ATR_CALLS_SPREAD` times
- * that, because the model decides how much each step takes. The time counts
- * `ATR_SECONDS_PER_CALL` per call. These figures are provisional: they come
- * from one measured run and are to be checked against new ones. The
+ * The size of a run, as a range the screen calls approximate. The program
+ * runs a fixed sequence of steps, so the calls are counted: the minimum is
+ * one call per step and per block, and the maximum leaves room for the
+ * corrections the gates ask for. The time follows the steps that wait for
+ * each other; block requests share the time of `ATR_AT_ONCE`. The
  * anonymisation adds its own calls (`anonymize`), counted exactly.
  */
 export function estimateAtr(
@@ -142,15 +148,19 @@ export function estimateAtr(
 ): { words: number; blocks: number; calls: number; callsMax: number; minutes: { min: number; max: number }; anonymize: number } {
   const files = corpusFiles(corpus.files)
   const blocks = atrBlocks(corpus.files, corpus.manifest ?? { sources: [] }).length
-  const calls = ATR_CALLS_BASE[spec.depth === 'aprofundada' ? 'aprofundada' : 'essencial'] + ATR_CALLS_PER_BLOCK * blocks
+  const depth = spec.depth === 'aprofundada' ? 'aprofundada' : 'essencial'
+  const blockCalls = ATR_CALLS_PER_BLOCK[depth] * blocks
+  const calls = ATR_CALLS_BASE[depth] + blockCalls
   const callsMax = Math.ceil(ATR_CALLS_SPREAD * calls)
-  const minutesOf = (n: number): number => Math.max(1, Math.round((n * ATR_SECONDS_PER_CALL) / 60))
+  const atOnce = spec.main?.service === 'ollama' ? 1 : ATR_AT_ONCE
+  const steps = ATR_CALLS_BASE[depth] + Math.ceil(blockCalls / atOnce)
+  const minutesOf = (seconds: number): number => Math.max(1, Math.round((steps * seconds) / 60))
   return {
     words: files.reduce((n, f) => n + words(f.text), 0),
     blocks,
     calls,
     callsMax,
-    minutes: { min: minutesOf(calls), max: minutesOf(callsMax) },
+    minutes: { min: minutesOf(ATR_SECONDS_PER_STEP.min), max: minutesOf(ATR_SECONDS_PER_STEP.max) },
     anonymize: spec.anonymize && spec.main ? atrAnonymizeCalls(corpus, spec.main) : 0
   }
 }
@@ -166,6 +176,12 @@ export function atrRunSpec(spec: AtrSpec, id: string, corpus: { files: { path: s
     system: atrSystem(),
     firstMessage: atrFirstMessage(spec, corpus),
     doneFiles: [...ATR_DONE_FILES],
-    atrFlow: 2
+    atrFlow: 3,
+    atr: {
+      question: spec.question.trim(),
+      depth: spec.depth,
+      source: spec.source,
+      ...(spec.context?.trim() ? { context: spec.context.trim() } : {})
+    }
   }
 }

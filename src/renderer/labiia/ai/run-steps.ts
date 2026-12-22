@@ -88,6 +88,14 @@ export function activityText(a: Activity): string {
           ? t('labiia.ai.results.activity.blockCloseNamed', { block: a.block, phase: a.phase })
           : t('labiia.ai.results.activity.blockClose')
       break
+    case 'guided': {
+      // A step this window has no name for (a newer helper) is still work going on.
+      const key = `labiia.ai.results.activity.guided.${a.step}`
+      const name = t(key, { phase: a.phase ?? '' })
+      text = !a.step || name === key ? t('labiia.ai.results.activity.model') : name
+      if (a.count && a.count.total > 1) text = t('labiia.ai.results.activity.guided.counted', { text, done: a.count.done, total: a.count.total })
+      break
+    }
     default:
       text = t(`labiia.ai.results.activity.${a.kind}`)
   }

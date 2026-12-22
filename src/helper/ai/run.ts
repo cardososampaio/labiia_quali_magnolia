@@ -35,6 +35,7 @@ import { SERVICE_PRESETS } from './providers/presets'
 import type { ModelConfig, ServiceId } from './providers/types'
 import { blockTools, loadToolDescriptions, toolsForRun } from './tools'
 import { classifyRun, parseAcSpec, type AcRunSpec } from './ac'
+import { conduzir, type AtrPedido } from './atr-conduzida/motor'
 import { corpusDocument, type Activity, type Count, type RunDetail } from './progress-detail'
 
 export type { AcRunSpec }
@@ -54,7 +55,10 @@ export interface RunSpec {
   /** `2` for a thematic analysis created with the guided flow (corpus blocks,
    *  gates before each phase, the rival kept apart until F4). An analysis
    *  created before it has none and resumes with the rules it started under. */
-  atrFlow?: 2
+  atrFlow?: 2 | 3
+  /** What the researcher chose, for the analysis led by the program
+   *  (`atrFlow: 3`, `atr-conduzida/`). */
+  atr?: AtrPedido
 }
 
 export type RunStatus = 'running' | 'paused' | 'limit' | 'interrupted' | 'done' | 'error' | 'cancelled'
@@ -218,14 +222,15 @@ const ATR_NOTES =
   'Depois, a lista dos arquivos que a fase atual precisa.'
 
 async function agentEngine(spec: RunSpec, hooks: AgentHooks, resume?: AgentState): Promise<AgentResult> {
-  const descriptions = await loadToolDescriptions()
-  const tools = [...toolsForRun(descriptions, { anonymize: spec.anonymize, guided: !!spec.atrFlow }), ...(spec.atrFlow ? blockTools : [])]
   let from: AtrState | undefined = resume
   if (spec.anonymize && !from?.anon?.done) {
     const anonymized = await anonymizeAtr(spec, hooks, from)
     if ('status' in anonymized) return anonymized
     from = anonymized
   }
+  if (spec.atrFlow === 3) return conduzir({ ...spec, atr: spec.atr! }, hooks, from ? structuredClone(from) : { ...initialState(spec), turns: [] })
+  const descriptions = await loadToolDescriptions()
+  const tools = [...toolsForRun(descriptions, { anonymize: spec.anonymize, guided: !!spec.atrFlow }), ...(spec.atrFlow ? blockTools : [])]
   return runAgent(
     {
       runId: spec.id,
@@ -277,6 +282,15 @@ function modelOf(value: unknown, field: string): ModelConfig {
   return out
 }
 
+/** The choices of an analysis led by the program, rebuilt from the known fields. */
+function parseAtr(raw: unknown): AtrPedido {
+  const a = (raw ?? {}) as Record<string, unknown>
+  if (typeof a.question !== 'string' || !a.question.trim()) invalid('atr.question')
+  if (a.depth !== 'essencial' && a.depth !== 'aprofundada') invalid('atr.depth')
+  if (a.source !== 'documents' && a.source !== 'codes') invalid('atr.source')
+  return { question: a.question, depth: a.depth, source: a.source, ...(typeof a.context === 'string' && a.context.trim() ? { context: a.context } : {}) }
+}
+
 /** A run spec rebuilt from its known fields only. */
 export function parseSpec(raw: unknown): RunSpec {
   const s = (raw ?? {}) as Record<string, unknown>
@@ -298,7 +312,8 @@ export function parseSpec(raw: unknown): RunSpec {
   if (typeof s.estimatedCalls === 'number' && Number.isInteger(s.estimatedCalls) && s.estimatedCalls > 0) {
     spec.estimatedCalls = s.estimatedCalls
   }
-  if (spec.kind === 'atr' && s.atrFlow === 2) spec.atrFlow = 2
+  if (spec.kind === 'atr' && (s.atrFlow === 2 || s.atrFlow === 3)) spec.atrFlow = s.atrFlow
+  if (spec.atrFlow === 3) spec.atr = parseAtr(s.atr)
   // The content analysis needs its settings; another kind has none.
   if (spec.kind === 'ac') {
     if (!s.ac || typeof s.ac !== 'object' || Array.isArray(s.ac)) invalid('ac')
@@ -527,8 +542,9 @@ async function execute(run: Active, spec: RunSpec, resume?: RunState): Promise<v
       if (p.anon) detail.anon = p.anon
       if (p.quotes) detail.quotes = p.quotes
       const doc = p.activity?.kind === 'read' || p.activity?.kind === 'block' ? corpusDocument(p.activity.file) : null
-      if (doc && detail.read) {
-        readDocs.add(doc)
+      const docs = [...(doc ? [doc] : []), ...(p.readDocs ?? [])]
+      if (docs.length && detail.read) {
+        for (const d of docs) readDocs.add(d)
         detail.read = { done: Math.min(readDocs.size, detail.read.total), total: detail.read.total }
       }
       report('running')

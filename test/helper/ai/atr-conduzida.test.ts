@@ -1,0 +1,619 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+vi.mock('../../../src/helper/protocol', () => ({ callRust: vi.fn(), emit: vi.fn(), register: vi.fn() }))
+
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { callRust, emit } from '../../../src/helper/protocol'
+import { agentDeps } from '../../../src/helper/ai/agent'
+import { callTools, say } from '../../../src/helper/ai/fake-provider'
+import { LimitError } from '../../../src/helper/ai/providers/errors'
+import { timing } from '../../../src/helper/ai/providers/complete'
+import type { ModelReply, Turn } from '../../../src/helper/ai/providers/types'
+import { pauseRun, resumeRun, settled, startRun, pauseAll, type RunState } from '../../../src/helper/ai/run'
+import { Registro, localizar, lotes } from '../../../src/helper/ai/atr-conduzida/registro'
+import { idEm } from '../../../src/helper/ai/atr-conduzida/leitor'
+import { semAbertura } from '../../../src/helper/ai/atr-conduzida/mudancas'
+import { comCitacoes, problemasDeCitacao } from '../../../src/helper/ai/atr-conduzida/relato'
+
+const SKILL = join(__dirname, '../../../resources/ai/analise-tematica-reflexiva')
+const D1 = ['Pergunta: como foi?', 'Eu cheguei cedo e fiquei com medo de falar na frente de todos.', 'Depois eu falei e ninguém riu de mim naquele dia.', 'A coordenadora dizia que a palavra era nossa, mas cortava.'].join('\n')
+const D2 = ['Pergunta: e na sua turma?', 'Na minha turma quem falava mais eram sempre os mesmos dois.', 'Eu só falava quando alguém me perguntava pelo nome.', 'Um dia parei de ir, e ninguém notou a minha falta.'].join('\n')
+const FALAS: Record<string, [linha: number, texto: string][]> = {
+  B01: [[2, 'fiquei com medo de falar na frente de todos'], [4, 'a palavra era nossa, mas cortava']],
+  B02: [[2, 'quem falava mais eram sempre os mesmos dois'], [3, 'Eu só falava quando alguém me perguntava pelo nome']]
+}
+const LONGO = 'Um texto suficientemente longo para passar pela conferência de tamanho mínimo que o programa faz em cada campo da resposta, porque respostas vazias não contam como trabalho feito nesta análise.'
+
+interface Req {
+  chave: string
+  tentativa: number
+  system: string
+  texto: string
+  turns: Turn[]
+  effort: string
+}
+
+let files: Map<string, string>
+let state: RunState | null
+let requests: Req[]
+/** Changes the answer of a step: receives the default one. */
+let troca: (r: Req, padrao: any) => any
+let aoVivo: number
+let pico: number
+
+/** A valid answer of every step, made from what the request shows. */
+function responder(r: Req): any {
+  const ids = (re: RegExp, t = r.texto): string[] => [...new Set([...t.matchAll(re)].map((m) => m[1]!))]
+  const c = r.chave
+  const bloco = /B\d\d$/.exec(c)?.[0] ?? ''
+  const nota = (criterio: string, alvo = '') => ({ criterio, alvo, nota: 'adequado', trecho: 'Pergunta', razao: 'compatível com a âncora de adequado' })
+  if (c === 'F0-aptidao') return { citacoes: [1, 2, 3].map((linha) => ({ texto: 'x', linha })), classificacao: Object.fromEntries('ABCDEF'.split('').map((k) => [k, 'tema'])), nao_literais: ['X1'] }
+  if (c === 'F0-constituicao') {
+    const textos = ['objetivo', 'configuracao', 'orientacao_epistemologica', 'inducao_deducao', 'semantico_latente', 'lente_principal', 'lente_rival', 'consequencia_do_estatuto', 'limites', 'etica', 'alinhamento_ia']
+    return {
+      ...Object.fromEntries(textos.map((k) => [k, `${k}: ${LONGO}`])),
+      memo_reflexivo: `MEMO-SECRETO do analista principal. ${LONGO}`,
+      fontes: ['D001.txt', 'D002.txt'].map((arquivo) => ({ arquivo, estatuto: 'fala_primaria', observacao: 'entrevista' })),
+      contaminacao: [{ item: 'pressuposto da pergunta', origem: 'pergunta', risco: 'procurar o que espera', tratamento: 'hipóteses testadas' }]
+    }
+  }
+  if (c.startsWith('portao-')) {
+    const pares = [...r.texto.slice(0, r.texto.indexOf('# Pergunta de pesquisa')).matchAll(/^- (.+?)(?: \((T\w+)\))?$/gm)]
+    return {
+      criterios: pares.map((m) => nota(m[1]!, m[2])),
+      temas: ids(/\((T[CF]\d+)\)/g).map((tema) => ({ tema, classificacao: 'padrão de significado', frase: 'a frase que decide' })),
+      tema_mais_fraco: 'O ponto mais fraco é a fronteira entre os dois lados do material.',
+      problema_mais_grave: 'O problema mais grave é a pouca variação entre fontes.',
+      afirmacao_mais_exposta: 'A afirmação sobre a coordenação.',
+      mudaria_nota: 'Mais um excerto de outra fonte.'
+    }
+  }
+  if (c.startsWith('correcao-')) return { mudancas: [], temas_novos: [], recusadas: [{ problema: 'fronteira', razao: 'os excertos mostram a diferença' }] }
+  if (/^(F1|R)-leitura/.test(c)) {
+    const quem = c.startsWith('F1') ? 'MEMO-PRINCIPAL' : 'MEMO-RIVAL'
+    return {
+      memos: ids(/### Bloco (B\d\d)/g).map((b) => ({ bloco: b, memo: `${quem} ${b}: ${LONGO}` })),
+      documentos: ids(/### Bloco B\d\d \((D\d+\.txt)/g).map((arquivo) => ({ arquivo, producao: 'entrevista', movimento: LONGO })),
+      tensoes: ['entre falar e calar'],
+      hipoteses: ['HIPOTESE-PRINCIPAL: espero encontrar medo'],
+      identificadores: []
+    }
+  }
+  if (c === 'F1-sintese') return { ...Object.fromEntries(['diferencas', 'tensoes', 'ausencias', 'dispositivo', 'mudanca', 'memo_reflexivo'].map((k) => [k, LONGO])), hipoteses: ['HIPOTESE-PRINCIPAL: espero encontrar medo'], residuos: [] }
+  if (/-(cod|segunda)-B/.test(c)) {
+    const falas = FALAS[bloco]!
+    return {
+      decisao: 'codificado',
+      razao: 'o bloco fala de quem pode falar',
+      excertos: falas.map(([linha, texto], i) => ({ id: `e${i + 1}`, linha, texto, falante: '', provocacao: '' })),
+      codigos: falas.map((_f, i) => ({ rotulo: `${c.startsWith('R') ? 'rival' : 'CODIGO-PRINCIPAL'} ${bloco} ${i}`, nota: 'o excerto mostra a condição de falar', excertos: [`e${i + 1}`] }))
+    }
+  }
+  if (c === 'F2-revisao') return { fundir: [], renomear: [], dividir: [], recusar: [], estrategia: LONGO, relacoes: LONGO, casos_dificeis: LONGO, mudou: LONGO }
+  if (c.startsWith('F2-passada2')) return { razao: 'a primeira passada já viu o que importa', novos: [] }
+  const codigos = ids(/^(C\d{3}) — /gm)
+  const excertos = ids(/^\s*(Q\d{3}) \(/gm)
+  const tema = (nome: string, cs: string[]) => ({ nome, conceito: `conceito de ${nome} que une os excertos`, afirmacao: `${nome} é condição e não ponto de partida`, codigos: cs, fronteira: 'não inclui a forma da reunião', variacao: 'há quem fale sem medo', excertos_tensao: [], aposta: 'que falar custe a quem fala' })
+  if (c === 'F3-temas' || c === 'R-temas') {
+    const p = c === 'R-temas' ? 'TEMA-RIVAL' : 'TEMA-PRINCIPAL'
+    return { resposta_provisoria: LONGO, temas: [tema(`${p} A`, codigos.slice(0, 2)), tema(`${p} B`, codigos.slice(2))], codigos_fora: [], alternativas: [{ alternativa: 'um tema só', plausivel: 'mesmo assunto', recusa: 'perderia a diferença' }], visao: LONGO }
+  }
+  const candidatos = ids(/(TC\d+)/g)
+  if (c === 'F4-derrota') return { condicoes: candidatos.map((t) => ({ tema: t, queda: 'se quem fala não relatar nenhum custo', fronteira: 'se os dois temas usarem as mesmas falas', absorcao: 'se um explicar o outro' })) }
+  if (c === 'F4-contestacao')
+    return {
+      temas: candidatos.map((t, i) => ({ tema: t, contraevidencia: i ? [excertos[0]] : [], novos_excertos: i ? [] : [{ arquivo: 'D001.txt', linha: 3, texto: 'ninguém riu de mim naquele dia', falante: '', provocacao: '' }], busca: 'li os dois documentos inteiros procurando falas sem custo', resultado: 'a condição foi atingida só em parte', sem_o_tema: LONGO, perda: 'perde o argumento do custo', critica: 'apoia-se em poucas falas', decisao_proposta: 'revisar' })),
+      pares: [{ tema_a: candidatos[0], tema_b: candidatos[1], perda: 'a diferença entre medo e corte', excertos: [excertos[0]], decisao: 'manter separados' }],
+      mais_fraco: 'o segundo, porque se apoia em uma fonte só',
+      residuos: [{ onde: candidatos[0], perda: 'a hesitação da fala', porque: 'mostra o custo', excertos: [excertos[0]], tratamento: 'preservar como tensão' }]
+    }
+  if (c === 'F4-guardiao') return { residuos: [{ onde: candidatos[0], perda: 'a hesitação da fala', porque: 'mostra o custo', excertos: [excertos[0]], tratamento: 'preservar' }] }
+  if (c === 'F4-decisao') {
+    const meus = ids(/^(C\d{3}) — /gm, r.texto.slice(r.texto.indexOf('# Seu registro de evidências')))
+    const cands = ids(/^## (TC\d+) — /gm, r.texto.slice(0, r.texto.indexOf('# Contestação')))
+    return {
+      comparacao: ['resposta à pergunta', 'riqueza interpretativa', 'conservação experiencial', 'coerência e fronteiras', 'lastro no corpus'].map((questao) => ({ questao, principal: 'a', rival: 'b', julgamento: 'o principal explica mais' })),
+      decisoes: cands.map((t) => ({ tema: t, decisao: 'revisar', razao: 'a condição de derrota não foi atingida porque há custo', preservado: '', recusado: '' })),
+      temas_finais: [{ ...tema('TEMA-FINAL A', meus.slice(0, 1)), origem: [cands[0]] }, { ...tema('TEMA-FINAL B', meus.slice(1)), origem: [cands[1]] }],
+      compartilhados: [],
+      codigos_fora: [],
+      resposta: LONGO,
+      efeito: LONGO
+    }
+  }
+  if (c.startsWith('F4-releitura')) return { decisao: 'coberto', razao: 'os temas dão conta deste bloco inteiro', itens: [] }
+  if (c === 'F5-passaportes') {
+    const finais = ids(/^## (TF\d+) — /gm)
+    const porTema = (t: string): string[] => {
+      const linha = new RegExp(`## ${t} — [\\s\\S]*?Códigos: (.*)`).exec(r.texto)![1]!
+      return ids(/(C\d{3})/g, linha).flatMap((k) => ids(/^\s*(Q\d{3}) \(/gm, new RegExp(`^${k} — [\\s\\S]*?(?=^C\\d{3} — |$(?![\\s\\S]))`, 'm').exec(r.texto.slice(r.texto.indexOf('# Registro de evidências')))![0]))
+    }
+    return {
+      narrativa: LONGO,
+      passaportes: finais.map((t) => ({ tema: t, ancoras: porTema(t).slice(0, 2).map((excerto) => ({ excerto, afirmacao: 'falar tem um custo para quem fala', faz: 'mostra o custo na escolha da palavra' })), evidencia_decisiva: porTema(t).slice(0, 1), tensoes: [], busca_contraevidencia: 'procurei nas duas entrevistas falas sem custo', historia: 'o tema nasceu da codificação e foi revisto', rival_mais_forte: 'a leitura pelas regras da reunião', residuo: 'o tom da voz', tratamento_residuo: '', incerteza: 'poucas falas sustentam este ponto' })),
+      relacoes: [],
+      hipoteses: ids(/^(H\d+): /gm).map((id) => ({ id, destino: 'revista', evidencia: `o corpus contraria em ${excertos[0]}` }))
+    }
+  }
+  if (c.startsWith('F5-adequacao')) return { itens: ids(/^## Item (\d+)/gm).map((n) => ({ item: Number(n), resposta: 'sustenta', razao: 'a fala diz isso' })) }
+  if (c === 'F5-ajuste') return { itens: ids(/^## Item (\d+)/gm).map((n) => ({ item: Number(n), acao: 'reescrever afirmação', excerto: '', afirmacao: 'nesta fala, falar aparece como custo', faz: 'mostra o custo naquela fala' })) }
+  if (c === 'F6-relatorio') {
+    const finais = ids(/^## (TF\d+) — /gm)
+    return {
+      titulo: 'Falar é uma conquista que o grupo cobra',
+      ...Object.fromEntries(['resumo', 'pergunta_e_corpus', 'como_foi_feita', 'resposta_geral', 'relacoes', 'limites', 'conclusao'].map((k) => [k, `${LONGO} ${LONGO}`])),
+      temas: finais.map((t) => ({ tema: t, relacao: 'um prepara o outro', texto: `${LONGO} ${LONGO}\n\n{{Q001}}\n\n${LONGO} ${LONGO} Em outra fala, {{${excertos.find((q) => q !== 'Q001')}}}, o custo reaparece. ${LONGO}` }))
+    }
+  }
+  if (c === 'F6-fechamento') return { mudancas: [], recusadas: [], alertas: [], sobrealegacao: [], em_aberto: 'conferir com quem participou se o custo faz sentido' }
+  throw new Error(`passo sem resposta no teste: ${c}`)
+}
+
+const auditoria = (): any => {
+  const linhas = (files.get('evidencias.jsonl') ?? '').split('\n').filter(Boolean).map((l) => JSON.parse(l))
+  const finais = linhas.filter((l) => l.tipo === 'tema' && l.fase === 'final')
+  const dentro = new Set(finais.flatMap((t) => t.codigos))
+  const erros = finais.length ? linhas.filter((l) => l.tipo === 'codigo' && l.estado === 'ativo' && !dentro.has(l.id)).map((l) => ({ codigo: 'E05', mensagem: 'código fora', ref: l.id })) : []
+  return { erros, alertas: [], cobertura: { estado: 'integral' }, diff_temas: { efeito: 'estrutural' }, distribuicao: {} }
+}
+
+beforeEach(() => {
+  files = new Map([
+    ['corpus/D001.txt', D1],
+    ['corpus/D002.txt', D2],
+    ['programa/blocos.jsonl', [
+      { bloco: 'B01', arquivo: 'D001.txt', linha_inicio: 1, linha_fim: 4, caracteres: D1.length },
+      { bloco: 'B02', arquivo: 'D002.txt', linha_inicio: 1, linha_fim: 4, caracteres: D2.length }
+    ].map((b) => JSON.stringify(b)).join('\n')]
+  ])
+  for (const f of ['SKILL.md', 'referencias/rubrica-e-ancoras.md', 'referencias/evidencias-e-relato.md', 'referencias/execucao-e-isolamento.md', 'referencias/contestabilidade-interpretativa.md', 'referencias/fundamentos-atr.md', 'referencias/qualidade-analitica.md', 'referencias/ia-em-at.md', 'scripts/aptidao/tarefa.md', 'scripts/aptidao/microcorpus.txt']) {
+    files.set(`skill/${f}`, readFileSync(join(SKILL, f), 'utf8'))
+  }
+  state = null
+  requests = []
+  troca = (_r, p) => p
+  aoVivo = 0
+  pico = 0
+  vi.spyOn(timing, 'sleep').mockResolvedValue(undefined)
+  vi.mocked(emit).mockReset()
+  vi.mocked(callRust).mockReset()
+  vi.mocked(callRust).mockImplementation(async (method: string, params: any): Promise<any> => {
+    switch (method) {
+      case 'ai.tools.descriptions':
+        return { anonimizar: 'anonimiza', auditar_analise: 'audita' }
+      case 'ai.state.save':
+        state = structuredClone(params.state)
+        return {}
+      case 'ai.state.load':
+        return { state: structuredClone(state) }
+      case 'ai.workspace.list':
+        return [...files].map(([path, text]) => ({ path, size: text.length }))
+      case 'ai.workspace.write':
+      case 'ai.program.write':
+        files.set(params.path, params.text)
+        return {}
+      case 'ai.workspace.readAll': {
+        const text = files.get(params.path)
+        if (text === undefined) throw new Error('not-found')
+        return { text }
+      }
+      case 'ai.calls.append':
+        files.set('chamadas.jsonl', (files.get('chamadas.jsonl') ?? '') + JSON.stringify(params.line) + '\n')
+        return {}
+      case 'ai.atr.verificar_citacoes': {
+        if (params.modo === 'inventario') return { exit_code: 0 }
+        const out = files.get(params.input)!.split('\n').filter(Boolean).map((l) => {
+          const c = JSON.parse(l)
+          const ok = files.get(`${params.base}/${c.source}`)!.includes(c.text)
+          return JSON.stringify({ citation_id: c.citation_id, source: c.source, declared_locator: c.declared_locator, computed_locators: [c.declared_locator], status: ok ? 'verified_exact' : 'not_found' })
+        })
+        files.set(params.output, out.join('\n'))
+        return { exit_code: 0 }
+      }
+      case 'ai.atr.auditar':
+        files.set(params.output, params.subcomando === 'integridade' ? JSON.stringify(auditoria()) : params.subcomando === 'aptidao' ? '{"resultado":"apto"}' : params.subcomando === 'sobrealegacao' ? '{"itens":[]}' : params.subcomando === 'privacidade' ? '{"candidatos":[]}' : '# Genealogia')
+        return { exit_code: 0 }
+      default:
+        throw new Error(`unknown-method: ${method}`)
+    }
+  })
+  agentDeps.complete = async (model, system, turns, _tools, opts): Promise<ModelReply> => {
+    const m = /^run1-(.*)-t(\d+)$/.exec(opts.sessionId)!
+    const r: Req = { chave: m[1]!, tentativa: Number(m[2]), system, texto: (turns[0] as { content: string }).content, turns: structuredClone(turns), effort: model.effort }
+    requests.push(r)
+    aoVivo++
+    pico = Math.max(pico, aoVivo)
+    await new Promise((ok) => setTimeout(ok, 1))
+    aoVivo--
+    const v = troca(r, responder(r))
+    if (v instanceof Error) throw v
+    if (typeof v === 'string') return say(v)
+    return callTools([['entregar', v]])
+  }
+})
+
+afterEach(async () => {
+  await pauseAll(50)
+  await settled()
+  vi.restoreAllMocks()
+})
+
+const spec = (over: Record<string, unknown> = {}, atr: Record<string, unknown> = {}) => ({
+  id: 'run1',
+  kind: 'atr',
+  main: { service: 'openai', model: 'principal', effort: 'xhigh' },
+  secondary: { service: 'openai', model: 'principal', effort: 'high' },
+  anonymize: false,
+  system: '',
+  firstMessage: 'pergunta',
+  doneFiles: [],
+  atrFlow: 3,
+  atr: { question: 'Quem pode falar no grupo?', depth: 'essencial', source: 'documents', ...atr },
+  ...over
+})
+async function rodar(over = {}, atr = {}): Promise<void> {
+  await startRun(spec(over, atr))
+  await settled()
+}
+const lido = (p: string): string => files.get(p) ?? ''
+const vezes = (chave: string): number => requests.filter((r) => r.chave === chave).length
+
+describe('análise temática conduzida pelo programa', () => {
+  it('vai de F0 a F6, grava os arquivos da análise e só então termina', async () => {
+    await rodar()
+    expect(state!.error).toBeUndefined()
+    expect(state!.status).toBe('done')
+    for (const f of ['00-constituicao-analitica', '01-familiarizacao', '02-codificacao-reflexiva', '03-temas-candidatos', '04-contestacao-e-revisao', '05-temas-finais-e-passaportes', '06-relatorio-final', '07-dossie-de-auditoria']) expect(lido(`saida/${f}.md`), f).not.toBe('')
+    expect(lido('saida/06-relatorio-final.md')).toContain('> “fiquei com medo de falar na frente de todos” (D001.txt, linha 2)')
+    expect(lido('saida/07-dossie-de-auditoria.md')).toContain('ATR autônoma completa no escopo declarado')
+    // Without `undefined` or an id where a text should be.
+    for (const [p, t] of files) if (p.startsWith('saida/') || p.startsWith('rival/')) expect(t, p).not.toMatch(/undefined|\{\{|\[object/)
+  })
+
+  it('manda o analista principal no esforço escolhido e quem avalia no secundário', async () => {
+    await rodar()
+    expect(requests.filter((r) => r.chave.startsWith('F2-cod')).every((r) => r.effort === 'xhigh')).toBe(true)
+    expect(requests.filter((r) => /^(portao|R-|F4-(derrota|contestacao|releitura)|F5-adequacao)/.test(r.chave)).every((r) => r.effort === 'high')).toBe(true)
+  })
+
+  it('nunca tem mais de quatro pedidos ao mesmo tempo, e só um em modelo local', async () => {
+    await rodar()
+    expect(pico).toBeGreaterThan(1)
+    expect(pico).toBeLessThanOrEqual(4)
+    pico = 0
+    state = null
+    const local = { service: 'ollama', model: 'local', effort: 'high', contextTokens: 200000 }
+    await rodar({ main: local, secondary: local })
+    expect(state!.status).toBe('done')
+    expect(pico).toBe(1)
+  })
+
+  it('o rival não recebe nada do analista principal além da constituição, sem o memo reflexivo', async () => {
+    await rodar()
+    const rival = requests.filter((r) => r.chave.startsWith('R-'))
+    expect(rival.length).toBeGreaterThan(3)
+    for (const r of rival) expect(JSON.stringify(r.turns) + r.system).not.toMatch(/MEMO-SECRETO|MEMO-PRINCIPAL|HIPOTESE-PRINCIPAL|CODIGO-PRINCIPAL|TEMA-PRINCIPAL/)
+  })
+
+  it('o mapa do rival só chega ao analista principal depois da contestação', async () => {
+    await rodar()
+    const com = requests.filter((r) => !r.chave.startsWith('R-') && /TEMA-RIVAL/.test(r.texto)).map((r) => r.chave)
+    expect(com[0]).toBe('F4-decisao')
+    expect(requests.findIndex((r) => r.chave === 'F4-contestacao')).toBeLessThan(requests.findIndex((r) => r.chave === 'F4-decisao'))
+  })
+
+  it('o contestador escreve as condições de derrota sem ver evidência nem a aposta do autor', async () => {
+    await rodar()
+    const t = requests.find((r) => r.chave === 'F4-derrota')!.texto
+    expect(t).toContain('TEMA-PRINCIPAL A')
+    expect(t).not.toMatch(/Q\d{3}|que falar custe a quem fala/)
+  })
+
+  it('a adequação é julgada sem o nome do tema', async () => {
+    await rodar()
+    expect(requests.find((r) => r.chave === 'F5-adequacao')!.texto).not.toMatch(/TEMA-|TF\d/)
+  })
+
+  it('codificação vazia não chega aos temas: a análise para com erro', async () => {
+    troca = (r, p) => (r.chave.startsWith('F2-cod') ? { ...p, excertos: [], codigos: [] } : p)
+    await rodar()
+    expect(state!.status).toBe('error')
+    expect(vezes('F2-cod-B01')).toBe(3)
+    expect(vezes('F2-revisao')).toBe(0)
+    expect(vezes('F3-temas')).toBe(0)
+  })
+
+  it('bloco sem material só fecha com a segunda leitura, que não vê a primeira', async () => {
+    troca = (r, p) => (r.chave === 'F2-cod-B02' ? { decisao: 'sem_material', razao: 'RAZAO-DA-PRIMEIRA: nada neste bloco fala de quem pode falar no grupo', excertos: [], codigos: [] } : p)
+    await rodar()
+    const segunda = requests.find((r) => r.chave === 'F2-segunda-B02')!
+    expect(segunda.texto).not.toContain('RAZAO-DA-PRIMEIRA')
+    // The second reading found material, and what it found is in the record.
+    expect(lido('evidencias.jsonl')).toContain('Eu só falava quando alguém me perguntava pelo nome')
+    expect(state!.status).toBe('done')
+  })
+
+  it('excerto que não está no corpus volta com o trecho parecido e, se insistir, vira paráfrase', async () => {
+    troca = (r, p) => (r.chave === 'F2-cod-B01' ? { ...p, excertos: [p.excertos[0], { ...p.excertos[1], texto: 'a palavra era de todos nós, mas ela cortava' }] } : p)
+    await rodar()
+    expect(vezes('F2-cod-B01')).toBe(3)
+    expect(JSON.stringify(requests.find((r) => r.chave === 'F2-cod-B01' && r.tentativa === 2)!.turns)).toContain('a palavra era nossa, mas cortava')
+    const linha = lido('evidencias.jsonl').split('\n').find((l) => l.includes('de todos nós'))!
+    expect(JSON.parse(linha).forma).toBe('parafrase')
+    expect(lido('citacoes.jsonl')).not.toContain('de todos nós')
+    expect(lido('saida/06-relatorio-final.md')).not.toContain('de todos nós')
+  })
+
+  it('citação inventada não chega ao relatório', async () => {
+    troca = (r, p) => (r.chave === 'F6-relatorio' && r.tentativa === 1 ? { ...p, conclusao: `${p.conclusao} Como disse alguém, “eu nunca mais voltei a falar naquele lugar”.` } : p)
+    await rodar()
+    expect(vezes('F6-relatorio')).toBe(2)
+    expect(lido('saida/06-relatorio-final.md')).not.toContain('nunca mais voltei')
+  })
+
+  it('portão insuficiente corrige uma vez e reavalia só o que falhou; se continuar, nunca vira completa', async () => {
+    troca = (r, p) => (r.chave.startsWith('portao-F2') ? { ...p, criterios: p.criterios.map((c: any) => (c.criterio === 'especificidade' ? { ...c, nota: 'insuficiente' } : c)) } : p)
+    await rodar()
+    expect(vezes('correcao-F2')).toBe(1)
+    const de = requests.filter((r) => r.chave.startsWith('portao-F2'))
+    expect(de.map((r) => r.chave)).toEqual(['portao-F2', 'portao-F2-reavaliacao'])
+    expect(de[1]!.texto).toContain('- especificidade')
+    expect(de[1]!.texto).not.toContain('- lastro')
+    expect(state!.status).toBe('done')
+    const dossie = lido('saida/07-dossie-de-auditoria.md')
+    expect(dossie).toContain('portões interpretativos não aprovados: F2')
+    expect(dossie + lido('saida/06-relatorio-final.md')).not.toContain('ATR autônoma completa')
+  })
+
+  it('nota frágil corrige sem reavaliar', async () => {
+    troca = (r, p) => (r.chave === 'portao-F3' ? { ...p, criterios: p.criterios.map((c: any, i: number) => (i ? c : { ...c, nota: 'frágil' })) } : p)
+    await rodar()
+    expect(vezes('correcao-F3')).toBe(1)
+    expect(vezes('portao-F3-reavaliacao')).toBe(0)
+    expect(lido('saida/07-dossie-de-auditoria.md')).toContain('ATR autônoma completa')
+  })
+
+  it('tema que é resumo de tópico reprova mesmo com notas boas e pode ser reconstruído', async () => {
+    troca = (r, p) => {
+      if (r.chave === 'portao-F3') return { ...p, temas: p.temas.map((t: any) => (t.tema === 'TC1' ? { ...t, classificacao: 'resumo de tópico' } : t)) }
+      if (r.chave === 'correcao-F3') return { mudancas: [{ alvo: 'TC1', campo: 'retirar', valor: '', valores: [], motivo: 'era só um assunto' }], temas_novos: [{ nome: 'TEMA-PRINCIPAL refeito', conceito: 'o medo como regra da sala inteira', afirmacao: 'o medo organiza quem fala e quem cala', codigos: ['C001', 'C002'], fronteira: 'não inclui a coordenação', variacao: 'há quem fale sem medo', excertos_tensao: [], aposta: 'que o medo apareça antes da fala' }], recusadas: [] }
+      return p
+    }
+    await rodar()
+    expect(state!.status).toBe('done')
+    expect(requests.find((r) => r.chave === 'portao-F3-reavaliacao')!.texto).toContain('(TC3)')
+    expect(lido('saida/03-temas-candidatos.md')).toContain('TC3')
+    expect(lido('saida/03-temas-candidatos.md')).not.toContain('TC1')
+    expect(lido('saida/correcoes-F3.md')).toContain('era só um assunto')
+  })
+
+  it('parecer que não aponta nenhum ponto fraco conta como avaliação não feita', async () => {
+    troca = (r, p) => (r.chave === 'portao-F1' ? { ...p, problema_mais_grave: 'Não há problema grave nesta fase.' } : p)
+    await rodar()
+    expect(vezes('portao-F1')).toBe(3)
+    expect(state!.status).toBe('done')
+    expect(lido('saida/portao-F1.md')).toContain('resultado: FAIL')
+    expect(lido('saida/07-dossie-de-auditoria.md')).toContain('avaliação não feita')
+  })
+
+  it('âncora que não se relaciona com a afirmação é corrigida uma vez e, se falhar de novo, sai', async () => {
+    troca = (r, p) => (r.chave.startsWith('F5-adequacao') ? { itens: p.itens.map((x: any) => (x.item === 2 || r.chave.endsWith('reconferencia') ? { ...x, resposta: 'não se relaciona' } : x)) } : p)
+    await rodar()
+    expect(vezes('F5-ajuste')).toBe(1)
+    expect(vezes('F5-adequacao-reconferencia')).toBe(1)
+    expect(state!.status).toBe('done')
+    expect(lido('saida/05-temas-finais-e-passaportes.md')).toMatch(/retirado das âncoras|única âncora do tema/)
+  })
+
+  it('um trecho mal copiado pelo avaliador fica marcado; muitos fazem refazer a avaliação', async () => {
+    troca = (r, p) => {
+      if (r.chave === 'portao-F3') return { ...p, criterios: p.criterios.map((c: any, i: number) => (i ? c : { ...c, trecho: 'palavras que não estão lá' })) }
+      if (r.chave === 'portao-F4' && r.tentativa === 1) return { ...p, criterios: p.criterios.map((c: any) => ({ ...c, trecho: 'palavras que não estão lá' })) }
+      return p
+    }
+    await rodar()
+    expect(vezes('portao-F3')).toBe(1)
+    expect(lido('saida/portao-F3.md')).toContain('palavras que não estão lá (não localizado no material com estas palavras)')
+    expect(vezes('portao-F4')).toBe(2)
+  })
+
+  it('uma referência errada num item não derruba a resposta nem entra no registro', async () => {
+    troca = (r, p) =>
+      r.chave === 'F4-contestacao'
+        ? {
+            ...p,
+            temas: p.temas.map((t: any) => ({ ...t, contraevidencia: ['Q999', ...t.contraevidencia], novos_excertos: [...t.novos_excertos, { arquivo: 'D009.txt', linha: 1, texto: 'fala de um documento que não existe', falante: '', provocacao: '' }] })),
+            residuos: [...p.residuos, { ...p.residuos[0], onde: '', perda: '' }]
+          }
+        : p
+    await rodar()
+    expect(vezes('F4-contestacao')).toBe(3)
+    expect(state!.status).toBe('done')
+    for (const [f, t] of files) if (f.startsWith('saida/') || f.endsWith('evidencias.jsonl')) expect(t, f).not.toMatch(/Q999|documento que não existe/)
+  })
+
+  it('guarda por que uma resposta foi recusada, fora do registro de chamadas e do erro na tela', async () => {
+    troca = (r, p) => (r.chave === 'F4-contestacao' ? { ...p, temas: p.temas.slice(1) } : p)
+    await rodar()
+    expect(state!.status).toBe('error')
+    expect(JSON.stringify(state)).toContain('grave: falta o teste de TC1')
+    expect(lido('chamadas.jsonl')).not.toContain('falta o teste')
+  })
+
+  it('correção de portão que não serve não para a análise: o portão fica como estava', async () => {
+    troca = (r, p) => (r.chave === 'portao-F3' ? { ...p, criterios: p.criterios.map((c: any, i: number) => (i ? c : { ...c, nota: 'insuficiente' })) } : r.chave === 'correcao-F3' ? {} : p)
+    await rodar()
+    expect(state!.status).toBe('done')
+    expect(lido('saida/07-dossie-de-auditoria.md')).toContain('os problemas apontados no parecer continuam sem correção')
+    expect(lido('saida/07-dossie-de-auditoria.md')).not.toContain('ATR autônoma completa')
+  })
+
+  it('aceita o identificador escrito com o nome do tema ao lado, em qualquer passo', async () => {
+    const nomear = (o: any): any =>
+      Array.isArray(o) ? o.map(nomear)
+      : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'string' && /^(tema|tema_a|tema_b|alvo|codigo)$/.test(k) && /^(TC|TF|T|C)\d+$/.test(v) ? `${v} — O nome escrito ao lado` : nomear(v)]))
+      : o
+    await rodar()
+    const chamadas = state!.calls
+    const relatorio = lido('saida/06-relatorio-final.md')
+    state = null
+    for (const f of [...files.keys()]) if (!/^(corpus|skill|programa\/blocos)/.test(f)) files.delete(f)
+    troca = (_r, p) => nomear(p)
+    await rodar()
+    expect(state!.status).toBe('done')
+    expect(state!.calls).toBe(chamadas)
+    expect(lido('saida/06-relatorio-final.md')).toBe(relatorio)
+  })
+
+  it('não adivinha o tema quando o texto cita mais de um', () => {
+    expect(idEm('TC1 — O controle invisível')).toBe('TC1')
+    expect(idEm('O tema TC2')).toBe('TC2')
+    expect(idEm('entre TC1 e TC2')).toBe('entre TC1 e TC2')
+    expect(idEm('TC10')).toBe('TC10')
+    expect(idEm('texto')).toBe('texto')
+  })
+
+  it('na Aprofundada, há segunda passada e guardião próprio', async () => {
+    await rodar({}, { depth: 'aprofundada' })
+    expect(state!.status).toBe('done')
+    expect(vezes('F2-passada2-B01')).toBe(1)
+    expect(vezes('F4-guardiao')).toBe(1)
+  })
+
+  it('recusa por excesso de pedidos é tentada de novo sozinha e não para a análise', async () => {
+    let recusas = 0
+    troca = (r, p) => (r.chave === 'F2-cod-B02' && recusas++ === 0 ? new LimitError('chatgpt: http_429') : p)
+    await rodar()
+    expect(state!.status).toBe('done')
+    expect(vezes('F2-cod-B02')).toBe(2)
+  })
+
+  it('limite do plano para a análise como limite, sem insistir', async () => {
+    troca = (r, p) => (r.chave === 'F2-cod-B02' ? new LimitError('chatgpt: usage_limit_exceeded') : p)
+    await rodar()
+    expect(state!.status).toBe('limit')
+    expect(vezes('F2-cod-B02')).toBe(1)
+  })
+
+  it('parar em qualquer passo e retomar dá os mesmos arquivos, sem repetir passo concluído', async () => {
+    await rodar()
+    const inteira = new Map(files)
+    const chaves = [...new Set(requests.map((r) => r.chave))]
+    const semHora = (t: string): string => t.replace(/\d{4}-\d\d-\d\dT[\d:.]+Z/g, 'HORA').replace(/\| \d+ \| (\d+) \|$/gm, '| s | $1 |')
+    const corpo = ['corpus/D001.txt', 'corpus/D002.txt', 'programa/blocos.jsonl', ...[...files.keys()].filter((k) => k.startsWith('skill/'))].map((k) => [k, files.get(k)!] as [string, string])
+    for (const alvo of chaves) {
+      files = new Map(corpo)
+      state = null
+      requests = []
+      let parou = false
+      troca = (r, p) => {
+        if (r.chave === alvo && !parou) {
+          parou = true
+          return new LimitError('chatgpt: usage_limit_exceeded')
+        }
+        return p
+      }
+      await rodar()
+      expect(state!.status, alvo).toBe('limit')
+      await resumeRun('run1')
+      await settled()
+      expect(state!.status, alvo).toBe('done')
+      for (const c of chaves) expect(vezes(c), `${alvo} → ${c}`).toBe(c === alvo ? 2 : 1)
+      for (const p of ['evidencias.jsonl', 'rival/evidencias.jsonl', 'saida/05-temas-finais-e-passaportes.md', 'saida/06-relatorio-final.md']) expect(semHora(files.get(p)!), `${alvo} → ${p}`).toBe(semHora(inteira.get(p)!))
+    }
+  }, 60000)
+
+  it('pausar espera os pedidos em andamento e os guarda', async () => {
+    troca = (r, p) => {
+      if (r.chave === 'F2-cod-B01') pauseRun('run1')
+      return p
+    }
+    await rodar()
+    expect(state!.status).toBe('paused')
+    troca = (_r, p) => p
+    await resumeRun('run1')
+    await settled()
+    expect(state!.status).toBe('done')
+  })
+
+  it('usa a cópia anonimizada e refaz a troca com o que a leitura ainda achou', async () => {
+    const base = vi.mocked(callRust).getMockImplementation()!
+    files.set('corpus/D001.txt', D1.replace('A coordenadora', 'Joana'))
+    vi.mocked(callRust).mockImplementation(async (method: string, params: any): Promise<any> => {
+      if (method !== 'ai.anonymize') return base(method, params)
+      for (const n of ['D001.txt', 'D002.txt']) {
+        let t = files.get(`corpus/${n}`)!
+        for (const x of params.nomes) t = t.replaceAll(x.texto, '[PESSOA_1]')
+        files.set(`corpus-anonimizado/${n}`, t)
+      }
+      return {}
+    })
+    const completar = agentDeps.complete
+    agentDeps.complete = async (m, s, t, tools, o) => (o.sessionId.includes('anonimizar') ? say('[]') : completar(m, s, t, tools, o))
+    troca = (r, p) => (r.chave.startsWith('F1-leitura') ? { ...p, identificadores: [{ texto: 'Joana', classe: 'PESSOA' }] } : p)
+    await rodar({ anonymize: true })
+    expect(state!.status).toBe('done')
+    const depois = requests.filter((r) => !/^(F0|portao-F0|F1-leitura)/.test(r.chave))
+    expect(depois.some((r) => r.texto.includes('[PESSOA_1] dizia'))).toBe(true)
+    expect(depois.every((r) => !r.texto.includes('Joana'))).toBe(true)
+  })
+
+  it('aceita a resposta em JSON no texto, sem ferramenta', async () => {
+    troca = (_r, p) => '```json\n' + JSON.stringify(p) + '\n```'
+    await rodar()
+    expect(state!.status).toBe('done')
+  })
+
+  it('o registro de chamadas tem o passo e nunca texto do corpus', async () => {
+    await rodar()
+    const log = lido('chamadas.jsonl')
+    expect(log).toContain('"passo":"F2.cod.B01"')
+    expect(log).not.toContain('medo de falar')
+  })
+})
+
+describe('citações pelo identificador', () => {
+  const reg = new Registro()
+  reg.novaFonte('D001.txt', 'fala_primaria')
+  reg.novoExcerto({ arquivo: 'D001.txt', forma: 'literal', texto: 'eu fui  e\nvoltei com medo de falar', localizador: 'linhas 2-3', contexto: 'linhas 1-4' })
+  reg.novoExcerto({ arquivo: 'D001.txt', forma: 'parafrase', texto: 'a pessoa foi embora cedo', localizador: 'linha 5', contexto: 'linhas 1-9' })
+  it('recusa identificador inexistente, paráfrase, trecho que não está no excerto e fala digitada', () => {
+    expect(problemasDeCitacao(reg, 'Assim: {{Q001}} e {{Q001|voltei com medo}}.')).toEqual([])
+    expect(problemasDeCitacao(reg, '{{Q009}}')).toHaveLength(1)
+    expect(problemasDeCitacao(reg, '{{Q002}}')).toHaveLength(1)
+    expect(problemasDeCitacao(reg, '{{Q001|voltei sem medo}}')).toHaveLength(1)
+    expect(problemasDeCitacao(reg, 'Disse “eu nunca mais quis falar com ninguém”.')).toHaveLength(1)
+  })
+  it('põe o texto do corpus e o lugar, sem repetir as aspas do modelo', () => {
+    expect(comCitacoes(reg, 'Diz “{{Q001|voltei com medo}}” ali.')).toBe('Diz “voltei com medo” (D001.txt, linhas 2-3) ali.')
+  })
+})
+
+describe('localizar um excerto', () => {
+  const doc = { arquivo: 'a', linhas: ['um dois três', 'repete aqui', 'quatro “cinco” seis', 'repete aqui'] }
+  it('devolve o texto do corpus, com espaços e aspas diferentes, e a linha certa', () => {
+    expect(localizar(doc, 1, 4, 'quatro  "cinco" seis', 3)).toMatchObject({ texto: 'quatro “cinco” seis', localizador: 'linha 3' })
+    expect(localizar(doc, 1, 4, 'repete aqui', 4)!.linha).toBe(4)
+    expect(localizar(doc, 1, 2, 'quatro', 1)).toBeNull()
+    expect(localizar(doc, 1, 4, 'dois três\nrepete', 1)!.localizador).toBe('linhas 1-2')
+  })
+  it('não aceita excerto com corte', () => {
+    expect(localizar(doc, 1, 4, 'um [...] três', 1)).toBeNull()
+  })
+})
+
+describe('afirmação do tema', () => {
+  it('fica sem a abertura que os arquivos já escrevem', () => {
+    expect(semAbertura('Este tema argumenta que falar custa a quem fala no grupo')).toBe('falar custa a quem fala no grupo')
+    expect(semAbertura('falar custa a quem fala no grupo')).toBe('falar custa a quem fala no grupo')
+  })
+})
+
+describe('lotes de leitura', () => {
+  const b = (bloco: string, arquivo: string, caracteres: number) => ({ bloco, arquivo, caracteres, linha_inicio: 1, linha_fim: 2 })
+  it('mantém o documento inteiro e só divide o que não cabe', () => {
+    const l = lotes([b('B01', 'a', 40), b('B02', 'a', 40), b('B03', 'b', 40), b('B04', 'c', 80), b('B05', 'c', 80)], 100)
+    expect(l.map((x) => x.map((y) => y.bloco))).toEqual([['B01', 'B02'], ['B03'], ['B04'], ['B05']])
+  })
+})

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { t } from '../../../src/renderer/i18n'
 import { acSteps, activityLines, activityText, atrSteps, formatElapsed } from '../../../src/renderer/labiia/ai/run-steps'
@@ -61,6 +62,15 @@ describe('content analysis steps', () => {
 })
 
 describe('activity and time', () => {
+  it('names every step of the analysis led by the program, with what is done of it', () => {
+    const passos = readFileSync('src/helper/ai/progress-detail.ts', 'utf8').match(/export type GuidedStep =([\s\S]*?)\n\n/)![1]!.match(/'(\w+)'/g)!.map((x) => x.slice(1, -1))
+    expect(passos.length).toBeGreaterThan(15)
+    for (const step of passos) expect(activityText({ kind: 'guided', step, phase: 'F2' }), step).not.toMatch(/labiia\.|\{\{/)
+    expect(activityText({ kind: 'guided', step: 'gate', phase: 'F3' })).toContain('F3')
+    expect(activityText({ kind: 'guided', step: 'code', count: { done: 2, total: 7 } })).toMatch(/2 .*7/)
+    expect(activityText({ kind: 'guided', step: 'passo-novo' })).toBe(t('labiia.ai.results.activity.model'))
+  })
+
   it('says what the run is doing, and which independent reader does it', () => {
     expect(activityText({ kind: 'model' })).toBe(t('labiia.ai.results.activity.model'))
     expect(activityText({ kind: 'write', file: 'saida/02-codificacao-reflexiva.md' })).toBe(

@@ -80,8 +80,8 @@ export function AtrSpecDialog({ onClose, data: dataProp, onStart, initial }: Pro
     const probe = { source: corpus.source, documents, codes: corpus.codes, includeSubcodes: corpus.includeSubcodes, depth } as AtrSpec
     const built = buildAtrCorpus(data, probe)
     const files = corpusFiles(built.files)
-    return { files: files.length, built, ...estimateAtr(probe, built) }
-  }, [data, corpus.source, documents, corpus.codes, corpus.includeSubcodes, depth])
+    return { files: files.length, built, ...estimateAtr({ depth, ...(main ? { main } : {}) }, built) }
+  }, [data, corpus.source, documents, corpus.codes, corpus.includeSubcodes, depth, main])
 
   const flow = useRunFlow('atr', onStart ?? ((kind, s) => startRun(kind, s, data)), onClose)
   const blockers = runBlockers({

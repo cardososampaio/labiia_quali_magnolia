@@ -37,7 +37,31 @@ export type ActivityKind =
   | 'classify'
   | 'block'
   | 'blockClose'
+  | 'guided'
   | 'tool'
+
+/** The steps of the program-led analysis, as the window names them. */
+export type GuidedStep =
+  | 'aptitude'
+  | 'constitution'
+  | 'gate'
+  | 'correct'
+  | 'read'
+  | 'synthesis'
+  | 'code'
+  | 'recode'
+  | 'review'
+  | 'themes'
+  | 'defeat'
+  | 'challenge'
+  | 'guardian'
+  | 'decide'
+  | 'reread'
+  | 'passports'
+  | 'adequacy'
+  | 'adjust'
+  | 'report'
+  | 'close'
 
 export interface Activity {
   kind: ActivityKind
@@ -49,8 +73,12 @@ export interface Activity {
   sub?: number
   /** The corpus block read or closed (`B04`). */
   block?: string
-  /** The phase a block is closed in. */
+  /** The phase a block is closed in, or a gate belongs to. */
   phase?: string
+  /** The step of the program-led analysis (`guided`). */
+  step?: GuidedStep
+  /** How many items of the step are done (blocks, readings), of all of them. */
+  count?: Count
 }
 
 export interface Count {
@@ -91,6 +119,8 @@ export interface ProgressNote {
   units?: Count
   anon?: Count
   quotes?: Count
+  /** Corpus documents read whole in one step. */
+  readDocs?: string[]
 }
 
 const CORPUS_PREFIXES = ['corpus/', 'corpus-anonimizado/']

@@ -180,7 +180,7 @@ describe('ATR corpus', () => {
     expect(contextFileName('console.txt')).toBe('console.txt')
     const message = atrFirstMessage(s, corpus)
     expect(message).toContain('`contexto/Roteiro_ entrevista.txt`')
-    expect(estimateAtr(s, corpus).calls).toBe(50)
+    expect(estimateAtr(s, corpus).calls).toBe(26)
   })
 
   it('notes and PDFs are named by their kind', () => {
@@ -246,16 +246,20 @@ describe('ATR first message and run', () => {
   })
 
   it('the estimate is a range that grows with the corpus blocks and the depth', () => {
-    expect(estimateAtr(spec(), corpus)).toEqual({ words: 4, blocks: 2, calls: 55, callsMax: 99, minutes: { min: 9, max: 17 }, anonymize: 0 })
-    expect(estimateAtr(spec({ depth: 'aprofundada' }), corpus)).toMatchObject({ calls: 90, callsMax: 162, minutes: { min: 15, max: 27 } })
+    expect(estimateAtr(spec(), corpus)).toEqual({ words: 4, blocks: 2, calls: 29, callsMax: 53, minutes: { min: 19, max: 42 }, anonymize: 0 })
+    expect(estimateAtr(spec({ depth: 'aprofundada' }), corpus)).toMatchObject({ calls: 32, callsMax: 58, minutes: { min: 20, max: 43 } })
     const three = { files: [...corpus.files, { path: 'corpus/D003.txt', text: 'cinco' }] }
-    expect(estimateAtr(spec(), three).calls).toBe(60)
-    // A long document is several blocks, each read and closed by both analysts.
+    expect(estimateAtr(spec(), three).calls).toBe(32)
+    // A long document is several blocks, each coded by both analysts and reread.
     const paragraph = 'palavra '.repeat(500).trim()
     const long = { files: [{ path: 'corpus/D001.txt', text: Array.from({ length: 8 }, () => paragraph).join('\n\n') }] }
     const sized = estimateAtr(spec(), long)
     expect(sized.blocks).toBeGreaterThan(1)
-    expect(sized.calls).toBe(45 + 5 * sized.blocks)
+    expect(sized.calls).toBe(23 + 3 * sized.blocks)
+    // A local model answers one request at a time, so its blocks do not share the time.
+    const local = estimateAtr(spec({ main: { service: 'ollama', model: 'm', effort: 'high' } }), long)
+    expect(local.calls).toBe(sized.calls)
+    expect(local.minutes.max).toBeGreaterThan(sized.minutes.max)
   })
 
   it('the anonymisation calls of the estimate are the chunks the helper sends', () => {
@@ -295,7 +299,10 @@ describe('ATR first message and run', () => {
     expect(atrFirstMessage(spec(), corpus)).not.toContain('dividido em')
   })
 
-  it('marks a new thematic analysis as created with the guided flow, so the helper enforces its steps', () => {
-    expect(atrRunSpec(spec(), 'a1', corpus).atrFlow).toBe(2)
+  it('asks for the analysis led by the program, with the choices the researcher made', () => {
+    const run = atrRunSpec(spec({ context: '  roda de conversa  ', depth: 'aprofundada' }), 'a1', corpus)
+    expect(run.atrFlow).toBe(3)
+    expect(run.atr).toEqual({ question: spec().question.trim(), depth: 'aprofundada', source: spec().source, context: 'roda de conversa' })
+    expect('context' in atrRunSpec(spec({ context: ' ' }), 'a1', corpus).atr!).toBe(false)
   })
 })

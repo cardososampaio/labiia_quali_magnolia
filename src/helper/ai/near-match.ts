@@ -12,7 +12,7 @@ const QUOTES: Record<string, string> = { '“': '"', '”': '"', '„': '"', '«
 
 /** The text with runs of spaces as one space and typographic quotes as plain
  *  ones, and for each character of the result its index in the original. */
-function normalized(text: string): { text: string; at: number[] } {
+export function normalized(text: string): { text: string; at: number[] } {
   let out = ''
   const at: number[] = []
   let space = false
