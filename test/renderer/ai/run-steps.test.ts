@@ -63,7 +63,7 @@ describe('content analysis steps', () => {
 
 describe('activity and time', () => {
   it('names every step of the analysis led by the program, with what is done of it', () => {
-    const passos = readFileSync('src/helper/ai/progress-detail.ts', 'utf8').match(/export type GuidedStep =([\s\S]*?)\n\n/)![1]!.match(/'(\w+)'/g)!.map((x) => x.slice(1, -1))
+    const passos = readFileSync('src/helper/ai/progress-detail.ts', 'utf8').match(/export type GuidedStep =([\s\S]*?)\r?\n\r?\n/)![1]!.match(/'(\w+)'/g)!.map((x) => x.slice(1, -1))
     expect(passos.length).toBeGreaterThan(15)
     for (const step of passos) expect(activityText({ kind: 'guided', step, phase: 'F2' }), step).not.toMatch(/labiia\.|\{\{/)
     expect(activityText({ kind: 'guided', step: 'gate', phase: 'F3' })).toContain('F3')

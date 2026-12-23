@@ -3,7 +3,7 @@
 As novidades do Magnolia, em que o labiia_quali se baseia, estão em
 [CHANGELOG.md](CHANGELOG.md).
 
-## Próxima versão (ainda sem instalador)
+## 0.4.3
 
 ### Mudanças
 - **Análise temática com IA conduzida pelo programa.** O programa executa as
@@ -11,10 +11,10 @@ As novidades do Magnolia, em que o labiia_quali se baseia, estão em
   um. Os blocos do corpus são trabalhados ao mesmo tempo, e o analista rival
   trabalha junto com o principal. Enquanto um portão avalia, o passo seguinte
   já começa, e é refeito se o portão mudar algo de que ele dependia. Todo
-  bloco é lido, codificado e relido, e
-  toda citação é conferida no documento antes de sustentar um tema. O
-  relatório só diz que a análise está completa quando todos os portões foram
-  aprovados. As análises já criadas continuam com as regras anteriores.
+  bloco é lido, codificado e relido, e toda citação é conferida no documento
+  antes de sustentar um tema. O relatório só diz que a análise está completa
+  quando todos os portões foram aprovados. As análises já criadas continuam
+  com as regras anteriores.
 
 ## 0.4.0
 
