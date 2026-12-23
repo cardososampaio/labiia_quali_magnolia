@@ -14,6 +14,8 @@ if ($r.r.found) {
     & $r.r.installation.rscript --vanilla -e 'stopifnot(sum(table(c(1,1,2)))==3); print(R.version.string)'
     if ($LASTEXITCODE) { throw 'Falha no cálculo com R' }
 } else { Write-Warning 'R compatível ausente. Teste estatístico pendente.' }
+node scripts/msix/science.mjs $root
+if ($LASTEXITCODE) { throw 'Falha no conector ou na análise léxica' }
 $app = Start-Process "$root/labiia_quali.exe" -WorkingDirectory $env:LABIIA_DATA_DIR -PassThru
 try {
     for ($i=0; $i -lt 45; $i++) {
