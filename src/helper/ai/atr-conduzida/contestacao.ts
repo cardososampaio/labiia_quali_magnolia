@@ -10,8 +10,8 @@
 import type { CorpusBlock } from '../blocks'
 import { evento, horaDe, partes, REF, sistema, tabela, type Cx } from './contexto'
 import { corpusCabe, lerExcertoNovo, registroCabe, type ExcertoLido } from './codificacao'
-import { arr, Leitor, n, obj, s, um } from './leitor'
-import { lerExcertos, lerTema, semAbertura, TEMA_CAMPOS, type TemaProposto } from './mudancas'
+import { arr, ID_EXCERTO, Leitor, n, obj, s, um } from './leitor'
+import { lerExcertos, lerTema, semAbertura, semRepetir, TEMA_CAMPOS, type TemaProposto } from './mudancas'
 import { juntos } from './pedido'
 import { novoTema, MAPA_RIVAL, type Rival } from './temas'
 import type { Registro, Tema } from './registro'
@@ -67,6 +67,7 @@ export async function condicoes(cx: Cx): Promise<Condicao[]> {
   const temas = cx.reg.temasDe('candidato')
   return cx.passos.pedir<Condicao[]>({
     chave: 'F4.derrota',
+    porItem: { condicoes: ['tema'] },
     quem: 'avaliador',
     funcao: 'contestador',
     fase: 'F4',
@@ -101,6 +102,7 @@ export async function contestar(cx: Cx, conds: Condicao[], comGuarda: boolean): 
   const codigosDe = temas.map((t) => `${t.id}: ${t.codigos.join(', ')}`).join('\n')
   const r = await cx.passos.pedir<Contestacao & Guarda>({
     chave: 'F4.contestacao',
+    porItem: { temas: ['tema'] },
     quem: 'avaliador',
     funcao: 'contestador',
     fase: 'F4',
@@ -129,7 +131,7 @@ export async function contestar(cx: Cx, conds: Condicao[], comGuarda: boolean): 
       temas: arr(
         obj({
           tema: um(temas.map((t) => t.id), 'Só o ID do tema.'),
-          contraevidencia: arr(s(), 'IDs de excertos do registro que tensionam o tema.'),
+          contraevidencia: arr(s(ID_EXCERTO), 'IDs de excertos do registro que tensionam o tema.'),
           novos_excertos: arr(EXCERTO_CORPUS, 'Contraevidência do corpus que não está no registro.'),
           busca: s('Onde e como procurou.'),
           resultado: s('A condição de derrota foi atingida? Em que medida, com quais excertos.'),
@@ -139,7 +141,7 @@ export async function contestar(cx: Cx, conds: Condicao[], comGuarda: boolean): 
           decisao_proposta: um(['manter', 'revisar', 'dividir', 'fundir', 'abandonar'])
         })
       ),
-      pares: arr(obj({ tema_a: um(temas.map((t) => t.id)), tema_b: um(temas.map((t) => t.id)), perda: s('O que se perderia ao fundir.'), excertos: arr(s(), 'IDs que mostram a perda.'), decisao: um(['fundir', 'manter separados']) }), 'Os pares vizinhos. Par sem perda demonstrada é fundido.'),
+      pares: arr(obj({ tema_a: um(temas.map((t) => t.id)), tema_b: um(temas.map((t) => t.id)), perda: s('O que se perderia ao fundir.'), excertos: arr(s(ID_EXCERTO), 'IDs que mostram a perda.'), decisao: um(['fundir', 'manter separados']) }), 'Os pares vizinhos. Par sem perda demonstrada é fundido.'),
       mais_fraco: s('O tema mais fraco e por quê.'),
       ...(comGuarda ? { residuos: arr(obj(RESIDUO), 'O que a abstração pode apagar.') } : {})
     }),
@@ -176,7 +178,7 @@ export async function contestar(cx: Cx, conds: Condicao[], comGuarda: boolean): 
   return r
 }
 
-const RESIDUO = { onde: s('O tema ou código em que a perda acontece.'), perda: s('O que se perde.'), porque: s('Por que importa.'), excertos: arr(s(), 'IDs do registro.'), tratamento: s('reincorporar, preservar como tensão, deslocar ou excluir, e como.') }
+const RESIDUO = { onde: s('O tema ou código em que a perda acontece.'), perda: s('O que se perde.'), porque: s('Por que importa.'), excertos: arr(s(ID_EXCERTO), 'IDs do registro.'), tratamento: s('reincorporar, preservar como tensão, deslocar ou excluir, e como.') }
 const lerResiduos = (l: Leitor, reg: Registro): Guarda['itens'] =>
   l.itens('residuos', 0, (x) => ({ onde: x.texto('onde'), perda: x.texto('perda', 10), porque: x.opcional('porque'), tratamento: x.opcional('tratamento'), excertos: lerExcertos(x, reg, 'excertos') }))
 
@@ -279,6 +281,7 @@ export async function decidir(cx: Cx, conds: Condicao[], ct: Contestacao, guarda
     ler: (v, p) => {
       const l = Leitor.de(v, p)
       const temas = l.lista('temas_finais', 1).map((t) => lerTema(t, reg, cands.map((c) => c.id)))
+      semRepetir(l, temas)
       const fora = l.lista('codigos_fora').map((x) => ({ codigo: x.id('codigo'), razao: x.texto('razao', 10) }))
       const compartilhados = l.lista('compartilhados').map((x) => ({ codigo: x.id('codigo'), razao: x.texto('razao', 10) }))
       conferirAlocacao(l, reg, temas, fora, compartilhados)
@@ -411,7 +414,7 @@ export async function tratar(cx: Cx, releituras: Releitura[]): Promise<Tratado[]
     ler: (v, p) => {
       const l = Leitor.de(v, p)
       const itens = l.lista('itens', 1).map((x) => {
-        const o = { excerto: x.id('excerto'), incorporar: x.umDe('decisao', ['incorporar', 'manter fora'] as const) === 'incorporar', codigo: x.idOpcional('codigo'), rotulo: x.opcional('codigo_novo'), nota: x.opcional('nota'), tema: x.idOpcional('tema'), razao: x.texto('razao', 15) }
+        const o = { excerto: reg.excertoEm(x.texto('excerto')), incorporar: x.umDe('decisao', ['incorporar', 'manter fora'] as const) === 'incorporar', codigo: x.idOpcional('codigo'), rotulo: x.opcional('codigo_novo'), nota: x.opcional('nota'), tema: x.idOpcional('tema'), razao: x.texto('razao', 15) }
         if (o.incorporar) {
           if (o.codigo ? !reg.destinoFinal(o.codigo) : !(o.rotulo && o.nota && finais.some((t) => t.id === o.tema))) x.grave('para incorporar, dê um código ativo, ou rótulo, nota e tema de um código novo')
         }

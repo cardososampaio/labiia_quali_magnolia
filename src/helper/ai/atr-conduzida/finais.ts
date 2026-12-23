@@ -6,8 +6,9 @@
 import { doc, partes, REF, sistema, tabela, type Cx } from './contexto'
 import { registroCabe } from './codificacao'
 import type { F4 } from './contestacao'
-import { arr, Leitor, n, obj, s, um } from './leitor'
+import { arr, ID_EXCERTO, Leitor, n, obj, s, um } from './leitor'
 import { lerExcertos } from './mudancas'
+import { juntos } from './pedido'
 import { numeradas, type Tema } from './registro'
 import { excertoTexto, mapaTexto, temasTabela } from './textos'
 import type { Rival } from './temas'
@@ -43,9 +44,8 @@ export async function passaportes(cx: Cx, f4: F4, rival: Rival, sintese: string)
   const finais = reg.temasDe('final')
   const contexto = f4.d.decisoes.map((d) => `- ${d.tema}: ${d.decisao}. ${d.razao}`).join('\n')
   const rivalNomes = rival.reg.temasDe('candidato').map((t) => `- ${t.nome}: ${t.afirmacao}`).join('\n')
-  const r = await cx.passos.pedir<Omit<F5, 'adequacao'> & { hipoteses: { id: string; destino: 'mantida' | 'revista' | 'derrubada'; evidencia: string }[] }>({
-    chave: 'F5.passaportes',
-    quem: 'principal',
+  const base = {
+    quem: 'principal' as const,
     funcao: 'passaportes',
     fase: 'F5',
     sistema: await sistema(cx, 'principal', [
@@ -55,55 +55,54 @@ export async function passaportes(cx: Cx, f4: F4, rival: Rival, sintese: string)
       [`${REF}rubrica-e-ancoras.md`, 'F3 e F5'],
       [`${REF}execucao-e-isolamento.md`, '8. Hipóteses']
     ]),
-    texto: partes(
-      [
+    atividade: { kind: 'guided' as const, step: 'passports' as const }
+  }
+  // The same opening in every request; what each one has to do comes last.
+  const material: [string, string][] = [
+    ['Pergunta de pesquisa', cx.pedido.question],
+    ['Temas finais', mapaTexto(reg, finais)],
+    ['Decisões da contestação', contexto],
+    ['Temas do analista rival', rivalNomes],
+    ['Síntese da familiarização', sintese],
+    ['Registro de evidências', registroCabe(cx, 'principal', reg, sintese.length + 60_000)]
+  ]
+  // One conversation per theme, at the same time: each theme gets the whole
+  // attention of its request, and the step takes as long as one passport.
+  const passaporte = (alvo: Tema): Promise<Passaporte> =>
+    cx.passos.pedir<Passaporte>({
+      ...base,
+      chave: `F5.passaporte.${alvo.id}`,
+      texto: partes(...material, [
         'O que fazer',
-        'Escreva o passaporte de cada tema final e dê destino a cada hipótese de leitura. ' +
+        `Escreva o passaporte de um só tema final: ${alvo.id} — ${alvo.nome}. Os outros temas estão no mapa para você marcar a fronteira; cada um tem o seu passaporte. ` +
           'Âncora é excerto literal do registro que carrega sozinho a afirmação que você lhe atribui: um avaliador vai receber só o excerto e a afirmação, sem o tema. Escreva a afirmação no tamanho do que o excerto mostra. ' +
-          'Prefira âncoras de fontes ou falantes diferentes, com seis palavras ou mais. Traga os excertos que tensionam o tema. Hipótese que o corpus contrariou é revista ou derrubada, com a evidência.'
-      ],
-      ['Pergunta de pesquisa', cx.pedido.question],
-      ['Temas finais', mapaTexto(reg, finais)],
-      ['Decisões da contestação', contexto],
-      ['Temas do analista rival', rivalNomes],
-      ['Síntese da familiarização', sintese],
-      ['Registro de evidências', registroCabe(cx, 'principal', reg, sintese.length + 60_000)]
-    ),
-    campos: obj({
-      narrativa: s('Narrativa integradora: como os temas constroem, juntos, a resposta à pergunta.'),
-      passaportes: arr(
-        obj({
-          tema: um(finais.map((t) => t.id), 'Só o ID do tema final.'),
-          ancoras: arr(obj({ excerto: s('ID de excerto literal.'), afirmacao: s('A afirmação que este excerto sustenta sozinho.'), faz: s('O que o excerto faz no argumento.') }), 'Duas ou mais, salvo se o registro só tiver uma.'),
-          evidencia_decisiva: arr(s(), 'IDs dos excertos literais que decidiram entre esta leitura e a rival.'),
-          tensoes: arr(s(), 'IDs dos excertos que tensionam o tema; vazio se nenhum.'),
-          busca_contraevidencia: s('Onde e como se procurou o que contraria o tema.'),
-          historia: s('A história do tema e o que mudou depois da contestação.'),
-          rival_mais_forte: s('A interpretação rival mais forte para o mesmo material.'),
-          residuo: s('O que o tema não carrega.'),
-          tratamento_residuo: s('reincorporado, preservado como tensão, deslocado ou excluído com justificativa.'),
-          incerteza: s('Zona de incerteza.')
-        })
-      ),
-      relacoes: arr(obj({ par: s('IDs dos dois temas.'), relacao: s(), diferenca: s('Diferença decisiva.') })),
-      hipoteses: arr(obj({ id: s(), destino: um(['mantida', 'revista', 'derrubada']), evidencia: s('Com IDs de excertos.') }))
-    }),
-    ler: (v, p) => {
-      const l = Leitor.de(v, p)
-      const lidos = l.lista('passaportes', 1).map((x): Passaporte => {
-        const tema = x.tema('tema', finais)
+          'Prefira âncoras de fontes ou falantes diferentes, com seis palavras ou mais. Traga os excertos que tensionam o tema.'
+      ]),
+      campos: obj({
+        ancoras: arr(obj({ excerto: s(`${ID_EXCERTO} Só o ID de um excerto literal, sem o texto.`), afirmacao: s('A afirmação que este excerto sustenta sozinho.'), faz: s('O que o excerto faz no argumento.') }), 'Duas ou mais, salvo se o registro só tiver uma.'),
+        evidencia_decisiva: arr(s(ID_EXCERTO), 'IDs dos excertos literais que decidiram entre esta leitura e a rival.'),
+        tensoes: arr(s(ID_EXCERTO), 'IDs dos excertos que tensionam o tema; vazio se nenhum.'),
+        busca_contraevidencia: s('Onde e como se procurou o que contraria o tema.'),
+        historia: s('A história do tema e o que mudou depois da contestação.'),
+        rival_mais_forte: s('A interpretação rival mais forte para o mesmo material.'),
+        residuo: s('O que o tema não carrega.'),
+        tratamento_residuo: s('reincorporado, preservado como tensão, deslocado ou excluído com justificativa.'),
+        incerteza: s('Zona de incerteza.')
+      }),
+      ler: (v, p) => {
+        const x = Leitor.de(v, p)
         const ancoras = x.itens('ancoras', 1, (a) => {
-          const excerto = a.id('excerto')
+          const excerto = reg.excertoEm(a.texto('excerto'))
           if (!reg.literal(excerto)) a.grave(`${excerto} não é um excerto literal do registro`)
           return { excerto, afirmacao: a.texto('afirmacao', 20), faz: a.texto('faz', 15) }
         })
-        const possiveis = reg.tema(tema) ? [...reg.sustentam(reg.tema(tema)!)].filter((q) => reg.literal(q)).length : 0
-        if (ancoras.length === 1 && possiveis > 1) x.leve(`${tema} tem uma âncora só`)
+        const possiveis = [...reg.sustentam(alvo)].filter((q) => reg.literal(q)).length
+        if (ancoras.length === 1 && possiveis > 1) x.leve(`${alvo.id} tem uma âncora só`)
         const busca = x.opcional('busca_contraevidencia')
         const tensoes = lerExcertos(x, reg, 'tensoes')
         if (!tensoes.length && busca.length < 20) x.grave('sem excerto que tensione o tema, diga onde e como procurou')
         return {
-          tema,
+          tema: alvo.id,
           ancoras,
           tensoes,
           busca,
@@ -114,19 +113,38 @@ export async function passaportes(cx: Cx, f4: F4, rival: Rival, sintese: string)
           tratamento: x.opcional('tratamento_residuo'),
           incerteza: x.texto('incerteza', 15)
         }
-      })
-      for (const t of finais) if (!lidos.some((x) => x.tema === t.id)) l.grave(`falta o passaporte de ${t.id}`)
-      const hipoteses = l.lista('hipoteses').map((h) => ({ id: h.id('id'), destino: h.umDe('destino', ['mantida', 'revista', 'derrubada'] as const), evidencia: h.texto('evidencia', 10) }))
-      for (const h of reg.hipoteses) if (!hipoteses.some((x) => x.id === h.id)) l.grave(`falta o destino de ${h.id}`)
-      return {
-        narrativa: l.texto('narrativa', 100),
-        passaportes: lidos.filter((x) => finais.some((t) => t.id === x.tema)),
-        relacoes: l.lista('relacoes').map((x) => ({ par: x.texto('par'), relacao: x.texto('relacao'), diferenca: x.texto('diferenca') })),
-        hipoteses
       }
-    },
-    atividade: { kind: 'guided', step: 'passports' }
-  })
+    })
+  type Conjunto = Pick<F5, 'narrativa' | 'relacoes'> & { hipoteses: { id: string; destino: 'mantida' | 'revista' | 'derrubada'; evidencia: string }[] }
+  const conjunto = (): Promise<Conjunto> =>
+    cx.passos.pedir<Conjunto>({
+      ...base,
+      chave: 'F5.conjunto',
+      porItem: { hipoteses: ['id'] },
+      texto: partes(...material, [
+        'O que fazer',
+        'Escreva o que liga os temas finais: a narrativa integradora e as relações entre eles. Dê destino a cada hipótese de leitura: hipótese que o corpus contrariou é revista ou derrubada, com a evidência. Os passaportes dos temas são escritos à parte.'
+      ]),
+      campos: obj({
+        narrativa: s('Narrativa integradora: como os temas constroem, juntos, a resposta à pergunta.'),
+        relacoes: arr(obj({ par: s('IDs dos dois temas.'), relacao: s(), diferenca: s('Diferença decisiva.') })),
+        hipoteses: arr(obj({ id: s(), destino: um(['mantida', 'revista', 'derrubada']), evidencia: s('Com IDs de excertos.') }))
+      }),
+      ler: (v, p) => {
+        const l = Leitor.de(v, p)
+        const hipoteses = l.lista('hipoteses').map((h) => ({ id: h.id('id'), destino: h.umDe('destino', ['mantida', 'revista', 'derrubada'] as const), evidencia: h.texto('evidencia', 10) }))
+        for (const h of reg.hipoteses) if (!hipoteses.some((x) => x.id === h.id)) l.grave(`falta o destino de ${h.id}`)
+        return {
+          narrativa: l.texto('narrativa', 100),
+          relacoes: l.lista('relacoes').map((x) => ({ par: x.texto('par'), relacao: x.texto('relacao'), diferenca: x.texto('diferenca') })),
+          hipoteses
+        }
+      }
+    })
+  const lidos: Passaporte[] = []
+  let geral: Conjunto | undefined
+  await juntos<unknown>([async () => (geral = await conjunto()), ...finais.map((t, i) => async () => (lidos[i] = await passaporte(t)))])
+  const r = { ...geral!, passaportes: lidos }
   for (const h of r.hipoteses) {
     const alvo = reg.hipoteses.find((x) => x.id === h.id)
     if (alvo) Object.assign(alvo, { destino: h.destino, evidencia: h.evidencia })
@@ -207,7 +225,7 @@ export async function adequar(cx: Cx, f5: F5): Promise<void> {
       const l = Leitor.de(v, p)
       const lidos = l.lista('itens', 1).map((x) => {
         const acao = x.umDe('acao', ['trocar excerto', 'reescrever afirmação', 'tratar como tensão'] as const)
-        const excerto = x.idOpcional('excerto')
+        const excerto = reg.excertoEm(x.opcional('excerto'))
         if (acao === 'trocar excerto' && !reg.literal(excerto)) x.grave(`${excerto || '(vazio)'} não é um excerto literal do registro`)
         return { item: x.numero('item'), acao, excerto, afirmacao: acao === 'tratar como tensão' ? x.opcional('afirmacao') : x.texto('afirmacao', 20), faz: x.texto('faz', 10) }
       })

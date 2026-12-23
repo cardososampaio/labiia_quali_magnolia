@@ -21,7 +21,7 @@ import { trailText } from '../flow'
 import { writeProgramFile, readWhole } from '../program-files'
 import type { ModelConfig } from '../providers/types'
 import { codificar, f2Texto, registrar, registroCabe, revisar, segundaPassada, type Codificador } from './codificacao'
-import { condicoes, contestar, decidir, f4Texto, guardar, herdarContra, registrarContra, reler, tratar, type F4 } from './contestacao'
+import { condicoes, contestar, decidir, f4Texto, guardar, herdarContra, registrarContra, reler, tratar, type Condicao, type Contestacao, type F4, type Guarda } from './contestacao'
 import { auditar, carregarDocs, escrever, horaDe, lerJson, Skill, tabela, type AtrPedido, type Cx } from './contexto'
 import { calcularEstatuto, dossieTexto, efeitoDe } from './dossie'
 import { constituicao, f0Texto, f1Texto, fecharBlocos, ler, reanonimizar, sintese, sinteseTexto, type F0 } from './f0f1'
@@ -157,6 +157,7 @@ async function sequencia(cx: Cx, linha: { linha?: Promise<Rival> }): Promise<voi
     entrada: () => ({ fase: 'F0', material: [['Constituição analítica', constituido()]], temas: [] }),
     alcance: () => ({ textos: f0.textos, codigos: false, temas: [], novos: false, origens: null }),
     novoTema: (t) => novoTema(cx.reg, 'candidato', t),
+    adiantar: (copia) => ler(copia, 'principal', constituido()),
     regravar: gravarF0
   })
 
@@ -172,6 +173,18 @@ async function sequencia(cx: Cx, linha: { linha?: Promise<Rival> }): Promise<voi
   await gravarF1()
   await gravarRegistro(cx, cx.reg)
   await computar(cx, 'F1')
+  const sint = (): string => sinteseTexto(cx, f1)
+  const base: Codificador['base'] = (b) => [
+    ['Constituição analítica (F0)', constituido()],
+    ['Síntese da familiarização (F1)', sint()],
+    ['Seu memo de leitura deste bloco', f1.memos[b.bloco] ?? '']
+  ]
+  const codificarTudo = (c: Cx): ReturnType<typeof codificar> =>
+    codificar(
+      c,
+      { quem: 'principal', prefixo: 'F2.cod', funcao: 'codificacao', base },
+      { quem: 'avaliador', prefixo: 'F2.segunda', funcao: 'segunda-leitura', base: () => [['Constituição analítica (F0)', constituido()]] }
+    )
   // The gate may have a memo rewritten as well as the synthesis.
   const textosF1 = { ...f1.textos, ...Object.fromEntries(Object.entries(f1.memos).map(([b, m]) => [`memo_${b}`, m])) }
   await portao(cx, {
@@ -185,21 +198,12 @@ async function sequencia(cx: Cx, linha: { linha?: Promise<Rival> }): Promise<voi
         else f1.textos[k] = v
       }
       await gravarF1()
-    }
+    },
+    adiantar: codificarTudo
   })
-  const sint = (): string => sinteseTexto(cx, f1)
 
   // ------------------------------------------------------------------ F2
-  const base: Codificador['base'] = (b) => [
-    ['Constituição analítica (F0)', constituido()],
-    ['Síntese da familiarização (F1)', sint()],
-    ['Seu memo de leitura deste bloco', f1.memos[b.bloco] ?? '']
-  ]
-  const feitos = await codificar(
-    cx,
-    { quem: 'principal', prefixo: 'F2.cod', funcao: 'codificacao', base },
-    { quem: 'avaliador', prefixo: 'F2.segunda', funcao: 'segunda-leitura', base: () => [['Constituição analítica (F0)', constituido()]] }
-  )
+  const feitos = await codificarTudo(cx)
   if (!feitos.some((f) => f.codigos.length)) throw new RunStop('error', 'nothing-relevant-in-corpus')
   registrar(cx.reg, feitos)
   const revisao = await revisar(cx, constituido(), sint())
@@ -217,6 +221,12 @@ async function sequencia(cx: Cx, linha: { linha?: Promise<Rival> }): Promise<voi
     await computar(cx, 'F2')
   }
   await gravarF2()
+  const temasDaCodificacao = (c: Cx): ReturnType<typeof construirTemas> =>
+    construirTemas(c, 'principal', c.reg, [
+      ['Constituição analítica (F0)', constituido()],
+      ['Síntese da familiarização (F1)', sint()],
+      ['Relações entre códigos, da codificação', `${revisao.textos.relacoes}\n\n${revisao.textos.casos_dificeis}`]
+    ])
   await portao(cx, {
     fase: 'F2',
     entrada: () => ({
@@ -231,15 +241,12 @@ async function sequencia(cx: Cx, linha: { linha?: Promise<Rival> }): Promise<voi
     }),
     alcance: () => ({ textos: revisao.textos, codigos: true, temas: [], novos: false, origens: null }),
     novoTema: (t) => novoTema(cx.reg, 'candidato', t),
+    adiantar: (copia) => temasDaCodificacao(copia),
     regravar: gravarF2
   })
 
   // ------------------------------------------------------------------ F3
-  const mapa = await construirTemas(cx, 'principal', cx.reg, [
-    ['Constituição analítica (F0)', constituido()],
-    ['Síntese da familiarização (F1)', sint()],
-    ['Relações entre códigos, da codificação', `${revisao.textos.relacoes}\n\n${revisao.textos.casos_dificeis}`]
-  ])
+  const mapa = await temasDaCodificacao(cx)
   const textosF3: Record<string, string> = { resposta: mapa.resposta, visao: mapa.visao }
   const mapaTextoF3 = (): string => mapaArquivo('F3 — Temas candidatos', cx.reg, textosF3, mapa)
   const gravarF3 = async (): Promise<void> => {
@@ -249,6 +256,11 @@ async function sequencia(cx: Cx, linha: { linha?: Promise<Rival> }): Promise<voi
   }
   await gravarF3()
   cx.trilha.push({ hora: horaDe(cx, 'F3.temas'), evento: 'o analista principal gravou saida/03-temas-candidatos.md, sem ter recebido nenhum texto do rival' })
+  const contestacao = async (c: Cx): Promise<{ conds: Condicao[]; ct: Contestacao & Guarda; guardiao: Guarda }> => {
+    const conds = await condicoes(c)
+    const [ct, guardiao] = await Promise.all([contestar(c, conds, !aprofundada), aprofundada ? guardar(c) : Promise.resolve({ itens: [] })])
+    return { conds, ct, guardiao }
+  }
   const registroPara = (reserva: number): string => registroCabe(cx, 'avaliador', cx.reg, reserva)
   await portao(cx, {
     fase: 'F3',
@@ -258,12 +270,12 @@ async function sequencia(cx: Cx, linha: { linha?: Promise<Rival> }): Promise<voi
     },
     alcance: () => ({ textos: textosF3, codigos: true, temas: cx.reg.temasDe('candidato'), novos: true, origens: null }),
     novoTema: (t) => novoTema(cx.reg, 'candidato', t),
+    adiantar: contestacao,
     regravar: gravarF3
   })
 
   // ------------------------------------------------------------------ F4
-  const conds = await condicoes(cx)
-  const [ct, guardiao] = await Promise.all([contestar(cx, conds, !aprofundada), aprofundada ? guardar(cx) : Promise.resolve({ itens: [] })])
+  const { conds, ct, guardiao } = await contestacao(cx)
   const guarda = { itens: [...ct.itens, ...guardiao.itens] }
   registrarContra(cx.reg, ct)
   await gravarRegistro(cx, cx.reg)
@@ -297,6 +309,7 @@ async function sequencia(cx: Cx, linha: { linha?: Promise<Rival> }): Promise<voi
     },
     alcance: () => ({ textos: textosF4, codigos: true, temas: cx.reg.temasDe('final'), novos: true, origens: cx.reg.temasDe('candidato').map((t) => t.id) }),
     novoTema: (t) => novoTema(cx.reg, 'final', t),
+    adiantar: (copia) => passaportes(copia, f4, rival, sint()),
     regravar: gravarF4
   })
 

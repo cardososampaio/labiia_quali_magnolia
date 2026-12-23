@@ -118,9 +118,13 @@ export function atrAnonymizeCalls(corpus: { files: { path: string; text: string 
 }
 
 /** Model calls of the analysis led by the program that do not depend on the
- *  size of the corpus: one per step, the rival's themes and the seven gates
- *  included (`src/helper/ai/atr-conduzida/motor.ts`). */
-export const ATR_CALLS_BASE = { essencial: 23, aprofundada: 24 } as const
+ *  size of the corpus: one per step, the rival's themes, the seven gates and
+ *  the passports of about five themes included
+ *  (`src/helper/ai/atr-conduzida/motor.ts`). */
+export const ATR_CALLS_BASE = { essencial: 28, aprofundada: 29 } as const
+/** Of those, the ones that go beside others and add no time of their own: the
+ *  rival's and all the passports but one. */
+const ATR_CALLS_BESIDE = 8
 /** Calls each corpus block adds: coded by both analysts and reread with the
  *  revised themes; the deep analysis codes it once more. */
 export const ATR_CALLS_PER_BLOCK = { essencial: 3, aprofundada: 4 } as const
@@ -129,7 +133,7 @@ export const ATR_CALLS_PER_BLOCK = { essencial: 3, aprofundada: 4 } as const
 export const ATR_CALLS_SPREAD = 1.8
 /** Block requests that go at the same time. Mirrors `SIMULTANEOS` in
  *  src/helper/ai/atr-conduzida/pedido.ts. */
-const ATR_AT_ONCE = 4
+const ATR_AT_ONCE = 6
 /** Seconds a step takes, from high effort (minimum) to extra high with
  *  corrections (maximum). */
 export const ATR_SECONDS_PER_STEP = { min: 45, max: 100 } as const
@@ -153,7 +157,7 @@ export function estimateAtr(
   const calls = ATR_CALLS_BASE[depth] + blockCalls
   const callsMax = Math.ceil(ATR_CALLS_SPREAD * calls)
   const atOnce = spec.main?.service === 'ollama' ? 1 : ATR_AT_ONCE
-  const steps = ATR_CALLS_BASE[depth] + Math.ceil(blockCalls / atOnce)
+  const steps = ATR_CALLS_BASE[depth] - (atOnce > 1 ? ATR_CALLS_BESIDE : 0) + Math.ceil(blockCalls / atOnce)
   const minutesOf = (seconds: number): number => Math.max(1, Math.round((steps * seconds) / 60))
   return {
     words: files.reduce((n, f) => n + words(f.text), 0),

@@ -13,6 +13,7 @@
  * - Every finished step is saved with its answer, so a resumed analysis
  *   repeats only what was in progress.
  */
+import { createHash } from 'node:crypto'
 import { callRust } from '../../protocol'
 import { agentDeps, type AgentHooks, type AgentState } from '../agent'
 import { RunStop } from '../anonymize'
@@ -21,10 +22,10 @@ import { AuthError, ContextError, LimitError, ProviderError } from '../providers
 import { timing } from '../providers/complete'
 import type { ModelConfig, ModelReply, ToolSpec, Turn } from '../providers/types'
 import type { Activity } from '../progress-detail'
-import { isObj, Problemas, type Schema } from './leitor'
+import { isObj, juntar, Problemas, type Schema } from './leitor'
 
 export const NOVAS_TENTATIVAS = 2
-export const SIMULTANEOS = 4
+export const SIMULTANEOS = 6
 export const ENTREGAR = 'entregar'
 /** Share of the model's context one request may fill. */
 export const PARTE_DO_CONTEXTO = 0.6
@@ -42,10 +43,15 @@ export interface PassoFeito {
   tentativas: number
   /** What was still imperfect in the answer used after the last try. */
   ressalvas?: string[]
+  /** It was asked for while the gate before it was still evaluating. */
+  adiantado?: true
 }
 
 export interface ConduzidaState {
   passos: Record<string, PassoFeito>
+  /** Answers asked for during a gate and not used yet, with the print of the
+   *  request each one answers. */
+  adiantados?: Record<string, { impressao: string; passo: PassoFeito }>
   /** Why answers were refused, by step: kept with the analysis's own state,
    *  because it may quote the corpus, and never in the log or on screen. */
   recusas?: Record<string, string[]>
@@ -54,6 +60,9 @@ export interface ConduzidaState {
 export type EstadoConduzido = AgentState & { conduzida?: ConduzidaState }
 
 export interface Pedido<T> {
+  /** Lists whose items a new try may send one by one, and the fields that
+   *  name an item (`juntar`). */
+  porItem?: Readonly<Record<string, readonly string[]>>
   /** The step's name; the same step has the same name in every resume. */
   chave: string
   quem: Quem
@@ -88,11 +97,21 @@ export class Fila {
     this.esperando = []
     for (const r of todos) r()
   }
-  async usar<T>(fn: () => Promise<T>): Promise<T> {
+  private naFrente = 0
+  /** `cede`: lets the requests that do not yield go first. The rival yields:
+   *  nothing waits for it before F4, and everything waits for the main
+   *  analyst. */
+  async usar<T>(fn: () => Promise<T>, cede = false): Promise<T> {
+    if (!cede) this.naFrente++
     await this.entrar(
-      () => !this.exclusivo && this.rodando < this.max,
-      () => this.rodando++
+      () => !this.exclusivo && this.rodando < this.max && !(cede && this.naFrente),
+      () => {
+        this.rodando++
+        if (!cede) this.naFrente--
+      }
     )
+    // Whoever yielded may have a place now.
+    if (!cede) this.avisar()
     try {
       return await fn()
     } finally {
@@ -149,6 +168,15 @@ export interface ContextoPassos {
   hooks: AgentHooks
   estado: EstadoConduzido
 }
+
+interface Adiantado {
+  impressao: string
+  /** False once the gate changed what it was asked on. */
+  vale: boolean
+  andamento: Promise<unknown>
+}
+
+const impressaoDe = (p: Pedido<unknown>): string => createHash('sha256').update(`${p.sistema}\0${p.texto}`).digest('hex')
 
 export class Passos {
   private readonly fila: Fila
@@ -210,6 +238,7 @@ export class Passos {
   /** Runs a step, or gives back its saved answer. A failure stops the other
    *  conversations before their next request. */
   async pedir<T>(p: Pedido<T>): Promise<T> {
+    this.emCurso.add(p.chave)
     const andamento = this.executar(p)
     this.abertos.add(andamento)
     try {
@@ -226,6 +255,57 @@ export class Passos {
     }
   }
 
+  /**
+   * The same conversations, asked for before their turn: while a gate
+   * evaluates, the next step starts on a copy of what the gate is judging.
+   * The answer waits aside. When the step's turn comes it is used only if the
+   * request is, word for word, the one that was sent, so nothing corrected by
+   * the gate is ever left out; otherwise the step is done again.
+   */
+  adiantado(): Passos | null {
+    if (this.fila.max < 2) return null
+    const p = Object.create(this) as Passos
+    const rodada = this.rodada
+    p.pedir = (x) => {
+      // After a gate that changed something, the rest of the old chain would
+      // only spend requests; a step whose turn came is already being asked for.
+      if (rodada !== this.rodada || this.emCurso.has(x.chave)) return Promise.reject(new RunStop('paused'))
+      return this.adiantar(x)
+    }
+    return p
+  }
+  /** Counts the times early work was thrown away. */
+  private rodada = 0
+  private readonly emCurso = new Set<string>()
+  private readonly adiantados = new Map<string, Adiantado>()
+
+  private async adiantar<T>(p: Pedido<T>): Promise<T> {
+    const pronto = this.feitos[p.chave] ?? this.guardado(p)
+    if (pronto) return structuredClone(pronto.v) as T
+    const a: Adiantado = { impressao: impressaoDe(p), vale: true, andamento: Promise.resolve() }
+    const andamento = this.executar(p, a)
+    a.andamento = andamento
+    this.adiantados.set(p.chave, a)
+    this.abertos.add(andamento)
+    try {
+      return await andamento
+    } finally {
+      this.abertos.delete(andamento)
+    }
+  }
+  /** The saved early answer to exactly this request. */
+  private guardado(p: Pedido<unknown>): PassoFeito | undefined {
+    const x = this.ctx.estado.conduzida!.adiantados?.[p.chave]
+    return x?.impressao === impressaoDe(p) ? x.passo : undefined
+  }
+  /** The gate asked for changes: what was started on the old text stops. */
+  descartar(): void {
+    for (const a of this.adiantados.values()) a.vale = false
+    this.adiantados.clear()
+    this.rodada++
+    delete this.ctx.estado.conduzida!.adiantados
+  }
+
   private readonly abertos = new Set<Promise<unknown>>()
   /** Lets no new request start and waits for those in progress, whose answers
    *  are saved. */
@@ -234,18 +314,36 @@ export class Passos {
     while (this.abertos.size) await Promise.allSettled([...this.abertos])
   }
 
-  private async executar<T>(p: Pedido<T>): Promise<T> {
+  private async executar<T>(p: Pedido<T>, cedo?: Adiantado): Promise<T> {
     const feito = this.feitos[p.chave]
     if (feito) return structuredClone(feito.v) as T
+    if (!cedo) {
+      const a = this.adiantados.get(p.chave)
+      this.adiantados.delete(p.chave)
+      if (a?.impressao === impressaoDe(p)) {
+        if (p.atividade) this.ctx.hooks.progress({ calls: this.ctx.estado.calls, activity: p.atividade })
+        await a.andamento
+      } else if (a) a.vale = false
+      const pronto = this.guardado(p)
+      delete this.ctx.estado.conduzida!.adiantados?.[p.chave]
+      if (pronto) {
+        this.feitos[p.chave] = { ...pronto, adiantado: true }
+        await this.salvar()
+        return structuredClone(pronto.v) as T
+      }
+    }
     const modelo = this.modeloDe(p.quem)
     if (p.texto.length + p.sistema.length > this.cabem(p.quem)) throw new RunStop('error', 'step-too-large')
     const inicio = Date.now()
     const turns: Turn[] = [{ role: 'user', content: p.texto }]
+    let anterior: unknown = null
     for (let tentativa = 1; ; tentativa++) {
-      const reply = await this.chamar(p, modelo, turns, tentativa)
+      if (cedo && !cedo.vale) throw new RunStop('paused')
+      const reply = await this.chamar(p, modelo, turns, tentativa, anterior !== null, !!cedo)
       if (reply.stop === 'refusal') throw new RunStop('error', 'refusal')
       const chamadas = reply.turn.toolCalls
-      const bruto = chamadas.find((c) => c.name === ENTREGAR)?.arguments ?? jsonDoTexto(reply.turn.content)
+      const entregue = chamadas.find((c) => c.name === ENTREGAR)?.arguments ?? jsonDoTexto(reply.turn.content)
+      const bruto = entregue === null ? null : juntar(anterior, entregue, p.porItem)
       const problemas = new Problemas()
       let valor: T | undefined
       if (reply.stop === 'length') problemas.grave('a resposta foi cortada pelo limite de tamanho; entregue de novo, mais concisa, sem deixar campos de fora')
@@ -254,20 +352,26 @@ export class Passos {
       const ultima = tentativa > NOVAS_TENTATIVAS
       const pronto = !problemas.graves.length && (!problemas.leves.length || ultima)
       if (pronto) {
-        this.feitos[p.chave] = {
+        const passo: PassoFeito = {
           v: valor,
           em: new Date().toISOString(),
           ms: Date.now() - inicio,
           tentativas: tentativa,
           ...(problemas.leves.length ? { ressalvas: problemas.leves.slice(0, 20) } : {})
         }
+        if (!cedo) this.feitos[p.chave] = passo
+        else if (cedo.vale) (this.ctx.estado.conduzida!.adiantados ??= {})[p.chave] = { impressao: cedo.impressao, passo }
         await this.salvar()
         return structuredClone(valor) as T
       }
       ;(this.ctx.estado.conduzida!.recusas ??= {})[p.chave] = [...problemas.graves.map((x) => `grave: ${x}`), ...problemas.leves].slice(0, 40)
       if (ultima) throw new RunStop('error', `step-invalid-answer:${p.chave}`)
+      const inteira = reply.stop === 'length' || bruto === null
+      anterior = inteira ? null : bruto
       const aviso =
-        `A resposta ainda não pode ser usada. Corrija o que segue e entregue a resposta inteira de novo:\n` +
+        (inteira
+          ? 'A resposta ainda não pode ser usada. Corrija o que segue e entregue a resposta inteira de novo:\n'
+          : `A resposta ainda não pode ser usada. Corrija o que segue e entregue só os campos que mudam, cada um completo; o que você não reenviar fica como está.${p.porItem ? ` Em ${Object.keys(p.porItem).join(' e ')}, basta reenviar os itens que mudam.` : ''}\n`) +
         [...problemas.graves, ...problemas.leves].slice(0, 40).map((x) => `- ${x}`).join('\n')
       turns.push(reply.turn)
       if (chamadas.length) turns.push({ role: 'tool', results: chamadas.map((c) => ({ toolCallId: c.id, content: aviso, isError: true })) })
@@ -275,22 +379,24 @@ export class Passos {
     }
   }
 
-  private ferramenta(p: Pedido<unknown>): ToolSpec {
+  /** `parcial`: a new try may leave out the fields that stay as they are. */
+  private ferramenta(p: Pedido<unknown>, parcial: boolean): ToolSpec {
+    if (parcial) return { name: ENTREGAR, description: 'Entrega a correção deste passo: só os campos que mudam, cada um completo. Chame uma única vez.', parameters: { ...p.campos, required: [] } }
     return { name: ENTREGAR, description: 'Entrega a resposta deste passo, com todos os campos preenchidos. Chame uma única vez.', parameters: p.campos }
   }
 
-  private async chamar(p: Pedido<unknown>, modelo: ModelConfig, turns: Turn[], tentativa: number): Promise<ModelReply> {
+  private async chamar(p: Pedido<unknown>, modelo: ModelConfig, turns: Turn[], tentativa: number, parcial: boolean, cedo = false): Promise<ModelReply> {
     const { hooks, estado, runId } = this.ctx
     const enviar = async (): Promise<ModelReply> => {
       this.conferirParada()
-      hooks.progress({ calls: estado.calls, ...(p.atividade ? p.quem === 'rival' ? { activity: { ...p.atividade, sub: 1 }, lane: 1 } : { activity: p.atividade } : {}) })
+      hooks.progress({ calls: estado.calls, ...(p.atividade && !cedo ? p.quem === 'rival' ? { activity: { ...p.atividade, sub: 1 }, lane: 1 } : { activity: p.atividade } : {}) })
       const inicio = Date.now()
       const sistema = this.semFerramenta
         ? `${p.sistema}\n\nResponda só com um objeto JSON, sem texto em volta, neste formato (JSON Schema):\n${JSON.stringify(p.campos)}`
         : p.sistema
       let reply: ModelReply
       try {
-        reply = await agentDeps.complete(modelo, sistema, turns, this.semFerramenta ? [] : [this.ferramenta(p)], {
+        reply = await agentDeps.complete(modelo, sistema, turns, this.semFerramenta ? [] : [this.ferramenta(p, parcial)], {
           sessionId: `${runId}-${p.chave}-t${tentativa}`.replace(/[^A-Za-z0-9_-]/g, '-'),
           ...(hooks.signal ? { signal: hooks.signal } : {})
         })
@@ -304,12 +410,12 @@ export class Passos {
       return reply
     }
     try {
-      return await this.fila.usar(enviar)
+      return await this.fila.usar(enviar, p.quem === 'rival')
     } catch (err) {
       if (err instanceof RunStop) throw err
       if (err instanceof ProviderError && err.code === 'tools_refused' && !this.semFerramenta) {
         this.semFerramenta = true
-        return this.chamar(p, modelo, turns, tentativa)
+        return this.chamar(p, modelo, turns, tentativa, parcial, cedo)
       }
       if (err instanceof LimitError && talvezSoExcesso(err)) {
         try {

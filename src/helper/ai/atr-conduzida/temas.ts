@@ -7,7 +7,7 @@ import { evento, escrever, horaDe, partes, REF, sistema, tabela, type Cx } from 
 import { codificar, registrar, registroCabe, type Codificador } from './codificacao'
 import { fecharBlocos, ler } from './f0f1'
 import { arr, Leitor, obj, s } from './leitor'
-import { lerTema, TEMA_CAMPOS, type TemaProposto } from './mudancas'
+import { lerTema, semRepetir, TEMA_CAMPOS, type TemaProposto } from './mudancas'
 import { gravarRegistro } from './registro-arquivos'
 import { Registro, type Tema } from './registro'
 import { mapaTexto, temasTabela } from './textos'
@@ -64,6 +64,7 @@ export async function construirTemas(cx: Cx, quem: 'principal' | 'rival', reg: R
     ler: (v, p) => {
       const l = Leitor.de(v, p)
       const temas = l.lista('temas', 1).map((t) => lerTema(t, reg, null))
+      semRepetir(l, temas)
       const fora = l.lista('codigos_fora').map((x) => ({ codigo: x.id('codigo'), razao: x.texto('razao', 10) }))
       const alocados = new Set([...temas.flatMap((t) => t.codigos), ...fora.map((x) => x.codigo)])
       const faltam = reg.ativos.filter((c) => !alocados.has(c.id)).map((c) => c.id)

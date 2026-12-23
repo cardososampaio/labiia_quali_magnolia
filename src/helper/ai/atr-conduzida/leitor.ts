@@ -36,7 +36,7 @@ export function idEm(texto: string): string {
   return todos.size === 1 ? [...todos][0]! : texto
 }
 
-const semForma = (s: string): string => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\d]+/gu, ' ').trim()
+export const semForma = (s: string): string => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\d]+/gu, ' ').trim()
 
 /** One object of the answer, read field by field. */
 export class Leitor {
@@ -144,6 +144,30 @@ export class Leitor {
   }
 }
 
+/**
+ * The answer after a new try. The model sends again only what changes: a
+ * field it leaves out stays as it was, and in the lists of `porItem` (list
+ * name → fields that name an item) an item replaces the one of the same name.
+ * Everything is checked again as a whole.
+ */
+export function juntar(antes: unknown, agora: unknown, porItem: Readonly<Record<string, readonly string[]>> = {}): unknown {
+  if (!isObj(antes) || !isObj(agora)) return agora
+  const out: Obj = { ...antes, ...agora }
+  for (const [k, campos] of Object.entries(porItem)) {
+    const [velhos, novos] = [antes[k], agora[k]]
+    if (!Array.isArray(velhos) || !Array.isArray(novos)) continue
+    const nome = (x: unknown): string => (isObj(x) ? campos.map((c) => idEm(String(x[c] ?? '')).trim().toLowerCase()).join('|') : '')
+    const trocados = new Map(novos.map((x) => [nome(x), x]))
+    const lista = velhos.map((x) => {
+      const novo = trocados.get(nome(x))
+      trocados.delete(nome(x))
+      return novo ?? x
+    })
+    out[k] = [...lista, ...trocados.values()]
+  }
+  return out
+}
+
 // ---------------------------------------------------------------- schemas
 
 export type Schema = Record<string, unknown>
@@ -156,6 +180,9 @@ export const um = (valores: readonly string[], description?: string): Schema => 
   ...(description ? { description } : {})
 })
 export const arr = (items: Schema, description?: string): Schema => ({ type: 'array', items, ...(description ? { description } : {}) })
+/** Said in every list of excerpt ids: codes and excerpts sit side by side in
+ *  the record, and a code is not evidence. */
+export const ID_EXCERTO = 'ID de excerto do registro, que começa com Q; nunca de código (C) nem de tema (T).'
 /** An object schema; names in `opcionais` may be left out. */
 export const obj = (properties: Record<string, Schema>, opcionais: readonly string[] = []): Schema => ({
   type: 'object',

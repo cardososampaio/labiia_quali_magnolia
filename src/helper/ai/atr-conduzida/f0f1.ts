@@ -249,6 +249,7 @@ async function lerLote(cx: Cx, quem: 'principal' | 'rival', chave: string, grupo
       ['Corpus', grupo.map((b) => blocoTexto(cx, b)).join('\n\n')]
     ),
     campos: camposLeitura(cx),
+    porItem: { memos: ['bloco'], documentos: ['arquivo'] },
     ler: (v, p) => {
       const l = Leitor.de(v, p)
       const memos: Record<string, string> = {}

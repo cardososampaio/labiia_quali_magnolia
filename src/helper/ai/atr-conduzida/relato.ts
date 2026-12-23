@@ -19,6 +19,18 @@ import { esquemaCorrecao, lerCorrecao, type Alcance, type Correcao } from './mud
 
 const REFERENCIA = /\{\{\s*(Q\d+)\s*(?:\|([^{}]*))?\}\}/g
 
+/** The words of the excerpt a quotation asks for, as they are in the corpus.
+ *  A capital letter or a final point put in to fit the sentence is not a
+ *  different quotation: what goes to the report is always the corpus. */
+function parteDe(texto: string, parte: string): string | null {
+  const inteiro = normalized(texto)
+  const p = normalized(parte).text.trim().replace(/^(?:\.{3}|…)\s*|\s*(?:\.{3}|…|[.,;:])$/g, '').toLowerCase()
+  const baixo = inteiro.text.toLowerCase()
+  if (!p || baixo.length !== inteiro.text.length) return null
+  const i = baixo.indexOf(p)
+  return i < 0 ? null : texto.slice(inteiro.at[i]!, inteiro.at[i + p.length - 1]! + 1)
+}
+
 /** What is wrong with the quotations of a text, or an empty list. */
 export function problemasDeCitacao(reg: Registro, texto: string): string[] {
   const out: string[] = []
@@ -26,7 +38,7 @@ export function problemasDeCitacao(reg: Registro, texto: string): string[] {
     const e = reg.excerto(m[1]!)
     if (!e) out.push(`${m[1]} não existe no registro`)
     else if (e.forma !== 'literal') out.push(`${m[1]} é paráfrase e não pode ser citada`)
-    else if (m[2]?.trim() && !normalized(e.texto).text.includes(normalized(m[2]).text.trim())) out.push(`o trecho “${m[2].trim().slice(0, 80)}” não está em ${m[1]}`)
+    else if (m[2]?.trim() && !parteDe(e.texto, m[2])) out.push(`o trecho “${m[2].trim().slice(0, 80)}” não está em ${m[1]}`)
   }
   const resto = texto.replace(REFERENCIA, ' ')
   if (/\{\{|\}\}/.test(resto)) out.push('há uma referência a excerto mal escrita: use {{Q012}} ou {{Q012|trecho}}')
@@ -46,10 +58,7 @@ export function comCitacoes(reg: Registro, texto: string): string {
     if (!e) return id
     let t = e.texto
     if (parte?.trim()) {
-      const inteiro = normalized(e.texto)
-      const p = normalized(parte).text.trim()
-      const i = inteiro.text.indexOf(p)
-      if (i >= 0) t = e.texto.slice(inteiro.at[i]!, inteiro.at[i + p.length - 1]! + 1)
+      t = parteDe(e.texto, parte) ?? t
     }
     return `“${t.replace(/\s*\n\s*/g, ' ')}” (${reg.fontes.find((f) => f.id === e.fonte)?.arquivo}, ${e.localizador})`
   }
@@ -90,6 +99,7 @@ export async function relatar(cx: Cx, f0: string, f5: F5, efeito: string): Promi
     .join('\n\n')
   return cx.passos.pedir<Relatorio>({
     chave: 'F6.relatorio',
+    porItem: { temas: ['tema'] },
     quem: 'principal',
     funcao: 'relatorio',
     fase: 'F6',

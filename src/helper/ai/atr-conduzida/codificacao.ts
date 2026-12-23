@@ -9,7 +9,7 @@
  */
 import type { CorpusBlock } from '../blocks'
 import { doc, partes, REF, sistema, tabela, totalCorpus, type Cx } from './contexto'
-import { arr, Leitor, n, obj, s, um, type Problemas } from './leitor'
+import { arr, ID_EXCERTO, Leitor, n, obj, s, um, type Problemas } from './leitor'
 import { juntos, type Quem } from './pedido'
 import { janela, LINHA_DO_PROGRAMA, localizar, numeradas, parecido, type Excerto, type Registro } from './registro'
 import { blocoTexto, codigosTabela, corpusTexto, excertoTexto, registroTexto } from './textos'
@@ -242,7 +242,7 @@ export async function revisar(cx: Cx, f0: string, sintese: string): Promise<Revi
     campos: obj({
       fundir: arr(obj({ codigos: arr(s(), 'Os códigos que deixam de existir.'), destino: s('O código ativo que fica com os excertos deles.'), motivo: s('A ideia única que partilham.') })),
       renomear: arr(obj({ codigo: s(), rotulo: s('Rótulo novo.'), nota: s('Nota interpretativa revista.'), motivo: s() }), 'Vale também para o destino de uma fusão.'),
-      dividir: arr(obj({ codigo: s(), partes: arr(obj({ rotulo: s(), nota: s(), excertos: arr(s()) })), motivo: s() })),
+      dividir: arr(obj({ codigo: s(), partes: arr(obj({ rotulo: s(), nota: s(), excertos: arr(s(ID_EXCERTO)) })), motivo: s() })),
       recusar: arr(obj({ codigo: s(), motivo: s() })),
       ...Object.fromEntries(REVISAO_TEXTOS.map(([k, , d]) => [k, s(d)]))
     }),

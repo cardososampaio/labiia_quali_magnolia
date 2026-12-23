@@ -9,7 +9,9 @@ As novidades do Magnolia, em que o labiia_quali se baseia, estão em
 - **Análise temática com IA conduzida pelo programa.** O programa executa as
   fases F0 a F6 em passos fixos e pede ao modelo só a interpretação de cada
   um. Os blocos do corpus são trabalhados ao mesmo tempo, e o analista rival
-  trabalha junto com o principal. Todo bloco é lido, codificado e relido, e
+  trabalha junto com o principal. Enquanto um portão avalia, o passo seguinte
+  já começa, e é refeito se o portão mudar algo de que ele dependia. Todo
+  bloco é lido, codificado e relido, e
   toda citação é conferida no documento antes de sustentar um tema. O
   relatório só diz que a análise está completa quando todos os portões foram
   aprovados. As análises já criadas continuam com as regras anteriores.

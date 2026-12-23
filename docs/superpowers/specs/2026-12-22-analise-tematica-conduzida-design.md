@@ -126,7 +126,8 @@ O **analista rival** começa ao fim do item 2, para não ler um corpus que ainda
 
 ## 8. Pedidos ao mesmo tempo, falhas e retomada
 
-- **Limite:** até 4 pedidos simultâneos no total, somando principal e rival. No Ollama, 1.
+- **Limite:** até 6 pedidos simultâneos no total, somando principal e rival. No Ollama, 1. Quando há fila, o rival cede a vez ao analista principal, porque só o principal segura o passo seguinte.
+- **Passo adiantado:** enquanto o portão avalia, o passo seguinte já é pedido, sobre uma cópia do que está em avaliação. A resposta só é usada se o pedido, depois do portão, for igual palavra por palavra ao que foi enviado; se o portão mudou algo, o passo é refeito. Vale de F0 a F4 e não existe no Ollama. O dossiê marca os passos adiantados. O custo é gastar à toa os pedidos adiantados quando o portão pede correção.
 - **Recusa por excesso de pedidos:** no plano do ChatGPT, o programa hoje trata qualquer recusa desse tipo como limite do plano e pausa. Com pedidos simultâneos, ele espera os outros terminarem e tenta de novo, um por vez. Só pausa se a recusa se repetir com um pedido só.
 - **Passo que falha** depois das novas tentativas: codificação ou decisão do analista principal pausa a análise com uma mensagem clara; nunca segue com resultado vazio.
 - **Retomada:** cada passo concluído é gravado. Pausar, fechar o programa ou atingir o limite do plano só refaz os pedidos que estavam em andamento.
@@ -190,7 +191,16 @@ Uma corrida de cada lado mostra a direção, não a variação entre corridas. S
 - portão reprovado duas vezes nunca vira "completa";
 - interromper em qualquer passo e retomar dá o mesmo resultado, sem repetir passo concluído.
 
-**Estimativa.** Para um documento de 90 mil caracteres (10 blocos), na Essencial: 60 a 70 chamadas, contra cerca de 250, das quais cerca de 35 em sequência. Supondo cerca de 1 minuto por passo, dá por volta de 35 minutos sem ajustes, acima da meta de 30 para uma hora de hoje. A duração de um passo em Extra alto não foi medida; a entrega 2 existe para medi-la. Se faltar tempo, a ordem de ajuste é: mais pedidos simultâneos; depois, começar a leitura de F1 durante o portão de F0. Reduzir portões ou esforço do analista principal não está entre os ajustes.
+**Medidas.** Três entrevistas inventadas (13 mil caracteres, 3 blocos), Essencial, gpt-6-luna, principal em Extra alto e avaliadores em Alto:
+
+| Versão do fluxo | Tempo | Chamadas | Temas finais | Portões aprovados |
+|---|---|---|---|---|
+| Até 4 pedidos, passo seguinte só depois do portão | 37 min | 45 | 6 | 7 de 7 |
+| Até 6 pedidos, passo seguinte adiantado durante o portão | 25 min | 39 | 4 | 7 de 7 |
+
+Nas duas, toda citação do relatório estava palavra por palavra no documento. É uma corrida de cada versão: parte da diferença de tempo vem de haver menos respostas refeitas e menos temas, e não só do adiantamento. A segunda não teve correção de portão antes de F5, que é o caso em que o adiantamento mais rende.
+
+**O que falta medir.** O fluxo anterior não foi medido com este corpus, então a redução pela metade ainda não está demonstrada. Também faltam um corpus grande, um documento real e outro serviço. Os blocos correm em paralelo, mas os passos que leem o registro inteiro crescem com o corpus. Reduzir portões ou esforço do analista principal não está entre os ajustes de tempo.
 
 ## 12. Escolhas feitas aqui, para conferir
 
@@ -198,7 +208,7 @@ Uma corrida de cada lado mostra a direção, não a variação entre corridas. S
 2. **F1 por documento inteiro e F2 por bloco:** a primeira leitura guarda o andamento da conversa; a segunda dá atenção igual a cada trecho.
 3. **Segunda leitura de "sem material"** nas duas profundidades, porque um bloco descartado por engano não reaparece depois.
 4. **O rival continua em Alto**, como já decidido.
-5. **Limite de 4 pedidos simultâneos.** Muda uma decisão anterior, que era de no máximo 2 avaliadores ao lado do analista principal (3 conversas). O motivo é codificar blocos ao mesmo tempo sem parar o rival. Gasta o limite do plano mais depressa; o número é um ponto de partida, a ajustar na entrega 2.
+5. **Limite de 6 pedidos simultâneos.** Muda uma decisão anterior, que era de no máximo 2 avaliadores ao lado do analista principal (3 conversas). O motivo é codificar blocos ao mesmo tempo sem parar o rival. Gasta o limite do plano mais depressa; o número é um ponto de partida, a ajustar na entrega 2.
 6. **Leitura de F1 em lotes grandes.** Também muda a regra atual, de ler bloco a bloco. O risco é o meio de um documento longo receber menos atenção; o memo obrigatório por bloco e a codificação bloco a bloco em F2 existem para conter isso.
 
 ## 13. Para quem implementa

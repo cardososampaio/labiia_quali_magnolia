@@ -12,7 +12,7 @@ import { timing } from '../../../src/helper/ai/providers/complete'
 import type { ModelReply, Turn } from '../../../src/helper/ai/providers/types'
 import { pauseRun, resumeRun, settled, startRun, pauseAll, type RunState } from '../../../src/helper/ai/run'
 import { Registro, localizar, lotes } from '../../../src/helper/ai/atr-conduzida/registro'
-import { idEm } from '../../../src/helper/ai/atr-conduzida/leitor'
+import { idEm, juntar } from '../../../src/helper/ai/atr-conduzida/leitor'
 import { semAbertura } from '../../../src/helper/ai/atr-conduzida/mudancas'
 import { comCitacoes, problemasDeCitacao } from '../../../src/helper/ai/atr-conduzida/relato'
 
@@ -41,6 +41,8 @@ let requests: Req[]
 let troca: (r: Req, padrao: any) => any
 let aoVivo: number
 let pico: number
+/** Steps whose answer takes longer than the others'. */
+let lento: RegExp
 
 /** A valid answer of every step, made from what the request shows. */
 function responder(r: Req): any {
@@ -123,18 +125,12 @@ function responder(r: Req): any {
     }
   }
   if (c.startsWith('F4-releitura')) return { decisao: 'coberto', razao: 'os temas dão conta deste bloco inteiro', itens: [] }
-  if (c === 'F5-passaportes') {
-    const finais = ids(/^## (TF\d+) — /gm)
-    const porTema = (t: string): string[] => {
-      const linha = new RegExp(`## ${t} — [\\s\\S]*?Códigos: (.*)`).exec(r.texto)![1]!
-      return ids(/(C\d{3})/g, linha).flatMap((k) => ids(/^\s*(Q\d{3}) \(/gm, new RegExp(`^${k} — [\\s\\S]*?(?=^C\\d{3} — |$(?![\\s\\S]))`, 'm').exec(r.texto.slice(r.texto.indexOf('# Registro de evidências')))![0]))
-    }
-    return {
-      narrativa: LONGO,
-      passaportes: finais.map((t) => ({ tema: t, ancoras: porTema(t).slice(0, 2).map((excerto) => ({ excerto, afirmacao: 'falar tem um custo para quem fala', faz: 'mostra o custo na escolha da palavra' })), evidencia_decisiva: porTema(t).slice(0, 1), tensoes: [], busca_contraevidencia: 'procurei nas duas entrevistas falas sem custo', historia: 'o tema nasceu da codificação e foi revisto', rival_mais_forte: 'a leitura pelas regras da reunião', residuo: 'o tom da voz', tratamento_residuo: '', incerteza: 'poucas falas sustentam este ponto' })),
-      relacoes: [],
-      hipoteses: ids(/^(H\d+): /gm).map((id) => ({ id, destino: 'revista', evidencia: `o corpus contraria em ${excertos[0]}` }))
-    }
+  if (c === 'F5-conjunto') return { narrativa: LONGO, relacoes: [], hipoteses: ids(/^(H\d+): /gm).map((id) => ({ id, destino: 'revista', evidencia: `o corpus contraria em ${excertos[0]}` })) }
+  if (c.startsWith('F5-passaporte-')) {
+    const linha = new RegExp(`## ${c.slice('F5-passaporte-'.length)} — [\\s\\S]*?Códigos: (.*)`).exec(r.texto)![1]!
+    const registro = r.texto.slice(r.texto.indexOf('# Registro de evidências'))
+    const dele = ids(/(C\d{3})/g, linha).flatMap((k) => ids(/^\s*(Q\d{3}) \(/gm, new RegExp(`^${k} — [\\s\\S]*?(?=^C\\d{3} — |$(?![\\s\\S]))`, 'm').exec(registro)![0]))
+    return { ancoras: dele.slice(0, 2).map((excerto) => ({ excerto, afirmacao: 'falar tem um custo para quem fala', faz: 'mostra o custo na escolha da palavra' })), evidencia_decisiva: dele.slice(0, 1), tensoes: [], busca_contraevidencia: 'procurei nas duas entrevistas falas sem custo', historia: 'o tema nasceu da codificação e foi revisto', rival_mais_forte: 'a leitura pelas regras da reunião', residuo: 'o tom da voz', tratamento_residuo: '', incerteza: 'poucas falas sustentam este ponto' }
   }
   if (c.startsWith('F5-adequacao')) return { itens: ids(/^## Item (\d+)/gm).map((n) => ({ item: Number(n), resposta: 'sustenta', razao: 'a fala diz isso' })) }
   if (c === 'F5-ajuste') return { itens: ids(/^## Item (\d+)/gm).map((n) => ({ item: Number(n), acao: 'reescrever afirmação', excerto: '', afirmacao: 'nesta fala, falar aparece como custo', faz: 'mostra o custo naquela fala' })) }
@@ -172,6 +168,7 @@ beforeEach(() => {
   }
   state = null
   requests = []
+  lento = /^nenhum$/
   troca = (_r, p) => p
   aoVivo = 0
   pico = 0
@@ -224,7 +221,7 @@ beforeEach(() => {
     requests.push(r)
     aoVivo++
     pico = Math.max(pico, aoVivo)
-    await new Promise((ok) => setTimeout(ok, 1))
+    await new Promise((ok) => setTimeout(ok, lento.test(r.chave) ? 60 : 1))
     aoVivo--
     const v = troca(r, responder(r))
     if (v instanceof Error) throw v
@@ -277,10 +274,10 @@ describe('análise temática conduzida pelo programa', () => {
     expect(requests.filter((r) => /^(portao|R-|F4-(derrota|contestacao|releitura)|F5-adequacao)/.test(r.chave)).every((r) => r.effort === 'high')).toBe(true)
   })
 
-  it('nunca tem mais de quatro pedidos ao mesmo tempo, e só um em modelo local', async () => {
+  it('nunca tem mais de seis pedidos ao mesmo tempo, e só um em modelo local', async () => {
     await rodar()
     expect(pico).toBeGreaterThan(1)
-    expect(pico).toBeLessThanOrEqual(4)
+    expect(pico).toBeLessThanOrEqual(6)
     pico = 0
     state = null
     const local = { service: 'ollama', model: 'local', effort: 'high', contextTokens: 200000 }
@@ -472,6 +469,98 @@ describe('análise temática conduzida pelo programa', () => {
     expect(idEm('entre TC1 e TC2')).toBe('entre TC1 e TC2')
     expect(idEm('TC10')).toBe('TC10')
     expect(idEm('texto')).toBe('texto')
+  })
+
+  it('um tema reescrito e também entregue como novo continua sendo um só', async () => {
+    troca = (r, p) => {
+      if (r.chave === 'portao-F5') return { ...p, criterios: p.criterios.map((c: any, i: number) => (i ? c : { ...c, nota: 'frágil' })) }
+      if (r.chave !== 'correcao-F5') return p
+      const novo = { conceito: LONGO, afirmacao: LONGO, codigos: ['C001'], fronteira: LONGO, variacao: LONGO, excertos_tensao: [], aposta: LONGO, origem: ['TC1'] }
+      return {
+        mudancas: [{ alvo: 'TF1', campo: 'nome', valor: 'Um nome refeito para o tema um', motivo: 'pedido do parecer' }],
+        temas_novos: [{ ...novo, nome: 'Um nome refeito para o tema um' }],
+        recusadas: []
+      }
+    }
+    await rodar()
+    expect(state!.status).toBe('done')
+    const temas = lido('saida/06-relatorio-final.md').match(/^### .+$/gm)!
+    expect(temas.filter((t) => t.includes('Um nome refeito'))).toHaveLength(1)
+    expect(temas).toHaveLength(2)
+  })
+
+  it('numa nova tentativa, o que não foi reenviado fica como estava, e tudo é conferido de novo', async () => {
+    const antes = { titulo: 'a', temas: [{ tema: 'TF1', texto: 'x' }, { tema: 'TF2 — Nome', texto: 'y' }] }
+    expect(juntar(antes, { temas: [{ tema: 'TF2', texto: 'z' }] }, { temas: ['tema'] })).toEqual({ titulo: 'a', temas: [{ tema: 'TF1', texto: 'x' }, { tema: 'TF2', texto: 'z' }] })
+    expect(juntar(antes, { temas: [] })).toEqual({ titulo: 'a', temas: [] })
+    expect(juntar(null, { titulo: 'b' })).toEqual({ titulo: 'b' })
+    troca = (r, p) => (r.chave !== 'F4-contestacao' ? p : r.tentativa === 1 ? { ...p, temas: p.temas.slice(1) } : { temas: p.temas.slice(0, 1) })
+    await rodar()
+    expect(state!.status).toBe('done')
+    expect(vezes('F4-contestacao')).toBe(2)
+  })
+
+  it('reconhece o excerto citado pelas palavras, só quando elas apontam um único', () => {
+    const reg = new Registro()
+    reg.novaFonte('D001.txt', 'fala_primaria')
+    const f = { arquivo: 'D001.txt', falante: '', provocacao: '', forma: 'literal' as const, contexto: '', localizador: 'linha 1' }
+    const q1 = reg.novoExcerto({ ...f, texto: 'Eu cheguei cedo e fiquei com medo' })
+    reg.novoExcerto({ ...f, texto: 'Eu cheguei cedo e fui embora' })
+    expect(reg.excertoEm('“Eu cheguei cedo e fiquei com medo.”')).toBe(q1.id)
+    expect(reg.excertoEm('Eu cheguei cedo e')).toBe('Eu cheguei cedo e')
+  })
+
+  it('adianta o passo seguinte durante o portão e aproveita a resposta quando nada mudou', async () => {
+    lento = /^portao-F[0-4]$/
+    /** What had been asked for by the time each gate answered. */
+    const antes: Record<string, string[]> = {}
+    troca = (r, p) => {
+      if (r.chave.startsWith('portao-')) antes[r.chave] = requests.map((x) => x.chave)
+      return p
+    }
+    await rodar()
+    expect(state!.status).toBe('done')
+    for (const [gate, passo] of [['portao-F0', 'F1-leitura-1'], ['portao-F1', 'F2-cod-B01'], ['portao-F2', 'F3-temas'], ['portao-F3', 'F4-contestacao'], ['portao-F4', 'F5-passaporte-TF1']]) expect(antes[gate!], gate).toContain(passo)
+    expect(new Set(requests.map((r) => r.chave)).size).toBe(requests.length)
+    expect(lido('saida/07-dossie-de-auditoria.md')).toContain('| F3.temas * |')
+  })
+
+  it('o que foi adiantado é refeito quando o portão muda o texto em que se apoiava', async () => {
+    lento = /^portao-F0$/
+    troca = (r, p) => {
+      if (r.chave === 'portao-F0') return { ...p, criterios: p.criterios.map((c: any, i: number) => (i ? c : { ...c, nota: 'frágil' })) }
+      if (r.chave === 'correcao-F0') return { mudancas: [{ alvo: 'texto', campo: 'objetivo', valor: `OBJETIVO-CORRIGIDO ${LONGO}`, motivo: 'pedido do parecer' }], recusadas: [] }
+      if (r.chave === 'F1-leitura-1') return { ...p, memos: p.memos.map((m: any) => ({ ...m, memo: `${r.texto.includes('OBJETIVO-CORRIGIDO') ? 'LIDO-DEPOIS' : 'LIDO-ANTES'} ${LONGO}` })) }
+      return p
+    }
+    await rodar()
+    expect(state!.status).toBe('done')
+    expect(vezes('F1-leitura-1')).toBe(2)
+    expect(lido('saida/01-familiarizacao.md')).toContain('LIDO-DEPOIS')
+    for (const [f, x] of files) expect(x, f).not.toContain('LIDO-ANTES')
+    expect(requests.filter((r) => r.chave.startsWith('F2-cod')).every((r) => r.texto.includes('LIDO-DEPOIS'))).toBe(true)
+  })
+
+  it('depois de um portão que muda algo, a sequência adiantada não abre mais nenhum pedido', async () => {
+    // The defeat conditions are still being written when the gate asks for changes.
+    lento = /^F4-derrota$/
+    troca = (r, p) => {
+      if (r.chave === 'portao-F3') return { ...p, criterios: p.criterios.map((c: any, i: number) => (i ? c : { ...c, nota: 'frágil' })) }
+      if (r.chave === 'correcao-F3') return { mudancas: [{ alvo: 'TC1', campo: 'nome', valor: 'O grupo decide quem fala antes de a conversa começar', motivo: 'pedido do parecer' }], recusadas: [] }
+      return p
+    }
+    await rodar()
+    expect(state!.status).toBe('done')
+    expect(vezes('F4-derrota')).toBe(2)
+    expect(vezes('F4-contestacao')).toBe(1)
+  })
+
+  it('aceita o critério e o tema escritos juntos no parecer', async () => {
+    troca = (r, p) => (r.chave.startsWith('portao-') ? { ...p, criterios: p.criterios.map((c: any) => (c.alvo ? { ...c, criterio: `${c.criterio} (${c.alvo})`, alvo: '' } : c)) } : p)
+    await rodar()
+    expect(state!.status).toBe('done')
+    expect(vezes('portao-F3')).toBe(1)
+    expect(vezes('portao-F5')).toBe(1)
   })
 
   it('na Aprofundada, há segunda passada e guardião próprio', async () => {

@@ -131,13 +131,16 @@ async function avaliar(cx: Cx, entrada: Entrada, so: { criterio: string; alvo: s
       afirmacao_mais_exposta: s('A afirmação com menos evidência em relação ao que diz.'),
       mudaria_nota: s('O que mudaria uma nota para cima ou para baixo.')
     }),
+    porItem: { criterios: ['criterio', 'alvo'], temas: ['tema'] },
     ler: (v, p: Problemas) => {
       const l = Leitor.de(v, p)
       const notas = l.lista('criterios', 1).map((c): Nota => {
         const trecho = c.texto('trecho')
         const t = normalized(trecho.replace(/^["“]|["”]$/g, '')).text.trim().toLowerCase()
         const solto = !!t && !t.split(/\s*(?:\[\.\.\.\]|…|\.\.\.)\s*/).every((parte) => lido.includes(parte.replace(/\.$/, '')))
-        return { criterio: c.texto('criterio').toLowerCase(), alvo: c.idOpcional('alvo'), nota: c.umDe('nota', NOTAS), trecho, ...(solto ? { solto: true as const } : {}), razao: c.texto('razao', 10) }
+        // The pair is sometimes written whole in the first field, as the list shows it.
+        const escrito = /^(.*?)(?:\s*\((T[A-Z]*\d+)\))?$/.exec(c.texto('criterio').toLowerCase().replace(/\((t[a-z]*\d+)\)$/, (x) => x.toUpperCase()))!
+        return { criterio: escrito[1]!, alvo: c.idOpcional('alvo') || (escrito[2] ?? ''), nota: c.umDe('nota', NOTAS), trecho, ...(solto ? { solto: true as const } : {}), razao: c.texto('razao', 10) }
       })
       const soltos = notas.filter((y) => y.solto)
       if (soltos.length > notas.length * SOLTOS_MAX) l.leve(`estes trechos não estão no material avaliado; copie-os como estão: ${soltos.map((y) => `“${y.trecho}”`).join('; ')}`)
@@ -211,6 +214,9 @@ export interface Fase {
   entrada: () => Entrada
   alcance: () => Alcance
   novoTema: (t: TemaProposto) => Tema
+  /** The requests that come after the gate when it changes nothing. They run
+   *  while it evaluates, on a copy (`Passos.adiantado`). */
+  adiantar?: (cx: Cx) => Promise<unknown>
   /** Files, audits and coherence again after the changes. */
   regravar: (retirados: string[]) => Promise<void>
   /** What the correction also has to answer (the audits' findings, in F6). */
@@ -222,6 +228,9 @@ export interface Fase {
 export async function portao(cx: Cx, f: Fase): Promise<Parecer> {
   const arquivo = `saida/portao-${f.fase}.md`
   let bruto: ParecerBruto
+  const passos = f.adiantar && !cx.passos.feitos[`portao.${f.fase}`] ? cx.passos.adiantado() : null
+  // A failure here shows up when the step's turn comes.
+  if (passos) f.adiantar!({ ...cx, passos, reg: cx.reg.copia(), avisos: [...cx.avisos], trilha: [...cx.trilha] }).catch(() => undefined)
   try {
     bruto = await avaliar(cx, f.entrada(), null, `portao.${f.fase}`)
   } catch (err) {
@@ -238,6 +247,7 @@ export async function portao(cx: Cx, f: Fase): Promise<Parecer> {
   await escrever(cx, arquivo, texto)
   if (!p.insuficientes.length && !p.frageis.length) return p
 
+  cx.passos.descartar()
   const alcance = f.alcance()
   const livres = Object.values(alcance.textos).reduce((soma, t) => soma + t.length, 0)
   const material = caber(cx, 'principal', f.fase, f.entrada().material, livres + texto.length + 40_000)

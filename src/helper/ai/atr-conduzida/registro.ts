@@ -8,6 +8,7 @@
  * is always the corpus's text, and each decision can be traced back.
  */
 import { closestPart, normalized } from '../near-match'
+import { idEm, semForma } from './leitor'
 import type { CorpusBlock } from '../blocks'
 
 export interface Fonte {
@@ -89,11 +90,27 @@ export class Registro {
   hipoteses: Hipotese[] = []
   naoRepresentados: NaoRepresentado[] = []
 
+  /** A copy that can change without changing this one. */
+  copia(): Registro {
+    return Object.assign(new Registro(), structuredClone({ ...this }))
+  }
+
   fonteDe(arquivo: string): Fonte | undefined {
     return this.fontes.find((f) => f.arquivo === arquivo)
   }
   excerto(id: string): Excerto | undefined {
     return this.excertos.find((e) => e.id === id)
+  }
+  /** The excerpt an answer means: by its identifier or, when the model wrote
+   *  the words instead, by a text only one literal excerpt has. */
+  excertoEm(texto: string): string {
+    const id = idEm(texto)
+    if (this.excerto(id)) return id
+    const t = semForma(texto)
+    if (t.length < 12) return id
+    const iguais = this.excertos.filter((e) => e.forma === 'literal' && semForma(e.texto) === t)
+    const contem = iguais.length ? iguais : this.excertos.filter((e) => e.forma === 'literal' && (semForma(e.texto).includes(t) || t.includes(semForma(e.texto))))
+    return contem.length === 1 ? contem[0]!.id : id
   }
   codigo(id: string): Codigo | undefined {
     return this.codigos.find((c) => c.id === id)

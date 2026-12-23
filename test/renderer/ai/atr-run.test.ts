@@ -180,7 +180,7 @@ describe('ATR corpus', () => {
     expect(contextFileName('console.txt')).toBe('console.txt')
     const message = atrFirstMessage(s, corpus)
     expect(message).toContain('`contexto/Roteiro_ entrevista.txt`')
-    expect(estimateAtr(s, corpus).calls).toBe(26)
+    expect(estimateAtr(s, corpus).calls).toBe(31)
   })
 
   it('notes and PDFs are named by their kind', () => {
@@ -246,16 +246,16 @@ describe('ATR first message and run', () => {
   })
 
   it('the estimate is a range that grows with the corpus blocks and the depth', () => {
-    expect(estimateAtr(spec(), corpus)).toEqual({ words: 4, blocks: 2, calls: 29, callsMax: 53, minutes: { min: 19, max: 42 }, anonymize: 0 })
-    expect(estimateAtr(spec({ depth: 'aprofundada' }), corpus)).toMatchObject({ calls: 32, callsMax: 58, minutes: { min: 20, max: 43 } })
+    expect(estimateAtr(spec(), corpus)).toEqual({ words: 4, blocks: 2, calls: 34, callsMax: 62, minutes: { min: 16, max: 35 }, anonymize: 0 })
+    expect(estimateAtr(spec({ depth: 'aprofundada' }), corpus)).toMatchObject({ calls: 37, callsMax: 67, minutes: { min: 17, max: 38 } })
     const three = { files: [...corpus.files, { path: 'corpus/D003.txt', text: 'cinco' }] }
-    expect(estimateAtr(spec(), three).calls).toBe(32)
+    expect(estimateAtr(spec(), three).calls).toBe(37)
     // A long document is several blocks, each coded by both analysts and reread.
     const paragraph = 'palavra '.repeat(500).trim()
     const long = { files: [{ path: 'corpus/D001.txt', text: Array.from({ length: 8 }, () => paragraph).join('\n\n') }] }
     const sized = estimateAtr(spec(), long)
     expect(sized.blocks).toBeGreaterThan(1)
-    expect(sized.calls).toBe(23 + 3 * sized.blocks)
+    expect(sized.calls).toBe(28 + 3 * sized.blocks)
     // A local model answers one request at a time, so its blocks do not share the time.
     const local = estimateAtr(spec({ main: { service: 'ollama', model: 'm', effort: 'high' } }), long)
     expect(local.calls).toBe(sized.calls)
