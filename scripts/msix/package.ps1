@@ -28,7 +28,9 @@ function Copy-Payload($From, $To) {
     New-Item -ItemType Directory -Force (Split-Path $path) | Out-Null
     Copy-Item -LiteralPath $From -Destination $path
 }
-Copy-Payload target/release/labiia_quali.exe labiia_quali.exe
+# Sem o NSIS, a CLI pode preservar o nome do binário do Cargo.
+$main = if (Test-Path target/release/labiia_quali.exe) { 'target/release/labiia_quali.exe' } else { 'target/release/magnolia.exe' }
+Copy-Payload $main labiia_quali.exe
 $node = 'src-tauri/binaries/labiia-node-x86_64-pc-windows-msvc.exe'
 $expected = (Get-Content scripts/helper-node.json -Raw | ConvertFrom-Json).targets.'x86_64-pc-windows-msvc'.sha256
 if ((Get-FileHash $node).Hash -ne $expected) { throw 'Node divergente' }

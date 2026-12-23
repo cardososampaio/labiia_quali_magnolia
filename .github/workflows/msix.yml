@@ -53,7 +53,8 @@ jobs:
           STORE_PUBLISHER: ${{ vars.MSIX_PUBLISHER }}
           STORE_DISPLAY: ${{ vars.MSIX_PUBLISHER_DISPLAY_NAME }}
         run: ./scripts/msix/package.ps1 -Channel $env:CHANNEL -Sequence $env:SEQUENCE
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      - id: archive
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: msix-x64-${{ github.run_id }}-${{ github.run_attempt }}
           path: out/msix/
@@ -62,3 +63,18 @@ jobs:
           compression-level: 0
       - name: Verificar o aplicativo extraído
         run: ./scripts/msix/smoke.ps1
+      - name: Testar assinatura, instalação e remoção em Windows descartável
+        if: ${{ !cancelled() && inputs.channel != 'store' && steps.archive.outcome == 'success' }}
+        shell: powershell
+        timeout-minutes: 15
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          New-Item -Force -ItemType Directory $env:LABIIA_DATA_DIR | Out-Null
+          ./scripts/msix/install-test.ps1
+      - name: Verificar projetos e análises no código da mesma compilação
+        if: ${{ !cancelled() && steps.archive.outcome == 'success' }}
+        run: |
+          cargo test --locked -p magnolia-core
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          npx --no-install vitest run test/helper
