@@ -177,6 +177,7 @@ fn load_project(window: &WebviewWindow, state: &AppState, path: &str) -> CmdResu
     // page names, such as another coder's in an Inter-coder analysis, is
     // read for comparing, never opened here to be saved over.
     access::check_writable_project(path)?;
+    crate::labiia::last_saved::forget(); // labiia_quali: the point to go back to is now this opening
     let label = window.label().to_string();
     let app = window.app_handle().clone();
     let progress = move |stage: &str, current: usize, total: usize| {
@@ -439,6 +440,9 @@ pub struct SaveData {
     /// stand down.
     #[serde(default)]
     allow_empty: bool,
+    /// labiia_quali: the researcher asked for this save (not an automatic one).
+    #[serde(default)]
+    by_the_person: bool,
 }
 
 fn write(
@@ -515,9 +519,12 @@ fn save_project_now(app: &AppHandle, window: &WebviewWindow, data: SaveData) -> 
     {
         return Ok(json!({ "conflict": true, "marker": marker }));
     }
+    let by_the_person = data.by_the_person || data.file_path.is_none(); // labiia_quali: a first save asks where
+    crate::labiia::last_saved::before_write(&path, by_the_person); // labiia_quali: the way back, for closing without saving
     if let Some(blocked) = write(app, &state, &path, data, None, false)? {
         return Ok(blocked);
     }
+    crate::labiia::last_saved::after_write(by_the_person); // labiia_quali
     // Note (not set): keep the overlay token → guid mappings just recorded.
     state.store.note_active_project_path(Some(&path_str(&path)));
     Ok(path_str(&path).into())
@@ -554,6 +561,7 @@ fn save_project_as_now(app: &AppHandle, window: &WebviewWindow, data: SaveData) 
     if let Some(blocked) = write(app, &state, &path, data, carry.as_deref(), false)? {
         return Ok(blocked);
     }
+    crate::labiia::last_saved::forget(); // labiia_quali: saved by the researcher
     state.store.note_active_project_path(Some(&path_str(&path)));
     Ok(path_str(&path).into())
 }
@@ -603,6 +611,7 @@ fn create_project_copy_now(app: &AppHandle, data: SaveData) -> CmdResult<Value> 
     if let Some(blocked) = write(app, &state, &candidate, data, Some(&current), true)? {
         return Ok(blocked);
     }
+    crate::labiia::last_saved::forget(); // labiia_quali: saved by the researcher
     state
         .store
         .note_active_project_path(Some(&path_str(&candidate)));
@@ -1470,11 +1479,6 @@ fn welcome_action_now(app: &AppHandle, window: &WebviewWindow, action: &str) -> 
     use tauri_plugin_opener::OpenerExt;
     match action {
         "quit" => windows::quit(app),
-        "sponsor" => {
-            let _ = app
-                .opener()
-                .open_url("https://github.com/sponsors/caledavis", None::<&str>);
-        }
         // labiia_quali: the welcome window credits the original Magnolia by
         // linking to its repository, without asking for sponsorship.
         "magnolia-github" => {

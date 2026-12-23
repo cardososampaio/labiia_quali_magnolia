@@ -1,9 +1,8 @@
-/* Quick coding: selection bubble, coding bar and code picker. Colours come
+/* Quick coding: coding bar and code picker. Colours come
    from the theme variables so every theme (light, dark, high contrast)
    applies. Stacked below context menus and modal dialogs (z-index 1000). */
 
 /* Shared drop shadow: the same paired edge + lift as .context-menu. */
-.qc-bubble,
 .qc-bar {
   font-family: var(--font-family);
   z-index: 900;
@@ -13,36 +12,6 @@
 @keyframes qc-pop {
   from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: none; }
-}
-
-/* The bubble is a primary button, like "Save Query" in the Query
-   Results pane, with a small secondary close button beside it. */
-.qc-bubble {
-  position: fixed;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.qc-bubble button {
-  font-size: 11px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 4px 12px rgba(0, 0, 0, 0.10);
-}
-
-.qc-bubble-main {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 10px;
-}
-
-.qc-bubble-close {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 3px 5px;
-  font-size: 10px !important;
-  color: var(--text-muted);
 }
 
 /* The bar is a floating panel strip whose controls match the Query

@@ -8,7 +8,7 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
-import { resolveLanguage, normaliseLanguagePreference, LANGUAGE_IDS } from '../../src/renderer/i18n'
+import { resolveLanguage, normaliseLanguagePreference, savedLanguagePreference, LANGUAGE_IDS } from '../../src/renderer/i18n'
 
 type Tree = { [key: string]: string | Tree }
 const LOCALES = 'src/renderer/locales'
@@ -172,51 +172,49 @@ describe('keys the app uses', () => {
   })
 })
 
+// labiia_quali offers three languages, so none of its own texts may wait for a
+// translation in them: it would appear in English in the middle of a screen.
+describe('the languages offered', () => {
+  const status = JSON.parse(readFileSync('src/renderer/i18n/translation-status.json', 'utf-8')) as { pending: Record<string, Record<string, unknown>> }
+  it.each(['es', 'pt-BR'])('have every text (%s)', (language) => {
+    expect(Object.keys(status.pending[language] ?? {})).toEqual([])
+  })
+})
+
 describe('choosing the language', () => {
   it('uses the chosen language', () => {
     expect(resolveLanguage('nl', ['es-ES'])).toBe('nl')
   })
 
-  it("follows the computer's first language Magnolia has", () => {
-    expect(resolveLanguage('system', ['ko-KR', 'es-MX', 'en-GB'])).toBe('es')
-    expect(resolveLanguage('system', ['nl-BE'])).toBe('nl')
-    expect(resolveLanguage('system', ['en-AU', 'es-ES'])).toBe('en')
+  it("follows a computer in Portuguese, Spanish or English", () => {
+    for (const tag of ['pt-BR', 'pt_BR', 'pt-PT', 'pt']) expect(resolveLanguage('system', [tag]), tag).toBe('pt-BR')
+    for (const tag of ['es-MX', 'es-AR', 'es-419', 'es-ES', 'es']) expect(resolveLanguage('system', [tag]), tag).toBe('es')
+    for (const tag of ['en-US', 'en-GB', 'en']) expect(resolveLanguage('system', [tag]), tag).toBe('en')
   })
 
-  it('gives Japanese computers the Japanese catalogue', () => {
-    expect(resolveLanguage('system', ['ja-JP'])).toBe('ja')
-  })
-
-  it("gives Hebrew's old code the Hebrew catalogue", () => {
-    expect(resolveLanguage('system', ['he-IL'])).toBe('he')
-    expect(resolveLanguage('system', ['iw-IL'])).toBe('he')
-  })
-
-  it('gives Norwegian and Nynorsk the Bokmål catalogue', () => {
-    expect(resolveLanguage('system', ['nb-NO'])).toBe('nb')
-    expect(resolveLanguage('system', ['no'])).toBe('nb')
-    expect(resolveLanguage('system', ['nn-NO'])).toBe('nb')
-  })
-
-  it("matches the computer's variety of a language, else another variety", () => {
-    expect(resolveLanguage('system', ['pt-PT'])).toBe('pt-PT')
-    expect(resolveLanguage('system', ['pt_BR'])).toBe('pt-BR')
-    expect(resolveLanguage('system', ['pt'])).toBe('pt-BR')
-    expect(resolveLanguage('system', ['zh-CN'])).toBe('zh-Hans')
-    expect(resolveLanguage('system', ['zh-Hans-CN'])).toBe('zh-Hans')
-  })
-
-  it('falls back to English', () => {
-    expect(resolveLanguage('system', ['th-TH', 'ko'])).toBe('en')
+  // The other catalogues hold Magnolia's texts alone: labiia_quali's own
+  // screens would appear in English among them.
+  it('opens in English on a computer in any other language', () => {
+    for (const tag of ['fr-FR', 'ko-KR', 'nl-BE', 'zh-Hans-CN', 'th-TH']) expect(resolveLanguage('system', [tag]), tag).toBe('en')
     expect(resolveLanguage('system', [])).toBe('en')
   })
 
-  // labiia_quali is written for Brazilian researchers: with nothing saved, or
-  // something unknown, it opens in Brazilian Portuguese; "system" stays a choice.
-  it('reads an unknown saved preference as Brazilian Portuguese', () => {
+  it("goes by the computer's own language, not by the others it lists", () => {
+    expect(resolveLanguage('system', ['fr-FR', 'pt-BR'])).toBe('en')
+    expect(resolveLanguage('system', ['en-AU', 'es-ES'])).toBe('en')
+  })
+
+  it("follows the computer on the first launch, with no preferences saved", () => {
+    expect(savedLanguagePreference(null)).toBe('system')
+    expect(savedLanguagePreference(undefined)).toBe('system')
+  })
+
+  // The program used to open in Portuguese unless a language was chosen; an
+  // update doesn't change the language of a program already in use.
+  it('keeps Brazilian Portuguese for preferences saved without a language', () => {
+    expect(savedLanguagePreference({})).toBe('pt-BR')
     expect(normaliseLanguagePreference('ko')).toBe('pt-BR')
-    expect(normaliseLanguagePreference(undefined)).toBe('pt-BR')
-    expect(normaliseLanguagePreference('system')).toBe('system')
-    expect(normaliseLanguagePreference('en')).toBe('en')
+    expect(savedLanguagePreference({ language: 'system' })).toBe('system')
+    expect(savedLanguagePreference({ language: 'en' })).toBe('en')
   })
 })

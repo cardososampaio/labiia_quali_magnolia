@@ -1,0 +1,382 @@
+<!-- pagina: Libro de códigos -->
+      <h1>Libro de códigos</h1>
+      <p class="lead">El libro de códigos es la lista completa de los códigos del proyecto, con nombre, color, descripción y atajo. Esta página muestra cómo consultarlo, cómo intercambiar códigos con otros programas y cómo armar el libro a partir de un documento de texto que ya hayas escrito.</p>
+
+      <h2>Qué es el libro de códigos</h2>
+      <p>En una investigación cualitativa, el libro de códigos es el diccionario del análisis: dice qué significa cada código y qué lugar ocupa en la jerarquía. Puede servir para tres cosas:</p>
+      <ul>
+        <li><strong>Consultar y revisar</strong> las definiciones de los códigos, en la ventana Libro de códigos.</li>
+        <li><strong>Llevar los códigos a otro proyecto o programa</strong>, con un archivo <code>.qdc</code>, que sigue el estándar REFI-QDA.</li>
+        <li><strong>Empezar con una lista ya hecha</strong>, importando un libro de códigos que escribiste antes en un documento de Word, OpenDocument, RTF o Markdown.</li>
+      </ul>
+
+      <h2>La ventana Libro de códigos</h2>
+      <p>Para abrirla, usa el botón <span class="botao-ui f-codificacao">Libro de códigos</span> del grupo Codificación, en la pestaña Inicio. Se abre separada de la ventana principal.</p>
+      <p>Tiene dos partes. A la izquierda, la lista de todos los códigos, con la jerarquía. A la derecha, los detalles del código seleccionado. Arriba están el título, la cantidad de códigos y los botones para importar y exportar.</p>
+
+      <h3>Editar un código</h3>
+      <ol class="passos">
+        <li>
+          <strong>Selecciona el código</strong>
+          <p>Con un clic ves los detalles a la derecha.</p>
+        </li>
+        <li>
+          <strong>Haz doble clic para editarlo</strong>
+          <p>Se abre la ventana Editar código.</p>
+        </li>
+        <li>
+          <strong>Cambia los campos y haz clic en Guardar</strong>
+          <p>Los cambios pasan al proyecto principal.</p>
+        </li>
+      </ol>
+
+      <div class="tabela">
+        <table>
+          <caption>Campos de un código</caption>
+          <thead>
+            <tr>
+              <th scope="col">Campo</th>
+              <th scope="col">Qué es</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Nombre</td>
+              <td>El nombre del código, como aparece en el panel Códigos y en las consultas.</td>
+            </tr>
+            <tr>
+              <td>Color</td>
+              <td>El color del código en los márgenes del texto. Elige un color de la paleta o usa Personalizado.</td>
+            </tr>
+            <tr>
+              <td>Descripción</td>
+              <td>Un texto con formato que explica cuándo se usa el código. Los códigos con descripción muestran un ícono de memo en la lista.</td>
+            </tr>
+            <tr>
+              <td>Atajo</td>
+              <td>Un número del 0 al 9 para aplicar el código con Ctrl + número, como se explica en la página <a href="codificacao.html">Codificación</a>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="cuidado">
+        <strong>La ventana solo edita</strong>
+        <p>En la ventana Libro de códigos puedes cambiar el nombre, el color, la descripción y el atajo. Para crear, eliminar, mover o combinar códigos, usa el panel Códigos. Si hiciste cambios en el panel mientras la ventana estaba abierta, ciérrala y vuelve a abrirla para verlos.</p>
+      </div>
+
+      <h2>Exportar el libro de códigos</h2>
+      <p>El libro puede salir del proyecto de dos formas:</p>
+      <div class="tabela">
+        <table>
+          <caption>Formas de exportar</caption>
+          <thead>
+            <tr>
+              <th scope="col">Botón</th>
+              <th scope="col">Dónde está</th>
+              <th scope="col">Qué genera</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="botao-ui f-codificacao">Exportar QDC</span></td>
+              <td>Ventana Libro de códigos</td>
+              <td>Un archivo <code>.qdc</code> (REFI-QDA), con la jerarquía, los nombres, los colores y las descripciones.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-codificacao">Exportar PDF</span></td>
+              <td>Ventana Libro de códigos</td>
+              <td>Un informe en PDF del árbol de códigos, con la descripción de cada uno.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="atencao">
+        <strong>Los atajos no van en el archivo .qdc</strong>
+        <p>El atajo de teclado (0 a 9) de cada código no se guarda en el archivo <code>.qdc</code>. Si importas el archivo en otro lugar, tendrás que definir los atajos de nuevo.</p>
+      </div>
+
+      <h2>Importar un archivo .qdc</h2>
+      <p>Un archivo <code>.qdc</code> puede venir de este programa o de otro que siga el estándar REFI-QDA.</p>
+      <ol class="passos">
+        <li>
+          <strong>Haz clic en Importar libro de códigos</strong>
+          <p>Está en la ventana Libro de códigos o, en una Mac, en el menú Códigos → Importar libro de códigos (.qdc)…</p>
+        </li>
+        <li>
+          <strong>Elige el archivo .qdc</strong>
+          <p>Los códigos entran directamente. No hay vista previa para los archivos <code>.qdc</code>.</p>
+        </li>
+      </ol>
+      <p>Tres reglas ayudan a entender el resultado:</p>
+      <ul>
+        <li>Los códigos que ya existen en el proyecto, reconocidos por su identificador interno, no entran de nuevo. Así, volver a importar el mismo archivo no duplica todo.</li>
+        <li>Los códigos nuevos entran <strong>al final de la lista principal</strong>, en el nivel superior. No se colocan dentro de códigos que ya existen.</li>
+        <li>El programa no compara nombres. Un código que se llama igual que otro del proyecto, pero que tiene otro origen, entra como un código separado. Consulta la sección <em>Nombres repetidos</em>, más abajo.</li>
+      </ul>
+
+      <h2>Importar de un documento de texto</h2>
+      <p>Si ya escribiste tu libro de códigos en un archivo de texto, puedes importarlo sin rehacer nada. Se aceptan estos formatos:</p>
+      <ul>
+        <li>Word: <code>.docx</code> y <code>.doc</code> (formato antiguo)</li>
+        <li>OpenDocument: <code>.odt</code> (LibreOffice y otros)</li>
+        <li>Rich Text: <code>.rtf</code></li>
+        <li>Markdown: <code>.md</code></li>
+      </ul>
+      <div class="dica">
+        <strong>Sobre el formato .doc</strong>
+        <p>El formato antiguo de Word se convierte antes de leerlo, con el propio Word o con LibreOffice, si alguno de los dos está instalado. Si no tienes ninguno, abre el archivo en una computadora que tenga Word o LibreOffice, guárdalo como <code>.docx</code> e importa ese archivo.</p>
+      </div>
+
+      <h3>Paso a paso</h3>
+      <ol class="passos">
+        <li>
+          <strong>Elige el archivo</strong>
+          <p>Haz clic en Importar libro de códigos y selecciona el documento.</p>
+        </li>
+        <li>
+          <strong>Revisa la vista previa</strong>
+          <p>Se abre una ventana con las categorías y los códigos encontrados. Nada entra en el proyecto hasta que haces clic en Importar.</p>
+        </li>
+        <li>
+          <strong>Elige la lectura correcta</strong>
+          <p>El programa ya elige una lectura. Si no es la que quieres, haz clic en otra de las tres (se explican más abajo).</p>
+        </li>
+        <li>
+          <strong>Ajusta las líneas</strong>
+          <p>Desmarca lo que no debe entrar, cambia los niveles con las flechas y decide si los números se quedan en los nombres.</p>
+        </li>
+        <li>
+          <strong>Haz clic en Importar</strong>
+          <p>Los códigos entran en el proyecto. Cada categoría recibe un color, y sus códigos, el mismo.</p>
+        </li>
+      </ol>
+
+      <h3>Cómo reconoce el programa la estructura</h3>
+      <p>El programa lee el documento de una de tres maneras. Cada una es una <em>regla de lectura</em>, y ves las tres en los botones de arriba de la vista previa. Un documento se lee con una sola regla: no mezcles formas distintas en el mismo archivo.</p>
+
+      <h4>Manera 1: Títulos de Word</h4>
+      <p>Es la más segura. Marcas cada línea con un estilo de título: <strong>Título 1</strong> para la categoría, <strong>Título 2</strong> para el código y <strong>Título 3</strong> para el subcódigo. El programa reconoce el estilo, no el tamaño de la letra, así que usa siempre la lista de estilos de Word.</p>
+      <div class="tabela">
+        <table>
+          <caption>Ejemplo de documento leído por títulos</caption>
+          <thead>
+            <tr>
+              <th scope="col">Cómo está escrita la línea</th>
+              <th scope="col">Estilo en Word</th>
+              <th scope="col">En qué se convierte en el programa</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Nivel de reflexión</td>
+              <td>Título 1</td>
+              <td>Categoría</td>
+            </tr>
+            <tr>
+              <td>Cuánto reflexiona el participante sobre su propia práctica.</td>
+              <td>Texto normal</td>
+              <td>Descripción de la categoría</td>
+            </tr>
+            <tr>
+              <td>ninguna</td>
+              <td>Título 2</td>
+              <td>Código dentro de la categoría</td>
+            </tr>
+            <tr>
+              <td>opinión</td>
+              <td>Título 2</td>
+              <td>Código</td>
+            </tr>
+            <tr>
+              <td>Expresa solo una opinión, sin justificarla.</td>
+              <td>Texto normal</td>
+              <td>Descripción del código «opinión»</td>
+            </tr>
+            <tr>
+              <td>Tema</td>
+              <td>Título 1</td>
+              <td>Nueva categoría</td>
+            </tr>
+            <tr>
+              <td>evaluación</td>
+              <td>Título 2</td>
+              <td>Código</td>
+            </tr>
+            <tr>
+              <td>Subtema de la evaluación</td>
+              <td>Título 3</td>
+              <td>Subcódigo de «evaluación»</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>En Markdown, la misma estructura usa <code>#</code> para la categoría, <code>##</code> para el código y <code>###</code> para el subcódigo.</p>
+
+      <h4>Manera 2: Negrita y número</h4>
+      <p>Aquí la estructura sale del número y de la negrita. Una <strong>línea entera en negrita que empieza con un número</strong> es una categoría, por ejemplo <strong>1. Nivel de reflexión</strong>. Las líneas numeradas que <em>no</em> están en negrita son los códigos de esa categoría, por ejemplo <code>0. ninguna</code> y <code>1. opinión</code>.</p>
+      <p>Esta regla solo funciona si hay al menos una categoría en negrita con número. Sin ella, el documento se lee con la regla de numeración.</p>
+      <div class="tabela">
+        <table>
+          <caption>Ejemplo de documento leído por negrita y número</caption>
+          <thead>
+            <tr>
+              <th scope="col">Cómo está escrita la línea</th>
+              <th scope="col">Formato</th>
+              <th scope="col">En qué se convierte en el programa</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. Nivel de reflexión</strong></td>
+              <td>Línea entera en negrita</td>
+              <td>Categoría</td>
+            </tr>
+            <tr>
+              <td>Cuánto reflexiona el participante sobre su propia práctica.</td>
+              <td>Texto normal</td>
+              <td>Descripción de la categoría</td>
+            </tr>
+            <tr>
+              <td>0. ninguna</td>
+              <td>Número, sin negrita</td>
+              <td>Código</td>
+            </tr>
+            <tr>
+              <td>1. opinión</td>
+              <td>Número, sin negrita</td>
+              <td>Código</td>
+            </tr>
+            <tr>
+              <td><strong>2. Tema</strong></td>
+              <td>Línea entera en negrita</td>
+              <td>Nueva categoría</td>
+            </tr>
+            <tr>
+              <td>1. evaluación</td>
+              <td>Número, sin negrita</td>
+              <td>Código</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>Manera 3: Numeración</h4>
+      <p>La propia numeración muestra el nivel. <code>1.</code> es una categoría, <code>1.1</code> es un código y <code>1.1.1</code> es un subcódigo. Si tu documento usa una lista numerada de Word con varios niveles, el nivel de la lista también sirve.</p>
+      <div class="tabela">
+        <table>
+          <caption>Ejemplo de documento leído por numeración</caption>
+          <thead>
+            <tr>
+              <th scope="col">Cómo está escrita la línea</th>
+              <th scope="col">En qué se convierte en el programa</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1. Nivel de reflexión</td>
+              <td>Categoría</td>
+            </tr>
+            <tr>
+              <td>Descripción de la categoría.</td>
+              <td>Descripción de la categoría</td>
+            </tr>
+            <tr>
+              <td>1.1 ninguna</td>
+              <td>Código</td>
+            </tr>
+            <tr>
+              <td>1.2 opinión</td>
+              <td>Código</td>
+            </tr>
+            <tr>
+              <td>1.2.1 opinión política</td>
+              <td>Subcódigo de «opinión»</td>
+            </tr>
+            <tr>
+              <td>2. Tema</td>
+              <td>Categoría</td>
+            </tr>
+            <tr>
+              <td>2.1 evaluación</td>
+              <td>Código</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Qué lectura elige el programa</h3>
+      <p>Al abrir la vista previa, el programa prueba las tres reglas y elige la que mejor explica el documento: la que forma categorías y códigos y encuentra más elementos. Si hay empate, vale el orden Títulos de Word, Negrita y número, Numeración. La lectura elegida aparece marcada con la palabra <em>detectado</em>, y el botón muestra cuántos elementos encontró.</p>
+      <p>Puedes cambiar la regla con un clic en otro botón. La lista cambia al instante, y nada se importa hasta que lo confirmes.</p>
+
+      <h3>El texto debajo de un elemento se convierte en descripción</h3>
+      <p>Los párrafos comunes que están justo debajo de una categoría o de un código se convierten en su <strong>descripción</strong>. Si hay más de uno, entran todos juntos, separados por saltos de línea. La descripción se muestra en la vista previa y queda en el código después de la importación.</p>
+
+      <h3>La vista previa, parte por parte</h3>
+      <div class="tabela">
+        <table>
+          <caption>Qué hace cada parte de la vista previa</caption>
+          <thead>
+            <tr>
+              <th scope="col">Parte</th>
+              <th scope="col">Para qué sirve</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Botones de regla (Títulos de Word, Negrita y número, Numeración)</td>
+              <td>Cambian la lectura del documento. Muestran cuántos elementos encontró cada una.</td>
+            </tr>
+            <tr>
+              <td>Aviso de nombre e introducción</td>
+              <td>Un título único al principio se toma como nombre del libro y no se importa. Los párrafos anteriores a la primera categoría también quedan fuera, y la vista previa avisa cuántos son.</td>
+            </tr>
+            <tr>
+              <td>Casilla de cada línea</td>
+              <td>Desmárcala para dejar fuera el elemento. Los elementos que estaban dentro de él pasan al elemento de nivel superior más cercano que siga marcado.</td>
+            </tr>
+            <tr>
+              <td>Tipo de cada línea (Categoría, Código, Subcódigo)</td>
+              <td>Muestra el nivel que asignó el programa. Cambia cuando mueves la línea con las flechas.</td>
+            </tr>
+            <tr>
+              <td>Flechas ← y →</td>
+              <td>← sube la línea un nivel. → la baja un nivel. Una línea no puede quedar más de un nivel por debajo de la línea de arriba.</td>
+            </tr>
+            <tr>
+              <td>Mantener los números en los nombres</td>
+              <td>Si está marcada, el nombre conserva el número, como «1. opinión». Si está desmarcada, el nombre queda solo con el texto.</td>
+            </tr>
+            <tr>
+              <td>Parte inferior (conteo, Cancelar, Importar)</td>
+              <td>Muestra cuántas categorías y códigos se van a crear. Importar queda desactivado si no hay ninguna línea marcada.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Consejos para preparar el documento</h2>
+      <ul>
+        <li><strong>Usa los estilos de título de Word.</strong> Es la forma más segura. No basta con agrandar la letra o ponerla en negrita.</li>
+        <li><strong>Elige una forma y mantenla.</strong> No mezcles títulos, negrita y números en el mismo documento.</li>
+        <li><strong>No te saltes niveles.</strong> Antes de los códigos tiene que haber una categoría, y antes de los subcódigos, un código.</li>
+        <li><strong>Cuidado con el título general.</strong> Si la primera línea es un título y las demás son títulos menores, se convierte en el nombre del libro y no se importa. Si la primera categoría tiene que entrar, pon un título general encima de ella.</li>
+        <li><strong>Pon la presentación antes de la primera categoría.</strong> Todo lo que viene antes de ella queda fuera, así que es un buen lugar para una introducción al libro.</li>
+        <li><strong>Escribe la descripción en párrafos comunes</strong>, justo debajo del elemento, sin viñetas.</li>
+        <li><strong>Números con punto o paréntesis.</strong> Se reconocen los números de 1 a 3 dígitos. Un año al comienzo de una frase, como «2024 fue…», no se toma como número.</li>
+        <li><strong>Prefiere .docx.</strong> Guarda el archivo como .docx antes de importarlo, sobre todo si viene de un formato antiguo.</li>
+        <li><strong>Revisa la vista previa antes de importar.</strong> Comprueba la cantidad de categorías y códigos, y los niveles. Es más fácil corregir ahí que eliminar después.</li>
+      </ul>
+
+      <h2>Nombres repetidos</h2>
+      <p>El programa <strong>no revisa si hay nombres repetidos</strong> al importar un documento ni un archivo <code>.qdc</code> que tenga códigos nuevos. Esto tiene tres consecuencias:</p>
+      <ul>
+        <li>Si el proyecto ya tiene un código <em>Tema</em> e importas otro <em>Tema</em>, quedan dos.</li>
+        <li>Si importas dos veces el mismo documento, todos los códigos se duplican, porque cada importación genera códigos nuevos.</li>
+        <li>Dos códigos con el mismo nombre en categorías distintas son códigos separados. Puede ser lo que quieres, por ejemplo, un código <em>Otros</em> en cada categoría.</li>
+      </ul>
+      <div class="cuidado">
+        <strong>Qué hacer</strong>
+        <p>Antes de importar, busca en el panel Códigos con el filtro de la lupa. Si la importación creó duplicados, combina uno con el otro (arrastra un código sobre el otro y suéltalo en la etiqueta Combinar). Si el código duplicado no tiene codificaciones, puedes eliminarlo. Consulta la página <a href="codificacao.html">Codificación</a> para ver la diferencia entre combinar y eliminar.</p>
+      </div>

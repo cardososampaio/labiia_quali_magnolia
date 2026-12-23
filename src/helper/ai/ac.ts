@@ -27,11 +27,12 @@
  * stops the run at the write and every part is saved with the project. A
  * batch rewrites only the parts it changed.
  *
- * What differs from acR is stated in the report (`AC_DIFFERENCES`). No
+ * What differs from acR is stated in the report (`acDifferences()`). No
  * request carries temperature or other sampling settings: the runs vary
  * because they are independent calls. Nothing here writes to the console,
  * and errors carry codes only.
  */
+import { tx } from './idioma'
 import { callRust } from '../protocol'
 import {
   agentDeps,
@@ -143,13 +144,13 @@ export const ACR_VERSION = '0.6.1'
 export const ACR_COMMIT = '46f6bf9bfc1cfd28a828b9a4279160cfa0e26576'
 
 /** What this program does differently from acR, stated in every report. */
-export const AC_DIFFERENCES = [
-  'categoria final por maioria de 3 rodadas independentes; sem maioria (1-1-1), a unidade fica `sem_maioria` e não vira proposta;',
-  'categorias múltiplas: fica a categoria que aparece em pelo menos 2 das 3 rodadas (regra nossa);',
-  'lotes de até 20 parágrafos por chamada;',
-  'sem temperatura; a variação vem de chamadas independentes;',
-  'categoria devolvida fora do livro conta como `resposta_invalida`;',
-  'o peso não é usado (todas as categorias com peso 1).'
+export const acDifferences = (): string[] => [
+  tx('categoria final por maioria de 3 rodadas independentes; sem maioria (1-1-1), a unidade fica `sem_maioria` e não vira proposta;'),
+  tx('categorias múltiplas: fica a categoria que aparece em pelo menos 2 das 3 rodadas (regra nossa);'),
+  tx('lotes de até 20 parágrafos por chamada;'),
+  tx('sem temperatura; a variação vem de chamadas independentes;'),
+  tx('categoria devolvida fora do livro conta como `resposta_invalida`;'),
+  tx('o peso não é usado (todas as categorias com peso 1).')
 ]
 
 const STATUSES: UnitStatus[] = ['ok', 'sem_maioria', 'resposta_invalida', 'estouro_contexto', 'limite_taxa', 'timeout', 'erro_servidor']
@@ -301,8 +302,8 @@ interface Answer {
 }
 
 function batchMessage(units: AcUnit[]): string {
-  const head = units.length === 1 ? 'Classifique o seguinte texto:' : `Classifique cada um dos ${units.length} textos a seguir:`
-  return [head, ...units.map((u) => `Texto ${u.unitId}:\n---\n${u.text}\n---`)].join('\n\n')
+  const head = units.length === 1 ? tx('Classifique o seguinte texto:') : tx`Classifique cada um dos ${units.length} textos a seguir:`
+  return [head, ...units.map((u) => tx`Texto ${u.unitId}:\n---\n${u.text}\n---`)].join('\n\n')
 }
 
 /**
@@ -375,17 +376,17 @@ function tableRows(results: UnitResult[], units: Map<string, AcUnit>, categories
 export function codebookMd(categories: AcCategory[], mode: AcRunSpec['mode'], anonymized: boolean): string {
   const withExamples = !(anonymized && mode === 'project')
   const lines = [
-    '# Livro de categorias',
+    tx('# Livro de categorias'),
     '',
-    mode === 'project' ? 'Categorias tiradas dos códigos do projeto.' : 'Categorias construídas pela IA a partir de uma amostra do corpus e revistas depois de um piloto.',
+    mode === 'project' ? tx('Categorias tiradas dos códigos do projeto.') : tx('Categorias construídas pela IA a partir de uma amostra do corpus e revistas depois de um piloto.'),
     ''
   ]
-  if (!withExamples) lines.push('Os exemplos de cada código ficam de fora deste arquivo: a análise foi anonimizada, e eles são trechos originais dos documentos.', '')
+  if (!withExamples) lines.push(tx('Os exemplos de cada código ficam de fora deste arquivo: a análise foi anonimizada, e eles são trechos originais dos documentos.'), '')
   for (const c of categories) {
     lines.push(`## ${c.ref}. ${mdText(c.name)}`, '', mdText(c.definition), '')
     if (!withExamples) continue
-    if (c.examplesPos.length) lines.push('Exemplos positivos:', '', ...c.examplesPos.map((e) => `- "${mdText(e)}"`), '')
-    if (c.examplesNeg.length) lines.push('Exemplos negativos:', '', ...c.examplesNeg.map((e) => `- "${mdText(e)}"`), '')
+    if (c.examplesPos.length) lines.push(tx('Exemplos positivos:'), '', ...c.examplesPos.map((e) => `- "${mdText(e)}"`), '')
+    if (c.examplesNeg.length) lines.push(tx('Exemplos negativos:'), '', ...c.examplesNeg.map((e) => `- "${mdText(e)}"`), '')
   }
   return lines.join('\n')
 }
@@ -411,63 +412,63 @@ function reportMd(r: ReportInput): string {
     for (const c of res.categories) byCategory.set(c, (byCategory.get(c) ?? 0) + 1)
   }
   const lines = [
-    '# Relatório da análise de conteúdo',
+    tx('# Relatório da análise de conteúdo'),
     '',
-    `- Pergunta de pesquisa: ${mdText(r.ac.question) || '(não informada)'}`,
-    `- Serviço e modelo: ${r.spec.main.service} / ${mdText(r.spec.main.model)}`,
-    `- Livro de categorias: ${
+    tx`- Pergunta de pesquisa: ${mdText(r.ac.question) || tx('(não informada)')}`,
+    tx`- Serviço e modelo: ${r.spec.main.service} / ${mdText(r.spec.main.model)}`,
+    tx`- Livro de categorias: ${
       r.ac.mode === 'project'
-        ? 'códigos do projeto'
-        : `construído pela IA a partir de uma amostra do corpus${r.pilotUnits ? ` e revisto depois de um piloto de ${r.pilotUnits} unidades` : ''}`
+        ? tx('códigos do projeto')
+        : tx`construído pela IA a partir de uma amostra do corpus${r.pilotUnits ? tx` e revisto depois de um piloto de ${r.pilotUnits} unidades` : ''}`
     } (${r.categories.length} categorias)`,
-    `- Categorias por unidade: ${r.ac.multilabel ? 'uma ou mais' : 'exatamente uma'}`,
-    `- Unidades: ${r.units.length}, em ${r.batches} lotes de até ${r.ac.batch}; ${r.ac.k} rodadas independentes por lote; ${r.calls} chamadas ao modelo`,
-    `- Anonimização: ${
+    tx`- Categorias por unidade: ${r.ac.multilabel ? tx('uma ou mais') : tx('exatamente uma')}`,
+    tx`- Unidades: ${r.units.length}, em ${r.batches} lotes de até ${r.ac.batch}; ${r.ac.k} rodadas independentes por lote; ${r.calls} chamadas ao modelo`,
+    tx`- Anonimização: ${
       r.spec.anonymize
-        ? 'o modelo listou os identificadores pessoais a partir do texto original, e as unidades foram enviadas já anonimizadas'
-        : 'não pedida'
+        ? tx('o modelo listou os identificadores pessoais a partir do texto original, e as unidades foram enviadas já anonimizadas')
+        : tx('não pedida')
     }`,
     '',
-    '## Unidades por categoria',
+    tx('## Unidades por categoria'),
     '',
-    '| Categoria | Unidades |',
+    tx('| Categoria | Unidades |'),
     '|---|---|',
     ...r.categories.map((c) => `| ${c.ref}. ${mdText(c.name)} | ${byCategory.get(c.ref) ?? 0} |`),
     '',
-    '## Unidades por situação',
+    tx('## Unidades por situação'),
     '',
-    '| Situação | Unidades |',
+    tx('| Situação | Unidades |'),
     '|---|---|',
     ...STATUSES.filter((s) => s === 'ok' || byStatus.has(s)).map((s) => `| ${s} | ${byStatus.get(s) ?? 0} |`),
     ''
   ]
   const cut = r.units.filter((u) => u.cut)
   if (cut.length) {
-    lines.push('## Unidades cortadas para o envio', '')
-    lines.push('Estas unidades passavam do tamanho de envio e foram classificadas pelo início do texto; a proposta cobre a unidade inteira.', '')
-    for (const u of cut) lines.push(`- ${u.unitId} (${docName(u.sourceGuid)}): classificada pelo início do texto`)
+    lines.push(tx('## Unidades cortadas para o envio'), '')
+    lines.push(tx('Estas unidades passavam do tamanho de envio e foram classificadas pelo início do texto; a proposta cobre a unidade inteira.'), '')
+    for (const u of cut) lines.push(tx`- ${u.unitId} (${docName(u.sourceGuid)}): classificada pelo início do texto`)
     lines.push('')
   }
   const whole = [...new Set(r.units.filter((u) => u.whole).map((u) => u.sourceGuid))]
   if (whole.length) {
-    lines.push('## Documentos analisados inteiros', '')
-    lines.push('Estes PDFs não têm linhas em branco entre parágrafos: cada um foi uma unidade só, enviada sozinha, e a proposta cobre o texto todo.', '')
+    lines.push(tx('## Documentos analisados inteiros'), '')
+    lines.push(tx('Estes PDFs não têm linhas em branco entre parágrafos: cada um foi uma unidade só, enviada sozinha, e a proposta cobre o texto todo.'), '')
     for (const g of whole) lines.push(`- ${docName(g)}`)
     lines.push('')
   }
   lines.push(
-    '## Método',
+    tx('## Método'),
     '',
-    `Classificação baseada no acR ${ACR_VERSION} (commit \`${ACR_COMMIT}\`), de Anderson Henrique, licença MIT: o pedido de sistema e as situações de cada unidade vêm dele.`,
+    tx`Classificação baseada no acR ${ACR_VERSION} (commit \`${ACR_COMMIT}\`), de Anderson Henrique, licença MIT: o pedido de sistema e as situações de cada unidade vêm dele.`,
     '',
-    '### O que este programa faz diferente do acR',
+    tx('### O que este programa faz diferente do acR'),
     '',
-    ...AC_DIFFERENCES.map((d) => `- ${d}`),
+    ...acDifferences().map((d) => `- ${d}`),
     '',
-    '## Créditos',
+    tx('## Créditos'),
     '',
-    `- acR ${ACR_VERSION}, de Anderson Henrique (licença MIT).`,
-    '- labiia_quali (licença EUPL-1.2), derivado do Magnolia, de Cale Davis.',
+    tx`- acR ${ACR_VERSION}, de Anderson Henrique (licença MIT).`,
+    tx('- labiia_quali (licença EUPL-1.2), derivado do Magnolia, de Cale Davis.'),
     ''
   )
   return lines.join('\n')

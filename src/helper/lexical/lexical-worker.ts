@@ -13,7 +13,8 @@ import { wordTree, type WordTreeOptions } from './analyses/word-tree'
 import { yakeKeyphrases, type Keyphrase } from './analyses/yake'
 import { rankingBars } from './plot/bars'
 import type { BarFigure, PanelBarsFigure, RadialFigure, VBarFigure } from '../../renderer/models/lexical-figures'
-import { sentiment, loadOpLexicon, type SentimentResult } from './analyses/sentiment'
+import { sentiment, loadElhPolar, loadOpLexicon, spanishPolarity, POLARITIES, type SentimentResult } from './analyses/sentiment'
+import { labelsFor } from './labels'
 import { similitudeMatrix, matrixCsv } from './analyses/similitude'
 import { ldaInput } from './analyses/lda'
 import { sentimentTimeline } from './plot/timeline'
@@ -127,7 +128,7 @@ export function handle(msg: WorkerRequest, post: (m: WorkerMessage) => void): un
     const c = corpusFor(msg.key)
     const res = keywordAssociations(c, lexiconFor(c.language, msg.resourcesDir), msg.options)
     if ('error' in res) return res satisfies AssociationsRun
-    return { ...res, bars: associationBars(res.focalTerms, res.collocates), radial: associationRadial(res.focalTerms, res.collocates) } satisfies AssociationsRun
+    return { ...res, bars: associationBars(res.focalTerms, res.collocates, c.language), radial: associationRadial(res.focalTerms, res.collocates, c.language) } satisfies AssociationsRun
   }
   if (msg.type === 'similitude-matrix') {
     const c = corpusFor(msg.key)
@@ -161,32 +162,37 @@ export function handle(msg: WorkerRequest, post: (m: WorkerMessage) => void): un
   }
   if (msg.type === 'sentiment') {
     const c = corpusFor(msg.key)
-    const result = sentiment(c, loadOpLexicon(msg.resourcesDir), msg.topWords)
+    const L = labelsFor(c.language).sentiment
+    const es = c.language === 'es'
+    const lexicon = es ? loadElhPolar(msg.resourcesDir) : loadOpLexicon(msg.resourcesDir)
+    const result = sentiment(c, lexicon, msg.topWords, es ? spanishPolarity(c, lexicon) : undefined)
+    // ElhPolar has no neutral words, so there is no bar for them.
+    const shown = es ? POLARITIES.filter((p) => p !== 'Neutro') : POLARITIES
     const total = result.matched || 1
     const colors = { Positivo: '#00BA38', Negativa: '#F8766D', Neutro: '#9CA3AF' }
     const max = Math.max(result.counts.Positivo, result.counts.Negativa, result.counts.Neutro)
     // labiia_lex's figure: 1100 x 700 "pixels" turned into inches (/125, /130), saved at 160 dpi.
     const figure: VBarFigure = {
       kind: 'vbar',
-      title: 'Análise de Sentimentos (Polaridade Lexical)',
-      ylabel: 'Frequência',
+      title: L.title,
+      ylabel: L.frequency,
       figW: Math.max(8, 1100 / 125),
       figH: Math.max(5, 700 / 130),
       dpi: 160,
-      bars: (['Positivo', 'Negativa', 'Neutro'] as const).map((p) => ({ label: p, value: result.counts[p], color: colors[p], text: `${((result.counts[p] / total) * 100).toFixed(1)}% (${result.counts[p]})` })),
+      bars: shown.map((p) => ({ label: L[p], value: result.counts[p], color: colors[p], text: `${((result.counts[p] / total) * 100).toFixed(1)}% (${result.counts[p]})` })),
       ymax: (max || 1) * 1.25,
       barWidth: 0.8,
       alpha: 0.92,
       edgeColor: '#FFFFFF',
       edgeWidth: 1.2
     }
-    return { result, figure, timeline: sentimentTimeline(result.perUnit, c.units.map((u) => u.date)) } satisfies SentimentRun
+    return { result, figure, timeline: sentimentTimeline(result.perUnit, c.units.map((u) => u.date), c.language, shown) } satisfies SentimentRun
   }
   if (msg.type === 'yake') {
     const c = corpusFor(msg.key)
     const keyphrases = yakeKeyphrases(c, lexiconFor(c.language, msg.resourcesDir), msg.resourcesDir, msg.options)
     const figure = rankingBars(keyphrases.map((k) => ({ label: k.phrase, value: k.relevance })), {
-      title: 'Ranking de Palavras-Chave (YAKE)', xlabel: 'YAKE Relevância', format: (v) => v.toFixed(3)
+      title: labelsFor(c.language).yake.title, xlabel: labelsFor(c.language).yake.x, format: (v) => v.toFixed(3)
     })
     return { keyphrases, figure } satisfies YakeRun
   }

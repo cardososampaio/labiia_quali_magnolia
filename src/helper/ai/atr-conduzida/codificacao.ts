@@ -7,11 +7,12 @@
  * revision then sees all codes at once, because the same idea read in two
  * blocks would otherwise keep two names.
  */
+import { lugar, tv, tx } from '../idioma'
 import type { CorpusBlock } from '../blocks'
 import { doc, partes, REF, sistema, tabela, totalCorpus, type Cx } from './contexto'
-import { arr, ID_EXCERTO, Leitor, n, obj, s, um, type Problemas } from './leitor'
+import { arr, idExcerto, Leitor, n, obj, s, um, type Problemas } from './leitor'
 import { juntos, type Quem } from './pedido'
-import { janela, LINHA_DO_PROGRAMA, localizar, numeradas, parecido, type Excerto, type Registro } from './registro'
+import { janela, linhaDoPrograma, localizar, numeradas, parecido, type Excerto, type Registro } from './registro'
 import { blocoTexto, codigosTabela, corpusTexto, excertoTexto, registroTexto } from './textos'
 
 /** Lines of the neighbouring blocks shown around a block, for context only. */
@@ -31,13 +32,13 @@ export interface Codificado {
   codigos: CodigoLido[]
 }
 
-const EXCERTO_CAMPOS = {
-  id: s('Um nome curto para ligar aos códigos: e1, e2…'),
-  linha: n('A linha em que o excerto começa.'),
-  texto: s('Cópia exata e contínua do corpus.'),
-  falante: s('Quem fala, como aparece no corpus; vazio se não houver.'),
-  provocacao: s('A pergunta ou fala a que responde, em poucas palavras; vazio se espontâneo.')
-}
+const excertoCampos = () => ({
+  id: s(tx('Um nome curto para ligar aos códigos: e1, e2…')),
+  linha: n(tx('A linha em que o excerto começa.')),
+  texto: s(tx('Cópia exata e contínua do corpus.')),
+  falante: s(tx('Quem fala, como aparece no corpus; vazio se não houver.')),
+  provocacao: s(tx('A pergunta ou fala a que responde, em poucas palavras; vazio se espontâneo.'))
+})
 
 /** Reads one excerpt and finds it in lines `de`..`ate` of the document. */
 export function lerExcertoNovo(cx: Cx, l: Leitor, arquivo: string, de: number, ate: number, bloco?: string): ExcertoLido {
@@ -46,26 +47,26 @@ export function lerExcertoNovo(cx: Cx, l: Leitor, arquivo: string, de: number, a
   const linha = l.numero('linha')
   const a = localizar(d, de, ate, texto, linha)
   const base = { arquivo, falante: l.opcional('falante'), provocacao: l.opcional('provocacao'), ...(bloco ? { bloco } : {}) }
-  const programa = a && a.texto.split('\n').some((x) => LINHA_DO_PROGRAMA.test(x))
+  const programa = a && a.texto.split('\n').some((x) => linhaDoPrograma(x))
   if (a && !programa) return { ...base, forma: 'literal', texto: a.texto, localizador: a.localizador, contexto: janela(d, a) }
   l.leve(
     programa
-      ? 'o excerto inclui uma linha entre colchetes escrita pelo programa; copie só a fala'
-      : `o texto “${texto.slice(0, 120)}” não está nas linhas ${de}–${ate} de ${arquivo} como foi escrito; copie um trecho contínuo, sem cortes.${parecido(d, de, ate, texto)}`
+      ? tx('o excerto inclui uma linha entre colchetes escrita pelo programa; copie só a fala')
+      : tx`o texto “${texto.slice(0, 120)}” não está nas linhas ${de}–${ate} de ${arquivo} como foi escrito; copie um trecho contínuo, sem cortes.${parecido(d, de, ate, texto)}`
   )
   const perto = linha !== null && linha >= de && linha <= ate ? linha : de
   return { ...base, forma: 'parafrase', texto, localizador: `linha ${perto}`, contexto: janela(d, { linha: perto, linhaFim: perto }) }
 }
 
-const CAMPOS_BLOCO = obj({
+const camposBloco = () => obj({
   decisao: um(['codificado', 'sem_material']),
-  razao: s('Se sem_material: por que nada no bloco importa para a pergunta. Se codificado: o que o bloco traz.'),
-  excertos: arr(obj(EXCERTO_CAMPOS)),
+  razao: s(tx('Se sem_material: por que nada no bloco importa para a pergunta. Se codificado: o que o bloco traz.')),
+  excertos: arr(obj(excertoCampos())),
   codigos: arr(
     obj({
-      rotulo: s('Diz algo sobre o que o excerto faz ou significa; lido sozinho, ainda diz o que importa.'),
-      nota: s('O que no excerto justifica o rótulo e o que ele deixa de fora; semântico, latente ou os dois.'),
-      excertos: arr(s(), 'Os ids dos excertos deste código.')
+      rotulo: s(tx('Diz algo sobre o que o excerto faz ou significa; lido sozinho, ainda diz o que importa.')),
+      nota: s(tx('O que no excerto justifica o rótulo e o que ele deixa de fora; semântico, latente ou os dois.')),
+      excertos: arr(s(), tx('Os ids dos excertos deste código.'))
     })
   )
 })
@@ -83,16 +84,16 @@ function lerBloco(cx: Cx, b: CorpusBlock) {
     })
     const codigos = l.itens('codigos', 1, (c): CodigoLido => {
       const refs = c.textos('excertos', 1).map((x) => ids.indexOf(x.toLowerCase()))
-      if (refs.length && refs.every((i) => i < 0)) c.grave('nenhum dos excertos citados está na lista de excertos')
-      else if (refs.includes(-1)) c.leve('cita um excerto que não está na lista de excertos')
+      if (refs.length && refs.every((i) => i < 0)) c.grave(tx('nenhum dos excertos citados está na lista de excertos'))
+      else if (refs.includes(-1)) c.leve(tx('cita um excerto que não está na lista de excertos'))
       return { rotulo: c.texto('rotulo', 4), nota: c.texto('nota', 20), excertos: [...new Set(refs.filter((i) => i >= 0))] }
     })
     const usados = new Set(codigos.flatMap((c) => c.excertos))
     excertos.forEach((_, i) => {
-      if (!usados.has(i)) l.leve(`o excerto ${ids[i]} não está em nenhum código`)
+      if (!usados.has(i)) l.leve(tx`o excerto ${ids[i]} não está em nenhum código`)
     })
     if (excertos.length && !excertos.some((e, i) => e.forma === 'literal' && usados.has(i))) {
-      l.grave('nenhum excerto deste bloco foi encontrado no corpus: um bloco codificado precisa de ao menos um excerto literal ligado a um código')
+      l.grave(tx('nenhum excerto deste bloco foi encontrado no corpus: um bloco codificado precisa de ao menos um excerto literal ligado a um código'))
     }
     return { decisao, razao, excertos, codigos }
   }
@@ -102,7 +103,7 @@ function vizinhanca(cx: Cx, b: CorpusBlock): string {
   const d = doc(cx, b.arquivo)
   const antes = numeradas(d, b.linha_inicio - VIZINHAS, b.linha_inicio - 1)
   const depois = numeradas(d, b.linha_fim + 1, b.linha_fim + VIZINHAS)
-  return [antes && `Antes do bloco:\n${antes}`, depois && `Depois do bloco:\n${depois}`].filter(Boolean).join('\n\n')
+  return [antes && tx`Antes do bloco:\n${antes}`, depois && tx`Depois do bloco:\n${depois}`].filter(Boolean).join('\n\n')
 }
 
 const secoesCodificar: [string, string][] = [
@@ -132,20 +133,20 @@ async function pedirBloco(cx: Cx, c: Codificador, b: CorpusBlock, conta: { feito
     sistema: await sistema(cx, papel, secoesCodificar),
     texto: partes(
       [
-        'O que fazer',
-        `Codifique o bloco ${b.bloco}. Codifique tudo o que importa para a pergunta, do começo ao fim do bloco: o excerto pode ter vários códigos, e um código raro mas revelador fica. ` +
-          'Procure também o que contradiz ou complica: hesitações, mudanças de posição, casos que não cabem. ' +
-          'Escolha excertos com contexto suficiente para serem interpretados. ' +
-          'Rótulo que caberia em quase qualquer fala, repete uma pergunta do roteiro ou é um par a favor/contra volta para o excerto. ' +
-          'Só marque sem_material se nada no bloco importa para a pergunta.' +
+        tx('O que fazer'),
+        tx`Codifique o bloco ${b.bloco}. Codifique tudo o que importa para a pergunta, do começo ao fim do bloco: o excerto pode ter vários códigos, e um código raro mas revelador fica. ` +
+          tx('Procure também o que contradiz ou complica: hesitações, mudanças de posição, casos que não cabem. ') +
+          tx('Escolha excertos com contexto suficiente para serem interpretados. ') +
+          tx('Rótulo que caberia em quase qualquer fala, repete uma pergunta do roteiro ou é um par a favor/contra volta para o excerto. ') +
+          tx('Só marque sem_material se nada no bloco importa para a pergunta.') +
           extra
       ],
-      ['Pergunta de pesquisa', cx.pedido.question],
+      [tx('Pergunta de pesquisa'), cx.pedido.question],
       ...c.base(b),
-      ['Linhas vizinhas, só para contexto (não codifique)', vizinhanca(cx, b)],
-      ['Bloco a codificar', blocoTexto(cx, b)]
+      [tx('Linhas vizinhas, só para contexto (não codifique)'), vizinhanca(cx, b)],
+      [tx('Bloco a codificar'), blocoTexto(cx, b)]
     ),
-    campos: CAMPOS_BLOCO,
+    campos: camposBloco(),
     ler: lerBloco(cx, b),
     atividade: { kind: 'guided', step: 'code', block: b.bloco, count: { done: conta.feitos, total: cx.blocos.length } }
   })
@@ -194,26 +195,26 @@ export interface Revisao {
   recusar: { codigo: string; motivo: string }[]
 }
 
-const REVISAO_TEXTOS: [string, string, string][] = [
-  ['estrategia', 'Estratégia', 'Orientação aplicada, granularidade e unidade prática de codificação, e o que mudou ao ver os códigos juntos.'],
-  ['relacoes', 'Relações percebidas entre códigos', 'Relações entre códigos e códigos próximos que precisam permanecer distintos, com a diferença.'],
-  ['casos_dificeis', 'Códigos raros e casos difíceis', 'Códigos raros que importam e trechos que não cabem em nenhuma hipótese de leitura.'],
-  ['mudou', 'O que a codificação mudou', 'O que a codificação mudou em relação à familiarização.']
+const revisaoTextos = (): [string, string, string][] => [
+  ['estrategia', tx('Estratégia'), tx('Orientação aplicada, granularidade e unidade prática de codificação, e o que mudou ao ver os códigos juntos.')],
+  ['relacoes', tx('Relações percebidas entre códigos'), tx('Relações entre códigos e códigos próximos que precisam permanecer distintos, com a diferença.')],
+  ['casos_dificeis', tx('Códigos raros e casos difíceis'), tx('Códigos raros que importam e trechos que não cabem em nenhuma hipótese de leitura.')],
+  ['mudou', tx('O que a codificação mudou'), tx('O que a codificação mudou em relação à familiarização.')]
 ]
 
 /** The record as text, without the excerpts' words when they do not fit. */
 export function registroCabe(cx: Cx, quem: Quem, reg: Registro, reserva: number, comSoltos = false): string {
   const inteiro = registroTexto(reg, comSoltos)
   if (inteiro.length + reserva <= cx.passos.cabem(quem)) return inteiro
-  const aviso = 'O registro completo não coube em um pedido ao modelo: em parte dos passos ele foi entregue com códigos, notas e identificadores, sem o texto dos excertos.'
+  const aviso = tx('O registro completo não coube em um pedido ao modelo: em parte dos passos ele foi entregue com códigos, notas e identificadores, sem o texto dos excertos.')
   if (!cx.avisos.includes(aviso)) cx.avisos.push(aviso)
-  return reg.ativos.map((c) => `${c.id} — ${c.rotulo}\n  nota: ${c.nota}\n  excertos: ${c.excertos.map((q) => `${q} (${reg.excerto(q)?.localizador ?? ''})`).join('; ')}`).join('\n\n')
+  return reg.ativos.map((c) => tx`${c.id} — ${c.rotulo}\n  nota: ${c.nota}\n  excertos: ${c.excertos.map((q) => `${q} (${lugar(reg.excerto(q)?.localizador ?? '')})`).join('; ')}`).join('\n\n')
 }
 
 /** The corpus, when it fits together with `reserva` characters. */
 export function corpusCabe(cx: Cx, quem: Quem, reserva: number, onde: string): string {
   if (totalCorpus(cx) * 1.15 + reserva <= cx.passos.cabem(quem)) return corpusTexto(cx)
-  const aviso = `O corpus inteiro não coube no pedido de ${onde}; esse passo trabalhou com o registro de evidências e os memos.`
+  const aviso = tx`O corpus inteiro não coube no pedido de ${onde}; esse passo trabalhou com o registro de evidências e os memos.`
   if (!cx.avisos.includes(aviso)) cx.avisos.push(aviso)
   return ''
 }
@@ -228,28 +229,28 @@ export async function revisar(cx: Cx, f0: string, sintese: string): Promise<Revi
     sistema: await sistema(cx, 'principal', secoesCodificar),
     texto: partes(
       [
-        'O que fazer',
-        'Os blocos foram codificados em separado, por você. Agora leia todos os códigos juntos e revise o conjunto: ' +
+        tx('O que fazer'),
+        tx('Os blocos foram codificados em separado, por você. Agora leia todos os códigos juntos e revise o conjunto: ' +
           'funda os que dizem a mesma coisa com nomes diferentes; renomeie os vagos; divida os que juntam significados diferentes; recuse os que não se sustentam no excerto. ' +
           'Preserve as diferenças que importam: dois códigos sobre o mesmo assunto não são o mesmo código. Código raro e revelador fica. ' +
-          'Liste só as mudanças: o código que você não listar continua ativo como está. Nada é apagado; toda mudança tem motivo.'
+          'Liste só as mudanças: o código que você não listar continua ativo como está. Nada é apagado; toda mudança tem motivo.')
       ],
-      ['Pergunta de pesquisa', cx.pedido.question],
-      ['Constituição analítica (F0)', f0],
-      ['Síntese da familiarização (F1)', sintese],
-      ['Códigos e excertos', registroCabe(cx, 'principal', reg, f0.length + sintese.length + 30_000)]
+      [tx('Pergunta de pesquisa'), cx.pedido.question],
+      [tx('Constituição analítica (F0)'), f0],
+      [tx('Síntese da familiarização (F1)'), sintese],
+      [tx('Códigos e excertos'), registroCabe(cx, 'principal', reg, f0.length + sintese.length + 30_000)]
     ),
     campos: obj({
-      fundir: arr(obj({ codigos: arr(s(), 'Os códigos que deixam de existir.'), destino: s('O código ativo que fica com os excertos deles.'), motivo: s('A ideia única que partilham.') })),
-      renomear: arr(obj({ codigo: s(), rotulo: s('Rótulo novo.'), nota: s('Nota interpretativa revista.'), motivo: s() }), 'Vale também para o destino de uma fusão.'),
-      dividir: arr(obj({ codigo: s(), partes: arr(obj({ rotulo: s(), nota: s(), excertos: arr(s(ID_EXCERTO)) })), motivo: s() })),
+      fundir: arr(obj({ codigos: arr(s(), tx('Os códigos que deixam de existir.')), destino: s(tx('O código ativo que fica com os excertos deles.')), motivo: s(tx('A ideia única que partilham.')) })),
+      renomear: arr(obj({ codigo: s(), rotulo: s(tx('Rótulo novo.')), nota: s(tx('Nota interpretativa revista.')), motivo: s() }), tx('Vale também para o destino de uma fusão.')),
+      dividir: arr(obj({ codigo: s(), partes: arr(obj({ rotulo: s(), nota: s(), excertos: arr(s(idExcerto())) })), motivo: s() })),
       recusar: arr(obj({ codigo: s(), motivo: s() })),
-      ...Object.fromEntries(REVISAO_TEXTOS.map(([k, , d]) => [k, s(d)]))
+      ...Object.fromEntries(revisaoTextos().map(([k, , d]) => [k, s(d)]))
     }),
     ler: (v, p) => {
       const l = Leitor.de(v, p)
       const existe = (x: Leitor, id: string): string => {
-        if (reg.codigo(id)?.estado !== 'ativo') x.grave(`${id || '(vazio)'} não é um código ativo`)
+        if (reg.codigo(id)?.estado !== 'ativo') x.grave(tx`${id || tv('(vazio)')} não é um código ativo`)
         return id
       }
       const fundir = l.itens('fundir', 0, (x) => ({ codigos: x.ids('codigos', 1).map((c) => existe(x, c)), destino: existe(x, x.id('destino')), motivo: x.texto('motivo', 10) }))
@@ -257,20 +258,20 @@ export async function revisar(cx: Cx, f0: string, sintese: string): Promise<Revi
         const codigo = existe(x, x.id('codigo'))
         const pedacos = x.lista('partes', 2).map((y) => ({ rotulo: y.texto('rotulo', 4), nota: y.texto('nota', 20), excertos: y.ids('excertos', 1) }))
         const dele = new Set(reg.codigo(codigo)?.excertos ?? [])
-        for (const q of pedacos.flatMap((y) => y.excertos)) if (!dele.has(q)) x.grave(`${q} não é um excerto de ${codigo}`)
+        for (const q of pedacos.flatMap((y) => y.excertos)) if (!dele.has(q)) x.grave(tx`${q} não é um excerto de ${codigo}`)
         return { codigo, partes: pedacos, motivo: x.texto('motivo', 10) }
       })
       const recusar = l.itens('recusar', 0, (x) => ({ codigo: existe(x, x.id('codigo')), motivo: x.texto('motivo', 10) }))
       const saem = [...fundir.flatMap((x) => x.codigos), ...dividir.map((x) => x.codigo), ...recusar.map((x) => x.codigo)]
-      for (const id of new Set(saem)) if (saem.filter((x) => x === id).length > 1) l.grave(`${id} aparece em mais de uma mudança que o tira do conjunto`)
-      for (const f of fundir) if (saem.includes(f.destino)) l.grave(`${f.destino} é destino de fusão e também sai do conjunto`)
-      if (reg.ativos.length && saem.length >= reg.ativos.length && !dividir.length) l.grave('as mudanças não deixam nenhum código ativo')
+      for (const id of new Set(saem)) if (saem.filter((x) => x === id).length > 1) l.grave(tx`${id} aparece em mais de uma mudança que o tira do conjunto`)
+      for (const f of fundir) if (saem.includes(f.destino)) l.grave(tx`${f.destino} é destino de fusão e também sai do conjunto`)
+      if (reg.ativos.length && saem.length >= reg.ativos.length && !dividir.length) l.grave(tx('as mudanças não deixam nenhum código ativo'))
       return {
         fundir,
         dividir,
         recusar,
         renomear: l.itens('renomear', 0, (x) => ({ codigo: existe(x, x.id('codigo')), rotulo: x.texto('rotulo', 4), nota: x.texto('nota', 20), motivo: x.texto('motivo', 10) })),
-        textos: Object.fromEntries(REVISAO_TEXTOS.map(([k]) => [k, l.texto(k, 20)]))
+        textos: Object.fromEntries(revisaoTextos().map(([k]) => [k, l.texto(k, 20)]))
       }
     },
     atividade: { kind: 'guided', step: 'review' }
@@ -279,7 +280,7 @@ export async function revisar(cx: Cx, f0: string, sintese: string): Promise<Revi
   for (const x of r.fundir) for (const id of x.codigos) reg.fundir(id, x.destino, x.motivo)
   for (const x of r.dividir) {
     const novos = x.partes.map((y) => reg.novoCodigo({ rotulo: y.rotulo, nota: y.nota, excertos: y.excertos, origem: [x.codigo] }).id)
-    Object.assign(reg.codigo(x.codigo)!, { estado: 'recusado', justificativa: `dividido em ${novos.join(', ')}: ${x.motivo}` })
+    Object.assign(reg.codigo(x.codigo)!, { estado: 'recusado', justificativa: tx`dividido em ${novos.join(', ')}: ${x.motivo}` })
   }
   for (const x of r.recusar) Object.assign(reg.codigo(x.codigo)!, { estado: 'recusado', justificativa: x.motivo })
   return r
@@ -301,25 +302,25 @@ export async function segundaPassada(cx: Cx, f0: string): Promise<{ excertos: nu
         fase: 'F2',
         sistema: await sistema(cx, 'principal', secoesCodificar),
         texto: partes(
-          ['O que fazer', `Releia o bloco ${b.bloco} com os códigos já revistos e procure o que a primeira passada não viu: excertos que um código existente alcança, o que contraria um código, e significados que nenhum código nomeia. Não repita excerto já registrado. Se não houver nada a acrescentar, devolva a lista vazia e diga por quê.`],
-          ['Pergunta de pesquisa', cx.pedido.question],
-          ['Constituição analítica (F0)', f0],
-          ['Códigos ativos', lista],
-          ['Excertos já registrados neste bloco', ja.join('\n')],
-          ['Bloco', blocoTexto(cx, b)]
+          [tx('O que fazer'), tx`Releia o bloco ${b.bloco} com os códigos já revistos e procure o que a primeira passada não viu: excertos que um código existente alcança, o que contraria um código, e significados que nenhum código nomeia. Não repita excerto já registrado. Se não houver nada a acrescentar, devolva a lista vazia e diga por quê.`],
+          [tx('Pergunta de pesquisa'), cx.pedido.question],
+          [tx('Constituição analítica (F0)'), f0],
+          [tx('Códigos ativos'), lista],
+          [tx('Excertos já registrados neste bloco'), ja.join('\n')],
+          [tx('Bloco'), blocoTexto(cx, b)]
         ),
         campos: obj({
-          razao: s('O que a releitura acrescenta, ou por que não acrescenta.'),
-          novos: arr(obj({ ...EXCERTO_CAMPOS, codigos: arr(s(), 'IDs de códigos existentes que o excerto recebe.'), codigos_novos: arr(obj({ rotulo: s(), nota: s() })) }))
+          razao: s(tx('O que a releitura acrescenta, ou por que não acrescenta.')),
+          novos: arr(obj({ ...excertoCampos(), codigos: arr(s(), tx('IDs de códigos existentes que o excerto recebe.')), codigos_novos: arr(obj({ rotulo: s(), nota: s() })) }))
         }),
         ler: (v, p) => {
           const l = Leitor.de(v, p)
           l.texto('razao', 20)
           return l.itens('novos', 0, (x) => {
             const codigos = x.ids('codigos')
-            for (const c of codigos) if (reg.codigo(c)?.estado !== 'ativo') x.grave(`${c} não é um código ativo`)
+            for (const c of codigos) if (reg.codigo(c)?.estado !== 'ativo') x.grave(tx`${c} não é um código ativo`)
             const novos = x.lista('codigos_novos').map((y) => ({ rotulo: y.texto('rotulo', 4), nota: y.texto('nota', 20) }))
-            if (!codigos.length && !novos.length) x.grave('o excerto não recebeu código')
+            if (!codigos.length && !novos.length) x.grave(tx('o excerto não recebeu código'))
             return { excerto: lerExcertoNovo(cx, x, b.arquivo, b.linha_inicio, b.linha_fim, b.bloco), codigos, novos }
           })
         },
@@ -351,32 +352,32 @@ export function f2Texto(cx: Cx, feitos: BlocoFeito[], textos: Record<string, str
   ]
   const parafrases = reg.excertos.filter((e) => e.forma === 'parafrase')
   return [
-    '# F2 — Codificação reflexiva',
+    tx('# F2 — Codificação reflexiva'),
     '',
-    `Codificação bloco a bloco, em conversas separadas, seguida de revisão conjunta dos códigos${segunda ? ' e de uma segunda passada pelos blocos com os códigos revistos' : ''}.`,
+    tx`Codificação bloco a bloco, em conversas separadas, seguida de revisão conjunta dos códigos${segunda ? tx(' e de uma segunda passada pelos blocos com os códigos revistos') : ''}.`,
     '',
-    ...REVISAO_TEXTOS.flatMap(([k, titulo]) => [`## ${titulo}`, '', textos[k]!, '']),
-    '## Blocos',
+    ...revisaoTextos().flatMap(([k, titulo]) => [`## ${titulo}`, '', textos[k]!, '']),
+    tx('## Blocos'),
     '',
     tabela(
-      ['Bloco', 'Fonte', 'Linhas', 'Decisão', 'Razão'],
-      feitos.map((f) => [f.bloco.bloco, f.bloco.arquivo, `${f.bloco.linha_inicio}–${f.bloco.linha_fim}`, f.decisao === 'codificado' ? 'codificado' : 'sem material, confirmado por segunda leitura', f.razao])
+      [tx('Bloco'), tx('Fonte'), tx('Linhas'), tx('Decisão'), tx('Razão')],
+      feitos.map((f) => [f.bloco.bloco, f.bloco.arquivo, `${f.bloco.linha_inicio}–${f.bloco.linha_fim}`, f.decisao === 'codificado' ? 'codificado' : tx('sem material, confirmado por segunda leitura'), f.razao])
     ),
     '',
-    '## Conferência das citações',
+    tx('## Conferência das citações'),
     '',
-    `Excertos literais encontrados no corpus palavra por palavra: ${conferidas.exatos} de ${conferidas.literais}. Guardados como paráfrase, sem poder ser citados: ${parafrases.length}.`,
-    ...(segunda ? ['', `A segunda passada acrescentou ${segunda.excertos} excerto(s) e ${segunda.codigos} código(s).`] : []),
+    tx`Excertos literais encontrados no corpus palavra por palavra: ${conferidas.exatos} de ${conferidas.literais}. Guardados como paráfrase, sem poder ser citados: ${parafrases.length}.`,
+    ...(segunda ? ['', tx`A segunda passada acrescentou ${segunda.excertos} excerto(s) e ${segunda.codigos} código(s).`] : []),
     '',
-    '## Códigos',
+    tx('## Códigos'),
     '',
     codigosTabela(reg),
     '',
-    '## Revisões',
+    tx('## Revisões'),
     '',
-    tabela(['Código inicial', 'Ação', 'Resultado', 'Motivo'], revisoes),
+    tabela([tx('Código inicial'), tx('Ação'), tx('Resultado'), tx('Motivo')], revisoes),
     '',
-    '## Excertos',
+    tx('## Excertos'),
     '',
     ...reg.excertos.map((e) => `- ${excertoTexto(reg, e.id)}`),
     ''

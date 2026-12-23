@@ -2,12 +2,14 @@
 import type { TestContext } from '../engine'
 import type { LexicalRunResult } from '../../../renderer/models/lexical-api'
 import type { AssociationsRun } from '../lexical-worker'
+import { labelsFor } from '../labels'
 
 const b64 = (text: string): string => Buffer.from(text, 'utf-8').toString('base64')
 const csv = (rows: (string | number)[][]): string => rows.map((r) => r.join(';')).join('\n') + '\n'
 
 export async function runKeywordAssociations(ctx: TestContext): Promise<Omit<LexicalRunResult, 'ok' | 'corpus'>> {
   const p = ctx.params
+  const L = labelsFor(ctx.language).associations
   const res = await ctx.worker<AssociationsRun>({
     type: 'keyword-associations',
     key: ctx.key,
@@ -21,7 +23,7 @@ export async function runKeywordAssociations(ctx: TestContext): Promise<Omit<Lex
     }
   })
   if ('error' in res) return { error: res.error === 'too-small' ? 'too-small' : 'focal-not-found', detail: res.error === 'focal-not-found' ? res.requested.join(', ') : undefined }
-  const assoc: (string | number)[][] = [['termo_focal', 'posicao', 'colocado', 'log_likelihood', 'segmentos_juntos', 'segmentos_foco', 'segmentos_colocado', 'pct_dos_segmentos_do_foco']]
+  const assoc: (string | number)[][] = [L.columns]
   for (const [focal, items] of res.collocates) {
     items.forEach((c, i) => assoc.push([focal, i + 1, c.term, c.logLikelihood.toFixed(4), c.joint, c.focalSegments, c.termSegments, (100 * (c.focalSegments ? c.joint / c.focalSegments : 0)).toFixed(1)]))
   }
@@ -30,7 +32,7 @@ export async function runKeywordAssociations(ctx: TestContext): Promise<Omit<Lex
       { name: 'keyword_associations_bars.json', mime: 'application/json', role: 'figure', data: b64(JSON.stringify(res.bars)) },
       { name: 'keyword_associations_network.json', mime: 'application/json', role: 'figure', data: b64(JSON.stringify(res.radial)) },
       { name: 'keyword_associations.csv', mime: 'text/csv', role: 'table', title: 'Associations', data: b64(csv(assoc)) },
-      { name: 'keyword_association_examples.csv', mime: 'text/csv', role: 'table', title: 'Examples', data: b64(csv([['termo_focal', 'colocado', 'trecho'], ...res.examples])) }
+      { name: 'keyword_association_examples.csv', mime: 'text/csv', role: 'table', title: 'Examples', data: b64(csv([L.exampleColumns, ...res.examples])) }
     ],
     summary: { focalTerms: res.focalTerms.join(', '), missing: res.missing.join(', '), segments: res.segments }
   }

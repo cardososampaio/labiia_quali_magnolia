@@ -459,9 +459,23 @@ fn numbering_xml(ordered_starts: &[usize]) -> String {
     out
 }
 
+thread_local! {
+    static LANGUAGE: std::cell::RefCell<String> = std::cell::RefCell::new("pt-BR".into());
+}
+
+/// Makes the documents `f` builds in `language` (such as `es`), so Word
+/// checks their spelling with the right dictionary. Outside this, they are
+/// in Brazilian Portuguese.
+pub fn in_language<T>(language: &str, f: impl FnOnce() -> T) -> T {
+    let before = LANGUAGE.with(|l| l.replace(xml_escape(language)));
+    let out = f();
+    LANGUAGE.with(|l| l.replace(before));
+    out
+}
+
 const STYLES: &str = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
-<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="Calibri" w:cs="Calibri"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="pt-BR"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="160" w:line="264" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>
+<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="Calibri" w:cs="Calibri"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="{LANGUAGE}"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="160" w:line="264" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>
 <w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>
 <w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:spacing w:after="240"/></w:pPr><w:rPr><w:sz w:val="40"/><w:szCs w:val="40"/></w:rPr></w:style>
 <w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="360" w:after="120"/><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:b/><w:sz w:val="32"/><w:szCs w:val="32"/></w:rPr></w:style>
@@ -490,11 +504,12 @@ fn package(body: &str, ordered_starts: &[usize], title: &str) -> Vec<u8> {
         xml_escape(title)
     );
     let numbering = numbering_xml(ordered_starts);
+    let styles = STYLES.replace("{LANGUAGE}", &LANGUAGE.with(|l| l.borrow().clone()));
     let parts: [(&str, &[u8]); 7] = [
         ("[Content_Types].xml", content_types.as_bytes()),
         ("_rels/.rels", rels.as_bytes()),
         ("word/document.xml", document.as_bytes()),
-        ("word/styles.xml", STYLES.as_bytes()),
+        ("word/styles.xml", styles.as_bytes()),
         ("word/numbering.xml", numbering.as_bytes()),
         ("word/_rels/document.xml.rels", document_rels.as_bytes()),
         ("docProps/core.xml", core.as_bytes()),

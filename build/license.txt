@@ -4,8 +4,31 @@ usar, copiar, estudar, modificar e redistribuir o programa nos termos abaixo.
 O texto oficial da licença segue em inglês.
 
 Os recursos das análises léxicas incluem obras com licenças próprias
-(scripts e dicionários do IRaMuTeQ sob GPL, YAKE sob LGPL-3.0, OpLexicon),
+(scripts e dicionários do IRaMuTeQ sob GPL, YAKE sob LGPL-3.0, ElhPolar sob LGPLLR, OpLexicon),
 listadas no arquivo THIRD-PARTY-LICENSES.txt e na pasta do programa.
+
+----------------------------------------------------------------------
+
+labiia_quali es software libre, derivado de Magnolia (de Cale Davis), y se
+distribuye bajo la Licencia Pública de la Unión Europea (EUPL) v. 1.2. Puedes
+usar, copiar, estudiar, modificar y redistribuir el programa en los términos
+de abajo. El texto oficial de la licencia sigue en inglés.
+
+Los recursos de los análisis léxicos incluyen obras con licencias propias
+(scripts y diccionarios de IRaMuTeQ bajo GPL, YAKE bajo LGPL-3.0, ElhPolar
+bajo LGPLLR, OpLexicon), enumeradas en el archivo THIRD-PARTY-LICENSES.txt y
+en la carpeta del programa.
+
+----------------------------------------------------------------------
+
+labiia_quali is free software, derived from Magnolia (by Cale Davis), and is
+distributed under the European Union Public Licence (EUPL) v. 1.2. You may
+use, copy, study, modify and redistribute the program under the terms below.
+
+The lexical analysis resources include works with their own licenses
+(IRaMuTeQ scripts and dictionaries under the GPL, YAKE under the LGPL-3.0,
+ElhPolar under the LGPLLR, OpLexicon), listed in THIRD-PARTY-LICENSES.txt
+and in the program's folder.
 
 ----------------------------------------------------------------------
 

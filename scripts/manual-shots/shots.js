@@ -5,6 +5,9 @@
   if (window.top !== window || window.__manualShots) return
   window.__manualShots = true
   await new Promise((r) => (document.readyState === 'complete' ? r() : addEventListener('load', r)))
+  // The words of the screen and of the project, in the manual's language;
+  // run.mjs writes them before this script.
+  const W = window.__manualWords
   const call = (cmd, args) => window.__TAURI_INTERNALS__.invoke(cmd, args)
   const log = (m) => call('automation_log', { message: String(m) })
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -35,11 +38,12 @@
     await sleep(500)
   }
   async function step(name, fn) {
+    if (W.only && !W.only.includes(name)) return
     try { await fn() } catch (e) { await log('ISSUE ' + name + ': ' + (e && e.message ? e.message : e)) }
   }
 
   async function lexical(id, name, timeout) {
-    await ribbonTab('Análises léxicas')
+    await ribbonTab(W.lexical)
     const before = new Set(document.querySelectorAll('.lex-tab'))
     press(await waitFor(() => { const b = document.querySelector(`.ribbon-btn[data-ribbon-id="${id}"]`); return visible(b) && b }, id))
     const tab = await waitFor(() => [...document.querySelectorAll('.lex-tab')].find((t) => !before.has(t) && visible(t)), `the tab of ${id}`)
@@ -57,31 +61,47 @@
   await sleep(6000)
 
   await step('document', async () => {
-    press(await waitFor(() => leaf('Entrevista 1 - Ana.txt'), 'the first interview'), true)
+    press(await waitFor(() => leaf(W.firstInterview), 'the first interview'), true)
     await sleep(1500)
     await shot('documento-codificado')
   })
+  await step('coding bar', async () => {
+    press(await waitFor(() => leaf(W.firstInterview), 'the first interview'), true)
+    await sleep(1500)
+    // The first question, which no code marks: the selection stands out.
+    const view = await waitFor(() => document.querySelector('.text-document'), 'the document')
+    const walker = document.createTreeWalker(view, NodeFilter.SHOW_TEXT)
+    let node = walker.nextNode()
+    while (node && !node.nodeValue.trim().endsWith('?')) node = walker.nextNode()
+    getSelection().setBaseAndExtent(node, 0, node, node.nodeValue.trimEnd().length)
+    node.parentElement.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, button: 0 }))
+    await waitFor(() => document.querySelector('.qc-bar'), 'the coding bar')
+    await shot('barra-de-codificacao')
+    press(document.querySelector('.qc-bar .qc-close'))
+    getSelection().removeAllRanges()
+    await sleep(500)
+  })
   await step('code passages', async () => {
-    press(await waitFor(() => leaf('Carga de leitura'), 'the code Carga de leitura'), true)
+    press(await waitFor(() => leaf(W.firstCode), 'the first code'), true)
     await sleep(1500)
     await shot('trechos-de-um-codigo')
     // The query panel would cover the next screens.
-    const head = leaf('Consulta')
+    const head = leaf(W.query)
     const close = head && [...head.parentElement.querySelectorAll('button')].pop()
     if (close) press(close)
     await sleep(500)
   })
   await step('code frequencies', async () => {
-    await ribbonTab('Análises')
-    press(await waitFor(() => button('Frequências de códigos'), 'Frequências de códigos'))
+    await ribbonTab(W.analyses)
+    press(await waitFor(() => button(W.codeFrequencies), 'Code Frequencies'))
     await sleep(1500)
-    // Grouped by the characteristic Ano, then every code in the rows.
+    // Grouped by the characteristic of the year, then every code in the rows.
     for (const which of ['group', 'codes']) {
-      const all = [...document.querySelectorAll('button')].filter((b) => visible(b) && b.textContent.includes('Selecionar manualmente'))
+      const all = [...document.querySelectorAll('button')].filter((b) => visible(b) && b.textContent.includes(W.selectManually))
       press(which === 'group' ? all[0] : all[all.length - 1])
-      press(await waitFor(() => button('Selecionar tudo'), 'Selecionar tudo'))
+      press(await waitFor(() => button(W.selectAll), 'Select All'))
       await sleep(300)
-      press(await waitFor(() => [...document.querySelectorAll('button')].filter((b) => visible(b) && b.textContent.trim() === 'OK').pop(), 'OK'))
+      press(await waitFor(() => [...document.querySelectorAll('button')].filter((b) => visible(b) && b.textContent.trim() === W.ok).pop(), 'OK'))
       await sleep(800)
     }
     await shot('frequencias-de-codigos')
@@ -89,28 +109,49 @@
   await step('diagnostics', async () => {
     press(await waitFor(() => document.querySelector('.start-button'), 'the Start button'))
     await sleep(500)
-    press(await waitFor(() => [...document.querySelectorAll('.start-menu-action')].find((b) => b.textContent.includes('Diagnóstico do programa')), 'Diagnóstico do programa'))
+    press(await waitFor(() => [...document.querySelectorAll('.start-menu-action')].find((b) => b.textContent.includes(W.diagnostics)), 'Program diagnostics'))
     await waitFor(() => document.querySelector('.labiia-diag-list'), 'the diagnostics list', 6 * 60 * 1000)
     // The manual is public: folder paths show a generic user name, not the
     // name of whoever took the pictures.
     const walker = document.createTreeWalker(document.querySelector('.labiia-diag'), NodeFilter.SHOW_TEXT)
     for (let n = walker.nextNode(); n; n = walker.nextNode()) {
       n.nodeValue = n.nodeValue
-        .replace(/\\Packages\\Claude_[^\\]+\\LocalCache/g, '')
-        .replace(/([A-Z]:\\Users\\)[^\\]+/g, '$1pesquisadora')
+        .replace(/\\Packages\\Claude_[^\\]+\\LocalCache\\Local/g, '')
+        .replace(/([A-Z]:\\Users\\)[^\\]+/g, '$1' + W.folder)
         .replace(/\\Temp\\labiia-manual-[^\\]+/g, '\\Temp\\labiia')
     }
     await shot('diagnostico')
-    press(button('Fechar', document.querySelector('.labiia-diag')))
+    press(button(W.close, document.querySelector('.labiia-diag')))
     await sleep(500)
   })
   await step('ai connections', async () => {
-    await ribbonTab('IA')
-    press(await waitFor(() => { const b = document.querySelector('.ribbon-btn[data-ribbon-id="ai-connections"]'); return visible(b) && b }, 'Conexões de IA'))
-    const dialog = await waitFor(() => { const d = document.querySelector('.labiia-ai-connections'); return visible(d) && d }, 'the Conexões de IA window')
+    await ribbonTab(W.ai)
+    press(await waitFor(() => { const b = document.querySelector('.ribbon-btn[data-ribbon-id="ai-connections"]'); return visible(b) && b }, 'AI connections'))
+    const dialog = await waitFor(() => { const d = document.querySelector('.labiia-ai-connections'); return visible(d) && d }, 'the AI connections window')
     await shot('conexoes-de-ia')
-    press(button('Fechar', dialog))
+    press(button(W.close, dialog))
     await sleep(500)
+  })
+  await step('ai assistance', async () => {
+    // What a reader sees the first time: both apps installed, none connected.
+    // Asked for real, it would show the connections of whoever took the
+    // pictures, and a development build offers no Connect button.
+    // Tauri's own `invoke` cannot be replaced, but its answers come by fetch.
+    const real = window.fetch
+    window.fetch = async (url, ...rest) => {
+      const answer = await real(url, ...rest)
+      if (!String(url).includes('mcp_status')) return answer
+      const state = { ...(await answer.json()), claude: 'missing', codex: 'missing', devBuild: false }
+      return new Response(JSON.stringify(state), { status: answer.status, headers: answer.headers })
+    }
+    try {
+      await ribbonTab(W.ai)
+      press(await waitFor(() => { const b = document.querySelector('.ribbon-btn[data-ribbon-id="ai-review"]'); return visible(b) && b }, 'AI Assistance'))
+      await waitFor(() => document.querySelector('[data-ai-app="codex"] button'), 'the Connect button')
+      await shot('assistencia-de-ia')
+    } finally {
+      window.fetch = real
+    }
   })
   await step('wordcloud', () => lexical('wordcloud', 'nuvem-de-palavras', 5 * 60 * 1000))
   await step('chd', () => lexical('chd', 'chd', 10 * 60 * 1000))

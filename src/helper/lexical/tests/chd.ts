@@ -11,6 +11,7 @@ import type { LexicalFile, LexicalRunResult } from '../../../renderer/models/lex
 import { CHD_MIN_FREQ, type ChdMatrixInfo } from '../analyses/chd'
 import { chdDendrogram, CHD_CLASS_PALETTE } from '../plot/chd-dendrogram'
 import { Lexicon } from '../corpus/lexicon'
+import { labelsFor } from '../labels'
 import { adjustedRandIndex, robustnessSpecs, specLabel } from '../analyses/chd-robustness'
 
 const b64 = (text: string): string => Buffer.from(text, 'utf-8').toString('base64')
@@ -155,20 +156,21 @@ export async function runChd(ctx: TestContext): Promise<Omit<LexicalRunResult, '
   const dendro = chdDendrogram(readFileSync(out('tree.nwk'), 'utf-8'), sizes, wordsOf, 18, {
     // As labiia_lex: the names apply only when there is one per class.
     names: names.length === nClass ? names : undefined,
-    bw: p.bw === true
+    bw: p.bw === true,
+    language: ctx.language
   })
 
   // Robustness: the same classification with other settings, compared by the adjusted Rand index.
   const robustnessFiles: LexicalFile[] = []
   if (p.robustness_check === true) {
     const specs = robustnessSpecs(nClasses, baseFreq)
-    const runs: { label: string; classes: number[] | null; error?: string }[] = [{ label: specLabel(specs[0]), classes }]
+    const runs: { label: string; classes: number[] | null; error?: string }[] = [{ label: specLabel(specs[0], ctx.language), classes }]
     for (const spec of specs.slice(1)) {
       if (ctx.isCancelled()) return { error: 'cancelled' }
       const dir = join(ctx.runDir, `robustez_k${spec.classes}_mf${spec.minFreq}`)
       mkdirSync(dir, { recursive: true })
       const r = await classify(dir, spec.classes, spec.minFreq)
-      runs.push('error' in r ? { label: specLabel(spec), classes: null, error: r.error } : { label: specLabel(spec), classes: r.classes })
+      runs.push('error' in r ? { label: specLabel(spec, ctx.language), classes: null, error: r.error } : { label: specLabel(spec, ctx.language), classes: r.classes })
     }
     const rowsOut = runs.map((r, i) => {
       if (!r.classes) return [r.label, '', '', '', r.error ?? '']
@@ -208,13 +210,14 @@ export async function runChd(ctx: TestContext): Promise<Omit<LexicalRunResult, '
   }
   const typicalCsv = 'class;score;document;text\n' + typical.join('\n') + '\n'
 
+  const L = labelsFor(ctx.language).chd
   // Coloured corpus: every classified segment in its class colour.
   const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-  const colored = '<!doctype html><meta charset="utf-8"><title>Corpus colorido</title><body style="font-family:sans-serif;max-width:900px;margin:24px auto;line-height:1.5">' +
+  const colored = '<!doctype html><meta charset="utf-8"><title>' + L.colouredCorpus + '</title><body style="font-family:sans-serif;max-width:900px;margin:24px auto;line-height:1.5">' +
     texts.map((t, r) => {
       const c = classes[r] ?? 0
       const color = c > 0 ? CHD_CLASS_PALETTE[(c - 1) % CHD_CLASS_PALETTE.length] : '#888888'
-      return `<p style="color:${color}"><b>${c > 0 ? `classe ${c}` : 'sem classe'}</b> · ${esc(t[1] ?? '')}<br>${esc(t[2] ?? '')}</p>`
+      return `<p style="color:${color}"><b>${c > 0 ? L.classOf(c) : L.noClass}</b> · ${esc(t[1] ?? '')}<br>${esc(t[2] ?? '')}</p>`
     }).join('') + '</body>'
 
   const raw = (name: string): string => readFileSync(out(name)).toString('base64')

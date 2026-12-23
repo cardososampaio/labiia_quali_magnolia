@@ -182,11 +182,14 @@ pub fn install_core_translator() {
 }
 
 /// At launch: the language chosen in Preferences, if it isn't "system"
-/// (which only the renderer can resolve).
+/// (which only the renderer can resolve). labiia_quali: preferences saved
+/// without a language are read as Brazilian Portuguese, as the renderer does.
 pub fn init_from_preferences(prefs: &Value) {
-    if let Some(language) = prefs.get("language").and_then(Value::as_str)
-        && language != "system"
-    {
+    if !prefs.is_object() {
+        return;
+    }
+    let language = prefs.get("language").and_then(Value::as_str).unwrap_or("pt-BR");
+    if language != "system" {
         set_language(language);
     }
 }

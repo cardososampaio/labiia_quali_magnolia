@@ -5,6 +5,7 @@
 // again instead of working from memory, and the record shows which parts of
 // the corpus each phase looked at.
 
+import { tv, tx } from './idioma'
 import { appendProgramLine, readWhole } from './program-files'
 import { BLOCK_DECISIONS, DECISIONS_WITH_REASON, normalizePath, subagentMayRead, type ToolOutcome } from './tools'
 
@@ -132,24 +133,24 @@ export function coverageText(blocks: readonly CorpusBlock[], decisions: Map<stri
       start = -1
     }
   }
-  const rows = blocks.map((b, i) => `| ${b.bloco} | ${b.arquivo} | ${b.linha_inicio}–${b.linha_fim} | ${decisions.get(b.bloco) ?? '—'} | ${counts[i]} |`)
+  const rows = blocks.map((b, i) => `| ${b.bloco} | ${b.arquivo} | ${b.linha_inicio}–${b.linha_fim} | ${tv(decisions.get(b.bloco) ?? '—')} | ${counts[i]} |`)
   const decided = blocks.filter((b) => decisions.has(b.bloco)).length
   const withQuotes = counts.filter((n) => n > 0).length
   const run = best
-    ? `${blocks[best[0]]!.bloco}${best[1] > best[0] ? `–${blocks[best[1]]!.bloco}` : ''} (${best[1] - best[0] + 1} ${best[1] > best[0] ? 'blocos' : 'bloco'})`
-    : 'nenhuma'
+    ? `${blocks[best[0]]!.bloco}${best[1] > best[0] ? `–${blocks[best[1]]!.bloco}` : ''} (${best[1] - best[0] + 1} ${best[1] > best[0] ? tx('blocos') : tx('bloco')})`
+    : tv('nenhuma')
   return [
-    '# Mapa de cobertura do corpus',
+    tx('# Mapa de cobertura do corpus'),
     '',
-    `Calculado pelo programa a partir de ${BLOCK_STATE_FILE} e de ${sources.length ? sources.join(', ') : 'nenhuma conferência de citações'}. ` +
-      'É informação para julgar se o material relevante foi considerado, não uma nota: um bloco sem excerto pode não ter nada relevante para a pergunta.',
+    tx`Calculado pelo programa a partir de ${BLOCK_STATE_FILE} e de ${sources.length ? sources.join(', ') : tx('nenhuma conferência de citações')}. ` +
+      tx('É informação para julgar se o material relevante foi considerado, não uma nota: um bloco sem excerto pode não ter nada relevante para a pergunta.'),
     '',
-    '| Bloco | Arquivo | Linhas | Decisão em F2 | Excertos verificados |',
+    tx('| Bloco | Arquivo | Linhas | Decisão em F2 | Excertos verificados |'),
     '|---|---|---|---|---|',
     ...rows,
     '',
-    `Blocos: ${blocks.length}. Com decisão em F2: ${decided}. Com pelo menos um excerto verificado: ${withQuotes}.`,
-    `Maior sequência de blocos sem excerto verificado: ${run}.`,
+    tx`Blocos: ${blocks.length}. Com decisão em F2: ${decided}. Com pelo menos um excerto verificado: ${withQuotes}.`,
+    tx`Maior sequência de blocos sem excerto verificado: ${run}.`,
     ''
   ].join('\n')
 }

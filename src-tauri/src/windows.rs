@@ -397,7 +397,7 @@ pub fn open_main(app: &AppHandle) -> Option<WebviewWindow> {
                 // last has gone (memo_window_gone). Asked again on a
                 // second request, in case one was missed.
                 for w in memos {
-                    let _ = w.close();
+                    crate::labiia::close::close_memo(&w); // labiia_quali: closing without saving, a memo does not ask to be saved
                 }
             }
         }
@@ -495,6 +495,7 @@ pub fn memo_close_cancelled(app: &AppHandle) {
         was
     };
     if was_waiting {
+        crate::labiia::close::cancelled(); // labiia_quali: the next close asks again
         crate::updater::install_abandoned(app);
     }
 }
@@ -546,6 +547,7 @@ pub fn flush_cancelled(app: &AppHandle) {
         ui.is_quitting = false;
         ui.restart_after_quit = false;
     }
+    crate::labiia::close::cancelled(); // labiia_quali: the next close asks again
     crate::updater::install_abandoned(app);
 }
 

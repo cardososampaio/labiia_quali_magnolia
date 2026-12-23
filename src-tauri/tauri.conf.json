@@ -62,7 +62,7 @@
           "qdpx"
         ],
         "name": "Projeto QDPX",
-        "description": "Projeto REFI-QDA (labiia_quali)",
+        "description": "REFI-QDA QDPX (labiia_quali)",
         "role": "Editor",
         "mimeType": "application/x-qdpx"
       },
@@ -71,7 +71,7 @@
           "qdc"
         ],
         "name": "Livro de códigos QDC",
-        "description": "Livro de códigos REFI-QDA",
+        "description": "REFI-QDA QDC (labiia_quali)",
         "role": "Viewer",
         "mimeType": "application/x-qdc"
       }
@@ -80,7 +80,9 @@
       "nsis": {
         "installMode": "currentUser",
         "languages": [
-          "PortugueseBR"
+          "English",
+          "PortugueseBR",
+          "SpanishInternational"
         ],
         "installerHooks": "windows/hooks.nsh",
         "sidebarImage": "../build/installerSidebar.bmp",

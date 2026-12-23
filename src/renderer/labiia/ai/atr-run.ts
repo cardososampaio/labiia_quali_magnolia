@@ -15,6 +15,7 @@ import { fileChunks } from '../../../helper/ai/anonymize-text'
 import { anonymizeBudget } from '../../../helper/ai/budget'
 import { BLOCKS_FILE, atrBlocks } from './atr-blocks'
 import { corpusFiles, CONTEXT_DIR, CORPUS_DIR, normalizeLines, type AtrFile, type AtrManifest, type AtrSpec } from './atr-corpus'
+import type { AnalysisLanguage } from './analysis-language'
 import type { ModelConfig, RunSpec } from './types'
 
 export type { AtrSpec } from './atr-corpus'
@@ -170,7 +171,7 @@ export function estimateAtr(
 }
 
 /** The helper's run spec. `corpus` gives the file list of the first message. */
-export function atrRunSpec(spec: AtrSpec, id: string, corpus: { files: { path: string }[] }): RunSpec {
+export function atrRunSpec(spec: AtrSpec, id: string, corpus: { files: { path: string }[] }, language: AnalysisLanguage = 'pt'): RunSpec {
   return {
     id,
     kind: 'atr',
@@ -181,6 +182,7 @@ export function atrRunSpec(spec: AtrSpec, id: string, corpus: { files: { path: s
     firstMessage: atrFirstMessage(spec, corpus),
     doneFiles: [...ATR_DONE_FILES],
     atrFlow: 3,
+    ...(language === 'pt' ? {} : { language }),
     atr: {
       question: spec.question.trim(),
       depth: spec.depth,

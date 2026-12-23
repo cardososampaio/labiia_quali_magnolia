@@ -13,6 +13,7 @@ import { readLdaOutputs } from '../analyses/lda'
 import { ldaDistribution, ldaHeatmap, ldaTopTerms } from '../plot/lda-figures'
 import { intertopicFigure } from '../plot/intertopic'
 import { ldaTimeline } from '../plot/timeline'
+import { labelsFor } from '../labels'
 
 const b64 = (text: string): string => Buffer.from(text, 'utf-8').toString('base64')
 
@@ -65,20 +66,20 @@ export async function runLda(ctx: TestContext): Promise<Omit<LexicalRunResult, '
   const docTopicCsv = readFileSync(out('lda_doc_topic.csv'), 'utf-8')
   const model = readLdaOutputs(topicsCsv, docTopicCsv)
   const files: LexicalFile[] = [
-    { name: 'lda_distribution.json', mime: 'application/json', role: 'figure', data: b64(JSON.stringify(ldaDistribution(model))) },
-    { name: 'lda_top_terms.json', mime: 'application/json', role: 'figure', data: b64(JSON.stringify(ldaTopTerms(model))) },
-    { name: 'lda_doc_topic_heatmap.json', mime: 'application/json', role: 'figure', data: b64(JSON.stringify(ldaHeatmap(model))) },
+    { name: 'lda_distribution.json', mime: 'application/json', role: 'figure', data: b64(JSON.stringify(ldaDistribution(model, ctx.language))) },
+    { name: 'lda_top_terms.json', mime: 'application/json', role: 'figure', data: b64(JSON.stringify(ldaTopTerms(model, 10, ctx.language))) },
+    { name: 'lda_doc_topic_heatmap.json', mime: 'application/json', role: 'figure', data: b64(JSON.stringify(ldaHeatmap(model, ctx.language))) },
     { name: 'lda_doc_topic.csv', mime: 'text/csv', role: 'table', title: 'DocTopic', data: b64(docTopicCsv) },
     { name: 'lda_topics.csv', mime: 'text/csv', role: 'data', data: b64(topicsCsv) }
   ]
   if (model.k >= 2) {
-    files.splice(3, 0, { name: 'lda_intertopic_map.json', mime: 'application/json', role: 'figure', data: b64(JSON.stringify(intertopicFigure(model, input.vocabulary, input.docLengths))) })
+    files.splice(3, 0, { name: 'lda_intertopic_map.json', mime: 'application/json', role: 'figure', data: b64(JSON.stringify(intertopicFigure(model, input.vocabulary, input.docLengths, ctx.language))) })
   }
   // Only when documents have dates (a tag of a date category).
-  const timeline = ldaTimeline(model.gamma, input.dates)
+  const timeline = ldaTimeline(model.gamma, input.dates, ctx.language)
   if (timeline) {
     files.push({ name: 'lda_topic_timeline.json', mime: 'application/json', role: 'figure', data: b64(JSON.stringify(timeline.figure)) })
-    files.push({ name: 'lda_topic_timeline.csv', mime: 'text/csv', role: 'data', data: b64(['data;documentos;' + model.labels.map((_l, i) => `T${i + 1}`).join(';'), ...timeline.rows.map((r) => r.join(';'))].join('\n') + '\n') })
+    files.push({ name: 'lda_topic_timeline.csv', mime: 'text/csv', role: 'data', data: b64([labelsFor(ctx.language).lda.timelineColumns.join(';') + ';' + model.labels.map((_l, i) => `T${i + 1}`).join(';'), ...timeline.rows.map((r) => r.join(';'))].join('\n') + '\n') })
   }
   for (const name of ['lda_terms_beta.csv', 'lda_documents_gamma.csv', 'lda_tuning.csv', 'lda_summary.json']) {
     if (existsSync(out(name))) files.push({ name, mime: name.endsWith('.json') ? 'application/json' : 'text/csv', role: 'data', data: readFileSync(out(name)).toString('base64') })

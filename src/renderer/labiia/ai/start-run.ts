@@ -24,6 +24,7 @@ import { buildAnalysisInitData } from '../../utils/build-analysis-init-data'
 import { codebookFromProject } from './ac-codebook'
 import { packChunks } from '../../../helper/ai/anonymize-text'
 import { anonymizeBudget } from '../../../helper/ai/budget'
+import { analysisLanguage } from './analysis-language'
 import { acRunFiles, acRunSpec, sentText, type AcSpec } from './ac-run'
 import { AC_BATCH, estimateAc, paragraphUnits, type Paragraph } from './ac-units'
 import { atrBlocks, blocksFile } from './atr-blocks'
@@ -211,16 +212,17 @@ export function analysisData(): AnalysisInitData {
 }
 
 function prepare(kind: 'atr' | 'ac', spec: AnalysisSpec, data: AnalysisInitData, id: string) {
+  const language = analysisLanguage()
   if (kind === 'atr') {
     const atr = spec as AtrSpec
-    const built = buildAtrCorpus(data, atr)
+    const built = buildAtrCorpus(data, atr, language)
     if (corpusFiles(built.files).length === 0) throw new StartRunError(BLOCKER_KEYS.emptyCorpus)
     // The blocks the analyst reads and closes one at a time (`atr-blocks.ts`).
     const corpus = { ...built, files: [...built.files, blocksFile(atrBlocks(built.files, built.manifest))] }
     const estimate = estimateAtr(atr, corpus)
     return {
       // The estimate sizes the helper's ceiling on the run's model calls.
-      runSpec: { ...atrRunSpec(atr, id, corpus), estimatedCalls: estimate.callsMax + estimate.anonymize },
+      runSpec: { ...atrRunSpec(atr, id, corpus, language), estimatedCalls: estimate.callsMax + estimate.anonymize },
       manifest: {
         ...corpus.manifest,
         question: atr.question.trim(),
@@ -250,7 +252,7 @@ function prepare(kind: 'atr' | 'ac', spec: AnalysisSpec, data: AnalysisInitData,
   const built = acRunFiles(ac, units, categories, names)
   const extra = acExtraCalls(ac, units)
   const estimatedCalls = estimateAc(units).calls + extra.pilot + extra.anonymize + (extra.induction ? AC_INDUCTION_CALLS : 0)
-  return { runSpec: { ...acRunSpec(ac, id, categories), estimatedCalls }, manifest: built.manifest, files: runFiles(built.files) }
+  return { runSpec: { ...acRunSpec(ac, id, categories, language), estimatedCalls }, manifest: built.manifest, files: runFiles(built.files) }
 }
 
 /**

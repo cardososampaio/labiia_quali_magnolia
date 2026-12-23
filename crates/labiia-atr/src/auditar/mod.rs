@@ -36,6 +36,7 @@
 mod aptidao;
 mod citacoes;
 mod homogeneizacao;
+mod idioma;
 mod integridade;
 mod privacidade;
 mod registro;
@@ -72,6 +73,9 @@ pub struct AuditArgs {
     pub limiar: Option<f64>,
     pub respostas: Option<String>,
     pub output: Option<String>,
+    /// `es` or `en` when the analysis is written in that language; anything
+    /// else is Portuguese, as in the script (see `idioma`).
+    pub idioma: Option<String>,
 }
 
 /// What a subcommand gives: its result, its exit code and the text the
@@ -101,6 +105,17 @@ impl AuditOutcome {
     fn written(json: Value, exit_code: i32) -> Self {
         let text = py::dumps_indent2(&json) + "\n";
         AuditOutcome { json, exit_code, output_text: Some(text) }
+    }
+
+    /// The same result with its messages in the analysis's language.
+    fn em(mut self, idioma: idioma::Idioma) -> Self {
+        if idioma != idioma::Idioma::Pt {
+            idioma::traduzir(idioma, &mut self.json);
+            if self.output_text.is_some() {
+                self.output_text = Some(self.text());
+            }
+        }
+        self
     }
 
     /// A result the script prints instead of writing (exit code 2).
@@ -137,12 +152,13 @@ Em integridade, resumo traz erros, alertas, codigos e problemas: o código e o l
 /// `raiz`, where the program keeps its copy of the skill). Writes
 /// `output_text` to `args.output` when both are there, as the script does.
 pub fn auditar(subcomando: &str, args: &AuditArgs, raiz: &Path) -> Result<AuditOutcome, String> {
+    let lingua = idioma::idioma_de(args);
     let outcome = match subcomando {
         "integridade" => return integridade(args, raiz),
         "citacoes" => citacoes::citacoes(args, raiz)?,
         "tabelas" => tabelas::tabelas(args, raiz)?,
-        "privacidade" => privacidade::privacidade(args, raiz)?,
-        "sobrealegacao" => sobrealegacao::sobrealegacao(args, raiz)?,
+        "privacidade" => privacidade::privacidade(args, raiz)?.em(lingua),
+        "sobrealegacao" => sobrealegacao::sobrealegacao(args, raiz)?.em(lingua),
         "homogeneizacao" => homogeneizacao::homogeneizacao(args, raiz)?,
         "aptidao" => aptidao::aptidao(args, raiz)?,
         _ => return Err("subcomando desconhecido".into()),

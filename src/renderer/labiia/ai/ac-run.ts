@@ -28,6 +28,7 @@
  */
 import type { LexicalSource } from '../../components/Lexical/lexical-units'
 import { codepointLength, codepointSlice } from '../../utils/unicode'
+import type { AnalysisLanguage } from './analysis-language'
 import { acSystem, type AcCategory } from './ac-codebook'
 import { AC_BATCH, AC_RUNS, unitHash, type Paragraph } from './ac-units'
 import { CORPUS_DIR, PROGRAM_DIR, normalizeLines } from './atr-corpus'
@@ -115,8 +116,8 @@ export function acRunFiles(
 
 /** The helper's run spec. In the AI mode the system prompt keeps the
  *  categories slot, which the helper fills once the codebook is written. */
-export function acRunSpec(spec: AcSpec, id: string, categories: AcCategory[]): RunSpec {
-  const system = acSystem(spec.mode === 'project' ? categories : [], spec.multilabel, spec.question)
+export function acRunSpec(spec: AcSpec, id: string, categories: AcCategory[], language: AnalysisLanguage = 'pt'): RunSpec {
+  const system = acSystem(spec.mode === 'project' ? categories : [], spec.multilabel, spec.question, language)
   return {
     id,
     kind: 'ac',
@@ -125,6 +126,7 @@ export function acRunSpec(spec: AcSpec, id: string, categories: AcCategory[]): R
     system,
     firstMessage: spec.question.trim(),
     doneFiles: [...AC_DONE_FILES],
+    ...(language === 'pt' ? {} : { language }),
     ac: { mode: spec.mode, multilabel: spec.multilabel, k: AC_RUNS, batch: AC_BATCH, system, question: spec.question.trim() }
   }
 }

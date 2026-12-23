@@ -88,7 +88,7 @@
       "hide": "Ocultar labiia_quali",
       "manageDocumentTags": "Gerenciar características dos documentos...",
       "quit": "Encerrar labiia_quali",
-      "sponsor": "Apoiar o Magnolia (projeto original)…"
+      "sponsor": "Apoie o labiia_quali…"
     },
     "update": {
       "installFailedMessage": "O labiia_quali {{version}} será reaberto quando você fechar esta mensagem e oferecerá a atualização novamente. O erro foi: {{error}}",
@@ -110,7 +110,10 @@
     "paperSizeText": "Tamanho de página dos PDFs que o labiia_quali exporta (documentos codificados, resultados de consultas, livros de códigos, o diário de bordo e resumos de pesquisas).",
     "updateItself": "Se o labiia_quali não se atualizar sozinho, baixe a versão mais recente na página de versões.",
     "updatesText": "O labiia_quali busca atualizações automaticamente em segundo plano. Se isso não funcionar no seu computador (por exemplo, em uma máquina gerenciada ou restrita), você pode buscar uma nova versão aqui a qualquer momento.",
-    "saveFailed": "O labiia_quali não conseguiu salvar suas preferências, então esta alteração não será mantida na próxima vez que o labiia_quali abrir.\n\n{{detail}}"
+    "saveFailed": "O labiia_quali não conseguiu salvar suas preferências, então esta alteração não será mantida na próxima vez que o labiia_quali abrir.\n\n{{detail}}",
+    "cat": {
+      "support": "Apoie o labiia_quali"
+    }
   },
   "results": {
     "selectDocsTitle": "Seleciona no painel de documentos todos os documentos e respondentes destes resultados — depois arraste uma característica para eles para atribuí-la a todos de uma vez"
@@ -166,7 +169,8 @@
   },
   "welcome": {
     "ownRisk": "Use o labiia_quali por sua conta e risco.",
-    "windowTitle": "Boas-vindas — labiia_quali"
+    "windowTitle": "Boas-vindas — labiia_quali",
+    "sponsor": "Apoie o labiia_quali"
   },
   "zotero": {
     "notRunning": "O labiia_quali não consegue acessar o Zotero. Abra o Zotero neste computador e tente novamente.",
@@ -205,5 +209,10 @@
       "badSettings": "O labiia_quali não conseguiu ler o arquivo de configurações do Claude Desktop, então o deixou como estava. Adicione o labiia_quali manualmente (veja Outros aplicativos).",
       "addFailed": "O labiia_quali não conseguiu alterar as configurações do Claude Desktop ({{detail}})."
     }
+  },
+  "licence": {
+    "free": "O labiia_quali é software livre e de código aberto.",
+    "released": "Publicado sob a <b>Licença Pública da União Europeia (EUPL) v1.2</b>. Você pode usar, estudar, copiar, modificar e redistribuir o labiia_quali livremente, inclusive para fins comerciais. Obras derivadas devem ser distribuídas sob a EUPL ou uma de suas licenças compatíveis, e seu código-fonte deve ser disponibilizado.",
+    "bundledText": "O labiia_quali é construído sobre estes projetos de código aberto. A atribuição completa e o texto da licença de cada dependência acompanham o programa."
   }
 }

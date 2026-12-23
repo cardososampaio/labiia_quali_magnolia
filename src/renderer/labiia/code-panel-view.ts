@@ -206,8 +206,8 @@ export function computeCodeUsage(codes: Code[], sources: SourceLike[], sumOf: bo
 }
 
 /** Orders the codes at every level of the tree; subcodes stay under their
- *  parent. Ties keep the manual order. Names compare as Portuguese text,
- *  ignoring case and accents, with numbers in numeric order. */
+ *  parent. Ties keep the manual order. Names compare as text of the
+ *  interface's language, ignoring case and accents, with numbers in numeric order. */
 export function sortCodeTree(codes: Code[], sort: CodeSort, usage: Map<string, CodeUsage>, locale?: string): Code[] {
   if (sort === 'manual') return codes
   const collator = new Intl.Collator(locale || 'pt-BR', { sensitivity: 'base', numeric: true })

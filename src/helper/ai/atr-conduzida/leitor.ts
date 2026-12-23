@@ -10,6 +10,8 @@
  * answer and nothing wrong enters the record.
  */
 
+import { tv, tx, valorDe } from '../idioma'
+
 export type Obj = Record<string, unknown>
 
 export const isObj = (v: unknown): v is Obj => !!v && typeof v === 'object' && !Array.isArray(v)
@@ -47,7 +49,7 @@ export class Leitor {
   ) {}
 
   static de(v: unknown, p: Problemas): Leitor {
-    if (!isObj(v)) p.grave('a resposta precisa ser um objeto com os campos pedidos')
+    if (!isObj(v)) p.grave(tx('a resposta precisa ser um objeto com os campos pedidos'))
     return new Leitor(isObj(v) ? v : {}, p)
   }
 
@@ -61,8 +63,8 @@ export class Leitor {
     const s = typeof v === 'string' ? v.trim() : typeof v === 'number' ? String(v) : ''
     if (s.length < min) {
       // Short is a limitation; empty, or next to nothing, is a missing answer.
-      if (s && s.length >= min / 3) this.p.leve(`${this.nome(k)}: curto demais; desenvolva`)
-      else this.p.grave(s ? `${this.nome(k)}: curto demais; desenvolva` : `falta ${this.nome(k)}`)
+      if (s && s.length >= min / 3) this.p.leve(tx`${this.nome(k)}: curto demais; desenvolva`)
+      else this.p.grave(s ? tx`${this.nome(k)}: curto demais; desenvolva` : tx`falta ${this.nome(k)}`)
     }
     return s
   }
@@ -90,7 +92,7 @@ export class Leitor {
     if (!texto || temas.some((t) => t.id === id)) return id
     const mesmoNome = temas.filter((t) => semForma(t.nome) === semForma(texto))
     if (mesmoNome.length === 1) return mesmoNome[0]!.id
-    this.p.leve(`${this.nome(k)}: “${texto.slice(0, 80)}” não identifica um tema; use só um destes: ${temas.map((t) => t.id).join(', ')}`)
+    this.p.leve(tx`${this.nome(k)}: “${texto.slice(0, 80)}” não identifica um tema; use só um destes: ${temas.map((t) => t.id).join(', ')}`)
     return id
   }
 
@@ -101,23 +103,22 @@ export class Leitor {
   }
 
   umDe<T extends string>(k: string, valores: readonly T[]): T {
-    const s = this.opcional(k)
-    const achado = valores.find((v) => v.toLowerCase() === s.toLowerCase())
-    if (!achado) this.p.grave(`${this.nome(k)}: use ${valores.join(', ')}`)
+    const achado = valorDe(this.opcional(k), valores)
+    if (!achado) this.p.grave(tx`${this.nome(k)}: use ${valores.map(tv).join(', ')}`)
     return achado ?? valores[0]!
   }
 
   textos(k: string, min = 0): string[] {
     const v = this.o[k]
     const list = Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && !!x.trim()).map((x) => x.trim()) : []
-    if (list.length < min) this.p.grave(`falta ${this.nome(k)}${min > 1 ? ` (ao menos ${min})` : ''}`)
+    if (list.length < min) this.p.grave(tx`falta ${this.nome(k)}${min > 1 ? tx` (ao menos ${min})` : ''}`)
     return list
   }
 
   lista(k: string, min = 0): Leitor[] {
     const v = this.o[k]
     const list = Array.isArray(v) ? v.filter(isObj) : []
-    if (list.length < min) this.p.grave(`falta ${this.nome(k)}${min > 1 ? ` (ao menos ${min})` : ''}`)
+    if (list.length < min) this.p.grave(tx`falta ${this.nome(k)}${min > 1 ? tx` (ao menos ${min})` : ''}`)
     return list.map((x, i) => new Leitor(x, this.p, `${this.nome(k)}[${i + 1}]`))
   }
 
@@ -132,7 +133,7 @@ export class Leitor {
       for (const m of [...p.graves, ...p.leves]) this.p.leve(m)
       if (!p.graves.length) out.push(v)
     }
-    if (lidos.length >= min && out.length < min) this.p.grave(`${this.nome(k)}: nenhum item pode ser usado como está`)
+    if (lidos.length >= min && out.length < min) this.p.grave(tx`${this.nome(k)}: nenhum item pode ser usado como está`)
     return out
   }
 
@@ -176,13 +177,13 @@ export const s = (description?: string): Schema => ({ type: 'string', ...(descri
 export const n = (description?: string): Schema => ({ type: 'integer', ...(description ? { description } : {}) })
 export const um = (valores: readonly string[], description?: string): Schema => ({
   type: 'string',
-  enum: [...valores],
+  enum: valores.map(tv),
   ...(description ? { description } : {})
 })
 export const arr = (items: Schema, description?: string): Schema => ({ type: 'array', items, ...(description ? { description } : {}) })
 /** Said in every list of excerpt ids: codes and excerpts sit side by side in
  *  the record, and a code is not evidence. */
-export const ID_EXCERTO = 'ID de excerto do registro, que começa com Q; nunca de código (C) nem de tema (T).'
+export const idExcerto = () => tx('ID de excerto do registro, que começa com Q; nunca de código (C) nem de tema (T).')
 /** An object schema; names in `opcionais` may be left out. */
 export const obj = (properties: Record<string, Schema>, opcionais: readonly string[] = []): Schema => ({
   type: 'object',

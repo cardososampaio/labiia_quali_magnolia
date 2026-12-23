@@ -1,0 +1,440 @@
+<!-- pagina: About and credits -->
+      <h1>About and credits</h1>
+      <p class="lead">What labiia_quali is, where it comes from, who made it, the license it is distributed under, and the third-party work it uses.</p>
+
+      <h2>What labiia_quali is</h2>
+      <p>labiia_quali is a program for analyzing qualitative data. With it, you import research materials such as interviews, focus groups, documents, and open-ended survey answers. Then you mark passages with codes, run queries, and produce tables and reports.</p>
+      <p>The program also includes thirteen lexical analyses, which count and compare the words in the texts. They help you explore the material, but they do not replace the researcher’s reading and interpretation.</p>
+      <p>labiia_quali runs on Windows and, in a test version, on Mac. Each project is stored in a <code>.qdpx</code> file, which follows the REFI-QDA standard. Several qualitative analysis programs use that standard to exchange projects with one another.</p>
+
+      <h2>Where it comes from</h2>
+      <p>labiia_quali is based on <strong>Magnolia</strong>, a free and open-source qualitative analysis program created and maintained by Cale Davis. Magnolia is copyright © 2026 Cale Davis. labiia_quali was built from it and works in Brazilian Portuguese, Spanish, and English.</p>
+      <p>The lexical analyses come from <strong>labiia_lex</strong>, created by Rafael Cardoso Sampaio. Through it, they also come from <strong>IRaMuTeQ</strong>, by Pierre Ratinaud, the source of the classification methods and the lemmatization dictionaries.</p>
+
+      <h2>Who made it</h2>
+      <p>This version and the lexical analyses are by <strong>Rafael Cardoso Sampaio</strong> (UFPE, labiia_lab), with contributions from Anderson Henrique, Dalson Figueiredo, Ian Batista, Leonardo Nascimento, and Nilton Sainz.</p>
+      <p>The program was written with the help of <strong>Claude</strong>, an artificial intelligence assistant from Anthropic. It may therefore contain errors. If a result looks strange, check it before using it in a study, and verify the analyses against your own reading of the data.</p>
+
+      <h2>License</h2>
+      <p>labiia_quali is distributed under the <strong>EUPL-1.2</strong>, the <em>European Union Public Licence</em>, version 1.2. It is a free software license created by the European Union. In plain language, it allows you to:</p>
+      <ul>
+        <li>use the program for any purpose, including commercially;</li>
+        <li>study how it works;</li>
+        <li>copy and distribute the program;</li>
+        <li>modify the program and distribute the modified version.</li>
+      </ul>
+      <p>In return, anyone who distributes a modified version must:</p>
+      <ul>
+        <li>distribute it under the EUPL-1.2 as well, or under a compatible license listed in the text of the EUPL itself;</li>
+        <li>make the source code of that version available;</li>
+        <li>keep the authorship and license notices already in the program.</li>
+      </ul>
+
+      <div class="cuidado">
+        <strong>No warranty</strong>
+        <p>The program comes with no warranty. It is offered as is, with no promise that it will work for your specific case.</p>
+      </div>
+
+      <div class="dica">
+        <strong>Full text</strong>
+        <p>To read the whole license, go to <strong>Help &gt; Licence</strong>. The <strong>Licence &amp; Attributions</strong> window has the button <strong>View full licence text</strong> and also shows the full list of credits.</p>
+      </div>
+
+      <h2>Credits</h2>
+
+      <p>The tables below list the third-party work used in the program. The column on the right shows the license of each item.</p>
+
+      <h3>Lexical analyses</h3>
+      <p>The lexical analyses come from labiia_lex and, through it, from IRaMuTeQ. The dictionaries and lexicons below come with the program. The methods were reimplemented from each author’s publications.</p>
+
+      <div class="tabela">
+        <table>
+          <caption>Work used in the lexical analyses</caption>
+          <thead>
+            <tr>
+              <th scope="col">Work</th>
+              <th scope="col">Role in labiia_quali</th>
+              <th scope="col">License</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>labiia_lex</td>
+              <td>The thirteen lexical analyses, their settings and figures, by Rafael Cardoso Sampaio (UFPE, labiia_lab)</td>
+              <td>GPL-3.0+</td>
+            </tr>
+            <tr>
+              <td>IRaMuTeQ</td>
+              <td>Scripts for the Reinert method (CHD), lemmatization dictionaries (pt, en, es), and compound expressions, by Pierre Ratinaud</td>
+              <td>GPL</td>
+            </tr>
+            <tr>
+              <td>Snowball</td>
+              <td>Stopword lists (pt, en, es)</td>
+              <td>BSD-3-Clause</td>
+            </tr>
+            <tr>
+              <td>OpLexicon</td>
+              <td>Portuguese polarity lexicon used by Sentiment, by Marlo Souza and Renata Vieira (PUCRS)</td>
+              <td>academic</td>
+            </tr>
+            <tr>
+              <td>ElhPolar</td>
+              <td>Spanish polarity lexicon used by Sentiment, by Xabier Saralegi and Iñaki San Vicente (Elhuyar Foundation)</td>
+              <td>LGPLLR</td>
+            </tr>
+            <tr>
+              <td>NRC Emotion Lexicon</td>
+              <td>Emotion lexicon used by Emotions (through syuzhet), by Saif M. Mohammad and Peter D. Turney</td>
+              <td>research</td>
+            </tr>
+            <tr>
+              <td>YAKE!</td>
+              <td>Keyword extraction method and its stopwords, by Campos, Mangaravite, Pasquali, Jorge, Nunes, and Jatowt (LIAAD / INESC TEC)</td>
+              <td>LGPL-3.0</td>
+            </tr>
+            <tr>
+              <td>LDAvis</td>
+              <td>Intertopic distance map and term relevance, by Carson Sievert and Kenneth Shirley (method)</td>
+              <td>MIT</td>
+            </tr>
+            <tr>
+              <td>bibliometrix</td>
+              <td>Axes and labels of the Thematic Map, by Massimo Aria and Corrado Cuccurullo (method)</td>
+              <td>GPL-3.0</td>
+            </tr>
+            <tr>
+              <td>Textometrica, Voyant Tools, Lexos</td>
+              <td>Connected concepts, word tree, and n-gram ideas brought in by labiia_lex (methods)</td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td>Gephi, ForceAtlas2</td>
+              <td>Layout of the text network (method)</td>
+              <td>GPL-3.0 / CDDL-1.0</td>
+            </tr>
+            <tr>
+              <td>python-louvain</td>
+              <td>Communities of the text network (method)</td>
+              <td>BSD-3-Clause</td>
+            </tr>
+            <tr>
+              <td>sigma.js, graphology</td>
+              <td>Drawing and interaction of the text network</td>
+              <td>MIT</td>
+            </tr>
+            <tr>
+              <td>OpenRefine</td>
+              <td>Methods that group spelling variants in Prepare corpus, reimplemented from the documentation</td>
+              <td>BSD-3-Clause</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="cuidado">
+        <strong>Commercial use of the NRC lexicon</strong>
+        <p>The NRC emotion lexicon is free for research and teaching. To use it in a commercial product, you need a license from the National Research Council Canada.</p>
+      </div>
+
+      <h3>R and R packages</h3>
+      <p>Word Cloud, CHD, Similarity Analysis, Emotions, and LDA Topics run in R, with the CRAN packages below. They are not included in the program: the installer or the program itself downloads them from CRAN, and each one has its own license.</p>
+
+      <div class="tabela">
+        <table>
+          <caption>R and the packages used by the analyses in R</caption>
+          <thead>
+            <tr>
+              <th scope="col">Work</th>
+              <th scope="col">Role in labiia_quali</th>
+              <th scope="col">License</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>R</td>
+              <td>Statistical computing environment, by the R Core Team</td>
+              <td>GPL-2 | GPL-3</td>
+            </tr>
+            <tr>
+              <td>ape</td>
+              <td>CHD dendrograms</td>
+              <td>GPL-2 | GPL-3</td>
+            </tr>
+            <tr>
+              <td>ca</td>
+              <td>Correspondence analysis (AFC)</td>
+              <td>GPL</td>
+            </tr>
+            <tr>
+              <td>cluster</td>
+              <td>CHD class statistics</td>
+              <td>GPL-2+</td>
+            </tr>
+            <tr>
+              <td>fmsb</td>
+              <td>Radar chart of the emotions</td>
+              <td>GPL-2+</td>
+            </tr>
+            <tr>
+              <td>ggwordcloud, ggplot2</td>
+              <td>Word Cloud</td>
+              <td>GPL-3, MIT</td>
+            </tr>
+            <tr>
+              <td>wordcloud</td>
+              <td>Word clouds of the CHD classes and the similarity graph</td>
+              <td>LGPL-2.1</td>
+            </tr>
+            <tr>
+              <td>igraph</td>
+              <td>Similarity graphs and layouts</td>
+              <td>GPL-2+</td>
+            </tr>
+            <tr>
+              <td>sna, intergraph, network</td>
+              <td>Drawing of the similarity graph</td>
+              <td>GPL-2+, GPL-3</td>
+            </tr>
+            <tr>
+              <td>irlba</td>
+              <td>CHD matrix decomposition</td>
+              <td>GPL-3</td>
+            </tr>
+            <tr>
+              <td>Matrix</td>
+              <td>CHD sparse matrices</td>
+              <td>GPL-2+</td>
+            </tr>
+            <tr>
+              <td>slam</td>
+              <td>LDA document-term matrix</td>
+              <td>GPL-2</td>
+            </tr>
+            <tr>
+              <td>textometry</td>
+              <td>CHD specificities (from the TXM software)</td>
+              <td>GPL-3+</td>
+            </tr>
+            <tr>
+              <td>topicmodels</td>
+              <td>LDA topic models, by Bettina Grün and Kurt Hornik</td>
+              <td>GPL-2</td>
+            </tr>
+            <tr>
+              <td>syuzhet</td>
+              <td>Emotions with the NRC lexicon, by Matthew Jockers</td>
+              <td>GPL-3</td>
+            </tr>
+            <tr>
+              <td>jsonlite</td>
+              <td>Data exchange between R and the program</td>
+              <td>MIT</td>
+            </tr>
+            <tr>
+              <td>png</td>
+              <td>Word Cloud image</td>
+              <td>GPL-2 | GPL-3</td>
+            </tr>
+            <tr>
+              <td>RColorBrewer</td>
+              <td>Color palettes</td>
+              <td>Apache-2.0</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>AI analyses</h3>
+      <p>Thematic analysis follows the ATR skill, distributed unchanged; Content analysis adapts the system prompt of the acR package. The AI services are reached with code from the Escrita Acadêmica extension. See <a href="analises-ia.html">AI analyses</a>.</p>
+
+      <div class="tabela">
+        <table>
+          <caption>Work and libraries used in the AI analyses</caption>
+          <thead>
+            <tr>
+              <th scope="col">Work</th>
+              <th scope="col">Role in labiia_quali</th>
+              <th scope="col">License</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Análise Temática Reflexiva 2.0.0</td>
+              <td>Skill by Rafael Cardoso Sampaio / labiia-lab that guides the Thematic analysis (phases F0 to F6). Distributed unchanged; its scripts for checking quotations and auditing were rewritten in Rust, under the same license</td>
+              <td>CC BY 4.0</td>
+            </tr>
+            <tr>
+              <td>acR 0.6.1</td>
+              <td>System prompt and unit statuses of the Content analysis. Henrique, A. (2026). <em>acR: Análise de Conteúdo em R</em>. R package, version 0.6.1. Centro de Estudos da Metrópole (CEM-Cepid), Universidade de São Paulo</td>
+              <td>MIT</td>
+            </tr>
+            <tr>
+              <td>Escrita Acadêmica</td>
+              <td>Extension by Rafael Cardoso Sampaio: the way the program talks to ChatGPT, OpenAI, Anthropic, Gemini, OpenRouter, OpenCode Go, and Ollama</td>
+              <td>MIT</td>
+            </tr>
+            <tr>
+              <td>keyring</td>
+              <td>Keeps the API keys and the ChatGPT sign-in in the system’s credential vault</td>
+              <td>MIT / Apache-2.0</td>
+            </tr>
+            <tr>
+              <td>ring</td>
+              <td>Hashes and signature checks for the ChatGPT sign-in</td>
+              <td>Apache-2.0 and ISC</td>
+            </tr>
+            <tr>
+              <td>fancy-regex, regex</td>
+              <td>Text patterns for the ATR audit and the anonymization</td>
+              <td>MIT; MIT / Apache-2.0</td>
+            </tr>
+            <tr>
+              <td>pulldown-cmark</td>
+              <td>Reads the Markdown of the AI results to write them as Word files</td>
+              <td>MIT</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>The program’s libraries</h3>
+      <p>Libraries are ready-made pieces of software used to build the program. The full license text of each one comes with labiia_quali.</p>
+
+      <div class="tabela">
+        <table>
+          <caption>Libraries included in the program</caption>
+          <thead>
+            <tr>
+              <th scope="col">Work</th>
+              <th scope="col">Role in labiia_quali</th>
+              <th scope="col">License</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Tauri</td>
+              <td>Desktop runtime (with Magnolia’s core in Rust)</td>
+              <td>MIT / Apache-2.0</td>
+            </tr>
+            <tr>
+              <td>React</td>
+              <td>Interface library</td>
+              <td>MIT</td>
+            </tr>
+            <tr>
+              <td>TipTap</td>
+              <td>Rich-text editor for memos</td>
+              <td>MIT</td>
+            </tr>
+            <tr>
+              <td>PDF.js</td>
+              <td>PDF display</td>
+              <td>Apache-2.0</td>
+            </tr>
+            <tr>
+              <td>mammoth</td>
+              <td>Import of Word documents (.docx)</td>
+              <td>BSD-2-Clause</td>
+            </tr>
+            <tr>
+              <td>rtf-parser, rtf-to-html</td>
+              <td>Import of RTF documents</td>
+              <td>ISC</td>
+            </tr>
+            <tr>
+              <td>heic-decode (libheif-js)</td>
+              <td>Reading of HEIC / HEIF images</td>
+              <td>ISC, LGPL-3.0</td>
+            </tr>
+            <tr>
+              <td>utif</td>
+              <td>Reading of TIFF images</td>
+              <td>MIT</td>
+            </tr>
+            <tr>
+              <td>pngjs</td>
+              <td>Reading and writing of PNG images</td>
+              <td>MIT</td>
+            </tr>
+            <tr>
+              <td>mp4box</td>
+              <td>Reading of video files</td>
+              <td>BSD-3-Clause</td>
+            </tr>
+            <tr>
+              <td>music-metadata</td>
+              <td>Audio metadata</td>
+              <td>MIT</td>
+            </tr>
+            <tr>
+              <td>SheetJS (xlsx)</td>
+              <td>Import of surveys from spreadsheets</td>
+              <td>Apache-2.0</td>
+            </tr>
+            <tr>
+              <td>JSZip</td>
+              <td>Reading and writing of QDPX projects</td>
+              <td>MIT</td>
+            </tr>
+            <tr>
+              <td>yauzl</td>
+              <td>Reading of large project files</td>
+              <td>MIT</td>
+            </tr>
+            <tr>
+              <td>fast-xml-parser</td>
+              <td>Reading of the XML in QDPX projects and codebooks</td>
+              <td>MIT</td>
+            </tr>
+            <tr>
+              <td>marked, tiptap-markdown</td>
+              <td>Markdown display</td>
+              <td>MIT</td>
+            </tr>
+            <tr>
+              <td>diff</td>
+              <td>Comparison of project copies when merging</td>
+              <td>BSD-3-Clause</td>
+            </tr>
+            <tr>
+              <td>uuid</td>
+              <td>Identifiers for codes and sources</td>
+              <td>MIT</td>
+            </tr>
+            <tr>
+              <td>react-resizable-panels</td>
+              <td>Resizable panels</td>
+              <td>MIT</td>
+            </tr>
+            <tr>
+              <td>Zustand</td>
+              <td>State management</td>
+              <td>MIT</td>
+            </tr>
+            <tr>
+              <td>Lucide</td>
+              <td>Icon set</td>
+              <td>ISC</td>
+            </tr>
+            <tr>
+              <td>Node.js</td>
+              <td>Runs the lexical analyses, in a built-in helper program</td>
+              <td>MIT</td>
+            </tr>
+            <tr>
+              <td>DejaVu Sans</td>
+              <td>Font of the lexical analysis figures</td>
+              <td>Bitstream Vera</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="dica">
+        <strong>All the credits</strong>
+        <p>The full list of attributions is under <strong>Help &gt; Licence</strong>: click <strong>View full attributions</strong>.</p>
+      </div>
+
+      <h2>Version of this manual</h2>
+      <p>This manual describes version <strong>0.5.0</strong> of labiia_quali, for Windows and for Mac (test version).</p>

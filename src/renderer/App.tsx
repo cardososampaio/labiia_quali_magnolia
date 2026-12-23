@@ -88,8 +88,10 @@ import { aiProjectOpened, aiProjectOpenFailed } from './labiia/ai/ai-runs-store'
 import { openAiResults } from './labiia/ai/ai-runs-store' // labiia_quali
 import { checkAiSaveSkipped } from './labiia/ai/ai-save-notice' // labiia_quali
 import { openCodeHistory } from './labiia/code-history-store' // labiia_quali
+import { backToLastSaved, closingWithoutSaving, projectOpenedAsSaved, savedByThePerson } from './labiia/last-saved' // labiia_quali
 import { StartMenu } from './components/Toolbar/StartMenu'
 import { StatusBar } from './components/StatusBar'
+import { QuickCoding } from './components/QuickCoding/QuickCoding' // labiia_quali
 import labiiaIconUrl from './assets/labiia-icon.png'
 import { PRODUCT_NAME } from './labiia/config'
 import { emptySaveAllowed, noteBulkReset, noteStateMatchesFile } from './stores/empty-save-guard'
@@ -722,6 +724,7 @@ function App() {
     // The new file is empty, and so is the project now.
     noteStateMatchesFile()
     startUndoAfresh()
+    projectOpenedAsSaved() // labiia_quali
     window.api.trackRecentProject(projectName, filePath)
   }, [projectStore, documentStore, codeStore, tagStore, queryStore, logbookStore, memoStore, cancelPendingAutoSave])
 
@@ -833,6 +836,7 @@ function App() {
       useProjectStore.getState().markClean()
       noteStateMatchesFile()
       startUndoAfresh()
+      projectOpenedAsSaved() // labiia_quali
       setMissingBinaries(data.missingBinaries ?? [])
       useProjectStore.getState().setNewerFormat(data.newerFormat?.savedBy ?? null)
       setNotKept(data.notKept ?? null)
@@ -863,6 +867,7 @@ function App() {
         useProjectStore.getState().createNewProject()
         noteStateMatchesFile()
         startUndoAfresh()
+        projectOpenedAsSaved() // labiia_quali
         setNotKept(null)
         setMissingBinaries([])
       } else if (emptySaveWasAllowed) {
@@ -910,7 +915,7 @@ function App() {
   // that sets it) so it's in scope above handleSaveProject's definition.
   const pendingAutoCheckOutRef = useRef<Promise<void> | null>(null)
 
-  const handleSaveProject = useCallback((opts: { quiet?: boolean } = {}): Promise<SaveOutcome> => queueSave(async (): Promise<SaveOutcome> => {
+  const handleSaveProject = useCallback((opts: { quiet?: boolean; byThePerson?: boolean } = {}): Promise<SaveOutcome> => queueSave(async (): Promise<SaveOutcome> => {
     // One save at a time (see save-queue.ts), each collecting the project
     // when its turn comes. And read the store afresh rather than from this
     // render: a save queued behind another may run after the first save of
@@ -973,6 +978,7 @@ function App() {
         sourceContents: useDocumentStore.getState().sourceContents,
         filePath: projectStore.filePath ?? undefined,
         userName: usePreferencesStore.getState().userName.trim() || undefined,
+        byThePerson: opts.byThePerson, // labiia_quali: closing without saving goes back to this save
         allowEmpty: emptySaveAllowed()
       })
     } catch (err) {
@@ -1013,6 +1019,7 @@ function App() {
       void checkAiSaveSkipped(result) // labiia_quali: AI analysis files the save left out
       // Edited while it was writing: still unsaved, so save again soon.
       if (!projectStore.markSavedAt(generation)) armAutoSaveRef.current()
+      if (opts.byThePerson || !hadFilePath) savedByThePerson() // labiia_quali
       // Freshly-imported binaries are now embedded in the .qdpx: graduate their
       // transient overlay handles to durable archive handles so playback no
       // longer depends on the in-memory import overlay surviving.
@@ -1114,6 +1121,7 @@ function App() {
       projectStore.setFilePath(result)
       void checkAiSaveSkipped(result) // labiia_quali: AI analysis files the save left out
       if (!projectStore.markSavedAt(generation)) armAutoSaveRef.current()
+      savedByThePerson() // labiia_quali
       useDocumentStore.getState().promoteImportedBinariesToArchive()
       window.api.trackRecentProject(useProjectStore.getState().name, result)
       // Save As always targets a fresh destination path, so — same
@@ -1141,6 +1149,7 @@ function App() {
     return false
   }, [t])
 
+  const handleSaveProjectAsRef = useLatest(handleSaveProjectAs) // labiia_quali: for the close handler, registered once
   // Leaving a project that has no file yet, with work in it: offer Save
   // As, and failing that, ask before it's lost (nothing else would keep
   // it: there's no file for the autosave or the close to write). True to
@@ -1234,6 +1243,7 @@ function App() {
       // someone else, now stale for what's on screen.
       projectStore.setCheckoutMarker(null)
       if (!projectStore.markSavedAt(generation)) armAutoSaveRef.current()
+      savedByThePerson() // labiia_quali
       documentStore.promoteImportedBinariesToArchive()
       window.api.trackRecentProject(projectStore.name, result)
     }
@@ -1393,6 +1403,8 @@ function App() {
   // current closure — used for event-driven flushes like memo Save&Close.
   const saveProjectRef = useRef(handleSaveProject)
   useEffect(() => { saveProjectRef.current = handleSaveProject }, [handleSaveProject])
+  // labiia_quali: Save in a memo's window saves the project, at the researcher's request.
+  const memoSaveRef = useRef(() => saveProjectRef.current({ byThePerson: true }))
 
   // Eager-persist after an import: an imported file must become part of the
   // .qdpx immediately, not 2 seconds later when autosave happens to fire
@@ -1768,7 +1780,7 @@ function App() {
           void handleOpenProject()
           break
         case 'save-project':
-          void handleSaveProject()
+          void handleSaveProject({ byThePerson: true })
           break
         case 'save-project-as':
           handleSaveProjectAs().catch((err: unknown) => setSaveFailure(errorMessage(err)))
@@ -1778,6 +1790,10 @@ function App() {
           break
         case 'show-diagnostics':
           setShowDiagnostics(true)
+          break
+        case 'open-support': // labiia_quali
+          requestPreferencesCategory('support')
+          useDocumentStore.getState().openToolTab(PREFERENCES_TAB_ID)
           break
         case 'open-preferences':
           useDocumentStore.getState().openToolTab(PREFERENCES_TAB_ID)
@@ -1888,11 +1904,11 @@ function App() {
     } else if (projectStore.name && !isUntitledName(projectStore.name)) {
       name = projectStore.name
     }
-    const dirty = projectStore.isDirty ? ' — Edited' : ''
+    const dirty = projectStore.isDirty ? ` — ${t('native.labiia.editedMark')}` : '' // labiia_quali: in the interface's language
     document.title = `${name}${dirty} — ${PRODUCT_NAME}` // labiia_quali
   }, [projectStore.name, projectStore.filePath, projectStore.isDirty, t])
 
-  useMemoWindowMessages(saveProjectRef)
+  useMemoWindowMessages(memoSaveRef)
 
   useAnalysisMessages(openAnalysis, openSavedAnalysis)
 
@@ -1926,12 +1942,24 @@ function App() {
         // other: never written. Nothing is lost by not writing: the project
         // before was saved as the load began, and nothing in the new one
         // has been edited yet.
-        if (!loadInProgressRef.current) {
+        // labiia_quali: closing without saving puts the project back as last saved by the researcher.
+        if (!loadInProgressRef.current && (await closingWithoutSaving())) {
+          loadInProgressRef.current = true // no save starts from here on
+          await savesSettled()
+          const failed = await backToLastSaved()
+          if (failed) {
+            loadInProgressRef.current = false
+            armAutoSaveRef.current()
+            window.api.cancelFlush()
+            await window.api.showMessage(failed, 'warning')
+            return
+          }
+        } else if (!loadInProgressRef.current) {
           // A save under way finishes first, so this one comes after it.
           await savesSettled()
           let ps = useProjectStore.getState()
           // No file to write it to: ask (Save As, or close and lose it).
-          if (ps.isDirty && !ps.filePath && projectHasContent() && !(await askAboutUntitledRef.current(true))) {
+          if (ps.isDirty && !ps.filePath && projectHasContent() && !(await handleSaveProjectAsRef.current())) { // labiia_quali: Yes to saving was already answered; asks only where
             window.api.cancelFlush()
             return
           }
@@ -2006,6 +2034,7 @@ function App() {
       })
       noteStateMatchesFile()
       startUndoAfresh()
+      projectOpenedAsSaved() // labiia_quali
       window.api.trackRecentProject(projectName, filePath)
     })
     return unsub
@@ -2556,7 +2585,7 @@ function App() {
       <SaveFailedAlert
         error={saveFailure}
         open={saveFailureOpen}
-        onRetry={() => saveProjectRef.current()}
+        onRetry={() => saveProjectRef.current({ byThePerson: true })}
         onSaveAs={() => handleSaveProjectAs().catch((err: unknown) => setSaveFailure(errorMessage(err)))}
         onClose={() => setSaveFailureOpen(false)}
       />
@@ -2676,7 +2705,8 @@ function App() {
           }}
         />
       )}
-      {/* labiia_quali: show save state along the bottom. */}
+      {/* labiia_quali: coding without dragging, then the save state along the bottom. */}
+      <QuickCoding />
       <StatusBar />
       {/* labiia_quali: Help → Program diagnostics, and the notice when a part did not start. */}
       <LabiiaDiagnostics />

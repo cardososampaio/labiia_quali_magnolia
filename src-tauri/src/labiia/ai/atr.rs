@@ -320,6 +320,7 @@ pub fn auditar_in(data_dir: &Path, params: &Value) -> Result<Value, String> {
         respostas: read("respostas")?,
         // The program writes the result itself, below.
         output: None,
+        idioma: params.get("idioma").and_then(Value::as_str).map(str::to_string),
     };
     let outcome = labiia_atr::auditar(subcomando, &args, &dir)?;
     let mut reply = json!({ "exit_code": outcome.exit_code, "resumo": audit_summary(subcomando, &outcome.json) });

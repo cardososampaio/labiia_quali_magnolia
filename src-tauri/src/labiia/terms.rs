@@ -7,6 +7,7 @@ use serde_json::Value;
 
 const TERMS: &[(&str, &str)] = &[
     ("en", include_str!("../../../src/renderer/locales/labiia/en.json")),
+    ("es", include_str!("../../../src/renderer/locales/labiia/es.json")),
     ("pt-BR", include_str!("../../../src/renderer/locales/labiia/pt-BR.json")),
 ];
 

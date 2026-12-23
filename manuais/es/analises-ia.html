@@ -1,0 +1,262 @@
+<!-- pagina: Análisis con IA -->
+      <h1>Análisis con IA</h1>
+      <p class="lead">En la pestaña <strong>IA</strong>, labiia_quali se comunica directamente con un servicio de inteligencia artificial y hace dos análisis de tu material: el <strong>Análisis temático</strong> y el <strong>Análisis de contenido</strong>. Los resultados quedan guardados en el proyecto y se convierten en propuestas de códigos y codificaciones, que apruebas o rechazas una por una.</p>
+
+      <div class="cuidado">
+        <strong>Antes de empezar</strong>
+        <p>El texto de los documentos que elijas se <strong>envía al servicio de IA</strong> que conectes. Lee la sección <a href="#privacidade">Privacidad</a> antes de usar material sensible. La IA se equivoca: lee los resultados y cada fragmento antes de aprobar una propuesta. La interpretación y la responsabilidad del análisis siguen siendo de quien investiga.</p>
+      </div>
+
+      <h2>La pestaña IA</h2>
+      <p>La pestaña tiene tres grupos:</p>
+      <ul>
+        <li><strong>Análisis con IA:</strong> <span class="botao-ui f-analises">Análisis temático</span> y <span class="botao-ui f-analises">Análisis de contenido</span>;</li>
+        <li><strong>Conexiones:</strong> <span class="botao-ui">Conexiones de IA</span>, donde inicias sesión en ChatGPT o guardas las claves de los servicios;</li>
+        <li><strong>Resultados:</strong> <span class="botao-ui">Resultados de IA</span>, con el avance y los archivos de cada análisis, y <span class="botao-ui">Asistencia de IA</span>, donde están las propuestas para aprobar o rechazar.</li>
+      </ul>
+      <p>Los análisis se guardan en el archivo del proyecto. Por eso, <strong>guarda el proyecto antes</strong> de ejecutar el primero. Solo se ejecuta un análisis con IA a la vez.</p>
+
+      <h2 id="conexoes">Conexiones de IA</h2>
+      <p>Haz clic en <span class="botao-ui">Conexiones de IA</span>. La ventana muestra una tarjeta para cada servicio, con el estado <strong>Conectado</strong> o <strong>No conectado</strong>. Necesitas al menos un servicio conectado.</p>
+      <figure class="tela">
+        <img src="imagens/conexoes-de-ia.png" alt="Conexiones de IA: cada tarjeta es un servicio de IA que se puede conectar al programa." loading="lazy">
+        <figcaption>Conexiones de IA: cada tarjeta es un servicio de IA que se puede conectar al programa.</figcaption>
+      </figure>
+
+      <h3>ChatGPT, con tu plan</h3>
+      <p>Usa el plan de ChatGPT que ya tienes, sin clave de API.</p>
+      <ol class="passos">
+        <li>
+          <strong>Inicia sesión en ChatGPT</strong>
+          <p>En la tarjeta de ChatGPT, haz clic en <span class="botao-ui">Continue with ChatGPT</span>. El navegador abre la página de inicio de sesión de OpenAI.</p>
+        </li>
+        <li>
+          <strong>Autoriza y vuelve al programa</strong>
+          <p>Entra con tu cuenta y autoriza el acceso. La página avisa que puedes cerrar la pestaña. En labiia_quali aparece el aviso <strong>Estás usando tu plan de ChatGPT</strong>; haz clic en <span class="botao-ui">Entendido</span>.</p>
+        </li>
+      </ol>
+      <p>Lo que usan los análisis se descuenta de tu plan de ChatGPT. El botón <span class="botao-ui">Gestionar uso</span> abre la configuración de uso de tu cuenta. En el plan Plus, el límite de 5 horas se comparte con los demás usos de ChatGPT. Para desconectarte, haz clic en <span class="botao-ui">Cerrar sesión</span>.</p>
+
+      <h3>Servicios con clave de API</h3>
+      <p>OpenAI, Anthropic, Google Gemini, OpenRouter y OpenCode Go funcionan con una <strong>clave de API</strong>, que creas en el sitio del servicio. El uso lo cobra el servicio, según la cuenta que tengas ahí.</p>
+      <ol class="passos">
+        <li>
+          <strong>Pega la clave</strong>
+          <p>En la tarjeta del servicio, pega la clave en el campo y haz clic en <span class="botao-ui">Guardar</span>.</p>
+        </li>
+        <li>
+          <strong>Prueba la conexión</strong>
+          <p>Haz clic en <span class="botao-ui">Probar</span>. Si todo sale bien, aparece <strong>La conexión funciona.</strong> Si no, el mensaje dice el motivo, por ejemplo, que el servicio no aceptó la clave.</p>
+        </li>
+      </ol>
+      <p>Las claves y el inicio de sesión de ChatGPT quedan en el <strong>almacén de credenciales del sistema</strong>: en Windows, el Administrador de credenciales; en Mac, el Llavero (Keychain). Nunca van al archivo del proyecto, a los informes ni a los registros del programa. Para borrar una clave, haz clic en <span class="botao-ui">Quitar</span>.</p>
+      <div class="dica">
+        <strong>Consejo</strong>
+        <p>En Mac, el sistema puede pedir la contraseña de la computadora para que labiia_quali use el Llavero, sobre todo después de instalar una versión nueva del programa. Autorízalo para que la conexión funcione.</p>
+      </div>
+
+      <h3>OpenCode Go (experimental)</h3>
+      <p>OpenCode Go aparece con la etiqueta <strong>experimental</strong>. El plan Go está pensado para agentes de programación, y el servicio puede bloquear una clave que se use para otros fines. Si <strong>"Extra Usage"</strong> está activado en tu cuenta de OpenCode, el uso que pase del límite del plan se cobra de tu saldo. La tarjeta muestra el uso del plan (5 horas, semana y mes); haz clic en <span class="botao-ui">Actualizar uso</span> para ver los números más recientes.</p>
+
+      <h3>Ollama, en tu computadora o en tu red</h3>
+      <p>Ollama ejecuta modelos de IA en la propia computadora o en otra computadora de tu red, sin clave. En <strong>Dirección</strong>, deja <code>http://127.0.0.1:11434</code> (la propia computadora) o escribe la dirección donde se ejecuta Ollama, que empieza con <code>http://</code> o <code>https://</code>, y guarda. Los modelos pequeños o locales suelen cometer errores al usar herramientas en análisis largos.</p>
+
+      <h2 id="idioma">En qué idioma se hace el análisis</h2>
+      <p>El análisis temático y el análisis de contenido se hacen en el idioma que tiene la interfaz cuando los creas: portugués, español o inglés. Esto vale para el método, las instrucciones al modelo, los nombres de los códigos y de los temas, el informe y el dosier. El idioma queda registrado en el análisis. Si cambias el idioma del programa y reanudas un análisis detenido, este continúa en el idioma en que empezó. Los análisis creados antes de la versión 0.5.0 continúan en portugués.</p>
+      <p><strong>Las citas nunca se traducen:</strong> salen como están en el documento. Con entrevistas en portugués y el programa en español, el informe sale en español, con los testimonios en portugués.</p>
+      <p>Para hacer un análisis en otro idioma, cambia el <strong>Idioma</strong> en las <a href="interface.html#preferencias">Preferencias</a>, abre de nuevo el programa y crea el análisis.</p>
+
+      <div class="cuidado">
+        <strong>El método en español y en inglés</strong>
+        <p>El método del análisis temático se escribió en portugués. Las versiones en español y en inglés son traducciones hechas para labiia_quali y son nuevas. Lee los resultados con más cuidado. Si tienes dudas sobre el método, vale el original en portugués.</p>
+      </div>
+
+      <h2 id="tematica">Análisis temático</h2>
+      <p>El <span class="botao-ui f-analises">Análisis temático</span> hace un <strong>Análisis Temático Reflexivo</strong> que sigue la skill ATR (un conjunto de instrucciones para la IA), del labiia-lab, en las fases F0 a F6: decisiones de método, familiarización, códigos, temas candidatos, revisión, definición de los temas e informe. El análisis se ejecuta de principio a fin sin detenerse a preguntarte nada. Si el modelo hace alguna pregunta a mitad de camino, el programa le responde que siga con la mejor opción y la registre.</p>
+
+      <h3>Cómo ejecutarlo</h3>
+      <ol class="passos">
+        <li>
+          <strong>Abre la pantalla del análisis</strong>
+          <p>En la pestaña IA, haz clic en <span class="botao-ui f-analises">Análisis temático</span>.</p>
+        </li>
+        <li>
+          <strong>Escribe la pregunta</strong>
+          <p>En <strong>Pregunta u objetivo de la investigación</strong>, di qué quieres que responda el análisis.</p>
+        </li>
+        <li>
+          <strong>Elige el corpus</strong>
+          <p>En <strong>¿Qué analizar?</strong>, elige <strong>Documentos</strong> (todos, o solo algunos, en <strong>Limitar a los documentos (opcional)</strong>) o <strong>Códigos</strong> (los fragmentos de los códigos elegidos; marca <strong>Incluir subcódigos</strong> para sumar los fragmentos de los subcódigos). La pantalla muestra cuántos documentos y alrededor de cuántas palabras van al análisis.</p>
+        </li>
+        <li>
+          <strong>Da contexto (opcional)</strong>
+          <p>En <strong>Contexto e instrumento de recolección</strong>, cuenta quiénes son los participantes y cómo se recolectó el material, o adjunta un archivo, como la guía de la entrevista: Word (<code>.docx</code>), PDF, <code>.odt</code>, <code>.rtf</code>, <code>.txt</code> o <code>.md</code>. De Word y de PDF va solo el texto, de hasta 200 KB; un PDF escaneado sin texto debe pasar antes por un reconocimiento de texto (OCR), y un archivo en el formato antiguo de Word (<code>.doc</code>) se debe guardar como <code>.docx</code>. <strong>Este texto y el adjunto van al servicio tal como están, sin anonimizar</strong>, aunque esté marcada la opción <strong>Anonimizar la salida</strong>: no escribas ahí nombres que no puedan salir de tu computadora.</p>
+        </li>
+        <li>
+          <strong>Elige la profundidad y el modelo</strong>
+          <p>En <strong>Profundidad</strong>, <strong>Esencial</strong> es más corta y <strong>Profunda</strong> es más completa y tarda más. En <strong>Servicio y modelo</strong>, elige el servicio, el modelo y el <strong>Esfuerzo de razonamiento</strong>, de <strong>Bajo</strong> a <strong>Máximo</strong>. Si el modelo elegido no acepta el Máximo, el programa usa el Extra alto. El esfuerzo ya viene en <strong>Alto</strong>, que es lo recomendado para el primer análisis temático: el Extra alto profundiza la codificación, pero puede tardar varias veces más. La opción <strong>Elegir el modelo de los evaluadores independientes</strong> ya viene marcada. Los evaluadores independientes son el analista rival, el cuestionamiento, el guardián de la experiencia, la evaluación de adecuación y la evaluación de los puntos de control. Usan el mismo servicio y modelo que el analista principal, con esfuerzo <strong>Alto</strong>: así el análisis es más rápido y el analista principal conserva el esfuerzo elegido. Puedes cambiar el modelo o el esfuerzo; un modelo distinto hace más independiente la evaluación. Si desmarcas la opción, los evaluadores usan el modelo y el esfuerzo del analista principal. La decisión final sobre cada tema (mantener, revisar, fusionar o abandonar) es del analista principal. El modelo y el esfuerzo de cada evaluador quedan registrados en el dosier del análisis.</p>
+        </li>
+        <li>
+          <strong>Decide sobre la anonimización y ejecuta</strong>
+          <p>Marca o no <strong>Anonimizar la salida</strong> (consulta <a href="#privacidade">Privacidad</a>). Si no la marcas, declaras que los nombres del corpus ya son seudónimos o que tienes autorización para mantenerlos. Haz clic en <span class="botao-ui">Ejecutar</span>.</p>
+        </li>
+      </ol>
+      <p>Antes de comenzar, la ventana <strong>Antes de ejecutar</strong> muestra el servicio, el modelo, el número de palabras y un rango de llamadas (solicitudes al modelo) y de tiempo, por ejemplo «Llamadas aproximadas: 37 a 67» y «Tiempo aproximado: 17 a 38 minutos; depende del servicio». El rango crece con el tamaño del corpus y con la profundidad. El análisis suele tardar bastante y consumir muchos créditos o buena parte del plan; la estimación es aproximada. La primera vez que usas cada servicio, el aviso <strong>Envío del corpus</strong> recuerda que el texto se le va a enviar.</p>
+
+      <h3>Cómo conduce el programa el análisis</h3>
+      <p>El programa conduce el análisis paso a paso, en el orden del método, y le pide al modelo solo la interpretación de cada paso. Cada solicitud abre una conversación nueva, con el material que ese paso necesita. Así el análisis no depende de que el modelo recuerde el método, y el modelo no pierde tiempo leyendo y escribiendo archivos. No hay un número mínimo de citas ni de temas.</p>
+      <ul>
+        <li><strong>Corpus completo.</strong> El programa divide el corpus en bloques de unos 9.000 caracteres, siempre en líneas completas y, en encuestas y códigos, sin cortar una respuesta ni un fragmento. Todos los bloques se leen en la familiarización (F1), se codifican (F2) y se releen con los temas revisados (F4). Para dar por hecho que un bloque no tiene material para la pregunta, hace falta una segunda lectura, a cargo de un evaluador que no conoce la primera decisión.</li>
+        <li><strong>Citas comprobadas al momento.</strong> Cada fragmento se busca en el documento en cuanto el modelo lo entrega. Lo que no se encuentra palabra por palabra vuelve para corregirse y, si sigue igual, queda en el registro como paráfrasis: no sostiene ningún tema ni aparece como cita. En el informe, el modelo solo indica qué fragmento quiere usar; quien escribe la cita y su lugar de origen es el programa.</li>
+        <li><strong>Punto de control de cada fase.</strong> Un evaluador que no vio la conversación del analista le pone una nota a cada criterio del método, y el programa calcula el resultado. Un punto frágil o insuficiente se corrige una vez, y lo que era insuficiente se evalúa de nuevo. El análisis sigue aunque la fase no pase la evaluación, pero entonces el informe y el dosier dicen que no está completa y por qué.</li>
+        <li><strong>Analista rival separado.</strong> El analista rival hace su propia lectura, codificación y temas al mismo tiempo que el analista principal, sin ver nada de este salvo la constitución analítica (el documento con las decisiones de método de la fase F0). El analista principal recibe el mapa del rival solo después de que se cuestionaron sus propios temas. El programa registra esta separación en <code>programa/trilha-independencia.md</code>.</li>
+        <li><strong>Varias solicitudes a la vez.</strong> Los bloques se trabajan en paralelo, hasta seis solicitudes por vez (en Ollama, una). Mientras se evalúa un punto de control, ya empieza el paso siguiente; si la evaluación cambia algo de lo que ese paso recibió, el paso se rehace con el texto corregido. Esto acorta el análisis, pero gasta más rápido el límite de uso del plan. Si el servicio rechaza solicitudes por exceso, el programa espera y lo intenta de nuevo; si es el límite del plan, el análisis se detiene y se puede reanudar.</li>
+        <li><strong>Dosier.</strong> El programa arma el dosier a partir de lo que ocurrió: modelos, pasos y duración, puntos de control, cobertura, citas y alertas de la auditoría con las respuestas del modelo.</li>
+      </ul>
+      <p>Esto vale para los análisis temáticos creados a partir de la versión 0.4.3. Un análisis creado antes conserva las reglas con las que empezó, incluso al reanudarlo.</p>
+      <p>Cuando termina, el análisis deja en la carpeta <code>saida</code> («salida») el informe final (<code>06-relatorio-final.md</code>) y el dosier de auditoría (<code>07-dossie-de-auditoria.md</code>), además del registro de evidencias y de la comprobación de cada cita contra el texto de los documentos.</p>
+
+      <h2 id="conteudo">Análisis de contenido</h2>
+      <p>El <span class="botao-ui f-analises">Análisis de contenido</span> clasifica el material <strong>párrafo por párrafo</strong> en un libro de categorías. Cada párrafo se clasifica <strong>tres veces</strong>, en llamadas independientes, y la categoría elegida por la <strong>mayoría</strong> (al menos dos de las tres) se convierte en una propuesta de codificación. Cuando las tres respuestas son distintas, el párrafo queda sin mayoría y no genera propuesta. Las instrucciones que recibe el modelo son una adaptación de las del paquete acR, de Anderson Henrique.</p>
+
+      <h3>Qué cuenta como párrafo</h3>
+      <ul>
+        <li><strong>Textos, transcripciones y notas:</strong> cada línea con texto es un párrafo. Las líneas vacías y las que solo tienen el nombre de quien habla (como <code>Entrevistadora:</code>) quedan fuera.</li>
+        <li><strong>PDF:</strong> un párrafo es un bloque separado por una línea en blanco. <strong>Un PDF sin ninguna línea en blanco se analiza entero, como una sola unidad</strong>, y la pantalla avisa qué PDF están en ese caso.</li>
+        <li><strong>Encuestas (cuestionarios):</strong> cada respuesta es una unidad.</li>
+        <li><strong>Códigos:</strong> si eliges analizar códigos, entran solo los párrafos que están dentro de los fragmentos codificados.</li>
+      </ul>
+
+      <h3>De dónde vienen las categorías</h3>
+      <p>En <strong>Categorías</strong>, elige uno de los dos caminos:</p>
+      <ul>
+        <li><strong>Usar el libro de códigos del proyecto.</strong> En <strong>Códigos que serán categorías</strong>, haz clic en <span class="botao-ui">Elegir códigos</span>. La descripción de cada código es la definición de la categoría; los fragmentos ya codificados con él sirven de ejemplos positivos, y los fragmentos de los códigos hermanos, de ejemplos negativos. Los códigos sin descripción quedan fuera, a menos que escribas la descripción o hagas clic en <span class="botao-ui">Redactar definiciones con la IA</span> y apruebes el borrador (se guarda en la descripción del código y se puede deshacer). Los párrafos que ya tienen el código no se proponen de nuevo.</li>
+        <li><strong>Construir las categorías con la IA.</strong> La IA lee una muestra de hasta 60 párrafos y escribe un libro con 2 a 12 categorías. El programa prueba ese libro con hasta 30 párrafos, y la IA revisa las definiciones antes de la clasificación completa. Las categorías nuevas llegan como propuestas de códigos nuevos.</li>
+      </ul>
+      <p>En <strong>Categorías por párrafo</strong>, elige <strong>Una (excluyentes)</strong> o <strong>Varias (múltiples)</strong>. Con varias, queda cada categoría que aparece en al menos dos de las tres rondas. Escribe la pregunta, elige el servicio y el modelo, decide sobre la anonimización y haz clic en <span class="botao-ui">Ejecutar</span>.</p>
+      <p>Al terminar, el análisis crea <code>classificacoes.csv</code>, el libro de categorías y un informe que dice en qué se diferencia el programa de acR. Las propuestas pasan automáticamente a la Asistencia de IA (consulta <a href="#propostas">Propuestas para el proyecto</a>).</p>
+
+      <h2 id="resultados">Resultados de IA</h2>
+      <p>Haz clic en <span class="botao-ui">Resultados de IA</span> para ver los análisis del proyecto abierto. Elige un archivo para leerlo: los textos aparecen con formato, y las tablas, en páginas de 200 filas. Si hay un archivo de avisos, aparece destacado arriba.</p>
+
+      <h3 id="acompanhar">Seguir el análisis</h3>
+      <p>Un análisis puede tardar horas. Para que sepas que avanza y en qué punto está, la pantalla muestra:</p>
+      <ul>
+        <li><strong>Las etapas del método</strong>, con las terminadas marcadas (✓) y la actual destacada (●). En el análisis temático, las etapas van de la Constitución analítica al Informe; una etapa cuenta como escrita cuando su archivo aparece en <code>saida/</code>. El método vuelve a propósito a etapas anteriores para revisarlas: eso aparece en la actividad, no en las etapas. En el análisis de contenido, las etapas son las del programa: Creación de las categorías, Prueba piloto y Revisión (solo cuando la IA crea las categorías), Clasificación e Informe. Con la anonimización activada, esta es la primera etapa de los dos análisis.</li>
+        <li><strong>Lo que está ocurriendo ahora</strong>, por ejemplo «Codificando el corpus: 3 de 12» o «Evaluando la fase F2 con un evaluador independiente», y hace cuánto fue la última actividad. Mientras el analista rival trabaja al mismo tiempo que el analista principal, aparece una línea para cada uno. Si pasa mucho tiempo sin actividad, puede ser que el modelo esté tardando en responder.</li>
+        <li><strong>Conteos con total conocido</strong>: documentos del corpus que abrió la IA (abrir no garantiza que haya leído todo), citas localizadas en la última comprobación, unidades clasificadas y fragmentos anonimizados.</li>
+        <li><strong>El tiempo de ejecución</strong>, sin contar las pausas ni el tiempo con el programa cerrado. No hay porcentaje general ni hora estimada de finalización, porque la cantidad de trabajo de cada etapa depende del modelo.</li>
+      </ul>
+      <p>Cuando un análisis termina, se detiene por límite de uso o por un error, o se interrumpe, y labiia_quali no está en primer plano, el sistema muestra un aviso y el ícono del programa parpadea en la barra de tareas. El aviso dice solo el tipo de análisis y lo que ocurrió, nunca la pregunta de investigación.</p>
+
+      <div class="tabela">
+        <table>
+          <caption>Estados de un análisis</caption>
+          <thead>
+            <tr>
+              <th scope="col">Estado</th>
+              <th scope="col">Qué quiere decir</th>
+              <th scope="col">Qué hacer</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>En curso</td><td>El análisis se está ejecutando.</td><td><span class="botao-ui">Pausar</span> o <span class="botao-ui">Cancelar</span>. Cancelar pide confirmación, porque un análisis cancelado no se puede reanudar.</td></tr>
+            <tr><td>En pausa</td><td>Lo pausaste, cerraste el programa durante el análisis, o el análisis llegó al límite de llamadas de esta ronda.</td><td><span class="botao-ui">Reanudar</span>.</td></tr>
+            <tr><td>Interrumpido</td><td>El análisis se detuvo sin terminar, por ejemplo, porque se apagó la computadora.</td><td><span class="botao-ui">Reanudar</span>.</td></tr>
+            <tr><td>Límite de uso</td><td>El servicio no acepta más solicitudes por ahora.</td><td>Consulta <a href="#limites">Límites de uso</a>.</td></tr>
+            <tr><td>Error</td><td>El análisis se detuvo por un error; el motivo aparece en la pantalla.</td><td>Corrige lo que dice el mensaje y haz clic en <span class="botao-ui">Reanudar</span>.</td></tr>
+            <tr><td>Concluido</td><td>El análisis terminó.</td><td>Lee los archivos y trae las propuestas al proyecto.</td></tr>
+            <tr><td>Cancelado</td><td>Cancelaste el análisis.</td><td>Ejecuta uno nuevo, si quieres.</td></tr>
+            <tr><td>Estado ilegible</td><td>El archivo en que el análisis guarda su propio avance está dañado o no se pudo leer.</td><td>Los archivos ya guardados siguen disponibles para leer y exportar. Ejecuta un análisis nuevo si necesitas continuar.</td></tr>
+            <tr><td>No se puede reanudar aquí</td><td>El análisis se hizo en otra computadora, o su carpeta ya no está en esta.</td><td>Solo se puede reanudar donde esté su carpeta.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Pausar, reanudar y cerrar el programa</h3>
+      <p>Un análisis en pausa continúa desde donde se detuvo: lo que ya se hizo se conserva, y nada se hace dos veces. Al pausarlo, el análisis temático espera a que terminen las solicitudes que ya tenía el modelo, para guardar las respuestas; esto puede tardar uno o dos minutos. Si cierras labiia_quali con un análisis en curso, el programa avisa que lo va a pausar y que después lo puedes reanudar. Si el programa se cierra a la fuerza, el análisis queda como Interrumpido y también se puede reanudar.</p>
+      <p>Cada ronda de un análisis tiene un <strong>límite de llamadas al modelo</strong>, calculado a partir de la estimación que se muestra antes de ejecutar, para que un modelo que se desvíe de la tarea no consuma el plan o los créditos sin parar. Al llegar a ese límite, el análisis queda <strong>en pausa</strong> y la pantalla explica el motivo. Lee los archivos guardados hasta ahí: si el análisis va por buen camino, <span class="botao-ui">Reanudar</span> lo continúa por otra ronda del mismo tamaño.</p>
+      <p><span class="botao-ui">Cancelar</span> pide confirmación antes: un análisis cancelado no se puede reanudar, pero los archivos que ya creó se conservan. Para detenerlo ahora y continuar después, usa <span class="botao-ui">Pausar</span>. <span class="botao-ui">Eliminar análisis</span> solo funciona con el análisis detenido: antes, páusalo o cancélalo.</p>
+      <p>Un análisis demasiado largo para la memoria del modelo continúa automáticamente en una conversación nueva, con notas de lo que ya se hizo.</p>
+
+      <h3 id="limites">Límites de uso</h3>
+      <ul>
+        <li><strong>Servicios que dicen cuándo termina el límite</strong> (como las claves de API y OpenCode Go): la pantalla muestra <strong>Se alcanzó el límite de uso. Disponible de nuevo:</strong> y la hora. El análisis se reanuda automáticamente un minuto después de esa hora, si el programa está abierto.</li>
+        <li><strong>ChatGPT:</strong> ChatGPT no informa cuándo termina el límite del plan. La pantalla muestra <strong>Se alcanzó el límite de uso del plan</strong> y el botón <span class="botao-ui">Gestionar uso</span>. Cuando tu plan esté disponible de nuevo, haz clic en <span class="botao-ui">Reanudar</span>.</li>
+      </ul>
+
+      <h3>Dónde se guardan los análisis</h3>
+      <p>Mientras se ejecuta, cada análisis trabaja en su propia carpeta en tu computadora, dentro de la carpeta de datos de labiia_quali. Al guardar el proyecto, los archivos del análisis entran en el archivo del proyecto. Si abres el proyecto en otra computadora, o si se borra la carpeta de trabajo, los archivos se recuperan del proyecto y vuelven a aparecer en Resultados de IA. <span class="botao-ui">Eliminar análisis</span> borra la carpeta y saca el análisis del proyecto, y no se puede deshacer.</p>
+      <p>Un archivo de análisis de más de 5 MB no cabe en el archivo del proyecto. Cuando esto ocurre, después de guardar, la barra de estado, en la parte de abajo de la ventana, avisa cuántos archivos de análisis con IA quedaron fuera y existen solo en esta computadora; si dejas el mouse sobre el aviso, aparecen los primeros nombres. Esos archivos no van con el proyecto cuando lo abres en otra computadora. Los resultados del Análisis de contenido se guardan en partes más pequeñas (<code>classificacoes.jsonl</code>, <code>classificacoes-002.jsonl</code> y así sucesivamente), justamente para que quepan en el proyecto.</p>
+
+      <h2 id="exportar">Exportar los archivos</h2>
+      <p>Los archivos de un análisis se pueden guardar fuera del programa, para leerlos, imprimirlos o adjuntarlos a tu trabajo. Todo se hace en <span class="botao-ui">Resultados de IA</span>.</p>
+
+      <h3>Un archivo</h3>
+      <ol class="passos">
+        <li>
+          <strong>Abre el archivo</strong>
+          <p>En la lista de archivos del análisis, elige el que quieres guardar.</p>
+        </li>
+        <li>
+          <strong>Elige el formato</strong>
+          <p>Junto a <strong>Exportar</strong>, haz clic en <span class="botao-ui">Word (.docx)</span>, <span class="botao-ui">Texto (.txt)</span> u <span class="botao-ui">Original</span> (el archivo tal como lo creó el análisis).</p>
+        </li>
+        <li>
+          <strong>Elige dónde guardarlo</strong>
+          <p>En la ventana <strong>Guardar como</strong> del sistema, elige la carpeta y el nombre. La pantalla muestra <strong>Guardado en</strong> y el lugar donde quedó el archivo.</p>
+        </li>
+      </ol>
+
+      <h3>Todos los archivos de un análisis</h3>
+      <p>Junto a <strong>Exportar todo</strong>, haz clic en <span class="botao-ui">En una carpeta</span> (una carpeta nueva, con el nombre del análisis, dentro de la que elijas) o <span class="botao-ui">En un .zip</span>. Cada archivo va en tres versiones, la original, la <code>.txt</code> y la <code>.docx</code>, en las mismas carpetas del análisis. La pantalla muestra <strong>Archivos exportados a</strong> y el lugar. Estos botones quedan desactivados mientras el análisis está en curso.</p>
+      <p>Las tablas muy largas entran en el <code>.docx</code> solo con las primeras 5000 filas y una nota; la tabla completa va en el archivo original, al lado.</p>
+
+      <h3>Si el programa no puede guardar</h3>
+      <p>Si Windows no deja que labiia_quali guarde en la carpeta elegida, la pantalla explica el motivo. En general, es el antivirus, que protege carpetas como el Escritorio o Documentos: permite labiia_quali en el antivirus, o elige otra carpeta y guarda de nuevo. En Mac, el motivo suele ser la privacidad del sistema: en Configuración del Sistema → Privacidad y seguridad → Archivos y carpetas, permite labiia_quali, o elige otra carpeta. Consulta también <a href="problemas.html">Problemas comunes</a>.</p>
+
+      <div class="atencao">
+        <strong>Lo que nunca se exporta</strong>
+        <p>La tabla que revierte la anonimización (<code>anonimizacao.json</code>), las copias del corpus (<code>corpus</code> y <code>corpus-anonimizado</code>), la copia de la skill, el estado interno del análisis y el adjunto de contexto nunca salen en la exportación, y esos archivos no muestran la opción Exportar. Guarda los archivos exportados fuera de la carpeta de análisis con IA del programa.</p>
+      </div>
+
+      <h2 id="propostas">Propuestas para el proyecto</h2>
+      <p>Ningún análisis con IA cambia el proyecto por su cuenta. Los resultados se convierten en <strong>propuestas</strong> en el visor de <strong>Asistencia de IA</strong>, el mismo que usan las aplicaciones de IA (consulta <a href="analises.html#assistencia-de-ia">Asistencia de IA</a>). Ahí apruebas o rechazas cada una.</p>
+
+      <h3>Traer temas al proyecto (Análisis temático)</h3>
+      <p>Con el análisis temático <strong>Concluido</strong>, haz clic en <span class="botao-ui">Traer temas al proyecto</span>, en Resultados de IA. Cada <strong>tema final</strong> se convierte en la propuesta de un código nuevo, con el concepto del tema como descripción. Los fragmentos que sostienen el tema se convierten en propuestas de codificación, en el lugar exacto donde están en los documentos. Haz clic en <span class="botao-ui">Abrir Asistencia de IA</span> para revisarlas.</p>
+      <ul>
+        <li>Entran solo los fragmentos cuya cita se comprobó, de forma literal, contra el texto del documento.</li>
+        <li>Los fragmentos de contraevidencia (tensiones) se cuentan, pero no se convierten en codificación.</li>
+        <li>Un fragmento que no se encontró en el documento, o que aparece más de una vez sin que se indique cuál es, se lista con el motivo y <strong>nunca</strong> se propone en un lugar aproximado.</li>
+        <li>Si ya trajiste los temas antes, el botón lo avisa y pregunta si quieres traerlos de nuevo.</li>
+      </ul>
+
+      <h3>Propuestas del Análisis de contenido</h3>
+      <p>Las propuestas del análisis de contenido pasan <strong>automáticamente</strong> a la Asistencia de IA cuando el análisis termina, si está abierto el proyecto en que empezó; si no, la próxima vez que lo abras. Cada párrafo clasificado se convierte en una propuesta de codificación, con la justificación del modelo y la confianza (la parte de las tres rondas que coincidió). La pantalla de Resultados cuenta lo que quedó fuera: párrafos que ya tenían el código, unidades sin mayoría y unidades con respuesta no válida.</p>
+
+      <h2 id="privacidade">Privacidad</h2>
+      <div class="atencao">
+        <strong>El texto original va al servicio elegido</strong>
+        <p>Para analizar, el programa envía al servicio de IA el texto de los documentos o fragmentos que elegiste. Lo que el servicio hace con ese texto depende de sus condiciones y de tu cuenta. Antes de usar entrevistas o documentos sensibles, comprueba que el consentimiento de los participantes y tu comité de ética permitan ese envío.</p>
+      </div>
+      <p>La casilla <strong>Anonimizar la salida</strong> hace lo siguiente:</p>
+      <ul>
+        <li>antes de que empiece el análisis, la IA señala los nombres de personas, lugares y organizaciones del corpus, y el programa (no la IA) reemplaza esos nombres, y también correos electrónicos, teléfonos, números de CPF (el documento de identidad fiscal de Brasil) y direcciones de sitios web, por marcas como <code>[PESSOA_1]</code> («pessoa» es «persona» en portugués). En el Análisis temático, esto también ocurre antes de la primera etapa, y no a mitad de ella;</li>
+        <li>el análisis pasa a leer y a escribir solo sobre la copia anonimizada del corpus: la IA ya no puede abrir el corpus original, y los documentos generados salen con las marcas en lugar de los nombres. Si un nombre se escapa del reemplazo, el propio análisis puede pedirle al programa que lo reemplace también;</li>
+        <li>si la IA no logra señalar los nombres de algún fragmento, el análisis se detiene con un aviso, en vez de seguir con el corpus original;</li>
+        <li>la tabla de reemplazos (<code>anonimizacao.json</code>) queda solo en tu computadora y en el proyecto, y nunca se exporta. Con ella se revierte la anonimización; por eso es tan sensible como el propio corpus;</li>
+        <li>al traer las propuestas al proyecto, el programa cambia las marcas por los nombres para encontrar cada fragmento en el documento original.</li>
+      </ul>
+      <p>Lo que la casilla <strong>no</strong> hace:</p>
+      <ul>
+        <li><strong>No impide que el texto original llegue al servicio.</strong> Para encontrar los nombres, la IA necesita leer el texto original, que se envía en esa etapa.</li>
+        <li><strong>En el Análisis de contenido con el libro de códigos del proyecto</strong>, los ejemplos de cada categoría (fragmentos ya codificados en tus documentos) van al servicio tal como están, sin anonimizar.</li>
+        <li><strong>Redactar definiciones con la IA</strong> envía al servicio hasta 5 fragmentos codificados con cada código, tal como están escritos, sin anonimizar.</li>
+        <li>En el Análisis temático, el texto de <strong>Contexto e instrumento de recolección</strong> y el archivo adjunto van al servicio tal como están, sin anonimizar.</li>
+        <li>El reemplazo depende de que la IA señale todos los nombres. Un nombre que pase por alto sigue en el texto. Revisa los documentos generados antes de difundirlos.</li>
+      </ul>
+      <p>Ninguna clave, inicio de sesión ni texto del corpus queda en los registros del programa ni en el informe del Diagnóstico del programa.</p>
+
+      <h2>De dónde vienen estos análisis</h2>
+      <p>El Análisis temático sigue la skill <strong>Análise Temática Reflexiva</strong> 2.0.0, de Rafael Cardoso Sampaio / labiia-lab (licencia CC BY 4.0), que se distribuye sin cambios; sus scripts de comprobación de citas y de auditoría se reescribieron dentro del programa. El Análisis de contenido adapta las instrucciones de sistema del paquete <strong>acR</strong> 0.6.1, de Anderson Henrique (CEM-Cepid/USP, licencia MIT). Los créditos están en Ayuda → Licencia y atribuciones y en la página <a href="sobre.html">Acerca del programa y créditos</a>.</p>

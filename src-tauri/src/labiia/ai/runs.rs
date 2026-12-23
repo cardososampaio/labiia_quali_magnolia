@@ -24,7 +24,8 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::{AppHandle, Emitter};
 
-/// The packaged skill of the thematic analysis, under the resources.
+/// The packaged skill of the thematic analysis, under the resources; the
+/// translations are beside it, with `-es` and `-en`.
 const SKILL_FOLDER: &str = "ai/analise-tematica-reflexiva";
 /// Largest manifest read when listing.
 const MANIFEST_LIMIT: u64 = 1024 * 1024;
@@ -544,8 +545,17 @@ pub async fn pause_all(app: &AppHandle) -> Vec<String> {
 /// the installed program's resources or, in development builds, in the
 /// repository), so both always come from the same place. A place whose
 /// `ai/` lacks the skill falls through to the next one.
-fn skill_source(app: &AppHandle) -> Option<PathBuf> {
-    crate::labiia::helper::resource_folder(app, SKILL_FOLDER)
+fn skill_source(app: &AppHandle, spec: &Value) -> Option<PathBuf> {
+    crate::labiia::helper::resource_folder(app, &skill_folder(spec))
+}
+
+/// The skill in the analysis's language. An analysis without one is in
+/// Portuguese, the language the method was written in.
+fn skill_folder(spec: &Value) -> String {
+    match spec.get("language").and_then(Value::as_str) {
+        Some(lang @ ("es" | "en")) => format!("{SKILL_FOLDER}-{lang}"),
+        _ => SKILL_FOLDER.to_string(),
+    }
 }
 
 fn id_params(id: &str) -> Result<Value, String> {
@@ -563,7 +573,7 @@ pub async fn ai_run_start(
     manifest: Value,
     files: Vec<CorpusFile>,
 ) -> Result<(), String> {
-    let skill = skill_source(&app);
+    let skill = skill_source(&app, &spec);
     let prepared = spec.clone();
     let id = tauri::async_runtime::spawn_blocking(move || {
         prepare_in(data_dir(), &prepared, &manifest, &files, skill.as_deref())
@@ -983,6 +993,22 @@ mod tests {
             .join("..")
             .join("resources")
             .join(SKILL_FOLDER)
+    }
+
+    // The analysis follows the method in its own language; one created
+    // before the translations has none and stays in Portuguese.
+    #[test]
+    fn skill_folder_follows_the_language_of_the_analysis() {
+        for (spec, folder) in [
+            (json!({}), SKILL_FOLDER.to_string()),
+            (json!({ "language": "fr" }), SKILL_FOLDER.to_string()),
+            (json!({ "language": "es" }), format!("{SKILL_FOLDER}-es")),
+            (json!({ "language": "en" }), format!("{SKILL_FOLDER}-en")),
+        ] {
+            assert_eq!(skill_folder(&spec), folder);
+            let skill = Path::new(env!("CARGO_MANIFEST_DIR")).join("../resources").join(&folder);
+            assert!(skill.join("SKILL.md").is_file(), "{folder}");
+        }
     }
 
     // The skill is followed as written: every file of the packaged copy

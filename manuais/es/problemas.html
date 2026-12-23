@@ -1,0 +1,348 @@
+<!-- pagina: Problemas comunes -->
+      <h1>Problemas comunes</h1>
+      <p class="lead">Respuestas cortas a las dudas más frecuentes. Cada una dice qué suele causar el problema y qué hacer. Haz clic en la pregunta para ver la respuesta.</p>
+
+      <div class="dica">
+        <strong>Antes que nada</strong>
+        <p>Si el mensaje de la pantalla no está en esta lista, anota el texto exacto y lo que hacías justo antes. Eso ayuda a encontrar la causa más rápido.</p>
+      </div>
+
+      <h2 id="diagnostico">Diagnóstico del programa</h2>
+      <p>Cuando algo no funciona, el propio labiia_quali revisa cada una de sus partes y dice qué hacer. Abre <span class="botao-ui">Iniciar</span> y elige <strong>Diagnóstico del programa</strong>. En Mac, también está en el menú <strong>Ayuda</strong>. Los mensajes de error de los análisis léxicos traen el botón <span class="botao-ui">Ver diagnóstico</span>.</p>
+      <figure class="tela">
+        <img src="imagens/diagnostico.png" alt="Diagnóstico del programa: cada parte del programa aparece con ✓ cuando funciona." loading="lazy">
+        <figcaption>Diagnóstico del programa: cada parte del programa aparece con ✓ cuando funciona.</figcaption>
+      </figure>
+      <ul>
+        <li><strong>✓</strong> la parte funciona; <strong>!</strong> funciona, con una salvedad (por ejemplo, faltan paquetes de R que solo usan algunos análisis); <strong>✗</strong> no funciona, y la línea dice qué hacer.</li>
+        <li>El diagnóstico revisa el programa y el sistema, la carpeta de datos, el componente que ejecuta los análisis léxicos, los diccionarios, R (y todos los lugares donde se buscó), los paquetes de R y LibreOffice.</li>
+        <li><span class="botao-ui">Copiar informe</span> copia todo eso, con las últimas líneas de los registros del programa, para que lo pegues en un correo a quien da soporte. <span class="botao-ui">Guardar informe…</span> guarda el mismo texto en un archivo.</li>
+        <li>El informe trae versiones, rutas de carpetas y mensajes de error. <strong>No</strong> trae ningún texto de tus proyectos.</li>
+      </ul>
+      <p>Si el programa se cierra de repente, la causa queda registrada. La próxima vez que lo abras, aparece el aviso «El programa se cerró de forma inesperada la última vez», con el botón para ver el diagnóstico. Si una parte del programa no se inicia (por ejemplo, porque la instalación quedó incompleta), el aviso «Una parte del programa no se pudo iniciar» aparece apenas abres un proyecto.</p>
+
+      <h2>Instalación y R</h2>
+
+      <p>Algunos análisis léxicos usan R, un programa gratuito de estadística. Son cinco: Nube de palabras, CHD, Similitud, Emociones y Tópicos LDA. Los otros análisis léxicos y todo lo demás del programa funcionan sin R.</p>
+
+      <div class="faq">
+        <details id="nao-abre">
+          <summary>El programa no abre, o aparece «labiia_quali no pudo abrir la ventana».</summary>
+          <p><strong>Causa.</strong> Un programa de seguridad no dejó que labiia_quali abriera la ventana. En general es el módulo de seguridad para bancos (Warsaw / Topaz OFD), que instalan algunos bancos brasileños, o el antivirus. En la versión 0.3.1 esto ocurría siempre con Warsaw: el programa quedaba abierto en segundo plano, sin ventana.</p>
+          <p><strong>Solución.</strong></p>
+          <ol class="passos">
+            <li>
+              <strong>Usa la versión 0.3.2 o una más nueva</strong>
+              <p>Corrige el caso de Warsaw.</p>
+            </li>
+            <li>
+              <strong>Cierra la copia que quedó abierta</strong>
+              <p>Abre el Administrador de tareas (<kbd>Ctrl</kbd> + <kbd>Mayús</kbd> + <kbd>Esc</kbd>), haz clic en <em>labiia_quali</em> y en <strong>Finalizar tarea</strong>. Después abre de nuevo el programa.</p>
+            </li>
+            <li>
+              <strong>Si el problema continúa</strong>
+              <p>Permite labiia_quali en el programa de seguridad (en Avast: Menú → Configuración → General → Excepciones, y agrega la carpeta <code>%LOCALAPPDATA%\labiia_quali</code>) o reinicia la computadora. Si aun así no abre, envía al soporte el archivo <code>labiia_quali.log</code>, que está en la carpeta <code>%APPDATA%\labiia_quali\logs</code>.</p>
+            </li>
+          </ol>
+        </details>
+
+        <details>
+          <summary>Windows dijo que «protegió su PC» al abrir el instalador. ¿Puedo continuar?</summary>
+          <p><strong>Causa.</strong> El instalador de labiia_quali no tiene firma digital, y por eso Windows desconfía de él.</p>
+          <p><strong>Solución.</strong> Haz clic en <strong>Más información</strong> y después en <strong>Ejecutar de todas formas</strong>. Hazlo solo con un archivo que venga de una fuente en la que confías.</p>
+        </details>
+
+        <details>
+          <summary>El botón <span class="botao-ui f-lexicas">Ejecutar</span> de los análisis léxicos está desactivado y aparece «No se encontró R en esta computadora».</summary>
+          <p><strong>Causa.</strong> El programa no encontró R instalado, o el R instalado es anterior a la versión 4.0.</p>
+          <p><strong>Solución.</strong></p>
+          <ol class="passos">
+            <li>
+              <strong>Si no tienes R</strong>
+              <p>En el panel de R de la pestaña, haz clic en <span class="botao-ui f-lexicas">Descargar R</span>. El sitio oficial de R se abre en el navegador. Instala la versión más reciente. Cuando instalas labiia_quali, el instalador también puede ofrecerte R.</p>
+            </li>
+            <li>
+              <strong>Si ya tienes R</strong>
+              <p>Haz clic en <span class="botao-ui f-lexicas">Buscar de nuevo</span>. Si el programa sigue sin encontrarlo, haz clic en <span class="botao-ui f-lexicas">Indicar dónde está R…</span>. En las Preferencias que se abren, haz clic en <span class="botao-ui f-lexicas">Elegir Rscript…</span> y señala el archivo <code>Rscript.exe</code>, que está dentro de la carpeta de R.</p>
+            </li>
+          </ol>
+        </details>
+
+        <details>
+          <summary>El programa dice que faltan paquetes de R, y el botón <span class="botao-ui f-lexicas">Ejecutar</span> sigue desactivado.</summary>
+          <p><strong>Causa.</strong> Los paquetes son pequeñas piezas adicionales que usa R. Los análisis necesitan algunos paquetes que todavía no están instalados en la carpeta de labiia_quali.</p>
+          <p><strong>Solución.</strong> En el panel de R, haz clic en <span class="botao-ui f-lexicas">Instalar los paquetes que faltan</span> y confirma. La instalación necesita internet y puede tardar unos minutos. Los paquetes quedan en una carpeta propia de labiia_quali, dentro de <code>AppData\Local\labiia_quali\R\library</code>, sin tocar los otros R que tengas.</p>
+          <div class="cuidado">
+            <strong>Si aparece «No se pudieron instalar»</strong>
+            <p>Revisa la conexión a internet e inténtalo de nuevo. Si internet funciona bien y el error continúa, mira el texto de <strong>Detalles de R</strong>, que es más técnico, y llévale ese mensaje a la persona que se encarga de tu computadora.</p>
+          </div>
+        </details>
+
+        <details>
+          <summary>Instalé R, pero el programa sigue diciendo que no lo encontró.</summary>
+          <p><strong>Causa.</strong> Hay dos posibilidades: la versión instalada es antigua, o R quedó en una carpeta donde el programa no buscó.</p>
+          <p><strong>Solución.</strong> En el panel de R, lee la frase sobre la versión. Si dice que R es demasiado antiguo, instala la versión 4.0 o una más reciente. Si la versión es la correcta, haz clic en <span class="botao-ui f-lexicas">Indicar dónde está R…</span> y, en las Preferencias que se abren, en <span class="botao-ui f-lexicas">Elegir Rscript…</span>. Señala el archivo <code>Rscript.exe</code>.</p>
+        </details>
+
+        <details>
+          <summary>La instalación de R falló durante la instalación de labiia_quali.</summary>
+          <p><strong>Causa.</strong> Pudo fallar la descarga de R, la conexión o la instalación de algún paquete.</p>
+          <p><strong>Solución.</strong> labiia_quali quedó instalado y funciona. Para ver qué ocurrió, abre el archivo <code>AppData\Local\labiia_quali\logs\instalador-r.log</code>. Después, instala R desde el sitio oficial y usa el panel de R del programa para instalar los paquetes que faltan.</p>
+        </details>
+
+        <details>
+          <summary>No quiero instalar R ahora. ¿Puedo usar el programa de todos modos?</summary>
+          <p><strong>Sí.</strong> Puedes importar documentos, codificar y hacer consultas, análisis e informes, además de los análisis léxicos que no usan R (Árbol de palabras, Bigramas, Trigramas, Red textual, YAKE, Asociaciones de palabras clave, Sentimiento y Mapa temático). Los cinco análisis que usan R quedan desactivados hasta que lo instales.</p>
+        </details>
+      </div>
+
+      <h2>Importar documentos</h2>
+
+      <div class="faq">
+        <details>
+          <summary>Windows no dejó que labiia_quali abriera los archivos, y la importación falló con «acceso denegado».</summary>
+          <p><strong>Causa.</strong> Casi siempre es el antivirus. Algunos, como Avast, protegen los archivos de carpetas como el Escritorio y Documentos contra programas desconocidos. En ese caso, el programa muestra el mensaje «Windows no dejó que labiia_quali abriera estos archivos».</p>
+          <p><strong>Solución.</strong> Tienes dos salidas:</p>
+          <ol class="passos">
+            <li>
+              <strong>Permitir el programa en el antivirus</strong>
+              <p>En Avast, abre <strong>Protección</strong> y mira el <strong>Escudo de datos confidenciales</strong> y el <strong>Escudo contra ransomware</strong>. Permite labiia_quali en esas protecciones, o agrégalo a la lista de excepciones. Otros antivirus tienen funciones parecidas, con otros nombres.</p>
+            </li>
+            <li>
+              <strong>Copiar los archivos a otra carpeta</strong>
+              <p>Copia los archivos a una carpeta que no esté en el Escritorio ni en Documentos, por ejemplo, una creada solo para la investigación, e impórtalos de nuevo.</p>
+            </li>
+          </ol>
+        </details>
+
+        <details>
+          <summary>Intenté importar un archivo <code>.doc</code> antiguo y el programa dijo que no es compatible.</summary>
+          <p><strong>Causa.</strong> El formato <code>.doc</code> es de la versión antigua de Word, y labiia_quali no lo lee al importar documentos. Acepta el formato actual, <code>.docx</code>.</p>
+          <p><strong>Solución.</strong> Abre el archivo en Word, ve a <strong>Archivo → Guardar como</strong>, elige el tipo <strong>Documento de Word (.docx)</strong>, guarda e importa el archivo nuevo.</p>
+          <div class="dica">
+            <strong>Una excepción útil</strong>
+            <p>Para importar un libro de códigos, el <code>.doc</code> sí funciona. El programa lo convierte con Word o con LibreOffice, si alguno de los dos está instalado. Si no tienes ninguno, consigue una copia en <code>.docx</code>.</p>
+          </div>
+        </details>
+
+        <details>
+          <summary>Arrastré una carpeta, o un archivo sin extensión, y no entró nada.</summary>
+          <p><strong>Causa.</strong> El programa no importa carpetas ni archivos sin extensión. Los mensajes son <em>«No se pueden importar carpetas»</em> y <em>«No se pueden importar archivos sin extensión»</em>.</p>
+          <p><strong>Solución.</strong> Abre la carpeta y arrastra los archivos que están dentro. Comprueba que el nombre del archivo termine en una extensión aceptada, como <code>.txt</code>, <code>.pdf</code>, <code>.docx</code>, <code>.rtf</code>, <code>.odt</code> o <code>.md</code>.</p>
+        </details>
+
+        <details>
+          <summary>Aparece un mensaje que dice que labiia_quali no puede importar archivos con esa extensión.</summary>
+          <p><strong>Causa.</strong> El formato del archivo no es uno de los que se aceptan para documentos.</p>
+          <p><strong>Solución.</strong> Abre el archivo en el programa de origen y guárdalo en un formato aceptado, como <code>.docx</code>, <code>.pdf</code> o <code>.txt</code>. Después importa el archivo nuevo.</p>
+        </details>
+
+        <details>
+          <summary>Un PDF o una imagen aparece como «El archivo PDF no está disponible» o «El archivo de imagen no está disponible».</summary>
+          <p><strong>Causa.</strong> El contenido de ese documento no quedó guardado dentro del proyecto. Sin él, el programa solo puede mostrar el documento si le das otra vez el archivo original.</p>
+          <p><strong>Solución.</strong> Haz clic en el aviso <strong>Volver a importar…</strong> y elige el archivo original. El documento vuelve a aparecer con el mismo nombre.</p>
+        </details>
+
+        <details>
+          <summary>Encontré un error de tipeo en un texto importado y no puedo corregirlo en el programa.</summary>
+          <p><strong>Causa.</strong> Los textos importados (TXT, Markdown, PDF, Word y encuestas) no se pueden editar dentro del programa. Solo se pueden editar las notas y las transcripciones de audio y video.</p>
+          <p><strong>Solución.</strong> Corrige el archivo original, guárdalo e impórtalo de nuevo. Si el documento ya tenía codificaciones, comprueba después si siguen en el lugar correcto.</p>
+        </details>
+
+        <details>
+          <summary>Quiero que el programa transcriba mi audio automáticamente.</summary>
+          <p><strong>Causa.</strong> labiia_quali no tiene reconocimiento automático de voz. La transcripción la haces tú.</p>
+          <p><strong>Solución.</strong> Abre el audio o el video, elige el <strong>Modo de transcripción</strong> y escribe. Cada línea nueva recibe automáticamente el momento en que está el reproductor. Si ya tienes una transcripción hecha en otro programa, usa el botón <strong>Importar</strong> dentro del modo de transcripción. Acepta archivos <code>.txt</code>, <code>.md</code>, <code>.srt</code>, <code>.vtt</code> y <code>.html</code> (formato de noScribe).</p>
+        </details>
+      </div>
+
+      <h2>Codificación</h2>
+
+      <div class="faq">
+        <details>
+          <summary>Seleccioné un fragmento y no sé cómo aplicar un código.</summary>
+          <p><strong>Causa.</strong> El botón <strong>Aplicar código</strong>, que aparecía encima de la selección, se quitó en la versión 0.4.2. En su lugar hay una flecha azul al final del fragmento seleccionado. Desaparece si haces clic en otro lugar.</p>
+          <p><strong>Solución.</strong> Selecciona el fragmento, haz clic en la flecha y elige el código en la lista. Al hacer clic con el botón derecho sobre la selección se abre el mismo menú. También puedes arrastrar un código desde el panel hasta el fragmento seleccionado.</p>
+          <div class="dica">
+            <strong>Atajo</strong>
+            <p>Para aplicar un código con una tecla, haz clic con el botón derecho en el código, en la lista de códigos, elige <strong>Editar código</strong> y define un atajo numérico. Después, selecciona el fragmento y presiona <kbd>Ctrl</kbd> + el número.</p>
+          </div>
+        </details>
+
+        <details>
+          <summary>No puedo codificar una respuesta de la encuesta.</summary>
+          <p><strong>Causa.</strong> Solo las respuestas abiertas, de texto libre, pueden recibir códigos. Las respuestas de opciones, los números y los datos de identificación no pueden.</p>
+          <p><strong>Solución.</strong> Codifica solo las respuestas abiertas. Para comparar las opciones elegidas, usa los análisis y la vista de la pregunta.</p>
+        </details>
+
+        <details>
+          <summary>Eliminé un código y los fragmentos marcados con él aparecen ahora como «Desconocido».</summary>
+          <p><strong>Causa.</strong> Con <strong>Eliminar</strong>, el código y todos sus subcódigos salen de la lista, sin pedir confirmación. Los fragmentos que tenían esos códigos siguen marcados en los documentos, pero sin un código válido.</p>
+          <p><strong>Solución.</strong></p>
+          <ol class="passos">
+            <li>
+              <strong>Si acaba de ocurrir</strong>
+              <p>Presiona <kbd>Ctrl</kbd> + <kbd>Z</kbd>. Se deshace la eliminación del código.</p>
+            </li>
+            <li>
+              <strong>Si ya no se puede deshacer</strong>
+              <p>Abre el documento, haz clic con el botón derecho en la marca <strong>Desconocido</strong> y elige <strong>Quitar código</strong>. Repítelo en cada fragmento que quedó sin código.</p>
+            </li>
+          </ol>
+        </details>
+
+        <details>
+          <summary>Combiné dos códigos y quiero volver atrás.</summary>
+          <p><strong>Solución.</strong> Presiona <kbd>Ctrl</kbd> + <kbd>Z</kbd>. Los dos códigos vuelven, con los fragmentos y los subcódigos que tenían. Si ya hiciste otros cambios, esos se deshacen antes, uno por uno.</p>
+          <p>Al combinar, el programa pregunta qué hacer con los subcódigos del código que sale. Un fragmento que tenía los dos códigos conserva una sola vez el código que queda. La descripción del código que sale no pasa al otro, pero sigue en el <a href="codificacao.html#historico-dos-codigos">Historial de códigos</a>.</p>
+        </details>
+
+        <details>
+          <summary>Hice doble clic en un código para cambiarle el nombre y se abrió una lista de fragmentos.</summary>
+          <p><strong>Causa.</strong> En la lista de códigos, el doble clic abre todos los fragmentos codificados con ese código, en el panel Consulta.</p>
+          <p><strong>Solución.</strong> Para cambiar el nombre, haz clic con el botón derecho en el código y elige <strong>Cambiar nombre</strong> (se edita en la propia línea) o <strong>Editar código</strong> (abre un cuadro con nombre, color, descripción y atajo).</p>
+        </details>
+
+        <details>
+          <summary>No puedo cambiar los códigos y aparece un aviso de que alguien está trabajando en el archivo.</summary>
+          <p><strong>Causa.</strong> Otra persona tiene el proyecto, y labiia_quali bloquea los cambios para que no se pierda trabajo. Consulta la respuesta «El proyecto aparece como Bloqueado» en la sección <a href="#projetos-bloqueado">Proyectos y archivos</a>.</p>
+        </details>
+      </div>
+
+      <h2>Análisis léxicos</h2>
+
+      <div class="faq">
+        <details>
+          <summary>El resultado tiene palabras extrañas, o las palabras aparecen cortadas y sin sentido.</summary>
+          <p><strong>Causa.</strong> El idioma elegido en la pestaña no es el del texto. La lematización (que reduce cada palabra a su forma de diccionario) y la lista de palabras vacías siguen el idioma elegido, así que un texto en español analizado como inglés sale mal.</p>
+          <p><strong>Solución.</strong> Revisa el campo <strong>Idioma del corpus</strong>, elige el idioma correcto y haz clic en <span class="botao-ui f-lexicas">Ejecutar de nuevo</span>. No hace falta importar otra vez los documentos.</p>
+          <div class="dica">
+            <strong>Líneas de encabezado</strong>
+            <p>Una línea que empieza con <code>****</code> (en el texto) o <code>-*</code> (en el tema) se toma como encabezado del formato de IRaMuTeQ. Queda fuera del análisis, y el corte en segmentos vuelve a empezar después de ella.</p>
+          </div>
+        </details>
+
+        <details>
+          <summary>Sentimiento no se ejecuta y avisa que todavía no hay un léxico en inglés.</summary>
+          <p><strong>Causa.</strong> Sentimiento necesita una lista de palabras positivas y negativas para cada lengua. labiia_quali trae una para el portugués (OpLexicon) y otra para el español (ElhPolar). Para el inglés, todavía no hay.</p>
+          <p><strong>Solución.</strong> Si los textos están en portugués o en español, revisa el <strong>Idioma del corpus</strong> y ejecuta de nuevo. Si están en inglés, usa el análisis <strong>Emociones</strong>, que también muestra la polaridad.</p>
+        </details>
+
+        <details>
+          <summary>La CHD, los Tópicos LDA o el Mapa temático dan un error que dice que el corpus es pequeño.</summary>
+          <p><strong>Causa.</strong> Hay pocos segmentos o pocas palabras para el número de clases, tópicos o temas que pediste, con la frecuencia mínima elegida.</p>
+          <p><strong>Solución.</strong> Usa más documentos, reduce la <strong>Frecuencia mínima</strong> o reduce el número de clases (en la CHD) o de tópicos (en LDA). El propio mensaje de error sugiere el ajuste.</p>
+        </details>
+
+        <details>
+          <summary>R se detuvo y apareció «R superó el tiempo límite».</summary>
+          <p><strong>Causa.</strong> Cada análisis en R tiene un tiempo límite: 10 minutos en Nube de palabras, Similitud y Emociones, y 15 minutos en CHD y Tópicos LDA. Un corpus grande o unos parámetros exigentes pueden superar ese límite.</p>
+          <p><strong>Solución.</strong> Ejecuta el análisis con menos documentos o con menos palabras (reduce el número de palabras que se muestran o el de formas activas de la CHD).</p>
+        </details>
+
+        <details>
+          <summary>La primera ejecución tardó mucho, y la segunda fue rápida.</summary>
+          <p><strong>Causa.</strong> La primera vez, el programa prepara el corpus: corta los textos en segmentos y lematiza las palabras. Esa preparación queda guardada en una caché; por eso, con los mismos documentos y la misma configuración, la segunda ejecución empieza de inmediato.</p>
+          <p><strong>Solución.</strong> No tienes que hacer nada. Con muchos documentos, la primera preparación puede tardar unos minutos.</p>
+        </details>
+
+        <details>
+          <summary>Apareció un aviso que dice que el resultado está desactualizado.</summary>
+          <p><strong>Causa.</strong> Cambiaste los documentos, el idioma o algún parámetro después de ejecutar el análisis.</p>
+          <p><strong>Solución.</strong> Haz clic en <span class="botao-ui f-lexicas">Ejecutar de nuevo</span>.</p>
+        </details>
+
+        <details>
+          <summary>Un documento no entró en el análisis.</summary>
+          <p><strong>Causa.</strong> Los documentos sin texto, como las imágenes y los PDF escaneados sin texto reconocible, quedan fuera. El programa muestra un aviso con hasta cinco nombres.</p>
+          <p><strong>Solución.</strong> Para entrar en el análisis, el documento debe tener texto. Si el texto está en una imagen, transcríbelo antes e importa la transcripción.</p>
+        </details>
+
+        <details>
+          <summary>Le cambié el nombre a un documento y cambió el resultado de la CHD, de los Tópicos LDA o del Mapa temático.</summary>
+          <p><strong>Causa.</strong> Esos análisis, y también YAKE, leen los documentos por orden alfabético del nombre. Si cambias el nombre, cambia el orden y, con él, el resultado.</p>
+          <p><strong>Solución.</strong> No cambies los nombres durante la investigación. Si necesitas hacerlo, ejecuta de nuevo el análisis para tener un resultado actualizado.</p>
+        </details>
+
+        <details>
+          <summary>El Árbol de palabras dice que la palabra no existe en el corpus.</summary>
+          <p><strong>Causa.</strong> La palabra que escribiste no aparece en el corpus, o aparece menos veces que la <strong>Frecuencia mínima</strong> pedida. También puede ser que ninguna rama alcance la frecuencia mínima de la rama.</p>
+          <p><strong>Solución.</strong> Revisa la ortografía. Si dejas vacío el campo <strong>Palabra</strong>, la herramienta elige la palabra más frecuente. En <strong>Más parámetros</strong>, reduce la frecuencia mínima.</p>
+        </details>
+
+        <details>
+          <summary>La CHD no encontró clases estables.</summary>
+          <p><strong>Causa.</strong> Con esa combinación de clases, frecuencia mínima y corpus, el programa no puede dividir los segmentos de forma estable.</p>
+          <p><strong>Solución.</strong> Reduce el número de clases o la frecuencia mínima, o agrega documentos.</p>
+        </details>
+      </div>
+
+      <h2>Proyectos y archivos</h2>
+
+      <div class="faq">
+        <details id="projetos-bloqueado">
+          <summary>El proyecto aparece con el botón <span class="botao-ui">Bloqueado</span>.</summary>
+          <p><strong>Causa.</strong> Otra persona tiene el proyecto abierto y lo está cambiando. La reserva es automática: con el primer cambio en un proyecto guardado, el programa reserva el archivo para quien lo está editando. El botón muestra quién tiene el proyecto y desde cuándo.</p>
+          <p><strong>Solución.</strong> Haz clic en el botón <strong>Bloqueado</strong> y elige una de las opciones:</p>
+          <ul>
+            <li><strong>Cancelar</strong>: el proyecto queda en modo de solo lectura. Puedes consultarlo, pero no cambiar nada.</li>
+            <li><strong>Crear una copia</strong>: trabajas en una copia, al lado del original. Después, usa <strong>Iniciar → Combinar proyectos…</strong> para traer tu trabajo de vuelta.</li>
+            <li><strong>Tomar el control de todos modos</strong>: úsala solo cuando la otra persona ya dejó de trabajar. Si las dos cambiaron el mismo punto, unos cambios pueden reemplazar a otros.</li>
+          </ul>
+          <div class="dica">
+            <strong>Tu nombre</strong>
+            <p>Para que tus colegas vean quién tiene el proyecto, el programa usa el nombre que indicaste. Revísalo en <strong>Ayuda → Preferencias → General → Tu nombre</strong>.</p>
+          </div>
+        </details>
+
+        <details>
+          <summary>El programa no quiso guardar y mostró un aviso sobre un proyecto vacío.</summary>
+          <p><strong>Causa.</strong> Por protección, labiia_quali no guarda un proyecto vacío encima de un archivo que ya tenía contenido. Así evita que pierdas tu trabajo por accidente.</p>
+          <p><strong>Solución.</strong> Comprueba que el proyecto abierto sea el correcto. Si abriste un archivo vacío por error, cierra el programa, abre el archivo correcto con el botón <strong>Abrir</strong> o desde los proyectos recientes, y sigue trabajando en él.</p>
+        </details>
+
+        <details>
+          <summary>No sé si mi trabajo se guardó antes de cerrar el programa.</summary>
+          <p><strong>Causa.</strong> No hubo ninguna falla. labiia_quali guarda por su cuenta unos 2 segundos después de cada cambio.</p>
+          <p><strong>Solución.</strong> Mira la barra de título, que muestra <strong>Guardado</strong> cuando todo está guardado. Si cierras con cambios, el programa pregunta si quieres guardar. Con <strong>Sí</strong>, se guarda todo. Con <strong>No</strong>, el proyecto vuelve a como estaba la última vez que lo guardaste tú. Consulta <a href="projetos.html#fechar">Cerrar el programa</a>.</p>
+        </details>
+
+        <details>
+          <summary>Quité un documento sin querer. El programa no pidió confirmación.</summary>
+          <p><strong>Causa.</strong> Con <strong>Quitar documento</strong>, el documento sale del proyecto al instante, sin ventana de confirmación.</p>
+          <p><strong>Solución.</strong> Presiona <kbd>Ctrl</kbd> + <kbd>Z</kbd> enseguida. El documento vuelve con el texto, las codificaciones y las citas que tenía. En cambio, los memos vinculados a él no vuelven. Eliminar una nota funciona de la misma manera.</p>
+          <div class="cuidado">
+            <strong>No esperes mucho</strong>
+            <p>Ctrl+Z deshace el último cambio, y el historial tiene un límite de pasos. Cuanto más cambies el proyecto después, más difícil será volver atrás.</p>
+          </div>
+        </details>
+
+        <details>
+          <summary>Abrí un proyecto de NVivo (archivo <code>.nvp</code>) y no pasó nada.</summary>
+          <p><strong>Causa.</strong> El archivo <code>.nvp</code> es el formato propio de NVivo. labiia_quali lee proyectos en el estándar de intercambio REFI-QDA, que usa la extensión <code>.qdpx</code>.</p>
+          <p><strong>Solución.</strong> En NVivo, exporta el proyecto en el formato REFI-QDA (<code>.qdpx</code>), si tu versión del programa ofrece esa opción. Después, abre aquí el archivo <code>.qdpx</code>, con el botón <strong>Abrir</strong>.</p>
+        </details>
+
+        <details>
+          <summary>Abrí un proyecto en MAXQDA o en ATLAS.ti y faltaban atributos, carpetas o consultas.</summary>
+          <p><strong>Causa.</strong> Los atributos y sus valores, las carpetas, las consultas y los análisis guardados están en archivos propios de labiia_quali. Los otros programas no leen esos archivos.</p>
+          <p><strong>Solución.</strong> Usa labiia_quali para continuar el trabajo. Para llevar tablas a otro lugar, expórtalas en CSV; para llevar informes, expórtalos en PDF.</p>
+        </details>
+
+        <details>
+          <summary>No encuentro la opción de combinar proyectos.</summary>
+          <p><strong>Solución.</strong> En la pestaña <strong>Inicio</strong>, en el grupo Proyecto, haz clic en <strong>Combinar</strong>, o usa <strong>Iniciar → Combinar proyectos…</strong>. Elige el otro archivo <code>.qdpx</code> y revisa las diferencias antes de aplicarlas.</p>
+        </details>
+
+        <details>
+          <summary>Los proyectos recientes desaparecieron de la lista.</summary>
+          <p><strong>Causa.</strong> El programa saca de la lista los archivos que ya no están donde estaban, por ejemplo, porque se movieron o se borraron.</p>
+          <p><strong>Solución.</strong> Haz clic en la flecha ▾ del botón <strong>Abrir</strong> y elige <strong>Buscar otro proyecto…</strong> para encontrar el archivo en la carpeta nueva.</p>
+        </details>
+
+        <details>
+          <summary>Desinstalé labiia_quali y ahora temo haber perdido mis proyectos.</summary>
+          <p><strong>Causa.</strong> No perdiste nada. Los proyectos son archivos <code>.qdpx</code> que guardaste en alguna carpeta. Al desinstalar el programa no se borran sus datos.</p>
+          <p><strong>Solución.</strong> No tienes que hacer nada especial. Basta con abrir el archivo <code>.qdpx</code> cuando vuelvas a instalar el programa.</p>
+        </details>
+      </div>

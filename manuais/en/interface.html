@@ -1,0 +1,641 @@
+<!-- pagina: Finding your way around -->
+      <h1>Finding your way around</h1>
+      <p class="lead">This page goes through the labiia_quali window from top to bottom: the title bar, the ribbon and all its tabs, the panels, the status bar, and Preferences. The keyboard shortcuts are listed at the end.</p>
+
+      <h2>Welcome screen</h2>
+      <p>When no project is open, the program shows its welcome screen. It has three parts:</p>
+
+      <ul>
+        <li><strong>Recent Projects</strong>, at the top left. Each line shows the project name in bold and, below it, the folder it is in; hover over it to see the full path. Click a name to open the project. If the list is empty, you see <em>No recent projects yet</em>. The <span class="botao-ui">Clear</span> button empties the list (it does not delete any files).</li>
+        <li><strong>Action buttons</strong>, at the bottom left: <span class="botao-ui f-fontes">New</span> creates a project; <span class="botao-ui f-fontes">Open…</span> lets you choose a <code>.qdpx</code> file; <span class="botao-ui">Quit</span> closes the program, after asking you to confirm.</li>
+        <li><strong>Credits</strong>, also at the bottom left, with the version number. The line <em>Based on Magnolia, by Cale Davis</em> opens the GitHub page of Magnolia, the program labiia_quali was built from, in your browser. The right side of the screen is just decoration.</li>
+      </ul>
+
+      <h2>The main window</h2>
+      <p>With a project open, the window has four parts, from top to bottom:</p>
+      <figure class="tela">
+        <img src="imagens/documento-codificado.png" alt="The main window with an interview open: on the left, the Documents, Characteristics, and Codes panels; in the center, the text with its coded passages." loading="lazy">
+        <figcaption>The main window with an interview open: on the left, the Documents, Characteristics, and Codes panels; in the center, the text with its coded passages.</figcaption>
+      </figure>
+
+      <ol class="passos">
+        <li>
+          <strong>Title bar</strong>
+          <p>The Start button, quick buttons, the project name, and the window controls.</p>
+        </li>
+        <li>
+          <strong>Ribbon</strong>
+          <p>Tabs with large buttons, as in Microsoft Office. Each tab groups buttons by subject.</p>
+        </li>
+        <li>
+          <strong>Main area</strong>
+          <p>Panels with the lists (documents, codes, and others) and, in the center, the area where documents open.</p>
+        </li>
+        <li>
+          <strong>Status bar</strong>
+          <p>The strip at the bottom, with the state of the project and a few counts.</p>
+        </li>
+      </ol>
+
+      <h2>Title bar</h2>
+      <p>The title bar runs along the top of the window. From left to right:</p>
+
+      <div class="tabela">
+        <table>
+          <caption>What is in the title bar</caption>
+          <thead>
+            <tr>
+              <th scope="col">Item</th>
+              <th scope="col">What it does</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Start</strong> (program icon)</td>
+              <td>Opens the Start menu, described below.</td>
+            </tr>
+            <tr>
+              <td><strong>Save</strong> (floppy disk)</td>
+              <td>Saves the project. Shortcut: <kbd>Ctrl</kbd> + <kbd>S</kbd>.</td>
+            </tr>
+            <tr>
+              <td><strong>Undo</strong> (curved arrow)</td>
+              <td>Undoes the last change. It is dimmed when there is nothing to undo. Shortcut: <kbd>Ctrl</kbd> + <kbd>Z</kbd>.</td>
+            </tr>
+            <tr>
+              <td><strong>Redo</strong></td>
+              <td>Brings back what you undid. Shortcut: <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd>.</td>
+            </tr>
+            <tr>
+              <td><strong>Project name</strong>, with its status below</td>
+              <td>Shows the name and the status: <em>Not saved yet</em>, <em>Edited</em> (there are changes that haven’t been saved), or <em>Saved</em>. Click it to open the project details.</td>
+            </tr>
+            <tr>
+              <td><strong>Locked</strong> (red button)</td>
+              <td>Appears only when someone else has the project. Click it to see who has it and what you can do (see <a href="projetos.html">Projects</a>).</td>
+            </tr>
+            <tr>
+              <td><strong>Minimise</strong>, <strong>Maximise</strong> / <strong>Restore</strong>, <strong>Close</strong></td>
+              <td>The usual window controls. When you close the window, the program asks whether you want to save. See <a href="projetos.html#fechar">Closing the program</a>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Start button</h3>
+      <p>Click the program icon in the left corner, or press <kbd>Alt</kbd> + <kbd>Home</kbd>. To close the menu without choosing anything, press <kbd>Esc</kbd> or click outside it.</p>
+
+      <div class="tabela">
+        <table>
+          <caption>Items on the Start menu</caption>
+          <thead>
+            <tr>
+              <th scope="col">Item</th>
+              <th scope="col">What it does</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="botao-ui f-fontes">New project</span></td>
+              <td>Creates an empty project in a new file.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-fontes">Open project…</span></td>
+              <td>Opens a <code>.qdpx</code> file from the Windows file picker.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-fontes">Save as…</span></td>
+              <td>Saves a copy of the project under another name. From then on, you are working in the copy.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-fontes">Import sources…</span></td>
+              <td>Lets you choose files to import as documents. Unavailable while someone else has the project.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-fontes">Merge projects…</span></td>
+              <td>Brings the work from another copy of the same project into yours. The <strong>Merge</strong> button on the Home tab does the same; see <a href="projetos.html#mesclar">Projects</a>.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui">Program diagnostics</span></td>
+              <td>Checks each part of the program and tells you what to do when something fails. See <a href="problemas.html#diagnostico">Program diagnostics</a>.</td>
+            </tr>
+            <tr>
+              <td><strong>Recent projects</strong> (list)</td>
+              <td>Up to 8 of the projects you opened last. Click one to open it. If the list is empty: <em>Projects you open appear here.</em></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Project details</h3>
+      <p>Click the project name in the title bar to open the <strong>Project Details</strong> window:</p>
+      <ul>
+        <li><strong>Project Name</strong> and <strong>Description</strong>: you can edit these.</li>
+        <li><strong>File</strong> (where the file is, or <em>Unsaved</em>) and <strong>File size</strong>: for reference only.</li>
+        <li><strong>Documents</strong> and <strong>Codes</strong>: how many the project has, also for reference only.</li>
+      </ul>
+      <p>The <span class="botao-ui">Done</span> button closes the window.</p>
+
+      <h2>Ribbon</h2>
+      <p>The ribbon is the row of tabs just below the title bar. Each tab shows named groups of buttons. Most buttons act as soon as you click them; some open a window first so you can choose something.</p>
+
+      <p>Button colors show what family the action belongs to, as explained in <a href="index.html#como-ler">How to read this manual</a>. A dimmed button is unavailable for now, and its tooltip (the note that appears when you hover over it) says why. If you click it, the program explains the reason too.</p>
+
+      <h3>Collapsing the ribbon</h3>
+      <p>You can collapse the ribbon to free up space on the screen, in any of these ways:</p>
+      <ul>
+        <li><strong>double-click</strong> one of the tabs;</li>
+        <li>press <kbd>Ctrl</kbd> + <kbd>F1</kbd>;</li>
+        <li>click the arrow at the end of the row of tabs.</li>
+      </ul>
+      <p>While the ribbon is collapsed, clicking a tab shows its buttons, and they disappear when you click somewhere else. Use the <kbd>←</kbd> and <kbd>→</kbd> arrow keys to move between tabs from the keyboard. The program remembers on this computer whether the ribbon was collapsed and which tab was open last.</p>
+
+      <h3>Home tab</h3>
+      <div class="tabela">
+        <table>
+          <caption>Buttons on the Home tab</caption>
+          <thead>
+            <tr>
+              <th scope="col">Group</th>
+              <th scope="col">Button</th>
+              <th scope="col">What it does</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td rowspan="4"><strong>Project</strong></td>
+              <td><span class="botao-ui f-fontes">New</span></td>
+              <td>Creates a project. The program asks for the location and the file name.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-fontes">Open</span> ▾</td>
+              <td>The icon opens the file picker so you can choose a project. The ▾ opens a list of recent projects (up to 10), with <em>Browse for a project…</em> at the end.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-fontes">Project Details</span></td>
+              <td>Opens the window with the project’s name, description, and counts.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-fontes">Merge</span></td>
+              <td>Brings the work from another copy of the project into yours (see <a href="projetos.html#mesclar">Merging projects</a>).</td>
+            </tr>
+            <tr>
+              <td rowspan="3"><strong>Sources</strong></td>
+              <td><span class="botao-ui f-fontes">Import</span></td>
+              <td>Imports documents into the project (see <a href="fontes.html">Documents and sources</a>). Unavailable while someone else has the project.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-fontes">Import from Zotero</span></td>
+              <td>Brings in items from your Zotero library, along with your highlights and comments (see <a href="fontes.html">Documents and sources</a>).</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-fontes">New folder</span></td>
+              <td>Creates a folder in the list of documents, named <em>New Folder</em> to begin with, to help you organize them.</td>
+            </tr>
+            <tr>
+              <td rowspan="4"><strong>Coding</strong></td>
+              <td><span class="botao-ui f-codificacao">Codebook</span></td>
+              <td>Opens the list of codes (see <a href="livro-de-codigos.html">Codebook</a>).</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-codificacao">Characteristics</span></td>
+              <td>Opens the <em>Manage Document Characteristics</em> window, where you create attributes and characteristics for your documents.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-codificacao">Logbook</span></td>
+              <td>Opens the logbook, a place to keep notes on how the research is going.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-codificacao">Memos</span></td>
+              <td>Opens all the memos in the project in a window of their own.</td>
+            </tr>
+            <tr>
+              <td><strong>Query</strong></td>
+              <td><span class="botao-ui f-consultas">Query</span></td>
+              <td>Opens the Query Builder, where you search for passages by code or by text (see <a href="analises.html">Queries, analyses, and reports</a>).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Analyses tab</h3>
+      <p>Every analysis on this tab opens its result in a tab in the main area. To keep the result, click <em>Save Analysis</em> in that tab.</p>
+      <div class="tabela">
+        <table>
+          <caption>Buttons on the Analyses tab</caption>
+          <thead>
+            <tr>
+              <th scope="col">Group</th>
+              <th scope="col">Button</th>
+              <th scope="col">What it shows</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td rowspan="5"><strong>Codes</strong></td>
+              <td><span class="botao-ui f-analises">Codes in Documents</span></td>
+              <td>Which documents have which codes.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-analises">Framework Matrix</span></td>
+              <td>A grid with each code in each document, for summarizing the material.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-analises">Code Co-Occurrences</span></td>
+              <td>Which codes overlap or appear in the same passage.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-analises">Code Orders</span></td>
+              <td>The order in which codes appear in each document.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-analises">Code Frequencies</span></td>
+              <td>How much of each document each code covers.</td>
+            </tr>
+            <tr>
+              <td rowspan="4"><strong>Results and words</strong></td>
+              <td><span class="botao-ui f-analises">Results in Documents</span></td>
+              <td>Which documents have which query results.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-analises">Word Frequencies</span></td>
+              <td>The words that appear most in the documents.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-analises">Word Combinations</span></td>
+              <td>Words that go together: repeated phrases, associations, and a word tree.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-analises">Relationships</span></td>
+              <td>A map of how the elements of the project relate to one another. You can keep it with the <em>Save Analysis</em> button.</td>
+            </tr>
+            <tr>
+              <td><strong>Team</strong></td>
+              <td><span class="botao-ui f-analises">Inter-coder Agreement</span></td>
+              <td>Compares how two or more people coded. See <a href="analises.html#concordancia">Inter-coder agreement</a>.</td>
+            </tr>
+            <tr>
+              <td rowspan="2"><strong>Reports</strong></td>
+              <td><span class="botao-ui f-analises">Reports</span></td>
+              <td>Puts results together in a report that you export as a PDF.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-analises">Code history</span></td>
+              <td>Every change made to the project’s codes, with who made it, when, and why. See <a href="codificacao.html#historico-dos-codigos">Code history</a>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>AI tab</h3>
+      <p>This tab holds the analyses done with artificial intelligence. They need a connection to an AI service. For step-by-step instructions, see <a href="analises-ia.html">AI analyses</a>.</p>
+      <div class="tabela">
+        <table>
+          <caption>Buttons on the AI tab</caption>
+          <thead>
+            <tr>
+              <th scope="col">Group</th>
+              <th scope="col">Button</th>
+              <th scope="col">What it does</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td rowspan="2"><strong>AI analyses</strong></td>
+              <td><span class="botao-ui f-analises">Thematic analysis</span></td>
+              <td>Runs a thematic analysis of the corpus, phase by phase, with quotations checked against the documents.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-analises">Content analysis</span></td>
+              <td>Classifies the units of the corpus using a codebook.</td>
+            </tr>
+            <tr>
+              <td><strong>Connections</strong></td>
+              <td><span class="botao-ui f-analises">AI connections</span></td>
+              <td>Turns on and off the AI services the program can use.</td>
+            </tr>
+            <tr>
+              <td rowspan="2"><strong>Results</strong></td>
+              <td><span class="botao-ui f-analises">AI results</span></td>
+              <td>Shows the analyses in progress and the finished ones.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-analises">AI Assistance</span></td>
+              <td>Connects labiia_quali to Claude Desktop, ChatGPT, and Codex, and shows the changes the AI proposes for your project, which you approve or reject. See <a href="analises.html#assistencia-de-ia">AI Assistance</a>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Lexical analyses tab</h3>
+      <p>This tab has the analyses of the words in the text. The names below are the ones on the buttons; hover over a button to read its description. The ones that depend on R are marked <em>(uses R)</em>; to install it, see <a href="instalacao.html">Installation and R</a>. For what each analysis does and how to read its results, see <a href="analises-lexicas.html">Lexical analyses</a>.</p>
+
+      <div class="tabela">
+        <table>
+          <caption>Buttons on the Lexical analyses tab</caption>
+          <thead>
+            <tr>
+              <th scope="col">Group</th>
+              <th scope="col">Button</th>
+              <th scope="col">What it shows</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td rowspan="4"><strong>Exploration</strong></td>
+              <td><span class="botao-ui f-lexicas">Word Cloud</span> (uses R)</td>
+              <td>The most frequent words, sized by how often they appear.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-lexicas">Word Tree</span></td>
+              <td>What comes before and after a word you choose.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-lexicas">Bigrams</span></td>
+              <td>The network of word pairs that appear side by side.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-lexicas">Trigrams</span></td>
+              <td>The network of three-word sequences.</td>
+            </tr>
+            <tr>
+              <td rowspan="5"><strong>Structure</strong></td>
+              <td><span class="botao-ui f-lexicas">Descending Hierarchical Classification</span> (uses R)</td>
+              <td>Sorts the text into classes of segments, using the Reinert method.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-lexicas">Similarity Analysis</span> (uses R)</td>
+              <td>A graph of the words that appear together in the same segments.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-lexicas">Text network</span></td>
+              <td>A network of words that you can zoom, drag, and filter, with the segments each word appears in.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-lexicas">Thematic Map</span></td>
+              <td>Communities of words, placed by centrality and density.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-lexicas">LDA Topics</span> (uses R)</td>
+              <td>Latent topics across the documents, from the LDA model.</td>
+            </tr>
+            <tr>
+              <td rowspan="4"><strong>Keywords and affect</strong></td>
+              <td><span class="botao-ui f-afeto">YAKE Keywords</span></td>
+              <td>Key expressions of one to three words, ranked by YAKE.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-afeto">Keyword Associations</span></td>
+              <td>The words most associated with keywords you choose.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-afeto">Sentiment</span></td>
+              <td>Positive and negative words in each document.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-afeto">Emotions</span> (uses R)</td>
+              <td>Eight emotions and two polarities, based on an emotion lexicon.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>View tab</h3>
+      <p>This tab controls what appears on the screen. The buttons in the <strong>Panes</strong> group (Documents, Codes, Characteristics, Queries, Saved Memos, Saved Quotes, and Saved Analyses) show and hide each panel. A button stays highlighted while its panel is visible.</p>
+      <p>The <strong>Characteristics</strong> panel sits inside the Documents column. If the Documents panel is closed, turning on Characteristics opens it again.</p>
+      <ul>
+        <li><strong>Dark mode</strong> / <strong>Light mode</strong>: switches between the light and dark themes of the same family, for example Windows and Windows Dark.</li>
+        <li><strong>Larger</strong> / <strong>Smaller</strong>: changes the size of the interface to 100%, 125%, 150%, or 200%.</li>
+      </ul>
+
+      <h3>Help tab</h3>
+      <div class="tabela">
+        <table>
+          <caption>Buttons on the Help tab</caption>
+          <thead>
+            <tr>
+              <th scope="col">Button</th>
+              <th scope="col">What it does</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="botao-ui">Preferences</span></td>
+              <td>Opens Preferences in a tab of the program. See <a href="#preferencias">Preferences</a>, further down.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui">Licence</span></td>
+              <td>Opens <em>Licence &amp; Attributions</em>, with the program’s license (EUPL-1.2) and credits for the libraries and lexicons it uses.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui">Manual</span></td>
+              <td>Opens this manual in your browser.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Main panels</h2>
+      <p>Panels are the lists and areas around the document. You can show and hide each one from the <strong>View</strong> tab, in the Panes group, or close it with the close button on the panel itself.</p>
+
+      <div class="tabela">
+        <table>
+          <caption>labiia_quali panels</caption>
+          <thead>
+            <tr>
+              <th scope="col">Panel</th>
+              <th scope="col">Where it is</th>
+              <th scope="col">When the program opens</th>
+              <th scope="col">What it shows</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Documents</strong></td>
+              <td>Left column, top</td>
+              <td>Visible</td>
+              <td>The project’s documents and folders. This is where you import and organize them.</td>
+            </tr>
+            <tr>
+              <td><strong>Characteristics</strong></td>
+              <td>Inside the Documents panel, at the bottom</td>
+              <td>Visible, unless you closed it earlier</td>
+              <td>The characteristics of your documents (for example, details about each participant) and the attributes that group them. Close it with the <strong>×</strong> in its header and reopen it with <strong>View &gt; Characteristics</strong>. The small arrow next to the name only collapses the list.</td>
+            </tr>
+            <tr>
+              <td><strong>Codes</strong></td>
+              <td>Left column, bottom</td>
+              <td>Visible</td>
+              <td>The codes in your codebook. This is where you create and apply them.</td>
+            </tr>
+            <tr>
+              <td><strong>Queries</strong></td>
+              <td>Below the main area</td>
+              <td>Closed</td>
+              <td>The results of queries you have saved or run.</td>
+            </tr>
+            <tr>
+              <td><strong>Memos</strong></td>
+              <td>Right column</td>
+              <td>Hidden</td>
+              <td>The project’s memos: notes you write about documents, passages, or ideas.</td>
+            </tr>
+            <tr>
+              <td><strong>Quotes</strong></td>
+              <td>Right column</td>
+              <td>Hidden</td>
+              <td>Passages you kept with <em>Add as Quote</em> to use later, for example in a paper.</td>
+            </tr>
+            <tr>
+              <td><strong>Analyses</strong></td>
+              <td>Right column</td>
+              <td>Hidden</td>
+              <td>Analyses you kept with the <em>Save Analysis</em> button, ready to reopen.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>In the center of the screen is the <strong>viewing area</strong>. Documents open here, and so do analyses and other screens, each in its own tab. To look for a word in the open document, press <kbd>Ctrl</kbd> + <kbd>F</kbd>.</p>
+
+      <h2>Status bar</h2>
+      <p>The strip at the bottom of the window shows, from left to right:</p>
+
+      <div class="tabela">
+        <table>
+          <caption>What appears in the status bar</caption>
+          <thead>
+            <tr>
+              <th scope="col">Item</th>
+              <th scope="col">Meaning</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><em>Not saved yet</em>, <em>Edited</em>, or <em>Saved</em> (with a pencil or check mark icon)</td>
+              <td>Whether your work is saved. <em>Edited</em> means there are changes that haven’t been saved yet.</td>
+            </tr>
+            <tr>
+              <td><em>N source</em> / <em>N sources</em></td>
+              <td>How many research materials are in the project.</td>
+            </tr>
+            <tr>
+              <td><em>N code</em> / <em>N codes</em></td>
+              <td>How many codes the project has, including subcodes.</td>
+            </tr>
+            <tr>
+              <td>Notice about AI analysis files</td>
+              <td>Appears only when a file from one of these analyses did not fit in the project file and stayed on this computer only.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="preferencias">Preferences</h2>
+      <p>Open Preferences with the <span class="botao-ui">Preferences</span> button on the Help tab. It opens in a tab of the program, with the categories on the left and the options on the right. Each option is saved as soon as you change it. The <span class="botao-ui">Close</span> button at the top closes the tab.</p>
+
+      <h3>General</h3>
+      <ul>
+        <li><strong>Language</strong>: <em>Same as the computer</em>, Português (Brasil), Español, or English. With <em>Same as the computer</em>, the program opens in Portuguese or Spanish if that is your computer’s language, and in English otherwise. A change takes effect the next time the program opens. The language also decides which language new <a href="analises-ia.html#idioma">AI analyses</a> are done in.</li>
+        <li><strong>Your Name</strong>: the name used to show who changed the project, both when it is locked and when copies are merged.</li>
+      </ul>
+
+      <h3>Appearance</h3>
+      <p><strong>Theme</strong>, with five options (the default is Windows):</p>
+
+      <div class="tabela">
+        <table>
+          <caption>Available themes</caption>
+          <thead>
+            <tr>
+              <th scope="col">Family</th>
+              <th scope="col">Light</th>
+              <th scope="col">Dark</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Windows (default)</td>
+              <td>Windows</td>
+              <td>Windows Dark</td>
+            </tr>
+            <tr>
+              <td>Magnolia</td>
+              <td>Magnolia</td>
+              <td>Magnolia Dark</td>
+            </tr>
+            <tr>
+              <td>High Contrast</td>
+              <td colspan="2">A single option, with stronger contrast between colors to make reading easier.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ul>
+        <li><strong>Interface Scale</strong>: 100%, 125%, 150%, or 200%. Choose a larger value if the text is too small.</li>
+      </ul>
+
+      <div class="dica">
+        <strong>Tip</strong>
+        <p>The <span class="botao-ui">Dark mode</span> and <span class="botao-ui">Larger</span> / <span class="botao-ui">Smaller</span> buttons on the View tab change the theme and size right away, without opening Preferences.</p>
+      </div>
+
+      <h3>Media Playback</h3>
+      <p>For the audio and video you import. For each action, click the field and press the key you want to use:</p>
+      <ul>
+        <li><strong>Play / Pause</strong>: <kbd>F5</kbd> by default.</li>
+        <li><strong>Rewind</strong>: <kbd>F6</kbd> by default.</li>
+        <li><strong>Fast Forward</strong>: <kbd>F7</kbd> by default.</li>
+        <li><strong>Rewind seconds</strong> and <strong>Forward seconds</strong>: from 1 to 60 seconds (5 by default).</li>
+        <li><strong>Default Playback Speed</strong>: 0.5x, 0.75x, 1x, 1.25x, 1.5x, or 2x (1x by default).</li>
+      </ul>
+
+      <h3>Paper Size</h3>
+      <p>Sets the page size of exported PDFs: coded documents, query results, codebooks, the logbook, and survey summaries. The options are A4 (the default), A3, A5, Letter, Legal, and Tabloid.</p>
+
+      <h3>R (lexical analyses)</h3>
+      <p>Shows which R is in use, the packages folder, and the installed packages, along with the buttons to find, point to, or install R. For step-by-step instructions, see <a href="instalacao.html#se-o-r-faltar">Installation and R</a>.</p>
+
+      <h3>Support labiia_quali</h3>
+      <p>The program is free, with no ads and no subscription. If it helps your research, you can contribute any amount through Pix, Brazil’s instant payment system, which requires an account at a Brazilian bank. The <span class="botao-ui">Copy Key</span> button copies the key for you to paste into your bank’s app. Check the recipient’s name before you confirm.</p>
+
+      <div class="dica">
+        <strong>Where AI Assistance went</strong>
+        <p>Since version 0.5.0, AI Assistance is no longer in Preferences. You now connect Claude Desktop, ChatGPT, and Codex on the <a href="analises.html#assistencia-de-ia">AI Assistance</a> screen itself, on the AI tab.</p>
+      </div>
+
+      <h3>Updating the program</h3>
+      <p>The program does not update itself or tell you when there is a new version. Check the <a href="https://github.com/cardososampaio/labiia_quali_magnolia/releases">releases page</a>, download the installer, and run it without uninstalling the version you have. Your projects and preferences stay as they were.</p>
+
+      <h2>Keyboard shortcuts</h2>
+      <p>The <kbd>Ctrl</kbd> shortcuts work almost everywhere in the program. When the cursor is in a text field, these keys act on the text you are typing.</p>
+
+      <div class="tabela">
+        <table>
+          <caption>labiia_quali shortcuts</caption>
+          <thead>
+            <tr>
+              <th scope="col">Shortcut</th>
+              <th scope="col">What it does</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>S</kbd></td><td>Save the project.</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd></td><td>Save as… (a copy under another name).</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>O</kbd></td><td>Open a project (<code>.qdpx</code>).</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>N</kbd></td><td>New code.</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>I</kbd></td><td>Import a document.</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>Z</kbd></td><td>Undo.</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd></td><td>Redo.</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>A</kbd></td><td>Select all documents if the Documents panel is active, or all codes if the Codes panel is active. In a text field, select the text.</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>F</kbd></td><td>Find in the open document.</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>F1</kbd></td><td>Collapse or show the ribbon.</td></tr>
+            <tr><td><kbd>Alt</kbd> + <kbd>Home</kbd></td><td>Open or close the Start menu.</td></tr>
+            <tr><td><kbd>Esc</kbd></td><td>Close the Start menu and the drop-down lists on the ribbon.</td></tr>
+            <tr><td><kbd>←</kbd> / <kbd>→</kbd></td><td>Move between ribbon tabs when the row of tabs has the focus.</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + number</td><td>Apply the code that has that number as its hotkey. You assign the numbers in the codebook.</td></tr>
+            <tr><td><kbd>F5</kbd> / <kbd>F6</kbd> / <kbd>F7</kbd></td><td>Play or pause, rewind, and fast-forward media. These are the default keys; you can change them in Preferences.</td></tr>
+          </tbody>
+        </table>
+      </div>

@@ -8,6 +8,7 @@ use super::registro::{
     Registro, ESTATUTOS_MEDIADOS,
 };
 use super::relatorio::{conferir_contagens, conferir_marcadores, conferir_relatorio};
+use super::idioma::idioma_de;
 use super::{gravar, ler_jsonl, required, AuditArgs, AuditOutcome, REGEX_FAILED, RE_LINHA};
 use crate::py::{digits_value, py_int, py_str, py_strip, str_or_empty, truthy, Crash, BAD_VALUE};
 use serde_json::{json, Map, Value};
@@ -163,9 +164,10 @@ fn distribuicao(reg: &mut Registro, root: &Path, manifesto: Option<&str>) -> Res
 /// not written, as the script prints it instead).
 pub fn integridade(args: &AuditArgs, raiz: &Path) -> Result<AuditOutcome, String> {
     let registro = required(args.registro.as_deref(), "registro")?;
+    let lingua = idioma_de(args);
     let mut reg = match carregar(raiz, registro)? {
         Ok(reg) => reg,
-        Err(json) => return Ok(AuditOutcome::printed(json)),
+        Err(json) => return Ok(AuditOutcome::printed(json).em(lingua)),
     };
     let mut resultado = Map::new();
     conferir_estrutura(&mut reg)?;
@@ -180,7 +182,7 @@ pub fn integridade(args: &AuditArgs, raiz: &Path) -> Result<AuditOutcome, String
     }
     if let Some(saida) = args.saida.as_deref() {
         conferir_marcadores(&mut reg, raiz, saida, args.templates.as_deref())?;
-        conferir_contagens(&mut reg, raiz, saida)?;
+        conferir_contagens(&mut reg, raiz, saida, lingua)?;
     }
     if let (Some(manifesto), Some(leitura)) = (args.manifesto.as_deref(), args.leitura.as_deref()) {
         resultado.insert("cobertura".into(), conferir_leitura(&mut reg, raiz, manifesto, leitura)?);
@@ -212,7 +214,7 @@ pub fn integridade(args: &AuditArgs, raiz: &Path) -> Result<AuditOutcome, String
     let exit_code = if reg.erros.is_empty() { 0 } else { 1 };
     resultado.insert("erros".into(), Value::Array(std::mem::take(&mut reg.erros)));
     resultado.insert("alertas".into(), Value::Array(std::mem::take(&mut reg.alertas)));
-    let outcome = AuditOutcome::written(Value::Object(resultado), exit_code);
+    let outcome = AuditOutcome::written(Value::Object(resultado), exit_code).em(lingua);
     gravar(raiz, args.output.as_deref(), &outcome)?;
     Ok(outcome)
 }

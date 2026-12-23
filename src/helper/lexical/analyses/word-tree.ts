@@ -6,6 +6,7 @@
  */
 import type { PreparedCorpus } from '../corpus/prepare'
 import type { Lexicon } from '../corpus/lexicon'
+import { labelsFor } from '../labels'
 import type { TreeFigure } from '../../../renderer/models/lexical-figures'
 
 const TOKEN = /^[a-zA-ZÀ-ÿ]+(?:_[a-zA-ZÀ-ÿ]+)*$/
@@ -195,7 +196,7 @@ export function wordTree(c: PreparedCorpus, lex: Lexicon, o: WordTreeOptions): W
   const maxScore = Math.max(1, ...nodeFreq.values())
   const figure: TreeFigure = {
     kind: 'tree',
-    title: 'Árvore de Palavras',
+    title: labelsFor(c.language).wordTree.title,
     figW: 14,
     figH: 10,
     dpi: 220,

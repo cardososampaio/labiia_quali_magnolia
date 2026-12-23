@@ -1,0 +1,252 @@
+<!-- pagina: Projects -->
+      <h1>Projects</h1>
+      <p class="lead">A project is the file where labiia_quali keeps everything you do in a study: documents, codes, codings, memos, queries, and saved analyses. This page shows how to create, open, save, and close that file, how to exchange projects with other programs, and how to work as a team.</p>
+
+      <h2>The project file</h2>
+      <p>Each project is a single file with the extension <code>.qdpx</code>. It contains the documents you imported (texts, PDFs, audio, video, and images), the list of codes, the codings, memos, quotes, queries, and saved analyses.</p>
+      <p>The <code>.qdpx</code> format follows <strong>REFI-QDA</strong>, the standard for exchanging qualitative analysis projects, which programs such as NVivo, ATLAS.ti, and MAXQDA also accept. See <a href="#outros-programas">Exchanging projects with other programs</a>.</p>
+
+      <div class="dica">
+        <strong>Tip</strong>
+        <p>The file is the project: if you lose it, you lose the work. Keep backup copies somewhere else, such as another drive or a folder synced to the cloud.</p>
+      </div>
+
+      <p>You can also import a codebook from a <code>.qdc</code> file, the REFI-QDA standard for codebooks. This is handy for using the same codes in another project. See <a href="livro-de-codigos.html">Codebook</a>.</p>
+
+      <h2>Creating a project</h2>
+      <p>A new project starts out empty. You choose where to save it and what to call the file.</p>
+
+      <ol class="passos">
+        <li>
+          <strong>Click <span class="botao-ui f-fontes">New</span></strong>
+          <p>It is on the Home tab, in the Project group. You can also use <span class="botao-ui f-fontes">New project</span> on the Start menu or the <span class="botao-ui f-fontes">New</span> button on the welcome screen.</p>
+        </li>
+        <li>
+          <strong>Choose the location and the file name</strong>
+          <p>In the <em>Create New Project</em> window, choose the folder and type the name. The program suggests one for you to replace.</p>
+        </li>
+        <li>
+          <strong>Confirm</strong>
+          <p>The empty <code>.qdpx</code> file is created on your disk right away. The project name appears in the title bar, marked <em>Saved</em>.</p>
+        </li>
+      </ol>
+
+      <div class="cuidado">
+        <strong>Caution</strong>
+        <p>If another project was open and had changes, the program saves it before switching to the new one.</p>
+      </div>
+
+      <h2>Opening a project</h2>
+      <p>There are four ways to open an existing project:</p>
+
+      <ul>
+        <li>press <kbd>Ctrl</kbd> + <kbd>O</kbd>;</li>
+        <li>click <span class="botao-ui f-fontes">Open</span> on the Home tab, in the Project group;</li>
+        <li>on the Start menu, choose <span class="botao-ui f-fontes">Open project…</span>;</li>
+        <li>on the welcome screen, click one of the <strong>recent projects</strong> or <span class="botao-ui f-fontes">Open…</span>.</li>
+      </ul>
+
+      <h3>Recent projects</h3>
+      <p>The program remembers the last projects you opened, with their names and file locations. You can see them in three places:</p>
+
+      <div class="tabela">
+        <table>
+          <caption>Where recent projects appear</caption>
+          <thead>
+            <tr>
+              <th scope="col">Where</th>
+              <th scope="col">How many appear</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Welcome screen</td>
+              <td>All the ones it remembers (up to 10). The <span class="botao-ui">Clear</span> button empties the list.</td>
+            </tr>
+            <tr>
+              <td>The ▾ arrow on the <span class="botao-ui f-fontes">Open</span> button</td>
+              <td>Up to 10, with <em>Browse for a project…</em> at the end.</td>
+            </tr>
+            <tr>
+              <td>Start menu</td>
+              <td>Up to 8.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>A file that has been deleted or moved drops off the list by itself. If you moved a project to another folder, open it once with <em>Browse for a project…</em> and it will show up among the recent projects again.</p>
+
+      <p>When you open a project, the program checks whether someone else has it locked. If so, read <a href="#equipe">Working as a team</a>.</p>
+
+      <h2>Saving</h2>
+      <p>labiia_quali saves your work in three ways: when you ask, automatically, and as a copy.</p>
+
+      <h3>Saving the project yourself</h3>
+      <p>Press <kbd>Ctrl</kbd> + <kbd>S</kbd> or click the <strong>Save</strong> button (the floppy disk icon) in the title bar. The project is saved to the same file.</p>
+      <p>If the project doesn’t have a file yet, the <em>Save QDPX Project</em> window opens so you can choose where to save it.</p>
+
+      <h3>Automatic saving</h3>
+      <p>After you make a change, the program saves it on its own about <strong>2 seconds</strong> later. In the title bar, the status goes from <em>Edited</em> to <em>Saved</em>. This protects your work from power outages and crashes. It does not count as the last time you saved the project yourself, which is the point the project goes back to when you <a href="#fechar">close without saving</a>.</p>
+
+      <div class="cuidado">
+        <strong>Caution</strong>
+        <p>Automatic saving doesn’t work in two cases: when the project has no file yet (press <kbd>Ctrl</kbd> + <kbd>S</kbd> to choose a location) and when someone else has the project locked.</p>
+      </div>
+
+      <h3>Save as…</h3>
+      <p>Press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd> or choose <span class="botao-ui f-fontes">Save as…</span> on the Start menu to save a <strong>copy</strong> under another name. From then on you are working in the copy, and the original file stays as it was.</p>
+
+      <div class="dica">
+        <strong>Tip</strong>
+        <p>Before a big change, such as a new round of coding or a merge, use Save as… and put the date in the name. That gives you a point to return to.</p>
+      </div>
+
+      <h3>How the program protects your work</h3>
+      <ul>
+        <li><strong>Someone else has taken over the project:</strong> if a colleague took control after you opened it, the program refuses to save and shows the lock notice. That way you don’t overwrite their work without realizing it.</li>
+        <li><strong>Empty project:</strong> the program won’t save an empty project over a file that already had data in it.</li>
+      </ul>
+
+      <h2 id="fechar">Closing the program</h2>
+      <p>If you have changed anything, the program asks a question when you close the window (with the X, with <kbd>Alt</kbd> + <kbd>F4</kbd>, or with the Quit button on the welcome screen):</p>
+
+      <p><strong>Save the changes to “project name” before closing?</strong></p>
+
+      <ul>
+        <li><span class="botao-ui">Yes</span>: saves and closes.</li>
+        <li><span class="botao-ui">No</span>: closes without saving. The project goes back to how it was the last time you saved it yourself (with <kbd>Ctrl</kbd> + <kbd>S</kbd>, the Save button, or Save as…). The message shows what time that was. If you never saved, the project goes back to how it was when you opened it.</li>
+        <li><span class="botao-ui">Cancel</span>: stays in the program.</li>
+      </ul>
+
+      <div class="atencao">
+        <strong>Warning</strong>
+        <p>If you choose <strong>No</strong>, you lose everything done since you last saved, including what the program had saved automatically and any AI analyses made in the meantime.</p>
+      </div>
+
+      <p>If nothing has changed, the question is just <strong>Close labiia_quali?</strong>, with <span class="botao-ui">Yes</span> and <span class="botao-ui">Cancel</span>.</p>
+
+      <p>The program doesn’t ask when Windows is shutting down or restarting, or when it is closing to install a new version.</p>
+
+      <h2 id="outros-programas">Exchanging projects with other programs</h2>
+      <p>Because <code>.qdpx</code> follows the REFI-QDA standard, you can exchange projects with other qualitative analysis programs that accept it, such as NVivo, ATLAS.ti, and MAXQDA. How well it goes depends on each program.</p>
+
+      <p>It works in the other direction too. labiia_quali saves projects in the same standard: use <span class="botao-ui f-fontes">Save as…</span> to save a <code>.qdpx</code> copy, and open that copy in the other program.</p>
+
+      <h3>Bringing in a project from another program</h3>
+      <ol class="passos">
+        <li>
+          <strong>Export the project from the other program</strong>
+          <p>Use that program’s option to export in REFI-QDA format (<code>.qdpx</code>). Its own manual will tell you how.</p>
+        </li>
+        <li>
+          <strong>Open the <code>.qdpx</code> file here</strong>
+          <p>Press <kbd>Ctrl</kbd> + <kbd>O</kbd> or click <span class="botao-ui f-fontes">Open</span>.</p>
+        </li>
+        <li>
+          <strong>Check the project</strong>
+          <p>Make sure the documents, codes, and codings came through as you expected before you go on working.</p>
+        </li>
+      </ol>
+
+      <div class="atencao">
+        <strong>Warning</strong>
+        <p>NVivo’s own file format (<code>.nvp</code>) does not open directly in labiia_quali. Export the project from NVivo in REFI-QDA format (<code>.qdpx</code>) and open that file.</p>
+      </div>
+
+      <div class="cuidado">
+        <strong>Caution</strong>
+        <p>There is no guarantee that every detail carries over from one program to another, so check the result. Keep the original project, untouched, as a backup.</p>
+      </div>
+
+      <h2 id="equipe">Working as a team</h2>
+      <p>When more than one person works on the same project, each has a copy of the file. labiia_quali keeps track of who has the project. There is no “check out” or “return” button: this happens automatically.</p>
+
+      <h3>How it works</h3>
+      <ul>
+        <li><strong>Your name:</strong> the program asks for your name the first time it opens. Your colleagues see it, and it is saved in the project when you are the last person to edit it. You can change it in Preferences, under General.</li>
+        <li><strong>Automatic reservation:</strong> when you start changing a saved project, the program marks it as yours. This is known as a <em>check-out</em>: you “take” the project in order to edit it.</li>
+        <li><strong>Project in use:</strong> if someone else has the project, a red <span class="botao-ui">Locked</span> button appears in the title bar.</li>
+      </ul>
+
+      <h3>What you see when the project is locked</h3>
+      <p>Click <span class="botao-ui">Locked</span> to see who has the project and since when. The window is called <strong>This project is in use</strong> and gives you these options:</p>
+
+      <div class="tabela">
+        <table>
+          <caption>Options when someone else is using the project</caption>
+          <thead>
+            <tr>
+              <th scope="col">Button</th>
+              <th scope="col">What happens</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="botao-ui">Cancel</span></td>
+              <td>You stay in read-only mode. You can look at the project but not change anything.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui">Create a Copy</span></td>
+              <td>You work in a separate copy. Later, you can bring your changes into the main project by merging.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui">Take Control Anyway</span></td>
+              <td>The project becomes yours. Use this only when the other person has stopped working: if they are still editing, you could overwrite each other’s changes.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="atencao">
+        <strong>Warning</strong>
+        <p>If two people save at the same time, one can overwrite the other’s work. Check with your team before you take control.</p>
+      </div>
+
+      <p>While the project is locked, you can’t do anything that changes it (import, create a code, create a folder, apply a code). If you try, the program explains why.</p>
+
+      <h2 id="mesclar">Merging projects</h2>
+      <p>Merging brings the differences from another copy of the same project into yours. Use it when a colleague worked in one copy while you worked in another. The program compares the two and shows every difference, so you can choose what comes in.</p>
+
+      <p>There are two ways to start, and both do the same thing: the <span class="botao-ui f-fontes">Merge</span> button on the Home tab, in the Project group, and <span class="botao-ui f-fontes">Merge projects…</span> on the Start menu.</p>
+
+      <ol class="passos">
+        <li>
+          <strong>Click Merge</strong>
+          <p>It is on the Home tab, in the Project group. If you prefer the Start menu, open it from the program icon at the corner of the title bar or with <kbd>Alt</kbd> + <kbd>Home</kbd>.</p>
+        </li>
+        <li>
+          <strong>Choose the other file</strong>
+          <p>Select the <code>.qdpx</code> file of the other copy, the one with your colleague’s work.</p>
+        </li>
+        <li>
+          <strong>Wait for the comparison</strong>
+          <p>The <em>Merge Project</em> tab opens, with <em>Comparing against</em> and the name of the file. While it works, the program shows <em>Comparing projects…</em>. If the other copy has a record of its last edit, you also see who made it.</p>
+        </li>
+        <li>
+          <strong>Go through the sections in the side list</strong>
+          <p>The differences are sorted by subject: <strong>Documents</strong>, <strong>Notebooks</strong>, <strong>Document Text</strong>, <strong>Codings</strong>, <strong>Codes</strong>, <strong>Characteristics</strong>, <strong>Attributes</strong>, <strong>Memos</strong>, <strong>Quotes</strong>, <strong>Logbook</strong>, <strong>Saved Queries</strong>, <strong>Folders</strong>, and <strong>Saved Analyses</strong>. Click each one to see its differences. The <strong>Notebooks</strong> section covers the notebooks, their notes, and the codings in those notes.</p>
+        </li>
+        <li>
+          <strong>Choose what comes in</strong>
+          <p>Within each section, the differences are grouped: <strong>Only in mine</strong> (or <strong>Your unsaved changes</strong>, if the project was locked), <strong>Only in</strong> followed by the other person’s name (for example, <strong>Only in Ana’s</strong>), and <strong>Differs</strong>. A change of name appears as <strong>Renamed</strong>. Check the box next to each difference you want to accept. <span class="botao-ui">Select All</span> and <span class="botao-ui">Deselect All</span> speed things up, but they apply only to the section you have open. If your colleague moved a document to another folder or notebook, it appears as a change of name. Anything you bring in from the other copy goes into the same folder it had in that copy.</p>
+        </li>
+        <li>
+          <strong>Apply</strong>
+          <p>Click <span class="botao-ui">Continue</span> (or <em>Apply N Approved Changes</em>). To leave without changing anything, click <span class="botao-ui">Cancel</span>.</p>
+        </li>
+        <li>
+          <strong>Save</strong>
+          <p>You see <strong>Merge applied</strong>, with the number of changes made. The changes are now in the project, but not yet in the file. Click <span class="botao-ui f-fontes">Save</span> to save them.</p>
+        </li>
+      </ol>
+
+      <div class="dica">
+        <strong>Tip</strong>
+        <p>If you took control of a locked project, the merge screen opens by itself so you can reconcile the changes.</p>
+      </div>
+
+      <div class="cuidado">
+        <strong>Caution</strong>
+        <p>Before you merge, use <span class="botao-ui f-fontes">Save as…</span> to keep a copy of your project. If the merge doesn’t turn out the way you want, you can go back to that copy.</p>
+      </div>

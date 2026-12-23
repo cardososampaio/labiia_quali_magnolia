@@ -94,7 +94,7 @@ pub fn set_enabled(app: &AppHandle, on: bool) {
         Ok(s) => s,
         Err(e) => {
             log::warn!("AI apps: couldn't listen: {e}");
-            crate::labiia::mcp_setup::note_listen(Err("bindFailed")); // labiia_quali: shown in Preferences
+            crate::labiia::mcp_setup::note_listen(Err("bindFailed")); // labiia_quali: shown in the AI Assistance tab
             return;
         }
     };
@@ -103,10 +103,10 @@ pub fn set_enabled(app: &AppHandle, on: bool) {
     let token = random_token();
     if write_endpoint(port, &token).is_err() {
         log::warn!("AI apps: couldn't write {ENDPOINT_FILE}");
-        crate::labiia::mcp_setup::note_listen(Err("endpointWriteFailed")); // labiia_quali: shown in Preferences
+        crate::labiia::mcp_setup::note_listen(Err("endpointWriteFailed")); // labiia_quali: shown in the AI Assistance tab
         return;
     }
-    crate::labiia::mcp_setup::note_listen(Ok(())); // labiia_quali: shown in Preferences
+    crate::labiia::mcp_setup::note_listen(Ok(())); // labiia_quali: shown in the AI Assistance tab
     let app = app.clone();
     let tok = token;
     let task = tauri::async_runtime::spawn(async move {
@@ -193,7 +193,7 @@ async fn call_window(app: &AppHandle, req: Value) -> Value {
     let Some(window) = app.get_webview_window(crate::windows::MAIN) else {
         return json!({ "content": "labiia_quali has no project window open.", "isError": true });
     };
-    crate::labiia::mcp_setup::note_app_call(); // labiia_quali: shown in Preferences
+    crate::labiia::mcp_setup::note_app_call(); // labiia_quali: shown in the AI Assistance tab
     let call_id = uuid::Uuid::new_v4().to_string();
     let (tx, rx) = tokio::sync::oneshot::channel();
     waiting().lock().unwrap().insert(call_id.clone(), tx);
@@ -408,7 +408,7 @@ fn tools() -> Vec<Value> {
 
 /// A tool call, on to Magnolia; its answer, or why there isn't one.
 fn forward(session: &str, client: &str, name: &str, input: &Value) -> Value {
-    let not_running = json!({ "content": "labiia_quali isn't open, or doesn't allow AI apps (in labiia_quali, Preferences: Preferências → Assistência de IA → Permitir que aplicativos de IA neste computador usem o labiia_quali). Ask the user to open labiia_quali and their project, then try again.", "isError": true });
+    let not_running = json!({ "content": "labiia_quali isn't open, or doesn't allow AI apps (they are allowed in labiia_quali's AI Assistance tab: Assistência de IA in Portuguese, Asistencia de IA in Spanish). Ask the user to open labiia_quali and their project, then try again.", "isError": true });
     let Some(endpoint) = data_dir().and_then(|d| std::fs::read_to_string(d.join(ENDPOINT_FILE)).ok()).and_then(|t| serde_json::from_str::<Value>(&t).ok()) else {
         return not_running;
     };
@@ -485,7 +485,7 @@ mod tests {
         std::fs::write(dir.join(ENDPOINT_FILE), json!({ "port": 1, "token": "x" }).to_string()).unwrap();
         let reply = handle(&json!({ "jsonrpc": "2.0", "id": 8, "method": "tools/call", "params": { "name": "list_codes" } }), "sess", &mut client).unwrap();
         assert_eq!(reply["result"]["isError"], true);
-        assert!(reply["result"]["content"][0]["text"].as_str().unwrap().contains("Preferences"));
+        assert!(reply["result"]["content"][0]["text"].as_str().unwrap().contains("AI Assistance"));
         let _ = std::fs::remove_dir_all(dir);
     }
 

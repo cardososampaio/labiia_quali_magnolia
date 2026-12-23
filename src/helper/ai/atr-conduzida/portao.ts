@@ -12,6 +12,7 @@
  * - An evaluation that could not be read after the new tries counts as FAIL
  *   for not having been done.
  */
+import { tv, tx, valorDe } from '../idioma'
 import { normalized } from '../near-match'
 import { cel, escrever, partes, REF, sistema, tabela, type Cx, type Parecer } from './contexto'
 import { arr, Leitor, obj, s, um, type Problemas } from './leitor'
@@ -59,7 +60,7 @@ interface ParecerBruto {
 
 /** An answer that says there is no weak point: the rubric takes it as an
  *  evaluation not done. */
-const SEM_PROBLEMA = /^(não há|nenhum|nenhuma|nada|sem problemas?|n\/a)(?=[\s.,;:!]|$)/i
+const SEM_PROBLEMA = /^(não há|nenhum|nenhuma|nada|sem problemas?|no hay|ningún|ninguno|ninguna|sin problemas?|none|nothing|there (?:is|are) no(?:ne)?|no (?:problems?|issues?|weak(?:ness|nesses| points?))|n\/a)(?=[\s.,;:!]|$)/i
 
 /** The material that fits in one request. What does not fit is left out from
  *  the end of the list (the first item is what is evaluated), and the
@@ -69,7 +70,7 @@ function caber(cx: Cx, quem: 'principal' | 'avaliador', fase: string, material: 
   const total = (): number => out.reduce((soma, [t, x]) => soma + t.length + x.length, reserva)
   while (out.length > 1 && total() > cx.passos.cabem(quem)) {
     const [titulo] = out.pop()!
-    const aviso = `Portão ${fase}: “${titulo}” não coube no pedido e o passo trabalhou sem esse texto.`
+    const aviso = tx`Portão ${fase}: “${titulo}” não coube no pedido e o passo trabalhou sem esse texto.`
     if (!cx.avisos.includes(aviso)) cx.avisos.push(aviso)
   }
   return out
@@ -105,31 +106,31 @@ async function avaliar(cx: Cx, entrada: Entrada, so: { criterio: string; alvo: s
     ]),
     texto: partes(
       [
-        'O que fazer',
-        `Aplique o portão interpretativo de ${e.fase} ao material abaixo. Sua função é encontrar o que falha: uma avaliação sem nenhum problema apontado será lida como não feita. ` +
-          'Avalie a análise, não a documentação nem o formato; os resultados que o programa calculou já são conferidos à parte.\n\n' +
-          `Dê uma nota a cada par:\n${pares.map((x) => `- ${x.criterio}${x.alvo ? ` (${x.alvo})` : ''}`).join('\n')}\n\n` +
-          'O trecho que justifica a nota é copiado do material, curto (até 30 palavras).' +
-          (so ? '\n\nEsta é uma reavaliação depois da correção, só dos critérios que estavam insuficientes. Julgue o que está escrito agora.' : '')
+        tx('O que fazer'),
+        tx`Aplique o portão interpretativo de ${e.fase} ao material abaixo. Sua função é encontrar o que falha: uma avaliação sem nenhum problema apontado será lida como não feita. ` +
+          tx('Avalie a análise, não a documentação nem o formato; os resultados que o programa calculou já são conferidos à parte.\n\n') +
+          tx`Dê uma nota a cada par:\n${pares.map((x) => `- ${tv(x.criterio)}${x.alvo ? ` (${x.alvo})` : ''}`).join('\n')}\n\n` +
+          tx('O trecho que justifica a nota é copiado do material, curto (até 30 palavras).') +
+          (so ? tx('\n\nEsta é uma reavaliação depois da correção, só dos critérios que estavam insuficientes. Julgue o que está escrito agora.') : '')
       ],
-      ['Pergunta de pesquisa', cx.pedido.question],
+      [tx('Pergunta de pesquisa'), cx.pedido.question],
       ...e.material
     ),
     campos: obj({
       criterios: arr(
         obj({
-          criterio: s('Exatamente como na lista.'),
-          alvo: s('Só o ID do tema, ou vazio.'),
+          criterio: s(tx('Exatamente como na lista.')),
+          alvo: s(tx('Só o ID do tema, ou vazio.')),
           nota: um(NOTAS),
-          trecho: s('Trecho copiado do material avaliado.'),
-          razao: s('Por que esta nota, comparando com as âncoras.')
+          trecho: s(tx('Trecho copiado do material avaliado.')),
+          razao: s(tx('Por que esta nota, comparando com as âncoras.'))
         })
       ),
-      ...(temasPedidos.length ? { temas: arr(obj({ tema: um(temasPedidos.map((t) => t.id), 'Só o ID do tema.'), classificacao: um(CLASSES), frase: s('A frase do material que decide.') })) } : {}),
-      tema_mais_fraco: s(e.temas.length ? 'O tema mais fraco e o que o tornaria defensável ou o faria cair.' : 'O ponto mais fraco do que foi produzido nesta fase.'),
-      problema_mais_grave: s('O problema mais grave da fase, mesmo que pequeno.'),
-      afirmacao_mais_exposta: s('A afirmação com menos evidência em relação ao que diz.'),
-      mudaria_nota: s('O que mudaria uma nota para cima ou para baixo.')
+      ...(temasPedidos.length ? { temas: arr(obj({ tema: um(temasPedidos.map((t) => t.id), tx('Só o ID do tema.')), classificacao: um(CLASSES), frase: s(tx('A frase do material que decide.')) })) } : {}),
+      tema_mais_fraco: s(e.temas.length ? tx('O tema mais fraco e o que o tornaria defensável ou o faria cair.') : tx('O ponto mais fraco do que foi produzido nesta fase.')),
+      problema_mais_grave: s(tx('O problema mais grave da fase, mesmo que pequeno.')),
+      afirmacao_mais_exposta: s(tx('A afirmação com menos evidência em relação ao que diz.')),
+      mudaria_nota: s(tx('O que mudaria uma nota para cima ou para baixo.'))
     }),
     porItem: { criterios: ['criterio', 'alvo'], temas: ['tema'] },
     ler: (v, p: Problemas) => {
@@ -140,20 +141,20 @@ async function avaliar(cx: Cx, entrada: Entrada, so: { criterio: string; alvo: s
         const solto = !!t && !t.split(/\s*(?:\[\.\.\.\]|…|\.\.\.)\s*/).every((parte) => lido.includes(parte.replace(/\.$/, '')))
         // The pair is sometimes written whole in the first field, as the list shows it.
         const escrito = /^(.*?)(?:\s*\((T[A-Z]*\d+)\))?$/.exec(c.texto('criterio').toLowerCase().replace(/\((t[a-z]*\d+)\)$/, (x) => x.toUpperCase()))!
-        return { criterio: escrito[1]!, alvo: c.idOpcional('alvo') || (escrito[2] ?? ''), nota: c.umDe('nota', NOTAS), trecho, ...(solto ? { solto: true as const } : {}), razao: c.texto('razao', 10) }
+        return { criterio: valorDe(escrito[1]!, CRITERIOS[e.fase]!) ?? escrito[1]!, alvo: c.idOpcional('alvo') || (escrito[2] ?? ''), nota: c.umDe('nota', NOTAS), trecho, ...(solto ? { solto: true as const } : {}), razao: c.texto('razao', 10) }
       })
       const soltos = notas.filter((y) => y.solto)
-      if (soltos.length > notas.length * SOLTOS_MAX) l.leve(`estes trechos não estão no material avaliado; copie-os como estão: ${soltos.map((y) => `“${y.trecho}”`).join('; ')}`)
+      if (soltos.length > notas.length * SOLTOS_MAX) l.leve(tx`estes trechos não estão no material avaliado; copie-os como estão: ${soltos.map((y) => `“${y.trecho}”`).join('; ')}`)
       for (const x of pares) {
-        if (!notas.some((y) => y.criterio === x.criterio && (!x.alvo || y.alvo === x.alvo))) l.grave(`falta a nota de ${x.criterio}${x.alvo ? ` (${x.alvo})` : ''}`)
+        if (!notas.some((y) => y.criterio === x.criterio && (!x.alvo || y.alvo === x.alvo))) l.grave(tx`falta a nota de ${tv(x.criterio)}${x.alvo ? ` (${x.alvo})` : ''}`)
       }
       const temas = temasPedidos.length
         ? l.lista('temas', 1).map((t) => ({ tema: t.tema('tema', temasPedidos), classificacao: t.umDe('classificacao', CLASSES), frase: t.texto('frase') }))
         : []
-      for (const t of temasPedidos) if (!temas.some((x) => x.tema === t.id)) l.grave(`falta a classificação de ${t.id}`)
+      for (const t of temasPedidos) if (!temas.some((x) => x.tema === t.id)) l.grave(tx`falta a classificação de ${t.id}`)
       const ponto = (k: string): string => {
         const t = l.texto(k, 15)
-        if (SEM_PROBLEMA.test(t)) l.grave(`${k}: o ranking é obrigatório mesmo quando tudo parece adequado`)
+        if (SEM_PROBLEMA.test(t)) l.grave(tx`${k}: o ranking é obrigatório mesmo quando tudo parece adequado`)
         return t
       }
       return {
@@ -169,6 +170,8 @@ async function avaliar(cx: Cx, entrada: Entrada, so: { criterio: string; alvo: s
   })
 }
 
+/** A list of criteria, as the reader sees them. */
+export const notasTexto = (ks: readonly string[]): string => ks.map((k) => k.replace(/^(.*?)(?= \(T|$)/, (c) => tv(c))).join('; ')
 const chaveNota = (x: { criterio: string; alvo: string }): string => (x.alvo ? `${x.criterio} (${x.alvo})` : x.criterio)
 
 function resumir(fase: string, arquivo: string, b: ParecerBruto): Parecer {
@@ -191,19 +194,19 @@ function resumir(fase: string, arquivo: string, b: ParecerBruto): Parecer {
 
 function parecerTexto(p: Parecer, b: ParecerBruto, titulo: string): string {
   return [
-    `resultado: ${p.resultado}`,
+    tx`resultado: ${p.resultado}`,
     '',
     `# ${titulo}`,
     '',
-    'Avaliação feita em contexto limpo; o resultado foi calculado pelo programa a partir das notas.',
+    tx('Avaliação feita em contexto limpo; o resultado foi calculado pelo programa a partir das notas.'),
     '',
-    tabela(['Critério', 'Tema', 'Nota', 'Trecho', 'Razão'], b.notas.map((x) => [x.criterio, x.alvo, x.nota, x.solto ? `${x.trecho} (não localizado no material com estas palavras)` : x.trecho, x.razao])),
+    tabela([tx('Critério'), tx('Tema'), tx('Nota'), tx('Trecho'), tx('Razão')], b.notas.map((x) => [x.criterio, x.alvo, x.nota, x.solto ? tx`${x.trecho} (não localizado no material com estas palavras)` : x.trecho, x.razao])),
     '',
-    ...(b.temas.length ? [tabela(['Tema', 'Classificação', 'Frase que decide'], b.temas.map((t) => [t.tema, t.classificacao, t.frase])), ''] : []),
-    `- Ponto mais fraco: ${b.temaFraco}`,
-    `- Problema mais grave da fase: ${b.problemaGrave}`,
-    `- Afirmação mais exposta: ${b.afirmacaoExposta}`,
-    `- O que mudaria uma nota: ${b.mudariaNota}`,
+    ...(b.temas.length ? [tabela([tx('Tema'), tx('Classificação'), tx('Frase que decide')], b.temas.map((t) => [t.tema, t.classificacao, t.frase])), ''] : []),
+    tx`- Ponto mais fraco: ${b.temaFraco}`,
+    tx`- Problema mais grave da fase: ${b.problemaGrave}`,
+    tx`- Afirmação mais exposta: ${b.afirmacaoExposta}`,
+    tx`- O que mudaria uma nota: ${b.mudariaNota}`,
     ''
   ].join('\n')
 }
@@ -236,14 +239,14 @@ export async function portao(cx: Cx, f: Fase): Promise<Parecer> {
   } catch (err) {
     if (!semResposta(err)) throw err
     // Not evaluated is not approved; the analysis goes on and says so.
-    const p: Parecer = { fase: f.fase, resultado: 'FAIL', arquivo, naoFeito: true, insuficientes: ['avaliação não feita'], frageis: [], temaFraco: '', problemaGrave: 'avaliação não feita', afirmacaoExposta: '' }
+    const p: Parecer = { fase: f.fase, resultado: 'FAIL', arquivo, naoFeito: true, insuficientes: [tx('avaliação não feita')], frageis: [], temaFraco: '', problemaGrave: tx('avaliação não feita'), afirmacaoExposta: '' }
     cx.pareceres.push(p)
-    await escrever(cx, arquivo, `resultado: FAIL\n\n# Portão ${f.fase}\n\nO avaliador não entregou um parecer utilizável depois de duas novas tentativas. A avaliação conta como não feita.\n`)
+    await escrever(cx, arquivo, tx`resultado: FAIL\n\n# Portão ${f.fase}\n\nO avaliador não entregou um parecer utilizável depois de duas novas tentativas. A avaliação conta como não feita.\n`)
     return p
   }
   const p = resumir(f.fase, arquivo, bruto)
   cx.pareceres.push(p)
-  const texto = parecerTexto(p, bruto, `Portão ${f.fase}`)
+  const texto = parecerTexto(p, bruto, tx`Portão ${f.fase}`)
   await escrever(cx, arquivo, texto)
   if (!p.insuficientes.length && !p.frageis.length) return p
 
@@ -263,23 +266,23 @@ export async function portao(cx: Cx, f: Fase): Promise<Parecer> {
     ]),
     texto: partes(
       [
-        'O que fazer',
-        'Um avaliador independente apontou problemas no que você produziu. Corrija uma vez o que for corrigível, voltando às evidências; não troque só palavras para agradar ao avaliador. ' +
+        tx('O que fazer'),
+        tx('Um avaliador independente apontou problemas no que você produziu. Corrija uma vez o que for corrigível, voltando às evidências; não troque só palavras para agradar ao avaliador. ' +
           'Para cada problema `insuficiente` ou `frágil`: proponha a mudança, ou recuse com a evidência que sustenta o texto como está. ' +
-          'Em cada mudança, escreva o conteúdo novo inteiro do campo.' +
-          (alcance.novos ? ' Um tema que é resumo de tópico precisa ser reconstruído: mude nome, conceito, afirmação e códigos, ou retire-o e proponha outro.' : '')
+          'Em cada mudança, escreva o conteúdo novo inteiro do campo.') +
+          (alcance.novos ? tx(' Um tema que é resumo de tópico precisa ser reconstruído: mude nome, conceito, afirmação e códigos, ou retire-o e proponha outro.') : '')
       ],
-      ['Pergunta de pesquisa', cx.pedido.question],
-      ['Parecer', texto],
-      ['Também precisa de resposta', f.extra?.() ?? ''],
+      [tx('Pergunta de pesquisa'), cx.pedido.question],
+      [tx('Parecer'), texto],
+      [tx('Também precisa de resposta'), f.extra?.() ?? ''],
       ...material,
-      ['Textos que podem mudar', Object.entries(alcance.textos).map(([k, v]) => `## ${k}\n${v}`).join('\n\n')]
+      [tx('Textos que podem mudar'), Object.entries(alcance.textos).map(([k, v]) => `## ${k}\n${v}`).join('\n\n')]
     ),
     campos: esquemaCorrecao(alcance),
     ler: (v, pr) => {
       const l = Leitor.de(v, pr)
       const lida = lerCorrecao(l, cx.reg, alcance)
-      if (!lida.mudancas.length && !lida.temasNovos.length && !lida.recusadas.length) l.grave('proponha mudanças ou recuse os problemas com razão')
+      if (!lida.mudancas.length && !lida.temasNovos.length && !lida.recusadas.length) l.grave(tx('proponha mudanças ou recuse os problemas com razão'))
       return lida
     },
     atividade: { kind: 'guided', step: 'correct', phase: f.fase }
@@ -290,7 +293,7 @@ export async function portao(cx: Cx, f: Fase): Promise<Parecer> {
   } catch (err) {
     if (!semResposta(err)) throw err
     // Without a usable correction, the gate's result stands as it was given.
-    cx.avisos.push(`Portão ${f.fase}: o modelo não entregou uma correção utilizável; os problemas apontados no parecer continuam sem correção.`)
+    cx.avisos.push(tx`Portão ${f.fase}: o modelo não entregou uma correção utilizável; os problemas apontados no parecer continuam sem correção.`)
     return p
   }
   const { feitas, retirados } = aplicar(cx.reg, alcance, c, f.novoTema)
@@ -318,7 +321,7 @@ export async function portao(cx: Cx, f: Fase): Promise<Parecer> {
       try {
         const b2 = await avaliar(cx, depois, pares, `portao.${f.fase}.reavaliacao`)
         const r = resumir(f.fase, `saida/portao-${f.fase}-reavaliacao.md`, b2)
-        await escrever(cx, r.arquivo, parecerTexto(r, b2, `Portão ${f.fase}, reavaliação dirigida`))
+        await escrever(cx, r.arquivo, parecerTexto(r, b2, tx`Portão ${f.fase}, reavaliação dirigida`))
         p.resultado = r.resultado
         p.insuficientes = r.insuficientes
         p.arquivo = r.arquivo
@@ -334,15 +337,15 @@ export async function portao(cx: Cx, f: Fase): Promise<Parecer> {
 
 function correcoesTexto(fase: string, feitas: Aplicada[], recusadas: { problema: string; razao: string }[]): string {
   return [
-    `# Correções de ${fase}`,
+    tx`# Correções de ${fase}`,
     '',
-    'Mudanças aplicadas pelo programa depois do portão. A coluna “antes” traz o que estava escrito.',
+    tx('Mudanças aplicadas pelo programa depois do portão. A coluna “antes” traz o que estava escrito.'),
     '',
-    tabela(['O que mudou', 'Antes', 'Depois', 'Motivo'], feitas.map((x) => [x.onde, x.antes, x.depois, x.motivo])),
+    tabela([tx('O que mudou'), tx('Antes'), tx('Depois'), tx('Motivo')], feitas.map((x) => [x.onde, x.antes, x.depois, x.motivo])),
     '',
-    '## Problemas recusados, com a razão',
+    tx('## Problemas recusados, com a razão'),
     '',
-    recusadas.length ? recusadas.map((r) => `- ${cel(r.problema)}: ${cel(r.razao)}`).join('\n') : 'Nenhum.',
+    recusadas.length ? recusadas.map((r) => `- ${cel(r.problema)}: ${cel(r.razao)}`).join('\n') : tx('Nenhum.'),
     ''
   ].join('\n')
 }

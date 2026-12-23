@@ -172,6 +172,10 @@ fn csv_table(text: &str) -> (Vec<String>, Vec<Vec<String>>) {
 }
 
 fn docx_of(rel: &str, text: &str) -> Vec<u8> {
+    labiia_docx::in_language(&crate::i18n::language(), || docx_body(rel, text))
+}
+
+fn docx_body(rel: &str, text: &str) -> Vec<u8> {
     let name = file_name(rel);
     match kind_of(name) {
         Kind::Markdown => labiia_docx::markdown_to_docx(text, name),

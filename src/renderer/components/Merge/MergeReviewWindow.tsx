@@ -16,6 +16,7 @@ import type { Code, DocumentFolder } from '../../models/types'
 import { t } from '../../i18n'
 import { emptySaveAllowed, noteStateMatchesFile } from '../../stores/empty-save-guard'
 import { keyActivate } from '../../utils/key-activate'
+import { savedByThePerson } from '../../labiia/last-saved' // labiia_quali
 
 /** A category's items (each kind is a DiffItem of its own type). Document
  *  text differences are not DiffItems: each caller handles them first. */
@@ -796,6 +797,7 @@ export function MergeReviewWindow({ onClose }: MergeReviewWindowProps): JSX.Elem
         sourceContents: ds.sourceContents,
         filePath: ps.filePath ?? undefined,
         userName: myName || undefined,
+        byThePerson: true, // labiia_quali: the merge is saved at the researcher's request
         allowEmpty: emptySaveAllowed()
       })
       if (result && typeof result === 'object' && 'guardBlocked' in result) {
@@ -815,6 +817,7 @@ export function MergeReviewWindow({ onClose }: MergeReviewWindowProps): JSX.Elem
         noteStateMatchesFile()
         ps.setFilePath(result)
         ps.markClean()
+        savedByThePerson() // labiia_quali
         ds.promoteImportedBinariesToArchive()
         window.api.trackRecentProject(ps.name, result)
         handleClose()

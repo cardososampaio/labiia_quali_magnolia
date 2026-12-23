@@ -6,6 +6,8 @@
  * classifications and near 0 when the agreement is what chance would give.
  * Unclassified segments count as a group of their own.
  */
+import { labelsFor } from '../labels'
+import type { CorpusLanguage } from '../corpus/lexicon'
 
 export type RobustnessSpec = { classes: number; minFreq: number }
 
@@ -52,4 +54,4 @@ export function robustnessSpecs(classes: number, minFreq: number): RobustnessSpe
   return specs
 }
 
-export const specLabel = (s: RobustnessSpec): string => `${s.classes} classes, freq. mín. ${s.minFreq}`
+export const specLabel = (s: RobustnessSpec, language: CorpusLanguage = 'pt'): string => labelsFor(language).chd.setting(s.classes, s.minFreq)

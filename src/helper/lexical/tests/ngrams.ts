@@ -5,12 +5,13 @@
  */
 import type { TestContext } from '../engine'
 import type { LexicalFile, LexicalRunResult } from '../../../renderer/models/lexical-api'
+import { labelsFor } from '../labels'
 import type { NgramNetworkResult, NgramRow } from '../analyses/ngrams'
 
 const b64 = (text: string): string => Buffer.from(text, 'utf-8').toString('base64')
 const csv = (header: string[], rows: string[][]): string => [header, ...rows].map((r) => r.join(';')).join('\n') + '\n'
 
-async function runNgrams(ctx: TestContext, n: 2 | 3, title: string): Promise<Omit<LexicalRunResult, 'ok' | 'corpus'>> {
+async function runNgrams(ctx: TestContext, n: 2 | 3): Promise<Omit<LexicalRunResult, 'ok' | 'corpus'>> {
   const res = await ctx.worker<NgramNetworkResult | null>({
     type: 'ngram-network',
     key: ctx.key,
@@ -18,7 +19,7 @@ async function runNgrams(ctx: TestContext, n: 2 | 3, title: string): Promise<Omi
     n,
     minFreq: Number(ctx.params.min_freq) || 2,
     topEdges: Number(ctx.params.top_edges) || 120,
-    title
+    title: labelsFor(ctx.language).ngrams[n]
   })
   if (!res) return { error: 'no-ngrams' }
   const rows = (list: NgramRow[]): string[][] => list.map((r) => [...r.words, String(r.frequency)])
@@ -39,5 +40,5 @@ async function runNgrams(ctx: TestContext, n: 2 | 3, title: string): Promise<Omi
   return { files, summary: { nodes: res.figure.nodes.length, edges: res.figure.edges.length } }
 }
 
-export const runBigrams = (ctx: TestContext) => runNgrams(ctx, 2, 'Rede de Coocorrência por Bigramas')
-export const runTrigrams = (ctx: TestContext) => runNgrams(ctx, 3, 'Rede de Coocorrência por Trigramas')
+export const runBigrams = (ctx: TestContext) => runNgrams(ctx, 2)
+export const runTrigrams = (ctx: TestContext) => runNgrams(ctx, 3)

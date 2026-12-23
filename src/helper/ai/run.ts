@@ -35,6 +35,8 @@ import { SERVICE_PRESETS } from './providers/presets'
 import type { ModelConfig, ServiceId } from './providers/types'
 import { blockTools, loadToolDescriptions, toolsForRun } from './tools'
 import { classifyRun, parseAcSpec, type AcRunSpec } from './ac'
+import { idiomaDe, type Idioma } from './idioma'
+import { noIdioma } from './idioma-motor'
 import { conduzir, type AtrPedido } from './atr-conduzida/motor'
 import { corpusDocument, type Activity, type Count, type RunDetail } from './progress-detail'
 
@@ -59,6 +61,10 @@ export interface RunSpec {
   /** What the researcher chose, for the analysis led by the program
    *  (`atrFlow: 3`, `atr-conduzida/`). */
   atr?: AtrPedido
+  /** The language the analysis was created in: its instructions, method and
+   *  files stay in it when it is resumed, whatever the interface's language
+   *  is then. An analysis without it is in Portuguese. */
+  language?: Idioma
 }
 
 export type RunStatus = 'running' | 'paused' | 'limit' | 'interrupted' | 'done' | 'error' | 'cancelled'
@@ -314,6 +320,7 @@ export function parseSpec(raw: unknown): RunSpec {
   }
   if (spec.kind === 'atr' && (s.atrFlow === 2 || s.atrFlow === 3)) spec.atrFlow = s.atrFlow
   if (spec.atrFlow === 3) spec.atr = parseAtr(s.atr)
+  if (idiomaDe(s.language) !== 'pt') spec.language = idiomaDe(s.language)
   // The content analysis needs its settings; another kind has none.
   if (spec.kind === 'ac') {
     if (!s.ac || typeof s.ac !== 'object' || Array.isArray(s.ac)) invalid('ac')
@@ -575,7 +582,7 @@ async function execute(run: Active, spec: RunSpec, resume?: RunState): Promise<v
 }
 
 function launch(run: Active, spec: RunSpec, resume?: RunState): void {
-  run.done = execute(run, spec, resume)
+  run.done = noIdioma(spec.language ?? 'pt', () => execute(run, spec, resume))
     .catch(() => {})
     .finally(() => {
       if (active === run) active = null

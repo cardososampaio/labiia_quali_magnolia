@@ -22,7 +22,7 @@
  * (AGENTS.md); without it, the development build is used, with Vite. The
  * data folder is a temporary one (LABIIA_DATA_DIR), so a researcher's
  * projects, preferences and keys are untouched, and nothing is written to
- * Claude Desktop's settings. Only the processes this script starts are
+ * Claude Desktop's settings or to the researcher's ChatGPT and Codex ones. Only the processes this script starts are
  * ended. The report holds step names, kinds and times, never paths or
  * project text beyond the made-up project's references.
  */
@@ -36,6 +36,9 @@ import { fixture } from '../manual-shots/fixture.mjs'
 const ROOT = path.resolve(import.meta.dirname, '../..')
 const WORK = fs.mkdtempSync(path.join(os.tmpdir(), 'labiia mcp é teste '))
 const DATA = path.join(WORK, 'dados')
+// ChatGPT and Codex settings of this check only, never the researcher's.
+const CODEX = path.join(WORK, 'codex')
+fs.mkdirSync(CODEX)
 const PORT = 9335
 const ext = process.platform === 'win32' ? '.exe' : ''
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -65,7 +68,7 @@ fs.mkdirSync(DATA, { recursive: true })
 fs.writeFileSync(path.join(DATA, 'magnolia-preferences.json'), JSON.stringify({ userName: 'Pesquisadora', language: 'pt-BR', aiAppsEnabled: true }))
 const fixtureJson = path.join(WORK, 'fixture.json')
 const project = path.join(WORK, 'Vida universitária.qdpx')
-fs.writeFileSync(fixtureJson, JSON.stringify(fixture()))
+fs.writeFileSync(fixtureJson, JSON.stringify(fixture().data))
 execFileSync(path.join(targetDir, 'debug', 'examples', `qdpx_tool${ext}`), ['write', fixtureJson, project])
 
 const results = []
@@ -165,7 +168,7 @@ try {
     for (let i = 0; i < 120 && !(await portOpen(5173)); i++) await sleep(500)
   }
   app = spawn(program, [project], {
-    env: { ...process.env, LABIIA_DATA_DIR: DATA, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PORT}` },
+    env: { ...process.env, LABIIA_DATA_DIR: DATA, CODEX_HOME: CODEX, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PORT}` },
     stdio: 'ignore'
   })
   const opened = Date.now()
@@ -187,7 +190,10 @@ try {
   r = await connectorSession()
   record('3. consulta somente de leitura respondida, sem chave de serviço salva', r.isError === false && kind(r.text) === 'resposta do projeto', { tipo: kind(r.text), callMs: r.callMs, documentos: r.text.split('\n').filter((l) => /^D\d+/.test(l)).length })
   const s = await status()
-  record('3. estado em Preferências: cada etapa verificada', s?.listening && s?.sameFolder && s?.endpointFound && s?.reachable && !!s?.lastAppCall, { listening: s?.listening, sameFolder: s?.sameFolder, endpointFound: s?.endpointFound, reachable: s?.reachable, lastAppCall: !!s?.lastAppCall, registration: s?.registration })
+  record('3. estado na tela Assistência de IA: cada etapa verificada', s?.listening && s?.sameFolder && s?.endpointFound && s?.reachable && !!s?.lastAppCall, { listening: s?.listening, sameFolder: s?.sameFolder, endpointFound: s?.endpointFound, reachable: s?.reachable, lastAppCall: !!s?.lastAppCall, claude: s?.claude, codex: s?.codex })
+  await inWindow(`window.__TAURI_INTERNALS__.invoke('mcp_add_to_codex')`)
+  const connected = (await status())?.codex
+  record('3. ChatGPT e Codex: uma cópia de teste diz por que não conecta', devBuild ? connected === 'missing' : connected === 'current', { codex: connected })
   const saved = await inWindow(`window.__TAURI_INTERNALS__.invoke('ai_key_status')`).catch(() => null)
   record('3. nenhuma chave de serviço na pasta de teste', Array.isArray(saved) && saved.every((k) => k.saved === false), { estado: saved })
 

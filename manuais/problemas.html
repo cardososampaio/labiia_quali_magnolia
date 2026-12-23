@@ -11,7 +11,7 @@
   <nav class="lateral" aria-label="Páginas do manual">
     <div class="marca">
       <strong>labiia_quali — Manual</strong>
-      <span>Versão 0.4.3 · Windows e Mac</span>
+      <span>Versão 0.5.0 · Windows e Mac</span>
     </div>
     <ul>
       <li><a href="index.html">Início</a></li>
@@ -97,7 +97,7 @@
             </li>
             <li>
               <strong>Se você já tem o R</strong>
-              <p>Clique em <span class="botao-ui f-lexicas">Procurar de novo</span>. Se o programa continuar sem achar, clique em <span class="botao-ui f-lexicas">Indicar onde está o R…</span> e aponte o arquivo <code>Rscript.exe</code>, que fica dentro da pasta do R.</p>
+              <p>Clique em <span class="botao-ui f-lexicas">Procurar de novo</span>. Se o programa continuar sem achar, clique em <span class="botao-ui f-lexicas">Indicar onde está o R…</span>. Nas Preferências que se abrem, clique em <span class="botao-ui f-lexicas">Escolher o Rscript…</span> e aponte o arquivo <code>Rscript.exe</code>, que fica dentro da pasta do R.</p>
             </li>
           </ol>
         </details>
@@ -115,7 +115,7 @@
         <details>
           <summary>Instalei o R, mas o programa continua dizendo que não o encontrou.</summary>
           <p><strong>Causa.</strong> Duas possibilidades: a versão instalada é antiga, ou o R ficou numa pasta que o programa não procurou.</p>
-          <p><strong>Solução.</strong> No painel de R, leia a frase de versão. Se ela disser que o R é antigo demais, instale a versão 4.0 ou mais recente. Se a versão estiver certa, use <span class="botao-ui f-lexicas">Indicar onde está o R…</span> e aponte o <code>Rscript.exe</code>.</p>
+          <p><strong>Solução.</strong> No painel de R, leia a frase de versão. Se ela disser que o R é antigo demais, instale a versão 4.0 ou mais recente. Se a versão estiver certa, clique em <span class="botao-ui f-lexicas">Indicar onde está o R…</span> e, nas Preferências que se abrem, em <span class="botao-ui f-lexicas">Escolher o Rscript…</span>. Aponte o arquivo <code>Rscript.exe</code>.</p>
         </details>
 
         <details>
@@ -126,7 +126,7 @@
 
         <details>
           <summary>Não quero instalar o R agora. Posso usar o programa assim mesmo?</summary>
-          <p><strong>Sim.</strong> Você consegue importar documentos, codificar, fazer consultas, análises e relatórios, além das análises léxicas que não usam o R (Word Tree, Bigramas, Trigramas, YAKE, Associações de palavras-chave, Sentimento e Mapa temático). Os cinco testes que usam o R ficam desligados até você instalá-lo.</p>
+          <p><strong>Sim.</strong> Você consegue importar documentos, codificar, fazer consultas, análises e relatórios, além das análises léxicas que não usam o R (Word Tree, Bigramas, Trigramas, Rede textual, YAKE, Associações de palavras-chave, Sentimento e Mapa temático). Os cinco testes que usam o R ficam desligados até você instalá-lo.</p>
         </details>
       </div>
 
@@ -150,23 +150,23 @@
         </details>
 
         <details>
-          <summary>Tentei importar um arquivo <code>.doc</code> antigo e apareceu uma mensagem em inglês dizendo que ele não é suportado.</summary>
-          <p><strong>Causa.</strong> O formato <code>.doc</code> é da versão antiga do Word, e o labiia_quali não o lê na importação de documentos. Ele aceita o formato atual, <code>.docx</code>. Nesta versão, a mensagem sai em inglês.</p>
+          <summary>Tentei importar um arquivo <code>.doc</code> antigo e o programa disse que ele não é compatível.</summary>
+          <p><strong>Causa.</strong> O formato <code>.doc</code> é da versão antiga do Word, e o labiia_quali não o lê na importação de documentos. Ele aceita o formato atual, <code>.docx</code>.</p>
           <p><strong>Solução.</strong> Abra o arquivo no Word, vá em <strong>Arquivo &gt; Salvar como</strong>, escolha o tipo <strong>Documento do Word (.docx)</strong>, salve e importe o novo arquivo.</p>
           <div class="dica">
             <strong>Exceção útil</strong>
-            <p>Para importar um livro de códigos, o <code>.doc</code> funciona. O programa o converte pelo Word ou pelo LibreOffice, se algum deles estiver instalado. Sem nenhum dos dois, salve como <code>.docx</code>.</p>
+            <p>Para importar um livro de códigos, o <code>.doc</code> funciona. O programa o converte pelo Word ou pelo LibreOffice, se algum deles estiver instalado. Sem nenhum dos dois, abra o arquivo num computador que tenha um deles e salve como <code>.docx</code>.</p>
           </div>
         </details>
 
         <details>
-          <summary>Arrastei uma pasta, ou um arquivo sem extensão, e nada entrou. Apareceram mensagens em inglês.</summary>
-          <p><strong>Causa.</strong> O programa não importa pastas nem arquivos sem extensão. As mensagens são <em>“Folders can’t be imported”</em> e <em>“Files without an extension can’t be imported”</em>.</p>
+          <summary>Arrastei uma pasta, ou um arquivo sem extensão, e nada entrou.</summary>
+          <p><strong>Causa.</strong> O programa não importa pastas nem arquivos sem extensão. As mensagens são <em>“Não é possível importar pastas”</em> e <em>“Não é possível importar arquivos sem extensão”</em>.</p>
           <p><strong>Solução.</strong> Abra a pasta e arraste os arquivos que estão dentro dela. Confira se o nome do arquivo termina em uma extensão aceita, como <code>.txt</code>, <code>.pdf</code>, <code>.docx</code>, <code>.rtf</code>, <code>.odt</code> ou <code>.md</code>.</p>
         </details>
 
         <details>
-          <summary>Aparece a mensagem dizendo que o labiia_quali não importa arquivos com aquela extensão.</summary>
+          <summary>Aparece a mensagem dizendo que o labiia_quali não pode importar arquivos com aquela extensão.</summary>
           <p><strong>Causa.</strong> O formato do arquivo não é um dos aceitos para documentos.</p>
           <p><strong>Solução.</strong> Abra o arquivo no programa de origem e salve em um formato aceito, como <code>.docx</code>, <code>.pdf</code> ou <code>.txt</code>. Depois importe o novo arquivo.</p>
         </details>
@@ -174,7 +174,7 @@
         <details>
           <summary>Um PDF ou uma imagem aparece como “Arquivo PDF indisponível” ou “Arquivo de imagem indisponível”.</summary>
           <p><strong>Causa.</strong> O conteúdo desse documento não ficou gravado dentro do projeto. Sem ele, o programa só consegue mostrar o documento se você fornecer o arquivo original outra vez.</p>
-          <p><strong>Solução.</strong> Clique no aviso <strong>Reimportar…</strong> e escolha o arquivo original, ou use o item <strong>Reimportar documento</strong>. O documento volta a aparecer com o mesmo nome.</p>
+          <p><strong>Solução.</strong> Clique no aviso <strong>Reimportar…</strong> e escolha o arquivo original. O documento volta a aparecer com o mesmo nome.</p>
         </details>
 
         <details>
@@ -194,12 +194,12 @@
 
       <div class="faq">
         <details>
-          <summary>Selecionei um trecho e o balão <span class="botao-ui f-codificacao">Aplicar código</span> não apareceu.</summary>
-          <p><strong>Causa.</strong> O balão só aparece logo depois que você solta o mouse. Se você demorou ou clicou em outro lugar, ele some.</p>
-          <p><strong>Solução.</strong> Selecione o trecho de novo. Se preferir, clique com o botão direito sobre a seleção e escolha <strong>Aplicar código</strong> (a lista traz os códigos que têm atalho), ou arraste um código da lista até o trecho selecionado.</p>
+          <summary>Selecionei um trecho e não sei como aplicar um código.</summary>
+          <p><strong>Causa.</strong> O botão <strong>Aplicar código</strong>, que aparecia acima da seleção, saiu na versão 0.4.2. No lugar dele há uma seta azul no fim do trecho selecionado. Ela some se você clicar em outro lugar.</p>
+          <p><strong>Solução.</strong> Selecione o trecho, clique na seta e escolha o código na lista. Clicar com o botão direito sobre a seleção abre o mesmo menu. Você também pode arrastar um código do painel até o trecho selecionado.</p>
           <div class="dica">
             <strong>Atalho</strong>
-            <p>Para aplicar um código com uma tecla, clique com o botão direito no código, na lista de códigos, e defina um atalho numérico. Depois, selecione o trecho e pressione <kbd>Ctrl</kbd> + o número.</p>
+            <p>Para aplicar um código com uma tecla, clique com o botão direito no código, na lista de códigos, escolha <strong>Editar código</strong> e defina um atalho numérico. Depois, selecione o trecho e pressione <kbd>Ctrl</kbd> + o número.</p>
           </div>
         </details>
 
@@ -226,24 +226,14 @@
         </details>
 
         <details>
-          <summary>Juntei dois códigos com <strong>Mesclar</strong> e os subcódigos do primeiro sumiram.</summary>
-          <p><strong>Causa.</strong> Ao mesclar, o código de origem sai da lista junto com os seus subcódigos. Os trechos desses subcódigos continuam marcados, mas sem código válido.</p>
-          <p><strong>Solução.</strong> Antes de mesclar, arraste os subcódigos para outro código ou para a área vazia do painel, que os leva para o nível de cima. Se você já mesclou, pressione <kbd>Ctrl</kbd> + <kbd>Z</kbd> logo em seguida.</p>
-          <div class="cuidado">
-            <strong>Sobre a confirmação ao mesclar</strong>
-            <p>A janela de confirmação diz que a mesclagem não pode ser desfeita, mas o <kbd>Ctrl</kbd> + <kbd>Z</kbd> costuma desfazê-la. Não conte com isso depois de muitas outras mudanças, e faça uma cópia do projeto antes de mesclar muitos códigos.</p>
-          </div>
-        </details>
-
-        <details>
-          <summary>Depois de mesclar, um mesmo trecho apareceu com o mesmo código duas vezes.</summary>
-          <p><strong>Causa.</strong> Ao mesclar, o programa passa as marcações do código de origem para o de destino, mas não confere se o trecho já tinha o de destino.</p>
-          <p><strong>Solução.</strong> Clique com o botão direito sobre a marca repetida e escolha <strong>Remover código</strong>. Isso tira uma das duas marcas do trecho.</p>
+          <summary>Mesclei dois códigos e quero voltar atrás.</summary>
+          <p><strong>Solução.</strong> Pressione <kbd>Ctrl</kbd> + <kbd>Z</kbd>. Os dois códigos voltam, com os trechos e os subcódigos que tinham. Se você já fez outras mudanças, elas são desfeitas antes, uma de cada vez.</p>
+          <p>Ao mesclar, a caixa pergunta o que fazer com os subcódigos do código que sai. Um trecho que tinha os dois códigos fica com o código que permanece uma vez só. A descrição do código que sai não passa para o outro. Ela continua no <a href="codificacao.html#historico-dos-codigos">Histórico dos códigos</a>.</p>
         </details>
 
         <details>
           <summary>Dei duplo clique num código e, em vez de renomeá-lo, abriu uma lista de trechos.</summary>
-          <p><strong>Causa.</strong> O duplo clique, na lista de códigos, abre todos os trechos codificados com aquele código, na janela de resultados.</p>
+          <p><strong>Causa.</strong> O duplo clique, na lista de códigos, abre todos os trechos codificados com aquele código, no painel Consulta.</p>
           <p><strong>Solução.</strong> Para mudar o nome, clique com o botão direito no código e escolha <strong>Renomear</strong> (edita na própria linha) ou <strong>Editar código</strong> (abre uma caixa com nome, cor, descrição e atalho).</p>
         </details>
 
@@ -267,9 +257,9 @@
         </details>
 
         <details>
-          <summary>O Sentimento não roda, ou aparece a mensagem de que ele usa um léxico em português.</summary>
-          <p><strong>Causa.</strong> O Sentimento usa o OpLexicon, um léxico de palavras positivas e negativas feito para o português. Em inglês e em espanhol, o teste não funciona.</p>
-          <p><strong>Solução.</strong> Escolha <strong>Português</strong> como idioma do corpus e execute de novo.</p>
+          <summary>O Sentimento não roda e avisa que ainda não há léxico em inglês.</summary>
+          <p><strong>Causa.</strong> O Sentimento precisa de uma lista de palavras positivas e negativas de cada língua. O labiia_quali traz uma do português (OpLexicon) e uma do espanhol (ElhPolar). Em inglês, ainda não há.</p>
+          <p><strong>Solução.</strong> Se os textos estão em português ou em espanhol, confira o <strong>Idioma do corpus</strong> e execute de novo. Se estão em inglês, use a análise <strong>Emoções</strong>, que também mostra a polaridade.</p>
         </details>
 
         <details>
@@ -348,7 +338,7 @@
         <details>
           <summary>Não sei se meu trabalho foi salvo antes de eu fechar o programa.</summary>
           <p><strong>Causa.</strong> Não houve falha. O labiia_quali salva sozinho cerca de 2 segundos depois de cada alteração.</p>
-          <p><strong>Solução.</strong> Olhe a barra de título, que mostra <strong>Salvo</strong> quando tudo está gravado. Ao fechar, o programa pergunta <em>“Fechar o labiia_quali?”</em> e grava o que estiver pendente antes de sair.</p>
+          <p><strong>Solução.</strong> Olhe a barra de título, que mostra <strong>Salvo</strong> quando tudo está gravado. Ao fechar com mudanças, o programa pergunta se você quer salvar. Com <strong>Sim</strong>, tudo é gravado. Com <strong>Não</strong>, o projeto volta ao último salvamento feito por você. Veja <a href="projetos.html#fechar">Fechar o programa</a>.</p>
         </details>
 
         <details>
@@ -375,8 +365,7 @@
 
         <details>
           <summary>Não encontro a opção de mesclar projetos.</summary>
-          <p><strong>Causa.</strong> A opção fica só no botão <strong>Iniciar</strong>, no canto superior esquerdo.</p>
-          <p><strong>Solução.</strong> Clique em <strong>Iniciar &gt; Mesclar projetos…</strong>, escolha o outro arquivo <code>.qdpx</code> e revise as diferenças antes de aplicar.</p>
+          <p><strong>Solução.</strong> Na aba <strong>Início</strong>, no grupo Projeto, clique em <strong>Mesclar</strong>, ou use <strong>Iniciar &gt; Mesclar projetos…</strong>. Escolha o outro arquivo <code>.qdpx</code> e revise as diferenças antes de aplicar.</p>
         </details>
 
         <details>

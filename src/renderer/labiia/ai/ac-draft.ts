@@ -9,6 +9,9 @@
  *   refuses it, and only an approved draft becomes the code's description.
  */
 import systemText from './prompts/ac-definicao.md?raw'
+import systemEn from './prompts/ac-definicao.en.md?raw'
+import systemEs from './prompts/ac-definicao.es.md?raw'
+import { analysisLanguage, type AnalysisLanguage } from './analysis-language'
 import type { AnalysisInitData } from '../../models/types'
 import { codepointSlice } from '../../utils/unicode'
 import type { ModelConfig } from './types'
@@ -16,8 +19,15 @@ import type { ModelConfig } from './types'
 export const DRAFT_PASSAGES = 5
 const DRAFT_PASSAGE_MAX = 600
 
-export function draftSystem(): string {
-  return systemText.replace(/\r\n?/g, '\n').replace(/<!--[\s\S]*?-->\n?/, '').trim()
+const SYSTEM: Record<AnalysisLanguage, string> = { pt: systemText, es: systemEs, en: systemEn }
+const MESSAGE: Record<AnalysisLanguage, { code: string; question: string; passages: string; none: string }> = {
+  pt: { code: 'Código', question: 'Pergunta de pesquisa', passages: 'Trechos codificados com ele:', none: '(nenhum trecho codificado ainda: baseie-se no nome)' },
+  es: { code: 'Código', question: 'Pregunta de investigación', passages: 'Fragmentos codificados con él:', none: '(todavía no hay fragmentos codificados: básate en el nombre)' },
+  en: { code: 'Code', question: 'Research question', passages: 'Passages coded with it:', none: '(no coded passages yet: go by the name)' }
+}
+
+export function draftSystem(language: AnalysisLanguage = 'pt'): string {
+  return SYSTEM[language].replace(/\r\n?/g, '\n').replace(/<!--[\s\S]*?-->\n?/, '').trim()
 }
 
 /** Up to `DRAFT_PASSAGES` distinct passages coded with the code itself. */
@@ -45,12 +55,13 @@ export function draftPassages(data: AnalysisInitData, codeGuid: string): string[
   return out
 }
 
-export function draftMessage(name: string, question: string, passages: string[]): string {
-  const lines = [`Código: ${name.replace(/\s+/g, ' ').trim()}`]
-  if (question.trim()) lines.push('', `Pergunta de pesquisa: ${question.replace(/\s+/g, ' ').trim()}`)
-  lines.push('', 'Trechos codificados com ele:')
+export function draftMessage(name: string, question: string, passages: string[], language: AnalysisLanguage = 'pt'): string {
+  const m = MESSAGE[language]
+  const lines = [`${m.code}: ${name.replace(/\s+/g, ' ').trim()}`]
+  if (question.trim()) lines.push('', `${m.question}: ${question.replace(/\s+/g, ' ').trim()}`)
+  lines.push('', m.passages)
   if (passages.length) lines.push(...passages.map((p) => `- "${p}"`))
-  else lines.push('(nenhum trecho codificado ainda: baseie-se no nome)')
+  else lines.push(m.none)
   return lines.join('\n')
 }
 
@@ -58,6 +69,7 @@ export function draftMessage(name: string, question: string, passages: string[])
 export async function draftDefinition(model: ModelConfig, data: AnalysisInitData, codeGuid: string, question: string): Promise<string> {
   const code = data.codes.find((c) => c.guid === codeGuid)
   if (!code) throw new Error('unknown-code')
-  const text = await window.api.ai.complete(model, draftSystem(), draftMessage(code.name, question, draftPassages(data, codeGuid)))
+  const language = analysisLanguage()
+  const text = await window.api.ai.complete(model, draftSystem(language), draftMessage(code.name, question, draftPassages(data, codeGuid), language))
   return text.trim()
 }

@@ -1,0 +1,262 @@
+<!-- pagina: AI analyses -->
+      <h1>AI analyses</h1>
+      <p class="lead">On the <strong>AI</strong> tab, labiia_quali connects directly to an artificial intelligence service and carries out two analyses of your material: <strong>Thematic analysis</strong> and <strong>Content analysis</strong>. The results are kept in the project and become proposals for codes and codings, which you approve or reject one by one.</p>
+
+      <div class="cuidado">
+        <strong>Before you start</strong>
+        <p>The text of the documents you choose is <strong>sent to the AI service</strong> you connect. Read the section <a href="#privacidade">Privacy</a> before using sensitive material. AI makes mistakes: read the results and every passage before approving a proposal. Interpretation of the material and responsibility for the analysis remain with the researcher.</p>
+      </div>
+
+      <h2>The AI tab</h2>
+      <p>The tab has three groups:</p>
+      <ul>
+        <li><strong>AI analyses:</strong> <span class="botao-ui f-analises">Thematic analysis</span> and <span class="botao-ui f-analises">Content analysis</span>;</li>
+        <li><strong>Connections:</strong> <span class="botao-ui">AI connections</span>, where you sign in to ChatGPT or save the keys for the services;</li>
+        <li><strong>Results:</strong> <span class="botao-ui">AI results</span>, with the progress and files of each analysis, and <span class="botao-ui">AI Assistance</span>, where the proposals wait for you to approve or reject them.</li>
+      </ul>
+      <p>The analyses are stored in the project file, so <strong>save the project</strong> before running the first one. Only one AI analysis runs at a time.</p>
+
+      <h2 id="conexoes">AI connections</h2>
+      <p>Click <span class="botao-ui">AI connections</span>. The window shows a card for each service, with its status, <strong>Connected</strong> or <strong>Not connected</strong>. You need at least one connected service.</p>
+      <figure class="tela">
+        <img src="imagens/conexoes-de-ia.png" alt="AI connections: each card is an AI service you can connect to the program." loading="lazy">
+        <figcaption>AI connections: each card is an AI service you can connect to the program.</figcaption>
+      </figure>
+
+      <h3>ChatGPT, with your plan</h3>
+      <p>Use the ChatGPT plan you already have, without an API key.</p>
+      <ol class="passos">
+        <li>
+          <strong>Sign in to ChatGPT</strong>
+          <p>On the ChatGPT card, click <span class="botao-ui">Continue with ChatGPT</span>. Your browser opens the OpenAI sign-in page.</p>
+        </li>
+        <li>
+          <strong>Authorize and return to the program</strong>
+          <p>Sign in with your account and authorize the connection. The page tells you when you can close the tab. In labiia_quali, the notice <strong>You’re using your ChatGPT plan</strong> appears; click <span class="botao-ui">Got it</span>.</p>
+        </li>
+      </ol>
+      <p>The analyses use up your ChatGPT plan’s allowance. The <span class="botao-ui">Manage usage</span> button opens the usage settings of your account. On the Plus plan, the 5-hour limit is shared with your other ChatGPT use. To disconnect, click <span class="botao-ui">Sign out</span>.</p>
+
+      <h3>Services that use an API key</h3>
+      <p>OpenAI, Anthropic, Google Gemini, OpenRouter, and OpenCode Go work with an <strong>API key</strong>, which you create on the service’s website. The service charges for usage according to your account there.</p>
+      <ol class="passos">
+        <li>
+          <strong>Paste the key</strong>
+          <p>On the service’s card, paste the key into the field and click <span class="botao-ui">Save</span>.</p>
+        </li>
+        <li>
+          <strong>Test it</strong>
+          <p>Click <span class="botao-ui">Test</span>. If it works, you see <strong>The connection works.</strong> If not, the message gives the reason, for example that the service did not accept the key.</p>
+        </li>
+      </ol>
+      <p>The keys and the ChatGPT sign-in are kept in the <strong>system’s credential vault</strong>: Credential Manager on Windows, Keychain on a Mac. They never go into the project file, the reports, or the program’s logs. To delete a key, click <span class="botao-ui">Remove</span>.</p>
+      <div class="dica">
+        <strong>Tip</strong>
+        <p>On a Mac, the system may ask for your computer password so that labiia_quali can use the Keychain, especially after you install a new version of the program. Allow it so the connection can work.</p>
+      </div>
+
+      <h3>OpenCode Go (experimental)</h3>
+      <p>OpenCode Go carries the label <strong>experimental</strong>. The Go plan is meant for coding agents, and the service may block a key used for other purposes. If <strong>“Extra Usage”</strong> is turned on in your OpenCode account, use beyond the plan’s limit is charged to your balance. The card shows the plan usage (5 hours, week, and month); click <span class="botao-ui">Update usage</span> to see the latest numbers.</p>
+
+      <h3>Ollama, on your computer or your network</h3>
+      <p>Ollama runs AI models on your own computer or on another one on your network, without a key. Under <strong>Address</strong>, leave <code>http://127.0.0.1:11434</code> (your own computer) or type the address where Ollama is running, starting with <code>http://</code> or <code>https://</code>, and save. Small or local models often make mistakes in long analyses.</p>
+
+      <h2 id="idioma">Which language the analysis is done in</h2>
+      <p>Thematic analysis and content analysis are done in the interface language at the moment you create them: Portuguese, Spanish, or English. This applies to the method, the instructions to the model, the names of the codes and themes, the report, and the dossier. The language is stored with the analysis. If you change the program’s language and resume an analysis that had stopped, it continues in the language it started in. Analyses created before version 0.5.0 stay in Portuguese.</p>
+      <p><strong>Quotations are never translated:</strong> they appear exactly as they are in the document. With interviews in Spanish and the program in English, the report is in English, with the participants’ words in Spanish.</p>
+      <p>To do an analysis in another language, change the <strong>Language</strong> in <a href="interface.html#preferencias">Preferences</a>, open the program again, and create the analysis.</p>
+
+      <div class="cuidado">
+        <strong>The method in Spanish and in English</strong>
+        <p>The thematic analysis method was written in Portuguese. The Spanish and English versions are translations made for labiia_quali, and they are new. Read the results with extra care. If there is any doubt about the method, the Portuguese original prevails.</p>
+      </div>
+
+      <h2 id="tematica">Thematic analysis</h2>
+      <p><span class="botao-ui f-analises">Thematic analysis</span> carries out a <strong>Reflexive Thematic Analysis</strong> following labiia-lab’s ATR skill (ATR is the method’s abbreviation in Portuguese), in phases F0 to F6: decisions about method, familiarization, codes, candidate themes, review, definition of the themes, and report. The analysis runs from start to finish without stopping to ask you anything. If the model asks a question along the way, the program tells it to go ahead with the best choice and record it.</p>
+
+      <h3>How to run it</h3>
+      <ol class="passos">
+        <li>
+          <strong>Open the analysis screen</strong>
+          <p>On the AI tab, click <span class="botao-ui f-analises">Thematic analysis</span>.</p>
+        </li>
+        <li>
+          <strong>Write the question</strong>
+          <p>Under <strong>Research question or objective</strong>, say what you want the analysis to answer.</p>
+        </li>
+        <li>
+          <strong>Choose the corpus</strong>
+          <p>Under <strong>What to analyse</strong>, choose <strong>Documents</strong> (all of them, or only some, under <strong>Limit to documents (optional)</strong>) or <strong>Codes</strong> (the passages of the codes you choose; check <strong>Include subcodes</strong> to add the passages of their subcodes). The screen shows how many documents and about how many words go into the analysis.</p>
+        </li>
+        <li>
+          <strong>Give some context (optional)</strong>
+          <p>Under <strong>Context and data collection instrument</strong>, say who the participants are and how the material was collected, or attach a file, such as the interview guide: Word (<code>.docx</code>), PDF, <code>.odt</code>, <code>.rtf</code>, <code>.txt</code>, or <code>.md</code>. From Word and PDF files, only the text is sent, up to 200 KB. A scanned PDF without text must first go through text recognition (OCR), and a file in the old Word format (<code>.doc</code>) must be saved as <code>.docx</code>. <strong>This text and the attachment go to the service as they are, without anonymization</strong>, even with <strong>Anonymise the output</strong> checked: do not include names that must not leave your computer.</p>
+        </li>
+        <li>
+          <strong>Choose the depth and the model</strong>
+          <p>Under <strong>Depth</strong>, <strong>Essential</strong> is shorter, and <strong>In depth</strong> is more thorough and takes longer. Under <strong>Service and model</strong>, choose the service, the model, and the <strong>Reasoning effort</strong>, from <strong>Low</strong> to <strong>Maximum</strong>. If the model you choose does not support Maximum, the program uses Extra high. The effort is set to <strong>High</strong> by default, which is what we recommend for a first thematic analysis: Extra high codes in more depth but can take several times longer. The option <strong>Choose the model of the independent evaluators</strong> is checked by default. The independent evaluators are the rival analyst, the challenge, the experiential guardian, the adequacy evaluation, and the gate evaluation (a quality check at the end of each phase). They use the same service and model as the main analyst, with <strong>High</strong> effort, so the analysis is faster and the main analyst keeps the effort you chose. You can change the model or the effort; a different model makes the evaluation more independent. If you uncheck the option, the evaluators use the main analyst’s model and effort. The final decision on each theme (keep, revise, merge, or abandon) belongs to the main analyst. The model and effort of each evaluator are recorded in the analysis dossier.</p>
+        </li>
+        <li>
+          <strong>Decide on anonymization and run</strong>
+          <p>Check or leave unchecked <strong>Anonymise the output</strong> (see <a href="#privacidade">Privacy</a>). By leaving it unchecked, you confirm that the names in the corpus are already pseudonyms or that you are authorized to keep them. Click <span class="botao-ui">Run</span>.</p>
+        </li>
+      </ol>
+      <p>Before the analysis starts, the window <strong>Before running</strong> shows the service, the model, the number of words, and an estimated range for the number of calls (requests to the model) and for the time, for example “Approximate calls: 37 to 67” and “Approximate time: 17 to 38 minutes; it depends on the service.” The range grows with the size of the corpus and the depth. The analysis tends to take a long time and to use many credits or much of your plan; the estimate is approximate. The first time you use each service, the notice <strong>Sending the corpus</strong> reminds you that the text will be sent to it.</p>
+
+      <h3>How the program conducts the analysis</h3>
+      <p>The program conducts the analysis step by step, in the order the method sets, and asks the model only for the interpretation in each step. Each request opens a new conversation with the material that step needs. The analysis therefore does not depend on the model remembering the method, and the model spends no time reading and writing files. There is no minimum number of quotations or themes.</p>
+      <ul>
+        <li><strong>The whole corpus.</strong> The program divides the corpus into blocks of about 9,000 characters, always in whole lines and, for surveys and codes, without cutting an answer or a passage. Every block is read during familiarization (F1), coded (F2), and reread with the revised themes (F4). A block is recorded as having nothing for the question only after a second reading, by an evaluator that does not know the first decision.</li>
+        <li><strong>Quotations checked right away.</strong> Each extract is looked up in the document as soon as the model delivers it. Anything not found word for word goes back for correction. If it still does not match, it is recorded as a paraphrase: it does not support a theme or appear as a quotation. In the report, the model only says which extract it wants to use; the program writes the quotation and its location.</li>
+        <li><strong>A gate for each phase.</strong> An evaluator that has not seen the analyst’s conversation scores each criterion of the method, and the program calculates the result. A weak or insufficient point is corrected once, and what was insufficient is evaluated again. The analysis goes on even if the phase still fails, but the report and the dossier then say that it is not complete and why.</li>
+        <li><strong>A separate rival analyst.</strong> The rival analyst does its own reading, coding, and themes at the same time as the main analyst, and sees nothing of the main analyst’s work except the analytic constitution (the F0 record of the question, the approach, and the sources). The main analyst receives the rival’s map only after its own themes have been challenged. The program records this separation in <code>programa/trilha-independencia.md</code>.</li>
+        <li><strong>Several requests at once.</strong> The blocks are worked on in parallel, up to six requests at a time (one with Ollama). While a gate is being evaluated, the next step has already started; if the gate changes something that step received, the step is redone with the corrected text. This shortens the analysis but uses up the plan’s limit faster. If the service refuses because of too many requests, the program waits and tries again. If the plan’s limit is the cause, the analysis stops and can be resumed.</li>
+        <li><strong>Dossier.</strong> The program puts the dossier together from what actually happened: models, steps and how long they took, gates, coverage, quotations, and audit alerts with the model’s answers.</li>
+      </ul>
+      <p>This applies to thematic analyses created in version 0.4.3 or later. An analysis created earlier keeps the rules it started with, even when it is resumed.</p>
+      <p>When it finishes, the analysis saves the final report (<code>06-relatorio-final.md</code>) and the audit dossier (<code>07-dossie-de-auditoria.md</code>) in the <code>saida</code> (output) folder, along with the evidence record and the check of each quotation against the text of the documents.</p>
+
+      <h2 id="conteudo">Content analysis</h2>
+      <p><span class="botao-ui f-analises">Content analysis</span> classifies the material <strong>paragraph by paragraph</strong> using a set of categories. Each paragraph is classified <strong>three times</strong>, in independent calls, and the category chosen by the <strong>majority</strong> (at least two of the three) becomes a coding proposal. When all three answers differ, the paragraph has no majority and does not become a proposal. The request made to the model was adapted from the acR package, by Anderson Henrique.</p>
+
+      <h3>What counts as a paragraph</h3>
+      <ul>
+        <li><strong>Texts, transcripts, and notes:</strong> each line with text is a paragraph. Empty lines and lines with only the speaker’s name (such as <code>Interviewer:</code>) are left out.</li>
+        <li><strong>PDFs:</strong> a paragraph is a block set off by a blank line. <strong>A PDF with no blank lines is analyzed whole, as a single unit</strong>, and the screen tells you which PDFs are in that situation.</li>
+        <li><strong>Surveys:</strong> each answer is a unit.</li>
+        <li><strong>Codes:</strong> if you choose to analyze codes, only the paragraphs inside the coded passages are included.</li>
+      </ul>
+
+      <h3>Where the categories come from</h3>
+      <p>Under <strong>Categories</strong>, choose one of two paths:</p>
+      <ul>
+        <li><strong>Use the project’s codebook.</strong> Under <strong>Codes that become categories</strong>, click <span class="botao-ui">Choose codes</span>. Each code’s description is the definition of its category; the passages already coded with it serve as positive examples, and the passages of its sibling codes as negative ones. Codes without a description are left out, unless you write the description or click <span class="botao-ui">Draft definitions with the AI</span> and approve the draft (it is written to the code’s description and can be undone). Paragraphs that already have the code are not proposed again.</li>
+        <li><strong>Build the categories with the AI.</strong> The AI reads a sample of up to 60 paragraphs and defines a set of 2 to 12 categories. The program tests that set in a pilot of up to 30 paragraphs, and the AI revises the definitions before the full classification. The new categories arrive as proposals for new codes.</li>
+      </ul>
+      <p>Under <strong>Categories per paragraph</strong>, choose <strong>One (exclusive)</strong> or <strong>Several (multiple)</strong>. With several, every category that appears in at least two of the three rounds is kept. Write the question, choose the service and the model, decide on anonymization, and click <span class="botao-ui">Run</span>.</p>
+      <p>When it finishes, the analysis writes <code>classificacoes.csv</code>, the set of categories, and a report that says what the program does differently from acR. The proposals go to AI Assistance on their own (see <a href="#propostas">Proposals for the project</a>).</p>
+
+      <h2 id="resultados">AI results</h2>
+      <p>Click <span class="botao-ui">AI results</span> to see the analyses in the open project. Choose a file to read it: text appears formatted, and tables appear in pages of 200 rows. If there is a file of warnings, it is highlighted at the top.</p>
+
+      <h3 id="acompanhar">Following the analysis</h3>
+      <p>An analysis can take hours. So that you know it is moving and where it is, the screen shows:</p>
+      <ul>
+        <li><strong>The steps of the method</strong>, with the finished ones marked (✓) and the current one highlighted (●). In thematic analysis, the steps run from Analytic constitution to Report; a step counts as written when its file appears in <code>saida/</code>. The method goes back to earlier steps on purpose, to revise them: that shows up in the activity, not in the steps. In content analysis, the steps are the program’s own: Building the categories, Pilot, and Review (only when the AI builds the categories), Classification, and Report. With anonymization on, it is the first step of both analyses.</li>
+        <li><strong>What is happening now</strong>, for example “Coding the corpus: 3 of 12” or “An independent evaluator is assessing phase F2,” and how long ago the last activity was. While the rival analyst works at the same time as the main analyst, there is a line for each. If that time gets very long, the model may be slow to answer.</li>
+        <li><strong>Counts with a known total</strong>: documents in the corpus that the AI opened (opening does not guarantee it read everything), quotations found in the last check, units classified, and parts anonymized.</li>
+        <li><strong>The running time</strong>, not counting pauses or the time the program was closed. There is no overall percentage or estimated finishing time, because the amount of work in each step depends on the model.</li>
+      </ul>
+      <p>When an analysis finishes, stops because of a usage limit or an error, or is interrupted, and labiia_quali is not in the foreground, the system shows a notification and the program’s icon flashes on the taskbar. The notification says only the type of analysis and what happened, never the research question.</p>
+
+      <div class="tabela">
+        <table>
+          <caption>Status of an analysis</caption>
+          <thead>
+            <tr>
+              <th scope="col">Status</th>
+              <th scope="col">What it means</th>
+              <th scope="col">What to do</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Running</td><td>The analysis is running.</td><td><span class="botao-ui">Pause</span> or <span class="botao-ui">Cancel</span>. Cancel asks for confirmation, because a canceled analysis cannot be resumed.</td></tr>
+            <tr><td>Paused</td><td>You paused it, you closed the program during the analysis, or the analysis reached the limit of calls for this round.</td><td><span class="botao-ui">Resume</span>.</td></tr>
+            <tr><td>Interrupted</td><td>The analysis stopped before finishing, for example because the computer shut down.</td><td><span class="botao-ui">Resume</span>.</td></tr>
+            <tr><td>Usage limit</td><td>The service is not accepting more requests for now.</td><td>See <a href="#limites">Usage limits</a>.</td></tr>
+            <tr><td>Error</td><td>The analysis stopped because of an error; the reason appears on the screen.</td><td>Fix what the message describes and click <span class="botao-ui">Resume</span>.</td></tr>
+            <tr><td>Finished</td><td>The analysis has ended.</td><td>Read the files and bring the proposals into the project.</td></tr>
+            <tr><td>Cancelled</td><td>You canceled the analysis.</td><td>Run a new one, if you like.</td></tr>
+            <tr><td>State unreadable</td><td>The file in which the analysis keeps its own progress is damaged or could not be read.</td><td>The files already written can still be read and exported. Run a new analysis if you need to continue.</td></tr>
+            <tr><td>Cannot be resumed here</td><td>The analysis was done on another computer, or its folder is no longer on this one.</td><td>It can be resumed only where its folder is.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Pausing, resuming, and closing the program</h3>
+      <p>A paused analysis continues where it stopped: what was already done is kept, and nothing is done twice. When you pause, thematic analysis waits for the requests already with the model to finish, so it can keep the answers; this can take a minute or two. If you close labiia_quali while an analysis is running, the program tells you that it will be paused and can be resumed later. If the program is forced to close, the analysis is marked as Interrupted and can also be resumed.</p>
+      <p>Each round of an analysis has a <strong>limit of calls to the model</strong>, calculated from the estimate shown before running, so that a model that loses its way does not go on using up your plan or credits. When it reaches that limit, the analysis is <strong>paused</strong> and the screen explains why. Read the files written so far: if the analysis is on the right track, <span class="botao-ui">Resume</span> continues for another round of the same size.</p>
+      <p><span class="botao-ui">Cancel</span> asks for confirmation first: a canceled analysis cannot be resumed, but the files it has already written are kept. To stop now and continue later, use <span class="botao-ui">Pause</span>. <span class="botao-ui">Delete analysis</span> works only when the analysis is not running: pause or cancel it first.</p>
+      <p>An analysis too long for the model’s memory continues on its own in a new conversation, with notes on what has already been done.</p>
+
+      <h3 id="limites">Usage limits</h3>
+      <ul>
+        <li><strong>Services that say when the limit ends</strong> (such as the API keys and OpenCode Go): the screen shows <strong>Usage limit reached. Back at</strong> and the time. The analysis resumes by itself one minute after that, if the program is open.</li>
+        <li><strong>ChatGPT:</strong> ChatGPT does not say when the plan’s limit ends. The screen shows <strong>Plan usage limit reached</strong> and the <span class="botao-ui">Manage usage</span> button. When your plan is available again, click <span class="botao-ui">Resume</span>.</li>
+      </ul>
+
+      <h3>Where the analyses are kept</h3>
+      <p>While it runs, each analysis works in a folder of its own on your computer, inside labiia_quali’s data folder. When you save the project, the analysis files go into the project file. If you open the project on another computer, or if the working folder is deleted, the files come back from the project and appear again in AI results. <span class="botao-ui">Delete analysis</span> deletes the folder and removes the analysis from the project, and this cannot be undone.</p>
+      <p>An analysis file larger than 5 MB does not fit in the project file. When this happens, after you save, the status bar at the bottom of the window tells you how many AI analysis files were left out and exist only on this computer; hover over the notice to see the first few names. Those files do not come along if you open the project on another computer. The results of Content analysis are written in smaller parts (<code>classificacoes.jsonl</code>, <code>classificacoes-002.jsonl</code>, and so on) precisely so that they fit in the project.</p>
+
+      <h2 id="exportar">Exporting the files</h2>
+      <p>You can save the files of an analysis outside the program, to read, print, or attach to your work. Everything is done in <span class="botao-ui">AI results</span>.</p>
+
+      <h3>One file</h3>
+      <ol class="passos">
+        <li>
+          <strong>Open the file</strong>
+          <p>In the analysis’s list of files, choose the one you want to save.</p>
+        </li>
+        <li>
+          <strong>Choose the format</strong>
+          <p>Next to <strong>Export</strong>, click <span class="botao-ui">Word (.docx)</span>, <span class="botao-ui">Text (.txt)</span>, or <span class="botao-ui">Original</span> (the file as the analysis wrote it).</p>
+        </li>
+        <li>
+          <strong>Choose where to save</strong>
+          <p>In the system’s <strong>Save as</strong> window, choose the folder and the name. The screen shows <strong>Saved to</strong> and the file’s location.</p>
+        </li>
+      </ol>
+
+      <h3>All the files of an analysis</h3>
+      <p>Next to <strong>Export all</strong>, click <span class="botao-ui">To a folder</span> (a new folder, named after the analysis, inside the folder you choose) or <span class="botao-ui">To a .zip</span>. Each file comes in three versions, the original, <code>.txt</code>, and <code>.docx</code>, in the same folders the analysis uses. The screen shows <strong>Files exported to</strong> and the location. These buttons are disabled while the analysis is running.</p>
+      <p>Very long tables go into the <code>.docx</code> with only their first 5000 rows and a note; the complete table is in the original file, beside it.</p>
+
+      <h3>If the program cannot save</h3>
+      <p>If Windows does not let labiia_quali save in the folder you chose, the screen explains why. It is usually the antivirus protecting folders such as the Desktop or Documents: allow labiia_quali in the antivirus, or choose another folder and save again. On a Mac, the reason is usually the system’s privacy settings: under System Settings → Privacy &amp; Security → Files and Folders, allow labiia_quali, or choose another folder. See also <a href="problemas.html">Common problems</a>.</p>
+
+      <div class="atencao">
+        <strong>What is never exported</strong>
+        <p>The table that undoes the anonymization (<code>anonimizacao.json</code>), the copies of the corpus (<code>corpus</code> and <code>corpus-anonimizado</code>), the copy of the skill, the internal state of the analysis, and the context attachment are never exported, and these files do not show the Export option. When you export, choose a folder other than the one where the program keeps the AI analyses.</p>
+      </div>
+
+      <h2 id="propostas">Proposals for the project</h2>
+      <p>No AI analysis changes the project on its own. The results become <strong>proposals</strong> in the <strong>AI Assistance</strong> viewer, the same one used by AI apps (see <a href="analises.html#assistencia-de-ia">AI Assistance</a>). There you approve or reject each one.</p>
+
+      <h3>Bringing themes into the project (Thematic analysis)</h3>
+      <p>When the thematic analysis is <strong>Finished</strong>, click <span class="botao-ui">Bring themes into the project</span> in AI results. Each <strong>final theme</strong> becomes a proposal for a new code, with the theme’s concept as its description. The extracts that support the theme become coding proposals, exactly where they are in the documents. Click <span class="botao-ui">Open AI Assistance</span> to review them.</p>
+      <ul>
+        <li>Only extracts whose quotation was checked, word for word, against the text of the document are included.</li>
+        <li>Counter-evidence extracts (tensions) are counted but do not become codings.</li>
+        <li>An extract that was not found in the document, or that appears more than once with nothing to say which one is meant, is listed with the reason and is <strong>never</strong> proposed at an approximate location.</li>
+        <li>If the themes have already been brought in, the button tells you and asks whether to bring them again.</li>
+      </ul>
+
+      <h3>Proposals from Content analysis</h3>
+      <p>Content analysis sends its proposals to AI Assistance <strong>on its own</strong> when it finishes, if the project it started in is open; otherwise, the next time that project is opened. Each classified paragraph becomes a coding proposal, with the model’s reasoning and the confidence (the share of the three rounds that agreed). The results screen counts what was left out: paragraphs that already had the code, units without a majority, and units with an invalid answer.</p>
+
+      <h2 id="privacidade">Privacy</h2>
+      <div class="atencao">
+        <strong>The original text goes to the service you choose</strong>
+        <p>To do the analysis, the program sends the AI service the text of the documents or passages you chose. What the service does with that text depends on its terms and on your account. Before using sensitive interviews or documents, check that your participants’ consent and your ethics committee or IRB allow this.</p>
+      </div>
+      <p>The checkbox <strong>Anonymise the output</strong> does the following:</p>
+      <ul>
+        <li>before the analysis starts, the AI points out the names of people, places, and organizations in the corpus, and the program (not the AI) replaces those names, as well as email addresses, phone numbers, CPF numbers (the Brazilian taxpayer ID), and website addresses, with markers such as <code>[PESSOA_1]</code> (“pessoa” is Portuguese for “person”). In Thematic analysis, this also happens before the first step, not partway through it;</li>
+        <li>from then on, the analysis reads and writes only from the anonymized copy of the corpus: the AI can no longer open the original corpus, and the documents it produces have the markers in place of the names. If a name slips through, the analysis itself can ask the program to replace it too;</li>
+        <li>if the AI cannot point out the names in some part of the text, the analysis stops with a notice instead of going on with the original corpus;</li>
+        <li>the table of replacements (<code>anonimizacao.json</code>) stays only on your computer and in the project, and is never exported. It undoes the anonymization, so it is as sensitive as the corpus itself;</li>
+        <li>when you bring the proposals into the project, the program turns the markers back into the original names to find each passage in the original document.</li>
+      </ul>
+      <p>What the checkbox does <strong>not</strong> do:</p>
+      <ul>
+        <li><strong>It does not keep the original text from reaching the service.</strong> To find the names, the AI has to read the original text, which is sent in that step.</li>
+        <li><strong>In Content analysis with the project’s codebook</strong>, the examples for each category (passages already coded in your documents) go to the service as they are, without anonymization.</li>
+        <li><strong>Draft definitions with the AI</strong> sends the service up to 5 passages coded with each code, as they are written, without anonymization.</li>
+        <li>In Thematic analysis, the text under <strong>Context and data collection instrument</strong> and the attached file go to the service as they are, without anonymization.</li>
+        <li>The replacement depends on the AI pointing out every name. A name it misses stays in the text. Check the documents it produces before sharing them.</li>
+      </ul>
+      <p>No key, sign-in, or text from the corpus is written to the program’s logs or to the Program diagnostics report.</p>
+
+      <h2>Where these analyses come from</h2>
+      <p>Thematic analysis follows the skill <strong>Análise Temática Reflexiva</strong> (Reflexive Thematic Analysis) 2.0.0, by Rafael Cardoso Sampaio / labiia-lab (CC BY 4.0 license), distributed unchanged; its scripts for checking quotations and auditing were rewritten inside the program. Content analysis adapts the system prompt of the <strong>acR</strong> package 0.6.1, by Anderson Henrique (CEM-Cepid/USP, MIT license). The credits are under Help → Licence &amp; Attributions and on the page <a href="sobre.html">About and credits</a>.</p>

@@ -68,6 +68,11 @@ describe('inVivoCodeName', () => {
     expect(inVivoCodeName('  “a escola\n  é longe”. ')).toBe('a escola é longe')
   })
 
+  it('drops both marks of a question or exclamation in Spanish', () => {
+    expect(inVivoCodeName('¿Cómo fue el primer semestre?')).toBe('Cómo fue el primer semestre')
+    expect(inVivoCodeName('¡No puedo más!')).toBe('No puedo más')
+  })
+
   it('shortens long selections at a word boundary', () => {
     const long = 'eu sempre quis estudar mas a escola ficava muito longe da minha casa e eu tinha que trabalhar'
     const name = inVivoCodeName(long)

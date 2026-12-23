@@ -1,0 +1,629 @@
+<!-- pagina: Queries, analyses, and reports -->
+      <h1>Queries, analyses, and reports</h1>
+      <p class="lead">Once you have coded, you can ask questions of your data. A <strong>Query</strong> finds the passages you are looking for. The <strong>Analyses</strong> tab counts, compares, and cross-tabulates codes and documents. <strong>Reports</strong> bring everything together in a PDF. This page shows what each tool does, how to read the result, and what you can export in each format.</p>
+
+      <div class="dica">
+        <strong>Terms on this page</strong>
+        <p>A <strong>coded passage</strong> is the part of the material (a sentence, a stretch of audio, an area of an image) that you marked with a code. A <strong>query</strong> is a search over the coded passages and the text of the documents. An <strong>analysis</strong> is a table or chart produced from the project’s data.</p>
+      </div>
+
+      <h2>Queries</h2>
+
+      <p>Use a query for questions such as <em>“where does … appear”</em>, <em>“which passages have code X and also code Y”</em>, or <em>“which passages mention the word Z”</em>. A query does not count anything. To count, use the analyses.</p>
+
+      <h3>How to open it</h3>
+
+      <ol class="passos">
+        <li>
+          <strong>Click Query</strong>
+          <p>On the <span class="botao-ui f-consultas">Home</span> tab, in the Query group, click <span class="botao-ui f-consultas">Query</span>. The <strong>Query Builder</strong> opens in a new tab called Query.</p>
+        </li>
+        <li>
+          <strong>Choose the documents</strong>
+          <p>Under <strong>Select documents</strong>, choose which documents to search. If you change nothing, it covers all the documents. The indicator shows <em>All documents</em> or <em>Filtered</em>.</p>
+        </li>
+        <li>
+          <strong>Build the content of the search</strong>
+          <p>Under <strong>Select query content</strong>, drag codes onto the canvas, add inputs with <span class="botao-ui f-consultas">+ Add input</span>, and connect the elements to <strong>Result</strong>.</p>
+        </li>
+        <li>
+          <strong>Watch the results live</strong>
+          <p>The <strong>Queries</strong> panel updates with every change. It opens by itself when you run a query.</p>
+        </li>
+        <li>
+          <strong>Save it if you will use it again</strong>
+          <p>Click <span class="botao-ui f-consultas">Save Query</span> and give it a name. Once it is saved, the button changes to <span class="botao-ui f-consultas">Update Query</span> when you make changes.</p>
+        </li>
+      </ol>
+
+      <h3>Selecting documents</h3>
+
+      <p>This part is a small diagram. Each item in it is a box, called a node, and you link the boxes with lines. You drag in or add document sources and connect each one to <strong>Result</strong>. Only documents that reach Result are searched. If nothing is connected, the screen tells you: <em>“No documents selected. Connect nodes to Result.”</em></p>
+
+      <div class="tabela">
+        <table>
+          <caption>Document sources you can use in the selection</caption>
+          <thead>
+            <tr>
+              <th scope="col">Input</th>
+              <th scope="col">What it selects</th>
+              <th scope="col">Example</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Documents</strong></td>
+              <td>The documents you drag from the Documents panel to the area “Drop docs here.”</td>
+              <td>Interview 03 and Interview 07.</td>
+            </tr>
+            <tr>
+              <td><strong>Characteristic</strong></td>
+              <td>The documents that have a given characteristic.</td>
+              <td>The documents marked “Focus group.”</td>
+            </tr>
+            <tr>
+              <td><strong>Type</strong></td>
+              <td>Documents by file type: text, PDF, audio, video, image, or survey.</td>
+              <td>Only the audio files.</td>
+            </tr>
+            <tr>
+              <td><strong>Folder</strong></td>
+              <td>The documents in a folder, including its subfolders.</td>
+              <td>The folder “Interviews 2025.”</td>
+            </tr>
+            <tr>
+              <td><strong>Location</strong></td>
+              <td>Documents by where they are from: inside a place, within a certain distance of it, or with or without a location. You set the place with <strong>Edit Location...</strong>, in the document’s right-click menu.</td>
+              <td>Interviews done within 50 km of Recife.</td>
+            </tr>
+            <tr>
+              <td><strong>All docs</strong></td>
+              <td>The whole project.</td>
+              <td>To search the entire corpus.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>When there are two or more inputs, the operator between them decides which documents are kept:</p>
+
+      <div class="tabela">
+        <table>
+          <caption>How to combine two document inputs</caption>
+          <thead>
+            <tr>
+              <th scope="col">Operation</th>
+              <th scope="col">Which documents remain</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Union (1 + 2)</strong></td>
+              <td>The documents in either input.</td>
+            </tr>
+            <tr>
+              <td><strong>Intersect (1 ∩ 2)</strong></td>
+              <td>Only the documents in both inputs.</td>
+            </tr>
+            <tr>
+              <td><strong>Subtract (1 − 2)</strong></td>
+              <td>The documents in input 1 that are not in input 2.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>If the characteristic belongs to a date or number attribute, the modes <strong>Is</strong>, <strong>Between</strong>, and <strong>Not Between</strong> appear. With them you can filter, for example, the interviews done between two dates. For a date attribute, you can type the dates (day, month, and year; the year alone is enough) or choose from those in use. Leave one side empty for an open range.</p>
+
+      <h3>Selecting the content</h3>
+
+      <p>This is where you write the search itself. Each piece is a node, and you connect the nodes to one another until you reach <strong>Result</strong>.</p>
+
+      <div class="tabela">
+        <table>
+          <caption>Pieces you can use in the search</caption>
+          <thead>
+            <tr>
+              <th scope="col">Piece</th>
+              <th scope="col">What it does</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Code</strong></td>
+              <td>Finds the passages with that code. Check <strong>And subcodes</strong> to include the passages of its child codes as well.</td>
+            </tr>
+            <tr>
+              <td><strong>Any code</strong></td>
+              <td>Finds any passage that has a code. Useful for reviewing everything you have coded so far.</td>
+            </tr>
+            <tr>
+              <td><strong>Text</strong></td>
+              <td>Looks for a word or phrase in the text of the documents. There are two options: <strong>Case sensitive</strong> (without it, the search ignores upper and lower case) and <strong>Whole word</strong> (the word must stand alone, not be part of another). With <strong>Find sentences containing</strong>, each result is the whole sentence in which the word appears, once per sentence.</td>
+            </tr>
+            <tr>
+              <td><strong>Logical operator</strong></td>
+              <td>Combines inputs with <strong>AND</strong>, <strong>OR</strong>, <strong>NOT</strong>, or <strong>XOR</strong> (exclusive or). See the table below.</td>
+            </tr>
+            <tr>
+              <td><strong>Spatial operator</strong></td>
+              <td>Compares the position of passages in the text: whether one overlaps another, lies inside it, and so on.</td>
+            </tr>
+            <tr>
+              <td><strong>Result</strong></td>
+              <td>The final output of the search. Everything you want to see must be connected to it.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>Operators, with a research example for each</h4>
+
+      <p>Logical operators evaluate each passage separately. Spatial operators compare passages with one another by their position in the text. The examples use a corpus of interviews with teachers.</p>
+
+      <div class="tabela">
+        <table>
+          <caption>Query operators</caption>
+          <thead>
+            <tr>
+              <th scope="col">Operator</th>
+              <th scope="col">What it finds</th>
+              <th scope="col">Research example</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>AND</strong> (both)</td>
+              <td>Passages that meet every condition. A passage must have both codes at the same time.</td>
+              <td>Code <em>Mental health</em> <strong>AND</strong> code <em>Workload</em>: passages in which the teacher connects health and working hours.</td>
+            </tr>
+            <tr>
+              <td><strong>OR</strong> (either)</td>
+              <td>Passages that meet at least one condition.</td>
+              <td>Code <em>Anxiety</em> <strong>OR</strong> code <em>Insomnia</em>: every passage marked with one or the other.</td>
+            </tr>
+            <tr>
+              <td><strong>NOT</strong> (exclusion)</td>
+              <td>Passages that do not meet the condition. Used inside another combination.</td>
+              <td>Code <em>Workload</em> <strong>AND</strong> <strong>NOT</strong> <em>Leisure</em>: long hours with no mention of leisure.</td>
+            </tr>
+            <tr>
+              <td><strong>XOR</strong> (exclusive or)</td>
+              <td>Exactly one of the two inputs, never both.</td>
+              <td>Code <em>Sick leave</em> <strong>XOR</strong> code <em>Resignation</em>: passages that mention one of the two, but not both together.</td>
+            </tr>
+            <tr>
+              <td><strong>Overlapping</strong></td>
+              <td>Passages from Code 1 that touch, at least in part, passages from Code 2.</td>
+              <td><em>Prejudice</em> with <em>School</em>: the point where talk about prejudice happens in the same passage as talk about school.</td>
+            </tr>
+            <tr>
+              <td><strong>Inside</strong></td>
+              <td>Passages from Code 1 that lie entirely inside a passage from Code 2.</td>
+              <td><em>Workload</em> <strong>inside</strong> <em>Burnout</em>: accounts of working hours that are part of an account of burnout.</td>
+            </tr>
+            <tr>
+              <td><strong>Outside</strong></td>
+              <td>Passages from Code 1 that do not touch any passage from Code 2.</td>
+              <td><em>Leisure</em> <strong>outside</strong> <em>Work</em>: talk about leisure that does not appear in passages about work.</td>
+            </tr>
+            <tr>
+              <td><strong>Before</strong></td>
+              <td>Passages from input 1 that end before input 2 begins, with no overlap.</td>
+              <td><em>Childhood</em> <strong>before</strong> <em>Education</em>: accounts of childhood that come before accounts of education.</td>
+            </tr>
+            <tr>
+              <td><strong>Followed by</strong></td>
+              <td>Passages from input 1 that begin after input 2 ends, with no overlap. Despite the name, input 1 is the one that comes later in the text.</td>
+              <td><em>Adaptation</em> <strong>followed by</strong> <em>Change</em>: talk about adaptation that comes after a passage about change.</td>
+            </tr>
+            <tr>
+              <td><strong>Same sentence</strong></td>
+              <td>The sentences that contain a passage from input 1 and one from input 2. It must be connected directly to Result.</td>
+              <td><em>Salary</em> and <em>Burnout</em> in the same sentence: the point where the person brings the two subjects together.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="cuidado">
+        <strong>Text-only inputs</strong>
+        <p>If the search has only <em>Text</em> inputs, the only combination allowed is <strong>OR</strong>. With <strong>AND</strong> or <strong>XOR</strong>, the program shows a message explaining the limit.</p>
+      </div>
+
+      <h3>Results in the Query panel</h3>
+
+      <p>Results are grouped by document. Each item shows its codes (with their colors), the passage with the search term highlighted, and the context before and after. For audio and video, you see the time range. For areas of a PDF or image, you see a thumbnail of the area. For surveys, you see the question and the respondent.</p>
+
+      <ul>
+        <li>Click <span class="botao-ui f-consultas">Open document</span> to go to the passage in the document.</li>
+        <li><span class="botao-ui f-consultas">Show more</span> and <span class="botao-ui f-consultas">Show less</span> expand or collapse the result.</li>
+        <li><span class="botao-ui f-consultas">Copy Result</span> copies the item so you can use it elsewhere.</li>
+      </ul>
+
+      <p>On the panel’s toolbar:</p>
+
+      <ul>
+        <li><span class="botao-ui f-consultas">Edit Query</span> goes back to the Query Builder.</li>
+        <li><span class="botao-ui f-consultas">Save Query</span> keeps the search in the project.</li>
+        <li><span class="botao-ui f-consultas">Select Documents</span> selects, in the Documents panel, the documents that have results. You can then drag a characteristic onto all of them at once.</li>
+        <li><span class="botao-ui f-consultas">Code All</span> applies a code to every passage found. You can create a new code or choose an existing one.</li>
+        <li><span class="botao-ui f-consultas">Export PDF</span> creates a PDF with the results grouped by document.</li>
+        <li><span class="botao-ui f-consultas">Show Map</span> shows on a map where the documents in the results come from. It works for documents that have a location and needs an internet connection.</li>
+      </ul>
+
+      <div class="atencao">
+        <strong>Code All changes the project</strong>
+        <p>This button applies the code to every passage found, all at once. Check the results before using it.</p>
+      </div>
+
+      <div class="dica">
+        <strong>As the search changes</strong>
+        <p>Because the panel updates while you build the search, you can adjust an operator and see the effect right away. To try out a hypothesis, adjust, check, and only then save.</p>
+      </div>
+
+      <h3>Saved queries</h3>
+
+      <p>The <strong>Saved Queries</strong> panel holds the searches you have kept. Use the field <em>Filter saved queries...</em> to find one by name. For each item, you can use:</p>
+
+      <ul>
+        <li><span class="botao-ui f-consultas">Run Query</span>, to run the search again on the current data.</li>
+        <li><span class="botao-ui f-consultas">Edit Query</span>, to change the search.</li>
+        <li><span class="botao-ui f-consultas">Rename</span> and <span class="botao-ui f-consultas">Delete</span>.</li>
+        <li><span class="botao-ui f-consultas">Add Memo</span>, to note why the search exists. The memo stays linked to the query.</li>
+      </ul>
+
+      <p>Saved queries are used in the analyses of results (see the section Results and words) and can be included in reports.</p>
+
+      <div class="cuidado">
+        <strong>Removed documents</strong>
+        <p>If you remove a document that a query uses, the query stays on the list, with a notice that a document is no longer in the project.</p>
+      </div>
+
+      <h2>Analyses tab</h2>
+
+      <p>The <strong>Analyses</strong> tab on the ribbon has four groups: <strong>Codes</strong>, <strong>Results and words</strong>, <strong>Team</strong>, and <strong>Reports</strong>. Each button opens an analysis tab in the middle of the screen, named after its type and a number (for example, <em>Code Co-Occurrences (1)</em>). You can have several open at once. Saved analyses appear in the <strong>Saved Analyses</strong> panel and can be opened in a window of their own.</p>
+      <figure class="tela">
+        <img src="imagens/frequencias-de-codigos.png" alt="Code Frequencies grouped by the characteristic Year: the table shows how much of the text in each group was given each code." loading="lazy">
+        <figcaption>Code Frequencies grouped by the characteristic Year: the table shows how much of the text in each group was given each code.</figcaption>
+      </figure>
+
+      <h3>Options found in almost every analysis</h3>
+
+      <div class="tabela">
+        <table>
+          <caption>Options common to the analyses</caption>
+          <thead>
+            <tr>
+              <th scope="col">Option</th>
+              <th scope="col">What it does</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Grouped by</strong></td>
+              <td>Puts characteristics, attributes, folders, or groups of respondents in the columns. See the explanation below.</td>
+            </tr>
+            <tr>
+              <td><strong>Documents</strong> (or Select Documents)</td>
+              <td>Defines the set of documents in the analysis. It uses the same selector as the Query Builder.</td>
+            </tr>
+            <tr>
+              <td><strong>View</strong></td>
+              <td>Changes how the analysis is displayed: <strong>Table</strong> (numbers), <strong>Visual</strong> (squares whose size and color follow the value), or <strong>Sankey</strong> (bands linking codes to documents, with a width proportional to the value).</td>
+            </tr>
+            <tr>
+              <td><strong>Values</strong></td>
+              <td><strong>Counts</strong> shows how many passages there are in each cell. <strong>Binary</strong> shows 1 if there is at least one passage and 0 if there is none.</td>
+            </tr>
+            <tr>
+              <td><strong>Save Analysis</strong></td>
+              <td>Keeps the analysis in the project under a name. Once it is saved, the button becomes <strong>Update Analysis</strong>. You can rename or delete the analysis in the Saved Analyses panel.</td>
+            </tr>
+            <tr>
+              <td><strong>Export CSV</strong> and <strong>Export SVG</strong></td>
+              <td>Export the analysis. See the export table further down.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="dica">
+        <strong>Click a cell</strong>
+        <p>In most analyses, clicking a cell or a total opens the corresponding query in the Query panel, with the passages that make up that number. That takes you from the count to the text, and it is the best way to check a number before you write it down.</p>
+      </div>
+
+      <h3>Grouped by: comparing groups</h3>
+
+      <p>Drag a characteristic, an attribute, a folder, or a group of respondents to the <strong>Grouped by</strong> box. The analysis then shows the numbers separately for each group. Each type works in its own way:</p>
+
+      <ul>
+        <li><strong>Characteristic</strong>: becomes one column.</li>
+        <li><strong>Attribute</strong>: becomes a block with a subtotal.</li>
+        <li><strong>Folder</strong>: becomes one column per document, with a subtotal.</li>
+      </ul>
+
+      <p>Use this to compare groups. Suppose you have an attribute <em>Gender</em> with the values <em>Female</em> and <em>Male</em>, applied to your interviewees. If you drag it to Grouped by in an analysis of codes, you see whether the code <em>Overload</em> appears more in one group’s interviews than in the other’s. Without the grouping, you would have only the total and nothing to compare it with.</p>
+
+      <div class="cuidado">
+        <strong>Small groups</strong>
+        <p>Differences between groups with few documents may mean nothing. Before drawing conclusions, check how many documents each group has.</p>
+      </div>
+
+      <h3>How to read the tables</h3>
+
+      <ul>
+        <li><strong>Counts</strong>: number of passages. <strong>Binary</strong>: present or absent. In the totals, binary shows in how many cells the item appears.</li>
+        <li><strong>Subtotal</strong>: sum of a row or a group.</li>
+        <li><strong>Subtotal as % of row total</strong>: how much of that row is in each group.</li>
+        <li><strong>Row total as % of grand total</strong> (the <strong>% of Total</strong> column): that row’s share of the whole table.</li>
+      </ul>
+
+      <h3>Codes group</h3>
+
+      <h4>Codes in Documents</h4>
+      <p>A grid with codes in the rows and documents in the columns. Each cell shows how many passages in that document were coded with that code.</p>
+      <ul>
+        <li><strong>Question it answers:</strong> which themes appear in each document, and how often?</li>
+        <li><strong>How to read it:</strong> drag codes to the rows and documents (or characteristics and folders, through the grouping area) to the columns. High numbers show where a theme is concentrated. Use the button <span class="botao-ui f-analises">Open as Framework Matrix</span> to take the same codes and documents to the Framework Matrix.</li>
+      </ul>
+
+      <h4>Framework Matrix</h4>
+      <p>A table for written summaries. The rows are documents, respondents, survey questions, or groupings. The columns are codes. In each cell <strong>you</strong> write a summary of how that code appears in that row.</p>
+      <ul>
+        <li><strong>Question it answers:</strong> what did each participant say about each theme, side by side?</li>
+        <li><strong>How to read it:</strong> the matrix is for qualitative reading, not for counting. Click a cell to see the coded passages in the results, and write the summary with them beside you. Drag documents, characteristics, attributes, folders, or respondents to the rows, and codes to the columns. Use <span class="botao-ui f-analises">Remove row</span>, <span class="botao-ui f-analises">Remove column</span>, and <span class="botao-ui f-analises">Discard this row</span> to adjust the table.</li>
+      </ul>
+      <p><span class="botao-ui f-analises">Export CSV</span> includes the summaries.</p>
+
+      <h4>Code Co-Occurrences</h4>
+      <p>A matrix of codes against codes. Each cell counts the passages in which the two codes appear together: the same passage with both codes, or different passages that overlap. It is not a count of documents.</p>
+      <ul>
+        <li><strong>Question it answers:</strong> which themes appear together in the same account?</li>
+        <li><strong>How to read it:</strong> a high number shows two codes that tend to go together. Click the cell to open a query with the passages in which the two codes overlap. A high number does not say that one theme causes the other, only that they appear together.</li>
+      </ul>
+
+      <h4>Code Orders</h4>
+      <p>A horizontal band for each document. It shows where in the text each code appears, from 0% (beginning) to 100% (end).</p>
+      <ul>
+        <li><strong>Question it answers:</strong> does a theme come up at the beginning, in the middle, or at the end of the conversation?</li>
+        <li><strong>How to read it:</strong> each mark is a coded passage. If a code is always toward the right, it tends to come up near the end of the document. Positions are calculated from the characters in the text.</li>
+      </ul>
+
+      <h4>Code Frequencies</h4>
+      <p>A grid of codes against documents, with the percentage of the document each code covers.</p>
+      <ul>
+        <li><strong>Question it answers:</strong> how much of the material is about each theme?</li>
+        <li><strong>How to read it:</strong> the percentage depends on the type of document. For text, it is the share of characters covered (overlapping passages count once). For audio and video, it is the share of the duration covered. For PDFs, it is the share of the text covered or, for boxes, the share of the page area; with both, it is the average. For images, it is the share of the area. For surveys, it is the share of characters in the open-ended answers. The link <em>How are these percentages calculated?</em>, in the analysis itself, shows these rules.</li>
+        <li>The table comes first. The <strong>Chart</strong> is right below it.</li>
+      </ul>
+
+      <h3>Results and words group</h3>
+
+      <h4>Results in Documents</h4>
+      <p>The same as Codes in Documents, except that the rows are <strong>saved queries</strong>. You drag the queries from the Saved Queries panel. Each cell shows how many results that query has in that document.</p>
+      <ul>
+        <li><strong>Question it answers:</strong> where does each search find material?</li>
+        <li><strong>How to read it:</strong> use it to map searches, such as “mentions of salary,” across the documents. Use <span class="botao-ui f-analises">Remove query</span> to take out a row.</li>
+      </ul>
+
+      <h4>Word Frequencies</h4>
+      <p>Counts the words in the documents you choose. Under <strong>Count words in</strong>, you can also count only the <strong>Coded Passages</strong> with certain codes or the <strong>Query Results</strong> of saved queries.</p>
+      <ul>
+        <li><strong>Question it answers:</strong> which words does this material use most often?</li>
+        <li><strong>How to read it:</strong> the count ignores upper and lower case. Words with fewer than two letters are left out. Each written form is counted separately: <em>school</em> and <em>schools</em> appear in different rows.</li>
+        <li><strong>Leave out these words</strong> comes filled with the stopwords of the interface language, such as “the,” “of,” and “and.” You can edit the list or, under “Stop words,” switch to another language’s.</li>
+        <li><strong>Only these words</strong>: if you fill this in, the count shows only those words. Leave it empty to count all of them except the ones left out.</li>
+        <li><strong>Show:</strong> sets how many words appear (5 to 200).</li>
+        <li>There are two views: <strong>Bar Chart</strong> and <strong>Word Cloud</strong>. The <strong>table of words</strong> is below them.</li>
+        <li>Clicking a word opens a text query for it.</li>
+      </ul>
+
+      <div class="dica">
+        <strong>Stopwords</strong>
+        <p>Stopwords are grammatical words that almost always appear and say little about the content. Leaving them out brings the relevant vocabulary into view. If you want to study a word such as “we,” take it off the list of words left out.</p>
+      </div>
+
+      <h4 id="combinacoes-de-palavras">Word Combinations</h4>
+      <p>Shows which words go together. It reads the documents you choose, only the passages coded with certain codes, or only the results of saved queries. It does not use R.</p>
+      <ul>
+        <li><strong>Question it answers:</strong> what words do people use to talk about this subject?</li>
+        <li><strong>Phrases:</strong> sequences of two to five words that repeat. Choose the <strong>Phrase length</strong> and how many times it <strong>Appears at least</strong>. The result is shown as a <strong>List</strong>, from most to least common, or as a <strong>Network</strong>, with the words joined by lines.</li>
+        <li><strong>Associations:</strong> the words that appear in the same sentences as a word you choose. The table gives the number of sentences in which they appear <strong>Together</strong>, the percentage of sentences, and the <strong>G²</strong>, which indicates whether the two appear together more often than expected by chance.</li>
+        <li><strong>Word Tree:</strong> what comes before and after the chosen word, in branches.</li>
+        <li><strong>How to read it:</strong> click a phrase or a word to open a query for it and check the text. A strong association means that the words tend to appear together. It does not explain why.</li>
+      </ul>
+
+      <h4>Relationships (relationship map)</h4>
+      <p>A map you draw by hand, linking items from the project with lines. It opens in a tab called <strong>Relationship Map</strong>, in the document viewer, and can be moved to a window of its own.</p>
+      <ul>
+        <li><strong>Question it answers:</strong> how do the parts of the study connect, as you see it?</li>
+        <li><strong>How to use it:</strong> drag documents, codes, queries, results, memos, analyses, characteristics, attributes, quotes, folders, respondents, questions, and survey cells onto the canvas. Connect the items with lines. Double-click an item to go to the original.</li>
+        <li>The map’s text toolbar is for captions and titles, with bold, italics, color, and size.</li>
+        <li>The side panel lists the items in the project, can be hidden, and has a field <em>Filter…</em>. Use <span class="botao-ui f-analises">Re-centre</span> to find the content if it goes off the screen.</li>
+        <li>Save with <span class="botao-ui f-analises">Save Analysis</span>. For a figure, use <span class="botao-ui f-analises">Export SVG</span>.</li>
+      </ul>
+
+      <h3 id="concordancia">Team group: Inter-coder Agreement</h3>
+      <p>Compares how two or more people coded the same documents, each in their own copy of the project. Use it to check that the team applies the codes in the same way before you divide up the coding.</p>
+      <ol class="passos">
+        <li>
+          <strong>Add the projects</strong>
+          <p>The open project is already there as the first coder. Click <span class="botao-ui f-analises">Add projects…</span> and choose each colleague’s <code>.qdpx</code> file. Each one appears under the name of the person who last edited it.</p>
+        </li>
+        <li>
+          <strong>Drag in documents and codes</strong>
+          <p>From the Documents panel, drag the documents to compare (or a folder), and from the Codes panel, the codes. Documents and codes are recognized in your colleagues’ projects when they came from the same original copy of the project.</p>
+        </li>
+        <li>
+          <strong>Choose the measure</strong>
+          <p><strong>Characters</strong> compares every character of the text (and every moment of the recordings and point of the images) and gives, for each pair of people, the percent agreement and Cohen’s kappa; with three or more people, also Krippendorff’s alpha. <strong>Segments</strong> compares whole coded passages, with the minimum overlap you choose, and gives the share of passages that match and Brennan and Prediger’s kappa.</p>
+        </li>
+        <li>
+          <strong>Read and check</strong>
+          <p>The colors follow common guidelines for interpretation. With three or more people, <strong>By coder</strong> shows who is out of step with the group. Click a result to see the two people’s passages side by side, with the differences marked. The ⓘ button explains each number. The results can go to a window of their own, for a second monitor.</p>
+        </li>
+      </ol>
+      <p>The analysis can be saved, exported as CSV, or added to a report. If a colleague’s file is moved, the program tells you, and the <strong>Locate…</strong> button finds the file again.</p>
+
+      <h3 id="resultados-mudaram">Results that changed in version 0.3.0</h3>
+      <div class="atencao">
+        <strong>Warning</strong>
+        <p>Version 0.3.0 corrects how some analyses of codes calculate their results. Saved analyses are recalculated when you open them, so they may show numbers different from the ones you have already used. Check any numbers you have cited, especially those involving audio, video, images, boxes on PDFs, grouped columns, and survey respondents with characteristics. The lexical analyses did not change.</p>
+      </div>
+      <ul>
+        <li><strong>Code Frequencies:</strong> audio and video are measured by the time the coding covers; boxes on images and PDFs, by area. A coding never exceeds 100% of the document, and columns that combine several documents show the average, marked as such.</li>
+        <li><strong>Code Co-Occurrences and the overlap operator in queries:</strong> boxes count together only when they overlap on the same page, and audio and video codings only when they overlap in time. The two tools always give the same answer.</li>
+        <li><strong>Codes in Documents and Results in Documents:</strong> the total counts each document once, even when it is in more than one column. A characteristic’s column includes only the survey answers it marks.</li>
+      </ul>
+
+      <h3>Reports group</h3>
+
+      <p>The <span class="botao-ui f-analises">Reports</span> button opens the report builder. See the section <a href="#relatorios">Reports</a> below.</p>
+
+      <h2 id="relatorios">Reports</h2>
+
+      <p>A report is an ordered list of items that you build by dragging them onto the canvas. At the end, you export everything as a PDF with a table of contents.</p>
+
+      <h3>How to build one</h3>
+
+      <ol class="passos">
+        <li>
+          <strong>Open a new report</strong>
+          <p>On the Analyses tab, click <span class="botao-ui f-analises">Reports</span>. The new report is called <em>Untitled Report</em>. Give it a name in the <strong>Report:</strong> field.</p>
+        </li>
+        <li>
+          <strong>Add sections and text</strong>
+          <p>Use the tools on the toolbar, <span class="botao-ui f-analises">Section</span> and <span class="botao-ui f-analises">Text</span>. A section can be level 1 or a <span class="botao-ui f-analises">Subsection</span>. Text can be formatted and has no headings of its own.</p>
+        </li>
+        <li>
+          <strong>Drag in the material</strong>
+          <p>Drag documents, saved queries, saved analyses, quotes, memos, and survey items (questions, respondents, and cells) onto the canvas.</p>
+        </li>
+        <li>
+          <strong>Set the options for each analysis</strong>
+          <p>Table analyses have the options <span class="botao-ui f-analises">Totals only</span>, <span class="botao-ui f-analises">Binary</span>, and <span class="botao-ui f-analises">Visual</span>. Word Frequencies has <span class="botao-ui f-analises">Bar chart</span> and <span class="botao-ui f-analises">Word cloud</span>. For queries, <span class="botao-ui f-analises">Include Map</span> adds the map of where the documents come from. Framework Matrix, Code Frequencies, Code Orders, and Relationships have no options.</p>
+        </li>
+        <li>
+          <strong>Reorder</strong>
+          <p>Drag items by the handle <em>Drag to reorder</em>. To take an item out, use <span class="botao-ui f-analises">Remove</span>.</p>
+        </li>
+        <li>
+          <strong>Check the preview</strong>
+          <p><span class="botao-ui f-analises">Show Preview</span> shows beside the canvas how the report will look. <span class="botao-ui f-analises">Hide Preview</span> hides it.</p>
+        </li>
+        <li>
+          <strong>Save and export</strong>
+          <p>Click <span class="botao-ui f-analises">Save Report</span>. If the report had already been saved, the button is called <span class="botao-ui f-analises">Update Report</span>. Then click <span class="botao-ui f-analises">Export PDF</span>. While the PDF is being created, the button shows <em>Exporting…</em>.</p>
+        </li>
+      </ol>
+
+      <div class="dica">
+        <strong>Tables are always up to date</strong>
+        <p>Each table in the report is rebuilt when you export, from the project’s current data. It is not a picture of the screen. If you changed a coding after building the report, the PDF already has the new number.</p>
+      </div>
+
+      <h3>What the PDF contains</h3>
+
+      <ul>
+        <li>A table of contents, titled <em>Contents</em>, with links and numbered items.</li>
+        <li>Page headers and page numbers.</li>
+        <li>Images, PDFs (page by page), and the first frame of videos, for the documents included.</li>
+      </ul>
+
+      <h2 id="assistencia-de-ia">AI Assistance</h2>
+      <p>An AI app installed on your computer, such as Claude Desktop, ChatGPT, or Codex, can read the project open in labiia_quali and propose new codes, changes to codes, and codings. <strong>Nothing changes in the project without your approval:</strong> each proposal waits in the AI Assistance viewer for you to approve or reject.</p>
+      <ol>
+        <li>On the <strong>AI</strong> tab, in the Results group, click <strong>AI Assistance</strong>. The box <em>AI apps on this computer</em> has one line for Claude Desktop and another for ChatGPT and Codex.</li>
+        <li>Next to the app you use, click <span class="botao-ui">Connect</span>. This registers labiia_quali in the app and allows AI apps to use labiia_quali. Then close the app completely and open it again. ChatGPT for desktop, Codex, and the Codex extension for code editors share the same settings, so they appear on a single line. The app’s other connections and settings do not change, and a copy of how they were is kept beside them.</li>
+        <li>With the project open, click <span class="botao-ui">Allow</span> in the box <em>This project</em>. If you skip this step, labiia_quali asks when the app makes its first request. The permission lasts while the project is open and is not stored in the file: a project you receive from someone else, or open again later, asks again.</li>
+        <li>Ask the AI app for what you want, for example: “suggest codes for interview 1.”</li>
+        <li>Go back to <strong>AI Assistance</strong>. Each proposal appears with its passage and code. Approve or reject them one by one (<kbd>W</kbd> approves and <kbd>Q</kbd> rejects). Ctrl + Z undoes a decision.</li>
+      </ol>
+      <figure class="tela">
+        <img src="imagens/assistencia-de-ia.png" alt="AI Assistance, with the apps that can be connected and the permission for this project." loading="lazy">
+        <figcaption>The AI Assistance screen: the apps on this computer at the top, and the permission for the open project below.</figcaption>
+      </figure>
+      <p>Approved codings carry your name and a mark showing that they came from AI. Responsibility for the analysis remains with the researcher: read each passage before approving.</p>
+      <p>What the AI app reads from the project goes on to the AI service that app uses, under that service’s terms. The keys and sign-ins stored in labiia_quali for the AI analyses do not pass through the app and are not needed for this connection.</p>
+      <p><strong>To disconnect an app</strong>, click <span class="botao-ui">Remove</span> next to it. To block all of them at once, uncheck the general permission in the same box. When everything is ready, the boxes collapse into one line; <span class="botao-ui">Manage</span> opens them again.</p>
+      <p><strong>If the app cannot reach labiia_quali</strong>, open <strong>Connection details</strong> in the box for the apps. The list shows each step: the local service, the address the connector reads, and the program’s answer. If an app points to a labiia_quali that no longer exists (an installation you removed, for example), click <span class="botao-ui">Repair</span> next to it and reopen the app. The last step is confirmed only when the app makes a real request. ChatGPT on the web cannot use this connection, which works only with apps installed on the same computer.</p>
+      <p>labiia_quali’s own AI analyses (Thematic analysis and Content analysis) also send their proposals to this viewer. See <a href="analises-ia.html">AI analyses</a>.</p>
+
+      <h2>Memos and quotes in the analyses</h2>
+
+      <p><strong>Memos</strong> are notes, and <strong>quotes</strong> are passages you set aside to reuse in your writing. You create both from the document itself, not in the analyses. To learn how, see <a href="codificacao.html">Coding</a>.</p>
+
+      <ul>
+        <li><strong>Memos</strong> appear in the Memos panel, in three groups: <em>Project Memos</em>, <em>Document Memos</em>, and <em>Selection Memos</em>. In a report, you drag memos in the same way as documents.</li>
+        <li><strong>Quotes</strong> appear in the Quotes panel. You can drag them into a report, and the relationship map also accepts them as items.</li>
+      </ul>
+
+      <h2>Exporting</h2>
+
+      <p>Each analysis exports in its own format. The table below shows what each format contains.</p>
+
+      <div class="tabela">
+        <table>
+          <caption>What can be exported, and in which format</caption>
+          <thead>
+            <tr>
+              <th scope="col">Format</th>
+              <th scope="col">Where</th>
+              <th scope="col">What you get</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>CSV</strong></td>
+              <td>Codes in Documents; Results in Documents; Code Co-Occurrences; Code Frequencies (values in %); Framework Matrix; the tables in Word Frequencies and Word Combinations</td>
+              <td>The table as it is on the screen, with subtotals and totals. The Framework Matrix includes the summaries.</td>
+            </tr>
+            <tr>
+              <td><strong>SVG</strong></td>
+              <td>Code Frequencies chart; Code Orders; Word Frequencies chart or cloud; the network and tree in Word Combinations; Relationship Map</td>
+              <td>Vector image of the chart or diagram. You can edit it in a drawing program.</td>
+            </tr>
+            <tr>
+              <td><strong>PDF</strong></td>
+              <td>Reports (<span class="botao-ui f-analises">Export PDF</span>); query results (<span class="botao-ui f-consultas">Export PDF</span>)</td>
+              <td>Formatted document, with a table of contents, for reading and sending.</td>
+            </tr>
+            <tr>
+              <td><strong>.qdc</strong></td>
+              <td>Codebook. See <a href="livro-de-codigos.html">Codebook</a>.</td>
+              <td>Codebook in the REFI-QDA standard, for other programs.</td>
+            </tr>
+            <tr>
+              <td><strong>TXT and Markdown</strong></td>
+              <td>Transcript (in the transcript editor)</td>
+              <td>The text of the transcript, without the program’s formatting.</td>
+            </tr>
+            <tr>
+              <td><strong>.qdpx</strong></td>
+              <td>Saving the project (<span class="botao-ui f-fontes">Save</span>, or <kbd>Ctrl</kbd> + <kbd>S</kbd>)</td>
+              <td>The whole project, in the open QDPX / REFI-QDA standard.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>What you can’t export to Word or Excel</h3>
+
+      <div class="atencao">
+        <strong>No Word, Excel, or PNG from the analyses</strong>
+        <p>The analyses do not export to Word (.docx), Excel (.xlsx), or PNG images. To use a table in Word, export the CSV and open it in Excel, or create a PDF of the report. The lexical analyses do export PNG: see <a href="analises-lexicas.html">Lexical analyses</a>.</p>
+      </div>
+
+      <h3>Saving is not the same as exporting</h3>
+
+      <p>Queries, saved analyses, and reports live <strong>inside the project</strong>. When you save the project, they are saved with it. Other programs that read the QDPX format take the codes, sources, and quotes, but not the queries, saved analyses, or reports.</p>
+
+      <div class="cuidado">
+        <strong>Don’t send someone just the CSV</strong>
+        <p>A CSV shows the table but not the question that produced it or the filters used. If someone else needs to redo the analysis, send the project (.qdpx) or the report as a PDF, and say which documents were included.</p>
+      </div>
+
+      <h2>Next steps</h2>
+
+      <p>To code the material these tools will read, see <a href="codificacao.html">Coding</a>. To create and organize the codes, see <a href="livro-de-codigos.html">Codebook</a>. If an analysis does not show what you expect, see <a href="problemas.html">Common problems</a>.</p>

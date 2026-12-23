@@ -26,6 +26,7 @@ import type { LexicalSource } from '../../components/Lexical/lexical-units'
 import { expandCodes } from '../../components/Lexical/lexical-units'
 import { sourceTypeFromFilename } from '../../utils/format-registry'
 import { codepointLength, codepointSlice } from '../../utils/unicode'
+import type { AnalysisLanguage } from './analysis-language'
 import type { ModelConfig, RunFile } from './types'
 
 export interface AtrSpec {
@@ -128,17 +129,26 @@ function kindOf(src: Source): AtrSourceKind | null {
   }
 }
 
-function answerHeader(cell: { respondentId: string; questionId: string }): string {
-  return `[resposta ${cell.respondentId} · pergunta ${cell.questionId}]`
+/** The program's own words in the corpus files, in the analysis's language.
+ *  The helper knows these lines by them (`linhaDoPrograma` in
+ *  src/helper/ai/atr-conduzida/registro.ts). */
+const HEADER: Record<AnalysisLanguage, { answer: string; question: string; code: string }> = {
+  pt: { answer: 'resposta', question: 'pergunta', code: 'código' },
+  es: { answer: 'respuesta', question: 'pregunta', code: 'código' },
+  en: { answer: 'answer', question: 'question', code: 'code' }
 }
 
-function documentFile(data: AnalysisInitData, src: Source, kind: AtrSourceKind): FileWriter {
+function answerHeader(cell: { respondentId: string; questionId: string }, language: AnalysisLanguage): string {
+  return `[${HEADER[language].answer} ${cell.respondentId} · ${HEADER[language].question} ${cell.questionId}]`
+}
+
+function documentFile(data: AnalysisInitData, src: Source, kind: AtrSourceKind, language: AnalysisLanguage): FileWriter {
   const file = new FileWriter()
   if (kind === 'survey') {
     for (const cell of data.surveyCodableCells?.[src.guid] ?? []) {
       if (!cell.text.trim()) continue
       const ref = { respondentId: cell.respondentId, questionId: cell.questionId }
-      file.add(answerHeader(ref), cell.text, 0, codepointLength(cell.text), ref)
+      file.add(answerHeader(ref, language), cell.text, 0, codepointLength(cell.text), ref)
     }
   } else {
     const raw = data.sourceContents[src.guid] ?? ''
@@ -156,7 +166,7 @@ interface Passage {
   codes: Set<number>
 }
 
-function codesFile(data: AnalysisInitData, src: Source, chosen: { name: string; members: Set<string> }[]): FileWriter {
+function codesFile(data: AnalysisInitData, src: Source, chosen: { name: string; members: Set<string> }[], language: AnalysisLanguage): FileWriter {
   const raw = data.sourceContents[src.guid] ?? ''
   const cells = data.surveyCodableCells?.[src.guid] ?? []
   // Code points of the document, split once however many passages it has.
@@ -188,8 +198,8 @@ function codesFile(data: AnalysisInitData, src: Source, chosen: { name: string; 
     .filter((p) => p.text.trim())
     .sort((a, b) => a.cellIndex - b.cellIndex || a.start - b.start || a.end - b.end)
   for (const p of ordered) {
-    const names = [...p.codes].sort((a, b) => a - b).map((i) => `[código: ${chosen[i].name}]`)
-    const header = [...names, ...(p.cell ? [answerHeader(p.cell)] : [])].join(' ')
+    const names = [...p.codes].sort((a, b) => a - b).map((i) => `[${HEADER[language].code}: ${chosen[i].name}]`)
+    const header = [...names, ...(p.cell ? [answerHeader(p.cell, language)] : [])].join(' ')
     file.add(header, p.text, p.start, p.end, p.cell)
   }
   return file
@@ -211,7 +221,7 @@ export function contextFileName(name: string): string {
   return `${safe}.txt`
 }
 
-export function buildAtrCorpus(data: AnalysisInitData, spec: AtrSpec): { files: AtrFile[]; manifest: AtrManifest } {
+export function buildAtrCorpus(data: AnalysisInitData, spec: AtrSpec, language: AnalysisLanguage = 'pt'): { files: AtrFile[]; manifest: AtrManifest } {
   const byGuid = new Map(data.sources.map((s) => [s.guid, s]))
   const codeByGuid = new Map((data.codes ?? []).map((c) => [c.guid, c]))
   const chosen = [...new Set(spec.codes)].flatMap((guid) => {
@@ -225,7 +235,7 @@ export function buildAtrCorpus(data: AnalysisInitData, spec: AtrSpec): { files: 
     if (!src) continue
     const kind = kindOf(src)
     if (!kind) continue
-    const file = spec.source === 'codes' ? codesFile(data, src, chosen) : documentFile(data, src, kind)
+    const file = spec.source === 'codes' ? codesFile(data, src, chosen, language) : documentFile(data, src, kind, language)
     if (file.blocks.length === 0) continue
     const path = `${CORPUS_DIR}D${String(files.length + 1).padStart(3, '0')}.txt`
     files.push({ path, text: file.text() })

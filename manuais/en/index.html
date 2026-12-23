@@ -1,0 +1,182 @@
+<!-- pagina: Home -->
+      <h1>labiia_quali manual</h1>
+      <p class="lead">This manual shows you how to use labiia_quali to organize and analyze qualitative research materials: interviews, focus groups, documents, images, and recordings. If you are new to the program, start here.</p>
+
+      <h2>What labiia_quali is</h2>
+      <p>labiia_quali is a program for <strong>computer-assisted qualitative data analysis</strong>. It does not analyze the material for you. It helps you bring your research documents together, mark passages with <strong>codes</strong> (words or labels that say what each passage is about), find those passages again, and compare what comes up in each group of documents.</p>
+      <p>The program also offers <strong>lexical analyses</strong>, which treat the words of a text as data: word clouds, classifications of text segments, co-occurrence networks, topics, and emotion analysis. These came from labiia_lex, a program for lexical analysis of texts.</p>
+      <p>labiia_quali is based on Magnolia, a program by Cale Davis. labiia_quali, including its lexical analyses and AI analyses, was developed by Rafael Sampaio at UFPE (Federal University of Pernambuco, Brazil). Full credits are on the <a href="sobre.html">About and credits</a> page.</p>
+
+      <h2 id="novidades">What’s new in version 0.5.0</h2>
+      <p>AI analyses can now be done in English, Portuguese, or Spanish, and the whole program is now available in Spanish, written with Latin American readers in mind.</p>
+      <ul>
+        <li><strong>AI analyses in English, Portuguese, and Spanish.</strong> The method, the instructions, and the reports follow the interface language at the moment you create the analysis. Quotations always stay in the language of the document. See <a href="analises-ia.html#idioma">Which language the analysis is done in</a>.</li>
+        <li><strong>The program opens in your computer’s language.</strong> That means Portuguese or Spanish if your computer uses one of them, and English otherwise. If you were already using labiia_quali in Portuguese, it stays in Portuguese. To change the language, see <a href="interface.html#preferencias">Preferences</a>.</li>
+        <li><strong>Lexical analyses in the language of the corpus.</strong> Titles, axes, and legends in the figures are now in the language of the corpus, and Sentiment now works with texts in Spanish. Results for Portuguese texts have not changed. See <a href="analises-lexicas.html">Lexical analyses</a>.</li>
+        <li><strong>A single screen for AI Assistance.</strong> Allowing access, connecting the app, and reviewing its proposals now happen in one place, on the AI tab. Besides Claude Desktop, labiia_quali connects to the ChatGPT desktop app and to Codex. See <a href="analises.html#assistencia-de-ia">AI Assistance</a>.</li>
+        <li><strong>The coding bar is back.</strong> It appears when you select a passage, with the code search and the New in vivo button. It had been missing since version 0.4.2. See <a href="codificacao.html#barra-rapida">Coding</a>.</li>
+        <li><strong>Undo the last coding of a code.</strong> Right-click any code to find this option. See <a href="codificacao.html#desfazer-ultima-codificacao">Coding</a>.</li>
+        <li><strong>A question when you close.</strong> The program asks whether you want to save. If you answer No, the project goes back to the last time you saved it yourself. See <a href="projetos.html#fechar">Closing the program</a>.</li>
+      </ul>
+
+      <h2>Earlier versions</h2>
+      <p>The notes for earlier versions are on the <a href="https://github.com/cardososampaio/labiia_quali_magnolia/releases">releases page</a>, in Portuguese.</p>
+
+      <h2>Who it is for</h2>
+      <p>The program was made for researchers and students in the humanities and social sciences who work with text, speech, and images and do not write code. You can use most of it without knowing any statistics or programming. The lexical analyses that rely on R need one extra installation, described in <a href="instalacao.html">Installation and R</a>.</p>
+
+      <h2>The short path: from your first project to your first analysis</h2>
+      <p>These six steps cover the basic work. Each one has its own page with more detail.</p>
+
+      <ol class="passos">
+        <li>
+          <strong><a href="projetos.html">Create the project</a></strong>
+          <p>Choose where to save the project file and give it a name. The project holds everything: documents, codes, and results.</p>
+        </li>
+        <li>
+          <strong><a href="fontes.html">Import your documents</a></strong>
+          <p>Bring your texts, PDFs, audio, video, and images into the project. From then on, they are your sources.</p>
+        </li>
+        <li>
+          <strong><a href="livro-de-codigos.html">Create the codes</a></strong>
+          <p>Build the codebook: the list of labels you will use to classify passages.</p>
+        </li>
+        <li>
+          <strong><a href="codificacao.html">Code the passages</a></strong>
+          <p>Select a passage in a document and apply one or more codes to it. This is where the analytical reading happens.</p>
+        </li>
+        <li>
+          <strong><a href="analises.html">Query and analyze</a></strong>
+          <p>Build queries by code or by text, see which documents have which codes, and run the analyses on the Analyses tab.</p>
+        </li>
+        <li>
+          <strong><a href="analises.html">Export the results</a></strong>
+          <p>Put what matters into a PDF report. The project itself stays in a single file that you can copy or take to another computer.</p>
+        </li>
+      </ol>
+
+      <h2>What’s in this manual</h2>
+      <p>Each card opens a page. Read them in order or go straight to the topic you need.</p>
+
+      <div class="cartoes">
+        <a class="cartao" href="instalacao.html">
+          <strong>Installation and R</strong>
+          <span>Requirements, the installer, the R step, and opening the program for the first time.</span>
+        </a>
+        <a class="cartao" href="interface.html">
+          <strong>Finding your way around</strong>
+          <span>Each part of the window, the ribbon tabs, and Preferences.</span>
+        </a>
+        <a class="cartao f-fontes" href="projetos.html">
+          <strong>Projects</strong>
+          <span>Creating, opening, and saving projects, working as a team, and merging copies.</span>
+        </a>
+        <a class="cartao f-fontes" href="fontes.html">
+          <strong>Documents and sources</strong>
+          <span>How to import texts, PDFs, audio, video, and images.</span>
+        </a>
+        <a class="cartao f-codificacao" href="codificacao.html">
+          <strong>Coding</strong>
+          <span>How to mark passages with codes and review what you have coded.</span>
+        </a>
+        <a class="cartao f-codificacao" href="livro-de-codigos.html">
+          <strong>Codebook</strong>
+          <span>How to create, organize, and import the codes for your study.</span>
+        </a>
+        <a class="cartao f-analises" href="analises.html">
+          <strong>Queries, analyses, and reports</strong>
+          <span>How to find passages, compare documents, and produce reports.</span>
+        </a>
+        <a class="cartao f-lexicas" href="analises-lexicas.html">
+          <strong>Lexical analyses</strong>
+          <span>What each word analysis does and how to read the results.</span>
+        </a>
+        <a class="cartao f-analises" href="analises-ia.html">
+          <strong>AI analyses</strong>
+          <span>Thematic analysis and content analysis done by an AI service, with proposals for you to approve.</span>
+        </a>
+        <a class="cartao" href="problemas.html">
+          <strong>Common problems</strong>
+          <span>Messages that come up often and what to do about them.</span>
+        </a>
+        <a class="cartao" href="glossario.html">
+          <strong>Glossary</strong>
+          <span>What the method terms and the names used in the program mean.</span>
+        </a>
+        <a class="cartao f-afeto" href="sobre.html">
+          <strong>About and credits</strong>
+          <span>Who made the program, its license, and the libraries it uses.</span>
+        </a>
+      </div>
+
+      <h2 id="como-ler">How to read this manual</h2>
+      <p>Every page follows the same conventions:</p>
+
+      <ul>
+        <li><strong>Button and screen names</strong> appear as they are written in the English version of the program, in the color of the button’s family. Examples: <span class="botao-ui f-fontes">Import</span> and <span class="botao-ui f-codificacao">Codebook</span>.</li>
+        <li><strong>Keys</strong> look like this: <kbd>Ctrl</kbd> + <kbd>S</kbd> means holding down Ctrl and pressing S.</li>
+        <li><strong>Menu paths</strong> follow the order of the clicks. Example: Start → Merge projects…</li>
+        <li><strong>Numbered steps</strong> should be done in the order given.</li>
+      </ul>
+
+      <p>Button colors match the ribbon in the program:</p>
+
+      <div class="tabela">
+        <table>
+          <caption>Button families and their colors</caption>
+          <thead>
+            <tr>
+              <th scope="col">Color</th>
+              <th scope="col">Family</th>
+              <th scope="col">Example buttons</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="botao-ui f-fontes">Sources</span></td>
+              <td>Bringing material into the project</td>
+              <td>Import, Import from Zotero, New folder</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-codificacao">Coding</span></td>
+              <td>Working with codes</td>
+              <td>Codebook, Characteristics, Logbook, Memos</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-consultas">Query</span></td>
+              <td>Finding passages</td>
+              <td>Query</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-analises">Analyses</span></td>
+              <td>Comparing and summarizing what you have coded</td>
+              <td>Codes in Documents, Framework Matrix, Reports</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-lexicas">Lexical analyses</span></td>
+              <td>Analyzing the words of the text</td>
+              <td>Word Cloud, Descending Hierarchical Classification, Text network, LDA Topics</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-afeto">Keywords and affect</span></td>
+              <td>Finding key expressions and the emotional tone of the texts</td>
+              <td>YAKE Keywords, Sentiment, Emotions</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="dica">
+        <strong>Tip</strong>
+        <p>Buttons without a color (such as Save, Undo, and Preferences) are general program actions.</p>
+      </div>
+
+      <div class="cuidado">
+        <strong>Caution</strong>
+        <p>The names in this manual are the ones used in version 0.5.0. If your screen shows different names, check in Preferences that the language is set to English.</p>
+      </div>
+
+      <div class="atencao">
+        <strong>Warning</strong>
+        <p>Before you change anything in an important project, make a copy of it with Save as… That way you have something to go back to if things go wrong.</p>
+      </div>

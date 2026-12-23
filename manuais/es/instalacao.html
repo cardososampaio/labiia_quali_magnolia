@@ -1,0 +1,256 @@
+<!-- pagina: Instalación y R -->
+      <h1>Instalación y R</h1>
+      <p class="lead">Esta página explica qué necesita labiia_quali para funcionar, cómo instalarlo, por qué pide R durante la instalación y qué hacer si R falta más adelante.</p>
+
+      <h2>Requisitos</h2>
+      <ul>
+        <li><strong>Sistema:</strong> Windows 10 o Windows 11. También hay una versión de prueba para Mac, con chip de Apple o procesador Intel (consulta <a href="#mac">En Mac</a>).</li>
+        <li><strong>Para el programa en sí:</strong> nada más que Windows. La mayor parte de las funciones no necesita R.</li>
+        <li><strong>Para los análisis léxicos que usan R:</strong> R 4.0 o posterior y sus <em>paquetes</em> (extensiones con funciones listas para los análisis). Los paquetes se instalan en una carpeta propia de labiia_quali.</li>
+        <li><strong>Internet:</strong> hace falta para descargar los paquetes y también R, si no lo tienes.</li>
+      </ul>
+
+      <div class="dica">
+        <strong>Consejo</strong>
+        <p>Si solo vas a codificar y consultar documentos, puedes saltarte la parte de R. Solo la necesitan los cinco análisis léxicos que se listan más abajo.</p>
+      </div>
+
+      <h2>Instalar el programa</h2>
+      <p>El instalador está en la <a href="https://github.com/cardososampaio/labiia_quali_magnolia/releases">página de versiones</a>. El número que aparece en el nombre del archivo es el de la versión:</p>
+
+      <div class="tabela">
+        <table>
+          <caption>Archivos de labiia_quali para Windows</caption>
+          <thead>
+            <tr>
+              <th scope="col">Archivo</th>
+              <th scope="col">Qué es</th>
+              <th scope="col">Cuándo usarlo</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>labiia_quali_0.5.0_x64-setup.exe</code></td>
+              <td>Instalador. Hace la instalación completa, con accesos directos y la etapa de R.</td>
+              <td>Siempre. Desde la versión 0.2.0 no hay versión portátil.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ol class="passos">
+        <li>
+          <strong>Abre el instalador</strong>
+          <p>Haz doble clic en el archivo <code>labiia_quali_0.5.0_x64-setup.exe</code>.</p>
+        </li>
+        <li>
+          <strong>Acepta el aviso de Windows, si aparece</strong>
+          <p>El instalador no tiene firma digital, así que Windows puede mostrar «Windows protegió su PC». Haz clic en <span class="botao-ui">Más información</span> y después en <span class="botao-ui">Ejecutar de todas formas</span>.</p>
+        </li>
+        <li>
+          <strong>Sigue las pantallas</strong>
+          <p>El instalador aparece en español, portugués o inglés, según el idioma de Windows. En la pantalla de la carpeta puedes cambiar el lugar de instalación. De forma predeterminada se usa la carpeta de tu usuario, sin pedir contraseña de administrador.</p>
+        </li>
+        <li>
+          <strong>Responde la pregunta sobre R</strong>
+          <p>Después de copiar los archivos, el instalador busca R y pregunta, en un cuadro titulado «R para las pruebas estadísticas», si debe instalar lo que falta. Lee la sección sobre la etapa de R para saber qué responder.</p>
+        </li>
+        <li>
+          <strong>Termina la instalación</strong>
+          <p>Al final, labiia_quali se abre solo. La primera vez te pide tu nombre (consulta <a href="#primeira-abertura">La primera vez que lo abres</a>).</p>
+        </li>
+      </ol>
+
+      <h2>Qué hace el instalador</h2>
+      <ul>
+        <li>Instala el programa solo para tu usuario, sin contraseña de administrador. La carpeta predeterminada es <code>AppData\Local\labiia_quali</code>, dentro de la carpeta de tu usuario, y puedes elegir otra.</li>
+        <li>Crea un acceso directo en el Escritorio y otro en el menú Inicio.</li>
+        <li>Asocia los archivos <code>.qdpx</code> (proyectos) y <code>.qdc</code> (libros de códigos) con labiia_quali. Así, al hacer doble clic en un proyecto se abre el programa.</li>
+        <li>Busca R en la computadora y, si hace falta, ofrece instalarlo junto con los paquetes de los análisis.</li>
+      </ul>
+
+      <h2>La etapa de R y por qué existe</h2>
+      <p>Cinco análisis léxicos hacen sus cálculos con R, un programa estadístico gratuito. Son estos:</p>
+
+      <ul>
+        <li><strong>Nube de palabras</strong>, que muestra las palabras más frecuentes.</li>
+        <li><strong>CHD</strong> (Clasificación Jerárquica Descendente, método Reinert), que separa los segmentos del texto en clases.</li>
+        <li><strong>Similitud</strong>, que muestra la red de palabras que aparecen juntas.</li>
+        <li><strong>Emociones</strong>, que cuenta las emociones y polaridades del texto.</li>
+        <li><strong>Tópicos LDA</strong>, que busca tópicos latentes en el conjunto de documentos.</li>
+      </ul>
+
+      <p>Por eso el instalador se ocupa de R. Hace la parte técnica por ti: encuentra R, instala los paquetes y, si no hay R, descarga una versión adecuada.</p>
+
+      <p>La pregunta cambia según lo que encuentre:</p>
+
+      <div class="tabela">
+        <table>
+          <caption>Qué ofrece el instalador, según la versión de R que haya en la computadora</caption>
+          <thead>
+            <tr>
+              <th scope="col">Situación</th>
+              <th scope="col">Qué ocurre</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Ya está instalado R 4.5 o posterior</td>
+              <td>Ofrece instalar los paquetes que usan los análisis. Es el camino más rápido.</td>
+            </tr>
+            <tr>
+              <td>No hay R, o la versión es anterior a la 4.5</td>
+              <td>Ofrece descargar e instalar R 4.6.1 desde CRAN (el repositorio oficial de R), solo para tu usuario (cerca de 90 MB, con verificación de integridad), y después los paquetes.</td>
+            </tr>
+            <tr>
+              <td>Rechazas la instalación de R</td>
+              <td>La instalación del programa continúa con normalidad. Puedes instalar los paquetes después, desde Preferencias (ver más abajo).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="cuidado">
+        <strong>Cuidado</strong>
+        <p>El programa acepta R 4.0 o posterior, pero el instalador solo ofrece los paquetes con R 4.5 o posterior. Si tienes una versión más antigua, te ofrecerá descargar R 4.6.1. Si R falta o es antiguo, lee más abajo la sección «Si R falta después de la instalación».</p>
+      </div>
+
+      <div class="dica">
+        <strong>Para instalar en varias computadoras</strong>
+        <p>La instalación puede hacerse sin pantallas, con <code>labiia_quali_0.5.0_x64-setup.exe /S /R=packages</code>. Usa <code>/R=install-r</code> para instalar también R, o <code>/R=skip</code> para omitir la etapa de R.</p>
+      </div>
+
+      <h2 id="se-o-r-faltar">Si R falta después de la instalación</h2>
+      <p>Si rechazaste la etapa de R, si R se desinstaló o si el programa no lo encuentra, puedes arreglarlo en Preferencias, en la categoría <strong>R (análisis léxicos)</strong>. Para abrirla, haz clic en <span class="botao-ui">Preferencias</span>, en la pestaña Ayuda de la cinta de opciones.</p>
+
+      <p>En el panel <strong>R para los análisis léxicos</strong> ves qué R está en uso, si fue «Encontrado automáticamente» o «Elegido por ti», la carpeta de los paquetes y la lista de <strong>Paquetes</strong>. Los botones del panel son:</p>
+
+      <div class="tabela">
+        <table>
+          <caption>Botones del panel de R en Preferencias</caption>
+          <thead>
+            <tr>
+              <th scope="col">Botón</th>
+              <th scope="col">Cuándo usarlo</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="botao-ui">Buscar automáticamente</span></td>
+              <td>Cuando instalaste R después de labiia_quali, o quieres que el programa vuelva a elegir la versión más reciente de R.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui">Buscar de nuevo</span></td>
+              <td>Después de instalar o cambiar R, para actualizar la lista.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui">Elegir Rscript…</span></td>
+              <td>Cuando tienes más de una versión de R y quieres usar una en particular. Elige su archivo <code>Rscript.exe</code>.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui">Indicar dónde está R…</span></td>
+              <td>Aparece en la pestaña del análisis cuando el programa no encuentra R. Te trae a estas Preferencias, donde señalas el archivo <code>Rscript.exe</code> con <strong>Elegir Rscript…</strong>.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui">Instalar los paquetes que faltan</span></td>
+              <td>Cuando la lista muestra que falta algún paquete. El programa pide confirmación antes de instalar.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui">Descargar R</span></td>
+              <td>Cuando no hay R en la computadora. Abre en el navegador el sitio oficial de R. Instala R y después haz clic en <strong>Buscar de nuevo</strong>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ol class="passos">
+        <li>
+          <strong>Abre Preferencias</strong>
+          <p>En la cinta de opciones, pestaña <span class="botao-ui">Ayuda</span>, haz clic en <span class="botao-ui">Preferencias</span>.</p>
+        </li>
+        <li>
+          <strong>Ve a la categoría R (análisis léxicos)</strong>
+          <p>Revisa la línea <strong>R en uso</strong>. Si está vacía o no es la correcta, haz clic en <span class="botao-ui">Buscar automáticamente</span>.</p>
+        </li>
+        <li>
+          <strong>Completa lo que falta</strong>
+          <p>Si no hay R, haz clic en <span class="botao-ui">Descargar R</span>, instálalo desde el sitio que se abre y haz clic en <span class="botao-ui">Buscar de nuevo</span>. Si hay R pero faltan paquetes, haz clic en <span class="botao-ui">Instalar los paquetes que faltan</span>.</p>
+        </li>
+        <li>
+          <strong>Revisa la lista de paquetes</strong>
+          <p>Cuando todos los paquetes aparezcan como instalados, cierra Preferencias y vuelve a ejecutar el análisis.</p>
+        </li>
+      </ol>
+
+      <p>Los paquetes quedan en una carpeta propia de labiia_quali: <code>AppData\Local\labiia_quali\R\library</code>, dentro de la carpeta de tu usuario.</p>
+
+      <div class="atencao">
+        <strong>Atención</strong>
+        <p>Si la instalación de los paquetes falla por un problema de conexión a internet, el programa te avisa y puedes intentarlo de nuevo más tarde. El registro de la etapa de R queda en el archivo <code>instalador-r.log</code>, dentro de la carpeta <code>AppData\Local\labiia_quali\logs</code>. Sirve para averiguar qué pasó.</p>
+      </div>
+
+      <h2 id="mac">En Mac (versión de prueba)</h2>
+      <p>La versión para Mac es nueva y se probó en Macs virtuales, pero todavía no en el uso diario de una Mac real. Si algo no funciona, el propio programa ayuda a encontrar el motivo (consulta <a href="problemas.html#diagnostico">Diagnóstico del programa</a>).</p>
+      <ul>
+        <li><strong>Qué Mac sirven:</strong> las que tienen macOS 13.5 o posterior, con chip de Apple (M1 o más nuevo) o procesador Intel. Cada tipo tiene su archivo. Para saber cuál es la tuya, abre el menú de la manzana → <strong>Acerca de esta Mac</strong> y mira la línea <strong>Chip</strong> o <strong>Procesador</strong>.</li>
+        <li><strong>Archivo:</strong> <code>labiia_quali_&lt;versión&gt;_aarch64.dmg</code> para chip de Apple y <code>labiia_quali_&lt;versión&gt;_x64.dmg</code> para procesador Intel, en la página de versiones de GitHub.</li>
+      </ul>
+
+      <ol class="passos">
+        <li>
+          <strong>Abre el archivo .dmg</strong>
+          <p>Haz doble clic en el archivo descargado. Se abre una ventana con labiia_quali y la carpeta Aplicaciones.</p>
+        </li>
+        <li>
+          <strong>Arrastra labiia_quali a Aplicaciones</strong>
+          <p>Después puedes expulsar el disco «labiia_quali» en la barra lateral del Finder.</p>
+        </li>
+        <li>
+          <strong>Autoriza el programa la primera vez</strong>
+          <p>El programa no tiene la firma de pago de Apple, así que macOS lo bloquea la primera vez que lo abres y avisa que no pudo verificarlo. Haz clic en <span class="botao-ui">Listo</span> (o en <span class="botao-ui">OK</span>). Después abre <strong>Configuración del Sistema → Privacidad y seguridad</strong>, baja hasta el final y haz clic en <span class="botao-ui">Abrir de todos modos</span>, junto al nombre labiia_quali. Confirma con la contraseña de la Mac. Solo hay que hacerlo una vez.</p>
+        </li>
+        <li>
+          <strong>Instala R, si vas a usar los análisis que lo necesitan</strong>
+          <p>En Mac, la instalación no incluye la etapa de R. Abre un análisis léxico que use R, como la Nube de palabras: si falta R, el panel de R muestra el botón <span class="botao-ui">Descargar R para Mac</span>, que abre el sitio oficial de R. Descarga el instalador para <strong>Apple silicon (arm64)</strong> o para <strong>Intel (x86_64)</strong>, según tu Mac, instálalo y vuelve a labiia_quali. Haz clic en <span class="botao-ui">Buscar de nuevo</span>.</p>
+        </li>
+        <li>
+          <strong>Instala los paquetes de R desde el programa</strong>
+          <p>Cuando el programa encuentra R, el mismo panel ofrece <span class="botao-ui">Instalar los paquetes que faltan</span>. Los paquetes van a una carpeta de labiia_quali, en <code>~/Library/Application Support/labiia_quali/R</code>.</p>
+        </li>
+      </ol>
+
+      <div class="dica">
+        <strong>Consejo</strong>
+        <p>Si macOS no deja que el programa abra un archivo del Escritorio o de Documentos, dale permiso a labiia_quali en <strong>Configuración del Sistema → Privacidad y seguridad → Archivos y carpetas</strong>. En Mac, los atajos usan ⌘ en lugar de Ctrl.</p>
+      </div>
+
+      <h2 id="primeira-abertura">La primera vez que lo abres</h2>
+      <p>La primera vez que abres el programa aparece la ventana <strong>Te damos la bienvenida a labiia_quali</strong>.</p>
+
+      <ol class="passos">
+        <li>
+          <strong>Escribe tu nombre</strong>
+          <p>Tus colegas lo ven cuando trabajan en el mismo proyecto. Queda guardado en el archivo del proyecto cuando eres la última persona que lo editó.</p>
+        </li>
+        <li>
+          <strong>Haz clic en <span class="botao-ui">Continuar</span></strong>
+          <p>Se abre la pantalla de bienvenida, con la lista de proyectos recientes (vacía la primera vez).</p>
+        </li>
+        <li>
+          <strong>Crea o abre un proyecto</strong>
+          <p>Usa el botón <span class="botao-ui f-fontes">Nuevo</span> para empezar un proyecto o <span class="botao-ui f-fontes">Abrir…</span> para abrir un archivo que ya tienes. Consulta la página <a href="projetos.html">Proyectos</a>.</p>
+        </li>
+      </ol>
+
+      <div class="dica">
+        <strong>Consejo</strong>
+        <p>Puedes cambiar tu nombre después, en Preferencias, en la categoría General.</p>
+      </div>
+
+      <h2>Desinstalar</h2>
+      <p>Para desinstalar el programa, abre <strong>Configuración</strong> de Windows, entra en el apartado de aplicaciones y elige labiia_quali. La desinstalación quita el programa, pero <strong>no borra</strong> tus datos. Los proyectos (archivos <code>.qdpx</code>) siguen donde los guardaste. Los paquetes de R siguen en <code>AppData\Local\labiia_quali</code>, dentro de la carpeta de tu usuario.</p>
+
+      <div class="atencao">
+        <strong>Atención</strong>
+        <p>Borra la carpeta <code>AppData\Local\labiia_quali</code> solo si también quieres eliminar los paquetes de R y los registros del programa. Antes, comprueba que todos tus proyectos estén guardados en otro lugar.</p>
+      </div>

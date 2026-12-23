@@ -24,7 +24,7 @@ import {
   faChartNetwork,
   type IconComponent
 } from '../Icon'
-import { t } from '../../i18n'
+import { i18n, t } from '../../i18n'
 
 import { LEXICAL_R_PACKAGES, type LexicalTestId, type LexicalToolType } from '../../models/lexical-api'
 
@@ -270,7 +270,7 @@ export const LEXICAL_TESTS: LexicalTestDef[] = [
   {
     id: 'sentiment',
     get label() { return t('labiia.lexical.sentiment') },
-    get description() { return t('labiia.lexical.positiveAndNegativeWordsPer') },
+    get description() { return t('labiia.lexical.sentimentDescription') },
     icon: faThumbsUp,
     color: '#E84393',
     engine: 'app',
@@ -369,6 +369,13 @@ export function clampParam(p: LexicalParam, v: LexicalParamValue): LexicalParamV
 
 /** Corpus languages with an IRaMuTeQ dictionary. */
 export type CorpusLanguage = 'pt' | 'en' | 'es'
+
+/** The corpus language a new analysis starts with: the program's own, the
+ *  likeliest language of the person's texts. A saved analysis keeps its. */
+export function newCorpusLanguage(): CorpusLanguage {
+  const base = i18n.language.split('-')[0]
+  return base === 'en' || base === 'es' ? base : 'pt'
+}
 export const CORPUS_LANGUAGES: { value: CorpusLanguage; label: string }[] = [
   { value: 'pt', get label() { return t('labiia.lexical.portuguese') } },
   { value: 'en', get label() { return t('labiia.lexical.english') } },

@@ -1,6 +1,6 @@
 [package]
 name = "magnolia"
-version = "0.4.3"
+version = "0.5.0"
 description = "labiia_quali: qualitative data analysis, based on Magnolia"
 authors = ["Cale Davis <cale@caledavis.eu>"]
 license = "EUPL-1.2"
@@ -31,6 +31,8 @@ serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
 base64 = "0.23"
 chrono = "0.4"
+# labiia_quali: ChatGPT and Codex settings, changed without losing comments or order.
+toml_edit = "0.25"
 log = "0.4"
 lopdf = "0.46"
 resvg = "0.45"

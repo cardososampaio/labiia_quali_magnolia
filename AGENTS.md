@@ -1,6 +1,6 @@
 # AGENTS.md: instruções para agentes de código
 
-O labiia_quali é um programa de análise qualitativa de dados para Windows (e, em teste, para Mac com chip Apple), em português do Brasil. Ele deriva do [Magnolia](https://github.com/caledavis/Magnolia), de Cale Davis, e incorpora as análises léxicas do labiia_lex. Roda sobre a base do Magnolia 2.2:
+O labiia_quali é um programa de análise qualitativa de dados para Windows (e, em teste, para Mac com chip Apple), em português do Brasil, espanhol e inglês. Ele deriva do [Magnolia](https://github.com/caledavis/Magnolia), de Cale Davis, e incorpora as análises léxicas do labiia_lex. Roda sobre a base do Magnolia 2.2:
 
 - **Tauri e Rust:** janelas, leitura e gravação de projetos e livros de códigos;
 - **React e TypeScript:** a interface;
@@ -23,7 +23,8 @@ npm run dev                 # abre o programa em modo de desenvolvimento
 npm run typecheck           # tipos da interface e do ajudante
 npx vitest run              # testes da interface e do motor léxico
 cargo test --workspace      # testes do Rust (projetos, livro de códigos, resultados léxicos)
-node scripts/manual-shots/run.mjs   # refaz as telas do manual (manuais/imagens/) com um projeto inventado
+node scripts/manual-shots/run.mjs   # refaz as telas do manual nos três idiomas, com projetos inventados
+node scripts/manual-site/build.mjs  # monta o manual publicado (out/manual), nos três idiomas, e confere links e imagens
 node scripts/mcp-check/run.mjs      # testa a conexão MCP com processos reais (conector, janela, projeto inventado)
 npm run build               # instalador em <pasta de compilação>/release/bundle/nsis/labiia_quali_<versão>_x64-setup.exe (o executável é labiia_quali.exe)
 ```
@@ -50,11 +51,15 @@ npm run build               # instalador em <pasta de compilação>/release/bund
 | Histórico dos códigos (registro, janela, exportação; no `.qdpx` em `labiia-codigos/historico.json`) | `src/renderer/labiia/code-history-*.ts`, `CodeHistoryDialog.tsx`, `crates/magnolia-core/src/qdpx/labiia_code_history.rs` |
 | Pré-visualização do livro de códigos | `src/renderer/components/Codebook/CodebookOutlineDialog.tsx`, `src/renderer/utils/codebook-outline.ts` |
 | Iniciar, barra de status, codificação rápida, seleção manual | `components/Toolbar/StartMenu.tsx`, `components/StatusBar.tsx`, `components/QuickCoding/`, `components/ItemPicker/` |
-| Traduções | `src/renderer/locales/en.json` e `pt-BR.json` (chaves `labiia.*` são nossas); sobreposição de termos em `src/renderer/locales/labiia/` |
+| Traduções | `src/renderer/locales/en.json`, `pt-BR.json` e `es.json` (chaves `labiia.*` são nossas); sobreposição de termos em `src/renderer/locales/labiia/` |
 | Dicionários, léxicos e scripts R | `resources/lexical/` |
 | Instalador: etapa do R | `src-tauri/windows/hooks.nsh`, `build/installer/` |
-| Manual do usuário (HTML publicado no GitHub Pages) | `manuais/` |
-| Conexão MCP com aplicativos de IA: cadastro no Claude Desktop, estado por etapa em Preferências, registro do conector | `src-tauri/src/mcp.rs` (Magnolia), `src-tauri/src/labiia/mcp_setup.rs`, `src/renderer/labiia/McpConnectionStatus.tsx`, `scripts/mcp-check/` |
+| Manual do usuário: português (base), espanhol e inglês; montagem do site | `manuais/`, `manuais/es/`, `manuais/en/`, `scripts/manual-site/` |
+| Conexão MCP com aplicativos de IA: cadastro no Claude Desktop e no ChatGPT/Codex, tela única da Assistência de IA, registro do conector | `src-tauri/src/mcp.rs` (Magnolia), `src-tauri/src/labiia/mcp_setup.rs`, `mcp_codex.rs`, `src/renderer/labiia/AiConnectionPanel.tsx`, `scripts/mcp-check/` |
+| Idioma das análises com IA: textos por idioma, método traduzido, auditoria | `src/helper/ai/idioma.ts`, `idioma-motor.ts`, `src/helper/ai/textos/`, `resources/ai/analise-tematica-reflexiva-es` e `-en`, `crates/labiia-atr/src/auditar/idioma.rs`, `src/renderer/labiia/ai/analysis-language.ts` |
+| Fechar sem salvar: cópia do último salvamento feito pela pessoa | `src-tauri/src/labiia/last_saved.rs`, `close.rs`, `src/renderer/labiia/last-saved.ts` |
+| Desfazer a última codificação de um código | `src/renderer/labiia/undo-last-coding.ts`, `UndoLastCodingItem.tsx` |
+| Títulos e rótulos das análises léxicas por idioma do corpus | `src/helper/lexical/labels.ts` |
 | Requisições aos serviços de IA nunca seguem redirecionamentos | `src/helper/ai/providers/no-redirect.ts` |
 | Diagnóstico do programa (registro de erros, causa de fechamento, verificações, relatório) | `src-tauri/src/labiia/diagnostics.rs`, `src/helper/diagnostics.ts`, `src/renderer/labiia/Diagnostics.tsx`, `diagnostics-report.ts` |
 | Versão para Mac: configuração, ícones, Node do ajudante | `src-tauri/tauri.macos.conf.json`, `src-tauri/icons/*.icns`, `scripts/helper-node.json` |
@@ -68,9 +73,20 @@ npm run build               # instalador em <pasta de compilação>/release/bund
 - Nos arquivos do Magnolia entram só chamadas curtas, marcadas com um comentário `labiia_quali:`. Assim, as próximas versões do Magnolia entram com pouco conflito.
 
 ### Textos da tela
-- Todo texto visível passa por `t('chave.pontuada')`. As chaves novas ficam sob `labiia.*` em `en.json` e `pt-BR.json`; a do Rust fica sob `native.labiia.*`.
+- Todo texto visível passa por `t('chave.pontuada')`. As chaves novas ficam sob `labiia.*` em `en.json`, `pt-BR.json` e `es.json`; a do Rust fica sob `native.labiia.*`.
 - Depois de mudar `en.json`, rode `npm run i18n:sync`. Os testes `i18n-hardcoded` e `i18n-catalogues` falham com texto fora de `t()` ou com chave faltando.
 - Texto calculado ao carregar um módulo sai em inglês, porque o idioma só fica pronto depois. Nesses casos, use um *getter*, como em `lexical-catalog.ts` e `credits.ts`.
+
+### Idiomas
+- **Idioma inicial:** computador em português abre em português; em espanhol, em espanhol; em qualquer outro, em inglês. Quem já tinha preferências salvas sem idioma continua em português.
+- **Espanhol:** latino-americano, com "tú". Os termos estão em `src/renderer/locales/GLOSSARY.md`.
+- **Figuras e tabelas léxicas** seguem o idioma do corpus, não o da interface.
+- **Análises com IA:** o idioma da interface na criação fica gravado na análise (`RunSpec.language`); sem idioma gravado, é português.
+  - O texto em português, dentro de `tx()`, é a chave da tradução. Ao mudar um texto, mude a chave em `textos/es.ts` e `textos/en.ts`; o teste `ai-languages.test.ts` diz o que falta.
+  - Valores de listas fechadas ficam gravados em português e aparecem traduzidos com `tv()`. Nomes de campos e de arquivos não mudam.
+  - Citações nunca são traduzidas.
+  - O método em português (`resources/ai/analise-tematica-reflexiva`) não é editado aqui. Ao trazer uma versão nova dele, atualize as duas traduções e `textos/secoes.ts`.
+- **Manual:** mudou uma página em português, mude as mesmas em `manuais/es` e `manuais/en`, com os nomes exatos da tela em cada idioma.
 
 ### Nomes que mudaram
 - O que o Magnolia chama de *Tags* aparece como **Características**, e *Categories* aparece como **Atributos**. No código, os nomes internos continuam `tag` e `category`.
@@ -147,6 +163,6 @@ npm run build               # instalador em <pasta de compilação>/release/bund
 
 - **Ramo de trabalho e remotos:** o ramo é `labiia-quali-2`. `upstream` é o Magnolia e `fork` é o clone local da versão 0.1.1. Os dois estão sem envio.
 - **Commits e envios:** só quando a pessoa pedir.
-- **Manual:** é publicado no GitHub Pages a cada envio que mexa em `manuais/` (`.github/workflows/manual.yml`).
+- **Manual:** o endereço é https://cardososampaio.github.io/labiia_quali/manual/, que fica em outro repositório (`cardososampaio/labiia_quali`, pasta `manual/`). `scripts/manual-site/build.mjs` monta as páginas em `out/manual/manual`; copie-as para lá só quando a pessoa pedir. O endereço antigo, deste repositório, só encaminha para o novo (`.github/workflows/manual.yml`): publique o novo antes de enviar mudanças de `manuais/` para `main`.
 - **Lançamentos:** ficam em Releases (`vX.Y.Z`), com o instalador e notas em português. Cada nova versão exige mudar `version` em `package.json` e em `src-tauri/Cargo.toml`.
 - **Atualização automática:** está desligada (`UPDATES_ENABLED` em `src-tauri/src/labiia/mod.rs` e `src/renderer/labiia/config.ts`) até haver manifestos assinados do próprio labiia_quali.

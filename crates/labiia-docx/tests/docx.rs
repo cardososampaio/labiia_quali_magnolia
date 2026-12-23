@@ -180,3 +180,18 @@ fn an_empty_markdown_still_makes_a_document() {
     let xml = document(&markdown_to_docx("", "vazio"));
     assert!(xml.contains("<w:p/>"));
 }
+
+/// Word picks the spelling dictionary from the document's language, which is
+/// the one the program is in.
+#[test]
+fn the_document_is_marked_with_the_language_it_was_made_in() {
+    let styles = |bytes: Vec<u8>| {
+        let mut zip = zip::ZipArchive::new(std::io::Cursor::new(bytes)).unwrap();
+        let mut out = String::new();
+        std::io::Read::read_to_string(&mut zip.by_name("word/styles.xml").unwrap(), &mut out).unwrap();
+        out
+    };
+    let es = labiia_docx::in_language("es", || text_to_docx("hola", "a"));
+    assert!(styles(es).contains(r#"<w:lang w:val="es"/>"#));
+    assert!(styles(text_to_docx("oi", "a")).contains(r#"<w:lang w:val="pt-BR"/>"#));
+}

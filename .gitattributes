@@ -20,6 +20,8 @@ crates/labiia-atr/tests/fixtures/analise-exemplo/** -text
 # labiia_quali: the thematic analysis skill ships unchanged, byte for byte
 # as its repository holds it at the pinned commit (line ends included).
 resources/ai/analise-tematica-reflexiva/** -text
+resources/ai/analise-tematica-reflexiva-es/** -text
+resources/ai/analise-tematica-reflexiva-en/** -text
 
 # Installer scripts: byte for byte (the PowerShell scripts need their UTF-8 BOM).
 build/installer/** -text

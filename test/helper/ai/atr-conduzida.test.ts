@@ -15,6 +15,8 @@ import { Registro, localizar, lotes } from '../../../src/helper/ai/atr-conduzida
 import { idEm, juntar } from '../../../src/helper/ai/atr-conduzida/leitor'
 import { semAbertura } from '../../../src/helper/ai/atr-conduzida/mudancas'
 import { comCitacoes, problemasDeCitacao } from '../../../src/helper/ai/atr-conduzida/relato'
+import { tv, tx, type Idioma } from '../../../src/helper/ai/idioma'
+import { noIdioma } from '../../../src/helper/ai/idioma-motor'
 
 const SKILL = join(__dirname, '../../../resources/ai/analise-tematica-reflexiva')
 const D1 = ['Pergunta: como foi?', 'Eu cheguei cedo e fiquei com medo de falar na frente de todos.', 'Depois eu falei e ninguém riu de mim naquele dia.', 'A coordenadora dizia que a palavra era nossa, mas cortava.'].join('\n')
@@ -43,6 +45,9 @@ let aoVivo: number
 let pico: number
 /** Steps whose answer takes longer than the others'. */
 let lento: RegExp
+/** The analysis's language, and a heading of the program's in it. */
+let lingua: Idioma
+const T = (texto: string): string => noIdioma(lingua, () => tx(texto))
 
 /** A valid answer of every step, made from what the request shows. */
 function responder(r: Req): any {
@@ -61,7 +66,7 @@ function responder(r: Req): any {
     }
   }
   if (c.startsWith('portao-')) {
-    const pares = [...r.texto.slice(0, r.texto.indexOf('# Pergunta de pesquisa')).matchAll(/^- (.+?)(?: \((T\w+)\))?$/gm)]
+    const pares = [...r.texto.slice(0, r.texto.indexOf(`# ${T('Pergunta de pesquisa')}`)).matchAll(/^- (.+?)(?: \((T\w+)\))?$/gm)]
     return {
       criterios: pares.map((m) => nota(m[1]!, m[2])),
       temas: ids(/\((T[CF]\d+)\)/g).map((tema) => ({ tema, classificacao: 'padrão de significado', frase: 'a frase que decide' })),
@@ -75,8 +80,8 @@ function responder(r: Req): any {
   if (/^(F1|R)-leitura/.test(c)) {
     const quem = c.startsWith('F1') ? 'MEMO-PRINCIPAL' : 'MEMO-RIVAL'
     return {
-      memos: ids(/### Bloco (B\d\d)/g).map((b) => ({ bloco: b, memo: `${quem} ${b}: ${LONGO}` })),
-      documentos: ids(/### Bloco B\d\d \((D\d+\.txt)/g).map((arquivo) => ({ arquivo, producao: 'entrevista', movimento: LONGO })),
+      memos: ids(/### (?:Bloco|Bloque|Block) (B\d\d)/g).map((b) => ({ bloco: b, memo: `${quem} ${b}: ${LONGO}` })),
+      documentos: ids(/### (?:Bloco|Bloque|Block) B\d\d \((D\d+\.txt)/g).map((arquivo) => ({ arquivo, producao: 'entrevista', movimento: LONGO })),
       tensoes: ['entre falar e calar'],
       hipoteses: ['HIPOTESE-PRINCIPAL: espero encontrar medo'],
       identificadores: []
@@ -112,8 +117,8 @@ function responder(r: Req): any {
     }
   if (c === 'F4-guardiao') return { residuos: [{ onde: candidatos[0], perda: 'a hesitação da fala', porque: 'mostra o custo', excertos: [excertos[0]], tratamento: 'preservar' }] }
   if (c === 'F4-decisao') {
-    const meus = ids(/^(C\d{3}) — /gm, r.texto.slice(r.texto.indexOf('# Seu registro de evidências')))
-    const cands = ids(/^## (TC\d+) — /gm, r.texto.slice(0, r.texto.indexOf('# Contestação')))
+    const meus = ids(/^(C\d{3}) — /gm, r.texto.slice(r.texto.indexOf(`# ${T('Seu registro de evidências')}`)))
+    const cands = ids(/^## (TC\d+) — /gm, r.texto.slice(0, r.texto.indexOf(`# ${T('Contestação')}`)))
     return {
       comparacao: ['resposta à pergunta', 'riqueza interpretativa', 'conservação experiencial', 'coerência e fronteiras', 'lastro no corpus'].map((questao) => ({ questao, principal: 'a', rival: 'b', julgamento: 'o principal explica mais' })),
       decisoes: cands.map((t) => ({ tema: t, decisao: 'revisar', razao: 'a condição de derrota não foi atingida porque há custo', preservado: '', recusado: '' })),
@@ -127,13 +132,13 @@ function responder(r: Req): any {
   if (c.startsWith('F4-releitura')) return { decisao: 'coberto', razao: 'os temas dão conta deste bloco inteiro', itens: [] }
   if (c === 'F5-conjunto') return { narrativa: LONGO, relacoes: [], hipoteses: ids(/^(H\d+): /gm).map((id) => ({ id, destino: 'revista', evidencia: `o corpus contraria em ${excertos[0]}` })) }
   if (c.startsWith('F5-passaporte-')) {
-    const linha = new RegExp(`## ${c.slice('F5-passaporte-'.length)} — [\\s\\S]*?Códigos: (.*)`).exec(r.texto)![1]!
-    const registro = r.texto.slice(r.texto.indexOf('# Registro de evidências'))
+    const linha = new RegExp(`## ${c.slice('F5-passaporte-'.length)} — [\\s\\S]*?${T('Códigos: {0}').replace('{0}', '')}(.*)`).exec(r.texto)![1]!
+    const registro = r.texto.slice(r.texto.indexOf(`# ${T('Registro de evidências')}`))
     const dele = ids(/(C\d{3})/g, linha).flatMap((k) => ids(/^\s*(Q\d{3}) \(/gm, new RegExp(`^${k} — [\\s\\S]*?(?=^C\\d{3} — |$(?![\\s\\S]))`, 'm').exec(registro)![0]))
     return { ancoras: dele.slice(0, 2).map((excerto) => ({ excerto, afirmacao: 'falar tem um custo para quem fala', faz: 'mostra o custo na escolha da palavra' })), evidencia_decisiva: dele.slice(0, 1), tensoes: [], busca_contraevidencia: 'procurei nas duas entrevistas falas sem custo', historia: 'o tema nasceu da codificação e foi revisto', rival_mais_forte: 'a leitura pelas regras da reunião', residuo: 'o tom da voz', tratamento_residuo: '', incerteza: 'poucas falas sustentam este ponto' }
   }
-  if (c.startsWith('F5-adequacao')) return { itens: ids(/^## Item (\d+)/gm).map((n) => ({ item: Number(n), resposta: 'sustenta', razao: 'a fala diz isso' })) }
-  if (c === 'F5-ajuste') return { itens: ids(/^## Item (\d+)/gm).map((n) => ({ item: Number(n), acao: 'reescrever afirmação', excerto: '', afirmacao: 'nesta fala, falar aparece como custo', faz: 'mostra o custo naquela fala' })) }
+  if (c.startsWith('F5-adequacao')) return { itens: ids(/^## \S+ (\d+)/gm).map((n) => ({ item: Number(n), resposta: 'sustenta', razao: 'a fala diz isso' })) }
+  if (c === 'F5-ajuste') return { itens: ids(/^## \S+ (\d+)/gm).map((n) => ({ item: Number(n), acao: 'reescrever afirmação', excerto: '', afirmacao: 'nesta fala, falar aparece como custo', faz: 'mostra o custo naquela fala' })) }
   if (c === 'F6-relatorio') {
     const finais = ids(/^## (TF\d+) — /gm)
     return {
@@ -169,6 +174,7 @@ beforeEach(() => {
   state = null
   requests = []
   lento = /^nenhum$/
+  lingua = 'pt'
   troca = (_r, p) => p
   aoVivo = 0
   pico = 0
@@ -249,6 +255,15 @@ const spec = (over: Record<string, unknown> = {}, atr: Record<string, unknown> =
   atr: { question: 'Quem pode falar no grupo?', depth: 'essencial', source: 'documents', ...atr },
   ...over
 })
+/** The method in the analysis's language, and answers with the values of
+ *  the closed lists as the model sees them in that language. */
+function emOutraLingua(l: 'es' | 'en'): void {
+  lingua = l
+  for (const f of [...files.keys()]) if (f.startsWith('skill/')) files.set(f, readFileSync(join(`${SKILL}-${l}`, f.slice('skill/'.length)), 'utf8'))
+  const traduzir = (v: unknown): unknown =>
+    typeof v === 'string' ? noIdioma(l, () => tv(v)) : Array.isArray(v) ? v.map(traduzir) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, traduzir(x)])) : v
+  troca = (_r, p) => traduzir(p)
+}
 async function rodar(over = {}, atr = {}): Promise<void> {
   await startRun(spec(over, atr))
   await settled()
@@ -704,5 +719,58 @@ describe('lotes de leitura', () => {
   it('mantém o documento inteiro e só divide o que não cabe', () => {
     const l = lotes([b('B01', 'a', 40), b('B02', 'a', 40), b('B03', 'b', 40), b('B04', 'c', 80), b('B05', 'c', 80)], 100)
     expect(l.map((x) => x.map((y) => y.bloco))).toEqual([['B01', 'B02'], ['B03'], ['B04'], ['B05']])
+  })
+})
+
+describe('análise temática em espanhol e em inglês', () => {
+  // Words Portuguese has and the other two languages do not.
+  const PORTUGUES = /(?<![\p{L}_/-])(não|nao|são|uma|umas|você|também|então|pelo|pela|pelos|pelas|ao|à|às|das|nas|em|num|numa|foi|foram|seu|sua|seus|suas|isso|análise|excerto|excertos|rótulo da|dossiê|portão|leitura|nenhum|nenhuma|trecho|linha|linhas|bloco|blocos|\p{L}+(?:ção|ções|ância|ência))(?![\p{L}_/-])/iu
+  // Names of files and of steps are the same in every language.
+  /** Every text that came from the model or from the corpus: what is left of
+   *  a file without them was written by the program. */
+  function doPrograma(texto: string, respostas: Set<string>): string {
+    let t = texto
+    for (const r of [...respostas].sort((a, b) => b.length - a.length)) t = t.split(r).join('§')
+    return t
+  }
+  const RESPOSTAS = (v: unknown, para: Set<string>): Set<string> => {
+    if (typeof v === 'string') {
+      if (v.length > 12) para.add(v)
+    } else if (v && typeof v === 'object') for (const x of Object.values(v)) RESPOSTAS(x, para)
+    return para
+  }
+
+  for (const l of ['es', 'en'] as const) {
+    it(`em ${l}, pedidos, relatório e dossiê saem na língua da análise, e as citações como estão no corpus`, async () => {
+      emOutraLingua(l)
+      const deles = new Set<string>([...`${D1}\n${D2}`.split('\n'), ...Object.values(FALAS).flat().map((x) => x[1]), 'Quem pode falar no grupo?', 'Em outra fala, ', 'o custo reaparece.'])
+      const traduzida = troca
+      troca = (r, p) => {
+        const v = traduzida(r, p)
+        RESPOSTAS(v, deles)
+        return v
+      }
+      await rodar({ language: l })
+      expect(state!.error).toBeUndefined()
+      expect(state!.status).toBe('done')
+      const lugar = l === 'es' ? 'línea' : 'line'
+      expect(lido('saida/06-relatorio-final.md')).toContain(`> “fiquei com medo de falar na frente de todos” (D001.txt, ${lugar} 2)`)
+      const sobras: string[] = []
+      const conferir = (onde: string, texto: string): void => {
+        for (const linha of doPrograma(texto, deles).split('\n')) {
+          const m = PORTUGUES.exec(linha.replace(/`[^`]*`|\S+\.(?:leitura|jsonl|json|md)\S*/g, ''))
+          if (m) sobras.push(`${onde} [${m[0]}]: ${linha.slice(0, 160)}`)
+        }
+      }
+      for (const [p, t] of files) if (/^(saida|programa|rival)\/.*\.md$/.test(p)) conferir(p, t)
+      for (const r of requests) conferir(`pedido ${r.chave}`, `${r.system}\n${r.texto}`)
+      expect([...new Set(sobras)]).toEqual([])
+    })
+  }
+
+  it('uma análise sem língua gravada, criada antes dessa opção, continua em português', async () => {
+    await rodar()
+    expect(lido('saida/06-relatorio-final.md')).toContain('(D001.txt, linha 2)')
+    expect(requests.every((r) => /português do Brasil/.test(r.system + r.texto) || !/Write in English|Escribe en español/.test(r.system + r.texto))).toBe(true)
   })
 })

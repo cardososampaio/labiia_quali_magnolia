@@ -3,11 +3,12 @@
  * rival's whole line of work: reading, coding and its own map, from the
  * corpus and the constitution only.
  */
+import { tx } from '../idioma'
 import { evento, escrever, horaDe, partes, REF, sistema, tabela, type Cx } from './contexto'
 import { codificar, registrar, registroCabe, type Codificador } from './codificacao'
 import { fecharBlocos, ler } from './f0f1'
 import { arr, Leitor, obj, s } from './leitor'
-import { lerTema, semRepetir, TEMA_CAMPOS, type TemaProposto } from './mudancas'
+import { lerTema, semRepetir, temaCampos, type TemaProposto } from './mudancas'
 import { gravarRegistro } from './registro-arquivos'
 import { Registro, type Tema } from './registro'
 import { mapaTexto, temasTabela } from './textos'
@@ -44,22 +45,22 @@ export async function construirTemas(cx: Cx, quem: 'principal' | 'rival', reg: R
     ]),
     texto: partes(
       [
-        'O que fazer',
-        'Construa os temas candidatos: padrões de significado compartilhado, cada um com um conceito organizador que explica por que excertos diferentes pertencem a ele. ' +
+        tx('O que fazer'),
+        tx('Construa os temas candidatos: padrões de significado compartilhado, cada um com um conceito organizador que explica por que excertos diferentes pertencem a ele. ' +
           'Tema não é assunto nem pergunta do roteiro: teste cada um perguntando se poderia ter sido escrito antes de ler o corpus. ' +
           'Não finalize a primeira solução: considere ao menos um agrupamento alternativo e diga por que não o adotou. ' +
-          'Todo código ativo entra em um tema ou fica fora com razão. O número de temas resulta do corpus.'
+          'Todo código ativo entra em um tema ou fica fora com razão. O número de temas resulta do corpus.')
       ],
-      ['Pergunta de pesquisa', cx.pedido.question],
+      [tx('Pergunta de pesquisa'), cx.pedido.question],
       ...base,
-      ['Registro de evidências', registroCabe(cx, quem, reg, reserva, true)]
+      [tx('Registro de evidências'), registroCabe(cx, quem, reg, reserva, true)]
     ),
     campos: obj({
-      resposta_provisoria: s('Que resposta à pergunta a análise começa a construir.'),
-      temas: arr(obj(TEMA_CAMPOS)),
-      codigos_fora: arr(obj({ codigo: s(), razao: s('Por que não entra em nenhum tema agora.') })),
-      alternativas: arr(obj({ alternativa: s(), plausivel: s('Por que parecia plausível.'), recusa: s('Por que não foi adotada.') })),
-      visao: s('Como os temas se ligam à pergunta e entre si.')
+      resposta_provisoria: s(tx('Que resposta à pergunta a análise começa a construir.')),
+      temas: arr(obj(temaCampos())),
+      codigos_fora: arr(obj({ codigo: s(), razao: s(tx('Por que não entra em nenhum tema agora.')) })),
+      alternativas: arr(obj({ alternativa: s(), plausivel: s(tx('Por que parecia plausível.')), recusa: s(tx('Por que não foi adotada.')) })),
+      visao: s(tx('Como os temas se ligam à pergunta e entre si.'))
     }),
     ler: (v, p) => {
       const l = Leitor.de(v, p)
@@ -68,7 +69,7 @@ export async function construirTemas(cx: Cx, quem: 'principal' | 'rival', reg: R
       const fora = l.lista('codigos_fora').map((x) => ({ codigo: x.id('codigo'), razao: x.texto('razao', 10) }))
       const alocados = new Set([...temas.flatMap((t) => t.codigos), ...fora.map((x) => x.codigo)])
       const faltam = reg.ativos.filter((c) => !alocados.has(c.id)).map((c) => c.id)
-      if (faltam.length) l.grave(`códigos ativos sem tema e sem razão para ficar fora: ${faltam.join(', ')}`)
+      if (faltam.length) l.grave(tx`códigos ativos sem tema e sem razão para ficar fora: ${faltam.join(', ')}`)
       return {
         resposta: l.texto('resposta_provisoria', 60),
         visao: l.texto('visao', 40),
@@ -88,29 +89,29 @@ export function mapaArquivo(titulo: string, reg: Registro, textos: Record<string
   const dentro = new Set(temas.flatMap((t) => t.codigos))
   const fora = reg.ativos
     .filter((c) => !dentro.has(c.id))
-    .map((c) => [c.id, m.fora.find((x) => x.codigo === c.id)?.razao ?? 'saiu do mapa na correção do portão'])
+    .map((c) => [c.id, m.fora.find((x) => x.codigo === c.id)?.razao ?? tx('saiu do mapa na correção do portão')])
   return [
     `# ${titulo}`,
     '',
-    '## Resposta provisória',
+    tx('## Resposta provisória'),
     '',
     textos.resposta ?? m.resposta,
     '',
-    '## Mapa',
+    tx('## Mapa'),
     '',
     temasTabela(temas),
     '',
     mapaTexto(reg, temas),
     '',
-    '## Códigos fora do mapa',
+    tx('## Códigos fora do mapa'),
     '',
-    tabela(['Código', 'Razão'], fora),
+    tabela([tx('Código'), tx('Razão')], fora),
     '',
-    '## Agrupamentos alternativos considerados',
+    tx('## Agrupamentos alternativos considerados'),
     '',
-    tabela(['Alternativa', 'Por que parecia plausível', 'Por que não foi adotada'], m.alternativas.map((x) => [x.alternativa, x.plausivel, x.recusa])),
+    tabela([tx('Alternativa'), tx('Por que parecia plausível'), tx('Por que não foi adotada')], m.alternativas.map((x) => [x.alternativa, x.plausivel, x.recusa])),
     '',
-    '## Visão do mapa',
+    tx('## Visão do mapa'),
     '',
     textos.visao ?? m.visao,
     ''
@@ -133,29 +134,29 @@ export const MAPA_RIVAL = 'rival/03-temas-candidatos.md'
 export async function linhaDoRival(cx: Cx, f0Rival: string, lente: string): Promise<Rival> {
   const reg = new Registro()
   for (const f of cx.reg.fontes) reg.novaFonte(f.arquivo, f.estatuto)
-  evento(cx, horaDe(cx, 'F1.leitura.1'), `o rival foi aberto e recebeu só ${cx.pastaCorpus}/, a pergunta, a constituição (sem o memo reflexivo do analista principal) e a lente atribuída`)
-  const constituicao = `${f0Rival}\n\n**Sua lente nesta análise:** ${lente}`
+  evento(cx, horaDe(cx, 'F1.leitura.1'), tx`o rival foi aberto e recebeu só ${cx.pastaCorpus}/, a pergunta, a constituição (sem o memo reflexivo do analista principal) e a lente atribuída`)
+  const constituicao = tx`${f0Rival}\n\n**Sua lente nesta análise:** ${lente}`
   const leitura = await ler(cx, 'rival', constituicao)
   const c: Codificador = {
     quem: 'rival',
     prefixo: 'R.cod',
     funcao: 'rival',
     base: (b) => [
-      ['Constituição analítica (F0)', constituicao],
-      ['Seu memo de leitura deste bloco', leitura.memos[b.bloco] ?? '']
+      [tx('Constituição analítica (F0)'), constituicao],
+      [tx('Seu memo de leitura deste bloco'), leitura.memos[b.bloco] ?? '']
     ]
   }
   const feitos = await codificar(cx, c, null)
   registrar(reg, feitos)
   const { literais, exatos } = await gravarRegistro(cx, reg, 'rival/')
   const mapa = await construirTemas(cx, 'rival', reg, [
-    ['Constituição analítica (F0)', constituicao],
-    ['Suas notas de leitura', [...leitura.documentos.map((d) => `${d.arquivo}: ${d.movimento}`), ...leitura.tensoes.map((t) => `Tensão: ${t}`)].join('\n')]
+    [tx('Constituição analítica (F0)'), constituicao],
+    [tx('Suas notas de leitura'), [...leitura.documentos.map((d) => `${d.arquivo}: ${d.movimento}`), ...leitura.tensoes.map((t) => tx`Tensão: ${t}`)].join('\n')]
   ])
   await escrever(cx, 'rival/evidencias.jsonl', reg.texto())
-  const texto = mapaArquivo('Mapa do analista rival', reg, {}, mapa)
+  const texto = mapaArquivo(tx('Mapa do analista rival'), reg, {}, mapa)
   await escrever(cx, MAPA_RIVAL, texto)
-  evento(cx, horaDe(cx, 'R.temas'), `o rival entregou ${MAPA_RIVAL} e rival/evidencias.jsonl; o programa guardou os dois até a F4`)
+  evento(cx, horaDe(cx, 'R.temas'), tx`o rival entregou ${MAPA_RIVAL} e rival/evidencias.jsonl; o programa guardou os dois até a F4`)
   fecharBlocos(cx, 'F2', 'rival', (b) => {
     const f = feitos.find((x) => x.bloco.bloco === b.bloco)!
     return { decisao: f.decisao, razao: f.razao, chave: f.chave }

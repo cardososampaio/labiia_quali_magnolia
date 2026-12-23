@@ -11,7 +11,7 @@
   <nav class="lateral" aria-label="Páginas do manual">
     <div class="marca">
       <strong>labiia_quali — Manual</strong>
-      <span>Versão 0.4.3 · Windows e Mac</span>
+      <span>Versão 0.5.0 · Windows e Mac</span>
     </div>
     <ul>
       <li><a href="index.html" class="atual" aria-current="page">Início</a></li>
@@ -39,13 +39,38 @@
       <h2>O que é o labiia_quali</h2>
       <p>O labiia_quali é um programa para <strong>análise de dados qualitativos assistida por computador</strong>. Ele não analisa o material no seu lugar. Ele ajuda você a reunir os documentos da pesquisa, marcar trechos com <strong>códigos</strong> (palavras ou rótulos que dizem do que trata cada trecho), buscar esses trechos e comparar o que aparece em cada grupo de documentos.</p>
       <p>Além disso, o programa traz <strong>análises léxicas</strong>, que olham para as palavras do texto como dados: nuvens de palavras, classificações de segmentos, redes de coocorrência, tópicos e análises de emoções. Essas análises foram trazidas do labiia_lex, programa de análise lexical de texto.</p>
-      <p>O labiia_quali é baseado no Magnolia, programa de Cale Davis. A versão em português, com as análises léxicas, foi desenvolvida por Rafael Sampaio, na UFPE. Os créditos completos estão na página <a href="sobre.html">Sobre e créditos</a>.</p>
+      <p>O labiia_quali é baseado no Magnolia, programa de Cale Davis. O labiia_quali, com as análises léxicas e as análises com IA, foi desenvolvido por Rafael Sampaio, na UFPE. Os créditos completos estão na página <a href="sobre.html">Sobre e créditos</a>.</p>
 
-      <h2 id="novidades">O que mudou na versão 0.4.3</h2>
+      <h2 id="novidades">O que mudou na versão 0.5.0</h2>
+      <p>O labiia_quali passa a funcionar por inteiro em espanhol, com atenção ao espanhol da América Latina, e as análises com IA passam a existir em três idiomas.</p>
+      <ul>
+        <li><strong>Interface em espanhol.</strong> O programa abre no idioma do computador: português, espanhol ou, nos outros casos, inglês. Quem já usa o labiia_quali em português continua em português. Para trocar, veja <a href="interface.html#preferencias">Preferências</a>.</li>
+        <li><strong>Análises léxicas em espanhol.</strong> Títulos, eixos e legendas das figuras saem no idioma do corpus, e o Sentimento passa a funcionar com textos em espanhol. Os resultados em português não mudaram. Veja <a href="analises-lexicas.html">Análises léxicas</a>.</li>
+        <li><strong>Análises com IA em português, espanhol e inglês.</strong> O método, as instruções e os relatórios seguem o idioma da interface no momento em que a análise é criada. As citações ficam sempre na língua do documento. Veja <a href="analises-ia.html#idioma">Em que idioma a análise é feita</a>.</li>
+        <li><strong>Uma tela só para a Assistência de IA.</strong> Permitir o uso, conectar o aplicativo e rever as propostas ficam no mesmo lugar, na aba IA. Além do Claude Desktop, o labiia_quali se conecta ao ChatGPT para computador e ao Codex. Veja <a href="analises.html#assistencia-de-ia">Assistência de IA</a>.</li>
+        <li><strong>A barra de codificação rápida voltou.</strong> Ela aparece quando você seleciona um trecho, com a busca de códigos e o botão Novo in vivo. Tinha saído na versão 0.4.2. Veja <a href="codificacao.html#barra-rapida">Codificação</a>.</li>
+        <li><strong>Desfazer a última codificação de um código.</strong> A opção fica no botão direito de cada código. Veja <a href="codificacao.html#desfazer-ultima-codificacao">Codificação</a>.</li>
+        <li><strong>Pergunta ao fechar.</strong> O programa pergunta se você quer salvar. Com Não, o projeto volta ao último salvamento feito por você. Veja <a href="projetos.html#fechar">Fechar o programa</a>.</li>
+      </ul>
+
+      <h2>O que mudou na versão 0.4.3</h2>
       <ul>
         <li><strong>Análise temática com IA conduzida pelo programa.</strong> O programa executa as fases na ordem do método e pede ao modelo só a interpretação de cada passo. Vários passos correm ao mesmo tempo, para a análise terminar antes sem abrir mão das conferências. Veja <a href="analises-ia.html">Análises com IA</a>.</li>
         <li><strong>Corpus inteiro e citações conferidas.</strong> Todo bloco do corpus é lido, codificado e relido, e cada citação é procurada no documento antes de sustentar um tema.</li>
         <li><strong>Análises já criadas</strong> continuam com as regras com que começaram, inclusive ao serem retomadas.</li>
+      </ul>
+
+      <h2>O que mudou na versão 0.4.2</h2>
+      <ul>
+        <li><strong>Mac Intel e Apple Silicon.</strong> Há um instalador para cada tipo de Mac, com macOS 13.5 ou mais novo. Veja <a href="instalacao.html#mac">No Mac</a>.</li>
+        <li><strong>Criar códigos sem aplicar por engano.</strong> Clicar em <strong>+</strong> no painel Códigos sem texto selecionado cria o código sem nenhuma aplicação. Antes, ele podia entrar no último trecho selecionado. Se você suspeita que isso aconteceu, confira os trechos do código.</li>
+        <li><strong>Filtros das análises.</strong> Quando nenhum documento atende ao filtro, o resultado fica vazio. Antes, a análise podia incluir documentos fora do filtro.</li>
+      </ul>
+
+      <h2>O que mudou na versão 0.4.1</h2>
+      <ul>
+        <li><strong>Seleção de falas.</strong> Em PDFs e documentos convertidos do Word, ODT e RTF, arrastar pela entrelinha ou pela margem não inclui mais parágrafos distantes. Os códigos já aplicados não mudam.</li>
+        <li><strong>Conexão com aplicativos de IA.</strong> O programa mostra cada etapa da conexão e o que corrigir quando ela falha.</li>
       </ul>
 
       <h2>O que mudou na versão 0.4.0</h2>
@@ -109,7 +134,7 @@
         <li><strong>Cadernos de notas.</strong> No painel Documentos, o botão de caderno cria um caderno de notas de campo com data e hora, que também podem ser codificadas.</li>
         <li><strong>Janela de memos.</strong> Em Início, o botão <span class="botao-ui">Memos</span> abre todos os memos numa janela própria.</li>
         <li><strong>PDF com os códigos.</strong> Cada documento tem o menu Exportar, com a opção de gerar um PDF que mostra as marcas dos códigos.</li>
-        <li><strong>Frequência de palavras nos trechos codificados.</strong> A ferramenta Frequência de palavras também conta só os trechos codificados.</li>
+        <li><strong>Frequências de palavras nos trechos codificados.</strong> A ferramenta Frequências de palavras também conta só os trechos codificados.</li>
       </ul>
 
       <h2>Para quem é</h2>
@@ -225,12 +250,12 @@
             <tr>
               <td><span class="botao-ui f-fontes">Fontes</span></td>
               <td>Entrar com material no projeto</td>
-              <td>Novo, Abrir, Importar, Nova pasta</td>
+              <td>Importar, Importar do Zotero, Nova pasta</td>
             </tr>
             <tr>
               <td><span class="botao-ui f-codificacao">Codificação</span></td>
               <td>Trabalhar com códigos</td>
-              <td>Livro de códigos, Características, Diário de bordo</td>
+              <td>Livro de códigos, Características, Diário de bordo, Memos</td>
             </tr>
             <tr>
               <td><span class="botao-ui f-consultas">Consulta</span></td>
@@ -240,12 +265,12 @@
             <tr>
               <td><span class="botao-ui f-analises">Análises</span></td>
               <td>Comparar e resumir o que foi codificado</td>
-              <td>Códigos nos documentos, Matriz de síntese, Relatórios</td>
+              <td>Códigos nos documentos, Matriz de estrutura, Relatórios</td>
             </tr>
             <tr>
               <td><span class="botao-ui f-lexicas">Análises léxicas</span></td>
               <td>Analisar as palavras do texto</td>
-              <td>Nuvem de palavras, CHD, Tópicos LDA</td>
+              <td>Nuvem de palavras, CHD, Rede textual, Tópicos LDA</td>
             </tr>
             <tr>
               <td><span class="botao-ui f-afeto">Palavras-chave e afeto</span></td>
@@ -263,7 +288,7 @@
 
       <div class="cuidado">
         <strong>Cuidado</strong>
-        <p>Os nomes deste manual são os da versão 0.1.1. Se a tela do seu programa estiver com outro nome, veja se o idioma está em Português (Brasil), em Preferências.</p>
+        <p>Os nomes deste manual são os da versão 0.5.0. Se a tela do seu programa estiver com outro nome, veja se o idioma está em Português (Brasil), em Preferências.</p>
       </div>
 
       <div class="atencao">

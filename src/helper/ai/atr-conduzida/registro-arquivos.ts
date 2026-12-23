@@ -4,6 +4,7 @@
  * becomes a paraphrase, which no theme may use as anchor and the report
  * cannot quote.
  */
+import { tx } from '../idioma'
 import { BLOCK_STATE_FILE, COVERAGE_FILE, coverageText, decisionsOf, verifiedPlaces } from '../blocks'
 import { readWhole, writeProgramFile } from '../program-files'
 import { auditar, escrever, lerJson, verificar, type Cx } from './contexto'
@@ -60,7 +61,7 @@ export async function integridade(cx: Cx, comRelatorio = false): Promise<Integri
     ...(comRelatorio ? { relatorio: ['saida/06-relatorio-final.md'] } : {})
   })
   cx.escritos.add('auditoria-integridade.json')
-  const bruto = (await lerJson(cx, 'auditoria-integridade.json')) ?? { erros: [{ codigo: 'E01', mensagem: 'a auditoria não pôde ser lida' }] }
+  const bruto = (await lerJson(cx, 'auditoria-integridade.json')) ?? { erros: [{ codigo: 'E01', mensagem: tx('a auditoria não pôde ser lida') }] }
   const itens = (k: string): Integridade['erros'] =>
     (Array.isArray(bruto[k]) ? (bruto[k] as Record<string, unknown>[]) : []).map((x) => ({ codigo: String(x.codigo ?? ''), mensagem: String(x.mensagem ?? x.texto ?? ''), ref: String(x.ref ?? '') }))
   return { erros: itens('erros'), alertas: itens('alertas'), bruto }
@@ -74,7 +75,7 @@ export async function computar(cx: Cx, fase: string, comRelatorio = false): Prom
   const erros = r.erros.filter((e) => !depois.has(e.codigo))
   cx.computados[fase] = {
     ok: erros.length === 0,
-    texto: erros.length ? `${erros.length} erro(s) no registro: ${[...new Set(erros.map((e) => e.codigo))].join(', ')}` : 'registro sem erros'
+    texto: erros.length ? tx`${erros.length} erro(s) no registro: ${[...new Set(erros.map((e) => e.codigo))].join(', ')}` : tx('registro sem erros')
   }
   return r
 }

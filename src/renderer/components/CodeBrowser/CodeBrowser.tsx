@@ -1,6 +1,7 @@
 import { useState, useCallback, useRef, useEffect, useMemo } from 'react'
 import { createPortal } from 'react-dom' // labiia_quali: the code menu is drawn over the whole window
 import { Trans, useTranslation } from 'react-i18next'
+import { i18n } from '../../i18n' // labiia_quali: codes sorted in the interface's language
 import { useCodeStore } from '../../stores/code-store'
 import { useDocumentStore } from '../../stores/document-store'
 import { useQueryStore } from '../../stores/query-store'
@@ -16,6 +17,7 @@ import { codeColourPresetsFor, useCodeColourPresets } from '../../utils/code-col
 import { useCodePanelView, computeCodeUsage, sortCodeTree, subcodeSumOf, countedCodeGuids, type CodeUsage } from '../../labiia/code-panel-view'
 import { CodePanelViewButton, SubcodeSumMenuItems, useCodePanelWheelZoom } from '../../labiia/CodePanelViewMenu'
 import { openCodeHistory } from '../../labiia/code-history-store' // labiia_quali
+import { UndoLastCodingItem } from '../../labiia/UndoLastCodingItem' // labiia_quali
 import { CODES_DRAG_TYPE, codeGuidsFromJson } from '../../utils/code-drag'
 import { useTreeKeyboard } from '../../utils/use-tree-keyboard'
 import { keyActivate } from '../../utils/key-activate'
@@ -615,6 +617,13 @@ function CodeTreeItem({
           >
             {t('codes.moveToTop')}
           </div>
+          {/* labiia_quali: takes back the last coding made with this code. */}
+          <UndoLastCodingItem
+            codeGuid={code.guid}
+            lockedTitle={lockedBy ? checkoutLockedTitle(lockedBy) : undefined}
+            onLocked={lockedBy ? () => promptCheckoutLocked() : null}
+            onDone={() => setContextMenu(null)}
+          />
           {/* labiia_quali: the history of this code (labiia/CodeHistoryDialog.tsx). */}
           <div className="context-menu-item" onClick={() => { setContextMenu(null); openCodeHistory(code.guid) }}>
             {t('labiia.codeHistory.ofThisCode')}
@@ -910,7 +919,7 @@ export function CodeBrowser({ onNewCode, onClose, onPopOut, isPoppedOut }: Props
 
   const trimmedSearch = searchQuery.trim()
   const filteredCodes = useMemo(
-    () => sortCodeTree(filterCodeTree(codes, trimmedSearch, editingCodeGuid), codeSort, codeUsage), // labiia_quali: sorted
+    () => sortCodeTree(filterCodeTree(codes, trimmedSearch, editingCodeGuid), codeSort, codeUsage, i18n.language), // labiia_quali: sorted
     [codes, trimmedSearch, editingCodeGuid, codeSort, codeUsage]
   )
 

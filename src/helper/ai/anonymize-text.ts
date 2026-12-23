@@ -13,6 +13,8 @@
  *   program writes and the model is told is not an identifier.
  */
 
+import { idioma, tx } from './idioma'
+
 export interface AnonName {
   texto: string
   classe: 'PESSOA' | 'LOCAL' | 'ORG' | 'CONTATO'
@@ -112,7 +114,7 @@ export function splitText(text: string, budget: number): string[] {
 
 /** Header of one part of a corpus file in an anonymisation chunk. */
 export function fileHeader(path: string): string {
-  return `[arquivo ${path.split('/').pop() ?? path}]`
+  return tx`[arquivo ${path.split('/').pop() ?? path}]`
 }
 
 /**
@@ -134,28 +136,36 @@ export function fileChunks(files: { path: string; text: string }[], budget: numb
   return packChunks(pieces, budget)
 }
 
-const INTRO = {
+const intro = (): Record<'ac' | 'atr', string[]> => ({
   ac: [
-    'Você prepara a anonimização do corpus de uma análise de conteúdo feita pelo labiia_quali.',
-    'Cada mensagem traz um trecho do corpus, dividido em unidades marcadas como [U12]; as marcas não são identificadores.'
+    tx('Você prepara a anonimização do corpus de uma análise de conteúdo feita pelo labiia_quali.'),
+    tx('Cada mensagem traz um trecho do corpus, dividido em unidades marcadas como [U12]; as marcas não são identificadores.')
   ],
   atr: [
-    'Você prepara a anonimização do corpus de uma análise temática feita pelo labiia_quali.',
-    'Cada mensagem traz um trecho do corpus. Cada parte começa com uma linha [arquivo D001.txt]; essa linha e as outras ' +
-      'linhas entre colchetes que abrem trechos ([resposta ...], [código: ...]) foram escritas pelo programa e não são identificadores.'
+    tx('Você prepara a anonimização do corpus de uma análise temática feita pelo labiia_quali.'),
+    tx('Cada mensagem traz um trecho do corpus. Cada parte começa com uma linha [arquivo D001.txt]; essa linha e as outras ' +
+      'linhas entre colchetes que abrem trechos ([resposta ...], [código: ...]) foram escritas pelo programa e não são identificadores.')
   ]
-} as const
+})
+
+/** How the program uses the list, for an analysis not in Portuguese; in
+ *  Portuguese it is the anonymising tool's own description. */
+const comoUsa = (): string => tx(
+  'O programa troca cada nome da lista, em todo o corpus, por um substituto estável, como [PESSOA_1], e troca sozinho e-mails, telefones, documentos de identidade e endereços de site. ' +
+  'A troca vale só para a palavra inteira e não distingue maiúsculas: um nome que também é palavra comum é trocado também onde é a palavra comum. ' +
+  'Indique o nome com a grafia que aparece no texto. As classes ficam como estão aqui: PESSOA, LOCAL, ORG e CONTATO.'
+)
 
 /** The instructions of an anonymisation call: what counts, from the
  *  anonymising tool's own description, and the answer asked. */
 export function anonymizeSystem(toolDescription: string, kind: 'ac' | 'atr'): string {
   return [
-    ...INTRO[kind],
-    'Liste os identificadores pessoais do trecho: nomes de pessoas (PESSOA), lugares que identifiquem alguém (LOCAL), ' +
-      'organizações (ORG) e contatos que o programa não acha sozinho (CONTATO).',
-    `O programa usa a lista assim: ${toolDescription}`,
-    'Responda SEMPRE só com JSON válido, sem texto fora dele: uma lista no formato ' +
-      '[{"texto": "Ana Souza", "classe": "PESSOA"}], ou [] se o trecho não tiver nenhum identificador.',
-    'O pesquisador não está disponível durante a execução: siga com a melhor escolha documentada.'
+    ...intro()[kind],
+    tx('Liste os identificadores pessoais do trecho: nomes de pessoas (PESSOA), lugares que identifiquem alguém (LOCAL), ' +
+      'organizações (ORG) e contatos que o programa não acha sozinho (CONTATO).'),
+    idioma() === 'pt' ? `O programa usa a lista assim: ${toolDescription}` : comoUsa(),
+    tx('Responda SEMPRE só com JSON válido, sem texto fora dele: uma lista no formato ' +
+      '[{"texto": "Ana Souza", "classe": "PESSOA"}], ou [] se o trecho não tiver nenhum identificador.'),
+    tx('O pesquisador não está disponível durante a execução: siga com a melhor escolha documentada.')
   ].join('\n')
 }

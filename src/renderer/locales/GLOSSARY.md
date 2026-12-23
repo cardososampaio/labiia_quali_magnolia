@@ -260,3 +260,32 @@ instance, adds `_many`).
   and place; Greek writes the unit *χλμ.*; Japanese uses 場所を削除 for
   Remove Location (the catalogue's usual "remove" is 取り除く); Hindi keeps
   स्थान (a document's location) apart from जगह (a place found by search).
+
+## labiia_quali's own terms
+
+labiia_quali's screens are written in Brazilian Portuguese, Spanish and
+English. The Spanish is meant for Latin America first: "computadora", not
+"ordenador"; "video", not "vídeo"; "tú", never "vosotros". Where Magnolia's
+Spanish catalogue uses another word, `locales/labiia/es.json` replaces the
+sentence.
+
+| Portuguese | Spanish | English |
+|---|---|---|
+| características (Magnolia's tags) | características | characteristics |
+| atributos (Magnolia's tag categories) | atributos | attributes |
+| Assistência de IA | Asistencia de IA | AI Assistance |
+| aplicativo de IA | aplicación de IA | AI app |
+| Iniciar (menu) | Iniciar | Start |
+| Diagnóstico do programa | Diagnóstico del programa | Program diagnostics |
+| análise léxica | análisis léxico | lexical analysis |
+| palavras vazias | palabras vacías | stopwords |
+| análise temática reflexiva | análisis temático reflexivo | reflexive thematic analysis |
+| análise de conteúdo | análisis de contenido | content analysis |
+| excerto | fragmento | extract |
+| contestação, contestador | cuestionamiento, cuestionador | challenge, challenger |
+| portão (de fase) | punto de control | gate |
+| dossiê de auditoria | dosier de auditoría | audit dossier |
+| registro de evidências | registro de evidencias | evidence record |
+
+"Contestar" means "to answer" in Spanish, so the challenge to a theme is a
+"cuestionamiento", never a "contestación".

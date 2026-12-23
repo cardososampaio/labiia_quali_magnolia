@@ -14,6 +14,7 @@ interface Props {
  *  the bigger / more recognisable projects come first. */
 /** `role` is the key of its description, licence.role.<role>. */
 const BUNDLED_LIBRARIES: { name: string; role: string; licence: string }[] = [
+  { name: 'Magnolia', role: 'magnolia', licence: 'EUPL-1.2' }, // labiia_quali: the program this one derives from
   { name: 'Tauri', role: 'tauri', licence: 'Apache-2.0 / MIT' },
   { name: 'React', role: 'react', licence: 'MIT' },
   { name: 'TipTap', role: 'tiptap', licence: 'MIT' },
@@ -57,6 +58,11 @@ export function LicenceDialog({ open, onClose }: Props) {
           </p>
           <p style={{ margin: '0 0 8px', fontSize: 'var(--font-size-sm)', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
             <Trans i18nKey="licence.released" components={{ b: <strong style={{ color: 'var(--text-primary)' }} /> }} />
+          </p>
+
+          {/* labiia_quali: the work this program derives from. */}
+          <p style={{ margin: '0 0 8px', fontSize: 'var(--font-size-sm)', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+            {t('labiia.credits.derivedFromMagnolia')}
           </p>
 
           <button

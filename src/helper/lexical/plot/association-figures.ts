@@ -4,6 +4,8 @@
  * stronger association; larger label = more segments in common).
  */
 import { ggplotHue } from './colors'
+import { labelsFor } from '../labels'
+import type { CorpusLanguage } from '../corpus/lexicon'
 import type { Collocate } from '../analyses/keyword-associations'
 import type { PanelBarsFigure, RadialFigure } from '../../../renderer/models/lexical-figures'
 
@@ -12,13 +14,14 @@ const grid = (n: number): [number, number] => {
   return [Math.ceil(n / cols), cols]
 }
 
-export function associationBars(focalTerms: string[], collocates: Map<string, Collocate[]>): PanelBarsFigure {
+export function associationBars(focalTerms: string[], collocates: Map<string, Collocate[]>, language: CorpusLanguage = 'pt'): PanelBarsFigure {
+  const L = labelsFor(language).associations
   const [rows, cols] = grid(focalTerms.length)
   const colors = ggplotHue(focalTerms.length)
   return {
     kind: 'panel-bars',
-    title: 'Associações de palavras-chave',
-    footnote: 'n× = segmentos em que termo focal e colocado aparecem juntos',
+    title: L.title,
+    footnote: L.footnote,
     figW: 6.2 * cols,
     figH: 4.6 * rows,
     dpi: 120,
@@ -26,12 +29,12 @@ export function associationBars(focalTerms: string[], collocates: Map<string, Co
     cols,
     panels: focalTerms.map((focal, i) => {
       const items = collocates.get(focal) ?? []
-      if (items.length === 0) return { empty: `Sem colocados para «${focal}»\ncom os limites atuais` }
+      if (items.length === 0) return { empty: L.none(focal) }
       const shown = [...items].reverse()
       return {
-        title: `«${focal}»  (${items[0].focalSegments} segmentos)`,
+        title: `«${focal}»  (${L.segments(items[0].focalSegments)})`,
         color: colors[i],
-        xlabel: 'força da associação (log-likelihood)',
+        xlabel: L.x,
         xmax: Math.max(...items.map((c) => c.logLikelihood)) * 1.18,
         bars: shown.map((c) => ({ label: c.term, value: c.logLikelihood, text: `  ${c.joint}×` }))
       }
@@ -39,13 +42,14 @@ export function associationBars(focalTerms: string[], collocates: Map<string, Co
   }
 }
 
-export function associationRadial(focalTerms: string[], collocates: Map<string, Collocate[]>): RadialFigure {
+export function associationRadial(focalTerms: string[], collocates: Map<string, Collocate[]>, language: CorpusLanguage = 'pt'): RadialFigure {
+  const L = labelsFor(language).associations
   const [rows, cols] = grid(focalTerms.length)
   const colors = ggplotHue(focalTerms.length)
   return {
     kind: 'radial',
-    title: 'Colocados por termo focal',
-    footnote: 'Mais perto e linha mais grossa = associação mais forte; rótulo maior = mais segmentos em comum',
+    title: L.radialTitle,
+    footnote: L.radialFootnote,
     figW: 7 * cols,
     figH: 6.6 * rows,
     dpi: 120,

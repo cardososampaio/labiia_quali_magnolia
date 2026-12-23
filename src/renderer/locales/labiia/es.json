@@ -1,0 +1,269 @@
+{
+  "ai": {
+    "apps": {
+      "addFailed": "labiia_quali no pudo cambiar la configuración de Claude Desktop ({{detail}}).",
+      "addToClaude": "Añadir labiia_quali a Claude Desktop",
+      "added": "Se añadió. Cierra y vuelve a abrir Claude Desktop, y labiia_quali aparecerá entre sus conectores.",
+      "allow": "Permitir que las aplicaciones de IA de esta computadora usen labiia_quali",
+      "badSettings": "labiia_quali no pudo leer el archivo de configuración de Claude Desktop, así que lo dejó como estaba. Añade labiia_quali a mano (consulta Otras aplicaciones).",
+      "noClaude": "Claude Desktop no está instalado en esta computadora."
+    },
+    "pane": {
+      "appsTitle": "¿Permitir que las aplicaciones de IA de esta computadora usen este proyecto?"
+    },
+    "review": {
+      "appsOff": "Las aplicaciones de IA de esta computadora todavía no pueden usar labiia_quali: permítelas en Preferencias. Después, los códigos y codificaciones que sugiera Claude Desktop (u otra aplicación de IA) aparecerán aquí para que los apruebes o rechaces."
+    }
+  },
+  "analysis": {
+    "category": "Atributo",
+    "dragGroupHint": "Arrastra aquí características, atributos o carpetas"
+  },
+  "app": {
+    "openFailed": "labiia_quali no pudo abrir «{{name}}»: {{error}}",
+    "otherProjectWindow": "Esa ventana es de un proyecto que ya no está abierto, así que lo que hiciste en ella no se aplicó aquí. Ciérrala y vuelve a abrirla desde este proyecto.",
+    "step": {
+      "tags": "Características"
+    }
+  },
+  "checkout": {
+    "optionTakeControl": "<b>Tomar el control de todos modos</b> si estás seguro de que {{name}} dejó de trabajar en el archivo; o",
+    "takeOverWarning": "Si tomas el control ahora, el proyecto pasará a ser tuyo. Si esa persona sigue editando, al guardar cada quien puede sobrescribir los cambios del otro."
+  },
+  "codeFreq": {
+    "howMedia": "<b>Audio y video:</b> la duración de la grabación. Una codificación hecha en la línea de tiempo cuenta por su propio tiempo; una hecha en la transcripción, por el tiempo de las líneas que abarca. Si una codificación no puede situarse en el tiempo, porque la transcripción no tiene marcas de tiempo, se miden los caracteres de la transcripción."
+  },
+  "common": {
+    "tag": "Característica"
+  },
+  "diagnostics": {
+    "explain": "Cuando informes de un problema, incluye esto. Contiene las versiones de labiia_quali y de tu sistema, algunos ajustes, el tamaño del proyecto y los últimos errores que encontró labiia_quali, pero nada del proyecto en sí (los mensajes de error pueden nombrar un documento).",
+    "copyFailed": "No se pudo copiar. Selecciona el texto y cópialo."
+  },
+  "docSelector": {
+    "category": {
+      "video": "Video"
+    },
+    "categoryLabel": "Atributo",
+    "kind": {
+      "tag": "Característica"
+    },
+    "selectCategory": "Elegir atributo...",
+    "statusHint": "Arrastra documentos y características al lienzo · Conecta los nodos a Resultado · Arrastra aquí preguntas y encuestados para elegirlos",
+    "tip": {
+      "tag": "Todos los documentos con una característica concreta"
+    },
+    "uncategorised": "Sin atributo"
+  },
+  "framework": {
+    "deletedCategory": "Atributo eliminado",
+    "deletedTag": "Característica eliminada",
+    "dropHint": "Arrastra aquí documentos o características para las filas, y códigos para las columnas",
+    "dropRows": "Arrastra documentos o características aquí",
+    "intro": "Arrastra documentos, características, atributos, carpetas, o encuestados y preguntas de encuestas para añadir filas, y códigos para añadir columnas. Haz clic en una celda para ver sus segmentos codificados en Resultados de la consulta y escribir un resumen.",
+    "orphan": {
+      "category": "Ya no tiene ninguna característica de este atributo",
+      "tag": "Ya no tiene esta característica"
+    }
+  },
+  "intercoder": {
+    "codeTitle": "Los códigos comparados. Haz clic en la flecha junto a un código para ver sus resultados en cada documento",
+    "infoUnits": "Cada unidad de un documento —un carácter de texto, un milisegundo de audio o video, un punto² de una página PDF, un píxel de una imagen— está codificada o no por cada codificador. Para un par de codificadores eso da una tabla de 2×2: <b>a</b> ambos la codificaron, <b>b</b> solo el primero, <b>c</b> solo el segundo, <b>d</b> ninguno; <b>n</b> = a + b + c + d.",
+    "locateTitle": "Volver a encontrar este archivo de proyecto si se movió o cambió de nombre"
+  },
+  "keys": {
+    "pickedUp": "{{name}}: recogido. Ve adonde corresponda y presiona {{paste}} para ponerlo ahí, o Escape para cancelar."
+  },
+  "licence": {
+    "bundledText": "labiia_quali se basa en estos proyectos de código abierto. La atribución completa y el texto de la licencia de cada dependencia se incluyen con la aplicación.",
+    "free": "labiia_quali es software libre y de código abierto.",
+    "released": "Publicado con la <b>Licencia Pública de la Unión Europea (EUPL) v1.2</b>. Puedes usar, estudiar, copiar, modificar y redistribuir labiia_quali libremente, también con fines comerciales. Las obras derivadas deben distribuirse con la EUPL o con una de sus licencias compatibles, y su código fuente debe ponerse a disposición."
+  },
+  "map": {
+    "boxKeysHint": "Las flechas lo mueven, Enter lo abre y Suprimir lo elimina. Mayús+F10 lo conecta a otro cuadro o lo desconecta.",
+    "kind": {
+      "tag": "CARACTERÍSTICA",
+      "tag-category": "ATRIBUTO"
+    }
+  },
+  "media": {
+    "cantPlayAppImage": "El AppImage solo puede reproducir los formatos que incluye. Si instalas labiia_quali desde el paquete .deb o .rpm, usa los códecs de tu sistema, a los que puedes añadir otros.",
+    "cantPlayLinux": "labiia_quali reproduce las grabaciones con los códecs GStreamer del sistema. Instálalos (en Debian y Ubuntu: gstreamer1.0-libav y gstreamer1.0-plugins-good) y vuelve a abrir el documento."
+  },
+  "merge": {
+    "cat": {
+      "tagCategories": "Atributos",
+      "tags": "Características"
+    },
+    "checkedOut": "{{name}} tomó el control de este archivo: vuelve a probar Guardar y cerrar para recuperarlo.",
+    "sourceType": {
+      "video": "Video"
+    }
+  },
+  "nameGate": {
+    "title": "Te damos la bienvenida a labiia_quali"
+  },
+  "native": {
+    "core": {
+      "decodeHeic": "Esta foto HEIC está dañada o en un formato que labiia_quali no puede leer. Intenta exportarla como JPEG.",
+      "decodeTiff": "Esta imagen TIFF está dañada o en un formato que labiia_quali no puede leer. Intenta guardarla de nuevo como PNG o JPEG.",
+      "guard": {
+        "badExtension": "labiia_quali no guardará «{{file}}»: el documento «{{name}}» tiene un tipo de archivo («{{ext}}») que no puede guardarse de forma segura. Vuelve a abrir el proyecto e inténtalo de nuevo.",
+        "badGuid": "labiia_quali no guardará «{{file}}»: el documento «{{name}}» tiene un identificador ({{guid}}) ausente, no válido o compartido con otro documento, así que no puede guardarse de forma segura. Vuelve a abrir el proyecto e inténtalo de nuevo.",
+        "emptyProject": "labiia_quali no sobrescribirá «{{file}}» ({{size}} bytes) con un proyecto vacío. Si de verdad quieres guardar un proyecto vacío, usa Guardar proyecto como.",
+        "missingFiles_many": "labiia_quali no guardará «{{file}}»: no se encontró el contenido de {{count}} de documentos importados ({{names}}). No estaban en la memoria, en la caché temporal ni en el archivo del proyecto, así que guardar ahora los dejaría vacíos. Vuelve a importar los documentos e inténtalo de nuevo.",
+        "missingFiles_one": "labiia_quali no guardará «{{file}}»: no se encontró el contenido de {{count}} documento importado ({{names}}). No estaba en la memoria, en la caché temporal ni en el archivo del proyecto, así que guardar ahora lo dejaría vacío. Vuelve a importar el documento e inténtalo de nuevo.",
+        "missingFiles_other": "labiia_quali no guardará «{{file}}»: no se encontró el contenido de {{count}} documentos importados ({{names}}). No estaban en la memoria, en la caché temporal ni en el archivo del proyecto, así que guardar ahora los dejaría vacíos. Vuelve a importar los documentos e inténtalo de nuevo.",
+        "newerFormat": "«{{file}}» se guardó con una versión más reciente de labiia_quali ({{savedBy}}). Esta versión puede mostrarlo, pero no guardarlo, para que no se pierda nada de lo que añadió la versión más reciente. Actualiza labiia_quali para trabajar en este proyecto.",
+        "noSources_many": "labiia_quali no sobrescribirá «{{file}}»: este proyecto no tiene documentos, pero el archivo contiene {{count}} de documentos. Suele significar que un fallo vació los documentos después de abrir el archivo. Si de verdad quieres guardar un proyecto vacío, usa Guardar proyecto como para guardarlo en un archivo nuevo.",
+        "noSources_one": "labiia_quali no sobrescribirá «{{file}}»: este proyecto no tiene documentos, pero el archivo contiene {{count}} documento. Suele significar que un fallo vació los documentos después de abrir el archivo. Si de verdad quieres guardar un proyecto vacío, usa Guardar proyecto como para guardarlo en un archivo nuevo.",
+        "noSources_other": "labiia_quali no sobrescribirá «{{file}}»: este proyecto no tiene documentos, pero el archivo contiene {{count}} documentos. Suele significar que un fallo vació los documentos después de abrir el archivo. Si de verdad quieres guardar un proyecto vacío, usa Guardar proyecto como para guardarlo en un archivo nuevo.",
+        "noText_many": "labiia_quali no sobrescribirá «{{file}}»: el proyecto tiene {{count}} de documentos, pero no hay texto cargado de ninguno. Suele significar que el proyecto no se abrió por completo, y guardar ahora borraría el texto de los documentos. Vuelve a abrir el proyecto y, si el problema continúa, restáuralo desde una copia de seguridad.",
+        "noText_one": "labiia_quali no sobrescribirá «{{file}}»: el proyecto tiene {{count}} documento, pero su texto no está cargado. Suele significar que el proyecto no se abrió por completo, y guardar ahora borraría el texto del documento. Vuelve a abrir el proyecto y, si el problema continúa, restáuralo desde una copia de seguridad.",
+        "noText_other": "labiia_quali no sobrescribirá «{{file}}»: el proyecto tiene {{count}} documentos, pero no hay texto cargado de ninguno. Suele significar que el proyecto no se abrió por completo, y guardar ahora borraría el texto de los documentos. Vuelve a abrir el proyecto y, si el problema continúa, restáuralo desde una copia de seguridad."
+      },
+      "heicColourSpace": "Esta foto HEIC está dañada o en un formato que labiia_quali no puede leer. Intenta exportarla como JPEG.",
+      "heicMalformed": "Esta foto HEIC está dañada o en un formato que labiia_quali no puede leer. Intenta exportarla como JPEG.",
+      "qdpxTextTooLarge": "Este proyecto contiene en un solo lugar («{{entry}}») más texto del que labiia_quali puede abrir: más de 512 MB. No se cambió nada del proyecto.",
+      "save": {
+        "invalidXml": "labiia_quali no pudo escribir este proyecto correctamente ({{detail}}), así que «{{file}}» se dejó como estaba. Informa de este problema, por favor.",
+        "noPermission": "labiia_quali no tiene permiso para modificar el archivo del proyecto ni la carpeta en la que está. Comprueba que la carpeta no esté bloqueada ni sea de solo lectura, o guarda una copia en otro lugar."
+      },
+      "typesetFailed": "labiia_quali no pudo maquetar este documento en páginas. Intenta guardarlo de nuevo en el programa del que procede, o guárdalo como PDF e importa ese archivo.",
+      "layoutChanged": "La maquetación del documento cambió mientras se escribía como PDF. Intenta importarlo de nuevo."
+    },
+    "dialog": {
+      "projectNotFoundMessage": "«{{path}}» ya no existe. Se quitó de Proyectos recientes.",
+      "unsavedMessage": "No se pudieron guardar los últimos cambios en «{{name}}»: {{error}}\n\nSi abres el otro proyecto ahora, se perderán.",
+      "unsavedMessageClose": "No se pudieron guardar los últimos cambios en «{{name}}»: {{error}}\n\nSi lo cierras ahora, se perderán.",
+      "unsavedTitle": "No se pudieron guardar los últimos cambios"
+    },
+    "import": {
+      "unreadable": "labiia_quali no pudo abrir este archivo. Comprueba que todavía exista y que puedas abrirlo.",
+      "unsupported": "labiia_quali no puede importar archivos .{{ext}}."
+    },
+    "menu": {
+      "about": "Acerca de labiia_quali",
+      "github": "Magnolia (proyecto original) en GitHub",
+      "hide": "Ocultar labiia_quali",
+      "manageDocumentTags": "Gestionar características de documentos...",
+      "quit": "Salir de labiia_quali",
+      "sponsor": "Apoyar a labiia_quali…"
+    },
+    "print": {
+      "noFilePrinter": "labiia_quali crea los PDF con la impresora «Imprimir a archivo» del sistema y no la encontró. Instala el soporte de impresión GTK del sistema e inténtalo de nuevo."
+    },
+    "update": {
+      "installFailedMessage": "labiia_quali {{version}} se volverá a abrir cuando cierres este mensaje y te ofrecerá de nuevo la actualización. El error fue: {{error}}",
+      "notificationTitle": "Hay una actualización de labiia_quali"
+    },
+    "window": {
+      "magnoliaUpdate": "Actualización de labiia_quali"
+    }
+  },
+  "newerFormat": {
+    "cantSave": "Este proyecto se guardó con una versión más reciente de labiia_quali ({{savedBy}}), así que esta versión no puede guardarlo ni guardar una copia. Actualiza labiia_quali para trabajar en él.",
+    "pillTitle": "Una versión más reciente de labiia_quali guardó este proyecto, así que los cambios no se pueden guardar. Haz clic para ver detalles.",
+    "text": "Este proyecto se guardó con una versión más reciente de labiia_quali ({{savedBy}}). Puedes consultarlo aquí, pero los cambios no se guardarán, para que no se pierda nada de lo que añadió la versión más reciente. Actualiza labiia_quali para trabajar en él."
+  },
+  "notKept": {
+    "advice": "Todavía no cambió nada en el archivo, pero cuando labiia_quali guarde el proyecto sobre él, esto desaparecerá. Para conservar el original tal como está, guarda ahora el proyecto como un archivo nuevo.",
+    "intro": "Se creó en otro programa y contiene cosas que labiia_quali no puede guardar:",
+    "pillTitle": "Este archivo contiene cosas que labiia_quali no puede conservar: al guardar encima, se pierden. Haz clic para ver detalles.",
+    "title": "Parte de este proyecto no se puede conservar en labiia_quali"
+  },
+  "preferences": {
+    "language": {
+      "description": "El idioma de los menús, las ventanas y las exportaciones de labiia_quali. Tus proyectos no cambian: los códigos, los documentos y los memos se quedan tal como los escribiste."
+    }
+  },
+  "prefs": {
+    "cat": {
+      "support": "Apoya a labiia_quali"
+    },
+    "keyMappingsText": "Asigna teclas del teclado o botones del pedal a los controles de reproducción de audio. Haz clic en un campo y presiona la combinación de teclas que quieras.",
+    "paperSizeText": "Tamaño de página de los PDF que exporta labiia_quali (documentos codificados, resultados de consultas, libros de códigos, la bitácora y resúmenes de encuestas).",
+    "pressKey": "Presiona una tecla...",
+    "saveFailed": "labiia_quali no pudo guardar tus preferencias, así que este cambio no se conservará la próxima vez que abras labiia_quali.\n\n{{detail}}",
+    "updateItself": "Si labiia_quali no se actualiza solo, descarga la versión más reciente de la página de versiones.",
+    "updatesText": "labiia_quali busca actualizaciones automáticamente en segundo plano. Si eso no funciona en tu computadora (por ejemplo, en un equipo administrado o restringido), puedes buscar una versión nueva aquí cuando quieras."
+  },
+  "results": {
+    "selectDocsTitle": "Selecciona en el panel Documentos todos los documentos y encuestados de estos resultados; luego arrastra una característica sobre ellos para asignársela a todos a la vez"
+  },
+  "resultsInDocs": {
+    "legacyQuestions_many": "Solo se cuentan {{count}} de preguntas de la encuesta, elegidas en una versión anterior de labiia_quali. Para elegir preguntas ahora, usa De estos documentos en el Generador de consultas.",
+    "legacyQuestions_one": "Solo se cuenta {{count}} pregunta de la encuesta, elegida en una versión anterior de labiia_quali. Para elegir preguntas ahora, usa De estos documentos en el Generador de consultas.",
+    "legacyQuestions_other": "Solo se cuentan {{count}} preguntas de la encuesta, elegidas en una versión anterior de labiia_quali. Para elegir preguntas ahora, usa De estos documentos en el Generador de consultas."
+  },
+  "saveFailed": {
+    "pillTitle": "No se pudo guardar el proyecto, así que tus últimos cambios no están guardados. Haz clic para ver detalles.",
+    "retrying": "labiia_quali lo sigue intentando. También puedes guardar el proyecto en otro lugar."
+  },
+  "stealBack": {
+    "title": "No se puede guardar: el proyecto cambió de manos"
+  },
+  "tags": {
+    "addCategory": "Añadir atributo",
+    "addTag": "Añadir característica...",
+    "categoryPlaceholder": "Nombre del atributo (p. ej., País)...",
+    "deleteTag": "Eliminar característica",
+    "editTags": "Editar características",
+    "editTagsEllipsis": "Editar características...",
+    "empty": "Todavía no hay características.",
+    "emptyHelp": "Todavía no hay características. Usa {{menu}} para crear atributos y características.",
+    "filter": "Filtrar características",
+    "filterPlaceholder": "Filtrar características...",
+    "heading": "Características",
+    "hide": "Ocultar características",
+    "manage": "Gestionar características",
+    "manageEllipsis": "Gestionar características de documentos...",
+    "manageTitle": "Gestionar características de documentos",
+    "noMatch": "Ninguna característica coincide con «{{query}}».",
+    "noTagsAddBelow": "Todavía no hay características: añade una abajo.",
+    "noTagsOrCategories": "Todavía no hay atributos ni características. Crea un atributo abajo para empezar.",
+    "selectAllActive": "Seleccionar documentos de todas las características activas ({{count}})",
+    "selectDocs": "Seleccionar documentos con esta característica",
+    "show": "Mostrar características",
+    "tagCount_many": "{{count}} de características",
+    "tagCount_one": "{{count}} característica",
+    "tagCount_other": "{{count}} características",
+    "type": {
+      "uncategorised": "sin atributo"
+    }
+  },
+  "toolbar": {
+    "aiReviewTitle": "Los cambios que propusieron las aplicaciones de IA, para aprobarlos o rechazarlos",
+    "donateDescription": "Magnolia es gratis, pero hacerlo me cuesta dinero. Si te resulta útil, considera hacer una donación para cubrir mis costos.",
+    "groupMagnolia": "labiia_quali",
+    "manualDescription": "Abre el manual de usuario de labiia_quali en tu navegador.",
+    "tags": "Características",
+    "tagsTitle": "Gestionar características",
+    "zoteroTitle": "Importar documentos de Zotero, con su información como características"
+  },
+  "transcript": {
+    "enterHint": "Presiona Enter para empezar una línea nueva. Los códigos se asocian a intervalos de tiempo en la pista de arriba.",
+    "typingHintVideo": "Escribe mientras se reproduce el video: cada línea nueva se marca con la posición de reproducción."
+  },
+  "update": {
+    "availableHeading": "¡Hay una versión nueva de labiia_quali!",
+    "availableInfo": "labiia_quali {{version}} ya está disponible; tienes la {{current}}. ¿Quieres descargarla ahora?",
+    "downloading": "Descargando labiia_quali {{version}}…",
+    "installingInfo": "labiia_quali se volverá a abrir cuando termine.",
+    "readyInfo": "Se descargó labiia_quali {{version}}. Si cierras esta ventana, se instalará cuando salgas de labiia_quali.",
+    "upToDateInfo": "labiia_quali {{version}} es la versión más reciente disponible."
+  },
+  "viewer": {
+    "areaKeysHint": "Enter dibuja un área en el centro de la página. Las flechas la mueven; con Mayús cambian su tamaño y con Alt, en pasos más pequeños. Después, codifícala con el atajo de un código, con Mayús+F10, con un código nuevo o pegando un código. Escape la borra."
+  },
+  "welcome": {
+    "ownRisk": "Usa labiia_quali bajo tu propia responsabilidad.",
+    "sponsor": "Apoya a labiia_quali",
+    "windowTitle": "Bienvenida — labiia_quali"
+  },
+  "zotero": {
+    "notRunning": "labiia_quali no puede conectarse con Zotero. Abre Zotero en esta computadora y vuelve a intentarlo.",
+    "tooOld": "Esta versión de Zotero no puede compartir su biblioteca. labiia_quali necesita Zotero 7 o posterior.",
+    "unsupportedFile": "labiia_quali no puede importar este tipo de archivo"
+  }
+}

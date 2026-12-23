@@ -11,7 +11,7 @@
   <nav class="lateral" aria-label="Páginas do manual">
     <div class="marca">
       <strong>labiia_quali — Manual</strong>
-      <span>Versão 0.4.3 · Windows e Mac</span>
+      <span>Versão 0.5.0 · Windows e Mac</span>
     </div>
     <ul>
       <li><a href="index.html">Início</a></li>
@@ -58,7 +58,7 @@
         </li>
         <li>
           <strong>Monte o conteúdo da busca</strong>
-          <p>Na parte <strong>Selecionar conteúdo</strong>, arraste códigos para a área de trabalho, adicione entradas com <span class="botao-ui f-consultas">+ Adicionar entrada</span> e ligue os elementos ao <strong>Resultado</strong>.</p>
+          <p>Na parte <strong>Selecionar conteúdo da consulta</strong>, arraste códigos para a área de trabalho, adicione entradas com <span class="botao-ui f-consultas">+ Adicionar entrada</span> e ligue os elementos ao <strong>Resultado</strong>.</p>
         </li>
         <li>
           <strong>Veja os resultados ao vivo</strong>
@@ -72,7 +72,7 @@
 
       <h3>Selecionar documentos</h3>
 
-      <p>Essa parte também usa um pequeno desenho de nós. Você arrasta ou adiciona fontes de documentos e liga cada uma ao <strong>Resultado</strong>. Só entram na busca os documentos que chegam ao Resultado. Se nada estiver ligado, a tela avisa: <em>&ldquo;Nenhum documento selecionado. Conecte os elementos ao Resultado.&rdquo;</em></p>
+      <p>Essa parte também usa um pequeno desenho de nós. Você arrasta ou adiciona fontes de documentos e liga cada uma ao <strong>Resultado</strong>. Só entram na busca os documentos que chegam ao Resultado. Se nada estiver ligado, a tela avisa: <em>&ldquo;Nenhum documento selecionado. Conecte os nós a Resultado.&rdquo;</em></p>
 
       <div class="tabela">
         <table>
@@ -106,6 +106,11 @@
               <td>A pasta &ldquo;Entrevistas 2025&rdquo;.</td>
             </tr>
             <tr>
+              <td><strong>Localização</strong></td>
+              <td>Os documentos pelo lugar de origem: dentro de um lugar, a certa distância dele, ou com e sem localização. O lugar é informado em <strong>Editar localização…</strong>, no menu do botão direito do documento.</td>
+              <td>As entrevistas feitas a menos de 50 km de Recife.</td>
+            </tr>
+            <tr>
               <td><strong>Todos os documentos</strong></td>
               <td>Todo o projeto.</td>
               <td>Para uma busca em todo o corpus.</td>
@@ -135,14 +140,14 @@
               <td>Só os documentos que estão nas duas entradas.</td>
             </tr>
             <tr>
-              <td><strong>Diferença (1 − 2)</strong></td>
+              <td><strong>Subtração (1 − 2)</strong></td>
               <td>Os documentos da entrada 1 que não estão na entrada 2.</td>
             </tr>
           </tbody>
         </table>
       </div>
 
-      <p>Se a característica usar um atributo de data ou de número, aparecem os modos <strong>É</strong>, <strong>Entre</strong> e <strong>Fora do intervalo</strong>. Assim você filtra, por exemplo, as entrevistas feitas entre duas datas. Num atributo de data, você pode digitar as datas (dia, mês e ano; só o ano já basta) ou escolher entre as que estão em uso. Deixe um dos lados vazio para um intervalo aberto.</p>
+      <p>Se a característica usar um atributo de data ou de número, aparecem os modos <strong>É</strong>, <strong>Entre</strong> e <strong>Fora de</strong>. Assim você filtra, por exemplo, as entrevistas feitas entre duas datas. Num atributo de data, você pode digitar as datas (dia, mês e ano; só o ano já basta) ou escolher entre as que estão em uso. Deixe um dos lados vazio para um intervalo aberto.</p>
 
       <h3>Selecionar conteúdo</h3>
 
@@ -168,11 +173,11 @@
             </tr>
             <tr>
               <td><strong>Texto</strong></td>
-              <td>Procura uma palavra ou expressão no texto dos documentos. Há duas opções: <strong>Diferenciar maiúsculas</strong> (sem ela, a busca ignora maiúsculas e minúsculas) e <strong>Palavra inteira</strong> (a palavra precisa aparecer sozinha, e não como parte de outra). Com <strong>Encontrar frases que contenham</strong>, cada resultado é a frase inteira em que a palavra aparece, uma vez por frase.</td>
+              <td>Procura uma palavra ou expressão no texto dos documentos. Há duas opções: <strong>Diferenciar maiúsculas e minúsculas</strong> (sem ela, a busca ignora maiúsculas e minúsculas) e <strong>Palavra inteira</strong> (a palavra precisa aparecer sozinha, e não como parte de outra). Com <strong>Encontrar frases que contenham</strong>, cada resultado é a frase inteira em que a palavra aparece, uma vez por frase.</td>
             </tr>
             <tr>
               <td><strong>Operador lógico</strong></td>
-              <td>Combina entradas com <strong>E</strong>, <strong>OU</strong>, <strong>NÃO</strong> ou <strong>OU EXCLUSIVO</strong>. Veja a tabela abaixo.</td>
+              <td>Combina entradas com <strong>AND</strong> (e), <strong>OR</strong> (ou), <strong>NOT</strong> (não) ou <strong>XOR</strong> (ou exclusivo). O programa usa os nomes em inglês. Veja a tabela abaixo.</td>
             </tr>
             <tr>
               <td><strong>Operador espacial</strong></td>
@@ -202,49 +207,54 @@
           </thead>
           <tbody>
             <tr>
-              <td><strong>E</strong></td>
+              <td><strong>AND</strong> (e)</td>
               <td>Trechos que atendem a todas as entradas. Um trecho precisa ter os dois códigos ao mesmo tempo.</td>
-              <td>Código <em>Saúde mental</em> <strong>E</strong> código <em>Carga horária</em>: falas em que o professor liga saúde e jornada.</td>
+              <td>Código <em>Saúde mental</em> <strong>AND</strong> código <em>Carga horária</em>: falas em que o professor liga saúde e jornada.</td>
             </tr>
             <tr>
-              <td><strong>OU</strong></td>
+              <td><strong>OR</strong> (ou)</td>
               <td>Trechos que atendem a pelo menos uma entrada.</td>
-              <td>Código <em>Ansiedade</em> <strong>OU</strong> código <em>Insônia</em>: todos os trechos marcados com um ou com outro.</td>
+              <td>Código <em>Ansiedade</em> <strong>OR</strong> código <em>Insônia</em>: todos os trechos marcados com um ou com outro.</td>
             </tr>
             <tr>
-              <td><strong>NÃO</strong></td>
+              <td><strong>NOT</strong> (não)</td>
               <td>Trechos que não atendem à entrada. Usado dentro de outra combinação.</td>
-              <td>Código <em>Carga horária</em> <strong>E</strong> <strong>NÃO</strong> <em>Lazer</em>: jornada longa sem menção a lazer.</td>
+              <td>Código <em>Carga horária</em> <strong>AND</strong> <strong>NOT</strong> <em>Lazer</em>: jornada longa sem menção a lazer.</td>
             </tr>
             <tr>
-              <td><strong>OU EXCLUSIVO</strong></td>
+              <td><strong>XOR</strong> (ou exclusivo)</td>
               <td>Exatamente uma das duas entradas, nunca as duas.</td>
-              <td>Código <em>Licença</em> <strong>OU EXCLUSIVO</strong> código <em>Afastamento</em>: trechos que citam um dos dois, mas não os dois juntos.</td>
+              <td>Código <em>Licença</em> <strong>XOR</strong> código <em>Afastamento</em>: trechos que citam um dos dois, mas não os dois juntos.</td>
             </tr>
             <tr>
-              <td><strong>Sobreposição</strong></td>
+              <td><strong>Sobreposto</strong></td>
               <td>Trechos do Código 1 que se tocam, ao menos em parte, com trechos do Código 2.</td>
               <td><em>Preconceito</em> com <em>Escola</em>: o ponto em que a fala sobre preconceito acontece na mesma passagem que a fala sobre a escola.</td>
             </tr>
             <tr>
-              <td><strong>Dentro de</strong></td>
+              <td><strong>Dentro</strong></td>
               <td>Trechos do Código 1 que ficam inteiramente dentro de um trecho do Código 2.</td>
               <td><em>Carga horária</em> <strong>dentro de</strong> <em>Desgaste</em>: relatos de jornada que estão dentro de um relato de desgaste.</td>
             </tr>
             <tr>
-              <td><strong>Fora de</strong></td>
+              <td><strong>Fora</strong></td>
               <td>Trechos do Código 1 que não encostam em nenhum trecho do Código 2.</td>
               <td><em>Lazer</em> <strong>fora de</strong> <em>Trabalho</em>: falas sobre lazer que não aparecem em passagens sobre trabalho.</td>
             </tr>
             <tr>
-              <td><strong>Antes de</strong></td>
+              <td><strong>Antes</strong></td>
               <td>Trechos da entrada 1 que terminam antes de a entrada 2 começar, sem sobreposição.</td>
               <td><em>Infância</em> <strong>antes de</strong> <em>Formação</em>: relatos da infância que vêm antes dos relatos sobre formação.</td>
             </tr>
             <tr>
               <td><strong>Seguido de</strong></td>
-              <td>Trechos da entrada 1 que começam depois de a entrada 2 terminar, sem sobreposição.</td>
+              <td>Trechos da entrada 1 que começam depois de a entrada 2 terminar, sem sobreposição. A entrada 1 é a que vem depois no texto.</td>
               <td><em>Adaptação</em> <strong>seguido de</strong> <em>Mudança</em>: falas sobre adaptação que vêm depois de um trecho sobre mudança.</td>
+            </tr>
+            <tr>
+              <td><strong>Mesma frase</strong></td>
+              <td>As frases que contêm um trecho da entrada 1 e um da entrada 2. Precisa estar ligado diretamente ao Resultado.</td>
+              <td><em>Salário</em> e <em>Desgaste</em> na mesma frase: o ponto em que a pessoa junta os dois assuntos.</td>
             </tr>
           </tbody>
         </table>
@@ -252,7 +262,7 @@
 
       <div class="cuidado">
         <strong>Entradas só de texto</strong>
-        <p>Se a busca tiver só entradas de <em>Texto</em>, a única combinação permitida é <strong>OU</strong>. Com <strong>E</strong> ou <strong>OU EXCLUSIVO</strong>, o programa mostra uma mensagem explicando o limite.</p>
+        <p>Se a busca tiver só entradas de <em>Texto</em>, a única combinação permitida é <strong>OR</strong>. Com <strong>AND</strong> ou <strong>XOR</strong>, o programa mostra uma mensagem explicando o limite.</p>
       </div>
 
       <h3>Resultados no painel Consultas</h3>
@@ -271,12 +281,13 @@
         <li><span class="botao-ui f-consultas">Editar consulta</span> volta ao Construtor de consultas.</li>
         <li><span class="botao-ui f-consultas">Salvar consulta</span> guarda a busca no projeto.</li>
         <li><span class="botao-ui f-consultas">Selecionar documentos</span> marca no painel Documentos os documentos que têm resultado. Depois, você pode arrastar uma característica para todos eles de uma vez.</li>
-        <li><span class="botao-ui f-consultas">Codificar todos</span> aplica um código a todos os trechos encontrados. Você cria um código novo ou escolhe um existente.</li>
+        <li><span class="botao-ui f-consultas">Codificar tudo</span> aplica um código a todos os trechos encontrados. Você cria um código novo ou escolhe um existente.</li>
         <li><span class="botao-ui f-consultas">Exportar PDF</span> gera um PDF com os resultados agrupados por documento.</li>
+        <li><span class="botao-ui f-consultas">Mostrar mapa</span> mostra num mapa de onde vêm os documentos dos resultados. Vale para documentos com localização e precisa de internet.</li>
       </ul>
 
       <div class="atencao">
-        <strong>Codificar todos muda o projeto</strong>
+        <strong>Codificar tudo muda o projeto</strong>
         <p>Esse botão aplica o código a cada trecho encontrado, de uma vez. Confira os resultados antes de usá-lo.</p>
       </div>
 
@@ -305,7 +316,7 @@
 
       <h2>Aba Análises</h2>
 
-      <p>A aba <strong>Análises</strong> da faixa tem quatro grupos: <strong>Códigos</strong>, <strong>Resultados e palavras</strong>, <strong>Equipe</strong> e <strong>Relatórios</strong>. Cada botão abre uma aba de análise no centro da tela, com o nome do tipo e um número (por exemplo, <em>Coocorrência de códigos (1)</em>). Você pode abrir várias ao mesmo tempo. Análises salvas aparecem no painel <strong>Análises salvas</strong> e podem ser abertas em janela própria.</p>
+      <p>A aba <strong>Análises</strong> da faixa tem quatro grupos: <strong>Códigos</strong>, <strong>Resultados e palavras</strong>, <strong>Equipe</strong> e <strong>Relatórios</strong>. Cada botão abre uma aba de análise no centro da tela, com o nome do tipo e um número (por exemplo, <em>Coocorrências de códigos (1)</em>). Você pode abrir várias ao mesmo tempo. Análises salvas aparecem no painel <strong>Análises salvas</strong> e podem ser abertas em janela própria.</p>
       <figure class="tela">
         <img src="imagens/frequencias-de-codigos.png" alt="Frequências de códigos agrupadas pela característica Ano: a tabela mostra quanto do texto de cada grupo recebeu cada código." loading="lazy">
         <figcaption>Frequências de códigos agrupadas pela característica Ano: a tabela mostra quanto do texto de cada grupo recebeu cada código.</figcaption>
@@ -324,7 +335,7 @@
           </thead>
           <tbody>
             <tr>
-              <td><strong>Agrupar por</strong></td>
+              <td><strong>Agrupado por</strong></td>
               <td>Coloca características, atributos, pastas ou grupos de respondentes como colunas. Veja a explicação abaixo.</td>
             </tr>
             <tr>
@@ -332,7 +343,7 @@
               <td>Define o conjunto de documentos da análise. Usa o mesmo seletor do Construtor de consultas.</td>
             </tr>
             <tr>
-              <td><strong>Exibir</strong></td>
+              <td><strong>Visualização</strong></td>
               <td>Muda a forma da visualização: <strong>Tabela</strong> (números), <strong>Visual</strong> (quadrados cujo tamanho e cor seguem o valor) ou <strong>Sankey</strong> (faixas que ligam códigos a documentos, com largura proporcional ao valor).</td>
             </tr>
             <tr>
@@ -356,9 +367,9 @@
         <p>Na maioria das análises, clicar numa célula ou num total abre a consulta correspondente no painel Consultas, com os trechos que formam aquele número. Assim você passa da contagem para o texto. É o melhor jeito de conferir um número antes de escrevê-lo.</p>
       </div>
 
-      <h3>Agrupar por: comparar grupos</h3>
+      <h3>Agrupado por: comparar grupos</h3>
 
-      <p>Arraste uma característica, um atributo, uma pasta ou um grupo de respondentes para a zona <strong>Agrupar por</strong>. A análise então mostra os números separados por grupo. Cada tipo funciona de um jeito:</p>
+      <p>Arraste uma característica, um atributo, uma pasta ou um grupo de respondentes para a caixa <strong>Agrupado por</strong>. A análise então mostra os números separados por grupo. Cada tipo funciona de um jeito:</p>
 
       <ul>
         <li><strong>Característica</strong>: vira uma coluna.</li>
@@ -366,7 +377,7 @@
         <li><strong>Pasta</strong>: vira uma coluna por documento, com subtotal.</li>
       </ul>
 
-      <p>Esse recurso serve para comparar grupos. Suponha que você tenha um atributo <em>Gênero</em> com os valores <em>Mulher</em> e <em>Homem</em>, aplicado aos entrevistados. Ao arrastá-lo para Agrupar por numa análise de códigos, você vê se o código <em>Sobrecarga</em> aparece mais nas entrevistas de um grupo do que nas do outro. Sem o agrupamento, você teria só o total, e nenhuma base para comparar.</p>
+      <p>Esse recurso serve para comparar grupos. Suponha que você tenha um atributo <em>Gênero</em> com os valores <em>Mulher</em> e <em>Homem</em>, aplicado aos entrevistados. Ao arrastá-lo para Agrupado por numa análise de códigos, você vê se o código <em>Sobrecarga</em> aparece mais nas entrevistas de um grupo do que nas do outro. Sem o agrupamento, você teria só o total, e nenhuma base para comparar.</p>
 
       <div class="cuidado">
         <strong>Grupos pequenos</strong>
@@ -388,18 +399,18 @@
       <p>Uma grade com códigos nas linhas e documentos nas colunas. Cada célula mostra quantos trechos codificados com aquele código há naquele documento.</p>
       <ul>
         <li><strong>Pergunta que responde:</strong> quais temas aparecem em cada documento, e com que peso?</li>
-        <li><strong>Como ler:</strong> arraste os códigos para as linhas e os documentos (ou características e pastas, pela zona de agrupamento) para as colunas. Números altos indicam concentração do tema. Use o botão <span class="botao-ui f-analises">Abrir como matriz de síntese</span> para levar os mesmos códigos e documentos para a Matriz de síntese.</li>
+        <li><strong>Como ler:</strong> arraste os códigos para as linhas e os documentos (ou características e pastas, pela zona de agrupamento) para as colunas. Números altos indicam concentração do tema. Use o botão <span class="botao-ui f-analises">Abrir como matriz de estrutura</span> para levar os mesmos códigos e documentos para a Matriz de estrutura.</li>
       </ul>
 
-      <h4>Matriz de síntese</h4>
-      <p>Uma tabela para resumir por escrito. As linhas são documentos, respondentes, perguntas de questionário ou agrupamentos. As colunas são códigos. Cada célula recebe um resumo que <strong>você</strong> escreve, sobre como aquele código aparece naquela linha.</p>
+      <h4>Matriz de estrutura</h4>
+      <p>Uma tabela para resumir por escrito, também conhecida como matriz de síntese. As linhas são documentos, respondentes, perguntas de questionário ou agrupamentos. As colunas são códigos. Cada célula recebe um resumo que <strong>você</strong> escreve, sobre como aquele código aparece naquela linha.</p>
       <ul>
         <li><strong>Pergunta que responde:</strong> o que cada participante disse sobre cada tema, lado a lado?</li>
         <li><strong>Como ler:</strong> a matriz é para leitura qualitativa, não para contagem. Clique numa célula para ver os trechos codificados nos resultados e escreva o resumo com eles ao lado. Arraste documentos, características, atributos, pastas ou respondentes para as linhas, e códigos para as colunas. Use <span class="botao-ui f-analises">Remover linha</span>, <span class="botao-ui f-analises">Remover coluna</span> e <span class="botao-ui f-analises">Descartar esta linha</span> para ajustar a tabela.</li>
       </ul>
       <p>O <span class="botao-ui f-analises">Exportar CSV</span> inclui os resumos.</p>
 
-      <h4>Coocorrência de códigos</h4>
+      <h4>Coocorrências de códigos</h4>
       <p>Uma matriz de códigos contra códigos. Cada célula conta os trechos em que os dois códigos aparecem juntos: o mesmo trecho com os dois códigos, ou trechos diferentes que se sobrepõem. Não é contagem por documento.</p>
       <ul>
         <li><strong>Pergunta que responde:</strong> quais temas aparecem juntos no mesmo relato?</li>
@@ -413,12 +424,12 @@
         <li><strong>Como ler:</strong> cada marca é um trecho codificado. Se um código fica sempre à direita, ele tende a surgir perto do fim do documento. A posição é calculada pelos caracteres do texto.</li>
       </ul>
 
-      <h4>Frequência de códigos</h4>
+      <h4>Frequências de códigos</h4>
       <p>Uma grade de códigos contra documentos, com a porcentagem do documento que cada código cobre.</p>
       <ul>
         <li><strong>Pergunta que responde:</strong> quanto do material fala de cada tema?</li>
-        <li><strong>Como ler:</strong> a porcentagem depende do tipo do documento. Em texto, é a parte dos caracteres coberta (trechos que se sobrepõem contam uma vez). Em áudio e vídeo, é a parte da duração coberta. Em PDF, combina texto e áreas. Em imagem, é a parte dos trechos codificados. Em questionário, é a parte das respostas abertas codificadas. A página mostra a legenda com essas regras.</li>
-        <li>Duas visões: <strong>Grade de frequências</strong> e <strong>Gráfico</strong>.</li>
+        <li><strong>Como ler:</strong> a porcentagem depende do tipo do documento. Em texto, é a parte dos caracteres coberta (trechos que se sobrepõem contam uma vez). Em áudio e vídeo, é a parte da duração coberta. Em PDF, é a parte do texto coberta ou, para caixas, a parte da área das páginas; com os dois, vale a média. Em imagem, é a parte da área. Em questionário, é a parte dos caracteres das respostas abertas. O link <em>Como esses percentuais são calculados?</em>, na própria análise, mostra essas regras.</li>
+        <li>A tabela vem primeiro. O <strong>Gráfico</strong> fica logo abaixo.</li>
       </ul>
 
       <h3>Grupo Resultados e palavras</h3>
@@ -430,13 +441,13 @@
         <li><strong>Como ler:</strong> serve para mapear buscas, como &ldquo;menções ao salário&rdquo;, pelos documentos. Use <span class="botao-ui f-analises">Remover consulta</span> para tirar uma linha.</li>
       </ul>
 
-      <h4>Frequência de palavras</h4>
-      <p>Conta as palavras de todos os documentos do escopo, ou só as respostas abertas de um questionário.</p>
+      <h4>Frequências de palavras</h4>
+      <p>Conta as palavras dos documentos escolhidos. Em <strong>Contar palavras em</strong>, você também pode contar só os <strong>Trechos codificados</strong> com certos códigos ou os <strong>Resultados de consultas</strong> salvas.</p>
       <ul>
         <li><strong>Pergunta que responde:</strong> quais palavras o conjunto usa com mais frequência?</li>
         <li><strong>Como ler:</strong> a contagem não diferencia maiúsculas de minúsculas. Palavras com menos de duas letras ficam de fora. Cada forma escrita conta à parte: <em>escola</em> e <em>escolas</em> aparecem em linhas diferentes.</li>
-        <li><strong>Excluir palavras</strong> vem preenchido com palavras vazias do português e do inglês, como &ldquo;de&rdquo;, &ldquo;que&rdquo; e &ldquo;the&rdquo;. Você pode editar essa lista.</li>
-        <li><strong>Incluir palavras</strong>: se você preencher, a contagem mostra só essas palavras. Deixe vazio para contar todas, exceto as excluídas.</li>
+        <li><strong>Excluir estas palavras</strong> vem preenchido com as palavras vazias do idioma da interface. Em português, por exemplo, &ldquo;de&rdquo;, &ldquo;que&rdquo; e &ldquo;os&rdquo;. Você pode editar essa lista ou trocá-la pela de outro idioma.</li>
+        <li><strong>Só estas palavras</strong>: se você preencher, a contagem mostra só essas palavras. Deixe vazio para contar todas, exceto as excluídas.</li>
         <li><strong>Mostrar</strong> define quantas palavras aparecem (de 5 a 200).</li>
         <li>Duas visões: <strong>Gráfico de barras</strong> e <strong>Nuvem de palavras</strong>. Abaixo fica a <strong>Tabela de palavras</strong>.</li>
         <li>Clicar numa palavra abre a consulta de texto com ela.</li>
@@ -447,14 +458,24 @@
         <p>Palavras vazias são termos gramaticais que quase sempre aparecem e pouco dizem sobre o conteúdo. Tirá-las deixa visível o vocabulário que importa. Se você quiser estudar uma palavra como &ldquo;de&rdquo;, tire-a da lista de exclusão.</p>
       </div>
 
+      <h4 id="combinacoes-de-palavras">Combinações de palavras</h4>
+      <p>Mostra quais palavras andam juntas. Lê os documentos escolhidos, só os trechos codificados com certos códigos ou só os resultados de consultas salvas. Não usa o R.</p>
+      <ul>
+        <li><strong>Pergunta que responde:</strong> com que palavras as pessoas falam deste assunto?</li>
+        <li><strong>Frases:</strong> sequências de duas a cinco palavras que se repetem. Escolha o <strong>Tamanho da frase</strong> e quantas vezes ela <strong>Aparece pelo menos</strong>. O resultado sai como <strong>Lista</strong>, das mais comuns às menos comuns, ou como <strong>Rede</strong>, com as palavras ligadas por linhas.</li>
+        <li><strong>Associações:</strong> as palavras que aparecem nas mesmas frases que uma palavra escolhida. A tabela traz em quantas frases elas aparecem <strong>Juntas</strong>, a porcentagem das frases e o <strong>G²</strong>, que indica se as duas se encontram mais do que o acaso explicaria.</li>
+        <li><strong>Árvore de palavras:</strong> o que vem antes e depois da palavra escolhida, em ramos.</li>
+        <li><strong>Como ler:</strong> clique numa frase ou numa palavra para abrir a consulta com ela e conferir no texto. Uma associação alta diz que as palavras se encontram, não por quê.</li>
+      </ul>
+
       <h4>Relações (mapa de relações)</h4>
       <p>Um mapa desenhado à mão, em que você liga elementos do projeto por linhas. Ele abre numa aba chamada <strong>Mapa de relações</strong>, no visualizador de documentos, e pode ser levado para uma janela própria.</p>
       <ul>
         <li><strong>Pergunta que responde:</strong> como as partes da pesquisa se conectam, do seu jeito?</li>
         <li><strong>Como usar:</strong> arraste documentos, códigos, consultas, resultados, memos, análises, características, atributos, citações, pastas, respondentes, perguntas e células de questionário para a tela. Ligue os itens com linhas. Duplo clique em um item leva ao original.</li>
         <li>A barra de texto do mapa serve para legendas e títulos, com negrito, itálico, cor e tamanho.</li>
-        <li>O painel lateral lista os itens do projeto, pode ser escondido e tem um campo <em>Filtrar&hellip;</em>. Use <span class="botao-ui f-analises">Centralizar</span> para encontrar o conteúdo se ele sair da tela.</li>
-        <li>Salve com <span class="botao-ui f-analises">Salvar mapa de relações</span>. Para uma figura, use <span class="botao-ui f-analises">Exportar como SVG</span>.</li>
+        <li>O painel lateral lista os itens do projeto, pode ser escondido e tem um campo <em>Filtrar&hellip;</em>. Use <span class="botao-ui f-analises">Centralizar de novo</span> para encontrar o conteúdo se ele sair da tela.</li>
+        <li>Salve com <span class="botao-ui f-analises">Salvar análise</span>. Para uma figura, use <span class="botao-ui f-analises">Exportar SVG</span>.</li>
       </ul>
 
       <h3 id="concordancia">Grupo Equipe: Concordância entre codificadores</h3>
@@ -515,15 +536,19 @@
         </li>
         <li>
           <strong>Ajuste as opções de cada análise</strong>
-          <p>Análises de tabela têm as opções <span class="botao-ui f-analises">Somente totais</span>, <span class="botao-ui f-analises">Binário</span> e <span class="botao-ui f-analises">Visual</span>. Frequência de palavras tem <span class="botao-ui f-analises">Gráfico de barras</span> e <span class="botao-ui f-analises">Nuvem de palavras</span>. Matriz de síntese, Frequência de códigos, Ordem dos códigos e Relações não têm opções.</p>
+          <p>Análises de tabela têm as opções <span class="botao-ui f-analises">Só totais</span>, <span class="botao-ui f-analises">Binário</span> e <span class="botao-ui f-analises">Visual</span>. Frequências de palavras tem <span class="botao-ui f-analises">Gráfico de barras</span> e <span class="botao-ui f-analises">Nuvem de palavras</span>. Nas consultas, <span class="botao-ui f-analises">Incluir mapa</span> acrescenta o mapa de onde vêm os documentos. Matriz de estrutura, Frequências de códigos, Ordem dos códigos e Relações não têm opções.</p>
         </li>
         <li>
           <strong>Reordene</strong>
           <p>Arraste os itens pela alça <em>Arraste para reordenar</em>. Para tirar um item, use <span class="botao-ui f-analises">Remover</span>.</p>
         </li>
         <li>
+          <strong>Confira a pré-visualização</strong>
+          <p><span class="botao-ui f-analises">Mostrar pré-visualização</span> mostra ao lado como o relatório vai ficar. <span class="botao-ui f-analises">Ocultar pré-visualização</span> a esconde.</p>
+        </li>
+        <li>
           <strong>Salve e exporte</strong>
-          <p>Clique em <span class="botao-ui f-analises">Salvar relatório</span>. Depois, clique em <span class="botao-ui f-analises">Exportar PDF</span>. Durante a geração, o botão mostra <em>Exportando&hellip;</em>.</p>
+          <p>Clique em <span class="botao-ui f-analises">Salvar relatório</span>. Se o relatório já estava salvo, o botão se chama <span class="botao-ui f-analises">Atualizar relatório</span>. Depois, clique em <span class="botao-ui f-analises">Exportar PDF</span>. Durante a geração, o botão mostra <em>Exportando&hellip;</em>.</p>
         </li>
       </ol>
 
@@ -535,27 +560,28 @@
       <h3>O que o PDF tem</h3>
 
       <ul>
-        <li>Um sumário com links e a numeração dos itens.</li>
+        <li>Um sumário, com o título <em>Conteúdo</em>, com links e a numeração dos itens.</li>
         <li>Cabeçalho e numeração de páginas.</li>
         <li>Imagens, PDFs (página a página) e o primeiro quadro de vídeos dos documentos incluídos.</li>
       </ul>
 
-      <div class="cuidado">
-        <strong>Sumário em inglês</strong>
-        <p>Nesta versão, o título do sumário sai como <em>Contents</em>, e a seção sem nome sai como <em>Section</em>. O restante do PDF fica em português.</p>
-      </div>
-
       <h2 id="assistencia-de-ia">Assistência de IA</h2>
-      <p>Um aplicativo de IA instalado no computador, como o Claude Desktop, pode ler o projeto aberto no labiia_quali e propor códigos novos, mudanças em códigos e codificações. <strong>Nada muda no projeto sem você:</strong> cada proposta fica esperando no Visualizador da Assistência de IA, para aprovar ou recusar.</p>
+      <p>Um aplicativo de IA instalado no computador, como o Claude Desktop, o ChatGPT ou o Codex, pode ler o projeto aberto no labiia_quali e propor códigos novos, mudanças em códigos e codificações. <strong>Nada muda no projeto sem você:</strong> cada proposta fica esperando no Visualizador da Assistência de IA, para aprovar ou recusar.</p>
       <ol>
-        <li>Em <strong>Preferências → Assistência de IA</strong>, permita que aplicativos de IA usem o labiia_quali.</li>
-        <li>Clique em <strong>Adicionar o labiia_quali ao Claude Desktop</strong>. Feche o Claude Desktop por completo e abra de novo: o labiia_quali aparece entre os conectores dele, com o próprio nome. Uma conexão do Magnolia que já exista continua lá, assim como os outros conectores e configurações; uma cópia das configurações como estavam fica guardada ao lado delas.</li>
-        <li>Com o projeto aberto no labiia_quali, peça ao aplicativo de IA o que quer, por exemplo: “sugira códigos para a entrevista 1”. No primeiro pedido, o labiia_quali pergunta se o aplicativo pode usar aquele projeto. A permissão vale enquanto o projeto estiver aberto e não fica gravada no arquivo: um projeto recebido de outra pessoa, ou aberto de novo depois, pergunta outra vez.</li>
-        <li>Na aba <strong>IA</strong>, grupo Resultados, clique em <strong>Assistência de IA</strong>. Cada proposta aparece com o trecho e o código. Aprove ou recuse uma a uma (teclas <kbd>W</kbd> e <kbd>Q</kbd>). Ctrl + Z desfaz uma decisão.</li>
+        <li>Na aba <strong>IA</strong>, grupo Resultados, clique em <strong>Assistência de IA</strong>. O quadro <em>Aplicativos de IA neste computador</em> mostra o Claude Desktop e o ChatGPT e Codex.</li>
+        <li>Ao lado do aplicativo que você usa, clique em <span class="botao-ui">Conectar</span>. Isso faz o cadastro no aplicativo e permite que aplicativos de IA usem o labiia_quali. Depois, feche o aplicativo por completo e abra de novo. O ChatGPT para computador, o Codex e a extensão do Codex para editores usam as mesmas configurações, por isso aparecem numa linha só. As outras conexões e configurações do aplicativo não mudam, e uma cópia de como estavam fica guardada ao lado delas.</li>
+        <li>Com o projeto aberto, clique em <span class="botao-ui">Permitir</span> no quadro <em>Este projeto</em>. Se você pular este passo, o labiia_quali pergunta no primeiro pedido do aplicativo. A permissão vale enquanto o projeto estiver aberto e não fica gravada no arquivo: um projeto recebido de outra pessoa, ou aberto de novo depois, pergunta outra vez.</li>
+        <li>Peça ao aplicativo de IA o que quer, por exemplo: “sugira códigos para a entrevista 1”.</li>
+        <li>Volte à <strong>Assistência de IA</strong>. Cada proposta aparece com o trecho e o código. Aprove ou recuse uma a uma (teclas <kbd>W</kbd> e <kbd>Q</kbd>). Ctrl + Z desfaz uma decisão.</li>
       </ol>
+      <figure class="tela">
+        <img src="imagens/assistencia-de-ia.png" alt="Assistência de IA, com os aplicativos que podem se conectar e a permissão deste projeto." loading="lazy">
+        <figcaption>A tela Assistência de IA: em cima, os aplicativos deste computador; embaixo, a permissão do projeto aberto.</figcaption>
+      </figure>
       <p>As codificações aprovadas levam o seu nome e uma marca de que vieram da IA. A responsabilidade pela análise continua sendo de quem pesquisa: leia cada trecho antes de aprovar.</p>
       <p>O que o aplicativo de IA lê do projeto segue para o serviço de IA que esse aplicativo usa, nas condições desse serviço. As chaves e o login guardados no labiia_quali para as Análises com IA não passam pelo aplicativo nem são necessários para esta conexão.</p>
-      <p><strong>Se o aplicativo não conseguir chegar ao labiia_quali</strong>, abra <strong>Preferências → Assistência de IA</strong>. A lista <em>Conexão com aplicativos de IA neste computador</em> mostra cada etapa: o serviço local, o endereço que o conector lê, a resposta do programa e o cadastro no Claude Desktop. Se o Claude Desktop apontar para um programa que não existe mais (por exemplo, uma instalação removida), clique em <strong>Apontar o Claude Desktop para este labiia_quali</strong> e reabra o Claude Desktop. A última etapa só se confirma quando o aplicativo faz um pedido de verdade. O ChatGPT na web não consegue usar esta conexão, que só funciona com aplicativos instalados no mesmo computador.</p>
+      <p><strong>Para desconectar um aplicativo</strong>, clique em <span class="botao-ui">Remover</span> ao lado dele. Para bloquear todos de uma vez, desmarque a permissão geral no mesmo quadro. Quando tudo está pronto, os quadros se recolhem numa linha; <span class="botao-ui">Gerenciar</span> abre de novo.</p>
+      <p><strong>Se o aplicativo não conseguir chegar ao labiia_quali</strong>, abra <strong>Detalhes da conexão</strong>, no quadro dos aplicativos. A lista mostra cada etapa: o serviço local, o endereço que o conector lê e a resposta do programa. Se um aplicativo apontar para um labiia_quali que não existe mais (por exemplo, uma instalação removida), clique em <span class="botao-ui">Corrigir</span> ao lado dele e reabra o aplicativo. A última etapa só se confirma quando o aplicativo faz um pedido de verdade. O ChatGPT na web não consegue usar esta conexão, que só funciona com aplicativos instalados no mesmo computador.</p>
       <p>As análises com IA do próprio labiia_quali (Análise temática e Análise de conteúdo) também mandam as propostas delas para este Visualizador. Veja <a href="analises-ia.html">Análises com IA</a>.</p>
 
       <h2>Memos e citações nas análises</h2>
@@ -584,12 +610,12 @@
           <tbody>
             <tr>
               <td><strong>CSV</strong></td>
-              <td>Códigos nos documentos; Resultados nos documentos; Coocorrência de códigos; Frequência de códigos (valores em %); Matriz de síntese; tabela de Frequência de palavras</td>
-              <td>A tabela como está na tela, com subtotais e totais. A Matriz de síntese inclui os resumos.</td>
+              <td>Códigos nos documentos; Resultados nos documentos; Coocorrências de códigos; Frequências de códigos (valores em %); Matriz de estrutura; tabelas de Frequências de palavras e de Combinações de palavras</td>
+              <td>A tabela como está na tela, com subtotais e totais. A Matriz de estrutura inclui os resumos.</td>
             </tr>
             <tr>
               <td><strong>SVG</strong></td>
-              <td>Gráfico de Frequência de códigos; Ordem dos códigos; gráfico ou nuvem de Frequência de palavras; Mapa de relações</td>
+              <td>Gráfico de Frequências de códigos; Ordem dos códigos; gráfico ou nuvem de Frequências de palavras; rede e árvore de Combinações de palavras; Mapa de relações</td>
               <td>Imagem vetorial do gráfico ou do diagrama. Serve para editar em um programa de desenho.</td>
             </tr>
             <tr>

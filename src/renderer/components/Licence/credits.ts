@@ -33,6 +33,7 @@ export const LEXICAL_CREDITS: CreditRow[] = [
   { name: 'IRaMuTeQ', get role() { return t('labiia.credits.reinertMethodChdScriptsLemmatisation') }, licence: 'GPL' },
   { name: 'Snowball', get role() { return t('labiia.credits.stopwordListsPtEnEs') }, licence: 'BSD-3-Clause' },
   { name: 'OpLexicon', get role() { return t('labiia.credits.portuguesePolarityLexiconUsedBy') }, get licence() { return t('labiia.credits.academic') } },
+  { name: 'ElhPolar', get role() { return t('labiia.credits.spanishPolarityLexicon') }, licence: 'LGPLLR', get note() { return t('labiia.credits.elhpolarNote') } },
   {
     name: 'NRC Emotion Lexicon',
     get role() { return t('labiia.credits.emotionLexiconUsedByEmotions') },

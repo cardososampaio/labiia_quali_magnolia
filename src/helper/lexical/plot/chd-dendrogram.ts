@@ -7,6 +7,8 @@
  * (tree.nwk written by R). labiia_lex drew a tree rebuilt by Ward clustering
  * of the class profiles, which can join classes the CHD separated early.
  */
+import { labelsFor } from '../labels'
+import type { CorpusLanguage } from '../corpus/lexicon'
 import type { ChdDendrogramFigure } from '../../../renderer/models/lexical-figures'
 
 /** labiia_lex's class colours (chart_theme.CHD_CLASS_PALETTE): class k always gets colour k. */
@@ -42,7 +44,7 @@ export function chdDendrogram(
   sizes: number[],
   wordsOf: (cls: number) => string[],
   maxTerms = 18,
-  opts: { names?: string[]; bw?: boolean } = {}
+  opts: { names?: string[]; bw?: boolean; language?: CorpusLanguage } = {}
 ): ChdDendrogramFigure {
   const n = sizes.length
   const ids = Array.from({ length: n }, (_v, k) => k + 1).filter((k) => sizes[k - 1] > 0)
@@ -69,13 +71,13 @@ export function chdDendrogram(
   const limit = Math.max(1, Math.min(18, maxTerms))
   return {
     kind: 'chd-dendrogram',
-    title: 'Classificação Hierárquica Descendente (CHD)',
+    title: labelsFor(opts.language ?? 'pt').chd.title,
     figW: Math.max(11, 2.25 * order.length),
     figH: Math.max(8.8, 7.2 + Math.min(2.4, limit * 0.05)),
     dpi: 160,
     classes: order.map((k) => ({
       id: k,
-      name: opts.names?.[k - 1] ?? `classe ${k}`,
+      name: opts.names?.[k - 1] ?? labelsFor(opts.language ?? 'pt').chd.classOf(k),
       x: x.get(k)!,
       color: opts.bw ? '#4D4D4D' : CHD_CLASS_PALETTE[(k - 1) % CHD_CLASS_PALETTE.length],
       percent: (100 * sizes[k - 1]) / total,

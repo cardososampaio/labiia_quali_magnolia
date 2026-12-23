@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 /**
- * Takes the pictures of the user manual (manuais/imagens/) from the real
- * program, so the manual always shows the current screens in Portuguese.
+ * Takes the pictures of the user manual from the real program, so the
+ * manual always shows the current screens, in its own language:
+ * manuais/imagens (Portuguese), manuais/es/imagens and manuais/en/imagens.
  *
- *   node scripts/manual-shots/run.mjs [--skip-build]
+ *   node scripts/manual-shots/run.mjs [--skip-build] [pt] [es] [en]     default: the three
  *
  * Opens a development build on a made-up project (fixture.mjs) with a data
  * folder of its own, so a researcher's projects and settings are untouched.
@@ -18,9 +19,10 @@ import path from 'node:path'
 import { fixture } from './fixture.mjs'
 
 const ROOT = path.resolve(import.meta.dirname, '../..')
-const OUT = path.join(ROOT, 'manuais', 'imagens')
+const LANGUAGES = { pt: { locale: 'pt-BR', folder: '' }, es: { locale: 'es', folder: 'es' }, en: { locale: 'en', folder: 'en' } }
+const chosen = process.argv.slice(2).filter((a) => LANGUAGES[a])
+const only = process.argv.find((a) => a.startsWith('--only='))?.slice(7).split(',')
 const WORK = fs.mkdtempSync(path.join(os.tmpdir(), 'labiia-manual-'))
-const DATA = path.join(WORK, 'dados')
 const PORT = 9334
 const exe = process.platform === 'win32' ? '.exe' : ''
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -30,30 +32,73 @@ const portOpen = (port) => new Promise((resolve) => {
   s.on('error', () => resolve(false))
 })
 
-async function capture(name) {
+/** The words of the screen the walk looks for, as the program shows them. */
+function screenWords(language) {
+  const read = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, 'src/renderer/locales', f), 'utf8'))
+  const { locale } = LANGUAGES[language]
+  const base = read(`${locale}.json`)
+  const over = read(`labiia/${locale}.json`)
+  const word = (key) => {
+    const at = (o) => key.split('.').reduce((v, k) => v?.[k], o)
+    const v = at(over) ?? at(base)
+    if (typeof v !== 'string') throw new Error(`no text for ${key} in ${locale}`)
+    return v
+  }
+  return {
+    lexical: word('labiia.ribbon.tabLexical'), analyses: word('labiia.ribbon.tabAnalyses'), ai: word('labiia.ai.tab'),
+    query: word('queryBuilder.canvas'), codeFrequencies: word('tools.codeFrequencies.label'),
+    selectManually: word('labiia.itemPicker.selectManually').replace('…', ''), selectAll: word('labiia.itemPicker.selectAll'), ok: word('labiia.itemPicker.ok'),
+    diagnostics: word('labiia.diagnostics.title'), close: word('common.close')
+  }
+}
+
+async function capture(name, out) {
   const pages = await (await fetch(`http://127.0.0.1:${PORT}/json`)).json()
   const page = pages.find((p) => p.type === 'page')
   const ws = new WebSocket(page.webSocketDebuggerUrl)
   await new Promise((r) => (ws.onopen = r))
-  const reply = new Promise((r) => (ws.onmessage = (e) => r(JSON.parse(e.data))))
-  ws.send(JSON.stringify({ id: 1, method: 'Page.captureScreenshot', params: { format: 'png' } }))
-  fs.writeFileSync(path.join(OUT, `${name}.png`), Buffer.from((await reply).result.data, 'base64'))
+  let id = 0
+  const send = (method, params) => new Promise((resolve) => {
+    const mine = ++id
+    ws.addEventListener('message', (e) => { const m = JSON.parse(e.data); if (m.id === mine) resolve(m.result) })
+    ws.send(JSON.stringify({ id: mine, method, params }))
+  })
+  // The same number of pixels on every screen, so the manual's pictures
+  // keep one size and stay sharp when enlarged.
+  const { result } = await send('Runtime.evaluate', { expression: 'JSON.stringify([innerWidth, innerHeight, devicePixelRatio])', returnByValue: true })
+  const [width, height, ratio] = JSON.parse(result.value)
+  const { data } = await send('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, width, height, scale: 1.5 / ratio } })
+  fs.writeFileSync(path.join(out, `${name}.png`), Buffer.from(data, 'base64'))
   ws.close()
   console.log('  ' + name + '.png')
 }
 
 const targetDir = JSON.parse(execFileSync('cargo', ['metadata', '--format-version', '1', '--no-deps'], { cwd: ROOT, maxBuffer: 64 << 20 }).toString()).target_directory
 if (!process.argv.includes('--skip-build')) {
+  // The lexical figures come from the helper, which cargo only copies.
+  execFileSync('node', ['scripts/build-helper.mjs'], { cwd: ROOT, stdio: 'inherit' })
   execFileSync('cargo', ['build'], { cwd: path.join(ROOT, 'src-tauri'), stdio: 'inherit' })
   execFileSync('cargo', ['build', '--example', 'qdpx_tool', '-p', 'magnolia-core'], { cwd: ROOT, stdio: 'inherit' })
 }
-fs.mkdirSync(OUT, { recursive: true })
-fs.mkdirSync(DATA, { recursive: true })
-fs.writeFileSync(path.join(DATA, 'magnolia-preferences.json'), JSON.stringify({ userName: 'Pesquisadora', toolbarStyle: 'ribbon', language: 'pt-BR' }))
-const json = path.join(WORK, 'fixture.json')
-const project = path.join(WORK, 'Vida universitária.qdpx')
-fs.writeFileSync(json, JSON.stringify(fixture()))
-execFileSync(path.join(targetDir, 'debug', 'examples', `qdpx_tool${exe}`), ['write', json, project])
+/** A data folder, a project and a walk of the language's own. */
+function prepare(language) {
+  const { locale, folder } = LANGUAGES[language]
+  const work = path.join(WORK, language)
+  const data = path.join(work, 'dados')
+  const out = path.join(ROOT, 'manuais', folder, 'imagens')
+  fs.mkdirSync(data, { recursive: true })
+  fs.mkdirSync(out, { recursive: true })
+  const { data: contents, names } = fixture(language)
+  fs.writeFileSync(path.join(data, 'magnolia-preferences.json'), JSON.stringify({ userName: names.user, toolbarStyle: 'ribbon', language: locale }))
+  const json = path.join(work, 'fixture.json')
+  const project = path.join(work, `${names.project}.qdpx`)
+  fs.writeFileSync(json, JSON.stringify(contents))
+  execFileSync(path.join(targetDir, 'debug', 'examples', `qdpx_tool${exe}`), ['write', json, project])
+  const script = path.join(work, 'shots.js')
+  const words = { ...screenWords(language), firstInterview: names.firstInterview, firstCode: names.firstCode, folder: names.user.toLowerCase(), only: only ?? null }
+  fs.writeFileSync(script, `window.__manualWords = ${JSON.stringify(words)}\n${fs.readFileSync(path.join(import.meta.dirname, 'shots.js'), 'utf8')}`)
+  return { data, out, project, script }
+}
 
 let vite = null
 if (!(await portOpen(5173))) {
@@ -63,13 +108,16 @@ if (!(await portOpen(5173))) {
 
 let issues = 0
 try {
+ for (const language of chosen.length ? chosen : Object.keys(LANGUAGES)) {
+  const { data, out, project, script } = prepare(language)
+  console.log(language)
   await new Promise((resolve) => {
     const child = spawn(path.join(targetDir, 'debug', `magnolia${exe}`), [project], {
       env: {
         ...process.env,
-        MAGNOLIA_AUTOMATION: path.join(import.meta.dirname, 'shots.js'),
-        MAGNOLIA_AUTOMATION_DATA: DATA,
-        LABIIA_DATA_DIR: DATA,
+        MAGNOLIA_AUTOMATION: script,
+        MAGNOLIA_AUTOMATION_DATA: data,
+        LABIIA_DATA_DIR: data,
         WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PORT}`
       },
       stdio: ['ignore', 'ignore', 'pipe']
@@ -83,12 +131,14 @@ try {
       for (const line of parts) {
         const m = line.match(/\[automation\] (.*)/)
         if (!m) continue
-        if (m[1].startsWith('SHOT ')) await capture(m[1].slice(5).trim()).catch((e) => { issues++; console.log('  ISSUE picture: ' + e) })
+        if (m[1].startsWith('SHOT ')) await capture(m[1].slice(5).trim(), out).catch((e) => { issues++; console.log('  ISSUE picture: ' + e) })
         else if (m[1].startsWith('ISSUE')) { issues++; console.log('  ' + m[1]) }
       }
     })
     child.on('exit', () => { clearTimeout(timer); resolve() })
   })
+  await sleep(2000)
+ }
 } finally {
   if (vite) {
     try {
@@ -98,5 +148,5 @@ try {
   }
   fs.rmSync(WORK, { recursive: true, force: true })
 }
-console.log(issues ? `${issues} problem(s); see the lines above.` : `Pictures written to ${OUT}`)
+console.log(issues ? `${issues} problem(s); see the lines above.` : 'Pictures written to manuais')
 process.exit(issues ? 1 : 0)

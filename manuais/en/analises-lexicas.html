@@ -1,0 +1,1018 @@
+<!-- pagina: Lexical analyses -->
+      <h1>Lexical analyses</h1>
+      <p class="lead">Lexical analyses look at the words in your texts: which ones appear most, which ones go together, and how the texts group by vocabulary. They give you an overview that complements coding. They do not replace reading the passages.</p>
+
+      <div class="cuidado">
+        <strong>Before you start</strong>
+        <p>Five analyses need R, a free statistics program that has to be installed on your computer. The others run inside labiia_quali itself. See <a href="#r">Which analyses need R</a> and, if necessary, the page <a href="instalacao.html">Installation and R</a>.</p>
+        <p>Choose the <strong>corpus language</strong> before running any analysis. It determines how words are recognized.</p>
+      </div>
+
+      <h2>What lexical analysis is</h2>
+      <p>Lexical analysis studies the vocabulary of a set of texts by counting and comparing words. Instead of reading the texts one at a time, you let the program count the words and show patterns. It answers questions such as: Which words appear most? Which words tend to appear together in the same passage? Which groups of texts talk in a similar way?</p>
+      <p>Lexical analysis complements coding. When you code, you read, pick out the passages that matter, and mark them with codes. That work depends on your attention to each passage. Lexical analysis looks at everything at once and can show patterns that go unnoticed in reading, such as a vocabulary that appears only in one group of interviews. The two work well together: the analysis can suggest themes that you then check by reading the passages, and the coded passages themselves can be the corpus of the analysis (see <a href="#corpus">How the corpus is built</a>).</p>
+
+      <div class="dica">
+        <strong>Tip</strong>
+        <p>Treat each result as a lead. A very frequent word shows what people talk about, not what they think about it. The interpretation is always yours, and it gets stronger when you go back to the passages to check.</p>
+      </div>
+
+      <h2>Where these analyses come from</h2>
+      <p>The lexical analyses in labiia_quali come from labiia_lex, a program that brings together text analysis methods. Many of those methods, in turn, come from IRaMuTeQ, software well known among researchers in the humanities and social sciences. The classification of segments known as CHD follows Reinert’s method, which IRaMuTeQ uses. Other methods were added later, such as the Thematic Map, YAKE, and the emotion lexicon.</p>
+      <p>The methods were rebuilt inside labiia_quali from the publications that describe them. Authors and licenses are listed on the page <a href="sobre.html">About and credits</a>.</p>
+
+      <h2 id="r">Which analyses need R</h2>
+      <p>R is a free environment for statistics. Five analyses use it to produce their results: Word Cloud, Descending Hierarchical Classification (CHD), Similarity Analysis, LDA Topics, and Emotions. The rest run inside the program and need nothing else.</p>
+
+      <div class="tabela">
+        <table>
+          <caption>Which analyses use R</caption>
+          <thead>
+            <tr>
+              <th scope="col">Analysis</th>
+              <th scope="col">Group on the ribbon</th>
+              <th scope="col">Needs R?</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Word Cloud</td><td>Exploration</td><td>Yes</td></tr>
+            <tr><td>Word Tree</td><td>Exploration</td><td>No</td></tr>
+            <tr><td>Bigrams</td><td>Exploration</td><td>No</td></tr>
+            <tr><td>Trigrams</td><td>Exploration</td><td>No</td></tr>
+            <tr><td>Descending Hierarchical Classification (CHD)</td><td>Structure</td><td>Yes</td></tr>
+            <tr><td>Similarity Analysis</td><td>Structure</td><td>Yes</td></tr>
+            <tr><td>Text network</td><td>Structure</td><td>No</td></tr>
+            <tr><td>Thematic Map</td><td>Structure</td><td>No</td></tr>
+            <tr><td>LDA Topics</td><td>Structure</td><td>Yes</td></tr>
+            <tr><td>YAKE Keywords</td><td>Keywords and affect</td><td>No</td></tr>
+            <tr><td>Keyword Associations</td><td>Keywords and affect</td><td>No</td></tr>
+            <tr><td>Sentiment</td><td>Keywords and affect</td><td>No</td></tr>
+            <tr><td>Emotions</td><td>Keywords and affect</td><td>Yes</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>When you open an analysis that uses R, its tab shows the panel <strong>R for the lexical analyses</strong>. It tells you which R is in use, where it came from, and which packages (R libraries) are ready. If something is missing, the <span class="botao-ui f-lexicas">Run</span> button stays disabled until the problem is solved.</p>
+
+      <h3>If R or a package is missing</h3>
+
+      <p><strong>If R is not found.</strong> The panel says that R was not found on this computer and that the analyses that use it need R 4.0 or newer. You have three options:</p>
+      <ul>
+        <li>Click <span class="botao-ui f-lexicas">Download R</span> to open the official R page on CRAN. Install it, then click <span class="botao-ui f-lexicas">Look again</span>.</li>
+        <li>If R is already installed in another folder, click <span class="botao-ui f-lexicas">Choose where R is…</span>. Preferences opens: click <strong>Choose Rscript…</strong> there and select the file <code>Rscript.exe</code>, inside the R folder.</li>
+        <li>If you have more than one R, click <span class="botao-ui f-lexicas">Choose Rscript…</span> to say which one to use. labiia_quali uses the newest R installed, unless you choose another.</li>
+      </ul>
+
+      <p><strong>If R is too old.</strong> You see the message “This R is too old. The lexical analyses need R 4.0 or newer.” Install a newer version and look again.</p>
+
+      <p><strong>If a package is missing.</strong> The panel lists the missing packages. To install them:</p>
+
+      <ol class="passos">
+        <li>
+          <strong>Open the R panel</strong>
+          <p>In the analysis tab, find the list of missing packages under <strong>R for the lexical analyses</strong>.</p>
+        </li>
+        <li>
+          <strong>Click Install missing packages</strong>
+          <p>Click <span class="botao-ui f-lexicas">Install missing packages</span>.</p>
+        </li>
+        <li>
+          <strong>Confirm</strong>
+          <p>The program tells you it will download the packages from CRAN. This needs an internet connection and can take several minutes. The packages go into a labiia_quali folder and do not affect any other R projects you have.</p>
+        </li>
+        <li>
+          <strong>Wait and check</strong>
+          <p>When the installation ends, the <span class="botao-ui f-lexicas">Run</span> button is enabled. If it fails, the message asks you to check the internet connection. Try again later.</p>
+        </li>
+      </ol>
+
+      <div class="cuidado">
+        <strong>R has a time limit</strong>
+        <p>Each analysis that uses R has a maximum time. If it is exceeded, R is stopped and you see the message “R took longer than the time limit and was stopped. Try fewer documents or words.” The limits are 10 minutes for Word Cloud, Similarity Analysis, and Emotions, and 15 minutes for CHD and LDA Topics.</p>
+      </div>
+
+      <h2 id="corpus">How the corpus is built</h2>
+      <p>The <strong>corpus</strong> is the set of texts the analysis reads. You choose the documents, and the program prepares that material before counting any words. This section explains each step so you know exactly what is being counted.</p>
+
+      <h3>Source: documents or codes</h3>
+      <p>The screen of each analysis starts with <strong>What to analyse</strong>. There you choose the unit of text:</p>
+      <ul>
+        <li><strong>Documents</strong> (default). Each document you choose becomes one text.</li>
+        <li><strong>Codes</strong>. Each code you choose becomes <strong>a single text</strong> that brings together every passage marked with that code in the chosen documents. The results then compare the codes with one another.</li>
+      </ul>
+      <p>In Codes mode, the <strong>Codes</strong> block comes first:</p>
+      <ul>
+        <li>Click <span class="botao-ui f-lexicas">Choose codes…</span>. After the first choice, the button is called <span class="botao-ui f-lexicas">Change codes…</span>.</li>
+        <li>Each code you choose appears as a label with its number of passages, for example “3 passages.” To take a code off the list, click the × on its label.</li>
+        <li>The <strong>Include subcodes</strong> box is checked by default, so choosing a parent code also brings in the passages of its subcodes. The parent adds up its children’s passages. If you choose both a parent and one of its children, each becomes its own text.</li>
+      </ul>
+      <p>Below that comes <strong>Limit to documents (optional)</strong>, collapsed. It is the usual document selector. By default, all documents are included.</p>
+
+      <div class="cuidado">
+        <strong>A passage can count twice</strong>
+        <p>A passage marked with two of the chosen codes goes into the text of each one. So, in the analyses that look at the whole corpus (Word Cloud, Word Tree, Bigrams, Trigrams, Similarity Analysis, Keyword Associations, YAKE Keywords, Sentiment, and Emotions), that passage counts twice. Within a single code, the same passage counts only once. If the total looks larger than you expected, check whether some passages carry more than one of the chosen codes.</p>
+      </div>
+
+      <div class="dica">
+        <strong>Tip</strong>
+        <p>Use Codes mode to compare what was said about different topics. For example, choose only the code “Participation” and run a Word Cloud: the picture shows the vocabulary used in the passages on that topic, not in the whole document.</p>
+      </div>
+
+      <p>Some material is left out because it has no text:</p>
+      <ul>
+        <li><strong>Images and empty files</strong> are left out. The selection panel tells you and lists up to five names.</li>
+        <li><strong>Passages on an area of an image or PDF</strong> are also left out, with a notice when you run the analysis.</li>
+        <li><strong>Codes with no passage that has text</strong> (only image or PDF areas, or no passages in the chosen documents) are left out. The notice names each one.</li>
+        <li><strong>Surveys</strong>: only open-ended answers are included. Closed questions and headers are not running text and are left out.</li>
+      </ul>
+
+      <p>When you select documents, the panel shows “N documents · about M words.” The number of words is only an estimate to guide you. The final count comes after the corpus is prepared.</p>
+
+      <h3>Segments of about 40 words</h3>
+      <p>Many methods compare short passages rather than long texts. For that reason, the program cuts each text into <strong>segments</strong> of about 40 words. Where possible, the cut falls at the end of a sentence. A short text may become a single segment; a long one becomes several.</p>
+      <p>Only content words count toward the 40. Stopwords, such as articles and prepositions, stay in the segment, but the analyses do not read them. Segments are the basis of CHD, Similarity Analysis, and the Thematic Map.</p>
+      <p>In Codes mode, each passage is cut into segments separately. A segment never joins the end of one passage to the start of another, and bigrams and trigrams do not cross that boundary either.</p>
+
+      <h3>Corpus language</h3>
+      <p>Choose the language under <strong>Corpus language</strong>: <strong>Portuguese</strong>, <strong>English</strong>, or <strong>Spanish</strong>. A new analysis starts in the interface language. The language determines the dictionary that recognizes word forms, the list of stopwords, the Sentiment and Emotions lexicons, and the language of the titles and captions in figures and tables. The program does not translate anything. The texts must be in the language you choose.</p>
+      <p>In English and Spanish, dictionary lookup ignores accents. In Portuguese, it is exact.</p>
+
+      <div class="cuidado">
+        <strong>Choose the language before running</strong>
+        <p>With the wrong language, many words are not recognized and their forms are not grouped correctly. If you change the language after you have a result, the panel shows the notice “The documents or settings changed after this result. Run again to update it.” Click <span class="botao-ui f-lexicas">Run again</span>.</p>
+        <p><strong>Sentiment</strong> works in Portuguese and Spanish. See the section on that analysis.</p>
+      </div>
+
+      <h3>Lemmatization: joining the forms of a word</h3>
+      <p>Lemmatizing means replacing each word with its dictionary form, called the <strong>lemma</strong>. “Spoke,” “speaking,” and “speaks” become “speak.” With <strong>Use lemmas</strong> on (the default), the program counts those forms together instead of treating them as different words. That way, the frequency of a concept is not split among its inflected forms.</p>
+      <p>Each word is also given a part of speech, such as noun, verb, adjective, or adverb. Words from content classes (nouns, verbs, adjectives, adverbs, and words the program does not recognize) are the <strong>active forms</strong>. Articles, pronouns, prepositions, conjunctions, and numbers are supplementary: they stay in the text but are not counted when <strong>Active forms only</strong> is on, which is the default.</p>
+      <p>Some words are always supplementary, even when they are nouns or verbs: the stopwords and a few words from bibliographic references, such as “et,” “al,” “doi,” “http,” “retrieved,” and “pdf.”</p>
+
+      <div class="cuidado">
+        <strong>CHD always uses lemmas</strong>
+        <p>The CHD screen has no Use lemmas option. The analysis always works with lemmas and active forms.</p>
+      </div>
+
+      <h3>Stopwords</h3>
+      <p>Stopwords are function words, such as “the,” “of,” “to,” and “and,” that appear in almost every text and say little about the subject. The program has a list of stopwords for each language. Analyses that count only active forms do not read them.</p>
+      <p>If you see a stopword in a result, check that <strong>Active forms only</strong> is on. It is off only if you turned it off yourself.</p>
+
+      <h3>Multiword expressions</h3>
+      <p>Some expressions work as a single concept, such as “public policy” or “as opposed to.” When the program finds an expression from its built-in list, it joins the words with an underscore before the analysis, so the expression counts as one word. That list is very short: in English, it covers only contractions, such as “don’t.” Any other expression stays split into words unless you add it in Prepare corpus, described next.</p>
+
+      <h3 id="preparar-corpus">Prepare corpus: joining what the dictionary leaves apart</h3>
+      <p>The dictionary joins only the forms it knows. “Houses” becomes “house” because “houses” is in the dictionary. But a plural it does not list (“preprints,” “influencers”), a second spelling (“behaviour” next to “behavior”), or a synonym you consider the same thing (“teacher” and “professor”) is still counted separately. The <span class="botao-ui f-lexicas">Prepare corpus…</span> button, next to the corpus language, opens a window with four ways to join those words:</p>
+      <ul>
+        <li><strong>Plural and singular.</strong> A plural the dictionary does not list is counted as its singular, as long as that singular exists in the dictionary or in the corpus itself. The rules cover Portuguese (-ões, -ães, and -ãos → -ão, -ais → -al, -eis → -el, -óis → -ol, -is → -il, -ns → -m, -res, -zes, and -ses, -s), English (-ies → -y, -ves → -f, -es, -s), and Spanish (-ces → -z, -es, -s). Words that merely end in “s,” such as “bus” and “analysis,” stay as they are. Click <span class="botao-ui f-lexicas">See the plurals found</span> to see the list, and uncheck any pairs that are not a plural and its singular, such as acronyms (“cms” → “cm”).</li>
+        <li><strong>Close variants.</strong> Groups spellings of the same word, such as “behaviour” and “behavior,” or a typo. There are five methods, the same as in “Normalizar formas” in labiia_lex, which come from OpenRefine: same word without accents, same letter pairs, same letter triples, and up to 1 or 2 letters apart. Only words with 4 or more letters that appear at least twice are considered. Each group proposes the most frequent spelling; you choose the final form and accept the group. No group is applied on its own.</li>
+        <li><strong>Equivalences.</strong> Your own “replace → with” list, for example “teacher → professor” or “national health service → nhs.” You can type the pairs or import a .txt or .csv file with one pair per line (“teacher;professor”). The list can also be exported.</li>
+        <li><strong>Multiword expressions.</strong> <span class="botao-ui f-lexicas">Suggest expressions</span> looks for expressions of two or three words that appear at least 3 times, in at least 2 texts, and that do not start or end with a stopword. Suggestions are ranked by a score that takes into account how frequent and how rare the words are. Each expression you check becomes a single word: “public policy” → <code>public_policy</code>. You can also type an expression.</li>
+      </ul>
+      <p>Each of these has its own checkbox, and all of them are off by default. For them to take effect, also check <strong>Use the corpus preparation in this project</strong> and click <span class="botao-ui f-lexicas">Save</span>. Your choices are saved in the project file and apply to all its lexical analyses. Plurals are searched for again on every run, in the texts of that analysis.</p>
+      <p>The order is always the same: expressions, equivalences, variants, plurals, and finally the dictionary. If a word appears in more than one of them, the first one applies. Replacements also build on each other: a word corrected as a variant (“preprits” → “preprints”) can still be joined to its singular, and then it goes through the dictionary like any other word.</p>
+      <p>While the project’s preparation is on, each analysis shows the checkbox <strong>Use the corpus preparation</strong>, already checked. Uncheck it to run that analysis without the preparation and compare the results. The result records what was replaced, for example “Preparation: 33 plurals, 4 variants, 1 equivalences, 2 expressions.” If you change the preparation later, the result shows a notice that it needs to be run again.</p>
+
+      <div class="cuidado">
+        <strong>Describe the preparation in your methods section</strong>
+        <p>The preparation changes what is counted. So that someone else can redo the analysis, report which of these options you used, along with the equivalences and expressions you chose. Use the <span class="botao-ui f-lexicas">Export list…</span> button to keep a copy of the equivalences. Without the preparation, the results are the same as those of labiia_lex and of version 0.1.1.</p>
+      </div>
+
+      <div class="dica">
+        <strong>Two different words can look like variants</strong>
+        <p>“Policy” and “police,” “affect” and “effect,” or “causal” and “casual” are different words, but the variant methods may group them. Accept only the groups that really are the same word.</p>
+      </div>
+
+      <h3>Starred variables</h3>
+      <p>Each document can carry information about who or where it comes from: gender, region, interview round, date, and so on. That information is the <strong>characteristics</strong> and <strong>attributes</strong> you have already set up in the project. In the analysis they become <strong>starred variables</strong>, which begin with an asterisk and are used to compare groups.</p>
+      <p>The name of each variable is the attribute’s name followed by the characteristic’s value. For example, the attribute “Gender” with the characteristic “Female” becomes <code>*gender_female</code>. When a characteristic does not belong to any attribute, the variable starts with <code>*caracteristica_</code>. The document’s folder also becomes a variable, <code>*pasta_</code> followed by the folder name. (These prefixes are Portuguese for “characteristic” and “folder” and are the same in every language.) Names are simplified: no accents, no spaces, no punctuation, all lowercase. An attribute “Interview date” with the value “15/03/2024” (day first) becomes <code>*interviewdate_15032024</code>.</p>
+      <p>In Codes mode, each text gets a single variable, <code>*codigo_</code> followed by the name of the code. For example, the code “Health” becomes <code>*codigo_health</code>. Since each text is a code, this variable tells you which code the text came from. The text of a code does not carry the documents’ characteristics, attributes, or dates.</p>
+
+      <p>The variables are used for three things:</p>
+      <ul>
+        <li>In <strong>CHD</strong>, the table <strong>Variables per class</strong> shows which characteristics appear most in each class of text. In Codes mode, it shows the <code>*codigo_</code> variables: which code is most strongly represented in each class.</li>
+        <li>In <strong>CHD</strong>, the correspondence analysis also shows where the variables sit among the classes.</li>
+        <li>When an attribute is of type <strong>date</strong>, the document’s date feeds the <strong>timeline</strong> in Sentiment and LDA Topics. Documents without a date are left out of the timeline but stay in the analysis. Codes mode has no timeline, because a code’s text has no date.</li>
+      </ul>
+
+      <div class="cuidado">
+        <strong>Variables with few documents</strong>
+        <p>A characteristic that appears in only two or three documents gives a weak comparison. Before drawing conclusions from a variable, check how many documents it covers.</p>
+      </div>
+
+      <h3>Order of the documents</h3>
+      <p>Texts are sorted by document name, ignoring case. The order in which you imported the files does not matter. CHD, LDA Topics, the Thematic Map, and YAKE may change slightly with this order. If the order of the documents matters to you, start the file names with numbers, such as “01_interview” and “02_interview”.</p>
+
+      <h2>How to run an analysis</h2>
+      <p>The steps below apply to all the analyses. The sections on each analysis give the details.</p>
+
+      <ol class="passos">
+        <li>
+          <strong>Open the Lexical analyses tab</strong>
+          <p>Click the <span class="botao-ui f-lexicas">Lexical analyses</span> tab on the ribbon. The analyses appear in three groups: Exploration, Structure, and Keywords and affect.</p>
+        </li>
+        <li>
+          <strong>Choose the analysis</strong>
+          <p>Click its button, for example <span class="botao-ui f-lexicas">Word Cloud</span>. Each analysis opens in its own tab.</p>
+        </li>
+        <li>
+          <strong>Choose what to analyze</strong>
+          <p>Under <strong>What to analyse</strong>, leave <strong>Documents</strong> or choose <strong>Codes</strong>. In Codes mode, click <span class="botao-ui f-lexicas">Choose codes…</span> and pick the codes.</p>
+        </li>
+        <li>
+          <strong>Select the documents</strong>
+          <p>Click <span class="botao-ui f-lexicas">Select Documents</span> and check the ones to include. You can filter by source, characteristic, attribute, folder, and file type. In Codes mode, this selector is under <strong>Limit to documents (optional)</strong>.</p>
+        </li>
+        <li>
+          <strong>Confirm the language</strong>
+          <p>Under <strong>Corpus language</strong>, choose Portuguese, English, or Spanish. Do this before running.</p>
+        </li>
+        <li>
+          <strong>Adjust the settings, if you need to</strong>
+          <p>The default values are fine to start with. The main settings are on the screen. Those under <strong>More settings</strong> are collapsed. To put everything back to the defaults, click <span class="botao-ui f-lexicas">Restore defaults</span>.</p>
+        </li>
+        <li>
+          <strong>Check the R panel</strong>
+          <p>For analyses that use R, see whether the panel <strong>R for the lexical analyses</strong> shows that everything is ready. If not, follow the instructions in <a href="#r">Which analyses need R</a>.</p>
+        </li>
+        <li>
+          <strong>Run it</strong>
+          <p>Click <span class="botao-ui f-lexicas">Run</span>. While it runs, the program shows what it is doing: “Starting the test…,” “Preparing the corpus,” “Drawing the result in R…,” or “Running the test….” You can stop it with <span class="botao-ui f-lexicas">Cancel</span>.</p>
+        </li>
+        <li>
+          <strong>Save the analysis</strong>
+          <p>Click <span class="botao-ui f-lexicas">Save Analysis</span> and give it a name. The analysis then appears in the list of saved analyses, together with its result. If you change something later, click <span class="botao-ui f-lexicas">Update Analysis</span>. To undo the changes and go back to the last saved version, click <span class="botao-ui f-lexicas">Discard Changes</span>.</p>
+        </li>
+      </ol>
+
+      <div class="dica">
+        <strong>Tip</strong>
+        <p>The first run on a set of documents can take a few minutes, because the program has to prepare the corpus. The prepared corpus is kept. The next time you use the same documents and settings, the preparation is immediate.</p>
+      </div>
+
+      <div class="cuidado">
+        <strong>Errors and technical details</strong>
+        <p>When something goes wrong, the program shows a message in plain language and suggests what to do. If the problem came from R, the button <strong>Details from R</strong> also appears, with the technical text. Keep that text if you ask for help.</p>
+      </div>
+
+      <h2>How to read the results panel</h2>
+      <p>After a run, the result appears below the settings, with the date and time it was produced. The panel always follows this order: the corpus summary, then the figures, then the tables.</p>
+
+      <h3>The corpus summary</h3>
+      <p>The summary has five numbers. They tell you the size of the material that was read.</p>
+      <div class="tabela">
+        <table>
+          <caption>Numbers in the corpus summary</caption>
+          <thead>
+            <tr>
+              <th scope="col">Number</th>
+              <th scope="col">What it means</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Texts</td><td>How many texts were included: the documents or codes you chose, depending on the mode.</td></tr>
+            <tr><td>Text segments</td><td>How many pieces of about 40 words were made from the texts.</td></tr>
+            <tr><td>Occurrences</td><td>How many words were read in total, counting every repetition.</td></tr>
+            <tr><td>Forms</td><td>How many different words appear.</td></tr>
+            <tr><td>Hapax</td><td>How many words appear only once in the corpus.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Zooming and moving the figures</h3>
+      <p>Figures can be large. By default, a figure opens in <span class="botao-ui f-lexicas">Fit to window</span>, with the whole picture visible. To zoom in or out:</p>
+      <ul>
+        <li>Use the <strong>−</strong> and <strong>+</strong> buttons. Each click moves to the next size, in steps of 10% up to 500%.</li>
+        <li>Click <span class="botao-ui f-lexicas">100%</span> to see the figure at its actual size.</li>
+        <li>Hold <kbd>Ctrl</kbd> and turn the mouse wheel to zoom in and out.</li>
+        <li>When the enlarged figure goes beyond the visible area, <strong>drag it with the mouse</strong> (or with the middle button) to see other parts. You can drag only when the figure does not fit on the screen.</li>
+      </ul>
+      <p>Right after you drag, the program ignores the next click on the figure, so you do not change anything by accident when you release the mouse.</p>
+
+      <h3>Exporting figures and tables</h3>
+      <p>Each type of result has its own export format:</p>
+      <div class="tabela">
+        <table>
+          <caption>Export formats</caption>
+          <thead>
+            <tr>
+              <th scope="col">Type of result</th>
+              <th scope="col">Button</th>
+              <th scope="col">Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Figures drawn by the program (networks, trees, bars, maps, timeline, dendrogram)</td><td><span class="botao-ui f-lexicas">Export PNG</span> and <span class="botao-ui f-lexicas">Export SVG</span></td><td>The SVG carries its font with it, so the text does not change when you open it on another computer.</td></tr>
+            <tr><td>Images from R (word cloud, similarity graph, emotions, LDA Topics, and the CHD dendrogram and correspondence analysis)</td><td><span class="botao-ui f-lexicas">Export PNG</span></td><td>Exports the image as R drew it.</td></tr>
+            <tr><td>Tables</td><td><span class="botao-ui f-lexicas">Export CSV</span></td><td>Uses semicolons as separators. The screen shows only 30 rows; the file has all of them.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="cuidado">
+        <strong>Files with no export button</strong>
+        <p>Some supporting files, such as the version of the corpus colored by class and the table of segments per class, are kept with the saved analysis, inside the project. The tab has no button to export them. For the results you can export, use the buttons described above.</p>
+      </div>
+
+      <h2>Exploration</h2>
+      <p>The analyses in this group show the vocabulary directly: what appears, in what order, and next to what. They are a good starting point for any corpus.</p>
+
+      <h3><span class="botao-ui f-lexicas">Word Cloud</span></h3>
+      <h4>What it does</h4>
+      <p>Shows the most frequent words in the corpus as a cloud. The more often a word appears, the larger it is. This analysis uses R.</p>
+      <figure class="tela">
+        <img src="imagens/nuvem-de-palavras.png" alt="Word cloud: the larger the word, the more often it appears in the corpus." loading="lazy">
+        <figcaption>Word cloud: the larger the word, the more often it appears in the corpus.</figcaption>
+      </figure>
+      <h4>When to use it</h4>
+      <p>At the start of a study, to get to know the general vocabulary. It can also illustrate a report with a quick picture, as long as you include the frequency table with it.</p>
+      <h4>How to read the result</h4>
+      <p>The figure shows the words in the cloud. The table that comes with it lists each word with its frequency. When you cite a number in your text, use the table, not the size of the word in the figure. The colors and positions of the words are purely decorative.</p>
+      <h4>Main settings</h4>
+      <div class="tabela">
+        <table>
+          <caption>Word Cloud settings</caption>
+          <thead>
+            <tr>
+              <th scope="col">Name on screen</th>
+              <th scope="col">Default</th>
+              <th scope="col">Effect</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Maximum words</td><td>100</td><td>How many words go into the cloud (10 to 2000).</td></tr>
+            <tr><td>Minimum frequency</td><td>3</td><td>A word must appear at least this many times to be included (1 to 1000).</td></tr>
+            <tr><td>Colour scheme</td><td>Dark2</td><td>Color palette used for the words: Dark2, Set1, Set2, Paired, or Pastel1.</td></tr>
+            <tr><td>Cloud shape</td><td>Square</td><td>Overall outline of the cloud: square, cardioid, diamond, two kinds of triangle, pentagon, or star.</td></tr>
+            <tr><td>Eccentricity (under More settings)</td><td>Medium (0.65)</td><td>How elongated the cloud is: low, medium, or high.</td></tr>
+            <tr><td>Use lemmas (under More settings)</td><td>On</td><td>Joins the inflected forms of a word under its dictionary form.</td></tr>
+            <tr><td>Active forms only (under More settings)</td><td>On</td><td>Counts only nouns, verbs, adjectives, adverbs, and unknown words.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h4>Interpreting with care</h4>
+      <div class="cuidado">
+        <strong>Cautions</strong>
+        <ul>
+          <li>The cloud shows frequency, not meaning. A large word may simply be repeated a lot without being important for your question.</li>
+          <li>General terms from the subject itself tend to dominate the picture. They show what the study is about; they are not a finding. Read the table to see the rest of the vocabulary.</li>
+          <li>The cloud does not show relationships between words or differences between groups. For those, see Similarity Analysis or CHD.</li>
+        </ul>
+      </div>
+
+      <h3><span class="botao-ui f-lexicas">Word Tree</span></h3>
+      <h4>What it does</h4>
+      <p>Shows, as a tree, the words that come before and after a central word. The columns on the left show what comes before; those on the right, what comes after. Each branch is a sequence of words that repeats in the corpus. This analysis does not use R.</p>
+      <h4>When to use it</h4>
+      <p>To see how a word is actually used: which expressions it appears in and which words tend to go with it. For example, to find out what people say before and after the word “school.”</p>
+      <h4>How to read the result</h4>
+      <p>Start at the central word and follow the branches. The branches with the most repetitions are the most common sequences. The <strong>Branches</strong> table lists each branch with its frequency, which makes comparison easier. If you do not enter a central word, the program uses the most frequent word in the corpus.</p>
+      <h4>Main settings</h4>
+      <div class="tabela">
+        <table>
+          <caption>Word Tree settings</caption>
+          <thead>
+            <tr>
+              <th scope="col">Name on screen</th>
+              <th scope="col">Default</th>
+              <th scope="col">Effect</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Word</td><td>Empty (the most frequent)</td><td>The central word of the tree. Write it as it appears in the dictionary, for example “school,” not “schools.”</td></tr>
+            <tr><td>Depth</td><td>4 (1 to 8)</td><td>How many words the tree shows on each side of the central word.</td></tr>
+            <tr><td>Maximum branches</td><td>120 (20 to 500)</td><td>How many branches the tree includes.</td></tr>
+            <tr><td>Minimum branch frequency</td><td>2 (1 to 100)</td><td>Branches repeated fewer times than this are left out.</td></tr>
+            <tr><td>Minimum frequency (under More settings)</td><td>3 (1 to 1000)</td><td>Infrequent words are left out of the corpus before the tree is built.</td></tr>
+            <tr><td>Use lemmas (under More settings)</td><td>On</td><td>Groups the inflected forms of a word.</td></tr>
+            <tr><td>Active forms only (under More settings)</td><td>On</td><td>Uses only content words in the branches.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h4>Interpreting with care</h4>
+      <div class="cuidado">
+        <strong>Cautions</strong>
+        <ul>
+          <li>The tree shows exact sequences of words. A different wording can end up on another branch, which is why using lemmas helps.</li>
+          <li>If you see a message that the word does not appear in the segments, check the spelling, lower the minimum frequency, or uncheck Active forms only.</li>
+          <li>If the branches fall below the minimum branch frequency, choose another word or lower that value.</li>
+        </ul>
+      </div>
+
+      <h3><span class="botao-ui f-lexicas">Bigrams</span></h3>
+      <h4>What it does</h4>
+      <p>Shows, as a network, pairs of words that appear one right after the other. Each link is a pair, and the network shows which words combine with the most others. This analysis does not use R.</p>
+      <h4>When to use it</h4>
+      <p>To find expressions that repeat in the corpus, such as “mental health” or “public policy,” and to check whether a pair of words makes sense as an expression.</p>
+      <h4>How to read the result</h4>
+      <p>Each link is a pair of words, and the number shows how many times it appears. Words with many links are the ones that combine most with others. The <strong>Bigrams</strong> table lists the pairs by frequency.</p>
+      <h4>Main settings</h4>
+      <div class="tabela">
+        <table>
+          <caption>Bigrams settings</caption>
+          <thead>
+            <tr>
+              <th scope="col">Name on screen</th>
+              <th scope="col">Default</th>
+              <th scope="col">Effect</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Minimum pair frequency</td><td>2 (1 to 1000)</td><td>The pair must appear at least this many times to be in the network.</td></tr>
+            <tr><td>Maximum links</td><td>120 (10 to 1000)</td><td>How many links the network shows. More links make a denser figure.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h4>Interpreting with care</h4>
+      <div class="cuidado">
+        <strong>Cautions</strong>
+        <ul>
+          <li>High frequency does not guarantee a fixed expression. Pairs such as “years ago” or “good thing” are common in any text. Check the meaning in the passages before treating a pair as a concept.</li>
+          <li>Pairs do not cross the boundary of a segment. A word at the end of one segment is not linked to the first word of the next.</li>
+        </ul>
+      </div>
+
+      <h3><span class="botao-ui f-lexicas">Trigrams</span></h3>
+      <h4>What it does</h4>
+      <p>The same idea as Bigrams, but with sequences of three consecutive words. This analysis does not use R.</p>
+      <h4>When to use it</h4>
+      <p>To find longer expressions, such as “public health system” or “higher education policy.” Trigrams show more specific expressions than pairs do.</p>
+      <h4>How to read the result</h4>
+      <p>The network links the words in the most repeated sequences, and the <strong>Trigrams</strong> table lists each sequence with its frequency. A three-word sequence appears only if it is repeated, so with a small corpus the table may be empty or have few rows.</p>
+      <h4>Main settings</h4>
+      <div class="tabela">
+        <table>
+          <caption>Trigrams settings</caption>
+          <thead>
+            <tr>
+              <th scope="col">Name on screen</th>
+              <th scope="col">Default</th>
+              <th scope="col">Effect</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Minimum sequence frequency</td><td>2 (1 to 1000)</td><td>The sequence must appear at least this many times to be in the network.</td></tr>
+            <tr><td>Maximum links</td><td>120 (10 to 1000)</td><td>How many links the network shows.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h4>Interpreting with care</h4>
+      <div class="cuidado">
+        <strong>Cautions</strong>
+        <ul>
+          <li>Trigrams are rare in a small corpus. If the figure is empty, use more documents or try Bigrams instead.</li>
+          <li>A repeated sequence is not necessarily an expression with a technical meaning. Check it against the passages.</li>
+        </ul>
+      </div>
+
+      <h2>Structure</h2>
+      <p>The analyses in this group look for how the material is organized: groups of passages, networks of words, and themes. They need more text to work well and call for more care in reading.</p>
+
+      <h3><span class="botao-ui f-lexicas">Descending Hierarchical Classification</span> (CHD, the Reinert method)</h3>
+      <h4>What it does</h4>
+      <p>Divides the text segments into <strong>classes</strong>: groups of passages that use similar vocabulary. Each class usually suggests a theme, and the analysis shows which words define it. The method was proposed by Reinert and is the one IRaMuTeQ uses. The program and this manual call it CHD for short, from its name in Portuguese and French. This analysis uses R.</p>
+      <figure class="tela">
+        <img src="imagens/chd.png" alt="CHD: the dendrogram separates the text segments into vocabulary classes, with the percentage of segments in each class." loading="lazy">
+        <figcaption>CHD: the dendrogram separates the text segments into vocabulary classes, with the percentage of segments in each class.</figcaption>
+      </figure>
+      <h4>When to use it</h4>
+      <p>To find the main blocks of discourse in a corpus, such as the themes that come up in the interviews. It is also useful when you have set up attributes and want to see how different groups of people talk.</p>
+      <h4>How to read the result</h4>
+      <ul>
+        <li><strong>Classes.</strong> The table shows how many segments each class has, relative to the whole corpus.</li>
+        <li><strong>Dendrogram.</strong> A tree-shaped figure that shows how the classes were divided. Classes joined lower in the tree are more alike.</li>
+        <li><strong>Class profiles.</strong> For each class, the table lists the most characteristic words with their <strong>chi-square</strong> (Chi²). The higher the Chi², the more strongly the word is tied to that class. A value above 3.84 usually indicates an association with p below 0.05, which means it is unlikely to be due to chance.</li>
+        <li><strong>Antiprofiles.</strong> The words that appear little or not at all in each class. They help you understand what the class is not.</li>
+        <li><strong>Typical segments.</strong> The actual passages that best represent each class. This is the strongest evidence for naming a class. Read them before deciding what the class means.</li>
+        <li><strong>Correspondence analysis (AFC).</strong> A figure that places the classes and the words on a plane. The closer two classes are, the more similar their vocabulary.</li>
+        <li><strong>Variables per class.</strong> Appears when the documents have attributes or characteristics. The table shows which variables are concentrated in each class. In Codes mode, the variables are <code>*codigo_</code> (for example, <code>*codigo_health</code>), and the table shows which code is most strongly represented in each class.</li>
+        <li><strong>Robustness.</strong> Appears when the Robustness check option is on. See the settings below.</li>
+      </ul>
+
+      <h4>Main settings</h4>
+      <div class="tabela">
+        <table>
+          <caption>CHD settings</caption>
+          <thead>
+            <tr>
+              <th scope="col">Name on screen</th>
+              <th scope="col">Default</th>
+              <th scope="col">Effect</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Number of terminal classes (phase 1)</td><td>5 (2 to 10)</td><td>How many final classes the analysis should produce. More classes divide the corpus into smaller groups.</td></tr>
+            <tr><td>Minimum frequency</td><td>3 (minimum 3)</td><td>A word must appear at least this many times to be used in the classification.</td></tr>
+            <tr><td>Classification</td><td>Simple on text segments</td><td>Simple on text segments: each segment goes into a class. Simple on texts: classifies whole texts. Double on text segments: uses two segment sizes, for a more detailed division.</td></tr>
+            <tr><td>Segment size 1 (double) (under More settings)</td><td>12 (4 to 100)</td><td>Size of the first segment in Double mode.</td></tr>
+            <tr><td>Segment size 2 (double) (under More settings)</td><td>14 (4 to 100)</td><td>Size of the second segment in Double mode.</td></tr>
+            <tr><td>Minimum segments per class (under More settings)</td><td>0 (automatic)</td><td>Classes smaller than this number are dissolved. With 0, the program decides.</td></tr>
+            <tr><td>Maximum active forms (under More settings)</td><td>20000 (100 to 100000)</td><td>How many active words the analysis considers.</td></tr>
+            <tr><td>Black and white (under More settings)</td><td>Off</td><td>Draws the figures in shades of gray, useful for printing.</td></tr>
+            <tr><td>Robustness check (under More settings)</td><td>Off</td><td>Repeats the classification with other numbers of classes and frequencies and measures how far the results agree. Makes the analysis slower.</td></tr>
+            <tr><td>Class names (under More settings)</td><td>Empty</td><td>Give each class a name, separated by commas. The names are used only if there is one for every class.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="dica">
+        <strong>Tip on the robustness check</strong>
+        <p>It measures the agreement between classifications with the adjusted Rand index. A value near 1 means the classifications agree closely. A value near 0 means they agree about as much as they would by chance. Use the check when you are going to report a result, to show that it holds up.</p>
+      </div>
+
+      <h4>Interpreting with care</h4>
+      <div class="cuidado">
+        <strong>Cautions</strong>
+        <ul>
+          <li><strong>There is no right number of classes.</strong> Try nearby values (for example, 4, 5, and 6) and see which classes persist. Choose what makes sense and holds up when you read the typical segments.</li>
+          <li><strong>Naming a class is your interpretation.</strong> Justify the name with actual passages, not just with the list of words.</li>
+          <li><strong>Check how many segments were classified.</strong> If a large part of the corpus was left out, the result represents only part of the material.</li>
+          <li><strong>A small corpus gives errors or unstable results.</strong> If there are too few segments or active words, the message suggests more documents or a lower minimum frequency.</li>
+          <li><strong>The order of the classes can change</strong> between runs. Compare classes by their content, not by their number.</li>
+          <li><strong>When you report it</strong>, state the classification chosen, the number of classes requested and obtained, the minimum frequency, and the number of segments classified.</li>
+        </ul>
+      </div>
+
+      <h3><span class="botao-ui f-lexicas">Similarity Analysis</span></h3>
+      <h4>What it does</h4>
+      <p>Draws a network of words that appear together in the same segments. Each word is a point, and each line means that two words often appear together. The analysis also identifies groups of words more closely linked to one another, called communities. This analysis uses R.</p>
+      <h4>When to use it</h4>
+      <p>To see the structure of a discourse: which words hold the subject together, which ones the subtopics are organized around, and which are more isolated.</p>
+      <h4>How to read the result</h4>
+      <ul>
+        <li><strong>Words and links.</strong> A link indicates co-occurrence: the two words often appear in the same segment.</li>
+        <li><strong>Maximum tree.</strong> When it is on, the figure shows only the strongest links that connect all the words, which makes it easier to read.</li>
+        <li><strong>Communities and halos.</strong> Communities are groups of words more closely linked to one another than to the rest. With the halo on, each community is surrounded by a color.</li>
+        <li><strong>Position.</strong> The distance between two words in the drawing has no statistical meaning. What matters is the links: which word is connected to which.</li>
+      </ul>
+
+      <h4>Main settings</h4>
+      <div class="tabela">
+        <table>
+          <caption>Similarity Analysis settings</caption>
+          <thead>
+            <tr>
+              <th scope="col">Name on screen</th>
+              <th scope="col">Default</th>
+              <th scope="col">Effect</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Maximum words</td><td>200 (10 to 300)</td><td>How many words appear in the network. With a large corpus, lower it to keep the figure readable.</td></tr>
+            <tr><td>Minimum frequency</td><td>3 (1 to 1000)</td><td>Infrequent words are left out of the network.</td></tr>
+            <tr><td>Index</td><td>Co-occurrence</td><td>How the strength of a link is measured. The default counts the segments in which both words appear. Other indexes, such as Jaccard and Dice, correct for the frequency of each word.</td></tr>
+            <tr><td>Coloured communities</td><td>Off</td><td>Off: the words are black, as in IRaMuTeQ. The communities are calculated in the same way; the color is only visual.</td></tr>
+            <tr><td>Halo</td><td>Off</td><td>On: shows a colored area around each community.</td></tr>
+            <tr><td>Layout (under More settings)</td><td>Fruchterman-Reingold (sna)</td><td>How the words are spread out in the drawing. It changes the look, not the numbers.</td></tr>
+            <tr><td>Maximum tree (under More settings)</td><td>On</td><td>Shows only the strongest links that connect the network.</td></tr>
+            <tr><td>Use lemmas (under More settings)</td><td>On</td><td>Groups the inflected forms of a word.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>Interpreting with care</h4>
+      <div class="cuidado">
+        <strong>Cautions</strong>
+        <ul>
+          <li>A link shows that the words appear together, not that one causes the other.</li>
+          <li>The word at the center of the network is the one most linked to the others. That does not make it the most important for your argument.</li>
+          <li>When you report it, state the index you used. Different indexes can highlight different words.</li>
+        </ul>
+      </div>
+
+      <h3><span class="botao-ui f-lexicas">Text network</span></h3>
+      <h4>What it does</h4>
+      <p>Draws the network of words that appear near one another in the text, in the style of Gephi graphs: hundreds of words, sized by the strength of their links, over a web of lines colored by community. It is the text network from labiia_lex, with no need for Gephi or R.</p>
+      <figure class="tela">
+        <img src="imagens/rede-textual.png" alt="Text network: words that appear together are linked, and each color marks a community of words." loading="lazy">
+        <figcaption>Text network: words that appear together are linked, and each color marks a community of words.</figcaption>
+      </figure>
+      <h4>When to use it</h4>
+      <p>To see the vocabulary of a corpus and how it groups in a single view: which words are central, which groups of words go together, and which words act as bridges between groups.</p>
+      <h4>How to read the result</h4>
+      <ul>
+        <li><strong>Link.</strong> Two words are linked when they appear within five content words of each other, inside a segment. The weight of the link is the number of times this happens.</li>
+        <li><strong>Word size.</strong> It grows with strength: the sum of the weights of the word’s links.</li>
+        <li><strong>Colors.</strong> Each color is a community (Louvain method): words more closely linked to one another than to the rest. The buttons above the drawing show and hide each community.</li>
+        <li><strong>Position.</strong> The drawing is made with ForceAtlas2, the same algorithm Gephi uses: closely linked words end up near each other. The exact distance has no statistical value.</li>
+      </ul>
+      <h4>What you can do in the drawing</h4>
+      <ul>
+        <li>Turn the mouse wheel to zoom, or use the percentage zoom on the toolbar (− and +, or type a value and press Enter; 100% shows the whole network). Drag the background to move around. Drag a word to move it.</li>
+        <li>Hover over a word to show only its links. Click it to open a panel with its metrics, its strongest links, and the segments where it appears, with the word highlighted.</li>
+        <li><span class="botao-ui f-lexicas">Find a word</span> highlights the words that contain the text you type.</li>
+        <li>The slider <em>Links with at least N co-occurrences</em> hides the weaker links in the drawing. The network and its metrics do not change.</li>
+        <li><span class="botao-ui f-lexicas">Continue layout</span> resumes ForceAtlas2 from the current positions; <span class="botao-ui f-lexicas">Spread words</span> separates overlapping words; <span class="botao-ui f-lexicas">Fit to view</span> frames the network.</li>
+        <li>The positions you change are kept with the analysis when you save or update it.</li>
+        <li>You can export the drawing as PNG and SVG, and the tables of words and links as CSV. The GEXF file opens in Gephi with the communities, metrics, and positions.</li>
+      </ul>
+      <h4>Style and network</h4>
+      <p>The <span class="botao-ui f-lexicas">Style and network</span> button opens a panel with four tabs. Every change shows at once, is saved with the analysis, and appears in the exports.</p>
+      <ul>
+        <li><strong>Appearance.</strong> Color palette (Gephi, pastel, color-blind safe, shades of gray) and the color of each community; link color (the first word’s, a mix of both, or gray), thickness, and strength; white or dark background; word size by strength, frequency, degree, betweenness, or eigenvector, with a smallest and largest size; word color; how many words have a label; cutting long words.</li>
+        <li><strong>Filters.</strong> Only words within a range of a measure; only a word’s neighborhood, up to 3 steps away; only the densest core (words with at least N links among those that remain); only the largest connected group. Filters hide words in the drawing; the metrics do not change.</li>
+        <li><strong>Layout.</strong> ForceAtlas2’s gravity, scaling, slow down, strong gravity, LinLog, dissuade hubs, and prevent overlap. If you change a setting while the layout is running, it restarts with the new setting. In a word’s panel, <span class="botao-ui f-lexicas">Pin in place</span> keeps the layout from moving it (the word is underlined).</li>
+        <li><strong>Communities.</strong> Recompute the communities with another Louvain resolution, name each community, and merge one community into another. In a word’s panel, you can move it to another community. When the communities are no longer those of the analysis, the screen tells you and shows the new modularity, and the exports record the communities as they are shown.</li>
+      </ul>
+      <p><span class="botao-ui f-lexicas">Restore default style</span> goes back to the initial look. The <span class="botao-ui f-lexicas">GEXF</span> and <span class="botao-ui f-lexicas">CSV</span> buttons export the network as it is on the screen, with its colors, community names, and positions.</p>
+
+      <h4>Main settings</h4>
+      <div class="tabela">
+        <table>
+          <caption>Text network settings</caption>
+          <thead>
+            <tr><th scope="col">Name on screen</th><th scope="col">Default</th><th scope="col">Effect</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Automatic selection by corpus size</td><td>On</td><td>Chooses the minimum frequency, the minimum co-occurrence, up to 450 words, and the layout strength from the size of the corpus, as labiia_lex does. While it is on, those fields are grayed out.</td></tr>
+            <tr><td>Minimum frequency</td><td>3</td><td>Less frequent words are left out.</td></tr>
+            <tr><td>Minimum co-occurrence</td><td>1</td><td>How many times two words must appear near each other to be linked.</td></tr>
+            <tr><td>Maximum words</td><td>300</td><td>The strongest words are kept.</td></tr>
+            <tr><td>Community resolution (under More settings)</td><td>1.0</td><td>Higher values give more, smaller communities.</td></tr>
+            <tr><td>Maximum tree (under More settings)</td><td>Off</td><td>Shows only the strongest links that connect the network (only when automatic selection is off).</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h4>Differences from labiia_lex</h4>
+      <p>The words, links, and communities are the same as in labiia_lex for the same corpus. There are two corrections. The weight of a link is the actual number of co-occurrences (labiia_lex counted each pair twice, and the thresholds were converted so that the network stays the same). And betweenness and closeness treat strongly linked words as closer (distance = 1 ÷ weight). The drawing is equivalent, not identical.</p>
+      <h4>Interpreting with care</h4>
+      <div class="cuidado">
+        <strong>Cautions</strong>
+        <ul>
+          <li>Appearing nearby is not the same as having the same meaning. Read the segments before drawing conclusions.</li>
+          <li>The communities depend on the resolution. When you report them, state the resolution, the minimum co-occurrence, and the number of words.</li>
+        </ul>
+      </div>
+
+      <h3><span class="botao-ui f-lexicas">Thematic Map</span></h3>
+      <h4>What it does</h4>
+      <p>Groups words into <strong>themes</strong>, which are communities of linked words, and places the themes in a diagram. The diagram compares the themes on two axes: how connected each theme is to the others and how cohesive it is internally. This analysis follows the method of Aria and Cuccurullo and does not use R.</p>
+      <h4>When to use it</h4>
+      <p>To get an overall map of the themes in a corpus and their relative positions. It is useful for comparing two corpora, as long as the settings are the same for both.</p>
+      <h4>How to read the result</h4>
+      <p>The result has three parts:</p>
+      <ul>
+        <li><strong>Network of expressions.</strong> Shows the words linked to one another, with colors indicating each word’s theme.</li>
+        <li><strong>Strategic map.</strong> Each bubble is a theme. The horizontal axis is <strong>centrality</strong>: how connected the theme is to other themes. The vertical axis is <strong>density</strong>: how cohesive the theme is internally. The size of the bubble shows the theme’s frequency.</li>
+        <li><strong>Tables.</strong> <em>Themes</em> lists the words in each theme. <em>Documents per theme</em> shows which documents each theme appears in. In Codes mode, that table lists the codes, because each text is a code. <em>Representative segments</em> gives actual passages for each theme.</li>
+      </ul>
+
+      <p>The themes on the map fall into four areas:</p>
+      <div class="tabela">
+        <table>
+          <caption>Areas of the strategic map</caption>
+          <thead>
+            <tr>
+              <th scope="col">Area</th>
+              <th scope="col">Centrality</th>
+              <th scope="col">Density</th>
+              <th scope="col">How to read it</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Motor themes</td><td>High</td><td>High</td><td>Central, well-developed themes. They tend to organize the discourse.</td></tr>
+            <tr><td>Basic themes</td><td>High</td><td>Low</td><td>Central themes with little internal development. They work as a general foundation.</td></tr>
+            <tr><td>Specialized themes</td><td>Low</td><td>High</td><td>Well-developed themes with few connections to the others. They deal with more specific matters.</td></tr>
+            <tr><td>Peripheral themes</td><td>Low</td><td>Low</td><td>Themes with little centrality and little development. They may be marginal topics or topics still taking shape.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="cuidado">
+        <strong>The map shows one moment</strong>
+        <p>The map does not say whether a theme is growing or fading. To claim that, compare two periods, each with its own map and the same settings. A peripheral theme is not always unimportant: it may be the very topic your research wants to highlight.</p>
+      </div>
+
+      <h4>Main settings</h4>
+      <div class="tabela">
+        <table>
+          <caption>Thematic Map settings</caption>
+          <thead>
+            <tr>
+              <th scope="col">Name on screen</th>
+              <th scope="col">Default</th>
+              <th scope="col">Effect</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Maximum words in the network</td><td>120 (20 to 500)</td><td>How many words go into the network before the themes are formed.</td></tr>
+            <tr><td>Maximum links</td><td>160 (20 to 2000)</td><td>How many links the network shows.</td></tr>
+            <tr><td>Minimum frequency</td><td>2 (1 to 1000)</td><td>Infrequent words are left out.</td></tr>
+            <tr><td>Minimum co-occurrences (under More settings)</td><td>2 (1 to 100)</td><td>How many times two words must appear together to form a link.</td></tr>
+            <tr><td>Maximum terms (under More settings)</td><td>300 (50 to 5000)</td><td>How many terms the program considers in total.</td></tr>
+            <tr><td>Community resolution (under More settings)</td><td>0.5 (0.1 to 3)</td><td>Lower values put more words in each theme; higher values create more, smaller themes.</td></tr>
+            <tr><td>Words in each theme name (under More settings)</td><td>2 (1 to 3)</td><td>How many words to use in the name of each theme.</td></tr>
+            <tr><td>Minimum theme frequency (per 1,000 segments) (under More settings)</td><td>5 (0 to 100)</td><td>Themes whose words appear less often than this, per thousand segments, are left out.</td></tr>
+            <tr><td>Use lemmas (under More settings)</td><td>On</td><td>Groups the inflected forms of a word.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>Interpreting with care</h4>
+      <div class="cuidado">
+        <strong>Cautions</strong>
+        <ul>
+          <li>The number of themes depends on the resolution. When you report it, state the value you used.</li>
+          <li>Each theme’s name is made from the strongest words in the group. It is only a starting label; the interpretation is yours and needs passages to support it.</li>
+          <li>The order of the documents can change the result.</li>
+        </ul>
+      </div>
+
+      <h3><span class="botao-ui f-lexicas">LDA Topics</span></h3>
+      <h4>What it does</h4>
+      <p>Looks for a number of <strong>topics</strong> that you choose. Each topic is a list of words that tend to appear together, and each document is a mixture of those topics in different proportions. The method is called LDA (latent Dirichlet allocation). This analysis uses R.</p>
+      <h4>When to use it</h4>
+      <p>To see which subjects appear in the corpus and in what proportion each document combines them, without defining the categories beforehand. It works best with many documents.</p>
+      <h4>How to read the result</h4>
+      <ul>
+        <li><strong>Topic distribution.</strong> Shows how much of each topic there is in the corpus as a whole.</li>
+        <li><strong>Top terms per topic.</strong> The most likely words in each topic. Use them to think of a name for the topic, and check the texts before deciding.</li>
+        <li><strong>Document-topic heatmap.</strong> Each row is a document and each column is a topic. Stronger colors mean the topic weighs more in that document. The <em>Topics per document</em> table gives the same values as numbers. In Codes mode, each row is a code rather than a document.</li>
+        <li><strong>Intertopic distance map.</strong> Shows the topics as points on a plane. Points that are closer together have more similar vocabulary. It appears when there are two or more topics.</li>
+        <li><strong>Timeline.</strong> Appears when the documents have dates. Shows how the proportion of the topics changes over time. It does not appear in Codes mode.</li>
+      </ul>
+
+      <h4>Worked example: comparing the codes “Health” and “Education”</h4>
+      <ol class="passos">
+        <li>
+          <strong>Choose the codes</strong>
+          <p>Under <strong>What to analyse</strong>, choose <strong>Codes</strong>. Click <span class="botao-ui f-lexicas">Choose codes…</span>, check “Health” and “Education,” and look at the number of passages on their labels.</p>
+        </li>
+        <li>
+          <strong>Set the number of topics</strong>
+          <p>With only two texts, the model has little information. Use a small number, such as 2 or 3, in the <strong>Number of topics</strong> field.</p>
+        </li>
+        <li>
+          <strong>Run it and read the table</strong>
+          <p>In the <em>Topics per document</em> table and in the heatmap, each row is a code: one for “Health” and one for “Education.” If a topic has a high weight in “Health” and a low one in “Education,” it is more characteristic of the first code.</p>
+        </li>
+        <li>
+          <strong>Check the passages</strong>
+          <p>Read some “Health” and “Education” passages in the documents and see whether the name you gave the topic makes sense in practice. There is no timeline in this mode.</p>
+        </li>
+      </ol>
+
+      <h4>Main settings</h4>
+      <div class="tabela">
+        <table>
+          <caption>LDA Topics settings</caption>
+          <thead>
+            <tr>
+              <th scope="col">Name on screen</th>
+              <th scope="col">Default</th>
+              <th scope="col">Effect</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Number of topics</td><td>6 (2 to 50)</td><td>How many topics the model should find. This is the most important choice in this analysis.</td></tr>
+            <tr><td>Method</td><td>VEM</td><td>How the model is estimated: VEM or Gibbs. VEM is the default and is usually faster.</td></tr>
+            <tr><td>Minimum frequency</td><td>2 (1 to 1000)</td><td>Infrequent words are left out.</td></tr>
+            <tr><td>Maximum terms</td><td>2000 (100 to 20000)</td><td>The maximum number of words that go into the model.</td></tr>
+            <tr><td>Suggest the number of topics</td><td>Off</td><td>Tries several numbers of topics, between the smallest and largest set under More settings, and keeps a comparison table. The final model still uses the number you chose.</td></tr>
+            <tr><td>Seed (under More settings)</td><td>42</td><td>Fixes the random starting point. With the same seed and the same data, you get the same result.</td></tr>
+            <tr><td>Iterations (under More settings)</td><td>500</td><td>How many rounds of fitting the model goes through (VEM method). More rounds take longer.</td></tr>
+            <tr><td>Gibbs burn-in, Gibbs iterations, and Gibbs thinning (under More settings)</td><td>1000, 1000, and 100</td><td>Settings for the Gibbs method, used only when it is selected.</td></tr>
+            <tr><td>Smallest number of topics tried and Largest number of topics tried (under More settings)</td><td>2 and 12</td><td>Range of numbers tried when Suggest the number of topics is on.</td></tr>
+            <tr><td>Use lemmas (under More settings)</td><td>On</td><td>Groups the inflected forms of a word.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>Interpreting with care</h4>
+      <div class="cuidado">
+        <strong>Cautions</strong>
+        <ul>
+          <li>The result changes with the number of topics, with the seed, and with the corpus itself. Try a few values (for example, 4, 6, and 8) and see which set makes the most sense for your material.</li>
+          <li>To repeat a result, keep the seed. Change the seed to see whether the topics hold up.</li>
+          <li>Naming a topic is interpretation. Justify the name with the top words and with passages from the documents that best represent it.</li>
+          <li>With a small corpus, the model can give an error or produce unstable topics. It needs at least two documents and two terms.</li>
+          <li>Without dates in the documents, there is no timeline.</li>
+        </ul>
+      </div>
+
+      <h2>Keywords and affect</h2>
+      <p>This group brings together analyses that highlight important terms, associations between words, and the tone or emotions in the texts. The last two, Sentiment and Emotions, call for the most caution, because they read isolated words and miss irony and negation.</p>
+
+      <h3><span class="botao-ui f-lexicas">YAKE Keywords</span></h3>
+      <h4>What it does</h4>
+      <p>Lists the most important expressions in the corpus, with one, two, or three words. The YAKE method calculates the importance of each expression from the way its words appear in the text, without a subject dictionary or prior training. This analysis does not use R.</p>
+      <h4>When to use it</h4>
+      <p>To get a quick summary of the terms in a set of texts, or to suggest keywords for material you will present in an article or report.</p>
+      <h4>How to read the result</h4>
+      <p>The table lists the expressions from most to least relevant. It shows the expression, the YAKE score, the relevance, the frequency, and the number of segments the expression appears in.</p>
+      <div class="cuidado">
+        <strong>Watch the score</strong>
+        <p>In YAKE, the score runs the opposite way from what you might expect: <strong>the lower the score, the more relevant the expression</strong>.</p>
+      </div>
+
+      <h4>Main settings</h4>
+      <div class="tabela">
+        <table>
+          <caption>YAKE Keywords settings</caption>
+          <thead>
+            <tr>
+              <th scope="col">Name on screen</th>
+              <th scope="col">Default</th>
+              <th scope="col">Effect</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Number of expressions</td><td>50 (5 to 500)</td><td>How many expressions appear in the result.</td></tr>
+            <tr><td>Smallest expression (words)</td><td>1 (1 to 3)</td><td>Minimum length, in words, of the expressions listed.</td></tr>
+            <tr><td>Largest expression (words)</td><td>3 (1 to 3)</td><td>Maximum length, in words, of the expressions listed.</td></tr>
+            <tr><td>Minimum frequency (under More settings)</td><td>1 (1 to 100)</td><td>The expression must appear at least this many times.</td></tr>
+            <tr><td>Duplicate threshold (under More settings)</td><td>0.9 (0.1 to 1)</td><td>Expressions too similar to a better-ranked one are dropped from the list. A lower value removes more repetitions.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>Interpreting with care</h4>
+      <div class="cuidado">
+        <strong>Cautions</strong>
+        <ul>
+          <li>Expressions of two or three words usually say more than a single word. Use them as a starting point.</li>
+          <li>Very short texts give unreliable keywords.</li>
+          <li>YAKE does not compare groups. For that, use Keyword Associations or CHD.</li>
+        </ul>
+      </div>
+
+      <h3><span class="botao-ui f-lexicas">Keyword Associations</span></h3>
+      <h4>What it does</h4>
+      <p>For each keyword you choose, shows the words that appear with it more often than expected by chance. The calculation uses log-likelihood (G²), a statistical measure of association. This analysis does not use R.</p>
+      <h4>When to use it</h4>
+      <p>To understand the context of a concept: which words it tends to appear with and how they are organized.</p>
+      <h4>How to read the result</h4>
+      <ul>
+        <li><strong>Bar chart.</strong> Shows the words associated with each keyword. The longer the bar, the stronger the association.</li>
+        <li><strong>Radial chart.</strong> The keyword is at the center, with the associated words around it. The closer to the center, the stronger the association.</li>
+        <li><strong>Associations table.</strong> Gives each word’s rank, the log-likelihood, the number of segments in which the two words appear together, and the percentage of the keyword’s segments in which that happens. A G² above 3.84 usually indicates p below 0.05, and above 10.83, p below 0.001.</li>
+        <li><strong>Examples table.</strong> Gives up to two passages for each pair of words. Read them to confirm what the association means.</li>
+      </ul>
+
+      <h4>Main settings</h4>
+      <div class="tabela">
+        <table>
+          <caption>Keyword Associations settings</caption>
+          <thead>
+            <tr>
+              <th scope="col">Name on screen</th>
+              <th scope="col">Default</th>
+              <th scope="col">Effect</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Keywords</td><td>Empty (the 4 most frequent)</td><td>The words to analyze. Enter up to six, separated by commas, in their dictionary form (“school” instead of “schools”).</td></tr>
+            <tr><td>Associations per keyword</td><td>12 (3 to 50)</td><td>How many associated words to show for each keyword.</td></tr>
+            <tr><td>Minimum co-occurrences</td><td>3 (1 to 100)</td><td>How many times the two words must appear together to count as an association.</td></tr>
+            <tr><td>Minimum frequency (under More settings)</td><td>2 (1 to 1000)</td><td>Infrequent words are left out.</td></tr>
+            <tr><td>Use lemmas (under More settings)</td><td>On</td><td>Groups the inflected forms of a word.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>Interpreting with care</h4>
+      <div class="cuidado">
+        <strong>Cautions</strong>
+        <ul>
+          <li>Association is neither cause nor agreement. Two words that go together may be in sentences of criticism, praise, or doubt.</li>
+          <li>Keywords that are rare in the corpus give few reliable associations.</li>
+          <li>If none of the keywords is in the vocabulary, the program shows which ones you asked for. Check the spelling and the dictionary form.</li>
+        </ul>
+      </div>
+
+      <h3><span class="botao-ui f-afeto">Sentiment</span></h3>
+      <h4>What it does</h4>
+      <p>Counts the positive, negative, and neutral words in each document, based on a lexicon (a list of words whose tone is already defined): OpLexicon for Portuguese or ElhPolar for Spanish. It then shows the overall distribution. This analysis does not use R.</p>
+      <div class="cuidado">
+        <strong>What changes in Spanish and in English</strong>
+        <p>The Spanish lexicon has only positive and negative words, so results in Spanish have no neutral words. Regional words, such as “chévere,” “chido,” or “laburo,” may not be recognized. Do not compare the numbers of a Portuguese corpus with those of a Spanish one: the lexicons are different. Sentiment does not work in English yet; use Emotions.</p>
+      </div>
+      <h4>When to use it</h4>
+      <p>To get a general indicator of the tone of a set of texts in Portuguese or Spanish. You can compare interviews from two rounds, for example, if the documents have dates, because the timeline then shows the change.</p>
+      <h4>How to read the result</h4>
+      <ul>
+        <li><strong>Distribution chart.</strong> Shows how many times positive, negative, and neutral words appear in the corpus. It counts words, not documents.</li>
+        <li><strong>Distribution table.</strong> Gives the same numbers as a table.</li>
+        <li><strong>Words with polarity table.</strong> Lists the most frequent words and the polarity the lexicon gives each one. Read this table before drawing conclusions: it shows exactly which words shaped the result.</li>
+        <li><strong>Timeline.</strong> Appears when the documents have dates. Shows how the tone changes over time. It does not appear in Codes mode.</li>
+      </ul>
+
+      <h4>Main settings</h4>
+      <div class="tabela">
+        <table>
+          <caption>Sentiment settings</caption>
+          <thead>
+            <tr>
+              <th scope="col">Name on screen</th>
+              <th scope="col">Default</th>
+              <th scope="col">Effect</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Words listed</td><td>25 (10 to 200)</td><td>How many words appear in the Words with polarity table.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>Interpreting with care</h4>
+      <div class="cuidado">
+        <strong>Cautions</strong>
+        <ul>
+          <li>The analysis does not understand negation or irony. In the Spanish sentence “no me gustó” (“I didn’t like it”), for example, “gustó” may be counted as positive.</li>
+          <li>For specific emotions, such as fear or anger, use the Emotions analysis.</li>
+          <li>Always check the table of words. A word that is counted many times but does not have the expected meaning in your context can distort the result.</li>
+        </ul>
+      </div>
+
+      <h3><span class="botao-ui f-afeto">Emotions</span></h3>
+      <h4>What it does</h4>
+      <p>Counts words linked to eight basic emotions (anger, anticipation, disgust, fear, joy, sadness, surprise, and trust) and two polarities (positive and negative). It uses the NRC lexicon, by Mohammad and Turney. This analysis uses R and has no settings of its own.</p>
+      <h4>When to use it</h4>
+      <p>To see the emotional profile of the discourse: whether a set of texts has more fear than trust, for example, or whether joy appears more in one group than in another.</p>
+      <h4>How to read the result</h4>
+      <ul>
+        <li><strong>Bar chart.</strong> Shows the count for each of the eight emotions.</li>
+        <li><strong>Radar.</strong> Shows the overall shape of the emotion profile, which makes it easier to compare two groups at a glance.</li>
+        <li><strong>Polarity chart.</strong> Shows the balance between positive and negative words.</li>
+        <li><strong>Emotions table.</strong> Gives the numbers for each emotion.</li>
+      </ul>
+      <p>Compare <strong>proportions</strong>, not absolute counts. A long text has more words and therefore higher counts.</p>
+
+      <div class="dica">
+        <strong>Tip</strong>
+        <p>The language chosen under <strong>Corpus language</strong> determines which version of the NRC lexicon is used: Portuguese, English, or Spanish.</p>
+      </div>
+
+      <h4>Interpreting with care</h4>
+      <div class="cuidado">
+        <strong>Cautions</strong>
+        <ul>
+          <li>The analysis counts isolated words. It misses irony and negation, as in “not good.”</li>
+          <li>Technical words can be given an emotion that does not fit the context. “Risk,” for example, may be counted as fear. Check which words had the most influence on the result.</li>
+          <li>The NRC lexicon is free for research and teaching. If you intend to use it commercially, you need a license from the National Research Council Canada.</li>
+        </ul>
+      </div>
+
+      <h2>Which analysis to use for which research question</h2>
+      <p>Use this table as a starting point. It is almost always worth combining two or more analyses and reading the passages before you conclude anything.</p>
+
+      <div class="tabela">
+        <table>
+          <caption>Research questions and suggested analyses</caption>
+          <thead>
+            <tr>
+              <th scope="col">Research question</th>
+              <th scope="col">Suggested analyses</th>
+              <th scope="col">Why</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Which words appear most in my corpus?</td><td>Word Cloud, Bigrams</td><td>They give an overview of the vocabulary.</td></tr>
+            <tr><td>In what context does a word appear?</td><td>Word Tree, Keyword Associations</td><td>Word Tree shows what comes before and after; Keyword Associations shows which words it goes with, and the Examples table gives passages.</td></tr>
+            <tr><td>Which expressions repeat and deserve attention?</td><td>Bigrams, Trigrams, YAKE Keywords</td><td>Repeated pairs and sequences, plus key expressions.</td></tr>
+            <tr><td>What are the main blocks of discourse?</td><td>Descending Hierarchical Classification (CHD)</td><td>Groups the segments by similar vocabulary and shows typical passages for each class.</td></tr>
+            <tr><td>How are the words organized into subtopics?</td><td>Similarity Analysis</td><td>Shows the co-occurrence network and the groups of most closely linked words.</td></tr>
+            <tr><td>Which themes appear, and which are central?</td><td>Thematic Map</td><td>Shows the themes and sorts them into motor, basic, specialized, and peripheral.</td></tr>
+            <tr><td>Which subjects does each document combine?</td><td>LDA Topics</td><td>Shows each document as a mixture of topics, in proportions.</td></tr>
+            <tr><td>Do different groups talk differently?</td><td>CHD with variables (the Variables per class table); repeat the analyses above with only the documents of each group</td><td>Compares how present each characteristic is in the classes, and lets you compare groups separately.</td></tr>
+            <tr><td>What is the overall tone of the texts?</td><td>Sentiment</td><td>Counts positive, negative, and neutral words (in Spanish, only positive and negative).</td></tr>
+            <tr><td>Which emotions appear in the texts?</td><td>Emotions</td><td>Shows the profile of the eight emotions and the polarity.</td></tr>
+            <tr><td>How do the tone or the topics change over time?</td><td>Sentiment and LDA Topics, with the timeline</td><td>The timeline depends on date attributes in the documents. It does not appear in Codes mode.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>General cautions</h2>
+      <p>These cautions apply to all the lexical analyses.</p>
+
+      <div class="cuidado">
+        <strong>Sentiment in Portuguese and Spanish</strong>
+        <p>Sentiment does not run in English. Use the Emotions analysis, which has lexicons for all three languages.</p>
+      </div>
+
+      <div class="cuidado">
+        <strong>NRC lexicon</strong>
+        <p>The lexicon used by the Emotions analysis is free for research and teaching. Commercial use requires a license from the National Research Council Canada.</p>
+      </div>
+
+      <div class="cuidado">
+        <strong>The order of the documents affects some results</strong>
+        <p>CHD, LDA Topics, the Thematic Map, and YAKE depend on the order of the texts, which is alphabetical by name. If the order matters for your reading, put numbers at the start of the file names.</p>
+      </div>
+
+      <div class="cuidado">
+        <strong>A small corpus gives unstable results</strong>
+        <p>With few documents, a small change in a setting can change the result a lot, and some analyses (CHD, LDA Topics, and the Thematic Map) may give an error. When possible, use a larger corpus and check your reading against the passages.</p>
+      </div>
+
+      <div class="cuidado">
+        <strong>Language and results</strong>
+        <p>With the wrong language, the program recognizes words poorly. Confirm the language before each new analysis.</p>
+      </div>
+
+      <h3>When you report an analysis</h3>
+      <p>So that someone else can understand and repeat your result, state:</p>
+      <ul>
+        <li>the corpus language, the mode (documents or codes), the number of documents or codes chosen, and the number of segments;</li>
+        <li>the settings you changed from the default, especially the number of classes or topics, the resolution, the index, and the minimum frequency;</li>
+        <li>what was left out (documents without text, for example) and, for CHD, how many classes were requested and how many were obtained.</li>
+      </ul>

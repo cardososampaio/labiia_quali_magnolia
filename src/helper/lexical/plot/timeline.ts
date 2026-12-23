@@ -6,6 +6,8 @@
  */
 import type { TimelineFigure } from '../../../renderer/models/lexical-figures'
 import { ggplotHue } from './colors'
+import { labelsFor } from '../labels'
+import type { CorpusLanguage } from '../corpus/lexicon'
 
 /** Days since 1970-01-01; a year or a month is placed on its first day. */
 export function dateDays(date: string): number {
@@ -13,12 +15,12 @@ export function dateDays(date: string): number {
   return Math.round(Date.UTC(Number(y), Number(m) - 1, Number(d)) / 86_400_000)
 }
 
-/** Date in the Brazilian order: 15/03/2024, 03/2024 or 2024. */
-export function dateLabel(date: string): string {
-  return date.split('-').reverse().join('/')
+/** Date as written in Brazil and Latin America: 15/03/2024, 03/2024 or 2024; year first in English, where day and month could be confused. */
+export function dateLabel(date: string, language: CorpusLanguage = 'pt'): string {
+  return language === 'en' ? date : date.split('-').reverse().join('/')
 }
 
-const SENTIMENTS = ['Positivo', 'Negativa', 'Neutro'] as const
+type Sentiment = 'Positivo' | 'Negativa' | 'Neutro'
 const SENTIMENT_COLORS = { Positivo: '#00BA38', Negativa: '#F8766D', Neutro: '#6B7280' }
 
 /**
@@ -26,9 +28,12 @@ const SENTIMENT_COLORS = { Positivo: '#00BA38', Negativa: '#F8766D', Neutro: '#6
  * date (labiia_lex's "Sentimentos ao Longo do Tempo"). Null without dates.
  */
 export function sentimentTimeline(
-  perUnit: Record<(typeof SENTIMENTS)[number], number>[],
-  dates: (string | undefined)[]
+  perUnit: Record<Sentiment, number>[],
+  dates: (string | undefined)[],
+  language: CorpusLanguage = 'pt',
+  SENTIMENTS: readonly Sentiment[] = ['Positivo', 'Negativa', 'Neutro']
 ): { figure: TimelineFigure; rows: [string, string, number, number][] } | null {
+  const L = labelsFor(language).sentiment
   const byDate = new Map<string, Record<string, number>>()
   perUnit.forEach((c, u) => {
     const d = dates[u]
@@ -44,20 +49,20 @@ export function sentimentTimeline(
     const total = c.Positivo + c.Negativa + c.Neutro || 1
     return (c[s] / total) * 100
   }
-  const rows: [string, string, number, number][] = days.flatMap((d) => SENTIMENTS.map((s) => [d, s, byDate.get(d)![s], pct(d, s)] as [string, string, number, number]))
+  const rows: [string, string, number, number][] = days.flatMap((d) => SENTIMENTS.map((s) => [d, L[s], byDate.get(d)![s], pct(d, s)] as [string, string, number, number]))
   return {
     rows,
     figure: {
       kind: 'timeline',
-      title: 'Sentimentos ao Longo do Tempo',
-      ylabel: 'Porcentagem por data',
+      title: L.timelineTitle,
+      ylabel: L.timelineY,
       // create_figure(max(8.5, 1100/125), max(5, 700/130)), saved at 160 dpi; autofmt_xdate leaves 20% below.
       figW: Math.max(8.5, 1100 / 125),
       figH: Math.max(5, 700 / 130),
       dpi: 160,
       box: [0.125, 0.9, 0.2, 0.88],
-      dates: days.map((d) => ({ x: dateDays(d), label: dateLabel(d) })),
-      series: SENTIMENTS.map((s) => ({ label: s, color: SENTIMENT_COLORS[s], values: days.map((d) => pct(d, s)) })),
+      dates: days.map((d) => ({ x: dateDays(d), label: dateLabel(d, language) })),
+      series: SENTIMENTS.map((s) => ({ label: L[s], color: SENTIMENT_COLORS[s], values: days.map((d) => pct(d, s)) })),
       lineWidth: 1.7,
       markerSize: 3.8,
       ylim: [0, 100],
@@ -68,7 +73,8 @@ export function sentimentTimeline(
 }
 
 /** Mean P(topic | document) of the documents of each date (labiia_lex's "Evolução Média dos Tópicos no Tempo"). */
-export function ldaTimeline(gamma: number[][], dates: (string | undefined)[]): { figure: TimelineFigure; rows: (string | number)[][] } | null {
+export function ldaTimeline(gamma: number[][], dates: (string | undefined)[], language: CorpusLanguage = 'pt'): { figure: TimelineFigure; rows: (string | number)[][] } | null {
+  const L = labelsFor(language).lda
   const k = gamma[0]?.length ?? 0
   const sums = new Map<string, number[]>()
   const counts = new Map<string, number>()
@@ -88,14 +94,14 @@ export function ldaTimeline(gamma: number[][], dates: (string | undefined)[]): {
     rows: days.map((d) => [d, counts.get(d)!, ...mean(d)]),
     figure: {
       kind: 'timeline',
-      title: 'Evolução Média dos Tópicos no Tempo',
-      xlabel: 'Data',
-      ylabel: 'Probabilidade Média P(T|D)',
+      title: L.timelineTitle,
+      xlabel: L.timelineX,
+      ylabel: L.timelineY,
       figW: 10,
       figH: 6,
       dpi: 120,
       box: [0.125, 0.9, 0.18, 0.93],
-      dates: days.map((d) => ({ x: dateDays(d), label: dateLabel(d) })),
+      dates: days.map((d) => ({ x: dateDays(d), label: dateLabel(d, language) })),
       series: Array.from({ length: k }, (_v, t) => ({ label: `T${t + 1}`, color: colors[t], values: days.map((d) => mean(d)[t]) })),
       lineWidth: 1.5,
       markerSize: 4,

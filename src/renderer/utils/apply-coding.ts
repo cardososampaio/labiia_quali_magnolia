@@ -148,7 +148,7 @@ export function inVivoCodeName(text: string): string {
   const clean = text
     .replace(/\s+/g, ' ')
     .trim()
-    .replace(/^[\s"'“”‘’«».,;:!?()[\]{}—–-]+|[\s"'“”‘’«».,;:!?()[\]{}—–-]+$/g, '')
+    .replace(/^[\s"'“”‘’«».,;:!?¡¿()[\]{}—–-]+|[\s"'“”‘’«».,;:!?¡¿()[\]{}—–-]+$/g, '')
   if (clean.length <= IN_VIVO_MAX) return clean
   const cut = clean.slice(0, IN_VIVO_MAX - 1)
   const lastSpace = cut.lastIndexOf(' ')

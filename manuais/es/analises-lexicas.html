@@ -1,0 +1,1018 @@
+<!-- pagina: Análisis léxicos -->
+      <h1>Análisis léxicos</h1>
+      <p class="lead">Los análisis léxicos se fijan en las palabras de tus textos: cuáles aparecen más, cuáles van juntas y cómo se agrupan los textos según su vocabulario. Dan una lectura de conjunto que complementa la codificación. No reemplazan la lectura de los fragmentos.</p>
+
+      <div class="cuidado">
+        <strong>Antes de empezar</strong>
+        <p>Cinco análisis necesitan R, un programa gratuito de estadística que debe estar instalado en tu computadora. Los demás se ejecutan dentro del propio labiia_quali. Consulta la sección <a href="#r">Qué análisis necesitan R</a> y, si hace falta, la página <a href="instalacao.html">Instalación y R</a>.</p>
+        <p>Elige el <strong>idioma del corpus</strong> antes de ejecutar cualquier análisis. De él depende cómo se reconocen las palabras.</p>
+      </div>
+
+      <h2>Qué es el análisis léxico</h2>
+      <p>El análisis léxico estudia el vocabulario de un conjunto de textos mediante conteos y comparaciones. En lugar de leer los textos uno por uno, dejas que el programa cuente las palabras y muestre patrones. Responde preguntas como estas: ¿qué palabras aparecen más?, ¿cuáles suelen aparecer juntas en el mismo fragmento?, ¿qué grupos de textos hablan de manera parecida?</p>
+      <p>El análisis léxico complementa la codificación. Al codificar, lees, eliges los fragmentos que importan y los marcas con códigos. Ese trabajo depende de tu mirada sobre cada fragmento. El análisis léxico mira todo el conjunto a la vez y puede mostrar patrones que pasan inadvertidos en la lectura, como un vocabulario que solo aparece en un grupo de entrevistas. Por eso los dos caminos se complementan: el análisis puede sugerir temas que después compruebas leyendo los fragmentos, y los propios fragmentos codificados pueden formar el corpus del análisis (consulta <a href="#corpus">Cómo se arma el corpus</a>).</p>
+
+      <div class="dica">
+        <strong>Consejo</strong>
+        <p>Toma cada resultado como una pista. Una palabra muy frecuente muestra de qué se habla, no qué se piensa del asunto. La interpretación siempre es tuya, y gana fuerza cuando vuelves a los fragmentos para comprobarla.</p>
+      </div>
+
+      <h2>De dónde vienen estos análisis</h2>
+      <p>Los análisis léxicos de labiia_quali vienen de labiia_lex, un programa que reúne métodos de análisis de texto. A su vez, muchos de esos métodos vienen de IRaMuTeQ, un software conocido en las ciencias humanas y sociales. La clasificación de segmentos llamada CHD sigue el método de Reinert, el que usa IRaMuTeQ. Otros métodos se agregaron después, como el Mapa temático, YAKE y el léxico de emociones.</p>
+      <p>Los métodos se rehicieron dentro de labiia_quali a partir de las publicaciones de cada uno. Los nombres de los autores y las licencias están en la página <a href="sobre.html">Acerca del programa y créditos</a>.</p>
+
+      <h2 id="r">Qué análisis necesitan R</h2>
+      <p>R es un entorno gratuito de estadística. Cinco análisis dibujan sus resultados con él: Nube de palabras, CHD, Similitud, Tópicos LDA y Emociones. Los demás se ejecutan dentro del programa y no necesitan nada más.</p>
+
+      <div class="tabela">
+        <table>
+          <caption>Qué análisis usan R</caption>
+          <thead>
+            <tr>
+              <th scope="col">Análisis</th>
+              <th scope="col">Grupo en la cinta</th>
+              <th scope="col">¿Necesita R?</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Nube de palabras</td><td>Exploración</td><td>Sí</td></tr>
+            <tr><td>Árbol de palabras</td><td>Exploración</td><td>No</td></tr>
+            <tr><td>Bigramas</td><td>Exploración</td><td>No</td></tr>
+            <tr><td>Trigramas</td><td>Exploración</td><td>No</td></tr>
+            <tr><td>CHD</td><td>Estructura</td><td>Sí</td></tr>
+            <tr><td>Similitud</td><td>Estructura</td><td>Sí</td></tr>
+            <tr><td>Red textual</td><td>Estructura</td><td>No</td></tr>
+            <tr><td>Mapa temático</td><td>Estructura</td><td>No</td></tr>
+            <tr><td>Tópicos LDA</td><td>Estructura</td><td>Sí</td></tr>
+            <tr><td>YAKE</td><td>Palabras clave y afecto</td><td>No</td></tr>
+            <tr><td>Asociaciones de palabras clave</td><td>Palabras clave y afecto</td><td>No</td></tr>
+            <tr><td>Sentimiento</td><td>Palabras clave y afecto</td><td>No</td></tr>
+            <tr><td>Emociones</td><td>Palabras clave y afecto</td><td>Sí</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Cuando abres un análisis que usa R, la pestaña muestra el panel <strong>R para los análisis léxicos</strong>. Ahí se indica qué R está en uso, de dónde salió y qué paquetes (bibliotecas de R) están listos. Si falta algo, el botón <span class="botao-ui f-lexicas">Ejecutar</span> queda desactivado hasta que se resuelva.</p>
+
+      <h3>Si falta R o un paquete</h3>
+
+      <p><strong>Si no se encuentra R.</strong> El panel dice que no se encontró R en esta computadora y que los análisis que usan R necesitan R 4.0 o posterior. Tienes tres caminos:</p>
+      <ul>
+        <li>Haz clic en <span class="botao-ui f-lexicas">Descargar R</span> para abrir la página oficial de R, en CRAN. Instálalo y después haz clic en <span class="botao-ui f-lexicas">Buscar de nuevo</span>.</li>
+        <li>Si R ya está instalado, pero en otra carpeta, haz clic en <span class="botao-ui f-lexicas">Indicar dónde está R…</span>. En las Preferencias que se abren, haz clic en <span class="botao-ui f-lexicas">Elegir Rscript…</span> y señala el archivo <code>Rscript.exe</code>.</li>
+        <li>Si tienes más de un R, haz clic en <span class="botao-ui f-lexicas">Elegir Rscript…</span> para indicar cuál se debe usar. labiia_quali usa el R más reciente que esté instalado, a menos que elijas otro.</li>
+      </ul>
+
+      <p><strong>Si R es demasiado antiguo.</strong> Aparece el mensaje «Este R es demasiado antiguo. Los análisis léxicos necesitan R 4.0 o posterior.» Instala una versión más nueva y busca de nuevo.</p>
+
+      <p><strong>Si falta un paquete.</strong> El panel muestra la lista de los paquetes que faltan. Para instalarlos:</p>
+
+      <ol class="passos">
+        <li>
+          <strong>Abre el panel de R</strong>
+          <p>En la pestaña del análisis, mira la lista de paquetes que faltan en <strong>R para los análisis léxicos</strong>.</p>
+        </li>
+        <li>
+          <strong>Haz clic en Instalar los paquetes que faltan</strong>
+          <p>El botón está en el mismo panel.</p>
+        </li>
+        <li>
+          <strong>Confirma</strong>
+          <p>El programa avisa que va a descargar los paquetes de CRAN. La instalación necesita internet y puede tardar varios minutos. Los paquetes quedan en una carpeta de labiia_quali y no alteran tus otros proyectos en R.</p>
+        </li>
+        <li>
+          <strong>Espera y comprueba</strong>
+          <p>Al terminar, el botón <span class="botao-ui f-lexicas">Ejecutar</span> queda activado. Si la instalación falla, el mensaje pide que revises la conexión a internet. Inténtalo de nuevo más tarde.</p>
+        </li>
+      </ol>
+
+      <div class="cuidado">
+        <strong>Cuidado con el tiempo de R</strong>
+        <p>Cada análisis que usa R tiene un tiempo máximo. Si lo supera, R se interrumpe y aparece el mensaje «R superó el tiempo límite y se interrumpió. Prueba con menos documentos o palabras.» Los límites son de 10 minutos para Nube de palabras, Similitud y Emociones, y de 15 minutos para CHD y Tópicos LDA.</p>
+      </div>
+
+      <h2 id="corpus">Cómo se arma el corpus</h2>
+      <p>El <strong>corpus</strong> es el conjunto de textos que lee el análisis. Tú eliges los documentos y el programa prepara ese material antes de contar ninguna palabra. Esta sección explica cada etapa, para que sepas exactamente qué se está contando.</p>
+
+      <h3>Origen: documentos o códigos</h3>
+      <p>La pantalla de cada análisis empieza con la pregunta <strong>¿Qué analizar?</strong>. Ahí eliges la unidad de texto:</p>
+      <ul>
+        <li><strong>Documentos</strong> (opción predeterminada). Cada documento elegido es un texto.</li>
+        <li><strong>Códigos</strong>. Cada código elegido se convierte en <strong>un solo texto</strong>, que junta todos los fragmentos marcados con ese código en los documentos elegidos. Así, los resultados comparan los códigos entre sí.</li>
+      </ul>
+      <p>En el modo Códigos aparece primero el bloque <strong>Códigos</strong>:</p>
+      <ul>
+        <li>Haz clic en <span class="botao-ui f-lexicas">Elegir códigos…</span>. Después de la primera elección, el botón pasa a llamarse <span class="botao-ui f-lexicas">Añadir códigos…</span>.</li>
+        <li>Cada código elegido aparece como una etiqueta con su número de fragmentos, por ejemplo «3 fragmentos». Para quitar un código de la lista, haz clic en la × de la etiqueta.</li>
+        <li>La casilla <strong>Incluir subcódigos</strong> viene marcada. Así, cuando eliges un código padre, entran también los fragmentos de sus subcódigos. El código padre suma los fragmentos de los hijos. Si eliges el padre y un hijo a la vez, cada uno forma su propio texto.</li>
+      </ul>
+      <p>Debajo está <strong>Limitar a los documentos (opcional)</strong>, plegado. Es el mismo selector del modo Documentos. Si no lo cambias, entran todos los documentos.</p>
+
+      <div class="cuidado">
+        <strong>Un fragmento puede contar dos veces</strong>
+        <p>Un fragmento marcado con dos de los códigos elegidos entra en el texto de cada uno. Por eso, en los análisis que miran todo el conjunto (Nube de palabras, Árbol de palabras, Bigramas, Trigramas, Similitud, Asociaciones de palabras clave, YAKE, Sentimiento y Emociones), ese fragmento cuenta dos veces. Dentro de un mismo código, el mismo fragmento cuenta una sola vez. Si el total te parece más alto de lo esperado, comprueba si hay fragmentos marcados con más de uno de los códigos elegidos.</p>
+      </div>
+
+      <div class="dica">
+        <strong>Consejo</strong>
+        <p>Usa el modo Códigos para comparar lo que se dijo sobre temas distintos. Por ejemplo, elige solo el código «Participación» y ejecuta una Nube de palabras: la figura muestra el vocabulario de los fragmentos sobre ese tema, no el de todo el documento.</p>
+      </div>
+
+      <p>Hay materiales que no entran porque no tienen texto:</p>
+      <ul>
+        <li><strong>Las imágenes y los archivos vacíos</strong> se dejan fuera. El panel de selección lo avisa y muestra hasta cinco nombres.</li>
+        <li><strong>Los fragmentos que son un área de imagen o de PDF</strong> también quedan fuera, con un aviso al ejecutar.</li>
+        <li><strong>Los códigos sin ningún fragmento con texto</strong> (solo imagen o área de PDF, o sin fragmentos en los documentos elegidos) quedan fuera. El aviso da el nombre de cada uno.</li>
+        <li><strong>Encuestas</strong>: entran solo las respuestas abiertas. Las preguntas cerradas y los encabezados no son texto corrido y quedan fuera.</li>
+      </ul>
+
+      <p>Al seleccionar documentos, el panel muestra «N documentos · alrededor de M palabras». El número de palabras es solo una estimación para que te orientes. El conteo final sale después de preparar el corpus.</p>
+
+      <h3>Segmentos de unas 40 palabras</h3>
+      <p>Muchos métodos comparan fragmentos cortos, no textos largos. Por eso el programa corta cada texto en <strong>segmentos</strong> de unas 40 palabras. Siempre que puede, corta al final de una oración. Un texto corto puede quedar en un solo segmento; uno largo da varios.</p>
+      <p>Solo las palabras con contenido cuentan para esas 40. Las palabras vacías, como artículos y preposiciones, siguen en el segmento, pero los análisis no las leen. Los segmentos son la base de la CHD, la Similitud y el Mapa temático.</p>
+      <p>En el modo Códigos, cada fragmento se corta en segmentos por separado. Así, un segmento nunca junta el final de un fragmento con el comienzo de otro, y los bigramas y trigramas tampoco cruzan esa frontera.</p>
+
+      <h3>Idioma del corpus</h3>
+      <p>Elige el idioma en <strong>Idioma del corpus</strong>: <strong>Portugués</strong>, <strong>Inglés</strong> o <strong>Español</strong>. Un análisis nuevo empieza en el idioma de la interfaz. Del idioma dependen el diccionario que reconoce las formas de las palabras, la lista de palabras vacías, los léxicos de Sentimiento y de Emociones, y la lengua de los títulos y leyendas de las figuras y tablas. El programa no traduce nada. Los textos deben estar en el idioma elegido.</p>
+      <p>En inglés y en español, la búsqueda en el diccionario no tiene en cuenta las tildes. En portugués, es exacta.</p>
+
+      <div class="cuidado">
+        <strong>Elige el idioma antes de ejecutar</strong>
+        <p>Con el idioma equivocado, muchas palabras no se reconocen y las formas no se agrupan bien. Si cambias el idioma cuando ya tienes un resultado, el panel muestra el aviso «Los documentos o los parámetros cambiaron después de este resultado. Ejecuta de nuevo para actualizarlo.» Haz clic en <span class="botao-ui f-lexicas">Ejecutar de nuevo</span>.</p>
+        <p><strong>Sentimiento</strong> funciona en portugués y en español. Consulta la sección sobre ese análisis.</p>
+      </div>
+
+      <h3>Lematización: juntar las formas de una misma palabra</h3>
+      <p>Lematizar es cambiar cada palabra por su forma de diccionario, que se llama <strong>lema</strong>. «Habló», «hablando» y «hablan» pasan a ser «hablar». Con <strong>Usar lemas</strong> activado (opción predeterminada), el programa cuenta juntas esas formas en vez de tratarlas como palabras distintas. Así, la frecuencia de un concepto no se reparte entre sus flexiones.</p>
+      <p>Cada palabra recibe además una clase gramatical, como sustantivo, verbo, adjetivo o adverbio. Las palabras de las clases con contenido (sustantivos, verbos, adjetivos, adverbios y palabras que el programa no reconoce) son las <strong>formas activas</strong>. Los artículos, pronombres, preposiciones, conjunciones y números son suplementarios: siguen en el texto, pero no entran cuando está activada la opción <strong>Solo formas activas</strong>, que es lo predeterminado.</p>
+      <p>Algunas palabras son siempre suplementarias, aunque sean sustantivos o verbos: las palabras vacías y ciertas palabras propias de las citas bibliográficas, como «et», «al», «doi», «http», «retrieved» y «pdf».</p>
+
+      <div class="cuidado">
+        <strong>La CHD siempre usa lemas</strong>
+        <p>En la CHD, la pantalla no tiene la opción Usar lemas. Este análisis trabaja siempre con lemas y formas activas.</p>
+      </div>
+
+      <h3>Palabras vacías</h3>
+      <p>Las palabras vacías son palabras gramaticales, como «de», «que», «la» y «para», que aparecen en casi cualquier texto y dicen poco sobre el tema. El programa trae una lista para cada idioma. Los análisis que cuentan solo formas activas no leen esas palabras.</p>
+      <p>Si ves una palabra vacía en un resultado, comprueba que esté activada la opción <strong>Solo formas activas</strong>. Solo queda desactivada si la desmarcaste tú.</p>
+
+      <h3>Expresiones compuestas</h3>
+      <p>Algunas expresiones funcionan como un solo concepto, como «medio ambiente» o «políticas públicas». Cuando el programa encuentra en el texto una expresión de su lista, une las palabras con un guion bajo antes del análisis, y la expresión cuenta como una sola palabra. Las listas que vienen con el programa son muy cortas, y la del español está vacía. Los conceptos de tu tema que no estén en la lista quedan separados en palabras; para unirlos, usa Preparar corpus.</p>
+
+      <h3 id="preparar-corpus">Preparar corpus: juntar lo que el diccionario deja separado</h3>
+      <p>El diccionario solo junta las formas que conoce. «Casas» pasa a «casa» porque «casas» está en el diccionario. En cambio, un plural que no incluye («preprints», «influencers»), una palabra que no conoce escrita sin tilde («geopolitica») o un sinónimo que para ti es lo mismo («docente» y «profesor») se siguen contando por separado. El botón <span class="botao-ui f-lexicas">Preparar corpus…</span>, junto al idioma del corpus, abre una ventana con cuatro recursos para juntar esas palabras:</p>
+      <ul>
+        <li><strong>Plural y singular.</strong> Un plural que el diccionario no incluye pasa a contar como el singular, siempre que ese singular exista en el diccionario o en el propio corpus. Hay reglas para portugués (-ões, -ães y -ãos → -ão, -ais → -al, -eis → -el, -óis → -ol, -is → -il, -ns → -m, -res, -zes y -ses, -s), inglés (-ies → -y, -ves → -f, -es, -s) y español (-ces → -z, -es, -s). Las palabras que simplemente terminan en «s», como «lunes» y «crisis», se quedan como están. Haz clic en <span class="botao-ui f-lexicas">Ver los plurales encontrados</span> para ver la lista y desmarca los pares que no son plural y singular, como las siglas («anses» → «anse»).</li>
+        <li><strong>Variantes cercanas.</strong> Agrupa grafías de la misma palabra, como «geopolitica» y «geopolítica», o un error de tipeo. Hay cinco métodos, los mismos de «Normalizar formas» de labiia_lex, que vienen de OpenRefine: misma palabra sin acentos, mismos pares de letras, mismos tríos de letras y hasta 1 o 2 letras de diferencia. Solo entran palabras de 4 letras o más que aparecen al menos 2 veces. Cada grupo propone la grafía más frecuente; tú eliges la forma final y aceptas el grupo. Ningún grupo entra por su cuenta.</li>
+        <li><strong>Equivalencias.</strong> Una lista tuya del tipo «original → reemplazo», por ejemplo «docente → profesor» u «organización mundial de la salud → oms». Puedes escribir los pares o importar un archivo .txt o .csv con un par por línea («docente;profesor»). La lista también se puede exportar.</li>
+        <li><strong>Expresiones compuestas.</strong> <span class="botao-ui f-lexicas">Sugerir expresiones</span> busca expresiones de dos o tres palabras que aparecen al menos 3 veces, en al menos 2 textos, y que no empiezan ni terminan en palabra vacía. Las sugerencias vienen ordenadas por una puntuación que tiene en cuenta la frecuencia y la rareza de las palabras. Cada expresión marcada pasa a ser una sola palabra: «política pública» → <code>política_pública</code>. También puedes escribir una expresión.</li>
+      </ul>
+      <p>Cada recurso tiene su propia casilla y todos empiezan desactivados. Para que se apliquen, marca también <strong>Usar la preparación del corpus en este proyecto</strong> y haz clic en <span class="botao-ui f-lexicas">Guardar</span>. Tus elecciones se guardan en el archivo del proyecto y valen para todos sus análisis léxicos. Los plurales se buscan otra vez en cada ejecución, en los textos de ese análisis.</p>
+      <p>El orden de aplicación es siempre el mismo: expresiones, equivalencias, variantes, plurales y, por último, el diccionario. Si una palabra aparece en más de un recurso, vale el primero. Los reemplazos también se encadenan: una palabra corregida por la variante («geopoliticas» → «geopolíticas») todavía puede juntarse con el singular y después pasa por el diccionario como cualquier otra.</p>
+      <p>Cada análisis muestra la casilla <strong>Usar la preparación del corpus</strong>, marcada, mientras la preparación del proyecto esté activada. Desmárcala para ejecutar ese análisis sin la preparación y comparar los resultados. El resultado registra lo que se reemplazó, por ejemplo «Preparación: 33 plurales, 4 variantes, 1 equivalencias, 2 expresiones». Si después cambias la preparación, el resultado avisa que hay que ejecutarlo de nuevo.</p>
+
+      <div class="cuidado">
+        <strong>Describe la preparación en tu método</strong>
+        <p>La preparación cambia lo que se cuenta. Para que otra persona pueda rehacer el análisis, indica en el texto de la investigación qué recursos usaste y qué equivalencias y expresiones elegiste. Usa el botón <span class="botao-ui f-lexicas">Exportar lista…</span> para guardar las equivalencias. Sin la preparación, los resultados son los mismos de labiia_lex y de la versión 0.1.1.</p>
+      </div>
+
+      <div class="dica">
+        <strong>Dos palabras distintas pueden parecer variantes</strong>
+        <p>«Papa» y «papá», «esta» y «está» o «hacia» y «hacía» son palabras distintas, pero los métodos de variantes las agrupan. Por eso, acepta solo los grupos que de verdad son la misma palabra.</p>
+      </div>
+
+      <h3>Variables con asterisco</h3>
+      <p>Cada documento puede tener información sobre quién habla o de dónde viene: sexo, región, ronda, fecha, etc. Esa información corresponde a las <strong>características</strong> y los <strong>atributos</strong> que ya registraste en el proyecto. En el análisis se convierten en <strong>variables con asterisco</strong>, porque empiezan con ese signo, y sirven para comparar grupos.</p>
+      <p>El nombre de cada variable se forma con el nombre del atributo seguido del valor de la característica. Por ejemplo, el atributo «Género» con la característica «Femenino» da <code>*genero_femenino</code>. Cuando una característica no pertenece a ningún atributo, la variable empieza con <code>*caracteristica_</code>. Además, la carpeta del documento da <code>*pasta_</code> seguido del nombre de la carpeta («pasta» es «carpeta» en portugués). Los nombres se simplifican: sin tildes, sin espacios, sin puntuación y en minúsculas. Un atributo «Fecha de la entrevista» con el valor «15/03/2024» da <code>*fechadelaentrevista_15032024</code>.</p>
+      <p>En el modo Códigos, cada texto recibe una única variable <code>*codigo_</code> con el nombre del código. Por ejemplo, el código «Salud» da <code>*codigo_salud</code>. Como cada texto es un código, esa variable dice de qué código viene el texto. El texto de un código no lleva las características, los atributos ni la fecha de los documentos.</p>
+
+      <p>Las variables sirven para tres cosas:</p>
+      <ul>
+        <li>En la <strong>CHD</strong>, la tabla <strong>Variables por clase</strong> muestra qué características aparecen más en cada clase de texto. En el modo Códigos, muestra las variables <code>*codigo_</code>: qué código pesa en cada clase.</li>
+        <li>En la <strong>CHD</strong>, el análisis factorial muestra también la posición de las variables entre las clases.</li>
+        <li>Cuando un atributo es de tipo <strong>fecha</strong>, la fecha del documento alimenta la <strong>línea de tiempo</strong> de Sentimiento y de Tópicos LDA. Los documentos sin fecha quedan fuera de la línea de tiempo, pero siguen en el análisis. En el modo Códigos no hay línea de tiempo, porque el texto de cada código no tiene fecha.</li>
+      </ul>
+
+      <div class="cuidado">
+        <strong>Variables con pocos documentos</strong>
+        <p>Una característica que solo aparece en dos o tres documentos da una comparación frágil. Antes de sacar conclusiones de una variable, comprueba cuántos documentos la tienen.</p>
+      </div>
+
+      <h3>Orden de los documentos</h3>
+      <p>Los textos se ordenan por el nombre del documento, sin distinguir mayúsculas de minúsculas. No importa en qué orden importaste los archivos. La CHD, los Tópicos LDA, el Mapa temático y YAKE pueden cambiar un poco según ese orden. Si el orden de los documentos te importa, pon números al principio de los nombres de archivo, como «01_entrevista» y «02_entrevista».</p>
+
+      <h2>Cómo ejecutar un análisis</h2>
+      <p>Estos pasos valen para todos los análisis. Los detalles de cada uno están en su propia sección.</p>
+
+      <ol class="passos">
+        <li>
+          <strong>Abre la pestaña Análisis léxicos</strong>
+          <p>Haz clic en la pestaña <span class="botao-ui f-lexicas">Análisis léxicos</span> de la cinta de opciones. Los análisis aparecen en tres grupos: Exploración, Estructura, y Palabras clave y afecto.</p>
+        </li>
+        <li>
+          <strong>Elige el análisis</strong>
+          <p>Haz clic en el botón del análisis, por ejemplo <span class="botao-ui f-lexicas">Nube de palabras</span>. Cada análisis abre su propia pestaña.</p>
+        </li>
+        <li>
+          <strong>Elige qué analizar</strong>
+          <p>En la pregunta <strong>¿Qué analizar?</strong>, deja <strong>Documentos</strong> o elige <strong>Códigos</strong>. En el modo Códigos, haz clic en <span class="botao-ui f-lexicas">Elegir códigos…</span> y elige los códigos.</p>
+        </li>
+        <li>
+          <strong>Selecciona los documentos</strong>
+          <p>Haz clic en <span class="botao-ui f-lexicas">Seleccionar documentos</span> y marca lo que va a entrar. Puedes filtrar por fuentes, características, atributos, carpetas y tipo de archivo. En el modo Códigos, este selector está en <strong>Limitar a los documentos (opcional)</strong>.</p>
+        </li>
+        <li>
+          <strong>Confirma el idioma</strong>
+          <p>En <strong>Idioma del corpus</strong>, elige Portugués, Inglés o Español. Hazlo antes de ejecutar.</p>
+        </li>
+        <li>
+          <strong>Ajusta los parámetros, si hace falta</strong>
+          <p>Los valores predeterminados sirven para empezar. Los parámetros principales están a la vista. Los de <strong>Más parámetros</strong> quedan plegados. Para devolver todo a su valor inicial, haz clic en <span class="botao-ui f-lexicas">Restaurar valores predeterminados</span>.</p>
+        </li>
+        <li>
+          <strong>Revisa el panel de R</strong>
+          <p>En los análisis que usan R, mira si el panel <strong>R para los análisis léxicos</strong> muestra todo listo. Si no, sigue las indicaciones de la sección <a href="#r">Qué análisis necesitan R</a>.</p>
+        </li>
+        <li>
+          <strong>Ejecuta</strong>
+          <p>Haz clic en <span class="botao-ui f-lexicas">Ejecutar</span>. Mientras trabaja, el programa muestra lo que está haciendo: «Iniciando la prueba…», «Preparando el corpus», «Dibujando el resultado en R…» o «Ejecutando la prueba…». Puedes detenerlo con <span class="botao-ui f-lexicas">Cancelar</span>.</p>
+        </li>
+        <li>
+          <strong>Guarda el análisis</strong>
+          <p>Haz clic en <span class="botao-ui f-lexicas">Guardar análisis</span> y ponle un nombre. El análisis pasa a la lista de análisis guardados, junto con su resultado. Si después cambias algo, haz clic en <span class="botao-ui f-lexicas">Actualizar análisis</span>. Para deshacer los cambios y volver a la última versión guardada, haz clic en <span class="botao-ui f-lexicas">Descartar cambios</span>.</p>
+        </li>
+      </ol>
+
+      <div class="dica">
+        <strong>Consejo</strong>
+        <p>La primera ejecución con un conjunto de documentos puede tardar unos minutos, porque el programa prepara el corpus. El corpus preparado queda guardado. En las ejecuciones siguientes con los mismos documentos y la misma configuración, la preparación es inmediata.</p>
+      </div>
+
+      <div class="cuidado">
+        <strong>Errores y detalles técnicos</strong>
+        <p>Cuando algo sale mal, el programa muestra un mensaje en lenguaje sencillo, con una sugerencia de qué hacer. Si el problema vino de R, aparece también el botón <strong>Detalles de R</strong>, con el texto técnico. Guarda ese texto si vas a pedir ayuda.</p>
+      </div>
+
+      <h2>Cómo leer el panel de resultados</h2>
+      <p>Después de la ejecución, el resultado aparece debajo de los parámetros, con la fecha y la hora en que se generó. El panel sigue este orden: primero el resumen del corpus, después las figuras y, al final, las tablas.</p>
+
+      <h3>El resumen del corpus</h3>
+      <p>El resumen trae cinco números. Indican el tamaño del material que se leyó.</p>
+      <div class="tabela">
+        <table>
+          <caption>Números del resumen del corpus</caption>
+          <thead>
+            <tr>
+              <th scope="col">Número</th>
+              <th scope="col">Qué significa</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Textos</td><td>Cuántos textos entraron: documentos o códigos elegidos, según el modo.</td></tr>
+            <tr><td>Segmentos de texto</td><td>Cuántas partes de unas 40 palabras se crearon a partir de los textos.</td></tr>
+            <tr><td>Ocurrencias</td><td>Cuántas palabras se leyeron en total, contando cada repetición.</td></tr>
+            <tr><td>Formas</td><td>Cuántas palabras distintas aparecen.</td></tr>
+            <tr><td>Hápax</td><td>Cuántas palabras aparecen una sola vez en el corpus.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Zoom y movimiento de las figuras</h3>
+      <p>Las figuras pueden ser grandes. Al principio, la figura aparece con <span class="botao-ui f-lexicas">Ajustar a la ventana</span>, es decir, entera. Para ampliarla o reducirla:</p>
+      <ul>
+        <li>Usa los botones <strong>−</strong> y <strong>+</strong>. Cada clic pasa al tamaño siguiente, en pasos del 10% hasta el 500%.</li>
+        <li>Haz clic en <span class="botao-ui f-lexicas">100%</span> para ver la figura en su tamaño real.</li>
+        <li>Mantén presionada la tecla <kbd>Ctrl</kbd> y gira la rueda del mouse para ampliar y reducir.</li>
+        <li>Cuando la figura ampliada no cabe en el área visible, <strong>arrástrala con el mouse</strong> (o con el botón del medio) para ver otras partes. Solo se puede arrastrar cuando la figura no cabe entera en la pantalla.</li>
+      </ul>
+      <p>Después de arrastrar, el programa no reacciona al clic siguiente sobre la figura. Así no cambias nada sin querer al soltar el mouse.</p>
+
+      <h3>Exportar figuras y tablas</h3>
+      <p>Cada tipo de resultado tiene su formato de exportación:</p>
+      <div class="tabela">
+        <table>
+          <caption>Formatos de exportación</caption>
+          <thead>
+            <tr>
+              <th scope="col">Tipo de resultado</th>
+              <th scope="col">Botón</th>
+              <th scope="col">Observación</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Figuras que dibuja el programa (redes, árboles, barras, mapas, línea de tiempo, dendrograma)</td><td><span class="botao-ui f-lexicas">Exportar PNG</span> y <span class="botao-ui f-lexicas">Exportar SVG</span></td><td>El SVG incluye la fuente tipográfica, para que el texto no cambie al abrirlo en otra computadora.</td></tr>
+            <tr><td>Imágenes de R (nube, similitud, emociones, Tópicos LDA, y dendrograma y análisis factorial de la CHD)</td><td><span class="botao-ui f-lexicas">Exportar PNG</span></td><td>Exporta la imagen tal como la dibujó R.</td></tr>
+            <tr><td>Tablas</td><td><span class="botao-ui f-lexicas">Exportar CSV</span></td><td>Usa punto y coma como separador. La pantalla muestra solo 30 filas; el archivo las trae todas.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="cuidado">
+        <strong>Archivos que no tienen botón de exportación</strong>
+        <p>Algunos archivos de apoyo del análisis, como la versión del corpus coloreada por clase y la tabla de segmentos por clase, se guardan con el análisis, dentro del proyecto. La pestaña no tiene un botón para exportarlos. Para los resultados exportables, usa los botones descritos arriba.</p>
+      </div>
+
+      <h2>Exploración</h2>
+      <p>Los análisis de este grupo muestran el vocabulario de forma directa: qué aparece, en qué orden y junto a qué. Son un buen punto de partida para cualquier corpus.</p>
+
+      <h3><span class="botao-ui f-lexicas">Nube de palabras</span></h3>
+      <h4>Para qué sirve</h4>
+      <p>Muestra las palabras más frecuentes del corpus en forma de nube. Cuantas más veces aparece una palabra, más grande se ve. Este análisis usa R.</p>
+      <figure class="tela">
+        <img src="imagens/nuvem-de-palavras.png" alt="Nube de palabras: cuanto más grande es la palabra, más veces aparece en el corpus." loading="lazy">
+        <figcaption>Nube de palabras: cuanto más grande es la palabra, más veces aparece en el corpus.</figcaption>
+      </figure>
+      <h4>Cuándo usarlo</h4>
+      <p>Al comienzo de la investigación, para conocer el vocabulario general. También sirve para ilustrar un informe con una imagen rápida, siempre que la figura vaya acompañada de la tabla de frecuencias.</p>
+      <h4>Cómo leer el resultado</h4>
+      <p>La figura muestra las palabras de la nube. La tabla que la acompaña da la frecuencia de cada palabra. Para citar un número en tu texto, usa la tabla y no el tamaño de la palabra en la figura. Los colores y la posición de las palabras son solo estéticos.</p>
+      <h4>Parámetros principales</h4>
+      <div class="tabela">
+        <table>
+          <caption>Parámetros de la Nube de palabras</caption>
+          <thead>
+            <tr>
+              <th scope="col">Nombre en pantalla</th>
+              <th scope="col">Valor predeterminado</th>
+              <th scope="col">Efecto</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Máximo de palabras</td><td>100</td><td>Cuántas palabras entran en la nube (de 10 a 2000).</td></tr>
+            <tr><td>Frecuencia mínima</td><td>3</td><td>La palabra debe aparecer al menos este número de veces para entrar (de 1 a 1000).</td></tr>
+            <tr><td>Esquema de colores</td><td>Dark2</td><td>Paleta de colores de las palabras: Dark2, Set1, Set2, Paired o Pastel1.</td></tr>
+            <tr><td>Forma de la nube</td><td>Cuadrado</td><td>Contorno general de la nube: cuadrado, cardioide, rombo, dos tipos de triángulo, pentágono o estrella.</td></tr>
+            <tr><td>Excentricidad (en Más parámetros)</td><td>Media (0,65)</td><td>Qué tan alargada queda la nube: baja, media o alta.</td></tr>
+            <tr><td>Usar lemas (en Más parámetros)</td><td>Activado</td><td>Junta las flexiones de una palabra en su forma de diccionario.</td></tr>
+            <tr><td>Solo formas activas (en Más parámetros)</td><td>Activado</td><td>Cuenta solo sustantivos, verbos, adjetivos, adverbios y palabras desconocidas.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h4>Precauciones al interpretar</h4>
+      <div class="cuidado">
+        <strong>Cuidado</strong>
+        <ul>
+          <li>La nube muestra frecuencia, no sentido. Una palabra grande puede ser solo muy repetida y no necesariamente importante para tu pregunta.</li>
+          <li>Los términos generales del propio asunto suelen dominar la figura. Muestran el tema de la investigación, no un hallazgo. Lee la tabla para ver el resto del vocabulario.</li>
+          <li>La nube no muestra relaciones entre palabras ni diferencias entre grupos. Para eso, usa la Similitud o la CHD.</li>
+        </ul>
+      </div>
+
+      <h3><span class="botao-ui f-lexicas">Árbol de palabras</span></h3>
+      <h4>Para qué sirve</h4>
+      <p>Muestra, en forma de árbol, las palabras que vienen antes y después de una palabra central. Las columnas de la izquierda muestran lo que viene antes; las de la derecha, lo que viene después. Cada rama es una secuencia de palabras que se repite en el corpus. Este análisis no usa R.</p>
+      <h4>Cuándo usarlo</h4>
+      <p>Para ver cómo se usa una palabra en la práctica: en qué expresiones aparece y qué palabras suelen acompañarla. Por ejemplo, para descubrir qué dicen las personas antes y después de la palabra «escuela».</p>
+      <h4>Cómo leer el resultado</h4>
+      <p>Empieza por la palabra central y sigue las ramas. Las ramas con más repeticiones son las secuencias más usadas. La tabla <strong>Ramas</strong> muestra la frecuencia de cada rama, lo que facilita la comparación. Si no indicas la palabra central, el programa usa la más frecuente del corpus.</p>
+      <h4>Parámetros principales</h4>
+      <div class="tabela">
+        <table>
+          <caption>Parámetros del Árbol de palabras</caption>
+          <thead>
+            <tr>
+              <th scope="col">Nombre en pantalla</th>
+              <th scope="col">Valor predeterminado</th>
+              <th scope="col">Efecto</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Palabra</td><td>Vacío (la más frecuente)</td><td>La palabra central del árbol. Escríbela como aparece en el diccionario, por ejemplo «escuela» y no «escuelas».</td></tr>
+            <tr><td>Profundidad</td><td>4 (de 1 a 8)</td><td>Cuántas palabras muestra el árbol a cada lado de la palabra central.</td></tr>
+            <tr><td>Máximo de ramas</td><td>120 (de 20 a 500)</td><td>Cuántas ramas entran en el árbol.</td></tr>
+            <tr><td>Frecuencia mínima de la rama</td><td>2 (de 1 a 100)</td><td>Las ramas que se repiten menos veces quedan fuera.</td></tr>
+            <tr><td>Frecuencia mínima (en Más parámetros)</td><td>3 (de 1 a 1000)</td><td>Las palabras poco frecuentes del corpus se dejan fuera antes de armar el árbol.</td></tr>
+            <tr><td>Usar lemas (en Más parámetros)</td><td>Activado</td><td>Agrupa las flexiones de una palabra.</td></tr>
+            <tr><td>Solo formas activas (en Más parámetros)</td><td>Activado</td><td>Usa en las ramas solo las palabras con contenido.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h4>Precauciones al interpretar</h4>
+      <div class="cuidado">
+        <strong>Cuidado</strong>
+        <ul>
+          <li>El árbol muestra secuencias exactas de palabras. Una variación de escritura puede aparecer en otra rama; por eso ayuda usar lemas.</li>
+          <li>Si un mensaje dice que la palabra no aparece en los segmentos, revisa la ortografía, reduce la frecuencia mínima o desmarca Solo formas activas.</li>
+          <li>Si las ramas quedan por debajo de la frecuencia mínima de la rama, elige otra palabra o reduce ese valor.</li>
+        </ul>
+      </div>
+
+      <h3><span class="botao-ui f-lexicas">Bigramas</span></h3>
+      <h4>Para qué sirve</h4>
+      <p>Muestra, en forma de red, pares de palabras que aparecen una justo después de la otra. Cada enlace es un par, y la red muestra qué palabras se combinan con más palabras. Este análisis no usa R.</p>
+      <h4>Cuándo usarlo</h4>
+      <p>Para descubrir expresiones que se repiten en el corpus, como «salud mental» o «política pública», y para comprobar si un par de palabras tiene sentido como expresión.</p>
+      <h4>Cómo leer el resultado</h4>
+      <p>Cada enlace es un par de palabras, y el número indica cuántas veces aparece. Las palabras con muchos enlaces son las que más se combinan con otras. La tabla <strong>Bigramas</strong> muestra los pares ordenados por frecuencia.</p>
+      <h4>Parámetros principales</h4>
+      <div class="tabela">
+        <table>
+          <caption>Parámetros de los Bigramas</caption>
+          <thead>
+            <tr>
+              <th scope="col">Nombre en pantalla</th>
+              <th scope="col">Valor predeterminado</th>
+              <th scope="col">Efecto</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Frecuencia mínima del par</td><td>2 (de 1 a 1000)</td><td>El par debe aparecer al menos este número de veces para entrar en la red.</td></tr>
+            <tr><td>Máximo de enlaces</td><td>120 (de 10 a 1000)</td><td>Cuántos enlaces muestra la red. Con más enlaces, la figura queda más densa.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h4>Precauciones al interpretar</h4>
+      <div class="cuidado">
+        <strong>Cuidado</strong>
+        <ul>
+          <li>Una frecuencia alta no garantiza una expresión fija. Pares como «de que» o «en que» son comunes en cualquier texto. Comprueba el sentido en los fragmentos antes de tratar un par como concepto.</li>
+          <li>Los pares no cruzan el límite de un segmento. La última palabra de un segmento no se enlaza con la primera del siguiente.</li>
+        </ul>
+      </div>
+
+      <h3><span class="botao-ui f-lexicas">Trigramas</span></h3>
+      <h4>Para qué sirve</h4>
+      <p>Es la misma idea de los Bigramas, pero con secuencias de tres palabras consecutivas. Este análisis no usa R.</p>
+      <h4>Cuándo usarlo</h4>
+      <p>Para encontrar expresiones más largas, como «calidad de vida» o «derecho a decidir». Los trigramas muestran expresiones más específicas que los pares.</p>
+      <h4>Cómo leer el resultado</h4>
+      <p>La red enlaza las palabras de las secuencias más repetidas, y la tabla <strong>Trigramas</strong> muestra cada secuencia con su frecuencia. Una secuencia de tres palabras solo aparece si se repite; por eso, con un corpus pequeño, la tabla puede salir vacía o con pocas filas.</p>
+      <h4>Parámetros principales</h4>
+      <div class="tabela">
+        <table>
+          <caption>Parámetros de los Trigramas</caption>
+          <thead>
+            <tr>
+              <th scope="col">Nombre en pantalla</th>
+              <th scope="col">Valor predeterminado</th>
+              <th scope="col">Efecto</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Frecuencia mínima de la secuencia</td><td>2 (de 1 a 1000)</td><td>La secuencia debe aparecer al menos este número de veces para entrar en la red.</td></tr>
+            <tr><td>Máximo de enlaces</td><td>120 (de 10 a 1000)</td><td>Cuántos enlaces muestra la red.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h4>Precauciones al interpretar</h4>
+      <div class="cuidado">
+        <strong>Cuidado</strong>
+        <ul>
+          <li>Los trigramas son raros en un corpus pequeño. Si la figura sale vacía, usa más documentos o pasa a los Bigramas.</li>
+          <li>Que una secuencia se repita no la convierte en una expresión con sentido técnico. Confírmalo en los fragmentos.</li>
+        </ul>
+      </div>
+
+      <h2>Estructura</h2>
+      <p>Los análisis de este grupo buscan cómo está organizado el material: grupos de fragmentos, redes de palabras y temas. Necesitan más texto para funcionar bien y piden más cuidado al leerlos.</p>
+
+      <h3><span class="botao-ui f-lexicas">CHD</span> (Clasificación Jerárquica Descendente, método de Reinert)</h3>
+      <h4>Para qué sirve</h4>
+      <p>Divide los segmentos de texto en <strong>clases</strong>: grupos de fragmentos que usan un vocabulario parecido. Cada clase suele sugerir un tema, y el análisis muestra qué palabras la definen. El método lo propuso Reinert y es el mismo que usa IRaMuTeQ. Este análisis usa R.</p>
+      <figure class="tela">
+        <img src="imagens/chd.png" alt="CHD: el dendrograma separa los segmentos de texto en clases de vocabulario, con el porcentaje de segmentos de cada clase." loading="lazy">
+        <figcaption>CHD: el dendrograma separa los segmentos de texto en clases de vocabulario, con el porcentaje de segmentos de cada clase.</figcaption>
+      </figure>
+      <h4>Cuándo usarlo</h4>
+      <p>Para descubrir los grandes bloques de discurso de un corpus, como los temas que aparecen en las entrevistas. También es útil cuando registraste atributos y quieres ver qué grupos de personas hablan de cada manera.</p>
+      <h4>Cómo leer el resultado</h4>
+      <ul>
+        <li><strong>Clases.</strong> La tabla muestra cuántos segmentos reúne cada clase, en relación con el total del corpus.</li>
+        <li><strong>Dendrograma.</strong> Es la figura en forma de árbol que muestra cómo se dividieron las clases. Las clases que se unen más abajo en el árbol se parecen más entre sí.</li>
+        <li><strong>Perfiles de las clases.</strong> Para cada clase, la tabla muestra las palabras más características, con el <strong>chi cuadrado</strong> (Chi²). Cuanto mayor es el Chi², más ligada está la palabra a esa clase. Un valor superior a 3,84 suele indicar una asociación con p menor que 0,05, es decir, una asociación que difícilmente se debe al azar.</li>
+        <li><strong>Antiperfiles.</strong> Son las palabras que aparecen poco o nada en cada clase. Ayudan a entender lo que la clase no es.</li>
+        <li><strong>Segmentos característicos.</strong> Son los fragmentos reales que mejor representan cada clase. Son la evidencia más fuerte para ponerle nombre a una clase. Léelos antes de decidir qué significa.</li>
+        <li><strong>Análisis factorial de correspondencias (AFC).</strong> Es una figura que ubica las clases y las palabras en un plano. Cuanto más cerca están dos clases, más se parece su vocabulario.</li>
+        <li><strong>Variables por clase.</strong> Aparece cuando los documentos tienen atributos o características. La tabla muestra qué variables se concentran en cada clase. En el modo Códigos, las variables son <code>*codigo_</code> (por ejemplo, <code>*codigo_salud</code>), y la tabla muestra qué código pesa en cada clase.</li>
+        <li><strong>Robustez.</strong> Aparece cuando está activada la opción Prueba de robustez. Consulta los parámetros, más abajo.</li>
+      </ul>
+
+      <h4>Parámetros principales</h4>
+      <div class="tabela">
+        <table>
+          <caption>Parámetros de la CHD</caption>
+          <thead>
+            <tr>
+              <th scope="col">Nombre en pantalla</th>
+              <th scope="col">Valor predeterminado</th>
+              <th scope="col">Efecto</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Número de clases terminales (fase 1)</td><td>5 (de 2 a 10)</td><td>Cuántas clases finales debe producir el análisis. Con más clases, el corpus se divide en grupos más pequeños.</td></tr>
+            <tr><td>Frecuencia mínima</td><td>3 (mínimo 3)</td><td>La palabra debe aparecer al menos este número de veces para usarse en la clasificación.</td></tr>
+            <tr><td>Clasificación</td><td>Simple sobre segmentos de texto</td><td>Simple sobre segmentos de texto: cada segmento entra en una clase. Simple sobre textos: clasifica los textos enteros. Doble sobre segmentos de texto: usa dos tamaños de segmento, para una división más detallada.</td></tr>
+            <tr><td>Tamaño del segmento 1 (doble) (en Más parámetros)</td><td>12 (de 4 a 100)</td><td>Tamaño del primer segmento en el modo Doble.</td></tr>
+            <tr><td>Tamaño del segmento 2 (doble) (en Más parámetros)</td><td>14 (de 4 a 100)</td><td>Tamaño del segundo segmento en el modo Doble.</td></tr>
+            <tr><td>Mínimo de segmentos por clase (en Más parámetros)</td><td>0 (automático)</td><td>Las clases con menos segmentos se deshacen. Con 0, el programa decide el valor.</td></tr>
+            <tr><td>Máximo de formas activas (en Más parámetros)</td><td>20000 (de 100 a 100000)</td><td>Cuántas palabras activas tiene en cuenta el análisis.</td></tr>
+            <tr><td>Blanco y negro (en Más parámetros)</td><td>Desactivado</td><td>Dibuja las figuras en tonos de gris, útil para imprimir.</td></tr>
+            <tr><td>Prueba de robustez (en Más parámetros)</td><td>Desactivado</td><td>Repite la clasificación con otros valores de clases y de frecuencia, y mide cuánto coinciden los resultados. Hace más lento el análisis.</td></tr>
+            <tr><td>Nombres de las clases (en Más parámetros)</td><td>Vacío</td><td>Escribe los nombres de las clases, separados por comas. Los nombres solo se usan si hay uno para cada clase.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="dica">
+        <strong>Consejo sobre la prueba de robustez</strong>
+        <p>Mide la concordancia entre clasificaciones con el índice de Rand ajustado. Un valor cercano a 1 muestra que las clasificaciones coinciden mucho. Un valor cercano a 0 muestra una concordancia parecida a la que daría el azar. Usa la prueba cuando vayas a informar un resultado, para mostrar que se sostiene.</p>
+      </div>
+
+      <h4>Precauciones al interpretar</h4>
+      <div class="cuidado">
+        <strong>Cuidado</strong>
+        <ul>
+          <li><strong>No hay un número correcto de clases.</strong> Prueba valores cercanos (por ejemplo, 4, 5 y 6) y mira qué clases se mantienen. Elige lo que tenga sentido y se sostenga al leer los segmentos característicos.</li>
+          <li><strong>Ponerle nombre a una clase es interpretación tuya.</strong> Justifica el nombre con fragmentos reales, no solo con la lista de palabras.</li>
+          <li><strong>Comprueba cuántos segmentos entraron en las clases.</strong> Si quedó fuera una parte grande del corpus, el resultado representa solo una parte del material.</li>
+          <li><strong>Un corpus pequeño da error o un resultado inestable.</strong> Si faltan segmentos o palabras activas, el mensaje sugiere usar más documentos o reducir la frecuencia mínima.</li>
+          <li><strong>El orden de las clases puede cambiar</strong> entre ejecuciones. Compara las clases por su contenido, no por su número.</li>
+          <li><strong>En tu informe</strong>, indica la clasificación elegida, el número de clases pedido y obtenido, la frecuencia mínima y el número de segmentos clasificados.</li>
+        </ul>
+      </div>
+
+      <h3><span class="botao-ui f-lexicas">Similitud</span></h3>
+      <h4>Para qué sirve</h4>
+      <p>Dibuja una red de palabras que aparecen juntas en los mismos segmentos. Cada palabra es un punto, y cada línea indica que dos palabras aparecen juntas con frecuencia. El análisis también identifica grupos de palabras más enlazadas entre sí, llamados comunidades. Este análisis usa R.</p>
+      <h4>Cuándo usarlo</h4>
+      <p>Para ver la estructura de un discurso: qué palabras sostienen el asunto, alrededor de cuáles se organizan los subtemas y cuáles quedan más aisladas.</p>
+      <h4>Cómo leer el resultado</h4>
+      <ul>
+        <li><strong>Palabras y enlaces.</strong> Un enlace indica coocurrencia, es decir, que las dos palabras aparecen con frecuencia en el mismo fragmento.</li>
+        <li><strong>Árbol máximo.</strong> Cuando está activado, la figura muestra solo los enlaces más fuertes que conectan todas las palabras. Así queda más limpia.</li>
+        <li><strong>Comunidades y halos.</strong> Las comunidades son grupos de palabras más enlazadas entre sí que con el resto. Con el halo activado, cada comunidad lleva un color alrededor.</li>
+        <li><strong>Posición.</strong> La distancia entre dos palabras en el dibujo no tiene significado estadístico. Lo que importa son los enlaces: qué palabra se conecta con cuál.</li>
+      </ul>
+
+      <h4>Parámetros principales</h4>
+      <div class="tabela">
+        <table>
+          <caption>Parámetros de la Similitud</caption>
+          <thead>
+            <tr>
+              <th scope="col">Nombre en pantalla</th>
+              <th scope="col">Valor predeterminado</th>
+              <th scope="col">Efecto</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Máximo de palabras</td><td>200 (de 10 a 300)</td><td>Cuántas palabras aparecen en la red. Con un corpus grande, redúcelo para que la figura se pueda leer.</td></tr>
+            <tr><td>Frecuencia mínima</td><td>3 (de 1 a 1000)</td><td>Las palabras poco frecuentes quedan fuera de la red.</td></tr>
+            <tr><td>Índice</td><td>Coocurrencia</td><td>Cómo se mide la fuerza del enlace. La opción predeterminada cuenta los segmentos en que las dos palabras aparecen juntas. Otros índices, como Jaccard y Dice, corrigen según la frecuencia de cada palabra.</td></tr>
+            <tr><td>Comunidades en color</td><td>Desactivado</td><td>Desactivado: las palabras quedan en negro, como en IRaMuTeQ. Las comunidades se calculan igual; el color es solo visual.</td></tr>
+            <tr><td>Halo</td><td>Desactivado</td><td>Activado: muestra un área de color alrededor de cada comunidad.</td></tr>
+            <tr><td>Disposición (en Más parámetros)</td><td>Fruchterman-Reingold (sna)</td><td>Cómo se reparten las palabras en el dibujo. Cambia la apariencia, no los números.</td></tr>
+            <tr><td>Árbol máximo (en Más parámetros)</td><td>Activado</td><td>Muestra solo los enlaces más fuertes que conectan la red.</td></tr>
+            <tr><td>Usar lemas (en Más parámetros)</td><td>Activado</td><td>Agrupa las flexiones de una palabra.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>Precauciones al interpretar</h4>
+      <div class="cuidado">
+        <strong>Cuidado</strong>
+        <ul>
+          <li>Un enlace muestra que las palabras aparecen juntas, no que una sea causa de la otra.</li>
+          <li>La palabra del centro de la red es la que más se enlaza con las demás. Eso no quiere decir que sea la más importante para tu argumento.</li>
+          <li>En tu informe, indica el índice que usaste. Índices distintos pueden destacar palabras distintas.</li>
+        </ul>
+      </div>
+
+      <h3><span class="botao-ui f-lexicas">Red textual</span></h3>
+      <h4>Para qué sirve</h4>
+      <p>Dibuja la red de las palabras que aparecen cerca unas de otras en el texto, al estilo de los grafos de Gephi: cientos de palabras, con un tamaño que depende de la fuerza de sus enlaces, unidas por líneas coloreadas por comunidad. Es la Red textual de labiia_lex, sin necesidad de Gephi ni de R.</p>
+      <figure class="tela">
+        <img src="imagens/rede-textual.png" alt="Red textual: las palabras que aparecen juntas quedan enlazadas, y cada color marca una comunidad de palabras." loading="lazy">
+        <figcaption>Red textual: las palabras que aparecen juntas quedan enlazadas, y cada color marca una comunidad de palabras.</figcaption>
+      </figure>
+      <h4>Cuándo usarlo</h4>
+      <p>Para ver de un vistazo el vocabulario de un corpus y cómo se agrupa: qué palabras son centrales, qué grupos de palabras van juntos y qué palabras hacen de puente entre grupos.</p>
+      <h4>Cómo leer el resultado</h4>
+      <ul>
+        <li><strong>Enlace.</strong> Dos palabras quedan enlazadas cuando aparecen a una distancia de hasta cinco palabras de contenido, dentro de un segmento. El peso del enlace es el número de veces que eso ocurre.</li>
+        <li><strong>Tamaño de la palabra.</strong> Crece con la fuerza: la suma de los pesos de los enlaces de la palabra.</li>
+        <li><strong>Colores.</strong> Cada color es una comunidad (método de Louvain): palabras más enlazadas entre sí que con el resto. Los botones de arriba del dibujo muestran y ocultan cada comunidad.</li>
+        <li><strong>Posición.</strong> El dibujo lo hace ForceAtlas2, el mismo de Gephi: las palabras muy enlazadas quedan cerca. La distancia exacta no tiene valor estadístico.</li>
+      </ul>
+      <h4>Qué se puede hacer en el dibujo</h4>
+      <ul>
+        <li>Girar la rueda del mouse para acercar, o usar el zoom en porcentaje de la barra (− y +, o escribir el valor y presionar Enter; 100% muestra la red entera); arrastrar el fondo para moverla; arrastrar una palabra para cambiarla de lugar.</li>
+        <li>Pasar el mouse sobre una palabra muestra solo sus enlaces. Al hacer clic se abre un panel con las métricas, los enlaces más fuertes y los segmentos en que aparece la palabra, resaltada.</li>
+        <li><span class="botao-ui f-lexicas">Buscar palabra</span> resalta las palabras que contienen el texto que escribes.</li>
+        <li>La barra <em>Enlaces con al menos N coocurrencias</em> oculta los enlaces débiles en el dibujo. La red y las métricas no cambian.</li>
+        <li><span class="botao-ui f-lexicas">Continuar disposición</span> reanuda ForceAtlas2 desde las posiciones actuales; <span class="botao-ui f-lexicas">Separar palabras</span> aparta las palabras superpuestas; <span class="botao-ui f-lexicas">Ajustar a la ventana</span> encuadra la red.</li>
+        <li>Las posiciones que cambies quedan en el análisis cuando lo guardas o lo actualizas.</li>
+        <li>Exporta PNG y SVG del dibujo; las tablas de palabras y de enlaces salen en CSV; el archivo GEXF se abre en Gephi con las comunidades, las métricas y las posiciones.</li>
+      </ul>
+      <h4>Estilo y red</h4>
+      <p>El botón <span class="botao-ui f-lexicas">Estilo y red</span> abre un panel con cuatro pestañas. Todo cambia al instante, se guarda con el análisis y entra en las exportaciones.</p>
+      <ul>
+        <li><strong>Apariencia.</strong> Paleta de colores (Gephi, pastel, apta para daltonismo, tonos de gris) y el color de cada comunidad; color de los enlaces (el de la primera palabra, mezcla de las dos o gris), grosor e intensidad; fondo blanco u oscuro; tamaño de las palabras según la fuerza, la frecuencia, el grado, la intermediación o el vector propio, con un tamaño menor y uno mayor; color de las palabras; cuántas palabras llevan etiqueta; cortar palabras largas.</li>
+        <li><strong>Filtros.</strong> Solo las palabras dentro de un rango de una medida; solo la vecindad de una palabra, a una distancia de hasta 3 pasos; solo el núcleo más denso (palabras con al menos N enlaces entre las que quedan); solo el mayor grupo conectado. Los filtros ocultan palabras en el dibujo: las métricas no cambian.</li>
+        <li><strong>Disposición.</strong> Gravedad, escala, lentitud, gravedad fuerte, LinLog, disuadir hubs y evitar superposición de ForceAtlas2. Si cambias un ajuste mientras la disposición está en marcha, vuelve a empezar con el ajuste nuevo. En el panel de la palabra, <span class="botao-ui f-lexicas">Fijar en su lugar</span> impide que la disposición la mueva (la palabra queda subrayada).</li>
+        <li><strong>Comunidades.</strong> Recalcular las comunidades con otra resolución de Louvain, ponerle nombre a cada comunidad y unir una comunidad con otra. En el panel de la palabra puedes pasarla a otra comunidad. Cuando las comunidades dejan de ser las del análisis, la pantalla lo avisa y muestra la nueva modularidad, y las exportaciones registran las comunidades tal como aparecen.</li>
+      </ul>
+      <p><span class="botao-ui f-lexicas">Restaurar estilo predeterminado</span> vuelve al aspecto inicial. Los botones <span class="botao-ui f-lexicas">GEXF</span> y <span class="botao-ui f-lexicas">CSV</span> exportan la red como está en la pantalla, con los colores, los nombres de las comunidades y las posiciones.</p>
+
+      <h4>Parámetros principales</h4>
+      <div class="tabela">
+        <table>
+          <caption>Parámetros de la Red textual</caption>
+          <thead>
+            <tr><th scope="col">Nombre en pantalla</th><th scope="col">Valor predeterminado</th><th scope="col">Efecto</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Selección automática según el tamaño del corpus</td><td>Activado</td><td>Elige la frecuencia mínima, la coocurrencia mínima, hasta 450 palabras y la fuerza de la disposición según el tamaño del corpus, como labiia_lex. Mientras está activada, esos campos quedan en gris.</td></tr>
+            <tr><td>Frecuencia mínima</td><td>3</td><td>Las palabras menos frecuentes quedan fuera.</td></tr>
+            <tr><td>Coocurrencia mínima</td><td>1</td><td>Cuántas veces deben aparecer cerca dos palabras para quedar enlazadas.</td></tr>
+            <tr><td>Máximo de palabras</td><td>300</td><td>Quedan las palabras de mayor fuerza.</td></tr>
+            <tr><td>Resolución de las comunidades (en Más parámetros)</td><td>1,0</td><td>Los valores más altos dan más comunidades, y más pequeñas.</td></tr>
+            <tr><td>Árbol máximo (en Más parámetros)</td><td>Desactivado</td><td>Muestra solo los enlaces más fuertes que conectan la red (solo sin la selección automática).</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h4>Diferencias con labiia_lex</h4>
+      <p>Las palabras, los enlaces y las comunidades son los mismos de labiia_lex con el mismo corpus. Hay dos correcciones: el peso de un enlace es el número real de coocurrencias (labiia_lex contaba cada par dos veces, y los umbrales se convirtieron para que la red siga siendo la misma); y la intermediación y la cercanía tratan las palabras más enlazadas como más próximas (distancia = 1 ÷ peso). El dibujo es equivalente, no idéntico.</p>
+      <h4>Precauciones al interpretar</h4>
+      <div class="cuidado">
+        <strong>Cuidado</strong>
+        <ul>
+          <li>Que dos palabras aparezcan cerca no quiere decir que tengan el mismo sentido; lee los segmentos antes de concluir.</li>
+          <li>Las comunidades dependen de la resolución. En tu informe, indica la resolución, la coocurrencia mínima y el número de palabras.</li>
+        </ul>
+      </div>
+
+      <h3><span class="botao-ui f-lexicas">Mapa temático</span></h3>
+      <h4>Para qué sirve</h4>
+      <p>Agrupa las palabras en <strong>temas</strong>, que son comunidades de palabras enlazadas entre sí, y los muestra en un diagrama. El diagrama compara los temas en dos ejes: cuánto se conecta cada tema con los otros y qué tan cohesionado es por dentro. Este análisis sigue el método de Aria y Cuccurullo y no usa R.</p>
+      <h4>Cuándo usarlo</h4>
+      <p>Para tener un mapa general de los temas de un corpus y de la posición relativa de cada uno. Sirve para comparar dos corpus distintos, siempre que los parámetros sean los mismos en los dos.</p>
+      <h4>Cómo leer el resultado</h4>
+      <p>El resultado tiene tres partes:</p>
+      <ul>
+        <li><strong>Red de expresiones.</strong> Muestra las palabras enlazadas entre sí, con colores que indican el tema de cada una.</li>
+        <li><strong>Mapa estratégico.</strong> Cada burbuja es un tema. El eje horizontal es la <strong>centralidad</strong>: cuánto se conecta el tema con otros temas. El eje vertical es la <strong>densidad</strong>: qué tan cohesionado es el tema por dentro. El tamaño de la burbuja muestra la frecuencia del tema.</li>
+        <li><strong>Tablas.</strong> <em>Temas</em> muestra las palabras de cada tema. <em>Documentos por tema</em> muestra en qué documentos aparece cada tema. En el modo Códigos, esa tabla muestra los códigos, porque cada texto es un código. <em>Segmentos representativos</em> trae fragmentos reales de cada tema.</li>
+      </ul>
+
+      <p>Los temas del mapa caen en cuatro áreas:</p>
+      <div class="tabela">
+        <table>
+          <caption>Áreas del mapa estratégico</caption>
+          <thead>
+            <tr>
+              <th scope="col">Área</th>
+              <th scope="col">Centralidad</th>
+              <th scope="col">Densidad</th>
+              <th scope="col">Cómo leerla</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Temas motores</td><td>Alta</td><td>Alta</td><td>Temas centrales y bien desarrollados. Suelen organizar el discurso.</td></tr>
+            <tr><td>Temas básicos</td><td>Alta</td><td>Baja</td><td>Temas centrales, pero poco desarrollados por dentro. Funcionan como base general.</td></tr>
+            <tr><td>Temas especializados</td><td>Baja</td><td>Alta</td><td>Temas bien desarrollados, pero poco conectados con los otros. Tratan asuntos más específicos.</td></tr>
+            <tr><td>Temas periféricos</td><td>Baja</td><td>Baja</td><td>Temas poco centrales y poco desarrollados. Pueden ser asuntos marginales o todavía incipientes.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="cuidado">
+        <strong>El mapa muestra un momento</strong>
+        <p>El mapa no dice si un tema crece o pierde fuerza. Para afirmarlo, compara dos períodos, cada uno con su mapa y los mismos parámetros. Un tema periférico no siempre carece de importancia: puede ser justamente el asunto que tu investigación quiere destacar.</p>
+      </div>
+
+      <h4>Parámetros principales</h4>
+      <div class="tabela">
+        <table>
+          <caption>Parámetros del Mapa temático</caption>
+          <thead>
+            <tr>
+              <th scope="col">Nombre en pantalla</th>
+              <th scope="col">Valor predeterminado</th>
+              <th scope="col">Efecto</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Máximo de palabras en la red</td><td>120 (de 20 a 500)</td><td>Cuántas palabras entran en la red antes de formar los temas.</td></tr>
+            <tr><td>Máximo de enlaces</td><td>160 (de 20 a 2000)</td><td>Cuántos enlaces muestra la red.</td></tr>
+            <tr><td>Frecuencia mínima</td><td>2 (de 1 a 1000)</td><td>Las palabras poco frecuentes quedan fuera.</td></tr>
+            <tr><td>Mínimo de coocurrencias (en Más parámetros)</td><td>2 (de 1 a 100)</td><td>Cuántas veces deben aparecer juntas dos palabras para formar un enlace.</td></tr>
+            <tr><td>Máximo de términos (en Más parámetros)</td><td>300 (de 50 a 5000)</td><td>Cuántos términos tiene en cuenta el programa en total.</td></tr>
+            <tr><td>Resolución de las comunidades (en Más parámetros)</td><td>0,5 (de 0,1 a 3)</td><td>Los valores más bajos juntan más palabras en cada tema; los más altos crean más temas, y más pequeños.</td></tr>
+            <tr><td>Palabras en el nombre de cada tema (en Más parámetros)</td><td>2 (de 1 a 3)</td><td>Cuántas palabras se usan para nombrar cada tema.</td></tr>
+            <tr><td>Frecuencia mínima del tema (por 1.000 segmentos) (en Más parámetros)</td><td>5 (de 0 a 100)</td><td>Quedan fuera los temas cuyas palabras aparecen menos veces por cada mil segmentos.</td></tr>
+            <tr><td>Usar lemas (en Más parámetros)</td><td>Activado</td><td>Agrupa las flexiones de una palabra.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>Precauciones al interpretar</h4>
+      <div class="cuidado">
+        <strong>Cuidado</strong>
+        <ul>
+          <li>El número de temas depende de la resolución. En tu informe, indica el valor que usaste.</li>
+          <li>El nombre de cada tema se forma con las palabras más fuertes del grupo. Es una etiqueta de partida; la interpretación es tuya y necesita fragmentos que la sostengan.</li>
+          <li>El orden de los documentos puede alterar el resultado.</li>
+        </ul>
+      </div>
+
+      <h3><span class="botao-ui f-lexicas">Tópicos LDA</span></h3>
+      <h4>Para qué sirve</h4>
+      <p>Busca el número de <strong>tópicos</strong> que tú elijas. Cada tópico es una lista de palabras que tienden a aparecer juntas, y cada documento es una mezcla de esos tópicos en proporciones distintas. El método se llama LDA (asignación latente de Dirichlet). Este análisis usa R.</p>
+      <h4>Cuándo usarlo</h4>
+      <p>Para ver qué asuntos aparecen en el corpus y en qué proporción los combina cada documento, sin definir antes las categorías. Funciona mejor con muchos documentos.</p>
+      <h4>Cómo leer el resultado</h4>
+      <ul>
+        <li><strong>Distribución de los tópicos.</strong> Muestra cuánto pesa cada tópico en el corpus completo.</li>
+        <li><strong>Términos principales por tópico.</strong> Son las palabras más probables de cada tópico. Úsalas para pensar en un nombre y compruébalo con los textos antes de decidir.</li>
+        <li><strong>Mapa de calor de documentos por tópico.</strong> Cada fila es un documento y cada columna es un tópico. Los colores más intensos indican que el tópico pesa más en ese documento. La tabla <em>Tópicos por documento</em> trae los mismos valores en números. En el modo Códigos, cada fila es un código y no un documento.</li>
+        <li><strong>Mapa entre tópicos.</strong> Muestra los tópicos como puntos en un plano. Los puntos más cercanos tienen un vocabulario más parecido. Aparece cuando hay dos o más tópicos.</li>
+        <li><strong>Línea de tiempo.</strong> Aparece cuando los documentos tienen fecha. Muestra cómo cambia la proporción de los tópicos con el tiempo. No aparece en el modo Códigos.</li>
+      </ul>
+
+      <h4>Ejemplo práctico: comparar los códigos «Salud» y «Educación»</h4>
+      <ol class="passos">
+        <li>
+          <strong>Elige los códigos</strong>
+          <p>En <strong>¿Qué analizar?</strong>, elige <strong>Códigos</strong>. Haz clic en <span class="botao-ui f-lexicas">Elegir códigos…</span>, marca «Salud» y «Educación» y revisa el número de fragmentos en las etiquetas.</p>
+        </li>
+        <li>
+          <strong>Ajusta el número de tópicos</strong>
+          <p>Con solo dos textos, el modelo tiene poca información. Usa un número pequeño, como 2 o 3, en el campo <strong>Número de tópicos</strong>.</p>
+        </li>
+        <li>
+          <strong>Ejecuta y lee la tabla</strong>
+          <p>En la tabla <em>Tópicos por documento</em> y en el mapa de calor, cada fila es un código: una de «Salud» y otra de «Educación». Si un tópico pesa mucho en «Salud» y poco en «Educación», es más característico del primer código.</p>
+        </li>
+        <li>
+          <strong>Comprueba en los fragmentos</strong>
+          <p>Lee algunos fragmentos de «Salud» y de «Educación» en los documentos y mira si el nombre que le diste al tópico tiene sentido en la práctica. En este modo no hay línea de tiempo.</p>
+        </li>
+      </ol>
+
+      <h4>Parámetros principales</h4>
+      <div class="tabela">
+        <table>
+          <caption>Parámetros de los Tópicos LDA</caption>
+          <thead>
+            <tr>
+              <th scope="col">Nombre en pantalla</th>
+              <th scope="col">Valor predeterminado</th>
+              <th scope="col">Efecto</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Número de tópicos</td><td>6 (de 2 a 50)</td><td>Cuántos tópicos debe encontrar el modelo. Es la decisión más importante de este análisis.</td></tr>
+            <tr><td>Método</td><td>VEM</td><td>Forma de estimar el modelo: VEM o Gibbs. VEM es el predeterminado y suele ser más rápido.</td></tr>
+            <tr><td>Frecuencia mínima</td><td>2 (de 1 a 1000)</td><td>Las palabras poco frecuentes quedan fuera.</td></tr>
+            <tr><td>Máximo de términos</td><td>2000 (de 100 a 20000)</td><td>Cuántas palabras, como máximo, entran en el modelo.</td></tr>
+            <tr><td>Sugerir el número de tópicos</td><td>Desactivado</td><td>Prueba varios números de tópicos, entre el menor y el mayor indicados en Más parámetros, y guarda una tabla comparativa. El modelo final sigue usando el número que elegiste.</td></tr>
+            <tr><td>Semilla (en Más parámetros)</td><td>42</td><td>Fija el sorteo inicial. Con la misma semilla y los mismos datos, el resultado se repite.</td></tr>
+            <tr><td>Iteraciones (en Más parámetros)</td><td>500</td><td>Cuántas rondas de ajuste hace el modelo (método VEM). Con más rondas, tarda más.</td></tr>
+            <tr><td>Calentamiento (Gibbs), Iteraciones (Gibbs) e Intervalo de muestreo (Gibbs) (en Más parámetros)</td><td>1000, 1000 y 100</td><td>Ajustes del método Gibbs; solo se usan cuando está seleccionado.</td></tr>
+            <tr><td>Menor número de tópicos probado y Mayor número de tópicos probado (en Más parámetros)</td><td>2 y 12</td><td>Rango de números que se prueba cuando está activado Sugerir el número de tópicos.</td></tr>
+            <tr><td>Usar lemas (en Más parámetros)</td><td>Activado</td><td>Agrupa las flexiones de una palabra.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>Precauciones al interpretar</h4>
+      <div class="cuidado">
+        <strong>Cuidado</strong>
+        <ul>
+          <li>El resultado cambia con el número de tópicos, con la semilla y con el propio corpus. Prueba algunos valores (por ejemplo, 4, 6 y 8) y mira qué conjunto tiene más sentido para tu material.</li>
+          <li>Para repetir un resultado, conserva la semilla. Cámbiala para ver si los tópicos se sostienen.</li>
+          <li>Ponerle nombre a un tópico es interpretar. Justifica el nombre con las palabras principales y con fragmentos de los documentos que más lo representan.</li>
+          <li>Con un corpus pequeño, el modelo puede dar error o producir tópicos inestables. Necesita al menos dos documentos y dos términos.</li>
+          <li>Si los documentos no tienen fecha, no hay línea de tiempo.</li>
+        </ul>
+      </div>
+
+      <h2>Palabras clave y afecto</h2>
+      <p>Este grupo reúne análisis que destacan términos importantes, asociaciones entre palabras y el tono o las emociones de los textos. Los dos últimos, Sentimiento y Emociones, son los que piden más cautela, porque leen palabras sueltas y no captan la ironía ni la negación.</p>
+
+      <h3><span class="botao-ui f-lexicas">YAKE</span> (palabras clave)</h3>
+      <h4>Para qué sirve</h4>
+      <p>Muestra las expresiones más importantes del corpus, de una, dos o tres palabras. El método YAKE calcula la importancia de cada expresión según cómo aparecen las palabras en el texto, sin usar un diccionario de temas ni entrenamiento previo. Este análisis no usa R.</p>
+      <h4>Cuándo usarlo</h4>
+      <p>Para tener un resumen rápido de los términos de un conjunto de textos, o para buscar palabras clave de un material que vas a presentar en un artículo o informe.</p>
+      <h4>Cómo leer el resultado</h4>
+      <p>La tabla trae las expresiones de la más a la menos relevante. Muestra la expresión, la puntuación YAKE, la relevancia, la frecuencia y el número de segmentos en que aparece.</p>
+      <div class="cuidado">
+        <strong>Atención a la puntuación</strong>
+        <p>En YAKE, la puntuación va al revés de lo que parece: <strong>cuanto menor es la puntuación, más relevante es la expresión</strong>.</p>
+      </div>
+
+      <h4>Parámetros principales</h4>
+      <div class="tabela">
+        <table>
+          <caption>Parámetros de YAKE</caption>
+          <thead>
+            <tr>
+              <th scope="col">Nombre en pantalla</th>
+              <th scope="col">Valor predeterminado</th>
+              <th scope="col">Efecto</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Número de expresiones</td><td>50 (de 5 a 500)</td><td>Cuántas expresiones aparecen en el resultado.</td></tr>
+            <tr><td>Expresión más corta (palabras)</td><td>1 (de 1 a 3)</td><td>Tamaño mínimo, en palabras, de las expresiones que se muestran.</td></tr>
+            <tr><td>Expresión más larga (palabras)</td><td>3 (de 1 a 3)</td><td>Tamaño máximo, en palabras, de las expresiones que se muestran.</td></tr>
+            <tr><td>Frecuencia mínima (en Más parámetros)</td><td>1 (de 1 a 100)</td><td>La expresión debe aparecer al menos este número de veces.</td></tr>
+            <tr><td>Umbral de duplicación (en Más parámetros)</td><td>0,9 (de 0,1 a 1)</td><td>Salen de la lista las expresiones demasiado parecidas a otra mejor ubicada. Un valor más bajo quita más repeticiones.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>Precauciones al interpretar</h4>
+      <div class="cuidado">
+        <strong>Cuidado</strong>
+        <ul>
+          <li>Las expresiones de dos o tres palabras suelen decir más que una palabra suelta. Úsalas como punto de partida.</li>
+          <li>Los textos muy cortos dan palabras clave poco confiables.</li>
+          <li>YAKE no compara grupos. Para comparar, usa Asociaciones de palabras clave o la CHD.</li>
+        </ul>
+      </div>
+
+      <h3><span class="botao-ui f-lexicas">Asociaciones de palabras clave</span></h3>
+      <h4>Para qué sirve</h4>
+      <p>Para cada palabra clave que elijas, muestra las palabras que aparecen junto a ella con más frecuencia de la que explicaría el azar. El cálculo usa la log-verosimilitud (G²), una medida estadística de asociación. Este análisis no usa R.</p>
+      <h4>Cuándo usarlo</h4>
+      <p>Para entender el contexto de un concepto: con qué palabras suele aparecer y cómo se organizan.</p>
+      <h4>Cómo leer el resultado</h4>
+      <ul>
+        <li><strong>Gráfico de barras.</strong> Muestra las palabras asociadas a cada palabra clave. Cuanto más larga es la barra, más fuerte es la asociación.</li>
+        <li><strong>Gráfico radial.</strong> La palabra clave queda en el centro y las palabras asociadas, alrededor. Cuanto más cerca del centro, más fuerte es la asociación.</li>
+        <li><strong>Tabla Asociaciones.</strong> Trae la posición de cada palabra, la log-verosimilitud, el número de segmentos en que las dos aparecen juntas y el porcentaje de los segmentos de la palabra clave en que eso ocurre. Un G² superior a 3,84 suele indicar p menor que 0,05, y superior a 10,83, p menor que 0,001.</li>
+        <li><strong>Tabla Ejemplos.</strong> Trae hasta dos fragmentos de cada par de palabras. Léelos para confirmar el sentido de la asociación.</li>
+      </ul>
+
+      <h4>Parámetros principales</h4>
+      <div class="tabela">
+        <table>
+          <caption>Parámetros de las Asociaciones de palabras clave</caption>
+          <thead>
+            <tr>
+              <th scope="col">Nombre en pantalla</th>
+              <th scope="col">Valor predeterminado</th>
+              <th scope="col">Efecto</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Palabras clave</td><td>Vacío (las 4 más frecuentes)</td><td>Las palabras que se van a analizar. Escribe hasta seis, separadas por comas, en su forma de diccionario («dato» en vez de «datos»).</td></tr>
+            <tr><td>Asociaciones por palabra clave</td><td>12 (de 3 a 50)</td><td>Cuántas palabras asociadas se muestran para cada palabra clave.</td></tr>
+            <tr><td>Mínimo de coocurrencias</td><td>3 (de 1 a 100)</td><td>Cuántas veces deben aparecer juntas las dos palabras para contar como asociación.</td></tr>
+            <tr><td>Frecuencia mínima (en Más parámetros)</td><td>2 (de 1 a 1000)</td><td>Las palabras poco frecuentes quedan fuera.</td></tr>
+            <tr><td>Usar lemas (en Más parámetros)</td><td>Activado</td><td>Agrupa las flexiones de una palabra.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>Precauciones al interpretar</h4>
+      <div class="cuidado">
+        <strong>Cuidado</strong>
+        <ul>
+          <li>Una asociación no es una causa ni un acuerdo. Dos palabras que van juntas pueden estar en frases de crítica, de elogio o de duda.</li>
+          <li>Las palabras clave raras en el corpus dan pocas asociaciones confiables.</li>
+          <li>Si ninguna de las palabras clave está en el vocabulario, el programa muestra cuáles pediste. Revisa la ortografía y la forma de diccionario.</li>
+        </ul>
+      </div>
+
+      <h3><span class="botao-ui f-afeto">Sentimiento</span></h3>
+      <h4>Para qué sirve</h4>
+      <p>Cuenta las palabras positivas, negativas y neutras de cada documento a partir de un léxico (una lista de palabras con un tono ya definido): OpLexicon, en portugués, o ElhPolar, en español. Al final muestra la distribución general. Este análisis no usa R.</p>
+      <div class="cuidado">
+        <strong>Qué cambia en español y en inglés</strong>
+        <p>El léxico del español solo tiene palabras positivas y negativas; por eso, el resultado en español no tiene palabras neutras. Es posible que no reconozca regionalismos como «chévere», «chido» o «laburo». No compares los números de un corpus en portugués con los de un corpus en español: los léxicos son distintos. En inglés, Sentimiento todavía no funciona; usa Emociones.</p>
+      </div>
+      <h4>Cuándo usarlo</h4>
+      <p>Para tener un indicador general del tono de un conjunto de textos en portugués o en español. Por ejemplo, para comparar entrevistas de dos rondas, siempre que los documentos tengan fecha, porque entonces la línea de tiempo muestra la evolución.</p>
+      <h4>Cómo leer el resultado</h4>
+      <ul>
+        <li><strong>Gráfico de distribución.</strong> Muestra cuántas veces aparecen en el corpus palabras positivas, negativas y neutras. Se cuentan palabras, no documentos.</li>
+        <li><strong>Tabla Distribución.</strong> Trae los mismos números en forma de tabla.</li>
+        <li><strong>Tabla Palabras con polaridad.</strong> Muestra las palabras más contadas y la polaridad que el léxico les asigna. Lee esta tabla antes de sacar conclusiones: muestra exactamente qué pesó en el resultado.</li>
+        <li><strong>Línea de tiempo.</strong> Aparece cuando los documentos tienen fecha. Muestra cómo cambia el tono con el tiempo. No aparece en el modo Códigos.</li>
+      </ul>
+
+      <h4>Parámetros principales</h4>
+      <div class="tabela">
+        <table>
+          <caption>Parámetros de Sentimiento</caption>
+          <thead>
+            <tr>
+              <th scope="col">Nombre en pantalla</th>
+              <th scope="col">Valor predeterminado</th>
+              <th scope="col">Efecto</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Palabras listadas</td><td>25 (de 10 a 200)</td><td>Cuántas palabras aparecen en la tabla Palabras con polaridad.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>Precauciones al interpretar</h4>
+      <div class="cuidado">
+        <strong>Cuidado</strong>
+        <ul>
+          <li>El análisis no entiende la negación ni la ironía. En «no me gustó», por ejemplo, la palabra «gustó» puede contarse como positiva.</li>
+          <li>Para emociones específicas, como miedo o ira, usa el análisis Emociones.</li>
+          <li>Revisa siempre la tabla de palabras. Una palabra que pesa mucho y no tiene en tu contexto el sentido esperado puede distorsionar el resultado.</li>
+        </ul>
+      </div>
+
+      <h3><span class="botao-ui f-afeto">Emociones</span></h3>
+      <h4>Para qué sirve</h4>
+      <p>Cuenta palabras ligadas a ocho emociones básicas (ira, anticipación, asco, miedo, alegría, tristeza, sorpresa y confianza) y a dos polaridades (positiva y negativa). Usa el léxico NRC, de Mohammad y Turney. Este análisis usa R y no tiene parámetros propios.</p>
+      <h4>Cuándo usarlo</h4>
+      <p>Para ver el perfil emocional del discurso: por ejemplo, si un conjunto de textos tiene más miedo que confianza, o si la alegría aparece más en un grupo que en otro.</p>
+      <h4>Cómo leer el resultado</h4>
+      <ul>
+        <li><strong>Gráfico de barras.</strong> Muestra el conteo de cada una de las ocho emociones.</li>
+        <li><strong>Radar.</strong> Muestra la forma general del perfil de las emociones, lo que facilita comparar de un vistazo dos grupos.</li>
+        <li><strong>Gráfico de polaridad.</strong> Muestra el equilibrio entre palabras positivas y negativas.</li>
+        <li><strong>Tabla Emociones.</strong> Trae los números de cada emoción.</li>
+      </ul>
+      <p>Compara <strong>proporciones</strong>, no conteos absolutos. Un texto largo tiene más palabras y, por eso, conteos más altos.</p>
+
+      <div class="dica">
+        <strong>Consejo</strong>
+        <p>El idioma elegido en <strong>Idioma del corpus</strong> define qué versión del léxico NRC se usa: portugués, inglés o español.</p>
+      </div>
+
+      <h4>Precauciones al interpretar</h4>
+      <div class="cuidado">
+        <strong>Cuidado</strong>
+        <ul>
+          <li>El análisis cuenta palabras sueltas. No capta la ironía ni la negación, como en «no es bueno».</li>
+          <li>Las palabras técnicas pueden recibir una emoción que no es la del contexto. Por ejemplo, «riesgo» puede contarse como miedo. Comprueba en el resultado qué palabras pesaron.</li>
+          <li>El léxico NRC es libre para investigación y enseñanza. Si piensas usarlo con fines comerciales, necesitas una licencia del National Research Council Canada.</li>
+        </ul>
+      </div>
+
+      <h2>Qué análisis usar para cada pregunta de investigación</h2>
+      <p>Usa este cuadro como punto de partida. Casi siempre conviene combinar dos o más análisis y leer los fragmentos antes de concluir.</p>
+
+      <div class="tabela">
+        <table>
+          <caption>Preguntas de investigación y análisis indicados</caption>
+          <thead>
+            <tr>
+              <th scope="col">Pregunta de investigación</th>
+              <th scope="col">Análisis indicados</th>
+              <th scope="col">Por qué</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>¿Qué palabras aparecen más en mi corpus?</td><td>Nube de palabras, Bigramas</td><td>Dan una visión general del vocabulario.</td></tr>
+            <tr><td>¿En qué contexto aparece una palabra?</td><td>Árbol de palabras, Asociaciones de palabras clave</td><td>El Árbol de palabras muestra lo que viene antes y después; las Asociaciones muestran con qué palabras se junta, y la tabla Ejemplos trae fragmentos.</td></tr>
+            <tr><td>¿Qué expresiones se repiten y merecen atención?</td><td>Bigramas, Trigramas, YAKE</td><td>Pares y secuencias que se repiten, además de expresiones clave.</td></tr>
+            <tr><td>¿Cuáles son los grandes bloques de discurso?</td><td>CHD</td><td>Agrupa los segmentos de vocabulario parecido y muestra fragmentos característicos de cada clase.</td></tr>
+            <tr><td>¿Cómo se organizan las palabras en subtemas?</td><td>Similitud</td><td>Muestra la red de coocurrencias y los grupos de palabras más enlazadas.</td></tr>
+            <tr><td>¿Qué temas aparecen y cuáles son centrales?</td><td>Mapa temático</td><td>Muestra los temas y los clasifica en motores, básicos, especializados y periféricos.</td></tr>
+            <tr><td>¿Qué asuntos mezclan los documentos?</td><td>Tópicos LDA</td><td>Muestra cada documento como una mezcla de tópicos, en proporciones.</td></tr>
+            <tr><td>¿Los grupos hablan de forma distinta?</td><td>CHD con variables (tabla Variables por clase); repite los análisis anteriores solo con los documentos de cada grupo</td><td>Compara la presencia de cada característica en las clases y permite comparar los grupos por separado.</td></tr>
+            <tr><td>¿Cuál es el tono general de los textos?</td><td>Sentimiento</td><td>Cuenta palabras positivas, negativas y neutras (en español, solo positivas y negativas).</td></tr>
+            <tr><td>¿Qué emociones aparecen en los textos?</td><td>Emociones</td><td>Muestra el perfil de las ocho emociones y la polaridad.</td></tr>
+            <tr><td>¿Cómo cambian el tono o los temas con el tiempo?</td><td>Sentimiento y Tópicos LDA, con línea de tiempo</td><td>La línea de tiempo depende de atributos de tipo fecha en los documentos. No aparece en el modo Códigos.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Precauciones generales</h2>
+      <p>Estas precauciones valen para todos los análisis léxicos.</p>
+
+      <div class="cuidado">
+        <strong>Sentimiento en portugués y en español</strong>
+        <p>En inglés, Sentimiento no se ejecuta. Usa el análisis Emociones, que tiene léxicos para los tres idiomas.</p>
+      </div>
+
+      <div class="cuidado">
+        <strong>Léxico NRC</strong>
+        <p>El léxico de emociones que usa el análisis Emociones es libre para investigación y enseñanza. El uso comercial exige una licencia del National Research Council Canada.</p>
+      </div>
+
+      <div class="cuidado">
+        <strong>El orden de los documentos influye en algunos resultados</strong>
+        <p>La CHD, los Tópicos LDA, el Mapa temático y YAKE dependen del orden de los textos, que es el orden alfabético del nombre. Si el orden importa para tu lectura, pon números al principio de los nombres de archivo.</p>
+      </div>
+
+      <div class="cuidado">
+        <strong>Un corpus pequeño da resultados inestables</strong>
+        <p>Con pocos documentos, un cambio pequeño en un parámetro puede modificar bastante el resultado, y algunos análisis (CHD, Tópicos LDA y Mapa temático) pueden dar error. Siempre que puedas, usa un corpus más amplio y confirma la lectura en los fragmentos.</p>
+      </div>
+
+      <div class="cuidado">
+        <strong>Idioma y resultados</strong>
+        <p>Con el idioma equivocado, el programa reconoce mal las palabras. Confirma el idioma antes de cada análisis nuevo.</p>
+      </div>
+
+      <h3>Al informar un análisis</h3>
+      <p>Para que otra persona pueda entender y repetir tu resultado, indica:</p>
+      <ul>
+        <li>el idioma del corpus, el modo (documentos o códigos), el número de documentos o de códigos elegidos y el número de segmentos;</li>
+        <li>los parámetros que cambiaste respecto de los predeterminados, sobre todo el número de clases o de tópicos, la resolución, el índice y la frecuencia mínima;</li>
+        <li>lo que se excluyó (documentos sin texto, por ejemplo) y, en la CHD, cuántas clases se pidieron y cuántas se obtuvieron.</li>
+      </ul>

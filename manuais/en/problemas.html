@@ -1,0 +1,348 @@
+<!-- pagina: Common problems -->
+      <h1>Common problems</h1>
+      <p class="lead">Short answers to the questions that come up most. Each item says what usually causes the problem and what to do. Click a question to see its answer.</p>
+
+      <div class="dica">
+        <strong>First of all</strong>
+        <p>If the message on your screen is not listed below, write down its exact text and what you were doing just before it appeared. That makes the cause easier to find.</p>
+      </div>
+
+      <h2 id="diagnostico">Program diagnostics</h2>
+      <p>When something does not work, labiia_quali can check each of its own parts and tell you what to do. Open <span class="botao-ui">Start</span> and choose <strong>Program diagnostics</strong>. On a Mac, it is also in the <strong>Help</strong> menu. Error messages from the lexical analyses have a <span class="botao-ui">See diagnostics</span> button.</p>
+      <figure class="tela">
+        <img src="imagens/diagnostico.png" alt="Program diagnostics: each part of the program appears with a ✓ when it is working." loading="lazy">
+        <figcaption>Program diagnostics: each part of the program appears with a ✓ when it is working.</figcaption>
+      </figure>
+      <ul>
+        <li><strong>✓</strong> the part works; <strong>!</strong> it works, but with a limitation (for example, some R packages that only certain analyses use are missing); <strong>✗</strong> it does not work, and the line says what to do.</li>
+        <li>The diagnostics check the program and the system, the data folder, the component that runs the lexical analyses, the dictionaries, R (and every place the program looked for it), the R packages, and LibreOffice.</li>
+        <li><span class="botao-ui">Copy report</span> copies all of this, with the last lines of the program’s logs, so you can paste it into an email to whoever supports you. <span class="botao-ui">Save report…</span> writes the same text to a file.</li>
+        <li>The report contains versions, folder paths, and error messages. It does <strong>not</strong> contain any text from your projects.</li>
+      </ul>
+      <p>If the program closes suddenly, the cause is recorded. The next time you open it, you see the notice “The program closed unexpectedly last time,” with a button to see the diagnostics. If a part of the program does not start (because of an incomplete installation, for example), the notice “A part of the program could not be started” appears as soon as you open a project.</p>
+
+      <h2>Installation and R</h2>
+
+      <p>Some lexical analyses use R, a free statistics program. There are five: Word Cloud, Descending Hierarchical Classification (CHD), Similarity Analysis, Emotions, and LDA Topics. The other lexical analyses and the rest of the program work without R.</p>
+
+      <div class="faq">
+        <details id="nao-abre">
+          <summary>The program does not open, or you see “labiia_quali could not open its window.”</summary>
+          <p><strong>Cause.</strong> A security program kept labiia_quali from opening its window. It is usually the online banking security module that some Brazilian banks install (Warsaw / Topaz OFD), or the antivirus. In version 0.3.1, this always happened with Warsaw: the program stayed open in the background, with no window.</p>
+          <p><strong>Solution.</strong></p>
+          <ol class="passos">
+            <li>
+              <strong>Use version 0.3.2 or newer</strong>
+              <p>It fixes the problem with Warsaw.</p>
+            </li>
+            <li>
+              <strong>Close the copy that stayed open</strong>
+              <p>Open Task Manager (<kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Esc</kbd>), click <em>labiia_quali</em>, and click <strong>End task</strong>. Then open the program again.</p>
+            </li>
+            <li>
+              <strong>If it keeps happening</strong>
+              <p>Allow labiia_quali in the security program (in Avast: Menu → Settings → General → Exceptions, adding the folder <code>%LOCALAPPDATA%\labiia_quali</code>) or restart the computer. If it still does not open, send support the file <code>labiia_quali.log</code>, which is in the folder <code>%APPDATA%\labiia_quali\logs</code>.</p>
+            </li>
+          </ol>
+        </details>
+
+        <details>
+          <summary>Windows said it “protected your PC” when I opened the installer. Is it OK to continue?</summary>
+          <p><strong>Cause.</strong> The labiia_quali installer has no digital signature, so Windows distrusts it by default.</p>
+          <p><strong>Solution.</strong> Click <strong>More info</strong> and then <strong>Run anyway</strong>. Do this only with a file that came from a source you trust.</p>
+        </details>
+
+        <details>
+          <summary>The <span class="botao-ui f-lexicas">Run</span> button in the lexical analyses is disabled, and I see “R was not found on this computer.”</summary>
+          <p><strong>Cause.</strong> The program did not find R, or the R you have is older than version 4.0.</p>
+          <p><strong>Solution.</strong></p>
+          <ol class="passos">
+            <li>
+              <strong>If you don’t have R</strong>
+              <p>In the tab’s R panel, click <span class="botao-ui f-lexicas">Download R</span>. The official R website opens in your browser. Install the latest version. When you install labiia_quali, the installer may also offer to install R for you.</p>
+            </li>
+            <li>
+              <strong>If you already have R</strong>
+              <p>Click <span class="botao-ui f-lexicas">Look again</span>. If the program still does not find it, click <span class="botao-ui f-lexicas">Choose where R is…</span>. Preferences opens: click <strong>Choose Rscript…</strong> there and select the file <code>Rscript.exe</code>, which is inside the R folder.</p>
+            </li>
+          </ol>
+        </details>
+
+        <details>
+          <summary>The program says R packages are missing, and the <span class="botao-ui f-lexicas">Run</span> button stays disabled.</summary>
+          <p><strong>Cause.</strong> Packages are small add-ons that R uses. The analyses need some of them, and they have not yet been installed in labiia_quali’s folder.</p>
+          <p><strong>Solution.</strong> In the R panel, click <span class="botao-ui f-lexicas">Install missing packages</span> and confirm. This needs an internet connection and can take a few minutes. The packages go into a folder of labiia_quali’s own, in <code>AppData\Local\labiia_quali\R\library</code>, and do not affect any other copies of R you have.</p>
+          <div class="cuidado">
+            <strong>If you see “These packages could not be installed”</strong>
+            <p>Check your internet connection and try again. If the connection is fine and the error continues, look at the text under <strong>Details from R</strong>, which is more technical, and take that message to whoever looks after your computer.</p>
+          </div>
+        </details>
+
+        <details>
+          <summary>I installed R, but the program still says it can’t find it.</summary>
+          <p><strong>Cause.</strong> There are two possibilities: the version you installed is too old, or R is in a folder the program did not look in.</p>
+          <p><strong>Solution.</strong> In the R panel, read the line about the version. If it says that R is too old, install version 4.0 or later. If the version is right, use <span class="botao-ui f-lexicas">Choose where R is…</span>. Preferences opens: click <strong>Choose Rscript…</strong> there and select the file <code>Rscript.exe</code>.</p>
+        </details>
+
+        <details>
+          <summary>The R installation failed while I was installing labiia_quali.</summary>
+          <p><strong>Cause.</strong> Something may have gone wrong with the R download, the connection, or the installation of a package.</p>
+          <p><strong>Solution.</strong> labiia_quali is still installed and works. To see what happened, open the file <code>AppData\Local\labiia_quali\logs\instalador-r.log</code>. Then install R from the official website and use the program’s R panel to install the missing packages.</p>
+        </details>
+
+        <details>
+          <summary>I don’t want to install R now. Can I still use the program?</summary>
+          <p><strong>Yes.</strong> You can import documents, code, and run queries, analyses, and reports, as well as the lexical analyses that do not use R (Word Tree, Bigrams, Trigrams, Text network, YAKE Keywords, Keyword Associations, Sentiment, and Thematic Map). The five analyses that use R stay disabled until you install it.</p>
+        </details>
+      </div>
+
+      <h2>Importing documents</h2>
+
+      <div class="faq">
+        <details>
+          <summary>Windows did not let labiia_quali open the files, and the import failed with “access denied.”</summary>
+          <p><strong>Cause.</strong> It is almost always the antivirus. Some antivirus programs, such as Avast, protect files in folders like the Desktop and Documents from programs they do not know. In that case, the program shows the message “Windows did not let labiia_quali open these files.”</p>
+          <p><strong>Solution.</strong> You have two options:</p>
+          <ol class="passos">
+            <li>
+              <strong>Allow the program in the antivirus</strong>
+              <p>In Avast, open <strong>Protection</strong> and look at <strong>Sensitive Data Shield</strong> and <strong>Ransomware Shield</strong>. Allow labiia_quali in both, or add the program to the list of exceptions. Other antivirus programs have similar features under different names.</p>
+            </li>
+            <li>
+              <strong>Copy the files to another folder</strong>
+              <p>Copy the files to a folder outside the Desktop and Documents, for example one created just for the study, and import them again.</p>
+            </li>
+          </ol>
+        </details>
+
+        <details>
+          <summary>I tried to import an old <code>.doc</code> file, and the program said it isn’t supported.</summary>
+          <p><strong>Cause.</strong> <code>.doc</code> is the format of old versions of Word, and labiia_quali does not read it when importing documents. It accepts the current format, <code>.docx</code>.</p>
+          <p><strong>Solution.</strong> Open the file in Word, go to <strong>File &gt; Save As</strong>, choose the type <strong>Word Document (.docx)</strong>, save it, and import the new file.</p>
+          <div class="dica">
+            <strong>A useful exception</strong>
+            <p>For importing a codebook, <code>.doc</code> does work. The program converts it with Word or LibreOffice, if either is installed. If you have neither, save the file as <code>.docx</code>.</p>
+          </div>
+        </details>
+
+        <details>
+          <summary>I dragged in a folder, or a file with no extension, and nothing was imported.</summary>
+          <p><strong>Cause.</strong> The program does not import folders or files without an extension. The messages are <em>“Folders can’t be imported”</em> and <em>“Files without an extension can’t be imported.”</em></p>
+          <p><strong>Solution.</strong> Open the folder and drag in the files inside it. Check that the file name ends in an accepted extension, such as <code>.txt</code>, <code>.pdf</code>, <code>.docx</code>, <code>.rtf</code>, <code>.odt</code>, or <code>.md</code>.</p>
+        </details>
+
+        <details>
+          <summary>A message says that labiia_quali can’t import files with that extension.</summary>
+          <p><strong>Cause.</strong> The file’s format is not one of those accepted for documents.</p>
+          <p><strong>Solution.</strong> Open the file in the program it came from and save it in an accepted format, such as <code>.docx</code>, <code>.pdf</code>, or <code>.txt</code>. Then import the new file.</p>
+        </details>
+
+        <details>
+          <summary>A PDF or an image shows as “PDF file not available” or “Image file not available.”</summary>
+          <p><strong>Cause.</strong> The content of that document was not stored in the project. Without it, the program can show the document only if you supply the original file again.</p>
+          <p><strong>Solution.</strong> Click <strong>Re-import…</strong> in the notice and choose the original file. The document appears again under the same name.</p>
+        </details>
+
+        <details>
+          <summary>I found a typo in an imported text and can’t correct it in the program.</summary>
+          <p><strong>Cause.</strong> Imported texts (TXT, Markdown, PDF, Word, and surveys) cannot be edited in the program. Only notes and audio and video transcripts can.</p>
+          <p><strong>Solution.</strong> Correct the original file, save it, and import it again. If the document already has codings, check afterward that they are still in the right places.</p>
+        </details>
+
+        <details>
+          <summary>I want the program to transcribe my audio automatically.</summary>
+          <p><strong>Cause.</strong> labiia_quali has no automatic speech recognition. You do the transcription yourself.</p>
+          <p><strong>Solution.</strong> Open the audio or video, choose <strong>Transcribing Mode</strong>, and type. Each new line is automatically given the current time in the player. If you already have a transcript made in another program, use the <strong>Import</strong> button in transcribing mode. It accepts <code>.txt</code>, <code>.md</code>, <code>.srt</code>, <code>.vtt</code>, and <code>.html</code> files (the noScribe format).</p>
+        </details>
+      </div>
+
+      <h2>Coding</h2>
+
+      <div class="faq">
+        <details>
+          <summary>I selected a passage and don’t know how to apply a code.</summary>
+          <p><strong>Cause.</strong> The <strong>Apply Code</strong> button that used to appear above the selection was removed in version 0.4.2. In its place, there is a blue arrow at the end of the selected passage. It disappears if you click somewhere else.</p>
+          <p><strong>Solution.</strong> Select the passage, click the arrow, and choose the code from the list. Right-clicking the selection opens the same menu. You can also drag a code from the panel to the selected passage.</p>
+          <div class="dica">
+            <strong>Hotkey</strong>
+            <p>To apply a code with a single key combination, right-click the code in the list of codes, choose <strong>Edit Code</strong>, and set a number as its hotkey. Then select the passage and press <kbd>Ctrl</kbd> + the number.</p>
+          </div>
+        </details>
+
+        <details>
+          <summary>I can’t code a survey answer.</summary>
+          <p><strong>Cause.</strong> Only open-ended, free-text answers can be coded. Multiple-choice answers, numbers, and identification data cannot.</p>
+          <p><strong>Solution.</strong> Code only the open-ended answers. To compare the choices, use the analyses and the question view.</p>
+        </details>
+
+        <details>
+          <summary>I deleted a code, and the passages marked with it now show as “Unknown.”</summary>
+          <p><strong>Cause.</strong> <strong>Delete</strong> takes the code and all its subcodes off the list without asking for confirmation. The passages that had those codes are still marked in the documents, but without a valid code.</p>
+          <p><strong>Solution.</strong></p>
+          <ol class="passos">
+            <li>
+              <strong>If you just did it</strong>
+              <p>Press <kbd>Ctrl</kbd> + <kbd>Z</kbd>. This undoes the deletion of the code.</p>
+            </li>
+            <li>
+              <strong>If it is too late to undo</strong>
+              <p>Open the document, right-click the <strong>Unknown</strong> mark, and choose <strong>Remove Code</strong>. Repeat this for each passage left without a code.</p>
+            </li>
+          </ol>
+        </details>
+
+        <details>
+          <summary>I merged two codes and want to go back.</summary>
+          <p><strong>Solution.</strong> Press <kbd>Ctrl</kbd> + <kbd>Z</kbd>. Both codes come back, with the passages and subcodes they had. If you have made other changes since then, those are undone first, one at a time.</p>
+          <p>When you merge, the window asks what to do with the subcodes of the code that goes away. A passage that had both codes keeps the remaining code only once. The description of the code that goes away is not passed on to the other. You can still find it in <a href="codificacao.html#historico-dos-codigos">Code history</a>.</p>
+        </details>
+
+        <details>
+          <summary>I double-clicked a code, and instead of renaming it, a list of passages opened.</summary>
+          <p><strong>Cause.</strong> Double-clicking in the list of codes opens all the passages coded with that code, in the Query panel.</p>
+          <p><strong>Solution.</strong> To change the name, right-click the code and choose <strong>Rename</strong> (you edit it right in the list) or <strong>Edit Code</strong> (a window opens with the name, color, description, and hotkey).</p>
+        </details>
+
+        <details>
+          <summary>I can’t change the codes, and a notice says someone is working on the file.</summary>
+          <p><strong>Cause.</strong> Someone else has the project, and labiia_quali blocks changes so that no work is lost. See the answer “The project shows the Locked button” in the section <a href="#projetos-bloqueado">Projects and files</a>.</p>
+        </details>
+      </div>
+
+      <h2>Lexical analyses</h2>
+
+      <div class="faq">
+        <details>
+          <summary>The result has strange words, or words that are cut off and make no sense.</summary>
+          <p><strong>Cause.</strong> The language chosen in the tab is not the language of the text. Lemmatization (which reduces each word to its dictionary form) and the list of stopwords follow the chosen language, so a Spanish text analyzed as English comes out wrong.</p>
+          <p><strong>Solution.</strong> Check the <strong>Corpus language</strong> field, choose the right language, and click <span class="botao-ui f-lexicas">Run again</span>. You do not need to import the documents again.</p>
+          <div class="dica">
+            <strong>Header lines</strong>
+            <p>A line that starts with <code>****</code> (for a text) or <code>-*</code> (for a theme) is treated as a header in the IRaMuTeQ format. It is left out of the analysis, and segmentation starts again after it.</p>
+          </div>
+        </details>
+
+        <details>
+          <summary>Sentiment does not run and says there is no English lexicon yet.</summary>
+          <p><strong>Cause.</strong> Sentiment needs a list of positive and negative words for each language. labiia_quali has one for Portuguese (OpLexicon) and one for Spanish (ElhPolar). There is none for English yet.</p>
+          <p><strong>Solution.</strong> If your texts are in Portuguese or Spanish, check the <strong>Corpus language</strong> and run again. If they are in English, use the <strong>Emotions</strong> analysis, which also shows polarity.</p>
+        </details>
+
+        <details>
+          <summary>CHD, LDA Topics, or the Thematic Map gives an error saying the corpus is small.</summary>
+          <p><strong>Cause.</strong> There are too few segments or words for the number of classes, topics, or themes you asked for, at the minimum frequency you chose.</p>
+          <p><strong>Solution.</strong> Use more documents, lower the <strong>Minimum frequency</strong>, or lower the number of classes (in CHD) or topics (in LDA). The error message itself suggests what to adjust.</p>
+        </details>
+
+        <details>
+          <summary>R stopped, and I see “R took longer than the time limit.”</summary>
+          <p><strong>Cause.</strong> Each analysis in R has a time limit: 10 minutes for Word Cloud, Similarity Analysis, and Emotions, and 15 minutes for CHD and LDA Topics. Large corpora or demanding settings go over that limit.</p>
+          <p><strong>Solution.</strong> Run it with fewer documents or fewer words (lower the number of words shown or, in CHD, the number of active forms).</p>
+        </details>
+
+        <details>
+          <summary>The first run took a long time, and the second was fast.</summary>
+          <p><strong>Cause.</strong> The first time, the program prepares the corpus: it cuts the texts into segments and lemmatizes the words. That preparation is kept in a cache, so with the same documents and settings, the second run starts right away.</p>
+          <p><strong>Solution.</strong> There is nothing to do. With many documents, the first preparation can take a few minutes.</p>
+        </details>
+
+        <details>
+          <summary>A notice says the documents or settings changed after the result.</summary>
+          <p><strong>Cause.</strong> You changed the documents, the language, or a setting after running the analysis.</p>
+          <p><strong>Solution.</strong> Click <span class="botao-ui f-lexicas">Run again</span>.</p>
+        </details>
+
+        <details>
+          <summary>A document was not included in the analysis.</summary>
+          <p><strong>Cause.</strong> Documents without text, such as images and scanned PDFs with no recognizable text, are left out. The program shows a notice with up to five names.</p>
+          <p><strong>Solution.</strong> A document must have text to be included in the analysis. If the text is in an image, transcribe it first and import the transcription.</p>
+        </details>
+
+        <details>
+          <summary>I renamed a document, and the result of CHD, LDA Topics, or the Thematic Map changed.</summary>
+          <p><strong>Cause.</strong> These analyses, and also YAKE, read the documents in alphabetical order by name. Changing a name changes the order and, with it, the result.</p>
+          <p><strong>Solution.</strong> Keep the names stable during the study. If you need to rename something, run the analysis again to get an up-to-date result.</p>
+        </details>
+
+        <details>
+          <summary>Word Tree says the word does not appear in the corpus.</summary>
+          <p><strong>Cause.</strong> The word you typed is not in the corpus, or it appears fewer times than the <strong>Minimum frequency</strong> you set. It may also be that no branch reaches the minimum branch frequency.</p>
+          <p><strong>Solution.</strong> Check the spelling. If you leave the <strong>Word</strong> field empty, the tool picks the most frequent word. Under <strong>More settings</strong>, lower the minimum frequency.</p>
+        </details>
+
+        <details>
+          <summary>CHD found no stable classes.</summary>
+          <p><strong>Cause.</strong> With this combination of classes, minimum frequency, and corpus, the program cannot divide the segments in a stable way.</p>
+          <p><strong>Solution.</strong> Lower the number of classes or the minimum frequency, or add documents.</p>
+        </details>
+      </div>
+
+      <h2>Projects and files</h2>
+
+      <div class="faq">
+        <details id="projetos-bloqueado">
+          <summary>The project shows the <span class="botao-ui">Locked</span> button.</summary>
+          <p><strong>Cause.</strong> Someone else has the project open and is making changes. The lock is automatic: when you make the first change to a saved project, the program reserves the file for whoever is editing. The button shows who has the project and since when.</p>
+          <p><strong>Solution.</strong> Click the <strong>Locked</strong> button and choose one of the options:</p>
+          <ul>
+            <li><strong>Cancel</strong>: the project stays read-only. You can look at it but not change anything.</li>
+            <li><strong>Create a Copy</strong>: you work on a copy next to the original. Later, use <strong>Start &gt; Merge projects…</strong> to bring your work back in.</li>
+            <li><strong>Take Control Anyway</strong>: use this only when the other person has stopped working. If you both changed the same thing, some changes may overwrite others.</li>
+          </ul>
+          <div class="dica">
+            <strong>Your name</strong>
+            <p>To let colleagues see who has the project, the program uses the name you gave it. Check it under <strong>Help &gt; Preferences &gt; General &gt; Your Name</strong>.</p>
+          </div>
+        </details>
+
+        <details>
+          <summary>The program refused to save and showed a warning about an empty project.</summary>
+          <p><strong>Cause.</strong> As a safeguard, labiia_quali does not write an empty project over a file that already had content. This keeps you from losing work by accident.</p>
+          <p><strong>Solution.</strong> Check that the right project is open. If you opened an empty file by mistake, close the program, open the correct file with the <strong>Open</strong> button or from the recent projects, and continue from there.</p>
+        </details>
+
+        <details>
+          <summary>I don’t know whether my work was saved before I closed the program.</summary>
+          <p><strong>Cause.</strong> Nothing went wrong. labiia_quali saves by itself about 2 seconds after each change.</p>
+          <p><strong>Solution.</strong> Look at the title bar, which shows <strong>Saved</strong> when everything has been written. When you close with changes, the program asks whether you want to save. With <strong>Yes</strong>, everything is saved. With <strong>No</strong>, the project goes back to the last time you saved it yourself. See <a href="projetos.html#fechar">Closing the program</a>.</p>
+        </details>
+
+        <details>
+          <summary>I removed a document by accident. The program did not ask for confirmation.</summary>
+          <p><strong>Cause.</strong> <strong>Remove Document</strong> takes the document out of the project immediately, with no confirmation window.</p>
+          <p><strong>Solution.</strong> Press <kbd>Ctrl</kbd> + <kbd>Z</kbd> right away. The document comes back with the text, codings, and quotes it had. The memos linked to it, however, do not come back. Deleting a note works the same way.</p>
+          <div class="cuidado">
+            <strong>Don’t wait too long</strong>
+            <p>Ctrl+Z undoes the last change, and it can go back only a limited number of steps (up to 50). The more you change in the project afterward, the harder it is to go back.</p>
+          </div>
+        </details>
+
+        <details>
+          <summary>I opened an NVivo project (an <code>.nvp</code> file), and nothing happened.</summary>
+          <p><strong>Cause.</strong> <code>.nvp</code> is NVivo’s own format. labiia_quali reads projects in the REFI-QDA exchange standard, which uses the extension <code>.qdpx</code>.</p>
+          <p><strong>Solution.</strong> In NVivo, export the project in REFI-QDA format (<code>.qdpx</code>), if your version of the program has that option. Then open the <code>.qdpx</code> file here with the <strong>Open</strong> button.</p>
+        </details>
+
+        <details>
+          <summary>I opened a project in MAXQDA or ATLAS.ti, and attributes, folders, or queries were missing.</summary>
+          <p><strong>Cause.</strong> Attributes and their values, folders, queries, and saved analyses are kept in labiia_quali’s own files. Other programs do not read those files.</p>
+          <p><strong>Solution.</strong> Use labiia_quali to continue the work. To take tables elsewhere, export them as CSV; to take reports, export them as PDF.</p>
+        </details>
+
+        <details>
+          <summary>I can’t find the option to merge projects.</summary>
+          <p><strong>Solution.</strong> On the <strong>Home</strong> tab, in the Project group, click <strong>Merge</strong>, or use <strong>Start &gt; Merge projects…</strong>. Choose the other <code>.qdpx</code> file and review the differences before applying them.</p>
+        </details>
+
+        <details>
+          <summary>My recent projects disappeared from the list.</summary>
+          <p><strong>Cause.</strong> The program removes from the list any files that have been moved or deleted.</p>
+          <p><strong>Solution.</strong> Click the ▾ arrow on the <strong>Open</strong> button and choose <strong>Browse for a project…</strong> to find the file in its new folder.</p>
+        </details>
+
+        <details>
+          <summary>I uninstalled labiia_quali, and now I’m afraid I lost my projects.</summary>
+          <p><strong>Cause.</strong> Nothing was lost. Projects are <code>.qdpx</code> files that you saved in a folder. Uninstalling the program does not delete its data.</p>
+          <p><strong>Solution.</strong> There is nothing to do. Just open the <code>.qdpx</code> file in a new installation.</p>
+        </details>
+      </div>

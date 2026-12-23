@@ -13,6 +13,7 @@
  * - Every finished step is saved with its answer, so a resumed analysis
  *   repeats only what was in progress.
  */
+import { tx } from '../idioma'
 import { createHash } from 'node:crypto'
 import { callRust } from '../../protocol'
 import { agentDeps, type AgentHooks, type AgentState } from '../agent'
@@ -346,8 +347,8 @@ export class Passos {
       const bruto = entregue === null ? null : juntar(anterior, entregue, p.porItem)
       const problemas = new Problemas()
       let valor: T | undefined
-      if (reply.stop === 'length') problemas.grave('a resposta foi cortada pelo limite de tamanho; entregue de novo, mais concisa, sem deixar campos de fora')
-      else if (bruto === null) problemas.grave(`entregue a resposta ${this.semFerramenta ? 'como um único objeto JSON' : `com a ferramenta ${ENTREGAR}`}, com os campos pedidos`)
+      if (reply.stop === 'length') problemas.grave(tx('a resposta foi cortada pelo limite de tamanho; entregue de novo, mais concisa, sem deixar campos de fora'))
+      else if (bruto === null) problemas.grave(tx`entregue a resposta ${this.semFerramenta ? tx('como um único objeto JSON') : tx`com a ferramenta ${ENTREGAR}`}, com os campos pedidos`)
       else valor = p.ler(bruto, problemas)
       const ultima = tentativa > NOVAS_TENTATIVAS
       const pronto = !problemas.graves.length && (!problemas.leves.length || ultima)
@@ -364,14 +365,14 @@ export class Passos {
         await this.salvar()
         return structuredClone(valor) as T
       }
-      ;(this.ctx.estado.conduzida!.recusas ??= {})[p.chave] = [...problemas.graves.map((x) => `grave: ${x}`), ...problemas.leves].slice(0, 40)
+      ;(this.ctx.estado.conduzida!.recusas ??= {})[p.chave] = [...problemas.graves.map((x) => tx`grave: ${x}`), ...problemas.leves].slice(0, 40)
       if (ultima) throw new RunStop('error', `step-invalid-answer:${p.chave}`)
       const inteira = reply.stop === 'length' || bruto === null
       anterior = inteira ? null : bruto
       const aviso =
         (inteira
-          ? 'A resposta ainda não pode ser usada. Corrija o que segue e entregue a resposta inteira de novo:\n'
-          : `A resposta ainda não pode ser usada. Corrija o que segue e entregue só os campos que mudam, cada um completo; o que você não reenviar fica como está.${p.porItem ? ` Em ${Object.keys(p.porItem).join(' e ')}, basta reenviar os itens que mudam.` : ''}\n`) +
+          ? tx('A resposta ainda não pode ser usada. Corrija o que segue e entregue a resposta inteira de novo:\n')
+          : tx`A resposta ainda não pode ser usada. Corrija o que segue e entregue só os campos que mudam, cada um completo; o que você não reenviar fica como está.${p.porItem ? tx` Em ${Object.keys(p.porItem).join(tx(' e '))}, basta reenviar os itens que mudam.` : ''}\n`) +
         [...problemas.graves, ...problemas.leves].slice(0, 40).map((x) => `- ${x}`).join('\n')
       turns.push(reply.turn)
       if (chamadas.length) turns.push({ role: 'tool', results: chamadas.map((c) => ({ toolCallId: c.id, content: aviso, isError: true })) })
@@ -381,8 +382,8 @@ export class Passos {
 
   /** `parcial`: a new try may leave out the fields that stay as they are. */
   private ferramenta(p: Pedido<unknown>, parcial: boolean): ToolSpec {
-    if (parcial) return { name: ENTREGAR, description: 'Entrega a correção deste passo: só os campos que mudam, cada um completo. Chame uma única vez.', parameters: { ...p.campos, required: [] } }
-    return { name: ENTREGAR, description: 'Entrega a resposta deste passo, com todos os campos preenchidos. Chame uma única vez.', parameters: p.campos }
+    if (parcial) return { name: ENTREGAR, description: tx('Entrega a correção deste passo: só os campos que mudam, cada um completo. Chame uma única vez.'), parameters: { ...p.campos, required: [] } }
+    return { name: ENTREGAR, description: tx('Entrega a resposta deste passo, com todos os campos preenchidos. Chame uma única vez.'), parameters: p.campos }
   }
 
   private async chamar(p: Pedido<unknown>, modelo: ModelConfig, turns: Turn[], tentativa: number, parcial: boolean, cedo = false): Promise<ModelReply> {
@@ -392,7 +393,7 @@ export class Passos {
       hooks.progress({ calls: estado.calls, ...(p.atividade && !cedo ? p.quem === 'rival' ? { activity: { ...p.atividade, sub: 1 }, lane: 1 } : { activity: p.atividade } : {}) })
       const inicio = Date.now()
       const sistema = this.semFerramenta
-        ? `${p.sistema}\n\nResponda só com um objeto JSON, sem texto em volta, neste formato (JSON Schema):\n${JSON.stringify(p.campos)}`
+        ? tx`${p.sistema}\n\nResponda só com um objeto JSON, sem texto em volta, neste formato (JSON Schema):\n${JSON.stringify(p.campos)}`
         : p.sistema
       let reply: ModelReply
       try {

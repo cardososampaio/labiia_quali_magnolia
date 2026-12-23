@@ -1,0 +1,641 @@
+<!-- pagina: Conocer la pantalla -->
+      <h1>Conocer la pantalla</h1>
+      <p class="lead">Esta página recorre la ventana de labiia_quali de arriba abajo: la barra de título, la cinta de opciones con todas sus pestañas, los paneles, la barra de estado y las Preferencias. Al final está la lista de atajos de teclado.</p>
+
+      <h2>Pantalla de bienvenida</h2>
+      <p>Cuando no hay ningún proyecto abierto, el programa muestra la pantalla de bienvenida. Tiene tres partes:</p>
+
+      <ul>
+        <li><strong>Proyectos recientes</strong>, arriba a la izquierda. Cada línea muestra, destacado, el nombre del proyecto y, debajo, la carpeta donde está; pasa el mouse por encima para ver la ruta completa. Haz clic en un nombre para abrir el proyecto. Si la lista está vacía, aparece el mensaje <em>Todavía no hay proyectos recientes</em>. El botón <span class="botao-ui">Borrar</span> vacía la lista (no borra ningún archivo).</li>
+        <li><strong>Botones de acción</strong>, abajo a la izquierda: <span class="botao-ui f-fontes">Nuevo</span> crea un proyecto; <span class="botao-ui f-fontes">Abrir…</span> te deja elegir un archivo <code>.qdpx</code>; <span class="botao-ui">Salir</span> cierra el programa, después de pedir confirmación.</li>
+        <li><strong>Créditos</strong>, también abajo a la izquierda, con el nombre de la versión. La frase <em>Basado en Magnolia, de Cale Davis</em> abre en el navegador la página de GitHub de Magnolia, el programa original del que deriva labiia_quali. El lado derecho de la pantalla es solo decorativo.</li>
+      </ul>
+
+      <h2>La ventana principal</h2>
+      <p>Con un proyecto abierto, la ventana tiene cuatro partes, de arriba abajo:</p>
+      <figure class="tela">
+        <img src="imagens/documento-codificado.png" alt="La ventana principal con una entrevista abierta: a la izquierda, los paneles Documentos, Características y Códigos; en el centro, el texto con los fragmentos codificados." loading="lazy">
+        <figcaption>La ventana principal con una entrevista abierta: a la izquierda, los paneles Documentos, Características y Códigos; en el centro, el texto con los fragmentos codificados.</figcaption>
+      </figure>
+
+      <ol class="passos">
+        <li>
+          <strong>Barra de título</strong>
+          <p>Botón Iniciar, botones rápidos, nombre del proyecto y controles de la ventana.</p>
+        </li>
+        <li>
+          <strong>Cinta de opciones</strong>
+          <p>Pestañas con botones grandes, como en Office. Cada pestaña reúne los botones de un tema.</p>
+        </li>
+        <li>
+          <strong>Área principal</strong>
+          <p>Paneles con las listas (documentos, códigos y otras) y, en el centro, el área donde se muestra el documento.</p>
+        </li>
+        <li>
+          <strong>Barra de estado</strong>
+          <p>Franja inferior con el estado del proyecto y los conteos.</p>
+        </li>
+      </ol>
+
+      <h2>Barra de título</h2>
+      <p>La barra de título está en la parte superior de la ventana. De izquierda a derecha:</p>
+
+      <div class="tabela">
+        <table>
+          <caption>Elementos de la barra de título</caption>
+          <thead>
+            <tr>
+              <th scope="col">Elemento</th>
+              <th scope="col">Qué hace</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Iniciar</strong> (ícono del programa)</td>
+              <td>Abre el menú Iniciar, que se describe a continuación.</td>
+            </tr>
+            <tr>
+              <td><strong>Guardar</strong> (disquete)</td>
+              <td>Guarda el proyecto. Atajo: <kbd>Ctrl</kbd> + <kbd>S</kbd>.</td>
+            </tr>
+            <tr>
+              <td><strong>Deshacer</strong> (flecha curva)</td>
+              <td>Deshace el último cambio. Se ve atenuado cuando no hay nada que deshacer. Atajo: <kbd>Ctrl</kbd> + <kbd>Z</kbd>.</td>
+            </tr>
+            <tr>
+              <td><strong>Rehacer</strong></td>
+              <td>Rehace lo que se deshizo. Atajo: <kbd>Ctrl</kbd> + <kbd>Mayús</kbd> + <kbd>Z</kbd>.</td>
+            </tr>
+            <tr>
+              <td><strong>Nombre del proyecto</strong>, con el estado debajo</td>
+              <td>Muestra el nombre y el estado: <em>Todavía sin guardar</em>, <em>Editado</em> (hay cambios sin guardar) o <em>Guardado</em>. Al hacer clic en él se abre la información del proyecto.</td>
+            </tr>
+            <tr>
+              <td><strong>Bloqueado</strong> (botón rojo)</td>
+              <td>Aparece solo cuando otra persona tiene el proyecto. Al hacer clic en él se abre el aviso de conflicto (consulta la página <a href="projetos.html">Proyectos</a>).</td>
+            </tr>
+            <tr>
+              <td><strong>Minimizar</strong>, <strong>Maximizar</strong> / <strong>Restaurar</strong>, <strong>Cerrar</strong></td>
+              <td>Los controles habituales de una ventana. Al cerrar, el programa pregunta si quieres guardar. Consulta <a href="projetos.html#fechar">Cerrar el programa</a>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Botón Iniciar</h3>
+      <p>Haz clic en el ícono del programa, en la esquina izquierda, o presiona <kbd>Alt</kbd> + <kbd>Home</kbd>. Para cerrar el menú sin elegir nada, usa <kbd>Esc</kbd> o haz clic fuera de él.</p>
+
+      <div class="tabela">
+        <table>
+          <caption>Opciones del menú Iniciar</caption>
+          <thead>
+            <tr>
+              <th scope="col">Opción</th>
+              <th scope="col">Qué hace</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="botao-ui f-fontes">Nuevo proyecto</span></td>
+              <td>Crea un proyecto vacío, con un archivo nuevo.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-fontes">Abrir proyecto…</span></td>
+              <td>Abre un archivo <code>.qdpx</code> desde la ventana de archivos de Windows.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-fontes">Guardar como…</span></td>
+              <td>Guarda una copia del proyecto con otro nombre. A partir de ese momento trabajas en la copia.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-fontes">Importar fuentes…</span></td>
+              <td>Te deja elegir los archivos que quieres importar como documentos. No está disponible cuando otra persona tiene el proyecto.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-fontes">Combinar proyectos…</span></td>
+              <td>Trae a tu proyecto el trabajo de otra copia del mismo proyecto. El botón <strong>Combinar</strong>, en la pestaña Inicio, hace lo mismo; consulta <a href="projetos.html#mesclar">Proyectos</a>.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui">Diagnóstico del programa</span></td>
+              <td>Revisa cada parte del programa y dice qué hacer cuando algo falla. Consulta <a href="problemas.html#diagnostico">Diagnóstico del programa</a>.</td>
+            </tr>
+            <tr>
+              <td><strong>Proyectos recientes</strong> (lista)</td>
+              <td>Hasta 8 de los últimos proyectos que abriste. Haz clic en uno para abrirlo. Si la lista está vacía: <em>Los proyectos que abras aparecerán aquí.</em></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Información del proyecto</h3>
+      <p>Haz clic en el nombre del proyecto, en la barra de título, para abrir la ventana <strong>Detalles del proyecto</strong>:</p>
+      <ul>
+        <li><strong>Nombre del proyecto</strong> y <strong>Descripción</strong>: campos que puedes editar.</li>
+        <li><strong>Archivo</strong> (la ruta del archivo, o <em>Sin guardar</em>) y <strong>Tamaño del archivo</strong>: solo lectura.</li>
+        <li><strong>Documentos</strong> y <strong>Códigos</strong>: conteos del proyecto, solo lectura.</li>
+      </ul>
+      <p>El botón <span class="botao-ui">Listo</span> cierra la ventana.</p>
+
+      <h2>Cinta de opciones</h2>
+      <p>La cinta de opciones es la fila de pestañas que está justo debajo de la barra de título. Cada pestaña muestra grupos de botones con un nombre encima. Al hacer clic en un botón, la acción empieza de inmediato. Algunos botones abren antes una ventana para que elijas algo.</p>
+
+      <p>Los colores de los botones corresponden a la familia de la acción, como se explica en <a href="index.html#como-ler">Cómo leer este manual</a>. Un botón atenuado no está disponible en ese momento; el motivo aparece al pasar el mouse por encima. Si haces clic en él, el programa también te lo explica.</p>
+
+      <h3>Ocultar la cinta</h3>
+      <p>Para ganar espacio en la pantalla, puedes ocultar la cinta de cualquiera de estas maneras:</p>
+      <ul>
+        <li>haz <strong>doble clic</strong> en una de las pestañas;</li>
+        <li>presiona <kbd>Ctrl</kbd> + <kbd>F1</kbd>;</li>
+        <li>haz clic en la flecha que está al final de la fila de pestañas.</li>
+      </ul>
+      <p>Con la cinta oculta, al hacer clic en una pestaña se muestra su contenido, que desaparece cuando haces clic en otro lugar. Usa las flechas <kbd>←</kbd> y <kbd>→</kbd> para cambiar de pestaña con el teclado. El programa recuerda en esta computadora si la cinta está oculta y cuál fue la última pestaña abierta.</p>
+
+      <h3>Pestaña Inicio</h3>
+      <div class="tabela">
+        <table>
+          <caption>Botones de la pestaña Inicio</caption>
+          <thead>
+            <tr>
+              <th scope="col">Grupo</th>
+              <th scope="col">Botón</th>
+              <th scope="col">Qué hace</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td rowspan="4"><strong>Proyecto</strong></td>
+              <td><span class="botao-ui f-fontes">Nuevo</span></td>
+              <td>Crea un proyecto nuevo. El programa pide el lugar y el nombre del archivo.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-fontes">Abrir</span> ▾</td>
+              <td>El ícono abre la ventana de archivos para elegir un proyecto. El ▾ abre una lista con los proyectos recientes (hasta 10) y, al final, <em>Buscar otro proyecto…</em>.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-fontes">Detalles del proyecto</span></td>
+              <td>Abre la ventana con el nombre, la descripción y los conteos del proyecto.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-fontes">Combinar</span></td>
+              <td>Trae a tu proyecto el trabajo de otra copia (consulta <a href="projetos.html#mesclar">Combinar proyectos</a>).</td>
+            </tr>
+            <tr>
+              <td rowspan="3"><strong>Fuentes</strong></td>
+              <td><span class="botao-ui f-fontes">Importar</span></td>
+              <td>Importa documentos al proyecto (consulta <a href="fontes.html">Documentos y fuentes</a>). Está bloqueado cuando otra persona tiene el proyecto.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-fontes">Importar de Zotero</span></td>
+              <td>Trae elementos de tu biblioteca de Zotero, con los resaltados y comentarios (consulta <a href="fontes.html">Documentos y fuentes</a>).</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-fontes">Nueva carpeta</span></td>
+              <td>Crea una carpeta en la lista de documentos, llamada al principio <em>Carpeta nueva</em>, para que organices los documentos.</td>
+            </tr>
+            <tr>
+              <td rowspan="4"><strong>Codificación</strong></td>
+              <td><span class="botao-ui f-codificacao">Libro de códigos</span></td>
+              <td>Abre la lista de códigos (consulta <a href="livro-de-codigos.html">Libro de códigos</a>).</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-codificacao">Características</span></td>
+              <td>Abre la ventana <em>Gestionar características de documentos</em>, donde creas los atributos y las características de los documentos.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-codificacao">Bitácora</span></td>
+              <td>Abre la bitácora, un lugar para anotar cómo avanza la investigación.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-codificacao">Memos</span></td>
+              <td>Abre todos los memos del proyecto en una ventana propia.</td>
+            </tr>
+            <tr>
+              <td><strong>Consulta</strong></td>
+              <td><span class="botao-ui f-consultas">Consulta</span></td>
+              <td>Abre el Generador de consultas, para buscar fragmentos por código o por texto (consulta <a href="analises.html">Consultas, análisis e informes</a>).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Pestaña Análisis</h3>
+      <p>Todos los análisis de esta pestaña abren su resultado en una pestaña del área principal. Para conservarlo, usa el botón <em>Guardar análisis</em> que aparece junto al resultado.</p>
+      <div class="tabela">
+        <table>
+          <caption>Botones de la pestaña Análisis</caption>
+          <thead>
+            <tr>
+              <th scope="col">Grupo</th>
+              <th scope="col">Botón</th>
+              <th scope="col">Qué muestra</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td rowspan="5"><strong>Códigos</strong></td>
+              <td><span class="botao-ui f-analises">Códigos en documentos</span></td>
+              <td>Qué documentos tienen qué códigos.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-analises">Matriz de marco</span></td>
+              <td>Un cuadro con cada código en cada documento, para resumir el material.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-analises">Coocurrencias de códigos</span></td>
+              <td>Qué códigos se superponen o aparecen en el mismo fragmento.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-analises">Orden de los códigos</span></td>
+              <td>El orden en que aparecen los códigos en cada documento.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-analises">Frecuencias de códigos</span></td>
+              <td>Cuánto de cada documento cubre cada código.</td>
+            </tr>
+            <tr>
+              <td rowspan="4"><strong>Resultados y palabras</strong></td>
+              <td><span class="botao-ui f-analises">Resultados en documentos</span></td>
+              <td>Qué documentos tienen qué resultados de consulta.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-analises">Frecuencias de palabras</span></td>
+              <td>Las palabras que más aparecen en los documentos.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-analises">Combinaciones de palabras</span></td>
+              <td>Las palabras que van juntas: frases que se repiten, asociaciones y árbol de palabras.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-analises">Relaciones</span></td>
+              <td>Un mapa de relaciones entre los elementos del proyecto. Se puede guardar con el botón <em>Guardar análisis</em>.</td>
+            </tr>
+            <tr>
+              <td><strong>Equipo</strong></td>
+              <td><span class="botao-ui f-analises">Acuerdo entre codificadores</span></td>
+              <td>Compara la codificación de dos o más personas. Consulta <a href="analises.html#concordancia">Acuerdo entre codificadores</a>.</td>
+            </tr>
+            <tr>
+              <td rowspan="2"><strong>Informes</strong></td>
+              <td><span class="botao-ui f-analises">Informes</span></td>
+              <td>Reúne resultados en un informe que puedes exportar a PDF.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-analises">Historial de códigos</span></td>
+              <td>Todos los cambios hechos en los códigos del proyecto: quién los hizo, cuándo y con qué justificación. Consulta <a href="codificacao.html#historico-dos-codigos">Historial de códigos</a>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Pestaña IA</h3>
+      <p>Esta pestaña reúne los análisis hechos con inteligencia artificial. Requieren conexión con un servicio de IA. La explicación paso a paso está en <a href="analises-ia.html">Análisis con IA</a>.</p>
+      <div class="tabela">
+        <table>
+          <caption>Botones de la pestaña IA</caption>
+          <thead>
+            <tr>
+              <th scope="col">Grupo</th>
+              <th scope="col">Botón</th>
+              <th scope="col">Qué hace</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td rowspan="2"><strong>Análisis con IA</strong></td>
+              <td><span class="botao-ui f-analises">Análisis temático</span></td>
+              <td>Conduce un análisis temático del corpus, fase por fase, con citas verificadas.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-analises">Análisis de contenido</span></td>
+              <td>Clasifica las unidades del corpus con un libro de códigos.</td>
+            </tr>
+            <tr>
+              <td><strong>Conexiones</strong></td>
+              <td><span class="botao-ui f-analises">Conexiones de IA</span></td>
+              <td>Conecta y desconecta los servicios de IA que el programa puede usar.</td>
+            </tr>
+            <tr>
+              <td rowspan="2"><strong>Resultados</strong></td>
+              <td><span class="botao-ui f-analises">Resultados de IA</span></td>
+              <td>Muestra los análisis en curso y los terminados.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-analises">Asistencia de IA</span></td>
+              <td>Conecta labiia_quali con Claude Desktop, ChatGPT y Codex y muestra las propuestas de la IA para el proyecto, que tú apruebas o rechazas. Consulta <a href="analises.html#assistencia-de-ia">Asistencia de IA</a>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Pestaña Análisis léxicos</h3>
+      <p>Esta pestaña contiene los análisis de las palabras del texto. Los nombres de la tabla son los de los botones; el nombre completo y la descripción aparecen al pasar el mouse por cada uno. Los que dependen de R llevan la marca <em>(usa R)</em>; cómo instalarlo se explica en <a href="instalacao.html">Instalación y R</a>. Para saber qué hace cada análisis y cómo leer el resultado, consulta <a href="analises-lexicas.html">Análisis léxicos</a>.</p>
+
+      <div class="tabela">
+        <table>
+          <caption>Botones de la pestaña Análisis léxicos</caption>
+          <thead>
+            <tr>
+              <th scope="col">Grupo</th>
+              <th scope="col">Botón</th>
+              <th scope="col">Qué muestra</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td rowspan="4"><strong>Exploración</strong></td>
+              <td><span class="botao-ui f-lexicas">Nube de palabras</span> (usa R)</td>
+              <td>Las palabras más frecuentes, con un tamaño proporcional a su frecuencia.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-lexicas">Árbol de palabras</span></td>
+              <td>Lo que viene antes y después de una palabra que elijas.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-lexicas">Bigramas</span></td>
+              <td>La red de pares de palabras que aparecen una al lado de la otra.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-lexicas">Trigramas</span></td>
+              <td>La red de secuencias de tres palabras.</td>
+            </tr>
+            <tr>
+              <td rowspan="5"><strong>Estructura</strong></td>
+              <td><span class="botao-ui f-lexicas">CHD</span> (usa R)</td>
+              <td>Clasificación del texto en clases de segmentos, con el método Reinert.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-lexicas">Similitud</span> (usa R)</td>
+              <td>Grafo de las palabras que aparecen juntas en los mismos segmentos.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-lexicas">Red textual</span></td>
+              <td>Red de palabras que puedes acercar, arrastrar y filtrar, con los segmentos de cada palabra.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-lexicas">Mapa temático</span></td>
+              <td>Comunidades de palabras, ubicadas por centralidad y densidad.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-lexicas">Tópicos LDA</span> (usa R)</td>
+              <td>Tópicos latentes del conjunto de documentos, según el modelo LDA.</td>
+            </tr>
+            <tr>
+              <td rowspan="4"><strong>Palabras clave y afecto</strong></td>
+              <td><span class="botao-ui f-afeto">YAKE</span></td>
+              <td>Expresiones clave de una a tres palabras, ordenadas por YAKE.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-afeto">Asociaciones de palabras clave</span></td>
+              <td>Las palabras más asociadas a las palabras clave que elijas.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-afeto">Sentimiento</span></td>
+              <td>Palabras positivas y negativas en cada documento.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-afeto">Emociones</span> (usa R)</td>
+              <td>Ocho emociones y dos polaridades, a partir de un léxico de emociones.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Pestaña Ver</h3>
+      <p>Esta pestaña controla lo que aparece en la pantalla. Los botones de <strong>Paneles</strong> (Documentos, Códigos, Características, Consultas, Memos guardados, Citas guardadas y Análisis guardados) muestran y ocultan cada panel: el botón queda marcado mientras el panel está visible.</p>
+      <p>El panel <strong>Características</strong> está dentro de la columna de Documentos. Por eso, si activas Características con el panel Documentos cerrado, también se vuelve a abrir Documentos.</p>
+      <ul>
+        <li><strong>Modo oscuro</strong> / <strong>Modo claro</strong>: cambia entre el tema claro y el oscuro de la misma familia, por ejemplo Windows y Windows oscuro.</li>
+        <li><strong>Aumentar</strong> / <strong>Reducir</strong>: cambia el tamaño de la interfaz, en pasos de 100%, 125%, 150% y 200%.</li>
+      </ul>
+
+      <h3>Pestaña Ayuda</h3>
+      <div class="tabela">
+        <table>
+          <caption>Botones de la pestaña Ayuda</caption>
+          <thead>
+            <tr>
+              <th scope="col">Botón</th>
+              <th scope="col">Qué hace</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="botao-ui">Preferencias</span></td>
+              <td>Abre las Preferencias en una pestaña del programa. Consulta la sección <a href="#preferencias">Preferencias</a>, más abajo.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui">Licencia</span></td>
+              <td>Abre <em>Licencia y atribuciones</em>, con la licencia del programa (EUPL-1.2) y los créditos de las bibliotecas y los léxicos utilizados.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui">Manual</span></td>
+              <td>Abre este manual en el navegador.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Paneles principales</h2>
+      <p>Los paneles son las listas y las áreas que rodean el documento. Puedes mostrarlos u ocultarlos en la pestaña <strong>Ver</strong>, en el grupo Paneles, o cerrarlos con el botón de cerrar del propio panel.</p>
+
+      <div class="tabela">
+        <table>
+          <caption>Paneles de labiia_quali</caption>
+          <thead>
+            <tr>
+              <th scope="col">Panel</th>
+              <th scope="col">Dónde aparece</th>
+              <th scope="col">Al abrir el programa</th>
+              <th scope="col">Qué muestra</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Documentos</strong></td>
+              <td>Columna izquierda, arriba</td>
+              <td>Visible</td>
+              <td>La lista de documentos y carpetas del proyecto. Aquí importas y organizas los documentos.</td>
+            </tr>
+            <tr>
+              <td><strong>Características</strong></td>
+              <td>Dentro del panel Documentos, abajo</td>
+              <td>Visible, salvo que lo hayas cerrado antes</td>
+              <td>Las características de los documentos (por ejemplo, datos de cada participante) y los atributos que las agrupan. Ciérralo con la <strong>×</strong> del encabezado y vuelve a abrirlo en <strong>Ver → Características</strong>. La flechita junto al nombre solo contrae la lista.</td>
+            </tr>
+            <tr>
+              <td><strong>Códigos</strong></td>
+              <td>Columna izquierda, abajo</td>
+              <td>Visible</td>
+              <td>La lista de códigos del libro de códigos. Aquí creas y aplicas códigos.</td>
+            </tr>
+            <tr>
+              <td><strong>Consultas</strong></td>
+              <td>Debajo del área principal</td>
+              <td>Cerrado</td>
+              <td>Los resultados de las consultas que guardaste o ejecutaste.</td>
+            </tr>
+            <tr>
+              <td><strong>Memos</strong></td>
+              <td>Columna derecha</td>
+              <td>Oculto</td>
+              <td>Los memos del proyecto: anotaciones sobre documentos, fragmentos o ideas.</td>
+            </tr>
+            <tr>
+              <td><strong>Citas</strong></td>
+              <td>Columna derecha</td>
+              <td>Oculto</td>
+              <td>Los fragmentos guardados con <em>Añadir como cita</em>, para usarlos después, por ejemplo en un texto.</td>
+            </tr>
+            <tr>
+              <td><strong>Análisis</strong></td>
+              <td>Columna derecha</td>
+              <td>Oculto</td>
+              <td>Los análisis guardados con el botón <em>Guardar análisis</em>, para volver a abrirlos después.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>En el centro de la pantalla está el <strong>área de visualización</strong>. Ahí se muestra el documento abierto, y ahí se abren también, en pestañas, los análisis y otras pantallas. Para buscar una palabra en el documento abierto, presiona <kbd>Ctrl</kbd> + <kbd>F</kbd>.</p>
+
+      <h2>Barra de estado</h2>
+      <p>La franja inferior de la ventana muestra, de izquierda a derecha:</p>
+
+      <div class="tabela">
+        <table>
+          <caption>Qué aparece en la barra de estado</caption>
+          <thead>
+            <tr>
+              <th scope="col">Información</th>
+              <th scope="col">Significado</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><em>Todavía sin guardar</em>, <em>Editado</em> o <em>Guardado</em> (con un ícono de lápiz o de marca de verificación)</td>
+              <td>Si el proyecto está guardado. <em>Editado</em> quiere decir que hay cambios que todavía no se guardaron.</td>
+            </tr>
+            <tr>
+              <td><em>N fuente</em> / <em>N fuentes</em></td>
+              <td>Cuántos materiales de investigación hay en el proyecto.</td>
+            </tr>
+            <tr>
+              <td><em>N código</em> / <em>N códigos</em></td>
+              <td>Cuántos códigos hay en el proyecto, contando los subcódigos.</td>
+            </tr>
+            <tr>
+              <td>Aviso sobre archivos de análisis con IA</td>
+              <td>Aparece solo cuando algún archivo de esos análisis no cupo en el archivo del proyecto y quedó solo en esta computadora.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="preferencias">Preferencias</h2>
+      <p>Abre las Preferencias con el botón <span class="botao-ui">Preferencias</span>, en la pestaña Ayuda. Se abren en una pestaña del programa, con las categorías a la izquierda y las opciones a la derecha. Cada opción se guarda en cuanto la cambias. El botón <span class="botao-ui">Cerrar</span>, arriba, cierra la pestaña.</p>
+
+      <h3>General</h3>
+      <ul>
+        <li><strong>Idioma</strong>: <em>Igual que el sistema</em>, Português (Brasil), Español o English. Con <em>Igual que el sistema</em>, el programa se abre en español o en portugués si ese es el idioma de la computadora, y en inglés en los demás casos. El cambio se aplica la próxima vez que abras el programa. El idioma también decide en qué lengua se hacen los <a href="analises-ia.html#idioma">análisis con IA</a> nuevos.</li>
+        <li><strong>Tu nombre</strong>: el nombre que indica quién modificó el proyecto, en el bloqueo y al combinar proyectos.</li>
+      </ul>
+
+      <h3>Apariencia</h3>
+      <p><strong>Tema</strong>, con cinco opciones (el predeterminado es Windows):</p>
+
+      <div class="tabela">
+        <table>
+          <caption>Temas disponibles</caption>
+          <thead>
+            <tr>
+              <th scope="col">Familia</th>
+              <th scope="col">Claro</th>
+              <th scope="col">Oscuro</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Windows (predeterminado)</td>
+              <td>Windows</td>
+              <td>Windows oscuro</td>
+            </tr>
+            <tr>
+              <td>Magnolia</td>
+              <td>Magnolia</td>
+              <td>Magnolia oscuro</td>
+            </tr>
+            <tr>
+              <td>Alto contraste</td>
+              <td colspan="2">Una sola opción, con colores de mayor contraste para facilitar la lectura.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ul>
+        <li><strong>Escala de la interfaz</strong>: 100%, 125%, 150% o 200%. Usa un valor mayor si te cuesta leer la letra.</li>
+      </ul>
+
+      <div class="dica">
+        <strong>Consejo</strong>
+        <p>Los botones <span class="botao-ui">Modo oscuro</span> y <span class="botao-ui">Aumentar</span> / <span class="botao-ui">Reducir</span>, en la pestaña Ver, cambian el tema y el tamaño al instante, sin abrir las Preferencias.</p>
+      </div>
+
+      <h3>Reproducción multimedia</h3>
+      <p>Se usa con los audios y videos importados. Para cada acción, haz clic en el campo y presiona la tecla que quieras usar:</p>
+      <ul>
+        <li><strong>Reproducir / pausa</strong>: <kbd>F5</kbd> de forma predeterminada.</li>
+        <li><strong>Retroceder</strong>: <kbd>F6</kbd> de forma predeterminada.</li>
+        <li><strong>Avanzar</strong>: <kbd>F7</kbd> de forma predeterminada.</li>
+        <li><strong>Segundos de retroceso</strong> y <strong>Segundos de avance</strong>: de 1 a 60 segundos (5 si no lo cambias).</li>
+        <li><strong>Velocidad de reproducción predeterminada</strong>: 0.5x, 0.75x, 1x, 1.25x, 1.5x o 2x (1x si no la cambias).</li>
+      </ul>
+
+      <h3>Tamaño del papel</h3>
+      <p>Define el papel de los PDF que exportas: documentos codificados, resultados de consultas, libros de códigos, bitácora y resúmenes de encuestas. Las opciones son A4 (predeterminado), A3, A5, Carta, Oficio y Tabloide.</p>
+
+      <h3>R (análisis léxicos)</h3>
+      <p>Muestra qué R está en uso, la carpeta de los paquetes y los paquetes instalados, además de los botones para encontrar, indicar o instalar R. La explicación paso a paso está en <a href="instalacao.html#se-o-r-faltar">Instalación y R</a>.</p>
+
+      <h3>Apoya a labiia_quali</h3>
+      <p>El programa es gratuito, sin anuncios ni suscripción. Si ayuda a tu investigación, puedes contribuir con cualquier monto por Pix, el sistema brasileño de pagos instantáneos. El botón <span class="botao-ui">Copiar clave</span> copia la clave para que la pegues en la aplicación del banco. Verifica el nombre de quien recibe antes de confirmar.</p>
+
+      <div class="dica">
+        <strong>Dónde quedó la Asistencia de IA</strong>
+        <p>Salió de las Preferencias en la versión 0.5.0. La conexión con Claude Desktop, ChatGPT y Codex está ahora en la propia pantalla de <a href="analises.html#assistencia-de-ia">Asistencia de IA</a>, en la pestaña IA.</p>
+      </div>
+
+      <h3>Cómo actualizar el programa</h3>
+      <p>El programa no se actualiza solo ni avisa cuando hay una versión nueva. Visita la <a href="https://github.com/cardososampaio/labiia_quali_magnolia/releases">página de versiones</a>, descarga el instalador y ejecútalo sin desinstalar la versión anterior. Los proyectos y las preferencias quedan como estaban.</p>
+
+      <h2>Atajos de teclado</h2>
+      <p>Los atajos con <kbd>Ctrl</kbd> funcionan en casi todo el programa. Cuando el cursor está en un campo de texto, esas teclas actúan sobre el texto que estás escribiendo.</p>
+
+      <div class="tabela">
+        <table>
+          <caption>Atajos de labiia_quali</caption>
+          <thead>
+            <tr>
+              <th scope="col">Atajo</th>
+              <th scope="col">Qué hace</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>S</kbd></td><td>Guardar el proyecto.</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>Mayús</kbd> + <kbd>S</kbd></td><td>Guardar como… (una copia con otro nombre).</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>O</kbd></td><td>Abrir un proyecto (<code>.qdpx</code>).</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>N</kbd></td><td>Crear un código.</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>I</kbd></td><td>Importar un documento.</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>Z</kbd></td><td>Deshacer.</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>Mayús</kbd> + <kbd>Z</kbd></td><td>Rehacer.</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>A</kbd></td><td>Seleccionar todos los documentos, si está activo el panel Documentos, o todos los códigos, si está activo el panel Códigos. Dentro de un campo de texto, selecciona el texto.</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>F</kbd></td><td>Buscar en el documento abierto.</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>F1</kbd></td><td>Ocultar o mostrar la cinta de opciones.</td></tr>
+            <tr><td><kbd>Alt</kbd> + <kbd>Home</kbd></td><td>Abrir o cerrar el menú Iniciar.</td></tr>
+            <tr><td><kbd>Esc</kbd></td><td>Cerrar el menú Iniciar y las listas desplegables de la cinta de opciones.</td></tr>
+            <tr><td><kbd>←</kbd> / <kbd>→</kbd></td><td>Cambiar de pestaña en la cinta de opciones, con el foco en la fila de pestañas.</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + número</td><td>Aplicar el código que tiene ese número como atajo. Los números se asignan en el libro de códigos.</td></tr>
+            <tr><td><kbd>F5</kbd> / <kbd>F6</kbd> / <kbd>F7</kbd></td><td>Reproducir o pausar, retroceder y avanzar en el audio o video. Son las teclas predeterminadas; puedes cambiarlas en Preferencias.</td></tr>
+          </tbody>
+        </table>
+      </div>

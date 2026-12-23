@@ -11,7 +11,7 @@
   <nav class="lateral" aria-label="Páginas do manual">
     <div class="marca">
       <strong>labiia_quali — Manual</strong>
-      <span>Versão 0.4.3 · Windows e Mac</span>
+      <span>Versão 0.5.0 · Windows e Mac</span>
     </div>
     <ul>
       <li><a href="index.html">Início</a></li>
@@ -93,7 +93,7 @@
       <p><strong>Se o R não for encontrado.</strong> O painel diz que o R não foi encontrado neste computador e que os testes que usam o R precisam do R 4.0 ou mais novo. Você tem três caminhos:</p>
       <ul>
         <li>Clique em <span class="botao-ui f-lexicas">Baixar o R</span> para abrir a página oficial do R, no CRAN. Instale e depois clique em <span class="botao-ui f-lexicas">Procurar de novo</span>.</li>
-        <li>Se o R já está instalado, mas em outra pasta, clique em <span class="botao-ui f-lexicas">Indicar onde está o R…</span> e escolha o local.</li>
+        <li>Se o R já está instalado, mas em outra pasta, clique em <span class="botao-ui f-lexicas">Indicar onde está o R…</span>. Nas Preferências que se abrem, clique em <span class="botao-ui f-lexicas">Escolher o Rscript…</span> e aponte o arquivo <code>Rscript.exe</code>.</li>
         <li>Se você tem mais de um R, clique em <span class="botao-ui f-lexicas">Escolher o Rscript…</span> para indicar qual deve ser usado. O labiia_quali usa o R mais novo instalado, a menos que você escolha outro.</li>
       </ul>
 
@@ -168,13 +168,13 @@
       <p>No modo Códigos, cada trecho é cortado em segmentos separadamente. Assim, um segmento nunca junta o fim de um trecho com o começo de outro, e os bigramas e trigramas também não atravessam essa fronteira.</p>
 
       <h3>Idioma do corpus</h3>
-      <p>Escolha o idioma em <strong>Idioma do corpus</strong>: <strong>Português</strong> (padrão), <strong>Inglês</strong> ou <strong>Espanhol</strong>. O idioma define três coisas: o dicionário que reconhece as formas das palavras, a lista de palavras vazias e o léxico de emoções. O programa não traduz nada. Os textos precisam estar no idioma escolhido.</p>
+      <p>Escolha o idioma em <strong>Idioma do corpus</strong>: <strong>Português</strong>, <strong>Inglês</strong> ou <strong>Espanhol</strong>. Uma análise nova começa no idioma da interface. O idioma define o dicionário que reconhece as formas das palavras, a lista de palavras vazias, os léxicos de Sentimento e de Emoções e a língua dos títulos e legendas das figuras e tabelas. O programa não traduz nada. Os textos precisam estar no idioma escolhido.</p>
       <p>Em inglês e espanhol, a busca no dicionário ignora acentos. Em português, ela é exata.</p>
 
       <div class="cuidado">
         <strong>Escolha o idioma antes de executar</strong>
         <p>Com o idioma errado, muitas palavras não são reconhecidas e as formas não são agrupadas corretamente. Se você mudar o idioma depois de ter um resultado, o painel passa a mostrar o aviso "Os documentos ou parâmetros mudaram depois deste resultado. Execute de novo para atualizar". Clique em <span class="botao-ui f-lexicas">Executar de novo</span>.</p>
-        <p>O <strong>Sentimento</strong> só funciona com o idioma em português. Veja a seção sobre a análise.</p>
+        <p>O <strong>Sentimento</strong> funciona em português e em espanhol. Veja a seção sobre a análise.</p>
       </div>
 
       <h3>Lematização: juntar as formas de uma mesma palavra</h3>
@@ -192,7 +192,7 @@
       <p>Se você ver uma palavra vazia aparecer em um resultado, confira se a opção <strong>Só formas ativas</strong> está ligada. Ela só fica desligada quando você a desmarca de propósito.</p>
 
       <h3>Expressões compostas</h3>
-      <p>Algumas expressões funcionam como um conceito só, como "a contrário de" ou "políticas públicas". O programa traz uma lista de expressões compostas para cada idioma. Quando encontra uma delas no texto, junta as palavras com um traço de sublinhado antes da análise. Assim, a expressão conta como uma única palavra. Se um conceito do seu tema não estiver na lista, ele continua separado em palavras.</p>
+      <p>Algumas expressões funcionam como um conceito só, como "meio ambiente" ou "políticas públicas". Quando o programa encontra no texto uma expressão da sua lista, junta as palavras com um traço de sublinhado antes da análise, e a expressão conta como uma única palavra. A lista que vem com o programa é muito curta: em português, tem só "a contrario". Para juntar os conceitos do seu tema, como "políticas públicas", use Preparar corpus, explicado a seguir.</p>
 
       <h3 id="preparar-corpus">Preparar corpus: juntar o que o dicionário deixa separado</h3>
       <p>O dicionário só junta as formas que ele conhece. "Casas" vira "casa" porque "casas" está no dicionário. Já um plural que ele não lista ("preprints", "influenciadores"), uma grafia sem acento ("inteligencia") ou um sinônimo que você considera a mesma coisa ("docente" e "professor") continuam contando separados. O botão <span class="botao-ui f-lexicas">Preparar corpus…</span>, ao lado do idioma do corpus, abre uma janela com quatro recursos para juntar essas palavras:</p>
@@ -469,7 +469,7 @@
       <h4>Para que serve</h4>
       <p>É a mesma ideia dos Bigramas, mas com sequências de três palavras consecutivas. Esta análise não usa o R.</p>
       <h4>Quando usar</h4>
-      <p>Para encontrar expressões mais longas, como "a contrário de" ou "quem tem direito a". Trigramas mostram expressões mais específicas do que os pares.</p>
+      <p>Para encontrar expressões mais longas, como "bolsa de estudos" ou "falta de tempo". Trigramas mostram expressões mais específicas do que os pares.</p>
       <h4>Como ler o resultado</h4>
       <p>A rede liga as palavras das sequências mais repetidas, e a tabela <strong>Trigramas</strong> lista cada sequência com a frequência. Uma sequência de três palavras só aparece se for repetida; por isso, em corpus pequeno, a tabela pode sair vazia ou com poucas linhas.</p>
       <h4>Parâmetros principais</h4>
@@ -915,13 +915,13 @@
 
       <h3><span class="botao-ui f-afeto">Sentimento</span></h3>
       <h4>Para que serve</h4>
-      <p>Conta as palavras positivas, negativas e neutras de cada documento, com base no OpLexicon, um léxico (lista de palavras com tom já definido) do português. Ao final, mostra a distribuição geral. Esta análise não usa o R.</p>
+      <p>Conta as palavras positivas, negativas e neutras de cada documento, com base num léxico (lista de palavras com tom já definido): o OpLexicon, em português, ou o ElhPolar, em espanhol. Ao final, mostra a distribuição geral. Esta análise não usa o R.</p>
       <div class="cuidado">
-        <strong>Só funciona em português</strong>
-        <p>O Sentimento usa um léxico do português. Se o idioma do corpus for Inglês ou Espanhol, o teste para e mostra a mensagem "O Sentimento usa o OpLexicon, um léxico do português. Escolha português como idioma do corpus." Escolha Português antes de executar.</p>
+        <strong>O que muda em espanhol e em inglês</strong>
+        <p>O léxico do espanhol só tem palavras positivas e negativas, por isso o resultado em espanhol não tem palavras neutras. Regionalismos, como “chévere”, “chido” ou “laburo”, podem não ser reconhecidos. Não compare os números de um corpus em português com os de um corpus em espanhol: os léxicos são diferentes. Em inglês, o Sentimento ainda não funciona; use Emoções.</p>
       </div>
       <h4>Quando usar</h4>
-      <p>Para ter um indicador geral do tom de um conjunto de textos em português, por exemplo para comparar entrevistas de duas rodadas, desde que os documentos tenham data, porque então a linha do tempo mostra a evolução.</p>
+      <p>Para ter um indicador geral do tom de um conjunto de textos em português ou em espanhol, por exemplo para comparar entrevistas de duas rodadas, desde que os documentos tenham data, porque então a linha do tempo mostra a evolução.</p>
       <h4>Como ler o resultado</h4>
       <ul>
         <li><strong>Gráfico de distribuição.</strong> Mostra quantas vezes palavras positivas, negativas e neutras aparecem no corpus. A contagem é de palavras, e não de documentos.</li>
@@ -1008,7 +1008,7 @@
             <tr><td>Quais temas aparecem e quais são centrais?</td><td>Mapa temático</td><td>Mostra os temas e os classifica em motores, básicos, especializados e periféricos.</td></tr>
             <tr><td>Quais assuntos os documentos misturam?</td><td>Tópicos LDA</td><td>Mostra cada documento como uma mistura de tópicos, em proporções.</td></tr>
             <tr><td>Grupos diferentes falam de forma diferente?</td><td>CHD com variáveis (tabela Variáveis por classe); repita as análises acima só com os documentos de cada grupo</td><td>Compara a presença de cada característica nas classes e permite comparar grupos separadamente.</td></tr>
-            <tr><td>Qual é o tom geral dos textos?</td><td>Sentimento</td><td>Conta palavras positivas, negativas e neutras (só em português).</td></tr>
+            <tr><td>Qual é o tom geral dos textos?</td><td>Sentimento</td><td>Conta palavras positivas, negativas e neutras (em espanhol, só positivas e negativas).</td></tr>
             <tr><td>Quais emoções aparecem nos textos?</td><td>Emoções</td><td>Mostra o perfil das oito emoções e a polaridade.</td></tr>
             <tr><td>Como o tom ou os temas mudam ao longo do tempo?</td><td>Sentimento e Tópicos LDA, com linha do tempo</td><td>A linha do tempo depende de atributos do tipo data nos documentos. Não aparece no modo Códigos.</td></tr>
           </tbody>
@@ -1019,8 +1019,8 @@
       <p>Estes cuidados valem para todas as análises léxicas.</p>
 
       <div class="cuidado">
-        <strong>Sentimento só em português</strong>
-        <p>Em inglês ou espanhol, o Sentimento não roda. Use a análise Emoções, que tem léxicos para os três idiomas.</p>
+        <strong>Sentimento em português e em espanhol</strong>
+        <p>Em inglês, o Sentimento não roda. Use a análise Emoções, que tem léxicos para os três idiomas.</p>
       </div>
 
       <div class="cuidado">

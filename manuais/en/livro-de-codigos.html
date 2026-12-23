@@ -1,0 +1,382 @@
+<!-- pagina: Codebook -->
+      <h1>Codebook</h1>
+      <p class="lead">The codebook is the complete list of the project’s codes, with their names, colors, descriptions, and hotkeys. This page shows how to look up codes in it, how to exchange codes with other programs, and how to build the codebook from a text document you have already written.</p>
+
+      <h2>What the codebook is</h2>
+      <p>In a qualitative study, the codebook is the dictionary of the analysis: it says what each code means and where it fits in the hierarchy. You can use it for three things:</p>
+      <ul>
+        <li><strong>Looking up and reviewing</strong> the definitions of the codes, in the Codebook window.</li>
+        <li><strong>Taking codes to another project or program</strong> with a <code>.qdc</code> file, which follows the REFI-QDA standard.</li>
+        <li><strong>Starting from a codebook you already have</strong>, by importing one you wrote earlier in a Word, OpenDocument, RTF, or Markdown document.</li>
+      </ul>
+
+      <h2>The Codebook window</h2>
+      <p>To open it, use the <span class="botao-ui f-codificacao">Codebook</span> button in the Coding group of the Home tab. It opens separately from the main window.</p>
+      <p>It has two parts. On the left is the list of all the codes, with their hierarchy. On the right are the details of the selected code. At the top are the title, the number of codes, and the import and export buttons.</p>
+
+      <h3>Editing a code</h3>
+      <ol class="passos">
+        <li>
+          <strong>Select the code</strong>
+          <p>One click shows its details on the right.</p>
+        </li>
+        <li>
+          <strong>Double-click to edit</strong>
+          <p>This opens the Edit Code window.</p>
+        </li>
+        <li>
+          <strong>Change the fields and click Save</strong>
+          <p>The changes are applied to the open project.</p>
+        </li>
+      </ol>
+
+      <div class="tabela">
+        <table>
+          <caption>Fields of a code</caption>
+          <thead>
+            <tr>
+              <th scope="col">Field</th>
+              <th scope="col">What it is</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Name</td>
+              <td>The name of the code, as it appears in the Codes panel and in queries.</td>
+            </tr>
+            <tr>
+              <td>Color</td>
+              <td>The color of the code in the margins of the text. Choose one from the palette or use Custom.</td>
+            </tr>
+            <tr>
+              <td>Description</td>
+              <td>Formatted text that explains when to use the code. Codes with a description show a memo icon in the list.</td>
+            </tr>
+            <tr>
+              <td>Hotkey</td>
+              <td>A number from 0 to 9 for applying the code with Ctrl + the number, as explained on the <a href="codificacao.html">Coding</a> page.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="cuidado">
+        <strong>You can only edit codes in this window</strong>
+        <p>In the Codebook window you can change the name, color, description, and hotkey. To create, delete, move, or merge codes, use the Codes panel. If you made changes in the panel while the window was open, close the window and open it again to see them.</p>
+      </div>
+
+      <h2>Exporting the codebook</h2>
+      <p>You can export the codebook in two ways:</p>
+      <div class="tabela">
+        <table>
+          <caption>Ways to export</caption>
+          <thead>
+            <tr>
+              <th scope="col">Button</th>
+              <th scope="col">Where it is</th>
+              <th scope="col">What it creates</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="botao-ui f-codificacao">Export QDC</span></td>
+              <td>Codebook window</td>
+              <td>A <code>.qdc</code> file (REFI-QDA), with the hierarchy, names, colors, and descriptions.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-codificacao">Export PDF</span></td>
+              <td>Codebook window</td>
+              <td>A PDF report of the code tree, with the description of each code.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="atencao">
+        <strong>Hotkeys do not go into the .qdc file</strong>
+        <p>The hotkey (0 to 9) of each code is not stored in the <code>.qdc</code> file. If you import the file somewhere else, you will have to set the hotkeys again.</p>
+      </div>
+
+      <h2>Importing a .qdc file</h2>
+      <p>A <code>.qdc</code> file may have been exported from this program or from another one that follows the REFI-QDA standard.</p>
+      <ol class="passos">
+        <li>
+          <strong>Click Import codebook</strong>
+          <p>It is in the Codebook window, or, on a Mac, under Codes &gt; Import Codebook (.qdc)... in the menu bar.</p>
+        </li>
+        <li>
+          <strong>Choose the .qdc file</strong>
+          <p>The codes go straight in. There is no preview for <code>.qdc</code> files.</p>
+        </li>
+      </ol>
+      <p>Three rules help explain the result:</p>
+      <ul>
+        <li>Codes that already exist in the project, recognized by their internal identifier, are not added again. Importing the same file twice therefore does not duplicate everything.</li>
+        <li>New codes go <strong>at the end of the main list</strong>, at the top level. They are not placed inside existing codes.</li>
+        <li>The program does not compare names. A code with the same name as an existing one but a different origin comes in as a separate code. See the section <em>Repeated names</em> below.</li>
+      </ul>
+
+      <h2>Importing from a text document</h2>
+      <p>If you have already written your codebook in a text file, you can import it without recreating anything. These formats are accepted:</p>
+      <ul>
+        <li>Word: <code>.docx</code> and <code>.doc</code> (old format)</li>
+        <li>OpenDocument: <code>.odt</code> (LibreOffice and others)</li>
+        <li>Rich Text: <code>.rtf</code></li>
+        <li>Markdown: <code>.md</code></li>
+      </ul>
+      <div class="dica">
+        <strong>About the .doc format</strong>
+        <p>The old Word format is converted before it is read, using Word itself or LibreOffice, if either is installed. If neither is, open the file in a program that reads it, save it as <code>.docx</code>, and import that file.</p>
+      </div>
+
+      <h3>Step by step</h3>
+      <ol class="passos">
+        <li>
+          <strong>Choose the file</strong>
+          <p>In the Codebook window, click Import codebook and select the document.</p>
+        </li>
+        <li>
+          <strong>Check the preview</strong>
+          <p>A window opens with the categories and codes that were found. Nothing goes into the project until you click Import.</p>
+        </li>
+        <li>
+          <strong>Choose the right reading rule</strong>
+          <p>The program picks a rule for reading the document. If it is not the one you want, click one of the other two (see below).</p>
+        </li>
+        <li>
+          <strong>Adjust the lines</strong>
+          <p>Uncheck what should not be imported, change levels with the arrows, and decide whether the numbers stay in the names.</p>
+        </li>
+        <li>
+          <strong>Click Import</strong>
+          <p>The codes go into the project. Each category gets a color, and its codes get the same one.</p>
+        </li>
+      </ol>
+
+      <h3>How the program recognizes the structure</h3>
+      <p>The program reads the document in one of three ways. Each way is a <em>reading rule</em>, and you see all three on the buttons at the top of the preview. A document is read by a single rule, so do not mix different formats in the same file.</p>
+
+      <h4>Option 1: Word headings</h4>
+      <p>This is the safest option. You give each line a heading style: <strong>Heading 1</strong> for a category, <strong>Heading 2</strong> for a code, and <strong>Heading 3</strong> for a subcode. The program recognizes the style, not the font size, so always use Word’s list of styles.</p>
+      <div class="tabela">
+        <table>
+          <caption>Example of a document read by headings</caption>
+          <thead>
+            <tr>
+              <th scope="col">How the line is written</th>
+              <th scope="col">Style in Word</th>
+              <th scope="col">What it becomes in the program</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Level of reflection</td>
+              <td>Heading 1</td>
+              <td>Category</td>
+            </tr>
+            <tr>
+              <td>How far the participant reflects on their own practice.</td>
+              <td>Normal text</td>
+              <td>Description of the category</td>
+            </tr>
+            <tr>
+              <td>none</td>
+              <td>Heading 2</td>
+              <td>Code inside the category</td>
+            </tr>
+            <tr>
+              <td>opinion</td>
+              <td>Heading 2</td>
+              <td>Code</td>
+            </tr>
+            <tr>
+              <td>Only states an opinion, without justifying it.</td>
+              <td>Normal text</td>
+              <td>Description of the code “opinion”</td>
+            </tr>
+            <tr>
+              <td>Topic</td>
+              <td>Heading 1</td>
+              <td>New category</td>
+            </tr>
+            <tr>
+              <td>assessment</td>
+              <td>Heading 2</td>
+              <td>Code</td>
+            </tr>
+            <tr>
+              <td>Subtopic of assessment</td>
+              <td>Heading 3</td>
+              <td>Subcode of “assessment”</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>In Markdown, the same structure uses <code>#</code> for a category, <code>##</code> for a code, and <code>###</code> for a subcode.</p>
+
+      <h4>Option 2: Bold and number</h4>
+      <p>Here the structure comes from numbers and bold. A <strong>line that is entirely in bold and starts with a number</strong> is a category, for example <strong>1. Level of reflection</strong>. The numbered lines that are <em>not</em> bold are the codes in that category, for example <code>0. none</code> and <code>1. opinion</code>.</p>
+      <p>This rule works only if there is at least one category in bold with a number. Without one, the document is read by the numbering rule.</p>
+      <div class="tabela">
+        <table>
+          <caption>Example of a document read by bold and number</caption>
+          <thead>
+            <tr>
+              <th scope="col">How the line is written</th>
+              <th scope="col">Formatting</th>
+              <th scope="col">What it becomes in the program</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. Level of reflection</strong></td>
+              <td>Whole line in bold</td>
+              <td>Category</td>
+            </tr>
+            <tr>
+              <td>How far the participant reflects on their own practice.</td>
+              <td>Normal text</td>
+              <td>Description of the category</td>
+            </tr>
+            <tr>
+              <td>0. none</td>
+              <td>Number, not bold</td>
+              <td>Code</td>
+            </tr>
+            <tr>
+              <td>1. opinion</td>
+              <td>Number, not bold</td>
+              <td>Code</td>
+            </tr>
+            <tr>
+              <td><strong>2. Topic</strong></td>
+              <td>Whole line in bold</td>
+              <td>New category</td>
+            </tr>
+            <tr>
+              <td>1. assessment</td>
+              <td>Number, not bold</td>
+              <td>Code</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>Option 3: Numbering</h4>
+      <p>The numbering itself shows the level. <code>1.</code> is a category, <code>1.1</code> is a code, and <code>1.1.1</code> is a subcode. If your document uses a multilevel numbered list in Word, the level of the list works too.</p>
+      <div class="tabela">
+        <table>
+          <caption>Example of a document read by numbering</caption>
+          <thead>
+            <tr>
+              <th scope="col">How the line is written</th>
+              <th scope="col">What it becomes in the program</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1. Level of reflection</td>
+              <td>Category</td>
+            </tr>
+            <tr>
+              <td>Description of the category.</td>
+              <td>Description of the category</td>
+            </tr>
+            <tr>
+              <td>1.1 none</td>
+              <td>Code</td>
+            </tr>
+            <tr>
+              <td>1.2 opinion</td>
+              <td>Code</td>
+            </tr>
+            <tr>
+              <td>1.2.1 political opinion</td>
+              <td>Subcode of “opinion”</td>
+            </tr>
+            <tr>
+              <td>2. Topic</td>
+              <td>Category</td>
+            </tr>
+            <tr>
+              <td>2.1 assessment</td>
+              <td>Code</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Which rule the program chooses</h3>
+      <p>When the preview opens, the program tries all three rules and picks the one that best explains the document: the one that produces categories and codes and finds the most items. If there is a tie, the order is Word headings, Bold and number, Numbering. The chosen rule is marked with the word <em>detected</em>, and the button shows how many items it found.</p>
+      <p>You can switch rules by clicking another button. The list changes at once, and nothing is imported until you confirm.</p>
+
+      <h3>Text below an item becomes its description</h3>
+      <p>Ordinary paragraphs right below a category or a code become its <strong>description</strong>. If there is more than one paragraph, they are all included, separated by line breaks. The description is shown in the preview and stays with the code after the import.</p>
+
+      <h3>The preview, part by part</h3>
+      <div class="tabela">
+        <table>
+          <caption>What each part of the preview does</caption>
+          <thead>
+            <tr>
+              <th scope="col">Part</th>
+              <th scope="col">What it is for</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Rule buttons (Word headings, Bold and number, Numbering)</td>
+              <td>Switch how the document is read. They show how many items each rule found.</td>
+            </tr>
+            <tr>
+              <td>Notice about the title and introduction</td>
+              <td>A single title at the top is treated as the codebook’s name and is not imported. Paragraphs before the first category are also left out, and the preview says how many there are.</td>
+            </tr>
+            <tr>
+              <td>Checkbox on each line</td>
+              <td>Uncheck it to leave the item out. The items after it attach to the nearest higher-level item that remains.</td>
+            </tr>
+            <tr>
+              <td>Type of each line (Codebook category, Code, Sub-code)</td>
+              <td>Shows the level the program assigned. It changes when you move the line with the arrows.</td>
+            </tr>
+            <tr>
+              <td>Arrows ← and →</td>
+              <td>← moves the line up one level. → moves it down one level. A line cannot be more than one level below the line above it.</td>
+            </tr>
+            <tr>
+              <td>Keep the numbers in the names</td>
+              <td>When checked, the name keeps its number, as in “1. opinion.” When unchecked, only the text is kept.</td>
+            </tr>
+            <tr>
+              <td>Footer (count, Cancel, Import)</td>
+              <td>Shows how many categories and codes will be created. Import is disabled if no line is checked.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Tips for preparing the document</h2>
+      <ul>
+        <li><strong>Use Word heading styles.</strong> They are the safest option. Don’t just make the text bigger or bold.</li>
+        <li><strong>Choose one format and stick to it.</strong> Do not mix headings, bold, and numbers in the same document.</li>
+        <li><strong>Do not skip levels.</strong> A code should come right after a category, and a subcode right after a code.</li>
+        <li><strong>Watch out for an overall title.</strong> If the first line is a heading and the rest are lower-level headings, it becomes the codebook’s name and is not imported. If the first category needs to be imported, put an overall title above it.</li>
+        <li><strong>Put the introduction before the first category.</strong> Everything that comes before it is left out, so it is a good place to introduce the codebook.</li>
+        <li><strong>Write descriptions as ordinary paragraphs</strong> right below the item, without bullets.</li>
+        <li><strong>Put a period or parenthesis after each number.</strong> Numbers of 1 to 3 digits are recognized. A year at the start of a sentence, as in “2024 was…,” is not treated as a number.</li>
+        <li><strong>Prefer .docx.</strong> Save the file as .docx before importing, especially if it came from an old format.</li>
+        <li><strong>Use the preview before importing.</strong> Check the number of categories and codes and their levels. It is easier to fix things in the preview than to delete them later.</li>
+      </ul>
+
+      <h2>Repeated names</h2>
+      <p>The program <strong>does not check for repeated names</strong> when you import a document or a <code>.qdc</code> file with new codes. This has three consequences:</p>
+      <ul>
+        <li>If the project already has a code <em>Topic</em> and you import another <em>Topic</em>, there will be two.</li>
+        <li>Importing the same document twice creates every code twice, because each import generates new codes.</li>
+        <li>Two codes with the same name in different categories are separate codes. That may be intentional, for example a code <em>Other</em> in each category.</li>
+      </ul>
+      <div class="cuidado">
+        <strong>What to do</strong>
+        <p>Before importing, search the Codes panel with the magnifying-glass filter. If the import created duplicates, merge one into the other (drag one code over the other and drop it on the Merge label). If the duplicate has no codings, you can delete it. See the <a href="codificacao.html">Coding</a> page for the difference between merging and deleting.</p>
+      </div>

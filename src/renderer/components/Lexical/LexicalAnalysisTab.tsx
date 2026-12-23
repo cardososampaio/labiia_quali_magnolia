@@ -20,6 +20,7 @@ import {
   CORPUS_LANGUAGES,
   defaultParams,
   lexicalToolType,
+  newCorpusLanguage,
   type CorpusLanguage,
   type LexicalParam,
   type LexicalParamValue,
@@ -80,7 +81,7 @@ export function LexicalAnalysisTab({ test, data: propData, savedConfig, inTab }:
   const [source, setSource] = useState<LexicalSource>(savedConfig?.source ?? 'documents')
   const [codeGuids, setCodeGuids] = useState<string[]>(savedConfig?.codeGuids ?? [])
   const [includeSubcodes, setIncludeSubcodes] = useState(savedConfig?.includeSubcodes ?? true)
-  const [language, setLanguage] = useState<CorpusLanguage>(savedConfig?.language ?? 'pt')
+  const [language, setLanguage] = useState<CorpusLanguage>(savedConfig?.language ?? newCorpusLanguage())
   const [params, setParams] = useState(() => defaultParams(test, savedConfig?.params))
   const [usePreparation, setUsePreparation] = useState(savedConfig?.usePreparation ?? true)
   const [showPreparation, setShowPreparation] = useState(false)
@@ -108,7 +109,7 @@ export function LexicalAnalysisTab({ test, data: propData, savedConfig, inTab }:
     source: (savedConfig?.source ?? 'documents') as LexicalSource,
     codeGuids: savedConfig?.codeGuids ?? [],
     includeSubcodes: savedConfig?.includeSubcodes ?? true,
-    language: savedConfig?.language ?? ('pt' as CorpusLanguage),
+    language: savedConfig?.language ?? newCorpusLanguage(),
     params: defaultParams(test, savedConfig?.params),
     usePreparation: savedConfig?.usePreparation ?? true,
     ranAt: resultStamp(savedConfig?.result)
@@ -311,6 +312,7 @@ export function LexicalAnalysisTab({ test, data: propData, savedConfig, inTab }:
             <select value={language} onChange={(e) => setLanguage(e.target.value as CorpusLanguage)}>
               {CORPUS_LANGUAGES.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
             </select>
+            {test.id === 'sentiment' && language === 'es' && <span className="lex-muted">{t('labiia.lexical.sentimentSpanishHelp')}</span>}
           </label>
           <div className="lex-field">
             <span className="lex-label">{t('labiia.lexical.prep.title')}</span>

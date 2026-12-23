@@ -3,6 +3,42 @@
 As novidades do Magnolia, em que o labiia_quali se baseia, estão em
 [CHANGELOG.md](CHANGELOG.md).
 
+## 0.5.0
+
+### Novidades
+- **Espanhol completo.** Interface, análises léxicas, análises com IA, manual
+  e instalador em espanhol, com atenção ao da América Latina. O programa abre
+  no idioma do computador (português, espanhol ou, nos outros casos, inglês).
+  Quem já usava o programa sem ter escolhido idioma continua em português.
+- **Sentimento em espanhol**, com o léxico ElhPolar (Fundação Elhuyar). O
+  léxico só tem palavras positivas e negativas.
+- **Análises com IA em três idiomas.** O idioma da interface no momento da
+  criação fica gravado na análise e vale para o método, as instruções, os
+  relatórios e a auditoria. As citações ficam na língua do documento. As
+  análises já criadas continuam em português.
+- **ChatGPT e Codex** se conectam ao labiia_quali com um clique, como o Claude
+  Desktop.
+- **Desfazer a última codificação** de um código, no botão direito.
+- **Manual em português, espanhol e inglês.**
+
+### Correções
+- **A barra de codificação rápida voltou**, com a busca de códigos e o botão
+  Novo in vivo. O botão flutuante que a abria foi retirado na 0.4.2 porque
+  cobria o menu da seta, e a barra ficou sem acesso. Agora ela aparece na
+  parte de baixo da janela assim que um trecho é selecionado.
+
+### Mudanças
+- **Assistência de IA numa tela só**, na aba IA. A opção saiu das
+  Preferências.
+- **Ao fechar com mudanças, o programa pergunta se deve salvar.** Com Não, o
+  projeto volta ao último salvamento feito pela pessoa, ou a como estava
+  quando foi aberto.
+- Títulos, eixos e legendas das análises léxicas seguem o idioma do corpus.
+  Em português, os resultados são os mesmos.
+- Uma análise léxica nova começa com o corpus no idioma da interface.
+- "Apoie o labiia_quali", com chave Pix, no lugar do apoio ao Magnolia. Os
+  créditos do Magnolia continuam na tela de licença.
+
 ## 0.4.3
 
 ### Mudanças

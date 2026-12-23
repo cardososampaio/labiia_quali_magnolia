@@ -11,7 +11,7 @@
   <nav class="lateral" aria-label="Páginas do manual">
     <div class="marca">
       <strong>labiia_quali — Manual</strong>
-      <span>Versão 0.4.3 · Windows e Mac</span>
+      <span>Versão 0.5.0 · Windows e Mac</span>
     </div>
     <ul>
       <li><a href="index.html">Início</a></li>
@@ -38,7 +38,7 @@
 
       <h2>Requisitos</h2>
       <ul>
-        <li><strong>Sistema:</strong> Windows 10 ou Windows 11. Há também uma versão de teste para Mac com chip Apple (veja <a href="#mac">No Mac</a>).</li>
+        <li><strong>Sistema:</strong> Windows 10 ou Windows 11. Há também uma versão de teste para Mac, com chip Apple ou processador Intel (veja <a href="#mac">No Mac</a>).</li>
         <li><strong>Para o programa em si:</strong> nada além do Windows. A maior parte das funções funciona sem o R.</li>
         <li><strong>Para as análises léxicas que usam o R:</strong> o R, versão 4.0 ou mais recente, e os <em>pacotes</em> dele (extensões que trazem funções prontas para as análises). Os pacotes são instalados numa pasta própria do labiia_quali.</li>
         <li><strong>Internet:</strong> necessária para baixar o R, caso você precise dele, e os pacotes.</li>
@@ -50,7 +50,7 @@
       </div>
 
       <h2>Instalar o programa</h2>
-      <p>Você terá o arquivo de instalação do labiia_quali. Há duas versões:</p>
+      <p>O instalador fica na <a href="https://github.com/cardososampaio/labiia_quali_magnolia/releases">página de lançamentos</a>. O número no nome do arquivo é o da versão:</p>
 
       <div class="tabela">
         <table>
@@ -64,7 +64,7 @@
           </thead>
           <tbody>
             <tr>
-              <td><code>labiia_quali_0.2.1_x64-setup.exe</code></td>
+              <td><code>labiia_quali_0.5.0_x64-setup.exe</code></td>
               <td>Instalador. Faz a instalação completa, com atalhos e a etapa do R.</td>
               <td>Sempre. A partir da versão 0.2.0 não há versão portátil.</td>
             </tr>
@@ -75,15 +75,15 @@
       <ol class="passos">
         <li>
           <strong>Abra o instalador</strong>
-          <p>Dê dois cliques no arquivo <code>labiia_quali_0.2.1_x64-setup.exe</code>.</p>
+          <p>Dê dois cliques no arquivo <code>labiia_quali_0.5.0_x64-setup.exe</code>.</p>
         </li>
         <li>
           <strong>Confirme o aviso do Windows, se ele aparecer</strong>
           <p>O instalador não tem assinatura digital, então o Windows pode mostrar "O Windows protegeu o computador". Clique em <span class="botao-ui">Mais informações</span> e depois em <span class="botao-ui">Executar assim mesmo</span>.</p>
         </li>
         <li>
-          <strong>Siga as telas em português</strong>
-          <p>Na tela de pasta, você pode trocar o lugar de instalação. O padrão é a pasta do seu usuário, sem pedir senha de administrador.</p>
+          <strong>Siga as telas</strong>
+          <p>O instalador aparece em português, espanhol ou inglês, conforme o idioma do Windows. Na tela de pasta, você pode trocar o lugar de instalação. O padrão é a pasta do seu usuário, sem pedir senha de administrador.</p>
         </li>
         <li>
           <strong>Responda à pergunta sobre o R</strong>
@@ -97,7 +97,7 @@
 
       <h2>O que o instalador faz</h2>
       <ul>
-        <li>Instala o programa só para o seu usuário, sem senha de administrador. A pasta padrão é <code>AppData\Local\Programs\labiia_quali</code>, dentro da pasta do seu usuário, e você pode escolher outra.</li>
+        <li>Instala o programa só para o seu usuário, sem senha de administrador. A pasta padrão é <code>AppData\Local\labiia_quali</code>, dentro da pasta do seu usuário, e você pode escolher outra.</li>
         <li>Cria um atalho na Área de Trabalho e outro no menu Iniciar.</li>
         <li>Associa os arquivos <code>.qdpx</code> (projetos) e <code>.qdc</code> (livros de códigos) ao labiia_quali. Com isso, dar um duplo clique num projeto abre o programa.</li>
         <li>Procura o R instalado no computador e, se preciso, oferece instalá-lo, junto com os pacotes das análises.</li>
@@ -151,11 +151,11 @@
 
       <div class="dica">
         <strong>Para quem instala em vários computadores</strong>
-        <p>A instalação pode rodar sem telas, com <code>labiia_quali_0.2.1_x64-setup.exe /S /R=packages</code>. Use <code>/R=install-r</code> para instalar também o R, ou <code>/R=skip</code> para pular a etapa do R.</p>
+        <p>A instalação pode rodar sem telas, com <code>labiia_quali_0.5.0_x64-setup.exe /S /R=packages</code>. Use <code>/R=install-r</code> para instalar também o R, ou <code>/R=skip</code> para pular a etapa do R.</p>
       </div>
 
       <h2 id="se-o-r-faltar">Se o R faltar depois da instalação</h2>
-      <p>Se você recusou a etapa do R, o R foi desinstalado ou o programa não o encontra, o ajuste é feito em Preferências, na categoria <strong>R</strong>. Para abrir, clique em <span class="botao-ui">Preferências</span> na aba Ajuda da faixa de opções.</p>
+      <p>Se você recusou a etapa do R, o R foi desinstalado ou o programa não o encontra, o ajuste é feito em Preferências, na categoria <strong>R (análises léxicas)</strong>. Para abrir, clique em <span class="botao-ui">Preferências</span> na aba Ajuda da faixa de opções.</p>
 
       <p>No painel <strong>R para as análises léxicas</strong> você vê qual R está em uso, se ele foi "Encontrado automaticamente" ou "Escolhido por você", a pasta dos pacotes e a lista de <strong>Pacotes</strong>. Os botões do painel são:</p>
 
@@ -183,7 +183,7 @@
             </tr>
             <tr>
               <td><span class="botao-ui">Indicar onde está o R…</span></td>
-              <td>Quando o programa não acha o R em lugar nenhum. Você aponta a pasta onde ele está instalado.</td>
+              <td>Aparece na aba da análise quando o programa não acha o R. Leva a estas Preferências, onde você aponta o arquivo <code>Rscript.exe</code> com <strong>Escolher o Rscript…</strong>.</td>
             </tr>
             <tr>
               <td><span class="botao-ui">Instalar pacotes que faltam</span></td>
@@ -191,7 +191,7 @@
             </tr>
             <tr>
               <td><span class="botao-ui">Baixar o R</span></td>
-              <td>Quando não há R no computador. Baixa e instala a versão indicada pelo programa.</td>
+              <td>Quando não há R no computador. Abre no navegador o site oficial do R. Instale o R e depois clique em <strong>Procurar de novo</strong>.</td>
             </tr>
           </tbody>
         </table>
@@ -203,12 +203,12 @@
           <p>Na faixa de opções, aba <span class="botao-ui">Ajuda</span>, clique em <span class="botao-ui">Preferências</span>.</p>
         </li>
         <li>
-          <strong>Vá até a categoria R</strong>
+          <strong>Vá até a categoria R (análises léxicas)</strong>
           <p>Confira a linha <strong>R em uso</strong>. Se estiver vazia ou errada, clique em <span class="botao-ui">Encontrar automaticamente</span>.</p>
         </li>
         <li>
           <strong>Complete o que falta</strong>
-          <p>Se não houver R, clique em <span class="botao-ui">Baixar o R</span>. Se houver R mas faltarem pacotes, clique em <span class="botao-ui">Instalar pacotes que faltam</span>.</p>
+          <p>Se não houver R, clique em <span class="botao-ui">Baixar o R</span>, instale-o pelo site que se abre e clique em <span class="botao-ui">Procurar de novo</span>. Se houver R mas faltarem pacotes, clique em <span class="botao-ui">Instalar pacotes que faltam</span>.</p>
         </li>
         <li>
           <strong>Confira a lista de pacotes</strong>
@@ -226,8 +226,8 @@
       <h2 id="mac">No Mac (versão de teste)</h2>
       <p>A versão para Mac é nova e foi testada em Macs virtuais, ainda não no Mac de alguém. Se algo não funcionar, o próprio programa ajuda a descobrir o motivo (veja <a href="problemas.html#diagnostico">Diagnóstico do programa</a>).</p>
       <ul>
-        <li><strong>Qual Mac serve:</strong> os que têm chip Apple (M1, M2, M3 ou mais novo), com macOS 13 (Ventura) ou mais recente. Para conferir, abra o menu da maçã → <strong>Sobre Este Mac</strong> e veja a linha <strong>Chip</strong>. Macs com processador Intel não são atendidos.</li>
-        <li><strong>Arquivo:</strong> <code>labiia_quali_&lt;versão&gt;_aarch64.dmg</code>, na página de lançamentos do GitHub.</li>
+        <li><strong>Qual Mac serve:</strong> os que têm macOS 13.5 ou mais recente, com chip Apple (M1 ou mais novo) ou processador Intel. Cada tipo tem o seu arquivo. Para conferir o seu, abra o menu da maçã → <strong>Sobre Este Mac</strong> e veja a linha <strong>Chip</strong> ou <strong>Processador</strong>.</li>
+        <li><strong>Arquivo:</strong> <code>labiia_quali_&lt;versão&gt;_aarch64.dmg</code> para chip Apple e <code>labiia_quali_&lt;versão&gt;_x64.dmg</code> para processador Intel, na página de lançamentos do GitHub.</li>
       </ul>
 
       <ol class="passos">
@@ -245,7 +245,7 @@
         </li>
         <li>
           <strong>Instale o R, se for usar as análises que dependem dele</strong>
-          <p>No Mac não há etapa do R durante a instalação. Abra uma análise léxica que use o R, como a Nuvem de palavras: se o R faltar, o painel do R mostra o botão <span class="botao-ui">Baixar o R para Mac</span>, que abre o site oficial do R. Baixe o instalador para <strong>Apple silicon (arm64)</strong>, instale e volte ao labiia_quali. Clique em <span class="botao-ui">Procurar de novo</span>.</p>
+          <p>No Mac não há etapa do R durante a instalação. Abra uma análise léxica que use o R, como a Nuvem de palavras: se o R faltar, o painel do R mostra o botão <span class="botao-ui">Baixar o R para Mac</span>, que abre o site oficial do R. Baixe o instalador para <strong>Apple silicon (arm64)</strong> ou para <strong>Intel (x86_64)</strong>, conforme o seu Mac, instale e volte ao labiia_quali. Clique em <span class="botao-ui">Procurar de novo</span>.</p>
         </li>
         <li>
           <strong>Instale os pacotes do R pelo programa</strong>

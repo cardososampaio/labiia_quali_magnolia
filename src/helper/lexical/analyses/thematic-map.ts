@@ -11,7 +11,8 @@
  * category are not produced yet.
  */
 import type { PreparedCorpus } from '../corpus/prepare'
-import type { Lexicon } from '../corpus/lexicon'
+import type { CorpusLanguage, Lexicon } from '../corpus/lexicon'
+import { labelsFor } from '../labels'
 import { activeVocabulary } from './lda'
 import { Graph, louvainCommunities, pagerank, degreeCentrality, betweennessCentrality } from './graph'
 import { readableNetworkFigure } from '../plot/readable-network'
@@ -94,13 +95,14 @@ export function averageRank(values: number[]): number[] {
   return ranks
 }
 
-function quadrant(c: number, d: number, mc: number, md: number): string {
+function quadrant(c: number, d: number, mc: number, md: number, language: CorpusLanguage): string {
+  const L = labelsFor(language).thematic
   const hc = c >= mc, hd = d >= md
-  if (hc && hd) return 'Temas motores'
-  if (hc) return 'Temas básicos'
-  if (hd) return 'Temas especializados'
+  if (hc && hd) return L.motor
+  if (hc) return L.basic
+  if (hd) return L.specialised
   // Without time there is no telling emerging from declining themes.
-  return 'Temas periféricos'
+  return L.peripheral
 }
 
 /** Nudges crowded bubbles apart on the display only; the analytical values stay. */
@@ -143,7 +145,8 @@ export function spreadDisplay(rows: ThemeRow[]): void {
   rows.forEach((r, i) => { r.display_centrality = xMin + pos[i][0] * xSpan; r.display_density = yMin + pos[i][1] * ySpan })
 }
 
-export function strategicFigure(rows: ThemeRow[]): StrategicFigure {
+export function strategicFigure(rows: ThemeRow[], language: CorpusLanguage = 'pt'): StrategicFigure {
+  const L = labelsFor(language).thematic
   const n = rows.length
   const xs = rows.map((r) => r.display_centrality), ys = rows.map((r) => r.display_density)
   const mean = (v: number[]): number => v.reduce((a, b) => a + b, 0) / Math.max(1, v.length)
@@ -153,9 +156,9 @@ export function strategicFigure(rows: ThemeRow[]): StrategicFigure {
   const pad = 0.9 + 0.05 * n
   return {
     kind: 'strategic',
-    title: 'Mapa Estratégico de Temas',
-    xlabel: 'Grau de relevância (posição na centralidade)',
-    ylabel: 'Grau de desenvolvimento (posição na densidade)',
+    title: L.title,
+    xlabel: L.x,
+    ylabel: L.y,
     figW: 10,
     figH: 7.4,
     dpi: 120,
@@ -164,7 +167,7 @@ export function strategicFigure(rows: ThemeRow[]): StrategicFigure {
     meanX: mean(rows.map((r) => r.rank_centrality)),
     meanY: mean(rows.map((r) => r.rank_density)),
     bubbles: rows.map((r, i) => ({ x: xs[i], y: ys[i], size: 400 + 5200 * (r.frequency / fMax), color: colors[i], lines: (r.label || r.community_code).split(' / ') })),
-    corners: { topRight: 'Temas motores', topLeft: 'Temas especializados', bottomRight: 'Temas básicos', bottomLeft: 'Temas periféricos' }
+    corners: { topRight: L.motor, topLeft: L.specialised, bottomRight: L.basic, bottomLeft: L.peripheral }
   }
 }
 
@@ -352,12 +355,12 @@ export function thematicMap(c: PreparedCorpus, lex: Lexicon, o: ThematicOptions)
   })
   const rc = averageRank(rows.map((r) => r.centrality)), rd = averageRank(rows.map((r) => r.density))
   const mc = rc.reduce((a, b) => a + b, 0) / rc.length, md = rd.reduce((a, b) => a + b, 0) / rd.length
-  rows.forEach((r, i) => { r.rank_centrality = rc[i]; r.rank_density = rd[i]; r.quadrant = quadrant(rc[i], rd[i], mc, md) })
+  rows.forEach((r, i) => { r.rank_centrality = rc[i]; r.rank_density = rd[i]; r.quadrant = quadrant(rc[i], rd[i], mc, md, c.language) })
   spreadDisplay(rows)
 
   const edges = graph.edges()
   const network = readableNetworkFigure(graph.nodes(), edges.map(([a, b, d]) => ({ source: a, target: b, weight: d.weight })), {
-    title: 'Rede de Expressões Compostas',
+    title: labelsFor(c.language).thematic.networkTitle,
     maxLabels: graph.size,
     communityOf
   })

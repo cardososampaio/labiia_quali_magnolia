@@ -18,9 +18,8 @@ import { useDocumentStore } from '../../stores/document-store'
 import { approve, deny, withDependents, withRequirements } from '../../utils/ai/apply'
 import { documentText } from '../../utils/ai/tools'
 import { buildCellText } from '../../utils/survey/cell-text'
-import { usePreferencesStore } from '../../stores/preferences-store'
-import { AI_REVIEW_TAB_ID, PREFERENCES_TAB_ID } from '../../utils/tab-ids'
-import { requestPreferencesCategory } from '../Preferences/PreferencesWindow'
+import { AiConnectionPanel } from '../../labiia/AiConnectionPanel' // labiia_quali: connecting the apps and allowing the project
+import { AI_REVIEW_TAB_ID } from '../../utils/tab-ids'
 import type { Code, SurveyFormatData } from '../../models/types'
 import { Icon, faSparkles, faCheck, faXmark, faPlus } from '../Icon'
 import { SegmentedControl } from '../Analysis/SegmentedControl'
@@ -42,9 +41,6 @@ const FILTERS: { id: Filter; statuses: ProposalStatus[] }[] = [
 export function AiReviewTab({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation()
   const proposals = useAiStore((s) => s.proposals)
-  const appsAllowed = useAiStore((s) => s.appsAllowed)
-  const appRequest = useAiStore((s) => s.appRequest)
-  const appsEnabled = usePreferencesStore((s) => s.aiAppsEnabled)
   const [filter, setFilter] = useState<Filter>('pending')
   // To Review as the focused list (one at a time) or a plain list;
   // remembered.
@@ -83,31 +79,13 @@ export function AiReviewTab({ onClose }: { onClose: () => void }) {
           <Icon icon={faSparkles} className="analysis-header-icon" style={{ fontSize: 16 }} />
           {t('ai.review.title')}
         </h2>
-        {appsEnabled && appsAllowed && (
-          <button type="button" className="secondary" onClick={() => useAiStore.getState().allowApps(false)}>{t('ai.pane.stopApps')}</button>
-        )}
         <button className="secondary" onClick={onClose}>{t('common.close')}</button>
       </div>
 
 
       <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
         <div style={{ padding: '8px 20px 16px', flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
-          {!appsEnabled ? (
-            <Banner>
-              <span style={{ flex: 1 }}>{t('ai.review.appsOff')}</span>
-              <button type="button" onClick={openSettings}>{t('ai.pane.openSettings')}</button>
-            </Banner>
-          ) : !appsAllowed ? (
-            <Banner strong>
-              <div style={{ flex: 1 }}>
-                <strong style={{ color: 'var(--text-primary)' }}>{appRequest ? t('ai.pane.appAsks', { name: appRequest }) : t('ai.pane.appsTitle')}</strong>
-                <p style={{ margin: '4px 0 0' }}>{t('ai.pane.responsibility')}</p>
-                <p style={{ margin: '4px 0 0' }}>{t('labiia.mcp.sharedNote')}</p>{/* labiia_quali: what the app reads goes on to its AI service */}
-              </div>
-              {appRequest && <button type="button" className="secondary" onClick={() => useAiStore.getState().setAppRequest(null)}>{t('ai.pane.notNow')}</button>}
-              <button type="button" onClick={() => useAiStore.getState().allowApps(true)}>{t('ai.pane.allowApps')}</button>
-            </Banner>
-          ) : null}
+          <AiConnectionPanel />
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 4 }}>
             <SegmentedControl
               label={t('ai.review.show')}
@@ -146,20 +124,6 @@ export function AiReviewTab({ onClose }: { onClose: () => void }) {
           )}
         </div>
       </div>
-    </div>
-  )
-}
-
-function openSettings() {
-  requestPreferencesCategory('ai-assistance')
-  useDocumentStore.getState().openToolTab(PREFERENCES_TAB_ID)
-}
-
-/** A notice across the top of the Viewer. */
-function Banner({ children, strong }: { children: React.ReactNode; strong?: boolean }) {
-  return (
-    <div role={strong ? 'alert' : undefined} style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '0 0 12px', padding: '12px 14px', borderRadius: 8, border: '1px solid var(--border-color)', background: 'var(--bg-secondary)', fontSize: 12.5, lineHeight: 1.5, color: 'var(--text-secondary)' }}>
-      {children}
     </div>
   )
 }

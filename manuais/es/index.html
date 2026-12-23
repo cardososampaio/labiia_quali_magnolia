@@ -1,0 +1,182 @@
+<!-- pagina: Inicio -->
+      <h1>Manual de labiia_quali</h1>
+      <p class="lead">Este manual enseña a usar labiia_quali para organizar y analizar materiales de investigación cualitativa: entrevistas, grupos focales, documentos, imágenes y grabaciones. Si es la primera vez que usas el programa, empieza por aquí.</p>
+
+      <h2>Qué es labiia_quali</h2>
+      <p>labiia_quali es un programa de <strong>análisis de datos cualitativos asistido por computadora</strong>. No analiza el material por ti. Te ayuda a reunir los documentos de la investigación, marcar fragmentos con <strong>códigos</strong> (palabras o etiquetas que dicen de qué trata cada fragmento), buscar esos fragmentos y comparar lo que aparece en cada grupo de documentos.</p>
+      <p>El programa trae además <strong>análisis léxicos</strong>, que tratan las palabras del texto como datos: nubes de palabras, clasificaciones de segmentos, redes de coocurrencia, tópicos y análisis de emociones. Estos análisis vienen de labiia_lex, un programa de análisis léxico de textos.</p>
+      <p>labiia_quali se basa en Magnolia, el programa de Cale Davis. labiia_quali, con los análisis léxicos y los análisis con IA, fue desarrollado por Rafael Sampaio en la UFPE (Universidad Federal de Pernambuco, Brasil). Los créditos completos están en la página <a href="sobre.html">Acerca del programa y créditos</a>.</p>
+
+      <h2 id="novidades">Qué cambió en la versión 0.5.0</h2>
+      <p>Desde esta versión, labiia_quali funciona por completo en español, con especial atención al español de América Latina, y los análisis con IA se pueden hacer en tres idiomas.</p>
+      <ul>
+        <li><strong>Interfaz en español.</strong> El programa se abre en el idioma de la computadora: español, portugués o, en los demás casos, inglés. Si ya lo usabas en portugués, seguirá en portugués hasta que cambies el idioma en <a href="interface.html#preferencias">Preferencias</a>.</li>
+        <li><strong>Análisis léxicos en español.</strong> Los títulos, los ejes y las leyendas de las figuras salen en el idioma del corpus, y Sentimiento ya funciona con textos en español. Consulta <a href="analises-lexicas.html">Análisis léxicos</a>.</li>
+        <li><strong>Análisis con IA en español, portugués e inglés.</strong> El método, las instrucciones y los informes siguen el idioma que tenga la interfaz cuando creas el análisis. Las citas quedan siempre en la lengua del documento. Consulta <a href="analises-ia.html#idioma">En qué idioma se hace el análisis</a>.</li>
+        <li><strong>Una sola pantalla para la Asistencia de IA.</strong> Permitir el uso, conectar la aplicación y revisar las propuestas se hacen en un mismo lugar, en la pestaña IA. Además de Claude Desktop, labiia_quali se conecta con ChatGPT para computadora y con Codex. Consulta <a href="analises.html#assistencia-de-ia">Asistencia de IA</a>.</li>
+        <li><strong>Vuelve la barra de codificación rápida.</strong> Aparece cuando seleccionas un fragmento, con la búsqueda de códigos y el botón Nuevo in vivo. No estaba desde la versión 0.4.2. Consulta <a href="codificacao.html#barra-rapida">Codificación</a>.</li>
+        <li><strong>Deshacer la última codificación de un código.</strong> La opción aparece al hacer clic con el botón derecho en cada código. Consulta <a href="codificacao.html#desfazer-ultima-codificacao">Codificación</a>.</li>
+        <li><strong>Pregunta al cerrar.</strong> El programa pregunta si quieres guardar. Si respondes No, el proyecto vuelve a como estaba la última vez que lo guardaste. Consulta <a href="projetos.html#fechar">Cerrar el programa</a>.</li>
+      </ul>
+
+      <h2>Versiones anteriores</h2>
+      <p>Las novedades de las versiones anteriores están en la <a href="https://github.com/cardososampaio/labiia_quali_magnolia/releases">página de versiones en GitHub</a>, en portugués.</p>
+
+      <h2>Para quién es</h2>
+      <p>El programa se pensó para investigadores y estudiantes de humanidades y ciencias sociales que trabajan con texto, habla e imagen y no programan. Para usar la mayor parte de las funciones no necesitas saber estadística ni programación. Los análisis léxicos que usan R requieren una instalación adicional, que se explica en <a href="instalacao.html">Instalación y R</a>.</p>
+
+      <h2>Ruta rápida: del primer proyecto al primer análisis</h2>
+      <p>Estos seis pasos cubren el trabajo básico. Cada uno tiene su propia página, con más detalles.</p>
+
+      <ol class="passos">
+        <li>
+          <strong><a href="projetos.html">Crear el proyecto</a></strong>
+          <p>Elige dónde se guardará el archivo del proyecto y ponle un nombre. El proyecto contiene todo: documentos, códigos y resultados.</p>
+        </li>
+        <li>
+          <strong><a href="fontes.html">Importar los documentos</a></strong>
+          <p>Trae al proyecto los textos, PDF, audios, videos e imágenes de tu investigación. A partir de ahí son tus fuentes.</p>
+        </li>
+        <li>
+          <strong><a href="livro-de-codigos.html">Crear los códigos</a></strong>
+          <p>Arma el libro de códigos: la lista de etiquetas con las que vas a clasificar los fragmentos.</p>
+        </li>
+        <li>
+          <strong><a href="codificacao.html">Codificar los fragmentos</a></strong>
+          <p>Selecciona un fragmento del documento y aplícale uno o más códigos. En este paso haces la lectura analítica.</p>
+        </li>
+        <li>
+          <strong><a href="analises.html">Consultar y analizar</a></strong>
+          <p>Crea consultas por código o por texto, mira qué documentos tienen qué códigos y ejecuta los análisis de la pestaña Análisis.</p>
+        </li>
+        <li>
+          <strong><a href="analises.html">Exportar los resultados</a></strong>
+          <p>Reúne lo que te interesa en un informe en PDF y guarda el proyecto en un archivo que puedes copiar o llevar a otra computadora.</p>
+        </li>
+      </ol>
+
+      <h2>Mapa del manual</h2>
+      <p>Cada tarjeta abre una página. Puedes leerlas en orden o ir directo al tema que necesitas.</p>
+
+      <div class="cartoes">
+        <a class="cartao" href="instalacao.html">
+          <strong>Instalación y R</strong>
+          <span>Requisitos, el instalador, la etapa de R y la primera vez que abres el programa.</span>
+        </a>
+        <a class="cartao" href="interface.html">
+          <strong>Conocer la pantalla</strong>
+          <span>Cada parte de la ventana, las pestañas de la cinta de opciones y las Preferencias.</span>
+        </a>
+        <a class="cartao f-fontes" href="projetos.html">
+          <strong>Proyectos</strong>
+          <span>Crear, abrir, guardar, trabajar en equipo y combinar proyectos.</span>
+        </a>
+        <a class="cartao f-fontes" href="fontes.html">
+          <strong>Documentos y fuentes</strong>
+          <span>Cómo importar textos, PDF, audios, videos e imágenes.</span>
+        </a>
+        <a class="cartao f-codificacao" href="codificacao.html">
+          <strong>Codificación</strong>
+          <span>Cómo marcar fragmentos con códigos y revisar lo que ya está codificado.</span>
+        </a>
+        <a class="cartao f-codificacao" href="livro-de-codigos.html">
+          <strong>Libro de códigos</strong>
+          <span>Cómo crear, organizar e importar los códigos de la investigación.</span>
+        </a>
+        <a class="cartao f-analises" href="analises.html">
+          <strong>Consultas, análisis e informes</strong>
+          <span>Cómo buscar fragmentos, comparar documentos y generar informes.</span>
+        </a>
+        <a class="cartao f-lexicas" href="analises-lexicas.html">
+          <strong>Análisis léxicos</strong>
+          <span>Qué hace cada uno de los análisis de palabras y cómo leer los resultados.</span>
+        </a>
+        <a class="cartao f-analises" href="analises-ia.html">
+          <strong>Análisis con IA</strong>
+          <span>Análisis temático y análisis de contenido hechos por un servicio de IA, con propuestas que tú apruebas.</span>
+        </a>
+        <a class="cartao" href="problemas.html">
+          <strong>Problemas comunes</strong>
+          <span>Mensajes que aparecen con frecuencia y qué hacer en cada caso.</span>
+        </a>
+        <a class="cartao" href="glossario.html">
+          <strong>Glosario</strong>
+          <span>El sentido de los términos de método y de los nombres que usa el programa.</span>
+        </a>
+        <a class="cartao f-afeto" href="sobre.html">
+          <strong>Acerca del programa y créditos</strong>
+          <span>Quién creó el programa, la licencia y las bibliotecas utilizadas.</span>
+        </a>
+      </div>
+
+      <h2 id="como-ler">Cómo leer este manual</h2>
+      <p>Algunas convenciones se repiten en todas las páginas:</p>
+
+      <ul>
+        <li><strong>Los nombres de botones y pantallas</strong> aparecen como están escritos en el programa, en español, con el color de la familia de acciones del botón. Ejemplo: <span class="botao-ui f-fontes">Importar</span> y <span class="botao-ui f-codificacao">Libro de códigos</span>.</li>
+        <li><strong>Las teclas</strong> aparecen así: <kbd>Ctrl</kbd> + <kbd>S</kbd> significa mantener presionada la tecla Ctrl y presionar S.</li>
+        <li><strong>Las rutas de menú</strong> siguen el orden de los clics. Ejemplo: Iniciar → Combinar proyectos…</li>
+        <li><strong>Los pasos numerados</strong> se hacen en el orden indicado.</li>
+      </ul>
+
+      <p>Los colores de los botones son los de la cinta de opciones del programa:</p>
+
+      <div class="tabela">
+        <table>
+          <caption>Familias de acciones y sus colores</caption>
+          <thead>
+            <tr>
+              <th scope="col">Color</th>
+              <th scope="col">Familia</th>
+              <th scope="col">Ejemplos de botones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="botao-ui f-fontes">Fuentes</span></td>
+              <td>Incorporar material al proyecto</td>
+              <td>Importar, Importar de Zotero, Nueva carpeta</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-codificacao">Codificación</span></td>
+              <td>Trabajar con códigos</td>
+              <td>Libro de códigos, Características, Bitácora, Memos</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-consultas">Consulta</span></td>
+              <td>Buscar fragmentos</td>
+              <td>Consulta</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-analises">Análisis</span></td>
+              <td>Comparar y resumir lo que se codificó</td>
+              <td>Códigos en documentos, Matriz de marco, Informes</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-lexicas">Análisis léxicos</span></td>
+              <td>Analizar las palabras del texto</td>
+              <td>Nube de palabras, CHD, Red textual, Tópicos LDA</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-afeto">Palabras clave y afecto</span></td>
+              <td>Análisis de afecto y de palabras clave</td>
+              <td>YAKE, Sentimiento, Emociones</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="dica">
+        <strong>Consejo</strong>
+        <p>Los botones sin color (como Guardar, Deshacer y Preferencias) son acciones generales del programa.</p>
+      </div>
+
+      <div class="cuidado">
+        <strong>Cuidado</strong>
+        <p>Los nombres de este manual son los de la versión 0.5.0. Si en tu pantalla aparecen otros, revisa en Preferencias que el idioma sea Español.</p>
+      </div>
+
+      <div class="atencao">
+        <strong>Atención</strong>
+        <p>Antes de tocar un proyecto importante, haz una copia con Guardar como… Así podrás volver atrás si algo sale mal.</p>
+      </div>

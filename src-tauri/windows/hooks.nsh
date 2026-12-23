@@ -13,9 +13,24 @@
 ;   /R=install-r | packages | skip   what to do about R (default with /S: skip)
 ;   /SIMULARSEMR                     behave as if this computer had no R
 
+; Every message is in Portuguese, Spanish and English, in the language the
+; installer opened in (Windows' own; English when it is none of the three).
+
 !include "LogicLib.nsh"
 !include "FileFunc.nsh"
 !include "WordFunc.nsh"
+
+; Sets a variable to the text in the installer's language. The numbers are
+; NSIS's for Brazilian Portuguese and International Spanish.
+!macro LABIIA_T VAR PT ES EN
+  ${If} $LANGUAGE == 1046
+    StrCpy ${VAR} "${PT}"
+  ${ElseIf} $LANGUAGE == 3082
+    StrCpy ${VAR} "${ES}"
+  ${Else}
+    StrCpy ${VAR} "${EN}"
+  ${EndIf}
+!macroend
 
 !macro NSIS_HOOK_POSTINSTALL
   Push $0
@@ -24,6 +39,7 @@
   Push $3
   Push $4
   Push $5
+  Push $6
   ${GetParameters} $0
   ClearErrors
   ${GetOptions} $0 "/R=" $1
@@ -38,6 +54,8 @@
     StrCpy $2 " -SimulateNoR"
   ${EndIf}
   StrCpy $5 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$INSTDIR\installer\r-setup.ps1"'
+  !insertmacro LABIIA_T $6 "pt" "es" "en"
+  StrCpy $5 "$5 -Language $6"
 
   ${If} $1 == ""
     IfSilent 0 +3
@@ -49,7 +67,8 @@
     ${WordFind} "$4" "|" "+1" $3
     ${If} $3 == "ok"
       ${WordFind} "$4" "|" "+2" $4
-      MessageBox MB_YESNO|MB_ICONQUESTION "R para os testes estatísticos$\r$\n$\r$\nO labiia_quali encontrou o R $4 neste computador.$\r$\n$\r$\nInstalar agora todos os pacotes R dos testes (recomendado)? Precisa de internet e leva de 5 a 15 minutos. Os pacotes vão para uma pasta própria do labiia_quali e não alteram outros projetos em R.$\r$\n$\r$\nSe responder Não, o labiia_quali oferece instalar cada pacote quando um teste precisar dele." IDYES labiia_r_packages
+      !insertmacro LABIIA_T $6 "R para os testes estatísticos$\r$\n$\r$\nO labiia_quali encontrou o R $4 neste computador.$\r$\n$\r$\nInstalar agora todos os pacotes R dos testes (recomendado)? Precisa de internet e leva de 5 a 15 minutos. Os pacotes vão para uma pasta própria do labiia_quali e não alteram outros projetos em R.$\r$\n$\r$\nSe responder Não, o labiia_quali oferece instalar cada pacote quando um teste precisar dele." "R para las pruebas estadísticas$\r$\n$\r$\nlabiia_quali encontró R $4 en esta computadora.$\r$\n$\r$\n¿Instalar ahora todos los paquetes de R que usan las pruebas (recomendado)? Hace falta internet y tarda entre 5 y 15 minutos. Los paquetes van a una carpeta propia de labiia_quali y no cambian otros proyectos en R.$\r$\n$\r$\nSi respondes No, labiia_quali te ofrece instalar cada paquete cuando una prueba lo necesite." "R for the statistical tests$\r$\n$\r$\nlabiia_quali found R $4 on this computer.$\r$\n$\r$\nInstall all the R packages the tests use now (recommended)? This needs an internet connection and takes 5 to 15 minutes. The packages go into labiia_quali's own folder and do not change your other R projects.$\r$\n$\r$\nIf you answer No, labiia_quali offers to install each package when a test needs it."
+      MessageBox MB_YESNO|MB_ICONQUESTION "$6" IDYES labiia_r_packages
       StrCpy $1 "skip"
       Goto labiia_r_decided
       labiia_r_packages:
@@ -57,11 +76,12 @@
     ${Else}
       ${If} $3 == "old"
         ${WordFind} "$4" "|" "+2" $4
-        StrCpy $3 "Encontramos apenas o R $4, mais antigo que o 4.5, para o qual o CRAN já não oferece todos os pacotes prontos (ele não será removido)."
+        !insertmacro LABIIA_T $3 "Encontramos apenas o R $4, mais antigo que o 4.5, para o qual o CRAN já não oferece todos os pacotes prontos (ele não será removido)." "Solo encontramos R $4, anterior a la 4.5, para el que CRAN ya no ofrece todos los paquetes listos (no se va a eliminar)." "We only found R $4, older than 4.5, and CRAN no longer offers all the ready-made packages for it (it will not be removed)."
       ${Else}
-        StrCpy $3 "Não encontramos o R neste computador."
+        !insertmacro LABIIA_T $3 "Não encontramos o R neste computador." "No encontramos R en esta computadora." "We did not find R on this computer."
       ${EndIf}
-      MessageBox MB_YESNO|MB_ICONQUESTION "R para os testes estatísticos$\r$\n$\r$\nO labiia_quali funciona sem o R, mas cinco testes precisam dele: Nuvem de palavras, CHD, Similitude, Emoções e Tópicos LDA. $3$\r$\n$\r$\nBaixar e instalar o R 4.6.1 e todos os pacotes agora (recomendado)? São cerca de 90 MB do site oficial do R (CRAN), só para este usuário, sem senha de administrador.$\r$\n$\r$\nSe responder Não, os testes que usam R avisam que ele falta." IDYES labiia_r_install
+      !insertmacro LABIIA_T $6 "R para os testes estatísticos$\r$\n$\r$\nO labiia_quali funciona sem o R, mas cinco testes precisam dele: Nuvem de palavras, CHD, Similitude, Emoções e Tópicos LDA. $3$\r$\n$\r$\nBaixar e instalar o R 4.6.1 e todos os pacotes agora (recomendado)? São cerca de 90 MB do site oficial do R (CRAN), só para este usuário, sem senha de administrador.$\r$\n$\r$\nSe responder Não, os testes que usam R avisam que ele falta." "R para las pruebas estadísticas$\r$\n$\r$\nlabiia_quali funciona sin R, pero cinco pruebas lo necesitan: Nube de palabras, CHD, Similitud, Emociones y Tópicos LDA. $3$\r$\n$\r$\n¿Descargar e instalar ahora R 4.6.1 y todos los paquetes (recomendado)? Son unos 90 MB del sitio oficial de R (CRAN), solo para este usuario y sin contraseña de administrador.$\r$\n$\r$\nSi respondes No, las pruebas que usan R avisan que falta." "R for the statistical tests$\r$\n$\r$\nlabiia_quali works without R, but five tests need it: Word Cloud, CHD, Similarity Analysis, Emotions, and LDA Topics. $3$\r$\n$\r$\nDownload and install R 4.6.1 and all the packages now (recommended)? It is about 90 MB from R's official site (CRAN), for this user only, with no administrator password.$\r$\n$\r$\nIf you answer No, the tests that use R will tell you it is missing."
+      MessageBox MB_YESNO|MB_ICONQUESTION "$6" IDYES labiia_r_install
       StrCpy $1 "skip"
       Goto labiia_r_decided
       labiia_r_install:
@@ -74,34 +94,38 @@
   ${OrIf} $1 == "packages"
     SetDetailsView show
     ${If} $1 == "install-r"
-      DetailPrint "Instalando o R e os pacotes dos testes estatísticos..."
+      !insertmacro LABIIA_T $6 "Instalando o R e os pacotes dos testes estatísticos..." "Instalando R y los paquetes de las pruebas estadísticas..." "Installing R and the packages for the statistical tests..."
     ${Else}
-      DetailPrint "Instalando os pacotes R dos testes estatísticos..."
+      !insertmacro LABIIA_T $6 "Instalando os pacotes R dos testes estatísticos..." "Instalando los paquetes de R de las pruebas estadísticas..." "Installing the R packages for the statistical tests..."
     ${EndIf}
+    DetailPrint "$6"
     nsExec::ExecToLog '$5 -Action $1$2'
     Pop $0
     ${If} $0 == 2
-      StrCpy $3 "Não foi possível baixar o R (verifique a internet). O labiia_quali foi instalado; os testes que usam R pedirão o R depois. Você também pode instalá-lo em https://cran.r-project.org/bin/windows/base/"
+      !insertmacro LABIIA_T $3 "Não foi possível baixar o R (verifique a internet). O labiia_quali foi instalado; os testes que usam R pedirão o R depois. Você também pode instalá-lo em https://cran.r-project.org/bin/windows/base/" "No se pudo descargar R (revisa tu conexión a internet). labiia_quali quedó instalado; las pruebas que usan R lo pedirán después. También puedes instalarlo desde https://cran.r-project.org/bin/windows/base/" "R could not be downloaded (check your internet connection). labiia_quali is installed; the tests that use R will ask for it later. You can also install it from https://cran.r-project.org/bin/windows/base/"
     ${ElseIf} $0 == 3
-      StrCpy $3 "O R foi baixado, mas a instalação não terminou. O labiia_quali foi instalado; instale o R em https://cran.r-project.org/bin/windows/base/"
+      !insertmacro LABIIA_T $3 "O R foi baixado, mas a instalação não terminou. O labiia_quali foi instalado; instale o R em https://cran.r-project.org/bin/windows/base/" "R se descargó, pero la instalación no terminó. labiia_quali quedó instalado; instala R desde https://cran.r-project.org/bin/windows/base/" "R was downloaded, but its installation did not finish. labiia_quali is installed; install R from https://cran.r-project.org/bin/windows/base/"
     ${ElseIf} $0 == 4
-      StrCpy $3 "Alguns pacotes R não foram instalados. O labiia_quali oferece instalá-los quando um teste precisar deles."
+      !insertmacro LABIIA_T $3 "Alguns pacotes R não foram instalados. O labiia_quali oferece instalá-los quando um teste precisar deles." "Algunos paquetes de R no se instalaron. labiia_quali te ofrece instalarlos cuando una prueba los necesite." "Some R packages were not installed. labiia_quali offers to install them when a test needs them."
     ${ElseIf} $0 == 5
-      StrCpy $3 "Nenhum R 4.5 ou mais novo foi encontrado; os pacotes não foram instalados."
+      !insertmacro LABIIA_T $3 "Nenhum R 4.5 ou mais novo foi encontrado; os pacotes não foram instalados." "No se encontró R 4.5 o posterior; los paquetes no se instalaron." "No R 4.5 or newer was found; the packages were not installed."
     ${ElseIf} $0 != 0
-      StrCpy $3 "A etapa do R não terminou corretamente (código $0). O labiia_quali foi instalado."
+      !insertmacro LABIIA_T $3 "A etapa do R não terminou corretamente (código $0). O labiia_quali foi instalado." "El paso de R no terminó bien (código $0). labiia_quali quedó instalado." "The R step did not finish correctly (code $0). labiia_quali is installed."
     ${Else}
       StrCpy $3 ""
     ${EndIf}
     ${If} $3 != ""
+      !insertmacro LABIIA_T $6 "Registro" "Registro" "Log"
       DetailPrint "$3"
-      DetailPrint "Registro: $LOCALAPPDATA\labiia_quali\logs\instalador-r.log"
+      DetailPrint "$6: $LOCALAPPDATA\labiia_quali\logs\instalador-r.log"
       IfSilent +2
-        MessageBox MB_OK|MB_ICONEXCLAMATION "$3$\r$\n$\r$\nRegistro: $LOCALAPPDATA\labiia_quali\logs\instalador-r.log"
+        MessageBox MB_OK|MB_ICONEXCLAMATION "$3$\r$\n$\r$\n$6: $LOCALAPPDATA\labiia_quali\logs\instalador-r.log"
     ${Else}
-      DetailPrint "R e pacotes prontos."
+      !insertmacro LABIIA_T $6 "R e pacotes prontos." "R y los paquetes están listos." "R and the packages are ready."
+      DetailPrint "$6"
     ${EndIf}
   ${EndIf}
+  Pop $6
   Pop $5
   Pop $4
   Pop $3

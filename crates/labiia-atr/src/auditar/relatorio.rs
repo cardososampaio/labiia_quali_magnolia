@@ -2,6 +2,7 @@
 //! the evidence record, unfilled template markers, and counts the text
 //! declares against the record.
 
+use super::idioma::Idioma;
 use super::registro::{estado, g, Registro};
 use super::{
     arquivos_md, find_all, is_match, n_palavras, name_of, normalizar, read_md, read_text, sem_citacoes, split,
@@ -43,6 +44,14 @@ static RE_N_CODIGOS: LazyLock<Regex> =
 /// `re.findall(r"\b(\d+)\s+temas\s+(finais|candidatos)\b", ...)`.
 static RE_N_TEMAS: LazyLock<Regex> =
     LazyLock::new(|| super::re(&format!(r"(?<![{W}])(\p{{Nd}}+)[{S}]+temas[{S}]+(finais|candidatos)(?![{W}])")));
+
+/// The same two counts in English; Spanish shares the first with Portuguese.
+static RE_N_CODIGOS_EN: LazyLock<Regex> =
+    LazyLock::new(|| super::re(&format!(r"(?<![{W}])(\p{{Nd}}+)[{S}]+codes(?![{W}])")));
+static RE_N_TEMAS_ES: LazyLock<Regex> =
+    LazyLock::new(|| super::re(&format!(r"(?<![{W}])(\p{{Nd}}+)[{S}]+temas[{S}]+(finales|candidatos)(?![{W}])")));
+static RE_N_TEMAS_EN: LazyLock<Regex> =
+    LazyLock::new(|| super::re(&format!(r"(?<![{W}])(\p{{Nd}}+)[{S}]+(final|candidate)[{S}]+themes(?![{W}])")));
 
 /// The parts of a quotation between ellipses, normalised, with three words
 /// or more.
@@ -192,7 +201,12 @@ fn list_repr(values: &BTreeSet<usize>) -> String {
     format!("[{}]", values.iter().map(usize::to_string).collect::<Vec<_>>().join(", "))
 }
 
-pub(super) fn conferir_contagens(reg: &mut Registro, root: &Path, pasta: &str) -> Result<(), Crash> {
+pub(super) fn conferir_contagens(
+    reg: &mut Registro,
+    root: &Path,
+    pasta: &str,
+    idioma: Idioma,
+) -> Result<(), Crash> {
     let codigos = reg.codigos();
     let aceitos_codigos: BTreeSet<usize> = [
         codigos.len(),
@@ -206,9 +220,14 @@ pub(super) fn conferir_contagens(reg: &mut Registro, root: &Path, pasta: &str) -
     let aceito = |set: &BTreeSet<usize>, numero: &str| {
         digits_value(numero).is_some_and(|n| usize::try_from(n).is_ok_and(|n| set.contains(&n)))
     };
+    let (re_codigos, re_temas) = match idioma {
+        Idioma::Pt => (&RE_N_CODIGOS, &RE_N_TEMAS),
+        Idioma::Es => (&RE_N_CODIGOS, &RE_N_TEMAS_ES),
+        Idioma::En => (&RE_N_CODIGOS_EN, &RE_N_TEMAS_EN),
+    };
     for (name, path) in arquivos_md(root, pasta) {
         let texto = sem_citacoes(&read_md(&path)?)?;
-        for m in find_all(&RE_N_CODIGOS, &texto)? {
+        for m in find_all(re_codigos, &texto)? {
             let numero = &m[1];
             if !aceito(&aceitos_codigos, numero) {
                 reg.alerta(
@@ -218,9 +237,9 @@ pub(super) fn conferir_contagens(reg: &mut Registro, root: &Path, pasta: &str) -
                 );
             }
         }
-        for m in find_all(&RE_N_TEMAS, &texto)? {
+        for m in find_all(re_temas, &texto)? {
             let (numero, fase) = (&m[1], &m[2]);
-            let aceitos = if fase == "finais" { &finais } else { &candidatos };
+            let aceitos = if fase.starts_with("fina") { &finais } else { &candidatos };
             if aceitos.iter().ne([0usize].iter()) && !aceito(aceitos, numero) {
                 reg.alerta(
                     "A07",

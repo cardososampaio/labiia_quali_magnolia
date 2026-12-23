@@ -147,7 +147,7 @@ pub fn run() {
             mcp::mcp_connector_settings,
             mcp::mcp_add_to_claude_desktop,
             mcp::mcp_claude_desktop_found,
-            labiia::mcp_setup::mcp_status, labiia::mcp_setup::mcp_remove_from_claude_desktop, // labiia_quali: each step of the AI-app connection; removing its entry from Claude Desktop
+            labiia::mcp_setup::mcp_status, labiia::mcp_setup::mcp_remove_from_claude_desktop, labiia::mcp_codex::mcp_add_to_codex, labiia::mcp_codex::mcp_remove_from_codex, // labiia_quali: each step of the AI-app connection; removing its entry from Claude Desktop
             commands::open_external,
             commands::diagnostics_info,
             commands::open_project,
@@ -231,6 +231,9 @@ pub fn run() {
             automation::automation_pdf,
             automation::automation_quit,
             labiia::helper::labiia_helper_ping,
+            labiia::close::labiia_since_save,
+            labiia::close::labiia_closing_without_saving,
+            labiia::last_saved::labiia_back_to_last_saved,
             labiia::codebook::labiia_import_codebook,
             labiia::lexical::lexical_r_status,
             labiia::lexical::lexical_r_set_path,
@@ -361,6 +364,7 @@ pub fn run() {
         RunEvent::Exit => {
             mcp::stop_listening();
             labiia::helper::shutdown();
+            labiia::last_saved::on_exit(labiia::close::labiia_closing_without_saving()); // labiia_quali
         }
         _ => {}
     });

@@ -7,6 +7,7 @@
 //   PARITY_CATALOG  lexical-catalog.ts whose default parameters are used
 //   PARITY_TESTS    comma list (default: all 12)
 //   PARITY_PARAMS   JSON merged over the defaults
+//   PARITY_LANGUAGE pt (default), es or en: the language of the texts
 //   PARITY_RESOURCES folder holding lexical/ (default: the repository's
 //                   resources/; an installed app's own to check its files)
 //   PARITY_DATA     the helper's data folder (default: a new temporary one)
@@ -28,6 +29,7 @@ import { tmpdir } from 'os'
 import { pathToFileURL } from 'url'
 
 const RES = process.env.PARITY_RESOURCES || join(__dirname, '..', '..', 'resources')
+const LANGUAGE = process.env.PARITY_LANGUAGE || 'pt'
 const TESTS = ['wordcloud', 'bigrams', 'trigrams', 'word-tree', 'yake', 'keyword-associations', 'sentiment', 'emotions', 'similitude', 'lda', 'thematic-map', 'chd']
 
 type Result = { ok?: boolean; files?: { name: string; data?: string }[]; summary?: unknown; error?: string; detail?: string }
@@ -92,7 +94,7 @@ it.skipIf(!process.env.PARITY_DIR)('parity run', async () => {
     }
     for (const testId of wanted) {
       const t1 = Date.now()
-      const r = await call('lexical.run', { runId: `parity-${testId}`, testId, language: 'pt', params: params[testId], units })
+      const r = await call('lexical.run', { runId: `parity-${testId}`, testId, language: LANGUAGE, params: params[testId], units })
       const res: Result = r.ok ? r.result! : { error: r.error }
       save(out, testId, res)
       console.log(testId, res.error ?? 'ok', Date.now() - t1, 'ms')
@@ -126,13 +128,13 @@ it.skipIf(!process.env.PARITY_DIR)('parity run', async () => {
   const key = 'parity'
   let id = 1
   const call = <T,>(req: object): Promise<T> => Promise.resolve(handle({ ...req, id: id++ }, () => {}) as T)
-  await call({ type: 'prepare', key, units: sortByDocumentName(units), options: { language: 'pt', uceSize: 40, segmentCount: 'content' }, resourcesDir, cacheDir: mkdtempSync(join(tmpdir(), 'parity-cache-')) })
+  await call({ type: 'prepare', key, units: sortByDocumentName(units), options: { language: LANGUAGE, uceSize: 40, segmentCount: 'content' }, resourcesDir, cacheDir: mkdtempSync(join(tmpdir(), 'parity-cache-')) })
   const r = (await resolveR(true)).installation ?? null
   for (const testId of wanted) {
     const t1 = Date.now()
     const res = (await (runners[testId] as (ctx: unknown) => Promise<Result>)({
       runId: `parity-${testId}`, key, runDir: mkdtempSync(join(tmpdir(), `parity-${testId}-`)), resourcesDir,
-      params: params[testId], language: 'pt', r, worker: call, progress: () => {}, isCancelled: () => false
+      params: params[testId], language: LANGUAGE, r, worker: call, progress: () => {}, isCancelled: () => false
     }))
     save(out, testId, res)
     console.log(testId, res.error ?? 'ok', Date.now() - t1, 'ms')

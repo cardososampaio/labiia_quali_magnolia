@@ -4,7 +4,8 @@
  * change, applies it and records what was there before. So the file of
  * corrections shows what changed, not what the model says it changed.
  */
-import { arr, ID_EXCERTO, obj, s, semForma, type Leitor, type Schema } from './leitor'
+import { tv, tx } from '../idioma'
+import { arr, idExcerto, obj, s, semForma, type Leitor, type Schema } from './leitor'
 import type { Registro, Tema } from './registro'
 
 export interface TemaProposto {
@@ -19,16 +20,16 @@ export interface TemaProposto {
   tensoes: string[]
 }
 
-export const TEMA_CAMPOS: Record<string, Schema> = {
-  nome: s('Nome que afirma algo; não nomeia um assunto.'),
-  conceito: s('Conceito organizador central: a ideia que explica por que estes excertos estão juntos.'),
-  afirmacao: s('Completa “este tema argumenta que…”. Precisa poder ser falsa.'),
-  codigos: arr(s(), 'IDs dos códigos ativos do tema.'),
-  fronteira: s('O que não pertence ao tema, o vizinho mais próximo e a diferença decisiva.'),
-  variacao: s('Variações internas e a tensão mais forte: o caso que complica.'),
-  excertos_tensao: arr(s(ID_EXCERTO), 'IDs dos excertos que tensionam o tema; vazio se nenhum.'),
-  aposta: s('O que precisa ser verdade no corpus para o tema se sustentar.')
-}
+export const temaCampos = (): Record<string, Schema> => ({
+  nome: s(tx('Nome que afirma algo; não nomeia um assunto.')),
+  conceito: s(tx('Conceito organizador central: a ideia que explica por que estes excertos estão juntos.')),
+  afirmacao: s(tx('Completa “este tema argumenta que…”. Precisa poder ser falsa.')),
+  codigos: arr(s(), tx('IDs dos códigos ativos do tema.')),
+  fronteira: s(tx('O que não pertence ao tema, o vizinho mais próximo e a diferença decisiva.')),
+  variacao: s(tx('Variações internas e a tensão mais forte: o caso que complica.')),
+  excertos_tensao: arr(s(idExcerto()), tx('IDs dos excertos que tensionam o tema; vazio se nenhum.')),
+  aposta: s(tx('O que precisa ser verdade no corpus para o tema se sustentar.'))
+})
 
 /** Ids that may be used, without repetition. The others are pointed out and
  *  left out; it is serious only when fewer than `min` remain. */
@@ -39,7 +40,7 @@ function validos(l: Leitor, k: string, min: number, ids: string[], usar: (id: st
     if (typeof x === 'string') out.add(x)
     else l.leve(x.problema)
   }
-  if (ids.length >= min && out.size < min) l.grave(`${k}: nenhum dos identificadores pode ser usado`)
+  if (ids.length >= min && out.size < min) l.grave(tx`${k}: nenhum dos identificadores pode ser usado`)
   return [...out]
 }
 
@@ -49,13 +50,13 @@ export function lerCodigos(l: Leitor, reg: Registro, k: string, min: number): st
   // check that every active code has a place, so nothing is lost with it.
   const ids = l.ids(k, min)
   const ativos = ids.map((id) => reg.destinoFinal(id)?.id).filter((x): x is string => !!x)
-  if (ids.length >= min && ativos.length < min) l.grave(`${k}: nenhum destes é um código ativo: ${ids.join(', ')}`)
+  if (ids.length >= min && ativos.length < min) l.grave(tx`${k}: nenhum destes é um código ativo: ${ids.join(', ')}`)
   return [...new Set(ativos)]
 }
 export function lerExcertos(l: Leitor, reg: Registro, k: string, min = 0, soLiteral = false): string[] {
   return validos(l, k, min, l.textos(k, min).map((t) => reg.excertoEm(t)), (id) => {
-    if (!reg.excerto(id)) return { problema: `${id} não existe no registro de excertos` }
-    if (soLiteral && !reg.literal(id)) return { problema: `${id} é paráfrase: não serve de âncora nem de evidência decisiva` }
+    if (!reg.excerto(id)) return { problema: tx`${id} não existe no registro de excertos` }
+    if (soLiteral && !reg.literal(id)) return { problema: tx`${id} é paráfrase: não serve de âncora nem de evidência decisiva` }
     return id
   })
 }
@@ -70,7 +71,7 @@ export function semAbertura(afirmacao: string): string {
 export function lerTema(l: Leitor, reg: Registro, origens: readonly string[] | null): TemaProposto {
   // Themes that come from a final theme come from the candidates it came from.
   const origem = origens ? [...new Set(l.ids('origem').flatMap((o) => (origens.includes(o) ? [o] : (reg.tema(o)?.origem ?? [o]))))] : []
-  for (const o of origem) if (!origens!.includes(o)) l.grave(`origem ${o} não é um tema candidato`)
+  for (const o of origem) if (!origens!.includes(o)) l.grave(tx`origem ${o} não é um tema candidato`)
   return {
     nome: l.texto('nome', 4),
     conceito: l.texto('conceito', 20),
@@ -115,26 +116,26 @@ export interface Alcance {
 
 export function esquemaCorrecao(a: Alcance): Schema {
   const alvos = [
-    Object.keys(a.textos).length ? `"texto" (campo: ${Object.keys(a.textos).join(', ')})` : '',
-    a.codigos ? `um código, como "C012" (campo: ${CAMPOS_CODIGO.join(', ')})` : '',
-    a.temas.length ? `um tema, como "${a.temas[0]!.id}" (campo: ${[...TEXTO_TEMA, ...LISTA_TEMA].join(', ')} ou retirar)` : ''
+    Object.keys(a.textos).length ? tx`"texto" (campo: ${Object.keys(a.textos).join(', ')})` : '',
+    a.codigos ? tx`um código, como "C012" (campo: ${CAMPOS_CODIGO.join(', ')})` : '',
+    a.temas.length ? tx`um tema, como "${a.temas[0]!.id}" (campo: ${[...TEXTO_TEMA, ...LISTA_TEMA].join(', ')} ou retirar)` : ''
   ].filter(Boolean)
   return obj(
     {
       mudancas: arr(
         obj(
           {
-            alvo: s(`O que muda: ${alvos.join('; ')}.`),
-            campo: s('O campo que muda.'),
-            valor: s('O texto novo inteiro do campo. Em recusar, residuo e retirar, repita o motivo; em fundir_em, o ID do código de destino.'),
-            valores: arr(s(), 'A lista nova inteira, nos campos que são listas de IDs.'),
-            motivo: s('Por que mudar.')
+            alvo: s(tx`O que muda: ${alvos.join('; ')}.`),
+            campo: s(tx('O campo que muda.')),
+            valor: s(tx('O texto novo inteiro do campo. Em recusar, residuo e retirar, repita o motivo; em fundir_em, o ID do código de destino.')),
+            valores: arr(s(), tx('A lista nova inteira, nos campos que são listas de IDs.')),
+            motivo: s(tx('Por que mudar.'))
           },
           ['valor', 'valores']
         )
       ),
-      ...(a.novos ? { temas_novos: arr(obj({ ...TEMA_CAMPOS, ...(a.origens ? { origem: arr(s()) } : {}) }), 'Temas reconstruídos ou nascidos de divisão; vazio se nenhum.') } : {}),
-      recusadas: arr(obj({ problema: s(), razao: s('Por que o texto fica como está, com evidência.') }), 'Problemas apontados que não levam a mudança.')
+      ...(a.novos ? { temas_novos: arr(obj({ ...temaCampos(), ...(a.origens ? { origem: arr(s()) } : {}) }), tx('Temas reconstruídos ou nascidos de divisão; vazio se nenhum.')) } : {}),
+      recusadas: arr(obj({ problema: s(), razao: s(tx('Por que o texto fica como está, com evidência.')) }), tx('Problemas apontados que não levam a mudança.'))
     },
     ['temas_novos', 'recusadas']
   )
@@ -161,29 +162,29 @@ export function lerCorrecao(l: Leitor, reg: Registro, a: Alcance): Correcao {
     const valor = campo === 'fundir_em' ? m.idOpcional('valor') : m.opcional('valor')
     let valores = m.textos('valores')
     const precisaTexto = (min = 3): void => {
-      if (valor.length < min) m.grave(`falta valor para ${alvo}.${campo}`)
+      if (valor.length < min) m.grave(tx`falta valor para ${alvo}.${campo}`)
     }
     if (alvo === 'texto') {
-      if (!Object.hasOwn(a.textos, campo)) m.grave(`campo de texto desconhecido: ${campo}`)
+      if (!Object.hasOwn(a.textos, campo)) m.grave(tx`campo de texto desconhecido: ${campo}`)
       precisaTexto()
       for (const x of a.conferir?.(campo, valor) ?? []) m.grave(x)
     } else if (a.codigos && reg.codigo(alvo)) {
-      if (!(CAMPOS_CODIGO as readonly string[]).includes(campo)) m.grave(`campo de código desconhecido: ${campo}`)
+      if (!(CAMPOS_CODIGO as readonly string[]).includes(campo)) m.grave(tx`campo de código desconhecido: ${campo}`)
       if (campo === 'rotulo' || campo === 'nota') precisaTexto()
       if (campo === 'excertos') valores = lerExcertos(m, reg, 'valores', 1)
-      if (campo === 'fundir_em' && (reg.destinoFinal(valor) === undefined || reg.destinoFinal(valor)!.id === alvo)) m.grave(`fundir_em: ${valor || '(vazio)'} não é outro código ativo`)
+      if (campo === 'fundir_em' && (reg.destinoFinal(valor) === undefined || reg.destinoFinal(valor)!.id === alvo)) m.grave(tx`fundir_em: ${valor || tv('(vazio)')} não é outro código ativo`)
     } else if (a.temas.some((t) => t.id === alvo)) {
       if ((TEXTO_TEMA as readonly string[]).includes(campo)) precisaTexto()
       else if (campo === 'codigos') valores = lerCodigos(m, reg, 'valores', 1)
       else if (campo === 'tensoes') valores = lerExcertos(m, reg, 'valores')
       else if (campo === 'ancoras' || campo === 'evidencia_decisiva') valores = lerExcertos(m, reg, 'valores', 1, true)
-      else if (campo !== 'retirar') m.grave(`campo de tema desconhecido: ${campo}`)
-    } else m.grave(`alvo desconhecido: ${alvo}`)
+      else if (campo !== 'retirar') m.grave(tx`campo de tema desconhecido: ${campo}`)
+    } else m.grave(tx`alvo desconhecido: ${alvo}`)
     return { alvo, campo, valor, valores, motivo }
   })
   const temasNovos = a.novos ? l.lista('temas_novos').map((t) => lerTema(t, reg, a.origens)) : []
   const retirados = new Set(mudancas.filter((m) => m.campo === 'retirar').map((m) => m.alvo))
-  if (a.temas.length && !temasNovos.length && a.temas.every((t) => retirados.has(t.id))) l.grave('as mudanças retiram todos os temas')
+  if (a.temas.length && !temasNovos.length && a.temas.every((t) => retirados.has(t.id))) l.grave(tx('as mudanças retiram todos os temas'))
   return {
     mudancas,
     temasNovos,
@@ -209,7 +210,7 @@ const mesmosCodigos = (a: readonly string[], b: readonly string[]): boolean => a
 export function semRepetir(l: Leitor, temas: { nome: string }[]): void {
   const vistos = new Set<string>()
   for (const t of temas) {
-    if (vistos.has(semForma(t.nome))) l.grave(`há dois temas com o nome “${t.nome}”: junte-os ou diferencie-os`)
+    if (vistos.has(semForma(t.nome))) l.grave(tx`há dois temas com o nome “${t.nome}”: junte-os ou diferencie-os`)
     vistos.add(semForma(t.nome))
   }
 }
@@ -221,9 +222,9 @@ export function aplicar(reg: Registro, a: Alcance, c: Correcao, novoTema: (t: Te
     if (antes !== depois) feitas.push({ onde, antes, depois, motivo })
   }
   for (const m of c.mudancas) {
-    const onde = `${m.alvo}: ${m.campo}`
+    const onde = `${m.alvo}: ${tv(m.campo)}`
     if (m.alvo === 'texto') {
-      nota(m.campo, a.textos[m.campo]!, m.valor, m.motivo)
+      nota(tv(m.campo), a.textos[m.campo]!, m.valor, m.motivo)
       a.textos[m.campo] = m.valor
       continue
     }
@@ -238,7 +239,7 @@ export function aplicar(reg: Registro, a: Alcance, c: Correcao, novoTema: (t: Te
       } else if (m.campo === 'fundir_em') {
         const destino = reg.destinoFinal(m.valor)
         if (!destino || destino.id === codigo.id || codigo.estado !== 'ativo') continue
-        nota(onde, 'ativo', `fundido em ${destino.id}`, m.motivo)
+        nota(onde, 'ativo', tx`fundido em ${destino.id}`, m.motivo)
         reg.fundir(codigo.id, destino.id, m.motivo)
         trocarCodigo(reg, codigo.id, destino.id)
       } else {
@@ -253,7 +254,7 @@ export function aplicar(reg: Registro, a: Alcance, c: Correcao, novoTema: (t: Te
     const tema = a.temas.find((t) => t.id === m.alvo)
     if (!tema) continue
     if (m.campo === 'retirar') {
-      nota(onde, tema.nome, 'retirado do mapa', m.motivo)
+      nota(onde, tema.nome, tx('retirado do mapa'), m.motivo)
       retirados.push(tema.id)
       retirarTema(reg, tema)
     } else if ((LISTA_TEMA as readonly string[]).includes(m.campo)) {
@@ -277,13 +278,13 @@ export function aplicar(reg: Registro, a: Alcance, c: Correcao, novoTema: (t: Te
       const campos = ['nome', 'conceito', 'afirmacao', 'codigos', 'fronteira', 'variacao', 'aposta', 'tensoes'] as const
       for (const k of campos) {
         if (mudou.has(`${mesmo.id}.${k}`)) continue
-        nota(`${mesmo.id}: ${k}`, String(mesmo[k]), String(t[k]), 'reconstrução pedida pelo portão')
+        nota(`${mesmo.id}: ${tv(k)}`, String(mesmo[k]), String(t[k]), tx('reconstrução pedida pelo portão'))
         Object.assign(mesmo, { [k]: t[k] })
       }
       continue
     }
     const novo = novoTema(t)
-    feitas.push({ onde: `${novo.id}: tema novo`, antes: '', depois: `${novo.nome}: ${novo.afirmacao}`, motivo: t.origem.length ? `vem de ${t.origem.join(', ')}` : 'reconstrução pedida pelo portão' })
+    feitas.push({ onde: tx`${novo.id}: tema novo`, antes: '', depois: `${novo.nome}: ${novo.afirmacao}`, motivo: t.origem.length ? tx`vem de ${t.origem.join(', ')}` : tx('reconstrução pedida pelo portão') })
   }
   return { feitas, retirados }
 }

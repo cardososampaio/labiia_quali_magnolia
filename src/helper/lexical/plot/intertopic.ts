@@ -4,6 +4,8 @@
  * word distributions, projected to 2D by classical multidimensional scaling
  * (PCoA); circle area = share of the corpus tokens in the topic.
  */
+import { labelsFor } from '../labels'
+import type { CorpusLanguage } from '../corpus/lexicon'
 import type { LdaModel } from '../analyses/lda'
 import type { IntertopicFigure } from '../../../renderer/models/lexical-figures'
 
@@ -99,7 +101,8 @@ export function classicalMds(dist: number[][]): [number, number][] {
   return coords
 }
 
-export function intertopicFigure(m: LdaModel, vocabulary: string[], docLengths: number[]): IntertopicFigure {
+export function intertopicFigure(m: LdaModel, vocabulary: string[], docLengths: number[], language: CorpusLanguage = 'pt'): IntertopicFigure {
+  const L = labelsFor(language).lda
   const phi = topicTermMatrix(m, vocabulary)
   const coords = classicalMds(jensenShannon(phi))
   const freq = new Array(m.k).fill(0)
@@ -114,8 +117,8 @@ export function intertopicFigure(m: LdaModel, vocabulary: string[], docLengths: 
   const pad = Math.max(...radii) * 1.15 + span * 0.05
   return {
     kind: 'intertopic',
-    title: 'Mapa de distância entre tópicos',
-    footnote: 'Distância de Jensen-Shannon entre tópicos projetada em 2D (PCoA). Área do círculo = proporção dos tokens.',
+    title: L.mapTitle,
+    footnote: L.mapFootnote,
     figW: 9,
     figH: 8,
     // The figure asks for 150 dpi, but the theme saves at 120 dpi.

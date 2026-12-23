@@ -705,6 +705,9 @@ export interface MagnoliaAPI {
      *  overwriting their already-saved changes. Omit only when the user
      *  has no name set — checkout was never possible for them either. */
     userName?: string
+    /** labiia_quali: the researcher asked for this save (not an automatic
+     *  one): closing without saving goes back to it. */
+    byThePerson?: boolean
   }) => Promise<string | { guardBlocked: true; message: string } | { conflict: true; marker: CheckoutMarker } | null>
   saveProjectAs: (data: {
     project: Project

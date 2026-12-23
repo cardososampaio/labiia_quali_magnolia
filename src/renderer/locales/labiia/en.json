@@ -60,7 +60,7 @@
       "hide": "Hide labiia_quali",
       "manageDocumentTags": "Manage Document Characteristics...",
       "quit": "Quit labiia_quali",
-      "sponsor": "Support Magnolia (original project)…"
+      "sponsor": "Support labiia_quali…"
     },
     "update": {
       "installFailedMessage": "labiia_quali {{version}} will reopen when you close this message, and will offer the update again. The error was: {{error}}",
@@ -97,7 +97,10 @@
     "paperSizeText": "Page size for PDFs labiia_quali exports (coded documents, query results, codebooks, the logbook, and survey summaries).",
     "updateItself": "If labiia_quali doesn't update itself, download the latest version from the releases page.",
     "updatesText": "labiia_quali checks for updates automatically in the background. If that doesn't work on your computer (for example on a managed or restricted machine), you can check for a new version here at any time.",
-    "saveFailed": "labiia_quali couldn’t save your preferences, so this change won’t be kept the next time labiia_quali opens.\n\n{{detail}}"
+    "saveFailed": "labiia_quali couldn’t save your preferences, so this change won’t be kept the next time labiia_quali opens.\n\n{{detail}}",
+    "cat": {
+      "support": "Support labiia_quali"
+    }
   },
   "results": {
     "selectDocsTitle": "Select all documents and respondents in these results in the Document Browser — then drag a characteristic onto them to assign it to all at once"
@@ -148,7 +151,8 @@
   },
   "welcome": {
     "ownRisk": "Use labiia_quali at your own risk.",
-    "windowTitle": "Welcome — labiia_quali"
+    "windowTitle": "Welcome — labiia_quali",
+    "sponsor": "Support labiia_quali"
   },
   "zotero": {
     "notRunning": "labiia_quali can’t reach Zotero. Open Zotero on this computer, then try again.",
@@ -187,5 +191,10 @@
       "badSettings": "labiia_quali couldn't read Claude Desktop's settings file, so it left it as it was. Add labiia_quali by hand (see Other apps).",
       "addFailed": "labiia_quali couldn't change Claude Desktop's settings ({{detail}})."
     }
+  },
+  "licence": {
+    "free": "labiia_quali is free and open-source software.",
+    "released": "Released under the <b>European Union Public Licence (EUPL) v1.2</b>. You are free to use, study, copy, modify, and redistribute labiia_quali, including for commercial purposes. Derivative works must be distributed under the EUPL or one of its compatible licences, and their source code must be made available.",
+    "bundledText": "labiia_quali is built on top of these open-source projects. Full attribution and licence text for every dependency is bundled with the app."
   }
 }

@@ -1,0 +1,489 @@
+<!-- pagina: Documents and sources -->
+      <h1>Documents and sources</h1>
+      <p class="lead">A source is any material you bring into your research: an interview transcript, a PDF, a photo, an audio or video recording, or a survey spreadsheet. This page explains which files you can use, how to import them, how to organize them in the <strong>Documents</strong> panel, and how to read each type.</p>
+
+      <h2>What a source is</h2>
+      <p>When you import a file, labiia_quali keeps a copy of it inside the project. From then on, the document is part of your project (the <code>.qdpx</code> file) and no longer depends on the folder it came from. You can move, change, or delete the original file without losing the source.</p>
+      <p>Each source appears in the <strong>Documents</strong> panel, at the side of the screen. That is where you organize, open, and read your material. Coding, that is, marking passages with codes, is covered in <a href="codificacao.html">Coding</a>.</p>
+
+      <h2>File types you can import</h2>
+      <p>The program accepts the types below. If a type is converted when you import it, the table says what you will see afterward.</p>
+
+      <div class="tabela">
+        <table>
+          <caption>Source types and what happens to each one</caption>
+          <thead>
+            <tr>
+              <th scope="col">Type</th>
+              <th scope="col">Extensions</th>
+              <th scope="col">What you see in the program</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Plain text</td>
+              <td><code>.txt</code></td>
+              <td>The text, ready to read and select passages from.</td>
+            </tr>
+            <tr>
+              <td>Markdown</td>
+              <td><code>.md</code>, <code>.markdown</code></td>
+              <td>The text with its formatting, ready to read and select from.</td>
+            </tr>
+            <tr>
+              <td>PDF</td>
+              <td><code>.pdf</code></td>
+              <td>The pages, with scrolling, zoom, and two ways to select.</td>
+            </tr>
+            <tr>
+              <td>Word</td>
+              <td><code>.docx</code></td>
+              <td>The program turns it into a PDF as it imports it, with headings, lists, tables, and images, and you read it as a PDF.</td>
+            </tr>
+            <tr>
+              <td>RTF</td>
+              <td><code>.rtf</code></td>
+              <td>The program turns it into a PDF as it imports it, with headings, lists, tables, and images, and you read it as a PDF.</td>
+            </tr>
+            <tr>
+              <td>OpenDocument (LibreOffice, OpenOffice)</td>
+              <td><code>.odt</code></td>
+              <td>The program turns it into a PDF as it imports it, with headings, lists, tables, and images, and you read it as a PDF.</td>
+            </tr>
+            <tr>
+              <td>Survey</td>
+              <td><code>.csv</code>, <code>.xlsx</code></td>
+              <td>Becomes a survey, with respondents and questions. In an <code>.xlsx</code> file, only the first sheet is read.</td>
+            </tr>
+            <tr>
+              <td>Image</td>
+              <td><code>.jpg</code>, <code>.jpeg</code>, <code>.png</code>, <code>.gif</code>, <code>.webp</code></td>
+              <td>The image, with zoom and region selection.</td>
+            </tr>
+            <tr>
+              <td>Converted image</td>
+              <td><code>.tif</code>, <code>.tiff</code>, <code>.heic</code>, <code>.heif</code></td>
+              <td>Converted to PNG when you import it. From then on, you see the PNG version.</td>
+            </tr>
+            <tr>
+              <td>Audio</td>
+              <td><code>.wav</code>, <code>.mp3</code>, <code>.ogg</code>, <code>.flac</code>, <code>.m4a</code>, <code>.aac</code></td>
+              <td>A player with controls and an area for the transcript.</td>
+            </tr>
+            <tr>
+              <td>Video</td>
+              <td><code>.mp4</code>, <code>.mov</code>, <code>.avi</code></td>
+              <td>A player with the video above the transcript area.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="cuidado">
+        <strong>Old Word files (.doc) can’t be imported</strong>
+        <p>The program does not accept <code>.doc</code> files from older versions of Word. It tells you the format isn’t supported and asks you to save the file as <code>.docx</code>. Open it in Word or LibreOffice, use <strong>Save As</strong>, and choose the <code>.docx</code> format. Then import the new version.</p>
+      </div>
+
+      <div class="dica">
+        <strong>Folders and files without an extension</strong>
+        <p>You can’t import a whole folder. Open the folder and drag in the files it contains. Files without an extension are refused too. If the program doesn’t accept a type, it says <em>labiia_quali can't import .ext files</em>, with the file’s own extension in place of <em>ext</em>.</p>
+      </div>
+
+      <h2>Importing sources</h2>
+      <p>You can import as many files as you like at once. There are three ways to do it, all with the same result:</p>
+      <ul>
+        <li>The <span class="botao-ui f-fontes">+</span> button in the header of the <strong>Documents</strong> panel (its tooltip says <em>Import documents</em>).</li>
+        <li>The <strong>Home</strong> tab, <span class="botao-ui f-fontes">Import</span> button.</li>
+        <li>The <strong>Start</strong> menu, <strong>Import sources…</strong>.</li>
+      </ul>
+
+      <ol class="passos">
+        <li>
+          <strong>Open a project</strong>
+          <p>You can import only when a project is open. If the screen is empty, start with the <a href="projetos.html">Projects</a> page.</p>
+        </li>
+        <li>
+          <strong>Choose how to import</strong>
+          <p>Click <span class="botao-ui f-fontes">+</span> in the <strong>Documents</strong> panel or use one of the other ways listed above.</p>
+        </li>
+        <li>
+          <strong>Select the files</strong>
+          <p>In the <strong>Import Document</strong> window, use <kbd>Ctrl</kbd> + click to pick individual files or <kbd>Shift</kbd> + click to pick a range. Then click <strong>Open</strong>.</p>
+        </li>
+        <li>
+          <strong>Check the list</strong>
+          <p>During the import, a window shows each document and what is happening to it (waiting, reading, converting to PDF, reading text). It closes by itself when everything is in. If a file couldn’t be imported, the window stays open and explains why and what to try. The imported files appear in the <strong>Documents</strong> panel, each in the color of its type.</p>
+        </li>
+      </ol>
+
+      <h3 id="zotero">Importing from Zotero</h3>
+      <p>If you keep your references in Zotero (version 7 or later), you can bring files in straight from your library.</p>
+      <ol class="passos">
+        <li>
+          <strong>Keep Zotero open</strong>
+          <p>labiia_quali talks to the copy of Zotero that is running on this computer.</p>
+        </li>
+        <li>
+          <strong>Click Import from Zotero</strong>
+          <p>It is on the <strong>Home</strong> tab, next to <span class="botao-ui f-fontes">Import</span>. You see the collections and items in your library. Items you have already imported are marked.</p>
+        </li>
+        <li>
+          <strong>Choose the items and import them</strong>
+          <p>The files go into a folder called <strong>Zotero</strong>, each named after its item. Authors, year, publication, and your Zotero tags and collections become <strong>characteristics</strong> of the document, and the abstract and notes become <strong>memos</strong>.</p>
+        </li>
+      </ol>
+
+      <h4 id="zotero-grifos">Zotero highlights and comments</h4>
+      <p>The <strong>Import highlights and comments</strong> box, below the list of items, is checked by default: the import also brings in what you marked in your PDFs inside Zotero. Uncheck it to bring in only the files.</p>
+      <ul>
+        <li>Each <strong>highlight</strong> (or underline) becomes a <strong>quote</strong>, in Saved Quotes.</li>
+        <li>The <strong>comment</strong> on a highlight becomes a <strong>code</strong> named with the text of the comment and applied to the passage, under the code <strong>Zotero comments</strong>. Identical comments become a single code. You can then rename, merge, or move these codes like any others.</li>
+        <li>A highlight without a comment becomes only a quote.</li>
+        <li>The PDF’s <strong>sticky notes</strong> (note icons with no highlighted text) become memos on the document, with the page number.</li>
+      </ul>
+      <p>The program finds each highlighted passage in the text of the PDF, ignoring differences in spacing, line breaks, and hyphenation. At the end, a message says how many highlights came in. A highlight it can’t find is left out, so that no passage is marked in the wrong place. This happens with a scanned PDF that has no text or a highlight that runs across a table. Highlights in EPUB files and saved web pages, and marks on images, are not brought in yet.</p>
+
+      <h3>Dragging files from File Explorer</h3>
+      <p>You can also drag files from a Windows folder (File Explorer) straight into the <strong>Documents</strong> panel:</p>
+      <ul>
+        <li>Drop them on a <strong>folder</strong> in the list, and they go into that folder.</li>
+        <li>Drop them on the <strong>empty area</strong> of the panel, and they go to the root (the top level of the list).</li>
+      </ul>
+
+      <h2>Organizing the Documents panel</h2>
+      <p>The panel is a list of folders and documents. Arrange it however you like, for example with one folder for each group of interviews.</p>
+
+      <h3>Folders and notebooks</h3>
+      <ul>
+        <li><span class="botao-ui f-fontes">Create new folder</span> (the folder icon with a +) creates a folder. To create a subfolder, use the folder’s own menu.</li>
+        <li><span class="botao-ui f-fontes">Create notebook</span> (the notebook icon with a pencil) creates a notebook. A notebook holds only <strong>notes</strong> written in the program. See <a href="#notas">Notes and memos</a>.</li>
+        <li>Click a folder to open or close it. The arrow on the left shows whether it is open.</li>
+      </ul>
+
+      <h3>Searching</h3>
+      <p>Click the magnifying glass, <span class="botao-ui f-fontes">Filter documents</span>, to open the search field. It looks for the <strong>names</strong> of documents and folders, and capital letters make no difference. Folders that contain a match stay visible in a lighter shade. The search does not look inside the text or at the characteristics. To close it, press <kbd>Esc</kbd> or click the X.</p>
+
+      <h3>Renaming, moving, and reordering</h3>
+      <ol class="passos">
+        <li>
+          <strong>Rename</strong>
+          <p>Right-click the item and choose <strong>Rename</strong>. The name becomes a field you can type in, right there in the list. Press <kbd>Enter</kbd> to save or <kbd>Esc</kbd> to cancel. An empty name is not saved.</p>
+        </li>
+        <li>
+          <strong>Move to a folder</strong>
+          <p>Drag the document onto the folder you want. You can also right-click it and choose <strong>Move to Folder</strong>. To bring something back to the top level, use <strong>Move to Root</strong>.</p>
+        </li>
+        <li>
+          <strong>Move several sources at once</strong>
+          <p>Select them with <kbd>Ctrl</kbd> + click (adds or removes one) or <kbd>Shift</kbd> + click (selects a range). Then drag the group to the folder.</p>
+        </li>
+        <li>
+          <strong>Reorder</strong>
+          <p>Drag the document up or down to the line that appears between items. You can also drag a folder into another folder.</p>
+        </li>
+      </ol>
+
+      <h3>Removing sources and folders</h3>
+      <p>Right-click one or more documents and choose <strong>Remove Document</strong> (or <strong>Remove N Documents</strong>). To get rid of a folder, choose <strong>Delete Folder</strong>.</p>
+
+      <div class="atencao">
+        <strong>Remove Document does not ask you to confirm</strong>
+        <p>When you choose <strong>Remove Document</strong>, the document leaves the project right away, with no confirmation window. If that was a mistake, press <kbd>Ctrl</kbd> + <kbd>Z</kbd> immediately: the document comes back with its text, codings, and quotes. The <strong>memos</strong> attached to it do not come back. Before you remove a document that has memos, check what you have selected.</p>
+      </div>
+
+      <div class="dica">
+        <strong>Delete Folder does not delete the documents</strong>
+        <p>When you delete a folder, the documents in it go back to the root. Only the folder disappears. Folders with notes (notebooks) ask you to confirm before the notes are deleted.</p>
+      </div>
+
+      <h3>Recording where a document comes from</h3>
+      <p>Right-click the document and choose <strong>Edit Location...</strong>. Search for an address or place, or click the map. After that, you can choose documents by place in a <a href="analises.html">Query</a> and see the results on a map. The map and the place search need an internet connection. The place you search for or click is looked up in OpenStreetMap, an outside service.</p>
+
+      <h3>Icon colors by type</h3>
+      <p>Each item has a color that shows its type, so you can tell what it is without opening it.</p>
+
+      <div class="tabela">
+        <table>
+          <caption>Icon colors in the Documents panel</caption>
+          <thead>
+            <tr>
+              <th scope="col">Color</th>
+              <th scope="col">Type</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Red</td><td>PDF</td></tr>
+            <tr><td>Blue</td><td>Word, RTF, and OpenDocument</td></tr>
+            <tr><td>Slate gray</td><td>Plain text and Markdown</td></tr>
+            <tr><td>Green</td><td>Image</td></tr>
+            <tr><td>Orange</td><td>Audio</td></tr>
+            <tr><td>Pink</td><td>Video</td></tr>
+            <tr><td>Violet</td><td>Survey</td></tr>
+            <tr><td>Amber</td><td>Note</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>A document that has characteristics shows a small badge with the number of them. Hover over it to see their names. Click it to open the document’s characteristics menu.</p>
+
+      <h2>Reading each type</h2>
+      <p>To open a document, <strong>double-click</strong> it. It opens in a tab in the main area. You can also right-click it and choose <strong>View</strong>. Close a tab with its X.</p>
+
+      <h3>Text and Markdown</h3>
+      <p>The text appears for you to read. To mark a passage, select it with the mouse. A blue arrow appears at the end of the selection and opens a menu where you can apply a code, keep a quote, or write a memo. Right-clicking the selection opens the same menu.</p>
+      <div class="cuidado">
+        <strong>You can’t edit imported text</strong>
+        <p>The text of an imported source is read-only. If you need to correct it, make the correction in the original file, remove the source, and import the corrected version. Notes, which you write in the program, can be edited as usual.</p>
+      </div>
+
+      <h3>PDF, Word, RTF, and OpenDocument</h3>
+      <p>You see the pages of the document and scroll through them. Word, RTF, and OpenDocument files open the same way, because the program turned them into PDFs. The bar at the top has two ways to select:</p>
+      <ul>
+        <li><strong>Text selection</strong> (the default): you select words and sentences with the mouse, as in any text.</li>
+        <li><strong>Box selection</strong>: you draw a rectangle on the page. Use it when the passage is a table, a figure, or some other area of the page layout.</li>
+      </ul>
+      <p>To make the page larger or smaller, use the <strong>Zoom in</strong>, <strong>Zoom out</strong>, <strong>Reset to 100%</strong>, and <strong>Fit to window</strong> buttons. While the file loads, you see <em>Loading PDF...</em>. If the original file is missing from the project, you see <em>PDF file not available</em>.</p>
+
+      <h3>Images</h3>
+      <p>Images open with the same zoom controls as PDFs. To mark part of an image, click and drag to draw a rectangle over it. That rectangle is the selected region, and you can give it codes and memos. If the file is missing, you see <em>Image file not available</em>.</p>
+
+      <h3>Audio and video</h3>
+      <p>Audio shows a waveform and a player with these controls:</p>
+      <ul>
+        <li><strong>Play</strong> and <strong>Pause</strong>.</li>
+        <li><strong>Rewind</strong> and <strong>Fast Forward</strong>. Hold the button down to keep going.</li>
+        <li>A volume control and a <strong>mute</strong> button.</li>
+      </ul>
+      <p>Video has the same controls, with the picture above the transcript area. If a <code>.mov</code> or <code>.avi</code> video won’t play, convert it to <code>.mp4</code> and import it again.</p>
+
+      <h2 id="transcricao">Transcribing audio and video</h2>
+
+      <div class="atencao">
+        <strong>You do the transcribing</strong>
+        <p>labiia_quali does <strong>not</strong> transcribe speech for you. It doesn’t recognize the words in the recording. You (or someone on your team) write the text. The program helps by recording the point in the audio where each line begins.</p>
+      </div>
+
+      <p>Transcribing turns speech into written text that you can read, code, and search. If you already have a transcript made in another program, you can import it instead.</p>
+
+      <h3>Writing the transcript</h3>
+      <ol class="passos">
+        <li>
+          <strong>Open the audio or video</strong>
+          <p>Double-click the document in the <strong>Documents</strong> panel.</p>
+        </li>
+        <li>
+          <strong>Switch to transcribing</strong>
+          <p>Click the <strong>Transcribing Mode</strong> tab (or <em>Switch to Transcription Mode</em>). The text area appears.</p>
+        </li>
+        <li>
+          <strong>Type what is said</strong>
+          <p>Click in the text area and write. Each time you press <kbd>Enter</kbd>, the new line is marked with the point the audio has reached. So play the audio, pause when you need to, and keep typing.</p>
+        </li>
+        <li>
+          <strong>Go back and listen again</strong>
+          <p>Use <strong>Rewind</strong>, <strong>Fast Forward</strong>, and <strong>Play</strong> to listen again to a difficult stretch.</p>
+        </li>
+        <li>
+          <strong>Move on to coding</strong>
+          <p>When you finish, click the <strong>Coding Mode</strong> tab. A timeline appears above the text. Click a line to take the player to that point.</p>
+        </li>
+      </ol>
+
+      <div class="cuidado">
+        <strong>You can’t code while transcribing</strong>
+        <p>While you are transcribing, you see the message <em>Type to transcribe. Coding is locked.</em> To code, switch to <strong>Coding Mode</strong>.</p>
+      </div>
+
+      <h3>Importing an existing transcript</h3>
+      <p>If you already have the transcript in a file, you can bring it in from transcribing mode with the <strong>Import</strong> button. These formats work:</p>
+
+      <div class="tabela">
+        <table>
+          <caption>Transcript formats you can import</caption>
+          <thead>
+            <tr>
+              <th scope="col">Format</th>
+              <th scope="col">What comes in</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>.txt</code></td>
+              <td>The text, without times.</td>
+            </tr>
+            <tr>
+              <td><code>.md</code></td>
+              <td>The Markdown text, without times.</td>
+            </tr>
+            <tr>
+              <td><code>.srt</code> and <code>.vtt</code></td>
+              <td>Subtitles: the clean text, with the time of each line.</td>
+            </tr>
+            <tr>
+              <td><code>.html</code></td>
+              <td>A transcript exported by noScribe: the text, with the time of each line. The information in its header becomes a memo on the document, titled <em>Imported transcript notes</em>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>When you import a transcript, the program may ask whether you want to code each person’s speech automatically. Say yes only if the transcript shows clearly who is speaking.</p>
+
+      <h3>Exporting the transcript</h3>
+      <p>To use the text in another program, click <strong>Export</strong> and choose <strong>Export as TXT</strong>, <strong>Export as Markdown</strong>, or <strong>Export as PDF</strong>.</p>
+
+      <h2>Surveys (CSV and XLSX)</h2>
+      <p>A survey is a spreadsheet in which each person who answered takes up one row. When you import it, the program separates the people from the questions so you can analyze each answer.</p>
+
+      <h3>Importing</h3>
+      <ol class="passos">
+        <li>
+          <strong>Choose the file</strong>
+          <p>Use the same <span class="botao-ui f-fontes">+</span> button, or drag the <code>.csv</code> or <code>.xlsx</code> file into the panel.</p>
+        </li>
+        <li>
+          <strong>Check the format</strong>
+          <p>The <strong>Import Survey</strong> window recognizes three formats on its own: <strong>SurveyMonkey</strong>, <strong>Microsoft Forms</strong>, and <strong>Generic</strong> (a single header row). If it isn’t sure which one it is, it asks you to confirm. You can also change the format there.</p>
+        </li>
+        <li>
+          <strong>Adjust the question types</strong>
+          <p>Each answer column becomes a question with a type. Click the type to change it before importing.</p>
+        </li>
+        <li>
+          <strong>Import</strong>
+          <p>If you chose several files, each survey opens in its own window, one after another.</p>
+        </li>
+      </ol>
+
+      <h3>How columns become data</h3>
+      <ul>
+        <li><strong>Each row</strong> of the spreadsheet is a <strong>respondent</strong>. If there are name columns, the program uses the first and last name. If not, it uses the name <em>Respondent N</em>.</li>
+        <li><strong>Identification columns</strong> (such as ID, start date, email, and name) say who answered. They don’t become questions.</li>
+        <li><strong>Each answer column</strong> becomes a <strong>question</strong>.</li>
+      </ul>
+
+      <h3>Question types</h3>
+      <div class="tabela">
+        <table>
+          <caption>Question types and how they are recognized</caption>
+          <thead>
+            <tr>
+              <th scope="col">Type</th>
+              <th scope="col">What it is</th>
+              <th scope="col">Can it be coded?</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Open-ended</td>
+              <td>Free text. Long answers, or answers that vary a lot, end up here.</td>
+              <td>Yes</td>
+            </tr>
+            <tr>
+              <td>Single choice</td>
+              <td>One option out of several. Short, repeated answers end up here.</td>
+              <td>No</td>
+            </tr>
+            <tr>
+              <td>Multi-select</td>
+              <td>Several columns that make up one question, where people can check more than one option.</td>
+              <td>No</td>
+            </tr>
+            <tr>
+              <td>Numeric</td>
+              <td>Numbers, such as age or income.</td>
+              <td>No</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="dica">
+        <strong>Only open-ended answers can be coded</strong>
+        <p>You code the open-ended answers. Choices, numbers, and identification data can’t be coded. To see how people chose, use the <strong>survey summary</strong>, explained below.</p>
+      </div>
+
+      <h3>Moving around a survey</h3>
+      <ul>
+        <li>In the list, a survey has a violet icon and two groups: <strong>Respondents (N)</strong> and <strong>Questions (M)</strong>.</li>
+        <li><strong>Click the survey</strong> to open the <strong>survey summary</strong>. It shows how the answers are distributed and, for numeric questions, values such as the median. The <strong>Export PDF</strong> button saves the summary as a file.</li>
+        <li><strong>Click a respondent</strong> to see that person’s answers. Click <strong>Show answers →</strong> to open the full list.</li>
+        <li><strong>Click a question</strong> to see how its answers are distributed.</li>
+        <li>To select several respondents or questions, use <kbd>Ctrl</kbd> + click. You can then give them all a characteristic at once.</li>
+      </ul>
+
+      <h2>Attributes and characteristics</h2>
+      <p>Attributes and characteristics are ways of classifying your sources and the people in a survey. They don’t change the text. You use them later to separate and compare groups.</p>
+
+      <ul>
+        <li>An <strong>attribute</strong> is the kind of information you want to record, the question you classify by. Examples: Gender, Country, City.</li>
+        <li>A <strong>characteristic</strong> is the <em>value</em> you apply. Examples: Female, Male, Canada.</li>
+      </ul>
+
+      <h3>Example</h3>
+      <p>You have 20 interviews and want to look at women and men separately in your analyses:</p>
+      <ol class="passos">
+        <li>
+          <strong>Create the attribute <em>Gender</em></strong>
+          <p>On the Home tab, click <strong>Characteristics</strong>. Type the name <em>Gender</em>, choose the type <strong>List</strong>, which offers a fixed set of options, type the options separated by commas, for example <em>Female, Male</em>, and click <strong>Add</strong>. To change the options later, use <strong>Edit List Options</strong> (one option per line).</p>
+        </li>
+        <li>
+          <strong>Check the characteristics in the attribute</strong>
+          <p>The characteristics <em>Female</em> and <em>Male</em> sit inside the attribute <em>Gender</em>. The full name of the first one is <strong>Gender:Female</strong>.</p>
+        </li>
+        <li>
+          <strong>Apply the characteristic to the interview</strong>
+          <p>Right-click the interview and choose <strong>Edit Characteristics...</strong>. Or drag the characteristic <em>Female</em> onto the interview. You can do the same with a survey respondent.</p>
+        </li>
+      </ol>
+
+      <p>To create and organize attributes and characteristics, click <strong>Characteristics</strong> on the Home tab. There, <strong>Add Attribute</strong> creates a new attribute.</p>
+
+      <h3>Attribute types</h3>
+      <div class="tabela">
+        <table>
+          <caption>Attribute types</caption>
+          <thead>
+            <tr>
+              <th scope="col">Type</th>
+              <th scope="col">Use</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Text</td><td>Any short text, such as the name of a city.</td></tr>
+            <tr><td>Date</td><td>Dates, used for timelines in the analysis. Accepted formats, with the day first: dd/mm/yyyy, mm/yyyy, and yyyy.</td></tr>
+            <tr><td>Numeric</td><td>Numbers, such as age.</td></tr>
+            <tr><td>List</td><td>Fixed options, such as Female and Male.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="dica">
+        <strong>Characteristics without an attribute</strong>
+        <p>You can create a characteristic without putting it in an attribute, such as <em>Interviewee</em>. It shows up as <em>uncategorised</em>.</p>
+      </div>
+
+      <p>To learn how to use characteristics as you code, see <a href="codificacao.html">Coding</a>.</p>
+
+      <h2 id="notas">Notes and memos</h2>
+      <p>Besides imported sources, there are two kinds of text you write yourself:</p>
+      <ul>
+        <li><strong>Notes</strong> are texts you write in the program. They live in a <strong>notebook</strong>. To create one, click the <span class="botao-ui f-fontes">+</span> on the notebook (or right-click it and choose <strong>New Note</strong>). A note has a title, and you can edit it. If you rename it, the date and time at the start of the name stay.</li>
+        <li><strong>Memos</strong> are comments you attach to a source or to a passage. For the whole document, use the <strong>Add Memo</strong> button in the document’s header. For a passage, select the text, right-click it, and choose <strong>Add Selection Memo</strong>. Memos appear in the <strong>Memos</strong> panel.</li>
+      </ul>
+      <div class="cuidado">
+        <strong>Documents can’t go inside notebooks</strong>
+        <p>A notebook holds only notes. To organize imported sources, use folders.</p>
+      </div>
+
+      <h2>If your antivirus blocks the files</h2>
+      <div class="atencao">
+        <strong>Avast and other antivirus programs can block the import</strong>
+        <p>Some antivirus programs protect files in folders such as the <strong>Desktop</strong> and <strong>Documents</strong>. When that happens, Windows won’t let labiia_quali read the files, and you see this message:</p>
+        <p><em>Windows did not let labiia_quali open these files. This is usually an antivirus protecting documents in folders such as the Desktop or Documents (in Avast: Protection → Sensitive Data Shield or Ransomware Shield). Allow labiia_quali in the antivirus, or copy the files to another folder, and import again.</em></p>
+        <p>You can do one of two things:</p>
+        <ol>
+          <li><strong>Allow the program in your antivirus.</strong> In Avast, open <strong>Protection</strong> and look for the shield mentioned in the message (the names may vary from version to version). Allow labiia_quali there. Then import the files again.</li>
+          <li><strong>Copy the files to another folder.</strong> Put them somewhere outside the Desktop and Documents, for example in a project folder such as <code>C:\Research</code>. Import them from there.</li>
+        </ol>
+      </div>

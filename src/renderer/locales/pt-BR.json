@@ -270,14 +270,23 @@
       "antivirusBlocked": "O Windows não deixou o labiia_quali abrir este arquivo. Em geral é o antivírus protegendo documentos de pastas como a Área de Trabalho ou Documentos (no Avast: Proteção → Escudo de dados confidenciais ou Escudo contra ransomware). Permita o labiia_quali no antivírus, ou copie o arquivo para outra pasta, e importe de novo.",
       "codebookFiles": "Livros de códigos (QDC, Word, OpenDocument, RTF, Markdown)",
       "closeTitle": "Fechar o labiia_quali?",
-      "closeDetail": "O projeto é salvo automaticamente antes de fechar.",
+      "closeDetail": "O projeto já está salvo.",
       "closeDetailAiRun": "Há uma análise com IA em andamento. Ela será pausada e pode ser retomada depois.",
       "closeYes": "Sim",
       "closeCancel": "Cancelar",
       "macPrivacyBlocked": "O macOS não deixou o labiia_quali abrir este arquivo. Em Ajustes do Sistema → Privacidade e Segurança → Arquivos e Pastas (ou Acesso Total ao Disco), permita o labiia_quali, ou copie o arquivo para outra pasta, e importe de novo.",
       "diagnostics": "Diagnóstico do programa…",
       "windowFailedTitle": "O labiia_quali não conseguiu abrir a janela.",
-      "windowFailedDetail": "Um programa de segurança deste computador impediu o programa de abrir a janela. Em geral é o módulo de segurança de bancos (Warsaw / Topaz OFD) ou o antivírus. Permita o labiia_quali nesse programa, ou reinicie o computador, e abra o labiia_quali de novo. Se continuar, envie ao suporte o arquivo logs\\labiia_quali.log da pasta de dados do programa."
+      "windowFailedDetail": "Um programa de segurança deste computador impediu o programa de abrir a janela. Em geral é o módulo de segurança de bancos (Warsaw / Topaz OFD) ou o antivírus. Permita o labiia_quali nesse programa, ou reinicie o computador, e abra o labiia_quali de novo. Se continuar, envie ao suporte o arquivo logs\\labiia_quali.log da pasta de dados do programa.",
+      "closeSaveTitle": "Salvar as mudanças em “{{name}}” antes de fechar?",
+      "closeYesSaves": "Sim: salva e fecha.",
+      "closeNoSavedAt": "Não: fecha sem salvar. O projeto volta a como estava no último salvamento, às {{time}}, e tudo o que foi feito depois se perde.",
+      "closeNoAsOpened": "Não: fecha sem salvar. O projeto volta a como estava quando foi aberto, e tudo o que foi feito depois se perde.",
+      "closeNoNeverSaved": "Não: fecha sem salvar. Este projeto nunca foi salvo, e tudo o que há nele se perde.",
+      "closeNoAiAnalysis": "Isso inclui a análise com IA feita desde então.",
+      "closeCancelStays": "Cancelar: continua no programa.",
+      "editedMark": "Editado",
+      "closeNo": "Não"
     }
   },
   "tools": {
@@ -971,7 +980,8 @@
       "panels": "layout de painéis divididos",
       "zustand": "gerenciamento de estado",
       "d3force": "layout da rede de frases",
-      "lucide": "conjunto de ícones"
+      "lucide": "conjunto de ícones",
+      "magnolia": "o programa de análise qualitativa do qual o labiia_quali deriva, de Cale Davis"
     }
   },
   "missing": {
@@ -3030,7 +3040,6 @@
       "noWordReachesTheMinimum": "Nenhuma palavra atinge a frequência mínima. Diminua a frequência mínima e execute de novo.",
       "doesNotAppearInThe": "\"{{word}}\" não aparece nos segmentos com estes parâmetros. Confira a grafia, diminua a frequência mínima ou desmarque \"Só formas ativas\".",
       "theBranchesAreBelowThe": "Os ramos ficaram abaixo da frequência mínima do ramo. Diminua esse valor ou escolha outra palavra.",
-      "sentimentUsesOplexiconAPortuguese": "O Sentimento usa o OpLexicon, um léxico do português. Escolha português como idioma do corpus.",
       "noWordOfTheTexts": "Nenhuma palavra dos textos está no léxico de sentimentos.",
       "theChdNeedsMoreText": "A CHD precisa de mais texto: há poucos segmentos ou palavras ativas. Escolha mais documentos ou diminua a frequência mínima.",
       "theChdFoundNoStable": "A CHD não encontrou classes estáveis neste corpus. Use mais documentos ou menos classes.",
@@ -3167,7 +3176,6 @@
       "duplicateThreshold": "Limite de duplicação",
       "expressionsMoreSimilarThanThis": "Expressões mais parecidas do que isto com outra mais bem colocada ficam de fora",
       "sentiment": "Sentimento",
-      "positiveAndNegativeWordsPer": "Palavras positivas e negativas por documento (OpLexicon)",
       "wordsListed": "Palavras listadas",
       "wordTree": "Word Tree",
       "whatComesBeforeAndAfter": "O que vem antes e depois de uma palavra",
@@ -3365,7 +3373,10 @@
       },
       "dragToMoveThePictureMac": "Arraste para mover a imagem · ⌘ + roda do mouse ou pinça no trackpad muda o zoom",
       "cmdMouseWheelZooms": "⌘ + roda do mouse ou pinça no trackpad muda o zoom",
-      "downloadRMac": "Baixar o R para Mac"
+      "downloadRMac": "Baixar o R para Mac",
+      "sentimentNoLexicon": "O Sentimento funciona com textos em português e em espanhol. O labiia_quali ainda não tem um léxico em inglês.",
+      "sentimentDescription": "Palavras positivas e negativas por documento (OpLexicon em português, ElhPolar em espanhol)",
+      "sentimentSpanishHelp": "Em espanhol, as palavras são só positivas ou negativas: o léxico não tem palavras neutras. Regionalismos, como “chévere”, “chido” ou “laburo”, podem não ser reconhecidos."
     },
     "prefs": {
       "r": "R (análises léxicas)",
@@ -3432,8 +3443,6 @@
     },
     "sourceTile": {},
     "quickCoding": {
-      "applyCode": "Aplicar código",
-      "close": "Fechar",
       "codingBar": "Barra de codificação",
       "positionOfTheSelection": "Posição da seleção",
       "searchCode": "Buscar código",
@@ -3554,7 +3563,10 @@
       "louvainRole": "as comunidades da rede textual (Blondel et al., 2008), portadas com os mesmos passos e a mesma ordem aleatória",
       "sigmaRole": "desenho e interação da rede textual (sigma.js, graphology, layout ForceAtlas2)",
       "openRefineRole": "os métodos que agrupam variantes de grafia em \"Preparar corpus\" (impressão digital, n-gramas de letras, distância de edição), reimplementados a partir da documentação, como no labiia_lex, sem copiar código",
-      "rIntroMac": "Nuvem de palavras, CHD, Similitude, Emoções e LDA rodam no R com estes pacotes do CRAN. Eles não vão dentro do programa: o próprio programa os baixa do CRAN, cada um com sua licença."
+      "rIntroMac": "Nuvem de palavras, CHD, Similitude, Emoções e LDA rodam no R com estes pacotes do CRAN. Eles não vão dentro do programa: o próprio programa os baixa do CRAN, cada um com sua licença.",
+      "derivedFromMagnolia": "O labiia_quali deriva do Magnolia, de Cale Davis, também publicado sob a EUPL 1.2.",
+      "spanishPolarityLexicon": "léxico de polaridade do espanhol usado no Sentimento, de Xabier Saralegi e Iñaki San Vicente (Fundação Elhuyar)",
+      "elhpolarNote": "Cite: Saralegi X., San Vicente I. (2013). Elhuyar at TASS 2013. XXIX Congreso de la SEPLN, p. 143-150. O texto da licença acompanha o programa (LGPLLR.txt)."
     },
     "docSelector": {
       "manual": "Manual",
@@ -3856,7 +3868,6 @@
       }
     },
     "mcp": {
-      "title": "Conexão com aplicativos de IA neste computador",
       "mark": {
         "ok": "Concluído:",
         "problem": "Problema:",
@@ -3874,35 +3885,69 @@
         "appReached": "Um aplicativo de IA chegou ao labiia_quali pela última vez em {{time}}.",
         "appPending": "Só dá para saber se um aplicativo de IA chega ao labiia_quali quando ele faz um pedido. Pergunte ao seu aplicativo de IA algo sobre o projeto aberto."
       },
-      "registration": {
-        "unreadable": "Não foi possível ler as configurações do Claude Desktop (talvez um antivírus esteja bloqueando).",
-        "badSettings": "As configurações do Claude Desktop não são válidas, então o labiia_quali não mexe nelas. Corrija-as no Claude Desktop ou adicione o labiia_quali à mão (veja Outros aplicativos).",
-        "missing": "O labiia_quali ainda não está no Claude Desktop.",
-        "current": "O Claude Desktop inicia o conector deste labiia_quali.",
-        "otherProgram": "O Claude Desktop inicia o conector de outra cópia do labiia_quali. Para usar esta, aponte o Claude Desktop para ela.",
-        "programMissing": "O Claude Desktop aponta para um programa labiia_quali que não existe mais, então não consegue iniciar o conector. Aponte-o para este labiia_quali."
-      },
       "checkAgain": "Verificar de novo",
-      "add": "Adicionar o labiia_quali ao Claude Desktop",
-      "fix": "Apontar o Claude Desktop para este labiia_quali",
-      "remove": "Remover o labiia_quali do Claude Desktop",
-      "devBuild": "Esta é uma versão de desenvolvimento do labiia_quali, que muda a cada compilação, por isso ela não se adiciona ao Claude Desktop. Use o labiia_quali instalado para isso.",
+      "remove": "Remover",
+      "devBuild": "Esta é uma versão de desenvolvimento, que muda a cada compilação, por isso ela não se conecta aos aplicativos. Use o labiia_quali instalado.",
       "sharedNote": "O que um aplicativo de IA lê do projeto segue para o serviço de IA que esse aplicativo usa, nas condições desse serviço.",
       "outcome": {
-        "added": "Pronto. Feche o Claude Desktop por completo e abra de novo para o labiia_quali aparecer entre os conectores dele. Uma cópia das configurações como estavam fica guardada ao lado delas.",
-        "alreadyCurrent": "O Claude Desktop já inicia este labiia_quali; nada foi alterado. Se ainda não aparecer, feche o Claude Desktop por completo e abra de novo.",
-        "removed": "Removido. Os outros conectores e configurações do Claude Desktop ficaram como estavam. Feche e abra o Claude Desktop de novo.",
-        "notPresent": "O labiia_quali não estava no Claude Desktop.",
-        "devBuild": "Uma versão de desenvolvimento não se adiciona ao Claude Desktop. Use o labiia_quali instalado.",
-        "noClaudeDesktop": "O Claude Desktop não está instalado neste computador.",
-        "badClaudeSettings": "As configurações do Claude Desktop não são válidas, então o labiia_quali as deixou como estavam.",
-        "unreadableClaudeSettings": "Não foi possível ler as configurações do Claude Desktop, então o labiia_quali as deixou como estavam.",
-        "changedMeanwhile": "O Claude Desktop alterou as configurações no mesmo instante, então o labiia_quali as deixou como estavam. Tente de novo.",
-        "verifyFailed": "Não foi possível confirmar a alteração, então as configurações do Claude Desktop voltaram a ser como eram.",
-        "backupFailed": "O labiia_quali não conseguiu guardar uma cópia das configurações do Claude Desktop, então não as alterou.",
-        "writeFailed": "O labiia_quali não conseguiu gravar as configurações do Claude Desktop, então elas ficaram como estavam.",
-        "failed": "O labiia_quali não conseguiu alterar as configurações do Claude Desktop ({{detail}})."
+        "added": "Conectado. Feche o aplicativo por completo e abra de novo. As configurações anteriores ficaram guardadas numa cópia.",
+        "alreadyCurrent": "O aplicativo já estava conectado a este labiia_quali. Se ele não aparecer lá, feche o aplicativo por completo e abra de novo.",
+        "removed": "Removido. As outras configurações do aplicativo não mudaram. Feche-o e abra de novo.",
+        "notPresent": "O labiia_quali não estava nas configurações do aplicativo.",
+        "devBuild": "Uma versão de desenvolvimento não se conecta. Use o labiia_quali instalado.",
+        "changedMeanwhile": "O aplicativo alterou as próprias configurações no mesmo instante, então nada foi alterado. Tente de novo.",
+        "verifyFailed": "Não foi possível confirmar a alteração, então as configurações do aplicativo voltaram a ser como eram.",
+        "backupFailed": "Não foi possível guardar uma cópia das configurações do aplicativo, então nada foi alterado.",
+        "writeFailed": "Não foi possível gravar as configurações do aplicativo, então nada foi alterado.",
+        "failed": "Não foi possível alterar as configurações do aplicativo ({{detail}}).",
+        "notInstalled": "O aplicativo não foi encontrado neste computador.",
+        "badSettings": "O arquivo de configurações do aplicativo tem um erro, então nada foi alterado.",
+        "unreadableSettings": "Não foi possível ler as configurações do aplicativo, então nada foi alterado."
+      },
+      "appsTitle": "Aplicativos de IA neste computador",
+      "projectTitle": "Este projeto",
+      "app": {
+        "claude": "Claude Desktop",
+        "codex": "ChatGPT e Codex"
+      },
+      "connect": "Conectar",
+      "repair": "Corrigir",
+      "manage": "Gerenciar",
+      "fold": "Recolher",
+      "details": "Detalhes da conexão",
+      "summary": "Conectado: {{apps}}. Aplicativos de IA podem usar este projeto.",
+      "summaryNoApp": "Aplicativos de IA podem usar este projeto.",
+      "projectAllowed": "Aplicativos de IA podem usar este projeto.",
+      "connectFirst": "Primeiro conecte um aplicativo de IA acima.",
+      "hasProblem": "Há um problema na conexão. Veja qual é em Detalhes da conexão.",
+      "state": {
+        "current": "Conectado",
+        "currentButOff": "Conectado, mas o uso por aplicativos de IA está desligado abaixo",
+        "missing": "Não conectado",
+        "turnedOff": "O labiia_quali está desligado nas configurações desse aplicativo",
+        "otherProgram": "Conectado a outra cópia do labiia_quali",
+        "programMissing": "Aponta para um labiia_quali que não existe mais neste computador",
+        "badSettings": "O arquivo de configurações desse aplicativo tem um erro, então o labiia_quali não mexe nele. Corrija-o no próprio aplicativo ou veja Outros aplicativos.",
+        "unreadable": "Não foi possível ler as configurações desse aplicativo. Um antivírus pode estar bloqueando a leitura.",
+        "notInstalled": "Não encontrado. Se já está instalado, abra-o uma vez e volte a esta tela."
       }
+    },
+    "support": {
+      "text": "O labiia_quali é gratuito e de código aberto, sem anúncios nem assinatura. Se ele ajuda a sua pesquisa, uma contribuição de qualquer valor mantém o trabalho.",
+      "call": "Faça um Pix para {{key}}",
+      "copy": "Copiar chave",
+      "copied": "Chave copiada.",
+      "copyFailed": "Não foi possível copiar a chave. Selecione-a acima e copie à mão.",
+      "note": "No aplicativo do seu banco, escolha pagar com Pix e cole a chave. Confira o nome de quem recebe antes de confirmar."
+    },
+    "close": {
+      "backFailed": "Não foi possível voltar ao último salvamento, e o programa continuou aberto.\n\nO projeto está com as mudanças feitas desde então. O arquivo pode estar em uso por outro programa, como o OneDrive ou o antivírus. Tente fechar de novo em instantes.\n\n{{error}}"
+    },
+    "undoLastCoding": {
+      "one": "Desfazer a última codificação",
+      "several": "Desfazer as últimas {{count}} codificações, feitas juntas",
+      "title": "Feita em {{when}}. Ctrl+Z traz a codificação de volta.",
+      "none": "Este código ainda não tem codificação com data."
     }
   }
 }

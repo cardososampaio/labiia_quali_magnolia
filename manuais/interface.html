@@ -11,7 +11,7 @@
   <nav class="lateral" aria-label="Páginas do manual">
     <div class="marca">
       <strong>labiia_quali — Manual</strong>
-      <span>Versão 0.4.3 · Windows e Mac</span>
+      <span>Versão 0.5.0 · Windows e Mac</span>
     </div>
     <ul>
       <li><a href="index.html">Início</a></li>
@@ -40,8 +40,8 @@
       <p>Quando nenhum projeto está aberto, o programa mostra a tela inicial. Ela tem três partes úteis:</p>
 
       <ul>
-        <li><strong>Projetos recentes</strong>, na parte de cima à esquerda. Cada linha mostra o nome do projeto em destaque e, embaixo, a pasta onde ele está; passe o mouse para ver o caminho completo. Clique em um nome para abrir o projeto. Se a lista estiver vazia, aparece a mensagem <em>Ainda não há projetos recentes</em>. O botão <span class="botao-ui">Limpar</span> esvazia a lista (não apaga nenhum arquivo).</li>
-        <li><strong>Botões de ação</strong>, embaixo à esquerda: <span class="botao-ui f-fontes">Novo</span> cria um projeto novo; <span class="botao-ui f-fontes">Abrir…</span> escolhe um arquivo <code>.qdpx</code>; <span class="botao-ui">Sair</span> fecha o programa, depois de pedir confirmação.</li>
+        <li><strong>Projetos recentes</strong>, na parte de cima à esquerda. Cada linha mostra o nome do projeto em destaque e, embaixo, a pasta onde ele está; passe o mouse para ver o caminho completo. Clique em um nome para abrir o projeto. Se a lista estiver vazia, aparece a mensagem <em>Nenhum projeto recente ainda</em>. O botão <span class="botao-ui">Limpar</span> esvazia a lista (não apaga nenhum arquivo).</li>
+        <li><strong>Botões de ação</strong>, embaixo à esquerda: <span class="botao-ui f-fontes">Novo</span> cria um projeto novo; <span class="botao-ui f-fontes">Abrir…</span> escolhe um arquivo <code>.qdpx</code>; <span class="botao-ui">Encerrar</span> fecha o programa, depois de pedir confirmação.</li>
         <li><strong>Créditos</strong>, também embaixo à esquerda, com o nome da versão. A frase <em>Baseado no Magnolia, de Cale Davis</em> abre, no navegador, a página do Magnolia no GitHub, o programa original de que o labiia_quali deriva. O lado direito da tela é só decoração.</li>
       </ul>
 
@@ -110,7 +110,7 @@
             </tr>
             <tr>
               <td><strong>Minimizar</strong>, <strong>Maximizar</strong> / <strong>Restaurar</strong>, <strong>Fechar</strong></td>
-              <td>Controles comuns da janela. Fechar o programa pede confirmação.</td>
+              <td>Controles comuns da janela. Ao fechar, o programa pergunta se você quer salvar. Veja <a href="projetos.html#fechar">Fechar o programa</a>.</td>
             </tr>
           </tbody>
         </table>
@@ -147,7 +147,11 @@
             </tr>
             <tr>
               <td><span class="botao-ui f-fontes">Mesclar projetos…</span></td>
-              <td>Traz para o seu projeto o trabalho de outra cópia do mesmo projeto. Esta é a única entrada para mesclar; veja <a href="projetos.html#mesclar">Projetos</a>.</td>
+              <td>Traz para o seu projeto o trabalho de outra cópia do mesmo projeto. O botão <strong>Mesclar</strong>, na aba Início, faz o mesmo; veja <a href="projetos.html#mesclar">Projetos</a>.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui">Diagnóstico do programa</span></td>
+              <td>Confere cada parte do programa e diz o que fazer quando algo falha. Veja <a href="problemas.html#diagnostico">Diagnóstico do programa</a>.</td>
             </tr>
             <tr>
               <td><strong>Projetos recentes</strong> (lista)</td>
@@ -193,7 +197,7 @@
           </thead>
           <tbody>
             <tr>
-              <td rowspan="4"><strong>Fontes</strong></td>
+              <td rowspan="4"><strong>Projeto</strong></td>
               <td><span class="botao-ui f-fontes">Novo</span></td>
               <td>Cria um projeto novo. O programa pede o lugar e o nome do arquivo.</td>
             </tr>
@@ -202,15 +206,28 @@
               <td>O ícone abre a janela de arquivos para escolher um projeto. O ▾ abre uma lista com os projetos recentes (até 10) e, no fim, <em>Procurar outro projeto…</em>.</td>
             </tr>
             <tr>
+              <td><span class="botao-ui f-fontes">Detalhes do projeto</span></td>
+              <td>Abre a janela com o nome, a descrição e as contagens do projeto.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-fontes">Mesclar</span></td>
+              <td>Traz para o seu projeto o trabalho de outra cópia dele (veja <a href="projetos.html#mesclar">Mesclar projetos</a>).</td>
+            </tr>
+            <tr>
+              <td rowspan="3"><strong>Fontes</strong></td>
               <td><span class="botao-ui f-fontes">Importar</span></td>
               <td>Importa documentos para o projeto (veja <a href="fontes.html">Documentos e fontes</a>). Fica bloqueado quando outra pessoa está com o projeto.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-fontes">Importar do Zotero</span></td>
+              <td>Traz itens da sua biblioteca do Zotero, com os grifos e comentários (veja <a href="fontes.html">Documentos e fontes</a>).</td>
             </tr>
             <tr>
               <td><span class="botao-ui f-fontes">Nova pasta</span></td>
               <td>Cria uma pasta na lista de documentos, com o nome inicial <em>Nova pasta</em>, para você organizar os documentos.</td>
             </tr>
             <tr>
-              <td rowspan="3"><strong>Codificação</strong></td>
+              <td rowspan="4"><strong>Codificação</strong></td>
               <td><span class="botao-ui f-codificacao">Livro de códigos</span></td>
               <td>Abre a lista de códigos (veja <a href="livro-de-codigos.html">Livro de códigos</a>).</td>
             </tr>
@@ -221,6 +238,10 @@
             <tr>
               <td><span class="botao-ui f-codificacao">Diário de bordo</span></td>
               <td>Abre o diário de bordo, um lugar para anotar o andamento da pesquisa.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-codificacao">Memos</span></td>
+              <td>Abre todos os memos do projeto numa janela própria.</td>
             </tr>
             <tr>
               <td><strong>Consulta</strong></td>
@@ -250,11 +271,11 @@
               <td>Quais documentos têm quais códigos.</td>
             </tr>
             <tr>
-              <td><span class="botao-ui f-analises">Matriz de síntese</span></td>
+              <td><span class="botao-ui f-analises">Matriz de estrutura</span></td>
               <td>Um quadro com cada código em cada documento, para resumir o material.</td>
             </tr>
             <tr>
-              <td><span class="botao-ui f-analises">Coocorrência de códigos</span></td>
+              <td><span class="botao-ui f-analises">Coocorrências de códigos</span></td>
               <td>Quais códigos aparecem sobrepostos, ou no mesmo trecho.</td>
             </tr>
             <tr>
@@ -262,31 +283,79 @@
               <td>A ordem em que os códigos aparecem em cada documento.</td>
             </tr>
             <tr>
-              <td><span class="botao-ui f-analises">Frequência de códigos</span></td>
+              <td><span class="botao-ui f-analises">Frequências de códigos</span></td>
               <td>Quanto de cada documento é coberto por cada código.</td>
             </tr>
             <tr>
-              <td rowspan="3"><strong>Resultados e palavras</strong></td>
+              <td rowspan="4"><strong>Resultados e palavras</strong></td>
               <td><span class="botao-ui f-analises">Resultados nos documentos</span></td>
               <td>Quais documentos têm quais resultados de consulta.</td>
             </tr>
             <tr>
-              <td><span class="botao-ui f-analises">Frequência de palavras</span></td>
+              <td><span class="botao-ui f-analises">Frequências de palavras</span></td>
               <td>As palavras que mais aparecem nos documentos.</td>
             </tr>
             <tr>
-              <td><span class="botao-ui f-analises">Relações</span></td>
-              <td>Um mapa de relações entre os elementos do projeto. Pode ser salvo com o botão <em>Salvar mapa de relações</em>.</td>
+              <td><span class="botao-ui f-analises">Combinações de palavras</span></td>
+              <td>As palavras que andam juntas: frases que se repetem, associações e árvore de palavras.</td>
             </tr>
             <tr>
-              <td><strong>Relatórios</strong></td>
+              <td><span class="botao-ui f-analises">Relações</span></td>
+              <td>Um mapa de relações entre os elementos do projeto. Pode ser salvo com o botão <em>Salvar análise</em>.</td>
+            </tr>
+            <tr>
+              <td><strong>Equipe</strong></td>
+              <td><span class="botao-ui f-analises">Concordância entre codificadores</span></td>
+              <td>Compara a codificação de duas ou mais pessoas. Veja <a href="analises.html#concordancia">Concordância entre codificadores</a>.</td>
+            </tr>
+            <tr>
+              <td rowspan="2"><strong>Relatórios</strong></td>
               <td><span class="botao-ui f-analises">Relatórios</span></td>
               <td>Reúne resultados num relatório que você exporta em PDF.</td>
             </tr>
             <tr>
-              <td><strong>Relatórios</strong></td>
               <td><span class="botao-ui f-analises">Histórico dos códigos</span></td>
               <td>Todas as mudanças feitas nos códigos do projeto, com quem fez, quando e a justificativa. Veja <a href="codificacao.html#historico-dos-codigos">Histórico dos códigos</a>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Aba IA</h3>
+      <p>Esta aba reúne as análises feitas por inteligência artificial. Elas precisam de uma conexão com um serviço de IA. O passo a passo está em <a href="analises-ia.html">Análises com IA</a>.</p>
+      <div class="tabela">
+        <table>
+          <caption>Botões da aba IA</caption>
+          <thead>
+            <tr>
+              <th scope="col">Grupo</th>
+              <th scope="col">Botão</th>
+              <th scope="col">O que faz</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td rowspan="2"><strong>Análises com IA</strong></td>
+              <td><span class="botao-ui f-analises">Análise temática</span></td>
+              <td>Conduz uma análise temática do corpus, fase por fase, com citações conferidas.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-analises">Análise de conteúdo</span></td>
+              <td>Classifica as unidades do corpus com um livro de códigos.</td>
+            </tr>
+            <tr>
+              <td><strong>Conexões</strong></td>
+              <td><span class="botao-ui f-analises">Conexões de IA</span></td>
+              <td>Liga e desliga os serviços de IA que o programa pode usar.</td>
+            </tr>
+            <tr>
+              <td rowspan="2"><strong>Resultados</strong></td>
+              <td><span class="botao-ui f-analises">Resultados de IA</span></td>
+              <td>Mostra as análises em andamento e as concluídas.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-analises">Assistência de IA</span></td>
+              <td>Conecta o labiia_quali ao Claude Desktop, ao ChatGPT e ao Codex e mostra as propostas da IA para o projeto, que você aprova ou recusa. Veja <a href="analises.html#assistencia-de-ia">Assistência de IA</a>.</td>
             </tr>
           </tbody>
         </table>
@@ -324,13 +393,17 @@
               <td>A rede de sequências de três palavras.</td>
             </tr>
             <tr>
-              <td rowspan="4"><strong>Estrutura</strong></td>
+              <td rowspan="5"><strong>Estrutura</strong></td>
               <td><span class="botao-ui f-lexicas">CHD</span> (usa R)</td>
               <td>Classificação do texto em classes de segmentos, pelo método Reinert.</td>
             </tr>
             <tr>
               <td><span class="botao-ui f-lexicas">Similitude</span> (usa R)</td>
               <td>Grafo das palavras que aparecem juntas nos mesmos segmentos.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-lexicas">Rede textual</span></td>
+              <td>Rede de palavras que você pode aproximar, arrastar e filtrar, com os segmentos de cada palavra.</td>
             </tr>
             <tr>
               <td><span class="botao-ui f-lexicas">Mapa temático</span></td>
@@ -365,7 +438,7 @@
       <p>Esta aba controla o que aparece na tela. Os botões de <strong>Painéis</strong> (Documentos, Códigos, Características, Consultas, Memos salvos, Citações salvas e Análises salvas) ligam e desligam cada painel: o botão fica marcado enquanto o painel está visível.</p>
       <p>O painel <strong>Características</strong> fica dentro da coluna de Documentos. Por isso, ligar Características com o painel Documentos fechado reabre também Documentos.</p>
       <ul>
-        <li><strong>Modo escuro</strong> / <strong>Modo claro</strong>: troca entre o tema claro e o escuro da família atual. Cada tema tem uma versão clara e uma escura, por exemplo Windows e Windows escuro.</li>
+        <li><strong>Modo escuro</strong> / <strong>Modo claro</strong>: troca entre o tema claro e o escuro da mesma família, por exemplo Windows e Windows escuro.</li>
         <li><strong>Aumentar</strong> / <strong>Diminuir</strong>: aumenta ou diminui o tamanho da interface, em passos de 100%, 125%, 150% e 200%.</li>
       </ul>
 
@@ -386,7 +459,11 @@
             </tr>
             <tr>
               <td><span class="botao-ui">Licença</span></td>
-              <td>Abre <em>Licença e créditos</em>, com a licença do programa (EUPL-1.2) e os créditos das bibliotecas e dos léxicos usados.</td>
+              <td>Abre <em>Licença e atribuições</em>, com a licença do programa (EUPL-1.2) e os créditos das bibliotecas e dos léxicos usados.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui">Manual</span></td>
+              <td>Abre este manual no navegador.</td>
             </tr>
           </tbody>
         </table>
@@ -456,7 +533,7 @@
       <p>No centro da tela fica a <strong>área de visualização</strong>. É nela que o documento aberto aparece, e onde as análises e outras telas também abrem, em abas. Para procurar uma palavra no documento aberto, pressione <kbd>Ctrl</kbd> + <kbd>F</kbd>.</p>
 
       <h2>Barra de status</h2>
-      <p>O rodapé da janela mostra três informações, da esquerda para a direita:</p>
+      <p>O rodapé da janela mostra, da esquerda para a direita:</p>
 
       <div class="tabela">
         <table>
@@ -480,6 +557,10 @@
               <td><em>N código</em> / <em>N códigos</em></td>
               <td>Quantos códigos existem no projeto, contando os subcódigos.</td>
             </tr>
+            <tr>
+              <td>Aviso sobre arquivos de análises com IA</td>
+              <td>Aparece só quando algum arquivo dessas análises não coube no arquivo do projeto e ficou só neste computador.</td>
+            </tr>
           </tbody>
         </table>
       </div>
@@ -489,12 +570,12 @@
 
       <h3>Geral</h3>
       <ul>
-        <li><strong>Idioma</strong>: Português (Brasil) ou English. A troca vale só na próxima vez que o programa abrir.</li>
+        <li><strong>Idioma</strong>: <em>Igual ao computador</em>, Português (Brasil), Español ou English. Em <em>Igual ao computador</em>, o programa abre em português ou em espanhol se for esse o idioma do computador, e em inglês nos outros casos. A troca vale só na próxima vez que o programa abrir. O idioma também decide em que língua as <a href="analises-ia.html#idioma">análises com IA</a> novas são feitas.</li>
         <li><strong>Seu nome</strong>: o nome usado para mostrar quem alterou o projeto, no bloqueio e na mesclagem.</li>
       </ul>
 
       <h3>Aparência</h3>
-      <p><strong>Tema</strong>, com nove opções (o padrão é Windows):</p>
+      <p><strong>Tema</strong>, com cinco opções (o padrão é Windows):</p>
 
       <div class="tabela">
         <table>
@@ -518,16 +599,6 @@
               <td>Magnolia escuro</td>
             </tr>
             <tr>
-              <td>Granola</td>
-              <td>Granola</td>
-              <td>Granola escuro</td>
-            </tr>
-            <tr>
-              <td>Limpo</td>
-              <td>Limpo</td>
-              <td>Limpo escuro</td>
-            </tr>
-            <tr>
               <td>Alto contraste</td>
               <td colspan="2">Uma única opção, com cores de maior contraste para facilitar a leitura.</td>
             </tr>
@@ -547,24 +618,29 @@
       <h3>Reprodução de mídia</h3>
       <p>Usada para áudio e vídeo importados. Para cada ação, clique no campo e pressione a tecla que quer usar:</p>
       <ul>
-        <li><strong>Reproduzir / Pausar</strong>: padrão <kbd>F5</kbd>.</li>
-        <li><strong>Voltar</strong>: padrão <kbd>F6</kbd>.</li>
+        <li><strong>Reproduzir / pausar</strong>: padrão <kbd>F5</kbd>.</li>
+        <li><strong>Retroceder</strong>: padrão <kbd>F6</kbd>.</li>
         <li><strong>Avançar</strong>: padrão <kbd>F7</kbd>.</li>
-        <li><strong>Segundos ao voltar</strong> e <strong>Segundos ao avançar</strong>: de 1 a 60 segundos (padrão 5).</li>
-        <li><strong>Velocidade padrão de reprodução</strong>: 0.5x, 0.75x, 1x, 1.25x, 1.5x ou 2x (padrão 1x).</li>
+        <li><strong>Segundos para retroceder</strong> e <strong>Segundos para avançar</strong>: de 1 a 60 segundos (padrão 5).</li>
+        <li><strong>Velocidade de reprodução padrão</strong>: 0.5x, 0.75x, 1x, 1.25x, 1.5x ou 2x (padrão 1x).</li>
       </ul>
 
       <h3>Tamanho do papel</h3>
-      <p>Define o papel dos PDFs exportados: documentos codificados, resultados de consultas, livros de códigos, diário de bordo e resumos de questionários. As opções são A4 (padrão), A3, A5, Letter, Legal e Tabloid.</p>
+      <p>Define o papel dos PDFs exportados: documentos codificados, resultados de consultas, livros de códigos, diário de bordo e resumos de questionários. As opções são A4 (padrão), A3, A5, Carta, Ofício e Tabloide.</p>
 
-      <h3>R</h3>
+      <h3>R (análises léxicas)</h3>
       <p>Mostra o R em uso, a pasta dos pacotes e os pacotes instalados, além dos botões para encontrar, indicar ou instalar o R. Todo o passo a passo está em <a href="instalacao.html#se-o-r-faltar">Instalação e R</a>.</p>
 
-      <h3>Atualizações</h3>
-      <p>Mostra a versão instalada e o botão <span class="botao-ui">Verificar atualizações</span>. Novas versões são instaladas por cima da anterior, como um programa comum.</p>
+      <h3>Apoie o labiia_quali</h3>
+      <p>O programa é gratuito, sem anúncios nem assinatura. Se ele ajuda a sua pesquisa, você pode contribuir com um Pix de qualquer valor. O botão <span class="botao-ui">Copiar chave</span> copia a chave para você colar no aplicativo do banco. Confira o nome de quem recebe antes de confirmar.</p>
 
-      <h3>Sobre o labiia_quali</h3>
-      <p>Texto sobre o programa, a licença EUPL-1.2 e a origem no Magnolia.</p>
+      <div class="dica">
+        <strong>Onde ficou a Assistência de IA</strong>
+        <p>Ela saiu das Preferências na versão 0.5.0. A conexão com o Claude Desktop, o ChatGPT e o Codex agora fica na própria tela da <a href="analises.html#assistencia-de-ia">Assistência de IA</a>, na aba IA.</p>
+      </div>
+
+      <h3>Como atualizar o programa</h3>
+      <p>O programa não se atualiza sozinho e não avisa quando há versão nova. Consulte a <a href="https://github.com/cardososampaio/labiia_quali_magnolia/releases">página de lançamentos</a>, baixe o instalador e rode-o por cima da versão anterior. Os projetos e as preferências continuam como estavam.</p>
 
       <h2>Atalhos de teclado</h2>
       <p>Os atalhos com <kbd>Ctrl</kbd> funcionam em quase todo o programa. Quando o cursor está num campo de texto, essas teclas agem sobre o texto que você está digitando.</p>

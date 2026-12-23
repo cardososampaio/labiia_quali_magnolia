@@ -41,8 +41,8 @@ import {
   faZoomOut,
   type IconComponent
 } from '../components/Icon'
-import { t } from '../i18n'
-import { MANUAL_URL } from './config'
+import { t, i18n } from '../i18n'
+import { manualUrl } from './config'
 import { isMac } from '../utils/platform'
 import { openAiConnections } from './ai/ai-connections-store'
 import type { ThemeId } from '../utils/theme-id'
@@ -300,7 +300,7 @@ export function labiiaRibbonTabs(a: RibbonActions): RibbonTabDef[] {
           buttons: [
             { id: 'preferences', label: t('toolbar.preferences'), icon: faGear, family: 'neutral', onClick: a.openPreferences },
             { id: 'licence', label: t('toolbar.licence'), title: t('toolbar.licenceAttributions'), icon: faScale, family: 'neutral', onClick: a.openLicence },
-            { id: 'manual', label: t('toolbar.manual'), title: t('labiia.ribbon.manualTitle'), icon: faFileAlt, family: 'neutral', onClick: () => window.open(MANUAL_URL, '_blank') }
+            { id: 'manual', label: t('toolbar.manual'), title: t('labiia.ribbon.manualTitle'), icon: faFileAlt, family: 'neutral', onClick: () => window.open(manualUrl(i18n.language), '_blank') }
           ]
         }
       ]

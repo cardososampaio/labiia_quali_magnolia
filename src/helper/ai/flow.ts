@@ -6,6 +6,7 @@
 // Only a main conversation of an analysis created with the flow (`flow: 2`)
 // has these rules; an older analysis resumes as it started.
 
+import { tx } from './idioma'
 import { RIVAL_FOLDER } from './atr-funcoes'
 import {
   BLOCKS_FILE,
@@ -181,13 +182,15 @@ const fullyRead = (r: ReadProgress | undefined): boolean => !!r && r.upTo >= r.t
 export function trailText(trail: readonly TrailEvent[]): string {
   const rows = trail.map((e) => `| ${e.hora} | ${e.evento.replace(/\|/g, '/')} |`)
   return [
-    '# Trilha da independência do analista rival',
+    tx('# Trilha da independência do analista rival'),
     '',
-    'Registrada pelo programa durante a análise. Mostra quando o rival foi aberto, o que ele recebeu e devolveu, ' +
-      'quando o analista principal gravou os próprios temas candidatos e quando abriu os arquivos do rival. ' +
-      'O estatuto do rival no dossiê vem desta trilha.',
+    tx(
+      'Registrada pelo programa durante a análise. Mostra quando o rival foi aberto, o que ele recebeu e devolveu, ' +
+        'quando o analista principal gravou os próprios temas candidatos e quando abriu os arquivos do rival. ' +
+        'O estatuto do rival no dossiê vem desta trilha.'
+    ),
     '',
-    '| Hora | Evento |',
+    tx('| Hora | Evento |'),
     '|---|---|',
     ...rows,
     ''

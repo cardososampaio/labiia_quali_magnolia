@@ -7,6 +7,7 @@
  * analysis changes state and keeps its reason. So a quotation in the report
  * is always the corpus's text, and each decision can be traced back.
  */
+import { idioma, tx } from '../idioma'
 import { closestPart, normalized } from '../near-match'
 import { idEm, semForma } from './leitor'
 import type { CorpusBlock } from '../blocks'
@@ -228,7 +229,8 @@ export interface Documento {
 }
 
 /** The line that opens a passage, written by the program: never a source's text. */
-export const LINHA_DO_PROGRAMA = /^\[(resposta |código: )/
+const LINHAS_DO_PROGRAMA = { pt: /^\[(resposta |código: )/, es: /^\[(respuesta |código: )/, en: /^\[(answer |code: )/ }
+export const linhaDoPrograma = (linha: string): boolean => LINHAS_DO_PROGRAMA[idioma()].test(linha)
 
 /** Lines `de`..`ate` (1-based) of a document with their numbers. */
 export function numeradas(doc: Documento, de: number, ate: number): string {
@@ -272,12 +274,12 @@ export function localizar(doc: Documento, de: number, ate: number, texto: string
 /** The part of the block closest to a quotation not found, to send back. */
 export function parecido(doc: Documento, de: number, ate: number, texto: string): string {
   const perto = closestPart(doc.linhas.slice(de - 1, ate).join('\n'), texto)
-  return perto ? ` O trecho mais parecido, na linha ${de + perto.linha - 1}, é: “${perto.trecho}”` : ''
+  return perto ? tx` O trecho mais parecido, na linha ${de + perto.linha - 1}, é: “${perto.trecho}”` : ''
 }
 
 /** The window around an excerpt, as the record names it. */
 export function janela(doc: Documento, a: Pick<Achado, 'linha' | 'linhaFim'>, volta = 4): string {
-  return `linhas ${Math.max(1, a.linha - volta)}-${Math.min(doc.linhas.length, a.linhaFim + volta)}`
+  return tx`linhas ${Math.max(1, a.linha - volta)}-${Math.min(doc.linhas.length, a.linhaFim + volta)}`
 }
 
 /** Groups the blocks in readings of whole documents of at most `max`

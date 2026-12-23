@@ -13,13 +13,14 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import { normaliseThemeId, type ThemeId } from '../../utils/theme-id'
 import { Icon, faGear } from '../Icon'
 import { useTranslation } from 'react-i18next'
-import { LANGUAGE_IDS, normaliseLanguagePreference, resolveLanguage, setLanguagePreference, setDigitsPreference, digitChoices, digitsSample, type LanguagePreference, type DigitsPreference } from '../../i18n'
+import { normaliseLanguagePreference, resolveLanguage, setLanguagePreference, setDigitsPreference, digitChoices, digitsSample, type LanguagePreference, type DigitsPreference } from '../../i18n'
 import { keyCombo } from '../../utils/keys'
 import { UPDATES_ENABLED, OFFERED_LANGUAGES } from '../../labiia/config'
+import { SupportPanel } from '../../labiia/SupportPanel'
 import { RSettingsPanel } from '../Lexical/RStatusPanel'
 import { keyComboLabel } from '../../utils/platform'
 import { keyActivate } from '../../utils/key-activate'
-import { AiAssistanceSettings } from './AiAssistanceSettings'
+import { usePreferencesStore } from '../../stores/preferences-store'
 
 interface FootPedalMappings {
   playPause: string
@@ -95,7 +96,7 @@ const THEME_OPTIONS: ThemeOption[] = [
   { id: 'high-contrast', labelKey: 'prefs.theme.highContrast', swatch: { bg: '#000000', surface: '#ffffff', accent: '#ffff00' } }
 ]
 
-type CategoryId = 'appearance' | 'general' | 'media-playback' | 'paper-size' | 'r' | 'ai-assistance' | 'updates' | 'support' // labiia_quali: + r
+type CategoryId = 'appearance' | 'general' | 'media-playback' | 'paper-size' | 'r' | 'updates' | 'support' // labiia_quali: + r; AI apps are set in the AI Assistance tab
 
 interface Category {
   id: CategoryId
@@ -108,7 +109,6 @@ const CATEGORIES: Category[] = [
   { id: 'media-playback', labelKey: 'prefs.cat.mediaPlayback' },
   { id: 'paper-size',     labelKey: 'prefs.cat.paperSize' },
   { id: 'r',              labelKey: 'labiia.prefs.r' },
-  { id: 'ai-assistance',  labelKey: 'prefs.cat.aiAssistance' },
   { id: 'updates',        labelKey: 'prefs.cat.updates' },
   { id: 'support',        labelKey: 'prefs.cat.support' }
 ].filter((c) => UPDATES_ENABLED || c.id !== 'updates') as Category[]
@@ -128,9 +128,6 @@ export function requestPreferencesCategory(category: CategoryId): void {
     pendingCategory = category
   }
 }
-
-/** GitHub Sponsors page for funding Magnolia's development. */
-const SPONSOR_URL = 'https://github.com/sponsors/caledavis'
 
 /** Latest release page — where users on builds that can't self-update (e.g.
  *  the portable Windows exe) download the newest version. */
@@ -298,7 +295,7 @@ function GeneralSettings({
         style={{ fontSize: 12, padding: '3px 6px', marginBottom: 24 }}
       >
         <option value="system">{t('language.system', { language: t(`language.name.${systemLanguage}`) })}</option>
-        {LANGUAGE_IDS.filter((id) => OFFERED_LANGUAGES.includes(id)).map((id) => (
+        {OFFERED_LANGUAGES.map((id) => (
           <option key={id} value={id}>{t(`language.name.${id}`)}</option>
         ))}
       </select>
@@ -599,54 +596,6 @@ function UpdatesSettings() {
   )
 }
 
-function SupportSettings() {
-  const { t } = useTranslation()
-  return (
-    <div style={{ marginBottom: 24 }}>
-      <h3 style={{ fontSize: 13, fontWeight: 600, marginBottom: 10, color: 'var(--text-secondary)' }}>
-        {t('prefs.cat.support')}
-      </h3>
-      <p style={{ fontSize: 11.5, color: 'var(--text-secondary)', marginBottom: 12, lineHeight: 1.6 }}>
-        {t('prefs.supportText1')}
-      </p>
-      <p style={{ fontSize: 11.5, color: 'var(--text-muted)', marginBottom: 16, lineHeight: 1.6 }}>
-        {t('prefs.supportText2')}
-      </p>
-
-      <p style={{ fontSize: 11.5, color: 'var(--text-secondary)', marginBottom: 16, lineHeight: 1.6 }}>
-        {t('prefs.createdBy')}
-      </p>
-
-      {/* platform/tauri-api.ts hands target=_blank links to the
-          default browser. */}
-      <a
-        href={SPONSOR_URL}
-        target="_blank"
-        rel="noreferrer"
-        style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: 8,
-          padding: '8px 18px',
-          fontSize: 12.5,
-          fontWeight: 600,
-          color: '#fff',
-          background: 'var(--accent)',
-          borderRadius: 'var(--radius-md)',
-          textDecoration: 'none'
-        }}
-      >
-        <span aria-hidden style={{ fontSize: 13 }}>♥</span>
-        {t('prefs.sponsorOnGithub')}
-      </a>
-
-      <p style={{ fontSize: 10.5, color: 'var(--text-muted)', marginTop: 14, fontFamily: 'var(--font-mono)' }}>
-        {SPONSOR_URL}
-      </p>
-    </div>
-  )
-}
-
 interface PreferencesWindowProps {
   /** Tab-host close callback. When present, the Close button calls
    *  this; otherwise (popout-window mode) it falls back to window.close. */
@@ -708,7 +657,10 @@ export function PreferencesWindow({ onClose }: PreferencesWindowProps = {}) {
     }
   }, [])
 
-  const save = useCallback((updated: Preferences) => {
+  const save = useCallback((changed: Preferences) => {
+    // labiia_quali: AI apps are turned on and off in the AI Assistance tab,
+    // which may have happened since these preferences were read.
+    const updated = { ...changed, aiAppsEnabled: usePreferencesStore.getState().aiAppsEnabled }
     setPrefs(updated)
     void window.api.savePreferences(updated)
     window.api.sendPreferencesUpdate(updated)
@@ -837,9 +789,8 @@ export function PreferencesWindow({ onClose }: PreferencesWindowProps = {}) {
             <PaperSizeSettings prefs={prefs} save={save} />
           )}
           {selected.id === 'r' && <RSettingsPanel />}
-          {selected.id === 'ai-assistance' && <AiAssistanceSettings prefs={prefs} save={save} />}
           {selected.id === 'updates' && <UpdatesSettings />}
-          {selected.id === 'support' && <SupportSettings />}
+          {selected.id === 'support' && <SupportPanel />}
         </div>
       </div>
     </div>

@@ -11,15 +11,34 @@
  *  same switch in `src-tauri/src/updater.rs`. */
 export const UPDATES_ENABLED = false
 
-/** The user manual, published from the `manuais/` folder. */
-export const MANUAL_URL = 'https://cardososampaio.github.io/labiia_quali_magnolia/'
+const MANUAL_ROOT = 'https://cardososampaio.github.io/labiia_quali/manual/'
+
+/** The user manual in the interface's language; a language without its own
+ *  manual reads the English one. */
+export function manualUrl(language: string): string {
+  const base = language.toLowerCase().split('-')[0]
+  return MANUAL_ROOT + (base === 'pt' ? '' : base === 'es' ? 'es/' : 'en/') + 'index.html'
+}
+
+/** The Pix key that receives contributions to labiia_quali. */
+export const PIX_KEY = 'cardososampaio@gmail.com'
 
 export const PRODUCT_NAME = 'labiia_quali'
 
-/** The language with nothing chosen yet: labiia_quali is written for
- *  Brazilian researchers. */
-export const DEFAULT_LANGUAGE = 'pt-BR'
+/** The language of preferences saved without one: until 0.4 the program
+ *  opened in Brazilian Portuguese unless another language was chosen. */
+export const LANGUAGE_BEFORE_CHOICE = 'pt-BR'
 
 /** Languages offered in Preferences: the ones labiia_quali's own screens
  *  (lexical analyses, codebook import, Start menu…) are written in. */
-export const OFFERED_LANGUAGES: readonly string[] = ['pt-BR', 'en']
+export const OFFERED_LANGUAGES = ['pt-BR', 'es', 'en'] as const
+export type OfferedLanguage = (typeof OFFERED_LANGUAGES)[number]
+
+/** The offered language for a computer's list of languages. Only the first
+ *  counts, since it is the one the computer is set to: any Portuguese opens
+ *  in Brazilian Portuguese, any Spanish in Spanish, everything else in
+ *  English. */
+export function offeredSystemLanguage(systemLanguages: readonly string[]): OfferedLanguage {
+  const base = (systemLanguages[0] ?? '').toLowerCase().split(/[-_]/)[0]
+  return base === 'pt' ? 'pt-BR' : base === 'es' ? 'es' : 'en'
+}

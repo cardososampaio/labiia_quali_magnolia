@@ -304,7 +304,8 @@ fn window_list(app: &AppHandle) -> Vec<(String, String)> {
         .filter(|(l, _)| l != WELCOME)
         .map(|(l, w)| {
             let title = w.title().unwrap_or_default();
-            (l, title.replace(" — Magnolia", "").replace(" — Edited", ""))
+            // labiia_quali: the marker is in the interface's language.
+            (l, title.replace(" — Magnolia", "").replace(&format!(" — {}", crate::i18n::t("labiia.editedMark")), ""))
         })
         .collect();
     list.sort_by_key(|(l, _)| (l != MAIN, l.clone()));
@@ -453,11 +454,8 @@ pub fn handle_event(app: &AppHandle, id: &str) {
                 .opener()
                 .open_url("https://github.com/caledavis/Magnolia", None::<&str>);
         }
-        "sponsor" => {
-            let _ = app
-                .opener()
-                .open_url("https://github.com/sponsors/caledavis", None::<&str>);
-        }
+        // labiia_quali: how to support the program, in Preferences.
+        "sponsor" => windows::emit_to(app, MAIN, "menu-action", "open-support"),
         _ => {}
     }
 }

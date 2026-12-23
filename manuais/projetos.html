@@ -11,7 +11,7 @@
   <nav class="lateral" aria-label="Páginas do manual">
     <div class="marca">
       <strong>labiia_quali — Manual</strong>
-      <span>Versão 0.4.3 · Windows e Mac</span>
+      <span>Versão 0.5.0 · Windows e Mac</span>
     </div>
     <ul>
       <li><a href="index.html">Início</a></li>
@@ -53,7 +53,7 @@
       <ol class="passos">
         <li>
           <strong>Clique em <span class="botao-ui f-fontes">Novo</span></strong>
-          <p>Está na aba Início, no grupo Fontes. Também funciona pelo menu Iniciar, com <span class="botao-ui f-fontes">Novo projeto</span>, ou pelo botão <span class="botao-ui f-fontes">Novo</span> da tela de boas-vindas.</p>
+          <p>Está na aba Início, no grupo Projeto. Também funciona pelo menu Iniciar, com <span class="botao-ui f-fontes">Novo projeto</span>, ou pelo botão <span class="botao-ui f-fontes">Novo</span> da tela de boas-vindas.</p>
         </li>
         <li>
           <strong>Escolha o lugar e o nome do arquivo</strong>
@@ -75,7 +75,7 @@
 
       <ul>
         <li>pressione <kbd>Ctrl</kbd> + <kbd>O</kbd>;</li>
-        <li>clique em <span class="botao-ui f-fontes">Abrir</span> na aba Início, no grupo Fontes;</li>
+        <li>clique em <span class="botao-ui f-fontes">Abrir</span> na aba Início, no grupo Projeto;</li>
         <li>no menu Iniciar, escolha <span class="botao-ui f-fontes">Abrir projeto…</span>;</li>
         <li>na tela de boas-vindas, clique em um dos <strong>projetos recentes</strong> ou em <span class="botao-ui f-fontes">Abrir…</span>.</li>
       </ul>
@@ -121,7 +121,7 @@
       <p>Se o projeto ainda não tem arquivo, o programa abre a janela <em>Salvar projeto QDPX</em>, para você escolher onde gravar.</p>
 
       <h3>Salvar automaticamente</h3>
-      <p>Depois de uma alteração, o programa grava sozinho cerca de <strong>2 segundos</strong> depois. Na barra de título, o estado muda de <em>Editado</em> para <em>Salvo</em>.</p>
+      <p>Depois de uma alteração, o programa grava sozinho cerca de <strong>2 segundos</strong> depois. Na barra de título, o estado muda de <em>Editado</em> para <em>Salvo</em>. Essa gravação protege contra quedas de energia e travamentos. Ela não conta como o último salvamento feito por você, que é o ponto a que o projeto volta quando você <a href="#fechar">fecha sem salvar</a>.</p>
 
       <div class="cuidado">
         <strong>Cuidado</strong>
@@ -142,16 +142,23 @@
         <li><strong>Projeto vazio:</strong> o programa não grava um projeto vazio por cima de um arquivo que já tinha dados.</li>
       </ul>
 
-      <h2>Fechar o programa</h2>
-      <p>Ao fechar a janela (com o X, com <kbd>Alt</kbd> + <kbd>F4</kbd>, ou pelo botão Sair da tela inicial), o programa pergunta:</p>
+      <h2 id="fechar">Fechar o programa</h2>
+      <p>Se você mudou alguma coisa, o programa pergunta ao fechar a janela (com o X, com <kbd>Alt</kbd> + <kbd>F4</kbd>, ou pelo botão Encerrar da tela inicial):</p>
 
-      <p><strong>Fechar o labiia_quali?</strong><br>
-      O projeto é salvo automaticamente antes de fechar.</p>
+      <p><strong>Salvar as mudanças em “nome do projeto” antes de fechar?</strong></p>
 
       <ul>
-        <li><span class="botao-ui">Sim</span>: grava o que estiver pendente e fecha.</li>
-        <li><span class="botao-ui">Cancelar</span>: volta para o programa. Este é o botão padrão, para evitar fechamento por engano.</li>
+        <li><span class="botao-ui">Sim</span>: salva e fecha.</li>
+        <li><span class="botao-ui">Não</span>: fecha sem salvar. O projeto volta a como estava no último salvamento feito por você (com <kbd>Ctrl</kbd> + <kbd>S</kbd>, com o botão Salvar ou com Salvar como…). A pergunta mostra a hora dele. Se você não salvou nenhuma vez, o projeto volta a como estava quando foi aberto.</li>
+        <li><span class="botao-ui">Cancelar</span>: continua no programa.</li>
       </ul>
+
+      <div class="atencao">
+        <strong>Atenção</strong>
+        <p>Com <strong>Não</strong>, tudo o que foi feito depois do último salvamento se perde, inclusive o que o programa tinha gravado sozinho e as análises com IA feitas nesse intervalo.</p>
+      </div>
+
+      <p>Se nada mudou, a pergunta é só <strong>Fechar o labiia_quali?</strong>, com <span class="botao-ui">Sim</span> e <span class="botao-ui">Cancelar</span>.</p>
 
       <p>O programa não pergunta quando o Windows está desligando ou reiniciando, nem quando está fechando para instalar uma nova versão.</p>
 
@@ -235,12 +242,12 @@
       <h2 id="mesclar">Mesclar projetos</h2>
       <p>Mesclar é trazer para o seu projeto as diferenças de outra cópia do mesmo projeto. Use quando um colega trabalhou numa cópia enquanto você trabalhava na sua. O programa compara as duas e mostra cada diferença para você escolher o que entra.</p>
 
-      <p>A entrada para a mesclagem é somente <span class="botao-ui f-fontes">Mesclar projetos…</span>, no menu Iniciar.</p>
+      <p>Há duas entradas, com o mesmo resultado: o botão <span class="botao-ui f-fontes">Mesclar</span>, na aba Início, no grupo Projeto, e o item <span class="botao-ui f-fontes">Mesclar projetos…</span>, no menu Iniciar.</p>
 
       <ol class="passos">
         <li>
-          <strong>Abra o menu Iniciar e escolha Mesclar projetos…</strong>
-          <p>Clique no botão Iniciar, no canto da barra de título, ou pressione <kbd>Alt</kbd> + <kbd>Home</kbd>.</p>
+          <strong>Clique em Mesclar</strong>
+          <p>Fica na aba Início, no grupo Projeto. Se preferir o menu Iniciar, abra-o pelo ícone do programa, no canto da barra de título, ou com <kbd>Alt</kbd> + <kbd>Home</kbd>.</p>
         </li>
         <li>
           <strong>Escolha o outro arquivo</strong>
@@ -256,11 +263,11 @@
         </li>
         <li>
           <strong>Escolha o que entra</strong>
-          <p>Dentro de cada seção, as diferenças aparecem em grupos: <strong>Só no meu</strong> (ou <strong>Suas alterações não salvas</strong>, quando o projeto estava bloqueado), <strong>Só em</strong> seguido do nome da outra pessoa (por exemplo, <strong>Só em Ana</strong>), e <strong>Diferente</strong>. Uma mudança de nome aparece como <strong>Renomeado</strong>. Marque a caixa de cada diferença que você quer aceitar. Use <span class="botao-ui">Selecionar tudo</span> ou <span class="botao-ui">Desmarcar tudo</span> para agilizar: eles valem só para a seção aberta. Um documento que o colega mudou de pasta ou de caderno aparece como uma mudança de nome, e o que vem do outro projeto entra na pasta em que estava lá.</p>
+          <p>Dentro de cada seção, as diferenças aparecem em grupos: <strong>Só no meu</strong> (ou <strong>Suas alterações não salvas</strong>, quando o projeto estava bloqueado), <strong>Só no de</strong> seguido do nome da outra pessoa (por exemplo, <strong>Só no de Ana</strong>), e <strong>Diferente</strong>. Uma mudança de nome aparece como <strong>Renomeado</strong>. Marque a caixa de cada diferença que você quer aceitar. Use <span class="botao-ui">Selecionar tudo</span> ou <span class="botao-ui">Desmarcar tudo</span> para agilizar: eles valem só para a seção aberta. Um documento que o colega mudou de pasta ou de caderno aparece como uma mudança de nome, e o que vem do outro projeto entra na pasta em que estava lá.</p>
         </li>
         <li>
           <strong>Aplique</strong>
-          <p>Clique em <span class="botao-ui">Continuar</span> (ou em <em>Aplicar N alteração(ões) aprovada(s)</em>). Para sair sem mudar nada, clique em <span class="botao-ui">Cancelar</span>.</p>
+          <p>Clique em <span class="botao-ui">Continuar</span> (ou em <em>Aplicar N alterações aprovadas</em>). Para sair sem mudar nada, clique em <span class="botao-ui">Cancelar</span>.</p>
         </li>
         <li>
           <strong>Salve</strong>

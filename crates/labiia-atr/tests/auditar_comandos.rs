@@ -391,3 +391,29 @@ fn reports_with_windows_line_ends_read_as_python_reads_them() {
     assert_eq!(run(&lf.replace('\n', "\r\n")), expected);
     assert_eq!(run(&lf.replace('\n', "\r")), expected);
 }
+
+/// The audit reads a report with the words of its own language: each one has
+/// its list of overclaiming terms, and a quotation is never read as a claim.
+#[test]
+fn a_report_in_spanish_or_english_is_audited_with_its_own_words() {
+    for (idioma, texto) in [
+        ("es", "Los temas emergieron de los datos.\nP1 dijo “todo el mundo siempre lo supo”.\nLas normas causan miedo.\n"),
+        ("en", "The themes emerged from the data.\nP1 said “everyone always knew that”.\nThe rules cause fear.\n"),
+    ] {
+        let args = AuditArgs { relatorio: vec!["r.md".into()], idioma: s(idioma), ..Default::default() };
+        let (codigo, resultado) = rodar("sobrealegacao", args, &[("r.md", texto)]);
+        assert_eq!(codigo, 1, "{idioma}");
+        let itens = serde_json::to_string(resultado.json()).unwrap();
+        assert!(itens.to_lowercase().contains("emerg"), "{idioma}: {itens}");
+        assert!(!itens.contains("todo el mundo siempre") && !itens.contains("everyone always"), "{idioma}: {itens}");
+    }
+}
+
+/// An analysis saved before it had a language is audited as Portuguese.
+#[test]
+fn a_report_without_a_language_is_audited_in_portuguese() {
+    let arquivos = [("r.md", "Os temas emergiram dos dados.\n")];
+    let sem = rodar("sobrealegacao", AuditArgs { relatorio: vec!["r.md".into()], ..Default::default() }, &arquivos);
+    let pt = rodar("sobrealegacao", AuditArgs { relatorio: vec!["r.md".into()], idioma: s("pt"), ..Default::default() }, &arquivos);
+    assert_eq!(sem.1.json(), pt.1.json());
+}

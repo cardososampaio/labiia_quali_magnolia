@@ -43,7 +43,7 @@ import he from '../locales/he.json'
 import el from '../locales/el.json'
 import ja from '../locales/ja.json'
 import { applyLabiiaTerms } from '../labiia/terms'
-import { DEFAULT_LANGUAGE } from '../labiia/config'
+import { LANGUAGE_BEFORE_CHOICE, offeredSystemLanguage } from '../labiia/config'
 
 /** Every catalogue, by language id. Adding a language: see "Adding a
  *  language" in locales/GLOSSARY.md (the tests name anything missed). */
@@ -55,32 +55,26 @@ export type LanguagePreference = 'system' | LanguageId
 
 const isLanguageId = (v: unknown): v is LanguageId => (LANGUAGE_IDS as readonly unknown[]).includes(v)
 
-/** A saved preference. labiia_quali is written for Brazilian researchers,
- *  so with nothing saved (or something unknown) it opens in Brazilian
- *  Portuguese; "system" is kept when chosen. */
+/** A language as saved in the preferences file. labiia_quali: a file without
+ *  one was saved when the program always opened in Brazilian Portuguese, and
+ *  the interface doesn't change language on an update. A computer with no
+ *  preferences file yet follows its own language (savedLanguagePreference). */
 export function normaliseLanguagePreference(v: unknown): LanguagePreference {
-  return v === 'system' ? 'system' : isLanguageId(v) ? v : DEFAULT_LANGUAGE
+  return v === 'system' ? 'system' : isLanguageId(v) ? v : LANGUAGE_BEFORE_CHOICE
 }
 
-/** The language for a preference: the one chosen, or for "system" the first
- *  of the computer's languages Magnolia has, else English. A system
- *  language matches its own catalogue ("pt-BR"), else one in the same base
- *  language ("pt-PT" and "pt" get "pt-BR"; "es-MX" gets "es"). */
+/** The preference to start with, from the saved preferences (null when
+ *  there are none: the first launch on this computer). */
+export function savedLanguagePreference(prefs: { language?: unknown } | null | undefined): LanguagePreference {
+  return prefs ? normaliseLanguagePreference(prefs.language) : 'system'
+}
+
+/** The language for a preference: the one chosen, or for "system" the
+ *  computer's. labiia_quali: only a language its own screens are written in
+ *  (labiia/config.ts); the other catalogues hold Magnolia's texts alone and
+ *  would open half in English. */
 export function resolveLanguage(pref: LanguagePreference, systemLanguages: readonly string[]): LanguageId {
-  if (pref !== 'system') return pref
-  // Norwegian ("no") and Nynorsk ("nn") read the Bokmål catalogue, and
-  // Hebrew's old code ("iw") the Hebrew one.
-  const baseOf = (tag: string): string => {
-    const base = tag.toLowerCase().split(/[-_]/)[0]
-    return base === 'no' || base === 'nn' ? 'nb' : base === 'iw' ? 'he' : base
-  }
-  for (const tag of systemLanguages) {
-    const exact = LANGUAGE_IDS.find((id) => id.toLowerCase() === tag.toLowerCase().replace('_', '-'))
-    if (exact) return exact
-    const sameBase = LANGUAGE_IDS.find((id) => baseOf(id) === baseOf(tag))
-    if (sameBase) return sameBase
-  }
-  return 'en'
+  return pref === 'system' ? offeredSystemLanguage(systemLanguages) : pref
 }
 
 // Every value put into a message passes through this formatter (see
@@ -281,7 +275,7 @@ export async function initLanguage(): Promise<void> {
   let pref: LanguagePreference = 'system'
   try {
     const prefs = (await window.api.loadPreferences()) as { language?: unknown; digits?: unknown } | null
-    pref = normaliseLanguagePreference(prefs?.language)
+    pref = savedLanguagePreference(prefs)
     if (typeof prefs?.digits === 'string') digitsPref = prefs.digits
   } catch { /* defaults */ }
   try { systemLocale = await window.api.systemLocale() } catch { /* none */ }

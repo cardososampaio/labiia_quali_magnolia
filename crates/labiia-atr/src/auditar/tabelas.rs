@@ -1,6 +1,7 @@
 //! The `tabelas` subcommand: the genealogy of the themes (theme, codes,
 //! excerpts and their sources), in Markdown, made from the record alone.
 
+use super::idioma::{frase, idioma_de, Idioma};
 use super::registro::{carregar, conferir_estrutura, diff_temas, estado, g};
 use super::{required, AuditArgs, AuditOutcome};
 use crate::py::{iter_or_empty, lookup, py_str, truthy, Crash, BAD_VALUE};
@@ -18,7 +19,7 @@ fn join(values: &[Value]) -> Result<String, Crash> {
     Ok(parts.ok_or(BAD_VALUE)?.join(", "))
 }
 
-fn linhas(reg: &mut super::registro::Registro) -> Result<Vec<String>, Crash> {
+fn linhas(reg: &mut super::registro::Registro, idioma: Idioma) -> Result<Vec<String>, Crash> {
     conferir_estrutura(reg)?;
     let mut saida: Vec<String> = vec!["# Genealogia gerada do registro de evidências".into(), String::new()];
     saida.push(
@@ -59,9 +60,9 @@ fn linhas(reg: &mut super::registro::Registro) -> Result<Vec<String>, Crash> {
                         py_str(&codigo_id),
                         get_or_empty(codigo, "rotulo"),
                         py_str(&excerto_id),
-                        get_or_empty(excerto, "forma"),
+                        frase(idioma, &get_or_empty(excerto, "forma")),
                         get_or_empty(excerto, "fonte"),
-                        get_or_empty(excerto, "localizador"),
+                        frase(idioma, &get_or_empty(excerto, "localizador")),
                     ));
                 }
             }
@@ -91,7 +92,7 @@ fn linhas(reg: &mut super::registro::Registro) -> Result<Vec<String>, Crash> {
             saida.push(format!(
                 "| {codigo_id} | {} | {} | {destino} |",
                 get_or_empty(codigo, "rotulo"),
-                py_str(g(codigo, "estado")),
+                frase(idioma, &py_str(g(codigo, "estado"))),
             ));
         }
         saida.push(String::new());
@@ -110,7 +111,7 @@ fn linhas(reg: &mut super::registro::Registro) -> Result<Vec<String>, Crash> {
         }
         saida.push(String::new());
     }
-    Ok(saida)
+    Ok(saida.iter().map(|l| frase(idioma, l)).collect())
 }
 
 /// Exit code 0 when the tables are written; 2 when the record gave only
@@ -121,6 +122,6 @@ pub(super) fn tabelas(args: &AuditArgs, raiz: &Path) -> Result<AuditOutcome, Str
         Ok(reg) => reg,
         Err(json) => return Ok(AuditOutcome::printed(json)),
     };
-    let text = linhas(&mut reg)?.join("\n") + "\n";
+    let text = linhas(&mut reg, idioma_de(args))?.join("\n") + "\n";
     Ok(AuditOutcome { json: Value::String(text.clone()), exit_code: 0, output_text: Some(text) })
 }

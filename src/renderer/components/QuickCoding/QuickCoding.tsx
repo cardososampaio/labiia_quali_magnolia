@@ -2,15 +2,16 @@
  * Quick coding — code a selection without dragging.
  *
  * Selecting something in any document (text, a PDF or image region, video
- * transcript lines, survey answers) shows a small "apply code" bubble next to
- * the pointer. Clicking it opens the coding bar at the bottom of the window:
+ * transcript lines, survey answers) shows the coding bar at the bottom of the
+ * window. Nothing is drawn beside the selection, where the arrow that opens
+ * the selection menu is:
  *
  *   [position] [search code] [Code in…] [Last] [New] [New in vivo] [recent codes…]
  *
  * "Code in…" opens the code picker with every code in the project and "New"
  * opens the New Code dialog. The bar closes once a code is applied, and also
- * with ×, Esc, or when the selection goes away; selecting again brings the
- * bubble back for the next code. Dragging codes onto a selection and the
+ * with ×, Esc, or when the selection goes away; selecting again brings it
+ * back for the next code. Dragging codes onto a selection and the
  * Ctrl+number hotkeys keep working as before.
  *
  * Codes are applied through applyCodeToSelection, the same path the New Code
@@ -36,18 +37,16 @@ import {
   selectionText,
   type FlatCode
 } from '../../utils/apply-coding'
+import { selectionForgotten, takeForNewCode } from '../../labiia/current-text-selection'
 import { t } from '../../i18n'
-import { Icon, faChevronDown, faXmark, faPen, faPlus } from '../Icon'
+import { Icon, faXmark, faPen, faPlus } from '../Icon'
 import './QuickCoding.css'
 
 /** Recent-code shortcuts shown in the bar. */
 const BAR_SHORTCUTS = 5
-/** The bubble only follows a mouse release this recent; keyboard selections
- *  and programmatic ones don't pop a bubble at a stale spot. */
-const POINTER_FRESH_MS = 1500
 
 /** Stable identity for a selection, so a viewer re-publishing the same
- *  selection (e.g. after a click on the bar) doesn't reset the bubble. */
+ *  selection (e.g. after a click on the bar) doesn't reopen one that was closed. */
 function selectionKey(ps: PendingSelection): string {
   if (ps.kind === 'text') return `text:${ps.sourceGuid}:${ps.startCp}-${ps.endCp}`
   if (ps.kind === 'region') {
@@ -97,55 +96,32 @@ export function QuickCoding() {
   const recent = useRecentCodes(flat)
   const presets = useCodeColourPresets()
 
-  const [mode, setMode] = useState<'hidden' | 'bubble' | 'bar'>('hidden')
-  const [anchor, setAnchor] = useState<{ x: number; y: number } | null>(null)
+  const [open, setOpen] = useState(false)
   const [pickerOpen, setPickerOpen] = useState(false)
-  const lastPointer = useRef<{ x: number; y: number; at: number } | null>(null)
   const lastKey = useRef<string | null>(null)
-  const dismissedKey = useRef<string | null>(null)
-  const modeRef = useRef(mode)
-  modeRef.current = mode
-
-  // Remember where the mouse was released; selections are published on mouseup.
-  useEffect(() => {
-    const onUp = (e: MouseEvent): void => {
-      if (e.button === 0) lastPointer.current = { x: e.clientX, y: e.clientY, at: Date.now() }
-    }
-    window.addEventListener('mouseup', onUp, true)
-    return () => window.removeEventListener('mouseup', onUp, true)
-  }, [])
 
   // React to selections appearing, changing and going away.
   useEffect(() => {
     if (!selection) {
       lastKey.current = null
-      dismissedKey.current = null
-      setMode('hidden')
+      setOpen(false)
       setPickerOpen(false)
       return
     }
+    // Closed or just coded, the bar stays away until something else is selected.
     const key = selectionKey(selection)
     if (key === lastKey.current) return
     lastKey.current = key
-    // An open bar follows the new selection, ready for the next code.
-    if (modeRef.current === 'bar') return
-    const p = lastPointer.current
-    if (!p || Date.now() - p.at > POINTER_FRESH_MS || dismissedKey.current === key) {
-      setMode('hidden')
-      return
-    }
-    setAnchor({ x: p.x, y: p.y })
-    setMode('bubble')
+    setOpen(true)
   }, [selection])
 
   const close = useCallback(() => {
-    if (selection) dismissedKey.current = selectionKey(selection)
-    setMode('hidden')
+    setOpen(false)
     setPickerOpen(false)
-  }, [selection])
+  }, [])
 
   useEffect(() => {
-    if (mode === 'hidden') return
+    if (!open) return
     const onKey = (e: KeyboardEvent): void => {
       if (e.key !== 'Escape') return
       if (pickerOpen) setPickerOpen(false)
@@ -153,26 +129,24 @@ export function QuickCoding() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [mode, pickerOpen, close])
+  }, [open, pickerOpen, close])
 
   const apply = useCallback((code: Code) => {
     const ps = usePendingSelectionStore.getState().selection
     if (!ps) return
     if (lockedBy) { useProjectStore.getState().promptCheckoutConflict(); return }
     applyCodeToSelection(ps, code.guid)
-    // Done with this passage: the code now shows in the margin, and the
-    // bubble stays away until the user selects something else.
-    dismissedKey.current = selectionKey(ps)
-    setMode('hidden')
-    setPickerOpen(false)
-  }, [lockedBy])
+    close() // done with this passage: the code now shows in the margin
+  }, [lockedBy, close])
 
   /** Opens the New Code dialog; App applies the created code to the
    *  pending selection, as it does for the Code Browser's + button. */
   const openNewCodeDialog = useCallback(() => {
+    if (lockedBy) { useProjectStore.getState().promptCheckoutConflict(); return }
+    takeForNewCode(usePendingSelectionStore.getState().selection)
     close()
     useNewCodeTriggerStore.getState().request()
-  }, [close])
+  }, [close, lockedBy])
 
   /** Creates a code (optionally under a parent) and applies it. A code with
    *  the same name at the same level is reused instead of duplicated. */
@@ -191,23 +165,7 @@ export function QuickCoding() {
     if (created) apply(created)
   }, [apply, lockedBy, presets])
 
-  if (!selection || mode === 'hidden') return null
-
-  if (mode === 'bubble' && anchor) {
-    const left = Math.min(Math.max(8, anchor.x - 70), window.innerWidth - 190)
-    const top = anchor.y - 52 < 8 ? anchor.y + 18 : anchor.y - 52
-    return createPortal(
-      <div className="qc-bubble" style={{ left, top }} onMouseDown={keepSelection} onMouseUpCapture={(e) => e.stopPropagation()}>
-        <button className="qc-bubble-main" onClick={() => setMode('bar')}>
-          {t('labiia.quickCoding.applyCode')} <Icon icon={faChevronDown} style={{ fontSize: 10 }} />
-        </button>
-        <button className="secondary qc-bubble-close" aria-label={t('labiia.quickCoding.close')} title={t('labiia.quickCoding.close')} onClick={close}>
-          <Icon icon={faXmark} />
-        </button>
-      </div>,
-      document.body
-    )
-  }
+  if (!selection || !open) return null
 
   return createPortal(
     <CodingBar
@@ -254,6 +212,10 @@ function CodingBar({ selection, flat, recent, pickerOpen, setPickerOpen, onApply
     el.addEventListener('mouseup', stop)
     return () => el.removeEventListener('mouseup', stop)
   }, [])
+
+  // Typing in the bar takes the highlight out of the document. Once the bar
+  // closes, a passage that no longer looks selected is not selected.
+  useEffect(() => selectionForgotten, [])
 
   useEffect(() => setActive(0), [query])
 

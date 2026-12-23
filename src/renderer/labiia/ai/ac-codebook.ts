@@ -13,6 +13,9 @@
  *   asking for one answer per unit of the batch.
  */
 import systemText from './prompts/ac-sistema.md?raw'
+import systemEn from './prompts/ac-sistema.en.md?raw'
+import systemEs from './prompts/ac-sistema.es.md?raw'
+import type { AnalysisLanguage } from './analysis-language'
 import type { AnalysisInitData } from '../../models/types'
 import { codepointSlice } from '../../utils/unicode'
 
@@ -105,13 +108,20 @@ function oneLine(text: string): string {
   return text.replace(/\s+/g, ' ').trim()
 }
 
+const SYSTEM: Record<AnalysisLanguage, string> = { pt: systemText, es: systemEs, en: systemEn }
+const EXAMPLES: Record<AnalysisLanguage, { positive: string; negative: string }> = {
+  pt: { positive: 'Exemplos positivos:', negative: 'Exemplos negativos:' },
+  es: { positive: 'Ejemplos positivos:', negative: 'Ejemplos negativos:' },
+  en: { positive: 'Positive examples:', negative: 'Negative examples:' }
+}
+
 /** The `CATEGORIAS:` list: `- K1, <nome>: <definição>` with its examples. */
-export function categoryList(categories: AcCategory[]): string {
+export function categoryList(categories: AcCategory[], language: AnalysisLanguage = 'pt'): string {
   return categories
     .map((c) => {
       const lines = [`- ${c.ref}, ${oneLine(c.name)}: ${oneLine(c.definition)}`]
-      if (c.examplesPos.length) lines.push('  Exemplos positivos:', ...c.examplesPos.map((e) => `    - "${oneLine(e)}"`))
-      if (c.examplesNeg.length) lines.push('  Exemplos negativos:', ...c.examplesNeg.map((e) => `    - "${oneLine(e)}"`))
+      if (c.examplesPos.length) lines.push(`  ${EXAMPLES[language].positive}`, ...c.examplesPos.map((e) => `    - "${oneLine(e)}"`))
+      if (c.examplesNeg.length) lines.push(`  ${EXAMPLES[language].negative}`, ...c.examplesNeg.map((e) => `    - "${oneLine(e)}"`))
       return lines.join('\n')
     })
     .join('\n')
@@ -121,8 +131,8 @@ const RULE = /<!-- regra-(unica|multipla) -->([\s\S]*?)<!-- fim -->\n?/g
 
 /** The system prompt. With no categories (the AI mode, before its
  *  codebook exists) the list stays as `AC_CATEGORIES_SLOT`. */
-export function acSystem(categories: AcCategory[], multilabel: boolean, question: string): string {
-  const text = systemText.replace(/\r\n?/g, '\n')
+export function acSystem(categories: AcCategory[], multilabel: boolean, question: string, language: AnalysisLanguage = 'pt'): string {
+  const text = SYSTEM[language].replace(/\r\n?/g, '\n')
   const rules: Record<string, string> = {}
   for (const m of text.matchAll(RULE)) rules[m[1]] = m[2].trim()
   const slots: Record<string, string> = {
@@ -130,7 +140,7 @@ export function acSystem(categories: AcCategory[], multilabel: boolean, question
     // mode's `{{CATEGORIAS}}` later, and must find only the real slot.
     PERGUNTA: oneLine(question).replace(/\{\{/g, '{ {').replace(/\}\}/g, '} }'),
     REGRA: rules[multilabel ? 'multipla' : 'unica'],
-    CATEGORIAS: categories.length ? categoryList(categories) : AC_CATEGORIES_SLOT
+    CATEGORIAS: categories.length ? categoryList(categories, language) : AC_CATEGORIES_SLOT
   }
   // One pass over the template: filled text is never searched for slots.
   return text

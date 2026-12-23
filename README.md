@@ -1,7 +1,7 @@
 # labiia_quali
 
-Software livre de análise de dados qualitativos (QDA) para pesquisadores
-brasileiros, construído sobre o [Magnolia](https://github.com/caledavis/Magnolia),
+Software livre de análise de dados qualitativos (QDA) em português,
+espanhol e inglês, construído sobre o [Magnolia](https://github.com/caledavis/Magnolia),
 de Cale Davis. O README original do Magnolia, com a descrição completa dos
 recursos herdados, está em [README.magnolia.md](README.magnolia.md).
 
@@ -14,9 +14,12 @@ codificação do material. Clique na miniatura para assistir no YouTube.
 
 ## O que muda em relação ao Magnolia
 
-- **Interface em português brasileiro**, com opção de inglês em
-  Preferências → Geral → Idioma, e os termos Características e Atributos no
-  lugar de Etiquetas e Categorias.
+- **Interface em português do Brasil, espanhol e inglês.** O programa abre no
+  idioma do computador (em inglês, se não for nenhum dos três), e a troca fica
+  em Preferências → Geral → Idioma. Os termos Características e Atributos
+  ficam no lugar de Etiquetas e Categorias.
+- **Análises com IA** (temática e de conteúdo) nos três idiomas, e conexão com
+  o Claude Desktop, o ChatGPT e o Codex numa tela só.
 - **Contagem de palavras em português**: vem do Magnolia 2.1, que lê
   palavras acentuadas inteiras e traz uma lista de palavras vazias em
   português, editável na ferramenta Frequência de palavras. Números e datas
@@ -30,8 +33,9 @@ codificação do material. Clique na miniatura para assistir no YouTube.
   por", na Matriz de síntese, em Relatórios e no Mapa de relações.
 - **Visual Windows**: faixa de opções com cores por família de ação, botão
   Iniciar, barra de status e tema Windows claro ou escuro.
-- **Fechar pergunta antes**: fechar a janela do projeto pergunta se deve
-  encerrar o programa; o projeto é salvo automaticamente.
+- **Fechar pergunta antes**: com mudanças, o programa pergunta se deve salvar.
+  Com Não, o projeto volta ao último salvamento feito pela pessoa.
+- **Desfazer a última codificação** de cada código, no botão direito.
 - **Atualização automática desligada**: o atualizador herdado instalaria
   versões do Magnolia por cima do labiia_quali. Ele volta a ser ligado quando
   o labiia_quali tiver um canal de lançamentos próprio.
@@ -203,7 +207,8 @@ compatíveis listadas no anexo da EUPL, com o código-fonte disponível e
 mantendo os avisos de autoria e licença do Magnolia. A escolha final da
 licença de lançamento ainda está em aberto. As análises léxicas vêm do
 labiia_lex (GPL-3.0 ou posterior) e incluem obras com licenças próprias
-(scripts e dicionários do IRaMuTeQ sob GPL, YAKE sob LGPL-3.0, OpLexicon),
+(scripts e dicionários do IRaMuTeQ sob GPL, YAKE sob LGPL-3.0, ElhPolar sob
+LGPLLR, OpLexicon),
 listadas em [resources/lexical/README.md](resources/lexical/README.md). O
 léxico de emoções NRC, usado pelo pacote R syuzhet no teste Emoções, é livre
 para pesquisa e ensino; o uso comercial exige licença do National Research

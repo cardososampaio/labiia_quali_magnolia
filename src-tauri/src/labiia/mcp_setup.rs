@@ -1,7 +1,7 @@
 //! labiia_quali's side of the AI-app connector (`mcp.rs`):
 //!
 //! - whether Claude Desktop's settings start *this* program's connector, so
-//!   Preferences can tell an entry that works from one left by another copy
+//!   the AI Assistance tab can tell an entry that works from one left by another copy
 //!   of the program (a development build, a moved or removed installation);
 //! - adding or removing that entry without losing anything else in the
 //!   file: an unreadable file is left as it is, a copy is kept before any
@@ -16,21 +16,21 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
 /// The arguments that start the connector.
-const ARGS: [&str; 1] = ["--mcp"];
+pub(super) const ARGS: [&str; 1] = ["--mcp"];
 
-/// The copy of Claude Desktop's settings kept before labiia_quali changes
-/// them, beside the file.
-const BACKUP_SUFFIX: &str = "before-labiia_quali";
+/// The copy of an AI app's settings kept before labiia_quali changes them,
+/// beside the file.
+pub(super) const BACKUP_SUFFIX: &str = "before-labiia_quali";
 
-/// What Claude Desktop's settings say about labiia_quali.
+/// What an AI app's settings say about labiia_quali.
 #[derive(Serialize, Debug, PartialEq, Eq, Clone, Copy)]
 #[serde(rename_all = "camelCase")]
 pub enum Registration {
-    /// Claude Desktop's settings folder is not on this computer.
-    NoClaude,
+    /// The app's settings folder is not on this computer.
+    NotInstalled,
     /// The settings could not be read (permission, antivirus).
     Unreadable,
-    /// The settings are not valid JSON; labiia_quali does not touch them.
+    /// The settings are not valid; labiia_quali does not touch them.
     BadSettings,
     /// No labiia_quali entry.
     Missing,
@@ -38,13 +38,25 @@ pub enum Registration {
     Current,
     /// The entry starts another copy of labiia_quali that exists.
     OtherProgram,
-    /// The entry starts a program that is no longer there, so Claude
-    /// Desktop cannot start the connector.
+    /// The entry starts a program that is no longer there, so the app
+    /// cannot start the connector.
     ProgramMissing,
+    /// The entry is right, but the person turned it off in the app.
+    TurnedOff,
+}
+
+/// The state of an entry that is there: `starts` says whether it starts
+/// this program's connector, `command` is the program it names.
+pub(super) fn registration_of(starts: bool, command: Option<&str>) -> Registration {
+    match command {
+        _ if starts => Registration::Current,
+        Some(c) if Path::new(c).is_file() => Registration::OtherProgram,
+        _ => Registration::ProgramMissing,
+    }
 }
 
 /// Whether two program paths name the same file. Windows paths ignore case.
-fn same_program(a: &str, b: &str) -> bool {
+pub(super) fn same_program(a: &str, b: &str) -> bool {
     let norm = |s: &str| s.replace('/', "\\");
     if cfg!(windows) { norm(a).eq_ignore_ascii_case(&norm(b)) } else { a == b }
 }
@@ -60,57 +72,70 @@ fn starts(entry: &Value, program: &str) -> bool {
 
 /// Reads the settings. `Ok(None)` when the file does not exist yet.
 fn read_settings(path: &Path) -> Result<Option<(Vec<u8>, Value)>, Registration> {
-    let bytes = match std::fs::read(path) {
-        Ok(b) => b,
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
-        Err(_) => return Err(Registration::Unreadable),
-    };
-    let text = String::from_utf8_lossy(&bytes);
+    match std::fs::read(path) {
+        Ok(bytes) => parse(&bytes).map(|v| Some((bytes, v))),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(_) => Err(Registration::Unreadable),
+    }
+}
+
+fn parse(bytes: &[u8]) -> Result<Value, Registration> {
+    let text = String::from_utf8_lossy(bytes);
     let value = if text.trim().is_empty() { json!({}) } else { serde_json::from_str(&text).map_err(|_| Registration::BadSettings)? };
     let servers_ok = value.get("mcpServers").is_none_or(Value::is_object);
     if !value.is_object() || !servers_ok {
         return Err(Registration::BadSettings);
     }
-    Ok(Some((bytes, value)))
+    Ok(value)
 }
 
 /// What the settings at `path` (Claude Desktop's, if it has a folder) say
 /// about the connector of `program`.
 pub fn registration(path: Option<&Path>, program: &str) -> Registration {
-    let Some(path) = path.filter(|p| p.parent().is_some_and(Path::is_dir)) else { return Registration::NoClaude };
+    let Some(path) = path.filter(|p| p.parent().is_some_and(Path::is_dir)) else { return Registration::NotInstalled };
     let config = match read_settings(path) {
         Ok(Some((_, v))) => v,
         Ok(None) => return Registration::Missing,
         Err(state) => return state,
     };
     let Some(entry) = entry_of(&config).filter(|e| e.is_object()) else { return Registration::Missing };
-    if starts(entry, program) {
-        return Registration::Current;
-    }
-    match entry["command"].as_str() {
-        Some(c) if Path::new(c).is_file() => Registration::OtherProgram,
-        _ => Registration::ProgramMissing,
-    }
+    registration_of(starts(entry, program), entry["command"].as_str())
 }
 
-fn with_suffix(path: &Path, suffix: &str) -> PathBuf {
+pub(super) fn with_suffix(path: &Path, suffix: &str) -> PathBuf {
     let mut name = path.file_name().unwrap_or_default().to_os_string();
     name.push(".");
     name.push(suffix);
     path.with_file_name(name)
 }
 
-/// Writes `config` over `path` in one step, after keeping a copy of
-/// `original`, and only if nobody changed the file since it was read.
-/// Read back afterwards; if it does not hold what was meant, the original
-/// is put back.
 fn replace_settings(path: &Path, original: Option<&[u8]>, config: &Value, holds: impl Fn(&Value) -> bool) -> Result<(), String> {
+    let text = serde_json::to_string_pretty(config).map_err(|_| "writeFailed".to_string())?;
+    replace_file(path, original, &text, |bytes| parse(bytes).is_ok_and(|v| holds(&v)))
+}
+
+/// Writes `text` over an AI app's settings at `path` in one step, after
+/// keeping a copy of `original`, and only if nobody changed the file since
+/// it was read. Read back afterwards; if it does not hold what was meant,
+/// the original is put back.
+pub(super) fn replace_file(path: &Path, original: Option<&[u8]>, text: &str, holds: impl Fn(&[u8]) -> bool) -> Result<(), String> {
+    // These settings can hold other services' keys: a copy is as closed to
+    // other people on the computer as the file itself.
+    let same_access = |copy: &Path| {
+        #[cfg(unix)]
+        if let Ok(m) = std::fs::metadata(path) {
+            let _ = std::fs::set_permissions(copy, m.permissions());
+        }
+        #[cfg(not(unix))]
+        let _ = copy;
+    };
     if let Some(bytes) = original {
         // Reconnecting or removing the connector must preserve the first settings.
         use std::io::{ErrorKind, Write};
         let backup = with_suffix(path, BACKUP_SUFFIX);
         match std::fs::File::create_new(&backup) {
             Ok(mut file) => {
+                same_access(&backup);
                 if file.write_all(bytes).and_then(|_| file.sync_all()).is_err() {
                     drop(file);
                     let _ = std::fs::remove_file(backup);
@@ -121,11 +146,11 @@ fn replace_settings(path: &Path, original: Option<&[u8]>, config: &Value, holds:
             Err(_) => return Err("backupFailed".into()),
         }
     }
-    let text = serde_json::to_string_pretty(config).map_err(|_| "writeFailed".to_string())?;
     let tmp = with_suffix(path, "labiia_quali-tmp");
     let write = || -> std::io::Result<()> {
         use std::io::Write;
         let mut f = std::fs::File::create(&tmp)?;
+        same_access(&tmp);
         f.write_all(text.as_bytes())?;
         f.sync_all()
     };
@@ -133,7 +158,7 @@ fn replace_settings(path: &Path, original: Option<&[u8]>, config: &Value, holds:
         let _ = std::fs::remove_file(&tmp);
         return Err("writeFailed".into());
     }
-    // Claude Desktop may have saved its own settings meanwhile: theirs win.
+    // The app may have saved its own settings meanwhile: theirs win.
     let now = std::fs::read(path).ok();
     if now.as_deref() != original {
         let _ = std::fs::remove_file(&tmp);
@@ -143,8 +168,8 @@ fn replace_settings(path: &Path, original: Option<&[u8]>, config: &Value, holds:
         let _ = std::fs::remove_file(&tmp);
         return Err("writeFailed".into());
     }
-    match read_settings(path) {
-        Ok(Some((_, v))) if holds(&v) => Ok(()),
+    match std::fs::read(path) {
+        Ok(bytes) if holds(&bytes) => Ok(()),
         _ => {
             match original {
                 Some(bytes) => {
@@ -161,13 +186,13 @@ fn replace_settings(path: &Path, original: Option<&[u8]>, config: &Value, holds:
 
 fn settings_for_change(path: &Path) -> Result<(Option<Vec<u8>>, Value), String> {
     if !path.parent().is_some_and(Path::is_dir) {
-        return Err("noClaudeDesktop".into());
+        return Err("notInstalled".into());
     }
     match read_settings(path) {
         Ok(Some((bytes, v))) => Ok((Some(bytes), v)),
         Ok(None) => Ok((None, json!({}))),
-        Err(Registration::Unreadable) => Err("unreadableClaudeSettings".into()),
-        Err(_) => Err("badClaudeSettings".into()),
+        Err(Registration::Unreadable) => Err("unreadableSettings".into()),
+        Err(_) => Err("badSettings".into()),
     }
 }
 
@@ -257,12 +282,15 @@ pub struct McpStatus {
     pub same_folder: bool,
     pub endpoint_found: bool,
     pub reachable: bool,
-    pub registration: Registration,
+    /// Claude Desktop's settings.
+    pub claude: Registration,
+    /// The settings ChatGPT for desktop and Codex share.
+    pub codex: Registration,
     pub dev_build: bool,
     pub last_app_call: Option<String>,
 }
 
-pub fn status(listening: bool, app_dir: &Path, connector_dir: Option<&Path>, claude: Option<&Path>, program: &str) -> McpStatus {
+pub fn status(listening: bool, app_dir: &Path, connector_dir: Option<&Path>, claude: Registration, codex: Registration) -> McpStatus {
     let enabled = crate::storage::load_preferences().get("aiAppsEnabled") == Some(&Value::Bool(true));
     let same_folder = connector_dir.is_some_and(|d| d == app_dir);
     let port = connector_dir.and_then(endpoint_port);
@@ -274,39 +302,39 @@ pub fn status(listening: bool, app_dir: &Path, connector_dir: Option<&Path>, cla
         same_folder,
         endpoint_found: port.is_some(),
         reachable: port.is_some_and(answers),
-        registration: registration(claude, program),
+        claude,
+        codex,
         dev_build: cfg!(debug_assertions),
         last_app_call: s.last_app_call.clone(),
     }
 }
 
-/// Claude Desktop's settings and this program's connector command.
-fn claude_and_program() -> Result<(PathBuf, String), String> {
-    let path = crate::mcp::claude_desktop_config().ok_or("noClaudeDesktop")?;
-    Ok((path, crate::mcp::connector_command()?))
-}
-
-/// Preferences → "Add to Claude Desktop". A development build does not
-/// register itself: its program is replaced or removed with each build, and
-/// an entry pointing at it leaves Claude Desktop unable to start the
-/// connector once it is gone.
-pub fn add_to_claude_desktop() -> Result<&'static str, String> {
+/// This program, to put in an AI app's settings. A development build does
+/// not register itself: its program is replaced or removed with each build,
+/// and an entry pointing at it leaves the app unable to start the connector
+/// once it is gone.
+pub(super) fn connector_program() -> Result<String, String> {
     if cfg!(debug_assertions) {
         return Err("devBuild".into());
     }
-    let (path, program) = claude_and_program()?;
-    register(&path, &program)
+    crate::mcp::connector_command()
 }
 
-/// Preferences → "Remove from Claude Desktop": takes out only labiia_quali's entry.
+/// AI Assistance → Claude Desktop → Connect.
+pub fn add_to_claude_desktop() -> Result<&'static str, String> {
+    let program = connector_program()?;
+    register(&crate::mcp::claude_desktop_config().ok_or("notInstalled")?, &program)
+}
+
+/// AI Assistance → Claude Desktop → Remove: takes out only labiia_quali's entry.
 #[tauri::command]
 pub async fn mcp_remove_from_claude_desktop() -> Result<String, String> {
-    let path = crate::mcp::claude_desktop_config().ok_or("noClaudeDesktop")?;
+    let path = crate::mcp::claude_desktop_config().ok_or("notInstalled")?;
     unregister(&path).map(str::to_string)
 }
 
-/// Preferences → AI Assistance: each step of the connection the program can
-/// check by itself.
+/// The AI Assistance tab: each step of the connection the program can check
+/// by itself.
 #[tauri::command]
 pub async fn mcp_status() -> Result<McpStatus, String> {
     let claude = crate::mcp::claude_desktop_config();
@@ -316,8 +344,8 @@ pub async fn mcp_status() -> Result<McpStatus, String> {
         crate::mcp::is_listening(),
         crate::storage::user_data_dir(),
         connector_dir.as_deref(),
-        claude.as_deref(),
-        &program,
+        registration(claude.as_deref(), &program),
+        super::mcp_codex::registration(super::mcp_codex::config_file().as_deref(), &program),
     ))
 }
 
@@ -376,7 +404,7 @@ pub fn log_call(name: &str, answer: &Value, took: std::time::Duration) {
 /// not tidy up when it quit, or it stopped listening.
 pub fn stale_address() -> Value {
     json!({
-        "content": "labiia_quali isn't running: the address it left is out of date (it may have closed without tidying up). Ask the user to open labiia_quali and their project; if it is already open, to turn AI apps off and on again in its Preferences (Preferências → Assistência de IA), then try again.",
+        "content": "labiia_quali isn't running: the address it left is out of date (it may have closed without tidying up). Ask the user to open labiia_quali and their project; if it is already open, to turn AI apps off and on again in its AI Assistance tab (Assistência de IA in Portuguese, Asistencia de IA in Spanish), then try again.",
         "isError": true
     })
 }
@@ -393,8 +421,35 @@ pub fn explain_refusal(answer: Value) -> Value {
     answer
 }
 
+/// A folder for an app's settings, and a program in a folder with a space
+/// and an accent in its name.
+#[cfg(test)]
+pub(super) mod test_support {
+    use std::path::{Path, PathBuf};
+
+    pub struct Dir(pub PathBuf);
+    impl Drop for Dir {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+    pub fn temp(file: &str) -> (Dir, PathBuf) {
+        let dir = std::env::temp_dir().join(format!("labiia-mcp-setup-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let file = dir.join(file);
+        (Dir(dir), file)
+    }
+    pub fn program_in(dir: &Path) -> String {
+        let exe = dir.join("Programas com acento é espaço").join("labiia_quali.exe");
+        std::fs::create_dir_all(exe.parent().unwrap()).unwrap();
+        std::fs::write(&exe, b"").unwrap();
+        exe.to_string_lossy().into_owned()
+    }
+}
+
 #[cfg(test)]
 mod tests {
+    use super::test_support::program_in;
     use super::*;
 
     #[test]
@@ -416,31 +471,16 @@ mod tests {
         assert_eq!(explain_refusal(json!({ "content": "Refused.", "isError": false }))["content"], "Refused.");
     }
 
-    struct Dir(PathBuf);
-    impl Drop for Dir {
-        fn drop(&mut self) {
-            let _ = std::fs::remove_dir_all(&self.0);
-        }
-    }
-    fn temp() -> (Dir, PathBuf) {
-        let dir = std::env::temp_dir().join(format!("labiia-mcp-setup-{}", uuid::Uuid::new_v4()));
-        std::fs::create_dir_all(&dir).unwrap();
-        let file = dir.join("claude_desktop_config.json");
-        (Dir(dir), file)
-    }
-    fn program_in(dir: &Path) -> String {
-        let exe = dir.join("Programas com acento é espaço").join("labiia_quali.exe");
-        std::fs::create_dir_all(exe.parent().unwrap()).unwrap();
-        std::fs::write(&exe, b"").unwrap();
-        exe.to_string_lossy().into_owned()
+    fn temp() -> (test_support::Dir, PathBuf) {
+        test_support::temp("claude_desktop_config.json")
     }
 
     #[test]
     fn an_entry_for_a_program_that_is_gone_is_told_apart_from_one_that_works() {
         let (d, file) = temp();
         let me = program_in(&d.0);
-        assert_eq!(registration(None, &me), Registration::NoClaude);
-        assert_eq!(registration(Some(&d.0.join("nada").join("x.json")), &me), Registration::NoClaude);
+        assert_eq!(registration(None, &me), Registration::NotInstalled);
+        assert_eq!(registration(Some(&d.0.join("nada").join("x.json")), &me), Registration::NotInstalled);
         assert_eq!(registration(Some(&file), &me), Registration::Missing);
 
         let gone = d.0.join("target-live").join("debug").join("magnolia.exe");
@@ -515,12 +555,12 @@ mod tests {
         let me = program_in(&d.0);
         for broken in ["{ \"mcpServers\": ", "[1, 2]", "{\"mcpServers\": [\"não é objeto\"]}"] {
             std::fs::write(&file, broken).unwrap();
-            assert_eq!(register(&file, &me), Err("badClaudeSettings".to_string()));
-            assert_eq!(unregister(&file), Err("badClaudeSettings".to_string()));
+            assert_eq!(register(&file, &me), Err("badSettings".to_string()));
+            assert_eq!(unregister(&file), Err("badSettings".to_string()));
             assert_eq!(std::fs::read_to_string(&file).unwrap(), broken);
         }
         assert!(!with_suffix(&file, BACKUP_SUFFIX).exists());
-        assert_eq!(register(&d.0.join("sem-pasta").join("c.json"), &me), Err("noClaudeDesktop".to_string()));
+        assert_eq!(register(&d.0.join("sem-pasta").join("c.json"), &me), Err("notInstalled".to_string()));
     }
 
     #[test]

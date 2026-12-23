@@ -43,6 +43,9 @@ export interface RunSpec {
    *  choices in `atr`; `2` in analyses created before it. Mirrors
    *  `RunSpec.atrFlow` in src/helper/ai/run.ts. */
   atrFlow?: 2 | 3
+  /** The language the analysis was created in; none is Portuguese. Mirrors
+   *  `RunSpec.language` in src/helper/ai/run.ts. */
+  language?: 'es' | 'en'
   atr?: { question: string; depth: 'essencial' | 'aprofundada'; source: 'documents' | 'codes'; context?: string }
 }
 

@@ -11,7 +11,7 @@
   <nav class="lateral" aria-label="Páginas do manual">
     <div class="marca">
       <strong>labiia_quali — Manual</strong>
-      <span>Versão 0.4.3 · Windows e Mac</span>
+      <span>Versão 0.5.0 · Windows e Mac</span>
     </div>
     <ul>
       <li><a href="index.html">Início</a></li>
@@ -115,20 +115,20 @@
 
       <div class="cuidado">
         <strong>Word antigo (.doc) não entra</strong>
-        <p>Arquivos <code>.doc</code> do Word antigo não entram. O programa avisa que não conseguiu abrir o arquivo e pede para salvá-lo como <code>.docx</code>. Abra o arquivo no Word ou no LibreOffice, use <strong>Salvar como</strong> e escolha o formato <code>.docx</code>. Depois importe a versão nova.</p>
+        <p>Arquivos <code>.doc</code> do Word antigo não entram. O programa avisa que o formato não é compatível e pede para salvá-lo como <code>.docx</code>. Abra o arquivo no Word ou no LibreOffice, use <strong>Salvar como</strong> e escolha o formato <code>.docx</code>. Depois importe a versão nova.</p>
       </div>
 
       <div class="dica">
         <strong>Pastas e arquivos sem extensão</strong>
-        <p>Você não pode importar uma pasta inteira. Abra a pasta e arraste os arquivos de dentro dela. Arquivos sem extensão também são recusados. Se o tipo não for aceito, o programa avisa com a frase <em>O labiia_quali não importa arquivos .ext</em>, trocando <em>ext</em> pela extensão do arquivo.</p>
+        <p>Você não pode importar uma pasta inteira. Abra a pasta e arraste os arquivos de dentro dela. Arquivos sem extensão também são recusados. Se o tipo não for aceito, o programa avisa com a frase <em>O labiia_quali não pode importar arquivos .ext</em>, trocando <em>ext</em> pela extensão do arquivo.</p>
       </div>
 
       <h2>Importar fontes</h2>
       <p>Você pode importar quantos arquivos quiser de uma vez. Há três caminhos, todos com o mesmo resultado:</p>
       <ul>
-        <li>Botão <span class="botao-ui f-fontes">+</span> no cabeçalho do painel <strong>Documentos</strong> (a dica do botão mostra <em>Importar fontes</em>).</li>
+        <li>Botão <span class="botao-ui f-fontes">+</span> no cabeçalho do painel <strong>Documentos</strong> (a dica do botão mostra <em>Importar documentos</em>).</li>
         <li>Aba <strong>Início</strong> e botão <span class="botao-ui f-fontes">Importar</span>.</li>
-        <li>Menu <strong>Iniciar</strong> e opção <strong>Importar fontes…</strong>. Também existe <strong>Arquivo</strong> &gt; <strong>Importar documento…</strong>.</li>
+        <li>Menu <strong>Iniciar</strong> e opção <strong>Importar fontes…</strong>.</li>
       </ul>
 
       <ol class="passos">
@@ -146,7 +146,7 @@
         </li>
         <li>
           <strong>Confira a lista</strong>
-          <p>Enquanto importa, uma janela mostra cada documento e o que está acontecendo com ele (na fila, lendo, convertendo para PDF, lendo o texto). Ela fecha sozinha quando tudo entra. Se algum arquivo não entrar, a janela fica aberta e explica o motivo, com o que tentar. Os arquivos importados aparecem no painel <strong>Documentos</strong>, cada um com a cor do seu tipo.</p>
+          <p>Enquanto importa, uma janela mostra cada documento e o que está acontecendo com ele (aguardando, lendo, convertendo para PDF, lendo o texto). Ela fecha sozinha quando tudo entra. Se algum arquivo não entrar, a janela fica aberta e explica o motivo, com o que tentar. Os arquivos importados aparecem no painel <strong>Documentos</strong>, cada um com a cor do seu tipo.</p>
         </li>
       </ol>
 
@@ -189,8 +189,8 @@
 
       <h3>Pastas e cadernos</h3>
       <ul>
-        <li><span class="botao-ui f-fontes">Criar nova pasta</span> (ícone de pasta com +) cria uma pasta. Use o menu da pasta para criar uma subpasta.</li>
-        <li><span class="botao-ui f-fontes">Criar caderno</span> (ícone de caderno com lápis) cria um caderno. O caderno guarda apenas <strong>notas</strong> escritas no programa. Veja <a href="#notas">Notas e memos</a>.</li>
+        <li><span class="botao-ui f-fontes">Criar uma pasta</span> (ícone de pasta com +) cria uma pasta. Use o menu da pasta para criar uma subpasta.</li>
+        <li><span class="botao-ui f-fontes">Criar um caderno</span> (ícone de caderno com lápis) cria um caderno. O caderno guarda apenas <strong>notas</strong> escritas no programa. Veja <a href="#notas">Notas e memos</a>.</li>
         <li>Clique numa pasta para abrir ou fechar. A seta à esquerda mostra se ela está aberta.</li>
       </ul>
 
@@ -205,7 +205,7 @@
         </li>
         <li>
           <strong>Mover para uma pasta</strong>
-          <p>Arraste o documento sobre a pasta de destino. Também é possível clicar com o botão direito e escolher <strong>Mover para pasta</strong>. Para levar algo de volta à raiz, use <strong>Mover para a raiz</strong>.</p>
+          <p>Arraste o documento sobre a pasta de destino. Também é possível clicar com o botão direito e escolher <strong>Mover para a pasta</strong>. Para levar algo de volta à raiz, use <strong>Mover para a raiz</strong>.</p>
         </li>
         <li>
           <strong>Mover várias fontes de uma vez</strong>
@@ -222,13 +222,16 @@
 
       <div class="atencao">
         <strong>Remover documento não pede confirmação</strong>
-        <p>Ao escolher <strong>Remover documento</strong>, o documento sai do projeto na hora, sem janela de confirmação. Os memos e as citações ligados a ele também são apagados. Não há desfazer nesta ação. Antes de remover, confira a seleção. Se estiver em dúvida, copie o arquivo original para outro lugar antes.</p>
+        <p>Ao escolher <strong>Remover documento</strong>, o documento sai do projeto na hora, sem janela de confirmação. Se foi sem querer, pressione <kbd>Ctrl</kbd> + <kbd>Z</kbd> logo em seguida: o documento volta com o texto, as codificações e as citações. Os <strong>memos</strong> ligados a ele não voltam. Antes de remover um documento com memos, confira a seleção.</p>
       </div>
 
       <div class="dica">
         <strong>Excluir pasta não apaga os documentos</strong>
         <p>Quando você exclui uma pasta, os documentos que estavam dentro dela voltam para a raiz. Só a pasta some. Pastas com notas (cadernos) pedem confirmação antes de apagar as notas.</p>
       </div>
+
+      <h3>Informar de onde vem um documento</h3>
+      <p>Clique com o botão direito no documento e escolha <strong>Editar localização…</strong>. Busque um endereço ou lugar, ou clique no mapa. Depois, você pode escolher documentos pelo lugar na <a href="analises.html">Consulta</a> e ver os resultados num mapa. O mapa e a busca de lugares precisam de internet. O lugar buscado ou clicado é consultado no OpenStreetMap, um serviço externo.</p>
 
       <h3>Ícones coloridos por tipo</h3>
       <p>Cada item tem uma cor que mostra o tipo. Assim você vê o tipo sem abrir o documento.</p>
@@ -258,22 +261,22 @@
       <p>Um documento com características mostra um pequeno chip com o número delas. Passe o mouse sobre o chip para ver os nomes. Clique nele para abrir o menu de características do documento.</p>
 
       <h2>Ler cada tipo</h2>
-      <p>Para abrir um documento, dê <strong>duplo clique</strong> nele. Ele abre numa aba na área principal. Você também pode clicar com o botão direito e escolher <strong>Exibir</strong>. Abas podem ser fechadas com o X.</p>
+      <p>Para abrir um documento, dê <strong>duplo clique</strong> nele. Ele abre numa aba na área principal. Você também pode clicar com o botão direito e escolher <strong>Ver</strong>. Abas podem ser fechadas com o X.</p>
 
-      <h3>Texto, Markdown, Word, RTF e OpenDocument</h3>
-      <p>O texto aparece para leitura. Para marcar um trecho, selecione-o com o mouse. Aparece o balão <span class="botao-ui f-codificacao">Aplicar código</span>, e você também pode clicar com o botão direito na seleção para adicionar um memo ou uma citação.</p>
+      <h3>Texto e Markdown</h3>
+      <p>O texto aparece para leitura. Para marcar um trecho, selecione-o com o mouse. No fim da seleção aparece uma seta azul: ela abre o menu para aplicar um código, guardar uma citação ou escrever um memo. Clicar com o botão direito na seleção abre o mesmo menu.</p>
       <div class="cuidado">
         <strong>O texto importado não se edita</strong>
         <p>O texto de uma fonte importada é só para leitura. Se precisar corrigir o arquivo, faça a correção no arquivo original, remova a fonte e importe a versão corrigida. As notas, que você escreve no programa, podem ser editadas normalmente.</p>
       </div>
 
-      <h3>PDF</h3>
-      <p>O PDF mostra as páginas, com rolagem. Na barra no topo, há dois modos de seleção:</p>
+      <h3>PDF, Word, RTF e OpenDocument</h3>
+      <p>As páginas do documento aparecem com rolagem. Arquivos de Word, RTF e OpenDocument abrem do mesmo jeito, porque o programa os converte para PDF ao importar. Na barra no topo, há dois modos de seleção:</p>
       <ul>
         <li><strong>Seleção de texto</strong> (padrão): você seleciona palavras e frases com o mouse, como num texto comum.</li>
-        <li><strong>Seleção de área</strong>: você desenha um retângulo sobre a página. Use quando o trecho é uma tabela, uma figura ou uma área do desenho da página.</li>
+        <li><strong>Seleção de caixa</strong>: você desenha um retângulo sobre a página. Use quando o trecho é uma tabela, uma figura ou uma área do desenho da página.</li>
       </ul>
-      <p>Para ampliar ou reduzir, use os botões <strong>Aumentar zoom</strong>, <strong>Diminuir zoom</strong>, <strong>Voltar para 100%</strong> e <strong>Ajustar à tela</strong>. Enquanto o arquivo carrega, aparece a mensagem <em>Carregando PDF...</em>. Se o arquivo original tiver sumido do projeto, aparece <em>Arquivo PDF indisponível</em>.</p>
+      <p>Para ampliar ou reduzir, use os botões <strong>Aumentar zoom</strong>, <strong>Diminuir zoom</strong>, <strong>Redefinir para 100%</strong> e <strong>Ajustar à janela</strong>. Enquanto o arquivo carrega, aparece a mensagem <em>Carregando o PDF...</em>. Se o arquivo original tiver sumido do projeto, aparece <em>Arquivo PDF indisponível</em>.</p>
 
       <h3>Imagens</h3>
       <p>A imagem abre com o mesmo zoom do PDF. Para marcar uma parte, clique e arraste o mouse para desenhar um retângulo sobre ela. Esse retângulo é a região selecionada, e pode receber códigos e memos. Se o arquivo tiver sumido, aparece <em>Arquivo de imagem indisponível</em>.</p>
@@ -282,8 +285,8 @@
       <p>O áudio mostra uma forma de onda e um player com estes controles:</p>
       <ul>
         <li><strong>Reproduzir</strong> e <strong>Pausar</strong>.</li>
-        <li><strong>Voltar</strong> e <strong>Avançar</strong>. Segure o botão para repetir o movimento.</li>
-        <li>Controle de volume e botão de <strong>mudo</strong>.</li>
+        <li><strong>Retroceder</strong> e <strong>Avançar</strong>. Segure o botão para repetir o movimento.</li>
+        <li>Controle de volume e botão <strong>Silenciar</strong>.</li>
       </ul>
       <p>O vídeo tem os mesmos controles, com a imagem acima da área de texto da transcrição. Se um vídeo <code>.mov</code> ou <code>.avi</code> não tocar, converta-o para <code>.mp4</code> e importe de novo.</p>
 
@@ -312,7 +315,7 @@
         </li>
         <li>
           <strong>Volte e ouça de novo</strong>
-          <p>Use <strong>Voltar</strong>, <strong>Avançar</strong> e <strong>Reproduzir</strong> para ouvir de novo um trecho difícil.</p>
+          <p>Use <strong>Retroceder</strong>, <strong>Avançar</strong> e <strong>Reproduzir</strong> para ouvir de novo um trecho difícil.</p>
         </li>
         <li>
           <strong>Passe para a codificação</strong>
@@ -322,11 +325,11 @@
 
       <div class="cuidado">
         <strong>No modo de transcrição, a codificação fica bloqueada</strong>
-        <p>Enquanto você está transcrevendo, a mensagem <em>Digite para transcrever. A codificação fica bloqueada.</em> aparece. Para codificar, mude para o <strong>Modo de codificação</strong>.</p>
+        <p>Enquanto você está transcrevendo, a mensagem <em>Digite para transcrever. A codificação está bloqueada.</em> aparece. Para codificar, mude para o <strong>Modo de codificação</strong>.</p>
       </div>
 
       <h3>Importar uma transcrição pronta</h3>
-      <p>Se você já tem a transcrição em arquivo, pode importá-la no modo de transcrição, pelo botão de importar (ou em <strong>Arquivo</strong> &gt; <strong>Importar transcrição</strong>). Formatos aceitos:</p>
+      <p>Se você já tem a transcrição em arquivo, pode importá-la no modo de transcrição, pelo botão <strong>Importar</strong>. Formatos aceitos:</p>
 
       <div class="tabela">
         <table>
@@ -361,7 +364,7 @@
       <p>Ao importar, o programa pode perguntar se você quer codificar automaticamente as falas de cada pessoa. Aceite só se a transcrição indicar quem está falando com clareza.</p>
 
       <h3>Exportar a transcrição</h3>
-      <p>Para levar o texto para outro programa, use <strong>Exportar transcrição</strong> e escolha <strong>Exportar como TXT</strong>, <strong>Exportar como Markdown</strong> ou <strong>Exportar como PDF</strong>.</p>
+      <p>Para levar o texto para outro programa, use o botão <strong>Exportar</strong> e escolha <strong>Exportar como TXT</strong>, <strong>Exportar como Markdown</strong> ou <strong>Exportar como PDF</strong>.</p>
 
       <h2>Questionários (CSV e XLSX)</h2>
       <p>Um questionário é uma planilha em que cada pessoa que respondeu ocupa uma linha. Ao importar, o programa separa as pessoas e as perguntas, para você analisar cada resposta.</p>
@@ -374,7 +377,7 @@
         </li>
         <li>
           <strong>Confira o formato</strong>
-          <p>A janela <strong>Importar questionário</strong> reconhece sozinha três formatos: <strong>SurveyMonkey</strong>, <strong>Microsoft Forms</strong> e <strong>Genérico</strong> (uma linha de cabeçalho). Se a detecção não tiver certeza, a janela pede que você confirme. Você também pode trocar o formato ali.</p>
+          <p>A janela <strong>Importar pesquisa</strong> (é assim que o programa chama o questionário) reconhece sozinha três formatos: <strong>SurveyMonkey</strong>, <strong>Microsoft Forms</strong> e <strong>Genérico</strong> (uma linha de cabeçalho). Se a detecção não tiver certeza, a janela pede que você confirme. Você também pode trocar o formato ali.</p>
         </li>
         <li>
           <strong>Ajuste os tipos de pergunta</strong>
@@ -416,7 +419,7 @@
               <td>Não</td>
             </tr>
             <tr>
-              <td>Múltipla escolha</td>
+              <td>Seleção múltipla</td>
               <td>Várias colunas que formam uma só pergunta, em que a pessoa marca mais de uma opção.</td>
               <td>Não</td>
             </tr>
@@ -431,13 +434,13 @@
 
       <div class="dica">
         <strong>Só respostas abertas recebem códigos</strong>
-        <p>A codificação é feita nas respostas abertas. Respostas de escolha, respostas numéricas e os dados de identificação não recebem códigos. Para ver o resultado das escolhas, use o <strong>Resumo do questionário</strong>, que é explicado abaixo.</p>
+        <p>A codificação é feita nas respostas abertas. Respostas de escolha, respostas numéricas e os dados de identificação não recebem códigos. Para ver o resultado das escolhas, use o <strong>Resumo da pesquisa</strong>, que é explicado abaixo.</p>
       </div>
 
       <h3>Navegar pelo questionário</h3>
       <ul>
         <li>Na árvore, o questionário tem ícone violeta e dois grupos: <strong>Respondentes (N)</strong> e <strong>Perguntas (M)</strong>.</li>
-        <li><strong>Clique no questionário</strong> para abrir o <strong>Resumo do questionário</strong>. Ele mostra a distribuição das respostas e, para perguntas numéricas, valores como a mediana. O botão <strong>Exportar PDF</strong> gera um arquivo do resumo.</li>
+        <li><strong>Clique no questionário</strong> para abrir o <strong>Resumo da pesquisa</strong>. Ele mostra a distribuição das respostas e, para perguntas numéricas, valores como a mediana. O botão <strong>Exportar PDF</strong> gera um arquivo do resumo.</li>
         <li><strong>Clique em um respondente</strong> para ver as respostas dele. Clique em <strong>Mostrar respostas →</strong> para abrir a lista completa.</li>
         <li><strong>Clique em uma pergunta</strong> para ver a distribuição das respostas dela.</li>
         <li>Para escolher vários respondentes ou perguntas, use <kbd>Ctrl</kbd> + clique. Assim você aplica uma característica a todos de uma vez.</li>
@@ -456,10 +459,10 @@
       <ol class="passos">
         <li>
           <strong>Crie o atributo <em>Gênero</em></strong>
-          <p>Escolha o tipo <strong>Lista</strong>, que mostra opções fixas. Em <strong>Editar opções da lista</strong>, digite as opções separadas por vírgula, por exemplo <em>Feminino, Masculino</em>.</p>
+          <p>Na aba Início, clique em <strong>Características</strong> e depois em <strong>Adicionar atributo</strong>. Digite o nome, escolha o tipo <strong>Lista</strong>, que oferece opções fixas, e digite as opções separadas por vírgula, por exemplo <em>Feminino, Masculino</em>. Clique em <strong>Adicionar</strong>.</p>
         </li>
         <li>
-          <strong>Crie as características dentro do atributo</strong>
+          <strong>Confira as características do atributo</strong>
           <p>As características <em>Feminino</em> e <em>Masculino</em> ficam dentro do atributo <em>Gênero</em>. Assim você tem a característica <strong>Gênero: Feminino</strong>.</p>
         </li>
         <li>
@@ -468,7 +471,7 @@
         </li>
       </ol>
 
-      <p>Para criar e organizar atributos e características, use <strong>Documentos</strong> &gt; <strong>Gerenciar características dos documentos</strong>. Ali, o botão <strong>Adicionar atributo</strong> cria um atributo novo.</p>
+      <p>Para criar e organizar atributos e características, use o botão <strong>Características</strong>, na aba Início. Ali, o botão <strong>Adicionar atributo</strong> cria um atributo novo.</p>
 
       <h3>Tipos de atributo</h3>
       <div class="tabela">
@@ -483,7 +486,7 @@
           <tbody>
             <tr><td>Texto</td><td>Qualquer texto curto, como o nome de uma cidade.</td></tr>
             <tr><td>Data</td><td>Datas, usadas para linhas do tempo na análise. Formatos aceitos: dd/mm/aaaa, mm/aaaa e aaaa.</td></tr>
-            <tr><td>Numérica</td><td>Números, como idade.</td></tr>
+            <tr><td>Numérico</td><td>Números, como idade.</td></tr>
             <tr><td>Lista</td><td>Opções fixas, como Feminino e Masculino.</td></tr>
           </tbody>
         </table>
@@ -491,7 +494,7 @@
 
       <div class="dica">
         <strong>Característica sem atributo</strong>
-        <p>Você pode criar uma característica sem colocá-la em nenhum atributo, como <em>Entrevistado</em>. Ela aparece como <em>Sem atributo</em>.</p>
+        <p>Você pode criar uma característica sem colocá-la em nenhum atributo, como <em>Entrevistado</em>. Ela aparece no grupo <em>Geral</em>, com a indicação <em>sem atributo</em>.</p>
       </div>
 
       <p>Para saber como usar características ao codificar trechos, veja <a href="codificacao.html">Codificação</a>.</p>
@@ -500,7 +503,7 @@
       <p>Além das fontes importadas, o painel aceita dois tipos de texto escrito por você:</p>
       <ul>
         <li><strong>Notas</strong> são textos que você escreve no programa. Ficam em um <strong>caderno</strong>. Clique no <span class="botao-ui f-fontes">+</span> do caderno (ou clique com o botão direito e escolha <strong>Nova nota</strong>) para criar uma. A nota tem título e pode ser editada. Ao renomear, o prefixo com data e hora continua no nome.</li>
-        <li><strong>Memos</strong> são anotações que você liga a uma fonte ou a um trecho. Para o documento inteiro, use o botão <strong>Adicionar memo</strong> no cabeçalho do documento. Para um trecho, selecione o texto, clique com o botão direito e escolha <strong>Adicionar memo à seleção</strong>. Os memos aparecem no painel <strong>Memos</strong>.</li>
+        <li><strong>Memos</strong> são anotações que você liga a uma fonte ou a um trecho. Para o documento inteiro, use o botão <strong>Adicionar memo</strong> no cabeçalho do documento. Para um trecho, selecione o texto, clique com o botão direito e escolha <strong>Adicionar memo da seleção</strong>. Os memos aparecem no painel <strong>Memos</strong>.</li>
       </ul>
       <div class="cuidado">
         <strong>Documentos não ficam dentro de cadernos</strong>

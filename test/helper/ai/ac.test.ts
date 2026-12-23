@@ -12,7 +12,7 @@ import type { ProgressNote } from '../../../src/helper/ai/progress-detail'
 import {
   ACR_COMMIT,
   ACR_VERSION,
-  AC_DIFFERENCES,
+  acDifferences,
   AC_PART_BYTES,
   partName,
   splitParts,
@@ -444,7 +444,7 @@ describe('content analysis run', () => {
     expect(report).toContain(`acR ${ACR_VERSION}`)
     expect(report).toContain(ACR_COMMIT)
     expect(report).toContain('Anderson Henrique')
-    for (const d of AC_DIFFERENCES) expect(report).toContain(d)
+    for (const d of acDifferences()) expect(report).toContain(d)
     expect(report).toContain('openai / principal')
     expect(report).toMatch(/\| K1\. Saúde \| 2 \|/)
     expect(report).toMatch(/\| ok \| 2 \|/)
