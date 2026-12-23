@@ -1,0 +1,64 @@
+name: MSIX
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        type: choice
+        options: [dev, store]
+        default: dev
+        description: Identidade do pacote sem assinatura
+      sequence:
+        type: string
+        default: '0'
+        description: Ordem dentro da versão (0 a 99)
+  workflow_call:
+    inputs:
+      channel:
+        type: string
+        default: dev
+      sequence:
+        type: string
+        default: '0'
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-2025
+    timeout-minutes: 90
+    env:
+      LABIIA_DATA_DIR: ${{ github.workspace }}\out\isolated-data
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '24.22.2'
+          package-manager-cache: false
+      - name: Compilar sem executar o instalador
+        run: |
+          rustc -Vv
+          npm ci
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          npm run build -- --no-bundle -- --locked
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          git diff --exit-code -- Cargo.lock package-lock.json
+      - name: Montar, extrair e conferir o MSIX
+        env:
+          CHANNEL: ${{ inputs.channel || 'dev' }}
+          SEQUENCE: ${{ inputs.sequence || '0' }}
+          STORE_NAME: ${{ vars.MSIX_IDENTITY_NAME }}
+          STORE_PUBLISHER: ${{ vars.MSIX_PUBLISHER }}
+          STORE_DISPLAY: ${{ vars.MSIX_PUBLISHER_DISPLAY_NAME }}
+        run: ./scripts/msix/package.ps1 -Channel $env:CHANNEL -Sequence $env:SEQUENCE
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: msix-x64-${{ github.run_id }}-${{ github.run_attempt }}
+          path: out/msix/
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+      - name: Verificar o aplicativo extraído
+        run: ./scripts/msix/smoke.ps1
