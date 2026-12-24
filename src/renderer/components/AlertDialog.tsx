@@ -44,7 +44,7 @@ export function AlertDialog({
         style={{ width, maxWidth: '90vw' }}
         onClick={(e) => e.stopPropagation()}
       >
-        <h2 id={titleId} style={{ margin: '0 0 8px', fontSize: 16, fontWeight: 600 }}>{title}</h2>
+        <h2 id={titleId} style={{ margin: '0 0 8px', fontSize: 'var(--font-size-lg)', fontWeight: 600 }}>{title}</h2>
         <div style={{ margin: '0 0 16px', color: 'var(--text-secondary)', fontSize: 'var(--font-size-sm)', lineHeight: 1.5 }}>
           {children}
         </div>

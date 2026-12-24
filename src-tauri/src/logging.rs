@@ -60,7 +60,7 @@ impl Sink {
         } else {
             self.full = true;
             format!(
-                "{} the log is full; nothing more is written until Magnolia is started again\n",
+                "{} the log is full; nothing more is written until labiia_quali is started again\n",
                 chrono::Local::now().format("%Y-%m-%d %H:%M:%S%.3f")
             )
         };
@@ -126,7 +126,7 @@ pub fn init(version: &str) {
     // Fails only if a logger is already set, and nothing else sets one.
     let _ = log::set_logger(&LOGGER);
     log::info!(
-        "Magnolia {version} on {} {}",
+        "labiia_quali {version} on {} {}",
         std::env::consts::OS,
         std::env::consts::ARCH
     );

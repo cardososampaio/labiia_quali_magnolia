@@ -30,6 +30,50 @@ impl Default for AiSettings {
     }
 }
 
+/// The settings as they are in the file. The AI apps have a list of their own
+/// there: versions 0.5.0 and 0.5.1 refuse the whole file when
+/// `firstSendSeen` names a service they do not know, and would lose Ollama's
+/// address, but they pass over a field they do not know. For the same
+/// reason, a service added from now on belongs in the second list, where a
+/// name this version does not know is passed over.
+#[derive(Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+struct Stored {
+    #[serde(flatten)]
+    settings: AiSettings,
+    first_send_seen_apps: Vec<serde_json::Value>,
+}
+
+/// The services that versions 0.5.0 and 0.5.1 know.
+fn known_since_0_5_0(service: &ServiceId) -> bool {
+    use ServiceId::*;
+    match service {
+        ChatGpt | OpenAi | Anthropic | Gemini | OpenRouter | OpenCodeGo | Ollama => true,
+        ClaudeCode | Antigravity | ConnectedApp => false,
+    }
+}
+
+impl Stored {
+    fn of(settings: &AiSettings) -> Stored {
+        let mut settings = settings.clone();
+        let (known, apps): (Vec<_>, Vec<_>) = settings.first_send_seen.into_iter().partition(known_since_0_5_0);
+        settings.first_send_seen = known;
+        Stored { settings, first_send_seen_apps: apps.iter().map(|s| s.as_str().into()).collect() }
+    }
+
+    fn into_settings(self) -> AiSettings {
+        let mut settings = self.settings;
+        for name in self.first_send_seen_apps {
+            if let Ok(service) = serde_json::from_value::<ServiceId>(name)
+                && !settings.first_send_seen.contains(&service)
+            {
+                settings.first_send_seen.push(service);
+            }
+        }
+        settings
+    }
+}
+
 /// The fields the window may change; absent ones stay as they are. The
 /// computer's id is not among them.
 #[derive(Debug, Default, Deserialize)]
@@ -51,7 +95,7 @@ fn config_path(data_dir: &Path) -> PathBuf {
 /// never resets the researcher's settings.
 pub fn try_load(data_dir: &Path) -> Result<AiSettings, String> {
     let mut settings: AiSettings = match std::fs::read(config_path(data_dir)) {
-        Ok(bytes) => serde_json::from_slice(&bytes).map_err(|_| "settings-unreadable".to_string())?,
+        Ok(bytes) => serde_json::from_slice::<Stored>(&bytes).map_err(|_| "settings-unreadable".to_string())?.into_settings(),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => AiSettings::default(),
         Err(_) => return Err("settings-unreadable".to_string()),
     };
@@ -74,7 +118,7 @@ pub fn save(data_dir: &Path, settings: &AiSettings) -> Result<(), String> {
     let folder = path.parent().ok_or("no folder")?;
     std::fs::create_dir_all(folder).map_err(|e| e.to_string())?;
     let temporary = path.with_extension("json.tmp");
-    let bytes = serde_json::to_vec_pretty(settings).map_err(|e| e.to_string())?;
+    let bytes = serde_json::to_vec_pretty(&Stored::of(settings)).map_err(|e| e.to_string())?;
     std::fs::write(&temporary, bytes).map_err(|e| e.to_string())?;
     std::fs::rename(&temporary, &path).map_err(|e| {
         let _ = std::fs::remove_file(&temporary);
@@ -153,6 +197,30 @@ mod tests {
         let seen: AiSettingsPatch = serde_json::from_str(r#"{"firstSendSeen":["claude-code","antigravity","connected-app"]}"#).unwrap();
         apply_patch(dir.path(), seen).unwrap();
         assert_eq!(load(dir.path()).first_send_seen, [ServiceId::ClaudeCode, ServiceId::Antigravity, ServiceId::ConnectedApp]);
+    }
+
+    #[test]
+    fn the_file_stays_readable_by_the_versions_without_ai_apps() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("ai").join("config.json");
+        let seen = [ServiceId::OpenAi, ServiceId::ClaudeCode, ServiceId::Ollama, ServiceId::ConnectedApp];
+        apply_patch(dir.path(), AiSettingsPatch { first_send_seen: Some(seen.to_vec()), ..Default::default() }).unwrap();
+        let file: serde_json::Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+        assert_eq!(file["firstSendSeen"], serde_json::json!(["openai", "ollama"]), "the only names 0.5.1 may meet there");
+        assert_eq!(file["firstSendSeenApps"], serde_json::json!(["claude-code", "connected-app"]));
+        let now = load(dir.path()).first_send_seen;
+        assert!(now.len() == seen.len() && seen.iter().all(|s| now.contains(s)));
+    }
+
+    #[test]
+    fn a_later_versions_app_does_not_cost_the_rest_of_the_settings() {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::create_dir_all(dir.path().join("ai")).unwrap();
+        let path = dir.path().join("ai").join("config.json");
+        std::fs::write(&path, r#"{"ollamaUrl":"http://10.0.0.5:11434","hostId":"h","firstSendSeen":["openai"],"firstSendSeenApps":["antigravity","some-app"]}"#).unwrap();
+        let settings = try_load(dir.path()).unwrap();
+        assert_eq!(settings.ollama_url, "http://10.0.0.5:11434");
+        assert_eq!(settings.first_send_seen, [ServiceId::OpenAi, ServiceId::Antigravity]);
     }
 
     #[test]

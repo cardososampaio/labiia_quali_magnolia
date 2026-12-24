@@ -62,8 +62,8 @@ export async function buildDiagnostics(): Promise<string> {
   const bytes = sys.projectFileBytes
   const size = bytes == null ? 'not saved' : bytes < 1048576 ? `${Math.ceil(bytes / 1024)} KB` : `${(bytes / 1048576).toFixed(1)} MB`
   const lines = [
-    'Magnolia diagnostic information',
-    `Magnolia: ${sys.appVersion ?? 'unknown'}`,
+    'labiia_quali diagnostic information', // labiia_quali: the program's name
+    `labiia_quali: ${sys.appVersion ?? 'unknown'}`,
     `System: ${sys.os ?? navigator.platform} ${sys.osVersion ?? ''} (${sys.arch ?? '?'})`.replace(/\s+\(/, ' ('),
     `Web view: ${sys.webview ?? 'unknown'}`,
     `Language: ${i18n.language} (setting: ${prefs.language}); theme: ${document.documentElement.getAttribute('data-theme') ?? '?'}`,

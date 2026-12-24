@@ -140,7 +140,7 @@ pub fn is_project(path: impl AsRef<Path>) -> bool {
 /// Refused: the page asked for a file the user didn't choose.
 pub fn refused(path: &Path) -> String {
     log::warn!("refused access to {}", path.display());
-    format!("Magnolia can't open “{}” here.", path.display())
+    format!("labiia_quali can't open “{}” here.", path.display())
 }
 
 /// A file the user chose, for importing, reading or saving over.

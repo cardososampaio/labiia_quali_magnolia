@@ -33,26 +33,11 @@ pub fn background() -> Color {
 /// so the program does not linger with no window.
 pub fn first_window_failed(app: &AppHandle, error: &str) {
     log::error!("no window could be opened: {error}");
-    let text = format!(
-        "{}\n\n{}",
-        crate::i18n::t("labiia.windowFailedTitle"),
-        crate::i18n::t("labiia.windowFailedDetail")
-    );
-    show_error(&text);
+    let (title, detail) = (crate::i18n::t("labiia.windowFailedTitle"), crate::i18n::t("labiia.windowFailedDetail"));
+    // The Mac's own box would wait for the thread this runs on.
+    #[cfg(windows)]
+    super::message_box::Message::notice(super::message_box::Kind::Error, title, detail).show(app, None);
+    #[cfg(not(windows))]
+    eprintln!("{title}\n\n{detail}");
     app.exit(1);
-}
-
-#[cfg(windows)]
-fn show_error(text: &str) {
-    use windows::Win32::Foundation::HWND;
-    use windows::Win32::UI::WindowsAndMessaging::{MB_ICONERROR, MB_OK, MessageBoxW};
-    use windows::core::HSTRING;
-    let text = HSTRING::from(text);
-    let caption = HSTRING::from("labiia_quali");
-    unsafe { MessageBoxW(Some(HWND::default()), &text, &caption, MB_OK | MB_ICONERROR) };
-}
-
-#[cfg(not(windows))]
-fn show_error(text: &str) {
-    eprintln!("{text}");
 }

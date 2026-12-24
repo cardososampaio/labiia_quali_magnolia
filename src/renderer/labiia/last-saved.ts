@@ -10,31 +10,20 @@
  * last_saved.rs); this module tells it what has changed.
  */
 import { invoke } from '@tauri-apps/api/core'
-import { i18n, t } from '../i18n'
+import { t } from '../i18n'
 import { isUntitledName, useProjectStore } from '../stores/project-store'
 import { projectHasContent } from '../app/project-file'
 import { errorMessage } from '../utils/error-message'
 import { usePreferencesStore } from '../stores/preferences-store'
-import { aiFor, useAiState } from './ai/ai-project-state'
 
 let changed = false
-let savedAt: Date | null = null
-let analysesThen = ''
 let told = ''
-
-/** The project's AI analyses and where each stands, as a value to compare. */
-function analysesNow(): string {
-  return (aiFor(useProjectStore.getState())?.analyses ?? []).map((a) => `${a.id}:${a.status}`).join('|')
-}
 
 function tell(): void {
   const p = useProjectStore.getState()
   const state = {
     changed: changed && (!!p.filePath || projectHasContent()),
-    name: isUntitledName(p.name) ? t('project.untitled') : p.name,
-    savedAt: savedAt ? savedAt.toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' }) : null,
-    hasFile: !!p.filePath,
-    aiAnalysis: changed && analysesNow() !== analysesThen
+    name: isUntitledName(p.name) ? t('project.untitled') : p.name
   }
   const now = JSON.stringify(state)
   if (now === told) return
@@ -42,10 +31,8 @@ function tell(): void {
   void invoke('labiia_since_save', { state }).catch((err: unknown) => console.error('[since-save]', err))
 }
 
-function startFrom(at: Date | null): void {
+function startOver(): void {
   changed = useProjectStore.getState().isDirty // edited while it was being saved
-  savedAt = at
-  analysesThen = analysesNow()
   tell()
 }
 
@@ -56,19 +43,18 @@ export function changedSinceSave(): boolean {
 
 /** A project was opened or created: closing without saving returns to this. */
 export function projectOpenedAsSaved(): void {
-  startFrom(null)
+  startOver()
 }
 
 /** A save the researcher asked for succeeded. */
 export function savedByThePerson(): void {
-  startFrom(new Date())
+  startOver()
 }
 
 useProjectStore.subscribe((p) => {
   if (p.isDirty) changed = true
   tell()
 })
-useAiState.subscribe(tell)
 
 /** Whether the window is closing on the answer "No". */
 export async function closingWithoutSaving(): Promise<boolean> {

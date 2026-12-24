@@ -53,7 +53,7 @@ fn build(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
     let mut menu = MenuBuilder::new(app);
 
     if mac {
-        let app_menu = SubmenuBuilder::new(app, "Magnolia")
+        let app_menu = SubmenuBuilder::new(app, "labiia_quali") // labiia_quali
             .item(&PredefinedMenuItem::about(
                 app,
                 Some(t("menu.about").as_str()),
@@ -250,7 +250,7 @@ fn build(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         view = view.item(&sep()?);
         for (label, title) in open_windows {
             let title = if title.is_empty() {
-                "Magnolia".to_string()
+                "labiia_quali".to_string() // labiia_quali
             } else {
                 title
             };
@@ -284,9 +284,9 @@ fn build(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
 
 fn about_metadata(app: &AppHandle) -> tauri::menu::AboutMetadata<'static> {
     tauri::menu::AboutMetadata {
-        name: Some("Magnolia".into()),
+        name: Some("labiia_quali".into()), // labiia_quali
         version: Some(app.package_info().version.to_string()),
-        copyright: Some("© 2026 Cale Davis".into()),
+        copyright: Some("© 2026 Cale Davis (Magnolia), labiia_quali".into()),
         credits: Some(
             format!("{}\n\nhttps://github.com/caledavis/Magnolia\n\n{}", t("menu.aboutCredits"), t("menu.aboutBuiltWith")),
         ),
@@ -297,7 +297,7 @@ fn about_metadata(app: &AppHandle) -> tauri::menu::AboutMetadata<'static> {
 }
 
 /// The View menu's window list: (label, title) with the main window first.
-/// The title leaves out " — Magnolia" and the " — Edited" marker, so
+/// The title leaves out " — labiia_quali" and the " — Edited" marker, so
 /// editing or saving the project doesn't change the menu.
 fn window_list(app: &AppHandle) -> Vec<(String, String)> {
     let mut list: Vec<(String, String)> = app
@@ -307,7 +307,7 @@ fn window_list(app: &AppHandle) -> Vec<(String, String)> {
         .map(|(l, w)| {
             let title = w.title().unwrap_or_default();
             // labiia_quali: the marker is in the interface's language.
-            (l, title.replace(" — Magnolia", "").replace(&format!(" — {}", crate::i18n::t("labiia.editedMark")), ""))
+            (l, title.replace(" — labiia_quali", "").replace(&format!(" — {}", crate::i18n::t("labiia.editedMark")), ""))
         })
         .collect();
     list.sort_by_key(|(l, _)| (l != MAIN, l.clone()));

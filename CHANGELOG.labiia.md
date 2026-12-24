@@ -21,6 +21,21 @@ As novidades do Magnolia, em que o labiia_quali se baseia, estão em
 - **Claude Code** conecta-se com um clique na Assistência de IA, como os
   outros aplicativos.
 - Pedidos ao mesmo tempo de um aplicativo conectado são atendidos em paralelo.
+- **Avisos e confirmações com letra maior**, tanto os que abrem em janela
+  própria quanto os que aparecem dentro da tela.
+- A pergunta ao fechar o programa ficou curta: só pergunta se quer salvar as
+  mudanças no projeto, com Sim, Não e Cancelar.
+- **Projeto salvo:** ao salvar com Ctrl+S, com o botão Salvar ou com Salvar
+  como…, um aviso confirma e some sozinho.
+- O manual lista mais atalhos de teclado.
+
+### Correções
+- Voltar para a 0.5.0 ou a 0.5.1 depois de usar a 0.5.2 não impede mais a
+  leitura das configurações de IA.
+- Avisos curtos aparecem no corpo da janela, e não só na barra de título.
+- As janelas e as mensagens mostram o nome labiia_quali desde a abertura, e os
+  PDFs exportados levam esse nome no alto da página, no lugar de Magnolia. Os
+  créditos ao Magnolia continuam.
 
 ## 0.5.1
 

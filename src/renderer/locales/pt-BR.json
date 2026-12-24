@@ -287,13 +287,7 @@
       "diagnostics": "Diagnóstico do programa…",
       "windowFailedTitle": "O labiia_quali não conseguiu abrir a janela.",
       "windowFailedDetail": "Um programa de segurança deste computador impediu o programa de abrir a janela. Em geral é o módulo de segurança de bancos (Warsaw / Topaz OFD) ou o antivírus. Permita o labiia_quali nesse programa, ou reinicie o computador, e abra o labiia_quali de novo. Se continuar, envie ao suporte o arquivo logs\\labiia_quali.log da pasta de dados do programa.",
-      "closeSaveTitle": "Salvar as mudanças em “{{name}}” antes de fechar?",
-      "closeYesSaves": "Sim: salva e fecha.",
-      "closeNoSavedAt": "Não: fecha sem salvar. O projeto volta a como estava no último salvamento, às {{time}}, e tudo o que foi feito depois se perde.",
-      "closeNoAsOpened": "Não: fecha sem salvar. O projeto volta a como estava quando foi aberto, e tudo o que foi feito depois se perde.",
-      "closeNoNeverSaved": "Não: fecha sem salvar. Este projeto nunca foi salvo, e tudo o que há nele se perde.",
-      "closeNoAiAnalysis": "Isso inclui a análise com IA feita desde então.",
-      "closeCancelStays": "Cancelar: continua no programa.",
+      "closeSaveTitle": "Salvar as mudanças em {{name}} antes de fechar?",
       "editedMark": "Editado",
       "closeNo": "Não",
       "tables": {
@@ -4214,6 +4208,7 @@
     "close": {
       "backFailed": "Não foi possível voltar ao último salvamento, e o programa continuou aberto.\n\nO projeto está com as mudanças feitas desde então. O arquivo pode estar em uso por outro programa, como o OneDrive ou o antivírus. Tente fechar de novo em instantes.\n\n{{error}}"
     },
+    "savedNotice": "Projeto salvo",
     "undoLastCoding": {
       "one": "Desfazer a última codificação",
       "several": "Desfazer as últimas {{count}} codificações, feitas juntas",

@@ -152,7 +152,7 @@ pub fn read_capped(r: impl Read, limit: u64) -> std::io::Result<Vec<u8>> {
     if buf.len() as u64 > limit {
         return Err(std::io::Error::new(
             std::io::ErrorKind::InvalidData,
-            "the file unpacks to more than Magnolia can read",
+            "the file unpacks to more than labiia_quali can read",
         ));
     }
     Ok(buf)

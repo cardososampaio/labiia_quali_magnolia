@@ -23,6 +23,7 @@ use serde_json::{Map, Value, json};
 use std::path::{Path, PathBuf};
 use tauri::ipc::{InvokeBody, Request, Response};
 use tauri::{AppHandle, Manager, State, WebviewWindow};
+use crate::labiia::message_box::{Kind, Message}; // labiia_quali: the program's own message box
 use tauri_plugin_dialog::{DialogExt, FileDialogBuilder};
 
 type CmdResult<T> = Result<T, String>;
@@ -132,20 +133,21 @@ pub(crate) fn save_dialog( // labiia_quali: also used by labiia/tables.rs
 /// "“Study.qdpx” already exists. Do you want to replace it?" True to
 /// replace it.
 fn confirm_replace(app: &AppHandle, parent: &WebviewWindow, path: &Path) -> bool {
-    use tauri_plugin_dialog::{MessageDialogButtons, MessageDialogKind};
     let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
     let folder = path
         .parent()
         .and_then(Path::file_name)
         .map(|n| n.to_string_lossy().into_owned())
         .unwrap_or_default();
-    app.dialog()
-        .message(t_with("dialog.replaceMessage", &[("folder", &folder)]))
-        .title(t_with("dialog.replaceTitle", &[("name", &name)]))
-        .kind(MessageDialogKind::Warning)
-        .parent(parent)
-        .buttons(MessageDialogButtons::OkCancelCustom(t("dialog.replace"), t("dialog.cancel")))
-        .blocking_show()
+    // labiia_quali: every message box is the program's own (labiia/message_box.rs).
+    Message::question(
+        Kind::Warning,
+        t_with("dialog.replaceTitle", &[("name", &name)]),
+        t_with("dialog.replaceMessage", &[("folder", &folder)]),
+        t("dialog.replace"),
+        t("dialog.cancel"),
+    )
+    .confirmed(app, Some(parent))
 }
 
 /// GTK doesn't append the filter's extension, so "Study" was saved as
@@ -664,7 +666,6 @@ pub async fn confirm_losing_changes(
     locked_by: Option<String>,
     closing: bool,
 ) -> CmdResult<bool> {
-    use tauri_plugin_dialog::{MessageDialogButtons, MessageDialogKind};
     let error = match locked_by {
         Some(who) => t_with("dialog.unsavedLockedBy", &[("name", &who)]),
         None => error.unwrap_or_default(),
@@ -674,14 +675,15 @@ pub async fn confirm_losing_changes(
     } else {
         ("dialog.unsavedMessage", "dialog.openAnyway")
     };
-    let dialog = app
-        .dialog()
-        .message(t_with(message, &[("name", &name), ("error", &error)]))
-        .title(t("dialog.unsavedTitle"))
-        .kind(MessageDialogKind::Warning)
-        .parent(&window)
-        .buttons(MessageDialogButtons::OkCancelCustom(t(go), t("dialog.cancel")));
-    blocking(move || dialog.blocking_show()).await
+    // labiia_quali: every message box is the program's own (labiia/message_box.rs).
+    let question = Message::question(
+        Kind::Warning,
+        t("dialog.unsavedTitle"),
+        t_with(message, &[("name", &name), ("error", &error)]),
+        t(go),
+        t("dialog.cancel"),
+    );
+    blocking(move || question.confirmed(&app, Some(&window))).await
 }
 
 /// A native message dialog over `window`, for the page: `window.alert`
@@ -689,28 +691,21 @@ pub async fn confirm_losing_changes(
 /// swaps them for calls the app's capabilities don't allow, and its
 /// `confirm` answers with a Promise, which reads as yes). The first
 /// paragraph is the dialog's bold title, the rest its explanation.
-fn page_dialog(
-    app: &AppHandle,
-    window: &WebviewWindow,
-    message: &str,
-    kind: Option<&str>,
-) -> tauri_plugin_dialog::MessageDialogBuilder<tauri::Wry> {
-    use tauri_plugin_dialog::MessageDialogKind;
-    let (title, detail) = message.split_once("\n\n").unwrap_or((message, ""));
-    let kind = match kind {
-        Some("error") => MessageDialogKind::Error,
-        Some("warning") => MessageDialogKind::Warning,
-        _ => MessageDialogKind::Info,
-    };
-    app.dialog().message(detail).title(title).kind(kind).parent(window)
+fn page_message(message: &str) -> (&str, &str) {
+    message.split_once("\n\n").unwrap_or((message, ""))
 }
 
 /// Show a message (`kind`: "info", "warning" or "error") and wait for OK.
 #[tauri::command]
 pub async fn show_message(app: AppHandle, window: WebviewWindow, message: String, kind: Option<String>) -> CmdResult<()> {
-    let dialog = page_dialog(&app, &window, &message, kind.as_deref());
+    let kind = match kind.as_deref() {
+        Some("error") => Kind::Error,
+        Some("warning") => Kind::Warning,
+        _ => Kind::Info,
+    };
     blocking(move || {
-        dialog.blocking_show();
+        let (title, detail) = page_message(&message);
+        Message::notice(kind, title, detail).show(&app, Some(&window));
     })
     .await
 }
@@ -724,19 +719,15 @@ pub async fn ask_confirm(
     ok_label: String,
     cancel_label: String,
 ) -> CmdResult<bool> {
-    use tauri_plugin_dialog::MessageDialogButtons;
-    let dialog = page_dialog(&app, &window, &message, Some("warning"))
-        .buttons(MessageDialogButtons::OkCancelCustom(ok_label, cancel_label));
-    blocking(move || dialog.blocking_show()).await
+    blocking(move || {
+        let (title, detail) = page_message(&message);
+        Message::question(Kind::Warning, title, detail, ok_label, cancel_label).confirmed(&app, Some(&window))
+    })
+    .await
 }
 
 fn error_box(app: &AppHandle, title: &str, message: &str) {
-    use tauri_plugin_dialog::MessageDialogKind;
-    app.dialog()
-        .message(message)
-        .title(title)
-        .kind(MessageDialogKind::Error)
-        .blocking_show();
+    Message::notice(Kind::Error, title, message).show(app, None);
 }
 
 // ── Document import ──

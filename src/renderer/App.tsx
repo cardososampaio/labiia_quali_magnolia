@@ -100,6 +100,7 @@ import { openAiResults } from './labiia/ai/ai-runs-store' // labiia_quali
 import { checkAiSaveSkipped } from './labiia/ai/ai-save-notice' // labiia_quali
 import { openCodeHistory } from './labiia/code-history-store' // labiia_quali
 import { asOneImport } from './labiia/history/record' // labiia_quali
+import { SavedNotice, announceSaved } from './labiia/SavedNotice' // labiia_quali
 import { backToLastSaved, closingWithoutSaving, projectOpenedAsSaved, savedByThePerson } from './labiia/last-saved' // labiia_quali
 import { StartMenu } from './components/Toolbar/StartMenu'
 import { StatusBar } from './components/StatusBar'
@@ -988,6 +989,7 @@ function App() {
       // Edited while it was writing: still unsaved, so save again soon.
       if (!projectStore.markSavedAt(generation)) armAutoSaveRef.current()
       if (opts.byThePerson || !hadFilePath) savedByThePerson() // labiia_quali
+      if (opts.byThePerson && !opts.quiet) announceSaved() // labiia_quali
       // Freshly-imported binaries are now embedded in the .qdpx: graduate their
       // transient overlay handles to durable archive handles so playback no
       // longer depends on the in-memory import overlay surviving.
@@ -1092,6 +1094,7 @@ function App() {
       void checkAiSaveSkipped(result) // labiia_quali: AI analysis files the save left out
       if (!projectStore.markSavedAt(generation)) armAutoSaveRef.current()
       savedByThePerson() // labiia_quali
+      announceSaved() // labiia_quali
       useDocumentStore.getState().promoteImportedBinariesToArchive()
       window.api.trackRecentProject(useProjectStore.getState().name, result)
       // Save As always targets a fresh destination path, so — same
@@ -1214,6 +1217,7 @@ function App() {
       projectStore.setCheckoutMarker(null)
       if (!projectStore.markSavedAt(generation)) armAutoSaveRef.current()
       savedByThePerson() // labiia_quali
+      announceSaved() // labiia_quali
       documentStore.promoteImportedBinariesToArchive()
       window.api.trackRecentProject(projectStore.name, result)
     }
@@ -2679,6 +2683,7 @@ function App() {
       {/* labiia_quali: coding without dragging, then the save state along the bottom. */}
       <QuickCoding />
       <StatusBar />
+      <SavedNotice />{/* labiia_quali: a moment's word that the project was saved */}
       {/* labiia_quali: Help → Program diagnostics, and the notice when a part did not start. */}
       <LabiiaDiagnostics />
       <RestorePointsHost save={handleSaveProject} reopen={loadProjectFrom} />{/* labiia_quali: restore points */}

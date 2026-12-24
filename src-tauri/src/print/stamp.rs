@@ -178,3 +178,19 @@ pub fn stamp(pdf: &[u8], opts: &PdfOptions) -> Result<Vec<u8>, String> {
     doc.save_to(&mut out).map_err(|e| e.to_string())?;
     Ok(out)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // labiia_quali: every exported page carries the program's name, so the
+    // drawing of it has to be one the exporter can turn into an image.
+    #[test]
+    fn the_programs_name_can_be_drawn_on_exported_pages() {
+        let svg = include_bytes!("../../../src/renderer/assets/labiia-quali.svg");
+        let (w, h, _, alpha) = rasterize(svg, 144.0).expect("the wordmark is drawn");
+        assert_eq!(h, 144);
+        assert!(w > 2 * h, "wide enough for the whole name: {w}");
+        assert!(alpha.iter().any(|a| *a > 200), "something is drawn");
+    }
+}

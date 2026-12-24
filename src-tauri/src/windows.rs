@@ -275,7 +275,7 @@ pub fn show_welcome(app: &AppHandle) {
         return;
     }
     let b = base_builder(app, WELCOME, "welcome.html")
-        .title("Magnolia")
+        .title("labiia_quali") // labiia_quali: shown until the page gives its own
         .inner_size(720.0, 520.0)
         .resizable(false)
         .maximizable(false)
@@ -343,7 +343,7 @@ pub fn open_main(app: &AppHandle) -> Option<WebviewWindow> {
         .unwrap_or(900.0);
     let size = remembered_size(MAIN, (900.0, 600.0)).unwrap_or((1400.0, height));
     let b = base_builder(app, MAIN, "index.html")
-        .title("Magnolia")
+        .title("labiia_quali") // labiia_quali: shown until the page gives its own
         .inner_size(size.0, size.1)
         .min_inner_size(900.0, 600.0)
         .center();

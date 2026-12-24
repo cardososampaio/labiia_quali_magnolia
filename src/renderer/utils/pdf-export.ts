@@ -27,7 +27,9 @@
 // print window the main process spins up to render PDFs doesn't
 // share the renderer's file-serving context, so it can't resolve a
 // relative URL.
-import magnoliaSvg from '../assets/magnoliaqda.svg?raw'
+// labiia_quali: exported PDFs carry this program's name, drawn as shapes so
+// that it looks the same on a computer without the font.
+import magnoliaSvg from '../assets/labiia-quali.svg?raw'
 import { errorMessage } from './error-message'
 import { t } from '../i18n'
 

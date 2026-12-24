@@ -287,13 +287,7 @@
       "diagnostics": "Diagnóstico del programa…",
       "windowFailedTitle": "labiia_quali no pudo abrir la ventana.",
       "windowFailedDetail": "Un programa de seguridad de esta computadora impidió que se abriera la ventana. Suele ser el módulo de seguridad de los bancos (Warsaw / Topaz OFD) o el antivirus. Autoriza labiia_quali en ese programa, o reinicia la computadora, y abre labiia_quali de nuevo. Si el problema continúa, envía al soporte el archivo logs\\labiia_quali.log de la carpeta de datos del programa.",
-      "closeSaveTitle": "¿Guardar los cambios de «{{name}}» antes de cerrar?",
-      "closeYesSaves": "Sí: guarda y cierra.",
-      "closeNoSavedAt": "No: cierra sin guardar. El proyecto vuelve a como estaba la última vez que lo guardaste, a las {{time}}, y se pierde todo lo que hiciste después.",
-      "closeNoAsOpened": "No: cierra sin guardar. El proyecto vuelve a como estaba cuando lo abriste, y se pierde todo lo que hiciste después.",
-      "closeNoNeverSaved": "No: cierra sin guardar. Este proyecto nunca se guardó, y se pierde todo lo que contiene.",
-      "closeNoAiAnalysis": "Eso incluye el análisis con IA hecho desde entonces.",
-      "closeCancelStays": "Cancelar: sigues en el programa.",
+      "closeSaveTitle": "¿Guardar los cambios de {{name}} antes de cerrar?",
       "editedMark": "Editado",
       "closeNo": "No",
       "tables": {
@@ -4213,6 +4207,7 @@
     "close": {
       "backFailed": "No se pudo volver a la última versión guardada, así que el programa sigue abierto.\n\nEl proyecto conserva los cambios hechos desde entonces. Es posible que otro programa, como OneDrive o el antivirus, esté usando el archivo. Intenta cerrar de nuevo en un momento.\n\n{{error}}"
     },
+    "savedNotice": "Proyecto guardado",
     "undoLastCoding": {
       "one": "Deshacer la última codificación",
       "several": "Deshacer las últimas {{count}} codificaciones, hechas juntas",

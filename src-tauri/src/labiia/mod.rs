@@ -21,6 +21,7 @@ pub mod mcp_codex;
 pub mod mcp_converse;
 pub mod mcp_prompts;
 pub mod mcp_setup;
+pub mod message_box;
 pub mod ocr;
 pub mod prefs;
 pub mod sheets;

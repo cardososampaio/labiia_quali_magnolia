@@ -543,6 +543,24 @@ p.labiia-diag-bad { color: var(--danger, #c0392b); overflow-wrap: anywhere; }
 .labiia-startup-text { flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .labiia-startup-notice button { flex-shrink: 0; }
 
+/* "Project saved", for a moment, when the researcher saves. Clicks go
+   through it to whatever is underneath. */
+.labiia-saved-region { position: fixed; top: 20%; left: 0; right: 0; z-index: 9000; display: flex; justify-content: center; pointer-events: none; }
+.labiia-saved-notice {
+  display: flex; align-items: center; gap: 12px; max-width: min(420px, calc(100vw - 32px)); padding: 14px 20px;
+  background: var(--bg-panel, #fff); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 8px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.24); animation: labiia-saved-in 140ms ease-out;
+}
+.labiia-saved-mark {
+  flex-shrink: 0; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+  background: #15803d; color: #fff; font-size: 14px;
+}
+.labiia-saved-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; font-size: 14px; }
+.labiia-saved-text strong { font-size: 16px; }
+.labiia-saved-text span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-secondary, var(--text-muted)); }
+@keyframes labiia-saved-in { from { opacity: 0; transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .labiia-saved-notice { animation: none; } }
+
 /* Zotero import: the option to bring highlights and comments. */
 .zotero-annotations-option { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; font-size: var(--font-size-sm); cursor: pointer; }
 
@@ -566,3 +584,19 @@ p.labiia-diag-bad { color: var(--danger, #c0392b); overflow-wrap: anywhere; }
   cursor: pointer;
 }
 .labiia-disclosure:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+
+/* Alerts and confirmations: a box with only text and buttons. They are read
+ * in passing and often decide something, so their letters are larger than
+ * the ones of the working windows, which hold fields, tables or lists. The
+ * sizes are the variables the boxes already use, so every part follows. */
+.modal[role='alertdialog'],
+.modal:has(p):has(.modal-actions):not(
+  :has(input:not([type='checkbox'], [type='radio']), select, textarea, table),
+  .labiia-ai-connections, .labiia-diag, .labiia-history, .labiia-masking
+) {
+  --font-size-sm: 13px;
+  --font-size-base: 14px;
+  --font-size-lg: 16px;
+  font-size: var(--font-size-base);
+  line-height: 1.5;
+}

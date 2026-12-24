@@ -17,6 +17,7 @@
 //! stopped when the program exits, and a run stopped without pausing would
 //! only be found interrupted next time.
 
+use super::message_box::{Kind, Message};
 use crate::state::AppState;
 use crate::i18n::{t, t_with};
 use std::sync::Mutex;
@@ -39,18 +40,11 @@ static SINCE_SAVE: Mutex<SinceSave> = Mutex::new(SinceSave::nothing());
 pub struct SinceSave {
     changed: bool,
     name: String,
-    /// When the researcher last saved, as shown to them; none when the
-    /// project has not been saved since it was opened.
-    saved_at: Option<String>,
-    /// The project has a file (one never saved is lost on "No").
-    has_file: bool,
-    /// An AI analysis was started or finished since.
-    ai_analysis: bool,
 }
 
 impl SinceSave {
     const fn nothing() -> Self {
-        SinceSave { changed: false, name: String::new(), saved_at: None, has_file: false, ai_analysis: false }
+        SinceSave { changed: false, name: String::new() }
     }
 }
 
@@ -89,22 +83,12 @@ pub(crate) enum Answer {
     Stay,
 }
 
-/// The save question: what each answer does, and what "No" loses.
+/// The save question: only the question, so it is read at a glance. The one
+/// thing added is that an AI analysis in progress will be paused, which no
+/// button says.
 pub(crate) fn save_question(s: &SinceSave, ai_running: bool) -> (String, String) {
-    let no = match (&s.saved_at, s.has_file) {
-        (_, false) => t("labiia.closeNoNeverSaved"),
-        (Some(at), _) => t_with("labiia.closeNoSavedAt", &[("time", at)]),
-        (None, _) => t("labiia.closeNoAsOpened"),
-    };
-    let mut lines = vec![t("labiia.closeYesSaves"), no];
-    if s.ai_analysis {
-        lines.push(t("labiia.closeNoAiAnalysis"));
-    }
-    lines.push(t("labiia.closeCancelStays"));
-    if ai_running {
-        lines.push(t(detail_key(true)));
-    }
-    (t_with("labiia.closeSaveTitle", &[("name", &s.name)]), lines.join("\n\n"))
+    let detail = if ai_running { t(detail_key(true)) } else { String::new() };
+    (t_with("labiia.closeSaveTitle", &[("name", &s.name)]), detail)
 }
 
 /// The key of the question's detail: it says when an AI analysis will be paused.
@@ -168,7 +152,7 @@ pub fn intercept(app: &AppHandle, label: &str, api: &CloseRequestApi) -> bool {
         let since = SINCE_SAVE.lock().unwrap().clone();
         let answer = if since.changed && super::last_saved::can_go_back() {
             let (title, detail) = save_question(&since, ai_running);
-            ask_to_save(&app, window.as_ref(), &title, &detail)
+            ask_to_save(&app, window.as_ref(), title, detail)
         } else if ask(&app, window.as_ref(), detail_key(ai_running)) {
             Answer::Save
         } else {
@@ -200,84 +184,26 @@ pub fn intercept(app: &AppHandle, label: &str, api: &CloseRequestApi) -> bool {
     true
 }
 
-/// Windows' own question box, with "No" as the default button, so pressing
-/// Enter by accident keeps the program open. Its buttons read Yes / No in
-/// the language of Windows.
-#[cfg(windows)]
-fn ask(_app: &AppHandle, window: Option<&tauri::WebviewWindow>, detail: &str) -> bool {
-    use windows::Win32::Foundation::HWND;
-    use windows::Win32::UI::WindowsAndMessaging::{
-        IDYES, MB_DEFBUTTON2, MB_ICONQUESTION, MB_YESNO, MessageBoxW,
-    };
-    use windows::core::HSTRING;
-    let owner = window
-        .and_then(|w| w.hwnd().ok())
-        .map(|h| HWND(h.0 as _))
-        .unwrap_or_default();
-    let text = HSTRING::from(format!(
-        "{}\n\n{}",
-        crate::i18n::t("labiia.closeTitle"),
-        crate::i18n::t(detail)
-    ));
-    let caption = HSTRING::from("labiia_quali");
-    let answer = unsafe { MessageBoxW(Some(owner), &text, &caption, MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON2) };
-    answer == IDYES
-}
-
-#[cfg(not(windows))]
+/// With "No" as the default button, so pressing Enter by accident keeps the
+/// program open.
 fn ask(app: &AppHandle, window: Option<&tauri::WebviewWindow>, detail: &str) -> bool {
-    use tauri_plugin_dialog::{DialogExt, MessageDialogButtons};
-    let mut dialog = app
-        .dialog()
-        .message(crate::i18n::t(detail))
-        .title(crate::i18n::t("labiia.closeTitle"))
-        .buttons(MessageDialogButtons::OkCancelCustom(
-            crate::i18n::t("labiia.closeYes"),
-            crate::i18n::t("labiia.closeCancel"),
-        ));
-    if let Some(w) = window {
-        dialog = dialog.parent(w);
-    }
-    dialog.blocking_show()
+    let question = Message::question(Kind::Question, t("labiia.closeTitle"), t(detail), t("labiia.closeYes"), t("labiia.closeNo"));
+    Message { default: 1, ..question }.confirmed(app, window)
 }
 
-/// Windows' own question box: Yes / No / Cancel in the language of Windows.
 /// Yes is the default, as nothing is lost by it.
-#[cfg(windows)]
-fn ask_to_save(_app: &AppHandle, window: Option<&tauri::WebviewWindow>, title: &str, detail: &str) -> Answer {
-    use windows::Win32::Foundation::HWND;
-    use windows::Win32::UI::WindowsAndMessaging::{IDNO, IDYES, MB_ICONQUESTION, MB_YESNOCANCEL, MessageBoxW};
-    use windows::core::HSTRING;
-    let owner = window
-        .and_then(|w| w.hwnd().ok())
-        .map(|h| HWND(h.0 as _))
-        .unwrap_or_default();
-    let text = HSTRING::from(format!("{title}\n\n{detail}"));
-    let caption = HSTRING::from("labiia_quali");
-    match unsafe { MessageBoxW(Some(owner), &text, &caption, MB_YESNOCANCEL | MB_ICONQUESTION) } {
-        IDYES => Answer::Save,
-        IDNO => Answer::DontSave,
-        _ => Answer::Stay,
-    }
-}
-
-#[cfg(not(windows))]
-fn ask_to_save(app: &AppHandle, window: Option<&tauri::WebviewWindow>, title: &str, detail: &str) -> Answer {
-    use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogResult};
-    let (yes, no) = (t("labiia.closeYes"), t("labiia.closeNo"));
-    let mut dialog = app.dialog().message(detail).title(title).buttons(MessageDialogButtons::YesNoCancelCustom(
-        yes.clone(),
-        no.clone(),
-        t("labiia.closeCancel"),
-    ));
-    if let Some(w) = window {
-        dialog = dialog.parent(w);
-    }
-    match dialog.blocking_show_with_result() {
-        MessageDialogResult::Yes => Answer::Save,
-        MessageDialogResult::No => Answer::DontSave,
-        MessageDialogResult::Custom(label) if label == yes => Answer::Save,
-        MessageDialogResult::Custom(label) if label == no => Answer::DontSave,
+fn ask_to_save(app: &AppHandle, window: Option<&tauri::WebviewWindow>, title: String, detail: String) -> Answer {
+    let question = Message {
+        kind: Kind::Question,
+        text: title,
+        detail,
+        buttons: vec![t("labiia.closeYes"), t("labiia.closeNo"), t("labiia.closeCancel")],
+        default: 0,
+        cancel: 2,
+    };
+    match question.show(app, window) {
+        0 => Answer::Save,
+        1 => Answer::DontSave,
         _ => Answer::Stay,
     }
 }
@@ -312,21 +238,17 @@ mod tests {
         assert_ne!(crate::i18n::t(key), key);
     }
 
-    // "No" throws work away, so the question says from which point, and
-    // names an AI analysis, which cost time and the service's allowance.
+    // The question stands alone, with the project's own name; an analysis in
+    // progress is the only thing it adds.
     #[test]
-    fn close_save_question_says_what_no_loses() {
-        let since = SinceSave { changed: true, name: "Horta".into(), saved_at: Some("14:32".into()), has_file: true, ai_analysis: false };
+    fn close_save_question_is_only_the_question() {
+        let since = SinceSave { changed: true, name: "Horta".into() };
         let (title, detail) = save_question(&since, false);
         assert!(title.contains("Horta"), "{title}");
-        assert!(detail.contains("14:32"), "{detail}");
-        assert!(!detail.contains(&t("labiia.closeNoAiAnalysis")), "{detail}");
-        let (_, detail) = save_question(&SinceSave { saved_at: None, ai_analysis: true, ..since.clone() }, true);
-        for key in ["labiia.closeNoAsOpened", "labiia.closeNoAiAnalysis", "labiia.closeDetailAiRun"] {
-            assert!(detail.contains(&t(key)) && t(key) != key, "{key}: {detail}");
-        }
-        let (_, detail) = save_question(&SinceSave { has_file: false, ..since }, false);
-        assert!(detail.contains(&t("labiia.closeNoNeverSaved")), "{detail}");
+        assert_eq!(detail, "");
+        let pt = native(include_str!("../../../src/renderer/locales/pt-BR.json"), "labiia.closeSaveTitle").unwrap();
+        assert_eq!(pt.replace("{{name}}", "teste"), "Salvar as mudanças em teste antes de fechar?");
+        assert_eq!(save_question(&since, true).1, t("labiia.closeDetailAiRun"));
     }
 
     // Pausing before exit may be reached from an async command: blocking on
