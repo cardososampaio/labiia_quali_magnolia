@@ -8,6 +8,7 @@
  */
 import type { AnalysisInitData } from '../../models/types'
 import { buildUnits, variablesFor, type AnalysisUnit, type UnitOptions } from '../../labiia/units'
+import { casesHeard } from '../../labiia/cases/scope'
 import type { LexicalUnitOfTable } from '../../labiia/state/model'
 import { applySurveyCellScope } from '../Analysis/analysis-helpers'
 
@@ -17,8 +18,24 @@ export type LexicalSource = 'documents' | 'codes'
 
 /** What one text is. A saved analysis says it in two fields: `source`, as
  *  always, and `unit` only for what `source` can't say. */
-export type LexicalUnit = 'document' | 'respondent' | 'case' | 'code'
-export type SavedLexicalUnit = 'respondent' | 'case'
+export type LexicalUnit = 'document' | 'respondent' | 'case' | 'case-in-document' | 'code'
+export type SavedLexicalUnit = 'respondent' | 'case' | 'case-in-document'
+
+/** What of each text is read. With neither, everything, as it is written; a
+ *  saved analysis names only what it turned on. */
+export interface LexicalReading {
+  /** Only what the participants say: not who moderates, nor what is no one's. */
+  participantsOnly?: boolean
+  /** Without the speaker labels and timestamps of conversations. */
+  ignoreLabels?: boolean
+}
+
+function readingOptions(reading: LexicalReading | undefined): Pick<UnitOptions, 'speech' | 'stripSpeakerLabels'> {
+  return {
+    ...(reading?.participantsOnly ? { speech: 'participants' as const } : {}),
+    ...(reading?.ignoreLabels ? { stripSpeakerLabels: true } : {})
+  }
+}
 
 export function lexicalUnitOf(source: LexicalSource | undefined, unit: SavedLexicalUnit | undefined): LexicalUnit {
   return source === 'codes' ? 'code' : unit ?? 'document'
@@ -47,13 +64,13 @@ export function tableUnitFor(
 export function lexicalUnitOptions(
   unit: LexicalUnit,
   sourceGuids: string[],
-  extra: { rowSources?: ReadonlySet<string>; codeGuids?: string[]; includeSubcodes?: boolean } = {}
+  extra: { rowSources?: ReadonlySet<string>; codeGuids?: string[]; includeSubcodes?: boolean } & LexicalReading = {}
 ): UnitOptions {
+  const own = { sourceGuids, ...readingOptions(extra) }
   switch (unit) {
-    case 'document': return { unit: 'document', sourceGuids, rowSources: extra.rowSources }
-    case 'respondent': return { unit: 'respondent', sourceGuids }
-    case 'case': return { unit: 'case', sourceGuids }
-    case 'code': return { unit: 'code', sourceGuids, codeGuids: extra.codeGuids, includeSubcodes: extra.includeSubcodes }
+    case 'document': return { unit: 'document', ...own, rowSources: extra.rowSources }
+    case 'code': return { unit: 'code', ...own, codeGuids: extra.codeGuids, includeSubcodes: extra.includeSubcodes }
+    default: return { unit, ...own }
   }
 }
 
@@ -62,8 +79,9 @@ export interface TextUnit {
   id: string
   name: string
   /** The document a unit comes from when its name isn't the document's: the
-   *  spreadsheet of a row. The analyses name their *doc_ variable after it, so
-   *  thousands of rows don't make thousands of variables. */
+   *  spreadsheet of a row, or where a case said it. The analyses name their
+   *  *doc_ variable after it, so thousands of rows don't make thousands of
+   *  variables. */
   document?: string
   text: string
   /**
@@ -128,8 +146,8 @@ export function rowUnitId(sourceGuid: string, respondentId: string): string {
  * `skipped` lists what was left out for holding no text, rows apart: see
  * `rowsWithoutText`.
  */
-export function documentUnits(data: AnalysisInitData, sourceGuids: string[], rowSources?: ReadonlySet<string>): UnitsResult {
-  const built = buildUnits(data, { unit: 'document', sourceGuids, rowSources })
+export function documentUnits(data: AnalysisInitData, sourceGuids: string[], rowSources?: ReadonlySet<string>, reading?: LexicalReading): UnitsResult {
+  const built = buildUnits(data, lexicalUnitOptions('document', sourceGuids, { rowSources, ...reading }))
   const sheet = new Map(rowSources?.size ? data.sources.map((s) => [s.guid, s.name]) : [])
   const nameOf = namer()
   const units = built.units.map((u): TextUnit => {
@@ -156,6 +174,10 @@ export function rowsWithoutText(
   units: TextUnit[]
 ): number {
   const withText = new Set(units.map((u) => u.id))
+  // A row left out because of who speaks in it is not a row without text.
+  for (const guid of rowSources) {
+    for (const c of scoped.surveyCodableCells?.[guid] ?? []) if (c.text.trim()) withText.add(rowUnitId(guid, c.respondentId))
+  }
   let count = 0
   const unsure: NonNullable<AnalysisInitData['surveyCodableCells']> = {}
   for (const guid of rowSources) {
@@ -179,8 +201,8 @@ export function rowsWithoutText(
 
 /** A text for each case: everything that is its in the chosen documents. Its
  *  passages are cut one by one, as a code's are. */
-export function caseUnits(data: AnalysisInitData, sourceGuids: string[]): UnitsResult {
-  const built = buildUnits(data, { unit: 'case', sourceGuids })
+export function caseUnits(data: AnalysisInitData, sourceGuids: string[], reading?: LexicalReading): UnitsResult {
+  const built = buildUnits(data, lexicalUnitOptions('case', sourceGuids, reading))
   const nameOf = namer()
   return {
     units: built.units.map((u): TextUnit => ({
@@ -188,6 +210,53 @@ export function caseUnits(data: AnalysisInitData, sourceGuids: string[]): UnitsR
     })),
     skipped: built.skipped
   }
+}
+
+/** Without the NUL of the factory's ids, as for rows. */
+export function caseInDocumentId(caseGuid: string, sourceGuid: string): string {
+  return `case:${caseGuid}|in|${sourceGuid}`
+}
+
+/** A text for what each case says in each of the chosen documents. It has the
+ *  case's variables and the document's, and counts for its document. */
+export function caseInDocumentUnits(data: AnalysisInitData, sourceGuids: string[], reading?: LexicalReading): UnitsResult {
+  const built = buildUnits(data, lexicalUnitOptions('case-in-document', sourceGuids, reading))
+  const documents = new Map(data.sources.map((s) => [s.guid, s.name]))
+  const nameOf = namer()
+  return {
+    units: built.units.map((u): TextUnit => {
+      const { sourceGuid } = u.parts[0]
+      const caseGuid = u.subject?.kind === 'case' ? u.subject.codeGuid : ''
+      return {
+        id: caseInDocumentId(caseGuid, sourceGuid), name: nameOf(u.label), document: documents.get(sourceGuid),
+        text: textOf(u), parts: u.parts.map((p) => p.text), variables: u.variables, date: u.date
+      }
+    }),
+    skipped: built.skipped
+  }
+}
+
+/**
+ * The chosen documents with text that reading only participants leaves out
+ * whole, so the screen can say so: those where no one is identified, and
+ * those where only others speak.
+ */
+export function leftOutBySpeech(data: AnalysisInitData, sourceGuids: string[]): { noSpeakers: Set<string>; noParticipants: Set<string> } {
+  const chosen = new Set(sourceGuids)
+  const participants = new Set((data.labiia?.cases ?? []).filter((c) => c.role === 'participant').map((c) => c.codeGuid))
+  const noSpeakers = new Set<string>()
+  const noParticipants = new Set<string>()
+  for (const s of data.sources) {
+    if (!chosen.has(s.guid) || s.sourceType === 'image') continue
+    const written = s.sourceType === 'survey'
+      ? !!data.surveyCodableCells?.[s.guid]?.some((c) => c.text.trim())
+      : !!data.sourceContents[s.guid]?.trim()
+    if (!written) continue
+    const heard = casesHeard(data, s.guid)
+    if (heard.length === 0) noSpeakers.add(s.guid)
+    else if (!heard.some((c) => participants.has(c))) noParticipants.add(s.guid)
+  }
+  return { noSpeakers, noParticipants }
 }
 
 /**
@@ -198,6 +267,21 @@ export function caseUnits(data: AnalysisInitData, sourceGuids: string[]): UnitsR
 export function unitsSignature(units: TextUnit[]): unknown {
   const list = units.map((u) => [u.id, u.variables, u.date])
   return units.some((u) => u.row) ? { texts: list.length, hash: hash53(JSON.stringify(list)) } : list
+}
+
+/**
+ * What a result depends on for reading only part of each text. Who speaks can
+ * change without the list of texts changing, so what is read is summed up too.
+ * With everything read as written this adds nothing, so earlier results do not
+ * look outdated.
+ */
+export function readingSignature(reading: LexicalReading, units: TextUnit[]): { participantsOnly?: true; ignoreLabels?: true; read?: string } {
+  if (!reading.participantsOnly && !reading.ignoreLabels) return {}
+  return {
+    ...(reading.participantsOnly ? { participantsOnly: true as const } : {}),
+    ...(reading.ignoreLabels ? { ignoreLabels: true as const } : {}),
+    read: hash53(units.map((u) => u.text).join('\u0001'))
+  }
 }
 
 /** A 53-bit string hash (cyrb53): enough to tell a list of texts changed. */
@@ -230,8 +314,8 @@ export interface CodeUnitsResult extends UnitsResult {
  * compare codes. With `includeSubcodes`, a code's text also holds its
  * subcodes' passages.
  */
-export function codeUnits(data: AnalysisInitData, sourceGuids: string[], codeGuids: string[], includeSubcodes: boolean): CodeUnitsResult {
-  const { units, skipped, passagesWithoutText, passageCounts } = buildUnits(data, { unit: 'code', sourceGuids, codeGuids, includeSubcodes })
+export function codeUnits(data: AnalysisInitData, sourceGuids: string[], codeGuids: string[], includeSubcodes: boolean, reading?: LexicalReading): CodeUnitsResult {
+  const { units, skipped, passagesWithoutText, passageCounts } = buildUnits(data, lexicalUnitOptions('code', sourceGuids, { codeGuids, includeSubcodes, ...reading }))
   return {
     units: units.map((u) => ({ id: u.id, name: u.label, kind: 'code', text: textOf(u), parts: u.parts.map((p) => p.text), variables: u.variables })),
     skipped: [],

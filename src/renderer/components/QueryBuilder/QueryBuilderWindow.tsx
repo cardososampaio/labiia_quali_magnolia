@@ -18,12 +18,19 @@ import { useTranslation } from 'react-i18next'
 import { t } from '../../i18n'
 import { keyActivate } from '../../utils/key-activate'
 import { describeText } from '../../labiia/text-match/describe' // labiia_quali
+// labiia_quali: Case boxes (labiia/cases).
+import { graphFromFilter } from '../DocumentSelector/DocumentSelector'
+import { describeCaseFilter, type CaseNames } from '../../labiia/cases/describe'
+import { caseChoiceKey } from '../../labiia/cases/from-scope'
+import { hasCaseBox } from '../../labiia/cases/graph'
 
 function describeDocFilter(
   df: Query['documentFilter'],
   sources: { guid: string; name: string }[],
   tags: { guid: string; name: string; value?: string }[],
-  surveyEntityLabels?: Record<string, { respondents: Record<string, string>; questions: Record<string, string> }>
+  surveyEntityLabels?: Record<string, { respondents: Record<string, string>; questions: Record<string, string> }>,
+  labiia?: CaseNames, // labiia_quali
+  categories: { guid: string; name: string }[] = [] // labiia_quali
 ): string {
   const parts: string[] = []
   // Name explicitly-picked documents only — not the full resolved source
@@ -59,7 +66,18 @@ function describeDocFilter(
   }
   describeScope(df.questionScope, 'questions')
   describeScope(df.respondentScope, 'respondents')
-  return parts.length > 0 ? ' ' + t('queryDesc.in', { scope: parts.join(', ') }) : ''
+  const speech = describeCaseFilter(df, { labiia, tags, categories }) // labiia_quali
+  return (parts.length > 0 ? ' ' + t('queryDesc.in', { scope: parts.join(', ') }) : '') + (speech ? `, ${speech}` : '')
+}
+
+/** labiia_quali: what a filter counts of cases, so that a change that keeps
+ *  the same documents (another case in them) is still an unsaved change. */
+function caseKeyOf(df: Query['documentFilter'] | undefined, data: QueryBuilderInitData | null | undefined): string | undefined {
+  if (!df) return undefined
+  const graph = df.graph ?? (df.caseScope && data
+    ? graphFromFilter({ ...emptyDocumentFilter(), ...df, sourceGuids: df.sourceGuids ?? [] }, data.tags, 'intersect', data.labiia) ?? undefined
+    : undefined)
+  return caseChoiceKey(graph)
 }
 
 function describeCondition(cond: CodeCondition, codes: { guid: string; name: string }[]): string {
@@ -139,6 +157,7 @@ export function QueryBuilderWindow({ initData, inTab }: Props = {}) {
         // Hand the persisted graph back so DocumentSelector rebuilds from
         // it instead of synthesising one from the resolved arrays.
         graph: df.graph,
+        caseScope: df.caseScope, // labiia_quali: a query made from a number has no graph to say it
         questionScope: df.questionScope ?? [],
         respondentScope: df.respondentScope ?? []
       }
@@ -157,7 +176,7 @@ export function QueryBuilderWindow({ initData, inTab }: Props = {}) {
   const [docSectionOpen, setDocSectionOpen] = useState(() => {
     if (!initData?.editQuery) return false
     const df = initData.editQuery.documentFilter
-    return Boolean(df.sourceGuids?.length || df.tagGuids?.length || df.tagExcludeGuids?.length || df.folderGuids?.length || df.questionScope?.length || df.respondentScope?.length)
+    return Boolean(df.sourceGuids?.length || df.tagGuids?.length || df.tagExcludeGuids?.length || df.folderGuids?.length || df.questionScope?.length || df.respondentScope?.length || df.caseScope /* labiia_quali */)
   })
   const [codeCondition, setCodeCondition] = useState<CodeCondition | null>(null)
   const [currentGraph, setCurrentGraph] = useState<QueryGraphLayout | null>(null)
@@ -197,6 +216,7 @@ export function QueryBuilderWindow({ initData, inTab }: Props = {}) {
   // so Discard reverts to the right graph in both cases. The code graph's
   // equivalent is `initialGraphLayout`, which the editor remount reads.
   const discardDocGraphRef = useRef(initData?.editQuery?.documentFilter.graph)
+  const discardCaseScopeRef = useRef(initData?.editQuery?.documentFilter.caseScope) // labiia_quali
   // Bumped on Discard to force QueryNodeEditor to remount with the
   // restored initialCondition / initialGraphLayout. Without the
   // remount the editor keeps its internal graph state and the
@@ -214,8 +234,9 @@ export function QueryBuilderWindow({ initData, inTab }: Props = {}) {
     // Bare refs (no labels) so dirty-compare is stable and Discard can
     // restore them; labels re-resolve from the live survey.
     questionScope: questionScope.map((r) => ({ sourceGuid: r.sourceGuid, id: r.id })),
-    respondentScope: respondentScope.map((r) => ({ sourceGuid: r.sourceGuid, id: r.id }))
-  }), [docFilter, questionScope, respondentScope])
+    respondentScope: respondentScope.map((r) => ({ sourceGuid: r.sourceGuid, id: r.id })),
+    cases: caseKeyOf(docFilter, data) // labiia_quali
+  }), [docFilter, questionScope, respondentScope, data])
 
   const currentConfig = useMemo(
     () => ({ docFilter: docFilterForCompare, codeCondition }),
@@ -229,9 +250,10 @@ export function QueryBuilderWindow({ initData, inTab }: Props = {}) {
           tagExcludeGuids: initData.editQuery.documentFilter.tagExcludeGuids ?? [],
           folderGuids: initData.editQuery.documentFilter.folderGuids ?? [],
           questionScope: (initData.editQuery.documentFilter.questionScope ?? []).map((r) => ({ sourceGuid: r.sourceGuid, id: r.id })),
-          respondentScope: (initData.editQuery.documentFilter.respondentScope ?? []).map((r) => ({ sourceGuid: r.sourceGuid, id: r.id }))
+          respondentScope: (initData.editQuery.documentFilter.respondentScope ?? []).map((r) => ({ sourceGuid: r.sourceGuid, id: r.id })),
+          cases: caseKeyOf(initData.editQuery.documentFilter, initData) // labiia_quali
         }
-      : { sourceGuids: [], tagGuids: [], tagExcludeGuids: [], folderGuids: [], questionScope: [], respondentScope: [] },
+      : { sourceGuids: [], tagGuids: [], tagExcludeGuids: [], folderGuids: [], questionScope: [], respondentScope: [], cases: undefined /* labiia_quali */ },
     codeCondition: (initData?.editQuery?.codeCondition ?? null) as CodeCondition | null
   }))
   const { dirty, baseline, setBaseline } = useToolDirtyState(currentConfig, initialBaseline, inTab)
@@ -248,6 +270,7 @@ export function QueryBuilderWindow({ initData, inTab }: Props = {}) {
       // exact node structure (operators included) rather than letting the
       // DocumentSelector re-synthesise a lossy union from the flat arrays.
       graph: discardDocGraphRef.current,
+      caseScope: discardCaseScopeRef.current, // labiia_quali
       questionScope: baseline.docFilter.questionScope ?? [],
       respondentScope: baseline.docFilter.respondentScope ?? []
     })
@@ -275,6 +298,7 @@ export function QueryBuilderWindow({ initData, inTab }: Props = {}) {
       const df = initData.editQuery.documentFilter
       // Seed the Discard target with the loaded graph.
       discardDocGraphRef.current = df.graph
+      discardCaseScopeRef.current = df.caseScope // labiia_quali
       setDocFilter({
         sourceGuids: df.sourceGuids ?? [],
         tagGuids: df.tagGuids ?? [],
@@ -283,10 +307,11 @@ export function QueryBuilderWindow({ initData, inTab }: Props = {}) {
         typeInclude: [],
         typeExclude: [],
         graph: df.graph,
+        caseScope: df.caseScope, // labiia_quali
         questionScope: df.questionScope ?? [],
         respondentScope: df.respondentScope ?? []
       })
-      if (df.sourceGuids?.length || df.tagGuids?.length || df.tagExcludeGuids?.length || df.folderGuids?.length || df.questionScope?.length || df.respondentScope?.length) setDocSectionOpen(true)
+      if (df.sourceGuids?.length || df.tagGuids?.length || df.tagExcludeGuids?.length || df.folderGuids?.length || df.questionScope?.length || df.respondentScope?.length || df.caseScope /* labiia_quali */) setDocSectionOpen(true)
       setDocFilterKey((k) => k + 1)
       // Re-seat the dirty baseline from the freshly-arrived data.
       // Window mode populates this asynchronously via IPC; without
@@ -299,7 +324,8 @@ export function QueryBuilderWindow({ initData, inTab }: Props = {}) {
           tagExcludeGuids: df.tagExcludeGuids ?? [],
           folderGuids: df.folderGuids ?? [],
           questionScope: (df.questionScope ?? []).map((r) => ({ sourceGuid: r.sourceGuid, id: r.id })),
-          respondentScope: (df.respondentScope ?? []).map((r) => ({ sourceGuid: r.sourceGuid, id: r.id }))
+          respondentScope: (df.respondentScope ?? []).map((r) => ({ sourceGuid: r.sourceGuid, id: r.id })),
+          cases: caseKeyOf(df, initData) // labiia_quali
         },
         codeCondition: initData.editQuery.codeCondition ?? null
       })
@@ -309,7 +335,7 @@ export function QueryBuilderWindow({ initData, inTab }: Props = {}) {
       setDocFilter((f) => ({ ...f, questionScope: [], respondentScope: [] }))
       setDocFilterKey((k) => k + 1)
       setBaseline({
-        docFilter: { sourceGuids: [], tagGuids: [], tagExcludeGuids: [], folderGuids: [], questionScope: [], respondentScope: [] },
+        docFilter: { sourceGuids: [], tagGuids: [], tagExcludeGuids: [], folderGuids: [], questionScope: [], respondentScope: [], cases: undefined /* labiia_quali */ },
         codeCondition: null
       })
     }
@@ -354,7 +380,9 @@ export function QueryBuilderWindow({ initData, inTab }: Props = {}) {
     // node structure (operators included) rather than re-synthesising a
     // lossy union from the resolved arrays above. The flat arrays remain
     // for the query engine and for legacy queries with no graph.
-    graph: docFilter.graph
+    graph: docFilter.graph,
+    // labiia_quali: kept only until the selector has drawn it as Case boxes.
+    caseScope: docFilter.graph ? undefined : docFilter.caseScope
   }), [docFilter, questionScope, respondentScope])
 
   // Send live preview to main window whenever query changes. The code
@@ -429,6 +457,7 @@ export function QueryBuilderWindow({ initData, inTab }: Props = {}) {
     // A save makes the current state the new Discard target, for both the
     // document graph and the code graph.
     discardDocGraphRef.current = query.documentFilter.graph
+    discardCaseScopeRef.current = query.documentFilter.caseScope // labiia_quali
     setInitialGraphLayout(currentGraph ?? undefined)
     setEditGuid(newGuid)
     if (inTab) inTab.onSaved(trimmed, newGuid)
@@ -446,12 +475,13 @@ export function QueryBuilderWindow({ initData, inTab }: Props = {}) {
       setBaseline({ docFilter: docFilterForCompare, codeCondition })
       // Re-seat the Discard targets to the just-saved state.
       discardDocGraphRef.current = buildDocumentFilter().graph
+      discardCaseScopeRef.current = buildDocumentFilter().caseScope // labiia_quali
       setInitialGraphLayout(currentGraph ?? undefined)
       if (inTab) inTab.onSaved('')
       return true
     }
     const condName = codeCondition ? describeCondition(codeCondition, data?.codes ?? []) : ''
-    const filterName = data ? describeDocFilter(buildDocumentFilter(), data.sources, data.tags, data.surveyEntityLabels) : ''
+    const filterName = data ? describeDocFilter(buildDocumentFilter(), data.sources, data.tags, data.surveyEntityLabels, data.labiia, data.categories) : '' // labiia_quali
     setSaveQueryName(condName + filterName)
     setShowSaveDialog(true)
     return false
@@ -463,7 +493,8 @@ export function QueryBuilderWindow({ initData, inTab }: Props = {}) {
   const filtersDocuments =
     docFilter.folderGuids.length > 0 ||
     docFilter.tagGuids.length > 0 ||
-    docFilter.typeInclude.length > 0
+    docFilter.typeInclude.length > 0 ||
+    hasCaseBox(docFilter.graph?.nodes ?? []) // labiia_quali: cases that say nothing leave no document
   const docCount = docFilter.sourceGuids.length > 0 || filtersDocuments
     ? docFilter.sourceGuids.length
     : (data?.sources.length ?? 0)
@@ -539,7 +570,7 @@ export function QueryBuilderWindow({ initData, inTab }: Props = {}) {
               const condName = codeCondition
                 ? describeCondition(codeCondition, data.codes)
                 : ''
-              const filterName = describeDocFilter(buildDocumentFilter(), data.sources, data.tags, data.surveyEntityLabels)
+              const filterName = describeDocFilter(buildDocumentFilter(), data.sources, data.tags, data.surveyEntityLabels, data.labiia, data.categories) // labiia_quali
               setSaveQueryName(condName + filterName)
               setShowSaveDialog(true)
             }
@@ -600,6 +631,7 @@ export function QueryBuilderWindow({ initData, inTab }: Props = {}) {
                     respondentTagMembers={data.respondentTagMembers}
                     questionTagMembers={data.questionTagMembers}
                     surveyEntityLabels={data.surveyEntityLabels}
+                    labiia={data.labiia /* labiia_quali */}
                     filter={docFilter}
                     onChange={setDocFilter}
                   />

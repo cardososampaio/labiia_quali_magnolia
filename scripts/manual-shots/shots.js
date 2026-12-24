@@ -235,6 +235,57 @@
   await step('wordcloud', () => lexical('wordcloud', 'nuvem-de-palavras', 5 * 60 * 1000))
   await step('chd', () => lexical('chd', 'chd', 10 * 60 * 1000))
   await step('network', () => lexical('network-text', 'rede-textual', 5 * 60 * 1000))
+  // Cases come last: they add a document, five cases and an attribute, which
+  // would otherwise show in the other pictures.
+  const G = W.group
+  let cases = null
+  await step('cases speakers', async () => {
+    if (!G) throw new Error('the focus group is missing: run.mjs has to pass names.group to this script as "group"')
+    const docs = (await appModule('stores/document-store.ts')).useDocumentStore
+    const guid = docs.getState().addSource(G.name, G.text)
+    docs.getState().viewDocument(guid)
+    const dialog = await waitFor(() => document.querySelector('[aria-labelledby="labiia-speakers-title"]'), 'the speakers dialog')
+    await shot('casos-falantes')
+    press([...dialog.querySelectorAll('button')].filter(visible).pop())
+    await waitFor(() => document.querySelectorAll('.labiia-cases [role="option"]').length === 5, 'the five cases')
+    cases = { docs, guid }
+  })
+  await step('cases panel', async () => {
+    if (!cases) throw new Error('needs the cases of "cases speakers"')
+    const { docs, guid } = cases
+    const codes = (await appModule('stores/code-store.ts')).useCodeStore
+    const tags = (await appModule('stores/tag-store.ts')).useTagStore
+    const state = (await appModule('labiia/state/store.ts')).useLabiiaState
+    const subjects = await appModule('labiia/attributes/subjects.ts')
+    const caseGuid = (name) => Object.keys(state.getState().data.cases).find((g) => codes.getState().findCode(g)?.name === name)
+    const attribute = tags.getState().createCategory(G.attribute, 'list')
+    subjects.setManyValues(Object.entries(G.values).map(([name, value]) => ({ ref: { kind: 'case', codeGuid: caseGuid(name) }, categoryGuid: attribute, values: [value] })))
+    const codeGuid = (name, list = codes.getState().codes) => list.reduce((found, c) => found ?? (c.name === name ? c.guid : codeGuid(name, c.children ?? [])), undefined)
+    for (const [code, phrase] of G.codings) {
+      const start = G.text.indexOf(phrase)
+      const selection = docs.getState().addSelection(guid, start, start + phrase.length, phrase)
+      docs.getState().addCodingToSelection(guid, selection, codeGuid(code))
+    }
+    cases.codeGuids = [...new Set(G.codings.map(([code]) => codeGuid(code)))]
+    docs.getState().viewDocument(guid)
+    await waitFor(() => [...document.querySelectorAll('[data-speaker-chip]')].some(visible), 'the names beside the text')
+    // The notice of how many turns were marked would cover part of the picture.
+    await sleep(8000)
+    await shot('casos-painel')
+  })
+  await step('cases group', async () => {
+    if (!cases?.codeGuids) throw new Error('needs the codings of "cases panel"')
+    const { t } = await appModule('i18n/index.ts')
+    const tabs = (await appModule('stores/analysis-tabs-store.ts')).useAnalysisTabsStore
+    const { makeAnalysisTabId } = await appModule('utils/tab-ids.ts')
+    const tabId = makeAnalysisTabId('codes-in-documents', 'manual-cases')
+    tabs.getState().add(tabId, { toolType: 'codes-in-documents', title: t('tools.codesInDocuments.label'), config: { codeGuids: cases.codeGuids }, poppedOut: false })
+    cases.docs.getState().openToolTab(tabId)
+    press(await waitFor(() => [...document.querySelectorAll(`button[aria-label="${t('labiia.cases.groupBy.button')}"]`)].find(visible), 'the Cases button of Grouped by'))
+    press(await waitFor(() => [...document.querySelectorAll('[role="menuitem"]')].find((b) => visible(b) && b.textContent.includes(G.attribute)), 'the characteristic of the cases'))
+    await sleep(1500)
+    await shot('casos-agrupar')
+  })
   await log('DONE')
   await call('automation_quit')
 })()

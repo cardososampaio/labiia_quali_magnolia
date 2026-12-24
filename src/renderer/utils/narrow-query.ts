@@ -11,6 +11,7 @@
  */
 import type { Query, SurveyCellScopeArgs, SurveyEntityRef } from '../models/types'
 import type { TagMembership } from './survey-cell-scope'
+import { bothScopes, documentsLeft, scopeOfColumns, type CaseScope } from '../labiia/cases/scope' // labiia_quali
 
 type DocumentFilter = Query['documentFilter']
 
@@ -127,6 +128,9 @@ export function narrowQueryToCell(query: Query, cell: GridCell, membership: TagM
   // A survey with no respondents (or questions) left in scope has nothing
   // in the cell.
   docs = docs.filter((g) => !respondents.emptied.has(g) && !questions.emptied.has(g))
+  // labiia_quali: nor one where none of the cell's cases is heard.
+  const caseScope = bothScopes(own.caseScope, cell.scope?.caseScope)
+  docs = documentsLeft(docs, caseScope)
   // An empty document list means every document to the query engine, so
   // a cell with no documents left is reported as nothing.
   if (docs.length === 0) return null
@@ -139,6 +143,7 @@ export function narrowQueryToCell(query: Query, cell: GridCell, membership: TagM
   else delete documentFilter.respondentScope
   if (questions.refs) documentFilter.questionScope = questions.refs
   else delete documentFilter.questionScope
+  if (caseScope) documentFilter.caseScope = caseScope // labiia_quali
   return { ...query, documentFilter }
 }
 
@@ -150,6 +155,8 @@ export interface GridColumn {
   tagScopeGuids?: string[]
   /** One survey respondent's cells. */
   respondentRef?: SurveyEntityRef
+  /** labiia_quali: only what some cases say. */
+  caseScope?: CaseScope
 }
 
 /**
@@ -209,9 +216,11 @@ export function cellOfColumns(
   const scope: SurveyCellScopeArgs = {}
   if (respondentRefs.length > 0) scope.respondentScope = respondentRefs
   if (q.refs) scope.questionScope = q.refs
+  const caseScope = scopeOfColumns(columns.filter((c) => !c.isSubtotal)) // labiia_quali
+  if (caseScope) scope.caseScope = caseScope
   return {
     sourceGuids: [...docs].filter((g) => !q.emptied.has(g)),
-    scope: scope.respondentScope || scope.questionScope ? scope : undefined
+    scope: scope.respondentScope || scope.questionScope || scope.caseScope ? scope : undefined
   }
 }
 
@@ -221,10 +230,10 @@ export function cellOfColumns(
 export interface CellScope {
   /** The tool's document filter: any of its tags, none of its excluded
    *  tags, and its chosen survey questions and respondents. */
-  filter?: Pick<Query['documentFilter'], 'tagGuids' | 'tagExcludeGuids' | 'questionScope' | 'respondentScope'>
+  filter?: Pick<Query['documentFilter'], 'tagGuids' | 'tagExcludeGuids' | 'questionScope' | 'respondentScope' | 'caseScope'>
   /** The clicked column: a tag column's tags (any of them), or one
-   *  survey respondent. */
-  column?: { tagGuids?: string[]; respondentRef?: SurveyEntityRef }
+   *  survey respondent (labiia_quali: or what some cases say). */
+  column?: { tagGuids?: string[]; respondentRef?: SurveyEntityRef; caseScope?: CaseScope }
 }
 
 /**
@@ -279,6 +288,8 @@ export function queryForCell(
     }
   }
   sourceGuids = sourceGuids.filter((g) => !respondents.emptied.has(g) && !questions.emptied.has(g))
+  const caseScope = bothScopes(filter.caseScope, scope?.column?.caseScope) // labiia_quali
+  sourceGuids = documentsLeft(sourceGuids, caseScope)
   if (sourceGuids.length === 0) return null
   const own: Query = {
     ...query,
@@ -287,7 +298,8 @@ export function queryForCell(
       sourceGuids,
       ...(filter.tagExcludeGuids?.length ? { tagExcludeGuids: filter.tagExcludeGuids } : {}),
       ...(questions.refs ? { questionScope: questions.refs } : {}),
-      ...(respondents.refs ? { respondentScope: respondents.refs } : {})
+      ...(respondents.refs ? { respondentScope: respondents.refs } : {}),
+      ...(caseScope ? { caseScope } : {}) // labiia_quali
     }
   }
   const column = scope?.column

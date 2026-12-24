@@ -21,15 +21,18 @@ function asOneCode(data: AnalysisInitData): AnalysisInitData {
   let out = made.get(data)
   if (out) return out
   const codes = new Set(data.codes.map((c) => c.guid))
+  // Passages of no code stay: the size of a page or a recording that couldn't
+  // be read is estimated from everything marked on it.
+  const oneCode = (selections: AnalysisInitData['sourceSelections'][string]): AnalysisInitData['sourceSelections'][string] =>
+    selections.map((s) => ({ ...s, codings: s.codings.some((c) => codes.has(c.codeGuid)) ? [{ guid: s.guid, codeGuid: ANY }] : [] }))
   const sourceSelections: AnalysisInitData['sourceSelections'] = {}
-  for (const [guid, selections] of Object.entries(data.sourceSelections)) {
-    // Passages of no code stay: the size of a page or a recording that
-    // couldn't be read is estimated from everything marked on it.
-    sourceSelections[guid] = selections.map((s) => ({
-      ...s, codings: s.codings.some((c) => codes.has(c.codeGuid)) ? [{ guid: s.guid, codeGuid: ANY }] : []
-    }))
-  }
+  for (const [guid, selections] of Object.entries(data.sourceSelections)) sourceSelections[guid] = oneCode(selections)
   out = { ...data, sourceSelections }
+  // A document read only where cases speak is measured from its whole
+  // passages, which must stand for the one code too.
+  if (data.caseCuts) {
+    out.caseCuts = Object.fromEntries(Object.entries(data.caseCuts).map(([guid, cut]) => [guid, { ...cut, selections: oneCode(cut.selections) }]))
+  }
   made.set(data, out)
   return out
 }
@@ -53,8 +56,8 @@ function anyCodeInSource(all: AnalysisInitData, data: AnalysisInitData, guid: st
 /** The percentage for each column of the table (the average of its documents). */
 type Column = Parameters<typeof columnScopedData>[0][number] & { sourceGuids: string[] }
 
-export function anyCodeRow(columns: Column[], data: AnalysisInitData): number[] {
-  const scoped = columnScopedData(columns, data)
+/** `scoped` when the columns' data has been worked out already. */
+export function anyCodeRow(columns: Column[], data: AnalysisInitData, scoped = columnScopedData(columns, data)): number[] {
   return columns.map((column) => {
     if (column.sourceGuids.length === 0) return 0
     const own = scoped.get(column.id) || data

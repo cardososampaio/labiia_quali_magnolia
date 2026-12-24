@@ -5,7 +5,8 @@
  * coded with a code: every analysis asks here for the same units, so a
  * respondent or a case is the same text, with the same variables, in all of
  * them. Units can be limited to what some people said (the participants, but
- * not who interviews them).
+ * not who interviews them), and the speaker labels and timestamps of a
+ * conversation can be left out of its text.
  *
  * With whole documents and everyone's speech, the texts are exactly those
  * the lexical analyses always read, and their results don't change.
@@ -15,6 +16,9 @@ import { stripFormatting } from '../../utils/strip-formatting'
 import { sourceTypeFromFilename } from '../../utils/format-registry'
 import { codepointSlice } from '../../utils/unicode'
 import type { SubjectRef } from '../state/model'
+import { findSpeakers } from '../cases/detect'
+import { Reach, joined, within, type Stretch } from '../cases/reach'
+import { casesHeard, speakersByDocument } from '../cases/scope'
 
 export type UnitKind = 'document' | 'respondent' | 'case' | 'case-in-document' | 'code'
 
@@ -51,6 +55,9 @@ export interface UnitOptions {
   codeGuids?: string[]
   includeSubcodes?: boolean
   speech?: Speech
+  /** Leave out the speaker labels and timestamps of labelled conversations.
+   *  Passages and parts keep the places they have in the document. */
+  stripSpeakerLabels?: boolean
   /** Only the answers to these questions; none listed means all. */
   surveyQuestions?: SurveyEntityRef[]
   /** Documents: the spreadsheets among them in which each row is a text. */
@@ -145,11 +152,14 @@ function tagsBySubject(data: AnalysisInitData): Map<string, Tag[]> {
  * what it is part of. A row has its spreadsheet's too, and a document that
  * is one person's from beginning to end has that person's.
  *
+ * `ofItsOwner: false` leaves the latter out of a document, for a text of what
+ * someone else said in it.
+ *
  * Names and values are as the person wrote them. The names that stand for a
  * kind of thing (caracteristica, pasta, caso) are marked `fixed`; they are
  * the same in every language, being part of the result.
  */
-export function rawVariablesFor(ref: SubjectRef, data: AnalysisInitData): { pairs: RawVariable[]; date?: string } {
+export function rawVariablesFor(ref: SubjectRef, data: AnalysisInitData, ofItsOwner = true): { pairs: RawVariable[]; date?: string } {
   const pairs: RawVariable[] = []
   let date: string | undefined
   const index = tagsBySubject(data)
@@ -171,7 +181,7 @@ export function rawVariablesFor(ref: SubjectRef, data: AnalysisInitData): { pair
   } else {
     if (ref.kind === 'respondent') take(`respondent${SEP}${ref.sourceGuid}${SEP}${ref.id}`)
     take(`document${SEP}${ref.sourceGuid}`)
-    for (const c of data.labiia?.cases ?? []) if (c.wholeSourceGuids.includes(ref.sourceGuid)) take(`case${SEP}${c.codeGuid}`)
+    if (ofItsOwner) for (const c of data.labiia?.cases ?? []) if (c.wholeSourceGuids.includes(ref.sourceGuid)) take(`case${SEP}${c.codeGuid}`)
     const folderGuid = data.sourceFolder?.[ref.sourceGuid]
     const folder = folderGuid ? (data.folders ?? []).find((f) => f.guid === folderGuid) : undefined
     if (folder) fixed('pasta', folder.name)
@@ -180,8 +190,8 @@ export function rawVariablesFor(ref: SubjectRef, data: AnalysisInitData): { pair
 }
 
 /** The same in IRaMuTeQ's form, *variable_value. */
-export function variablesFor(ref: SubjectRef, data: AnalysisInitData): { variables: string[]; date?: string } {
-  const { pairs, date } = rawVariablesFor(ref, data)
+export function variablesFor(ref: SubjectRef, data: AnalysisInitData, ofItsOwner = true): { variables: string[]; date?: string } {
+  const { pairs, date } = rawVariablesFor(ref, data, ofItsOwner)
   return { variables: [...new Set(pairs.map((p) => `*${variablePart(p.name)}_${variablePart(p.value)}`))].sort(), date }
 }
 
@@ -190,6 +200,65 @@ function categoriesByGuid(data: AnalysisInitData): Map<string, AnalysisInitData[
   let index = categoryIndexes.get(data)
   if (!index) categoryIndexes.set(data, (index = new Map((data.categories ?? []).map((c) => [c.guid, c]))))
   return index
+}
+
+// ── Speaker labels ────────────────────────────────────────────────────
+
+/** Telling a conversation reads its whole text, so it is done once for each
+ *  text of a document, however often the units are built. */
+const scans = new Map<string, { text: string; marks: Stretch[] | null }>()
+/** The same places in what a filter left of a text: worked out once for each
+ *  cut, not for each speech read from it. */
+const cutMarks = new WeakMap<object, Stretch[]>()
+
+/**
+ * Where the speaker labels and timestamps of a document are in `data`'s text
+ * of it, which a filter may have cut. Null when it is not a labelled
+ * conversation; a spreadsheet and an image never are.
+ */
+export function speakerMarks(data: Pick<AnalysisInitData, 'sourceContents' | 'caseCuts'>, source: { guid: string; sourceType?: string }): Stretch[] | null {
+  if (source.sourceType === 'survey' || source.sourceType === 'image') return null
+  // A cut text is a piece of a conversation; it is told by the whole one.
+  const cut = data.caseCuts?.[source.guid]
+  const text = cut ? cut.content : data.sourceContents[source.guid] ?? ''
+  let scan = scans.get(source.guid)
+  if (scan?.text !== text) {
+    const found = findSpeakers(text)
+    scans.set(source.guid, (scan = { text, marks: found ? joined(found.marks) : null }))
+  }
+  if (!scan.marks || !cut) return scan.marks
+  let moved = cutMarks.get(cut)
+  if (moved) return moved
+  cutMarks.set(cut, (moved = []))
+  let at = 0
+  for (const s of cut.stretches) {
+    for (const m of within(scan.marks, s.start, s.end)) moved.push({ start: at + m.start - s.start, end: at + m.end - s.start })
+    at += s.end - s.start + 1
+  }
+  return moved
+}
+
+/** Some code points of a text without the marks among them. Where taking one
+ *  away would join two words, a space stays, or a line break if it held one. */
+function without(points: string[], start: number, end: number, marks: Stretch[]): string {
+  const out: string[] = []
+  let last = ''
+  let from = start
+  const keep = (to: number): void => {
+    if (to <= from) return
+    out.push(points.slice(from, to).join(''))
+    last = points[to - 1]
+  }
+  for (const m of within(marks, start, end)) {
+    keep(m.start)
+    from = m.end
+    let gap = ''
+    for (let i = m.start; i < m.end; i++) if (points[i] === '\n') gap = '\n'
+    if (!gap && last && !/\s/.test(last) && from < end && !/\s/.test(points[from])) gap = ' '
+    if (gap) { out.push(gap); last = gap }
+  }
+  keep(end)
+  return out.join('')
 }
 
 // ── The text of a document ────────────────────────────────────────────
@@ -204,7 +273,7 @@ class SourceText {
   readonly raw: string
   private readonly format: ReturnType<typeof sourceTypeFromFilename>
 
-  constructor(readonly source: Source, data: AnalysisInitData, questions: SurveyEntityRef[] | undefined) {
+  constructor(readonly source: Source, private readonly data: AnalysisInitData, questions: SurveyEntityRef[] | undefined, private readonly strip: boolean) {
     // The raw text of a spreadsheet holds headers and closed answers, which
     // are not running text: only its open answers are read.
     const all = source.sourceType === 'survey' ? data.surveyCodableCells?.[source.guid] ?? [] : []
@@ -221,18 +290,25 @@ class SourceText {
   /** The whole text: of a spreadsheet, each open answer. */
   whole(): UnitPart[] {
     if (this.isTable) return this.cells.map((c) => this.cellPart(c, 0, length(c.text)))
-    return this.raw ? [{ sourceGuid: this.source.guid, start: 0, end: length(this.raw), text: this.plain(this.raw) }] : []
+    if (!this.raw) return []
+    const marks = this.strip ? speakerMarks(this.data, this.source) : null
+    if (!marks) return [{ sourceGuid: this.source.guid, start: 0, end: length(this.raw), text: this.plain(this.raw) }]
+    this.points ??= [...this.raw]
+    return [{ sourceGuid: this.source.guid, start: 0, end: this.points.length, text: this.plain(without(this.points, 0, this.points.length, marks)) }]
   }
 
-  /** The text of a stretch, or undefined where there is none (a cell that is not read, or no longer there). */
-  between(start: number, end: number, cell?: PlainTextSelection['surveyCell']): UnitPart | undefined {
+  /** The text of a stretch, or undefined where there is none (a cell that is not read, or no longer there).
+   *  `unlabelled` leaves speaker labels out even when the whole documents keep them. */
+  between(start: number, end: number, cell?: PlainTextSelection['surveyCell'], unlabelled = this.strip): UnitPart | undefined {
     if (cell) {
       this.byCell ??= new Map(this.cells.map((c) => [cellKey(c), c]))
       const found = this.byCell.get(cellKey(cell))
       return found && this.cellPart(found, start, end)
     }
     this.points ??= [...this.raw]
-    return { sourceGuid: this.source.guid, start, end, text: this.plain(this.points.slice(start, end).join('')) }
+    const marks = unlabelled ? speakerMarks(this.data, this.source) : null
+    const text = marks ? without(this.points, start, end, marks) : this.points.slice(start, end).join('')
+    return { sourceGuid: this.source.guid, start, end, text: this.plain(text) }
   }
 
   private cellPart(c: Cell, start: number, end: number): UnitPart {
@@ -260,34 +336,21 @@ const hasText = (parts: UnitPart[]): boolean => parts.some((p) => p.text.trim())
 
 // ── Whose speech ──────────────────────────────────────────────────────
 
-/** Where some cases speak in a document: everywhere, or by cell ('' for the
- *  text itself) in stretches that don't overlap, in order. */
-type Reach = 'everywhere' | Map<string, { start: number; end: number; cell?: PlainTextSelection['surveyCell'] }[]>
-
-function reachOf(cases: ReadonlySet<string>, sourceGuid: string, data: AnalysisInitData): Reach {
-  if (data.labiia?.cases.some((c) => cases.has(c.codeGuid) && c.wholeSourceGuids.includes(sourceGuid))) return 'everywhere'
-  const out: Exclude<Reach, 'everywhere'> = new Map()
-  const spoken = (data.labiia?.caseSelections[sourceGuid] ?? [])
-    .filter((s) => s.endPosition > s.startPosition && s.codings.some((c) => cases.has(c.codeGuid)))
-    .sort((a, b) => a.startPosition - b.startPosition || a.endPosition - b.endPosition)
-  for (const s of spoken) {
-    const key = s.surveyCell ? cellKey(s.surveyCell) : ''
-    const list = out.get(key) ?? []
-    const last = list[list.length - 1]
-    if (last && s.startPosition <= last.end) last.end = Math.max(last.end, s.endPosition)
-    else list.push({ start: s.startPosition, end: s.endPosition, cell: s.surveyCell })
-    out.set(key, list)
-  }
-  return out
+/** Where these cases speak in a document, among what `data` leaves of it. */
+export function reachOf(cases: ReadonlySet<string>, sourceGuid: string, data: AnalysisInitData): Reach {
+  const owners = speakersByDocument(data.labiia).get(sourceGuid)?.owners
+  return Reach.of(data.labiia?.caseSelections[sourceGuid] ?? [], {
+    cases: casesHeard(data, sourceGuid).filter((c) => cases.has(c)), ...(owners?.length ? { owners: [...owners] } : {})
+  })
 }
 
-/** What of a document is said by those the reach is of. */
-function spokenParts(text: SourceText, reach: Reach): UnitPart[] {
-  if (reach === 'everywhere') return text.whole()
-  const stretches = text.isTable
-    ? text.cells.flatMap((c) => reach.get(cellKey(c)) ?? [])
-    : reach.get('') ?? []
-  return stretches.flatMap((s) => text.between(s.start, s.end, s.cell) ?? [])
+/** What of a document is said by those the reach is of. A label is no one's
+ *  speech, so `unlabelled` takes them out of a document read in part: the
+ *  stretches of whoever a document is of would still hold everyone's. */
+function spokenParts(text: SourceText, reach: Reach, unlabelled: boolean): UnitPart[] {
+  if (reach.everywhere) return text.whole()
+  if (text.isTable) return text.cells.flatMap((c) => within(reach.stretches(c), 0, length(c.text)).flatMap((s) => text.between(s.start, s.end, c) ?? []))
+  return within(reach.stretches(), 0, length(text.raw)).flatMap((s) => text.between(s.start, s.end, undefined, unlabelled || undefined) ?? [])
 }
 
 /** The cases whose speech is read, or null for everything in the documents. */
@@ -317,9 +380,9 @@ export function expandCodes(data: Pick<AnalysisInitData, 'codes'>, codeGuids: st
 /** The units, with documents in project order. */
 export function buildUnits(data: AnalysisInitData, opts: UnitOptions): UnitsBuilt {
   const wanted = new Set(opts.sourceGuids)
-  const texts = data.sources.filter((s) => wanted.has(s.guid)).map((s) => new SourceText(s, data, opts.surveyQuestions))
+  const texts = data.sources.filter((s) => wanted.has(s.guid)).map((s) => new SourceText(s, data, opts.surveyQuestions, !!opts.stripSpeakerLabels))
   const heard = speakers(opts.speech, data)
-  const partsOf = (text: SourceText): UnitPart[] => (heard ? spokenParts(text, reachOf(heard, text.source.guid, data)) : text.whole())
+  const partsOf = (text: SourceText): UnitPart[] => (heard ? spokenParts(text, reachOf(heard, text.source.guid, data), true) : text.whole())
   const out: UnitsBuilt = { units: [], skipped: [], passagesWithoutText: 0, passageCounts: {} }
   const add = (unit: AnalysisUnit): void => {
     if (hasText(unit.parts)) out.units.push(unit)
@@ -339,12 +402,16 @@ export function buildUnits(data: AnalysisInitData, opts: UnitOptions): UnitsBuil
       }
       break
     case 'case':
-    case 'case-in-document':
+    case 'case-in-document': {
+      // Looked up once per document: a case is only read where it is heard.
+      const heardIn = new Map(texts.map((text) => [text, new Set(casesHeard(data, text.source.guid))]))
       for (const c of data.labiia?.cases ?? []) {
         if (heard && !heard.has(c.codeGuid)) continue
         const subject: SubjectRef = { kind: 'case', codeGuid: c.codeGuid }
         const own = variablesFor(subject, data)
-        const said = texts.map((text) => ({ text, parts: spokenParts(text, reachOf(new Set([c.codeGuid]), text.source.guid, data)) }))
+        const said = texts.map((text) => ({
+          text, parts: heardIn.get(text)!.has(c.codeGuid) ? spokenParts(text, reachOf(new Set([c.codeGuid]), text.source.guid, data), !!heard) : []
+        }))
         if (opts.unit === 'case') {
           add({ id: `case:${c.codeGuid}`, kind: 'case', label: c.name, subject, parts: said.flatMap((s) => s.parts), ...own })
           continue
@@ -352,7 +419,7 @@ export function buildUnits(data: AnalysisInitData, opts: UnitOptions): UnitsBuil
         for (const { text, parts } of said) {
           if (!hasText(parts)) continue
           const { guid, name } = text.source
-          const doc = variablesFor({ kind: 'document', sourceGuid: guid }, data)
+          const doc = variablesFor({ kind: 'document', sourceGuid: guid }, data, false)
           add({
             id: `case:${c.codeGuid}${SEP}in${SEP}${guid}`, kind: 'case-in-document', label: `${c.name} · ${name}`, subject, parts,
             variables: [...new Set([...own.variables, ...doc.variables])].sort(), date: own.date ?? doc.date
@@ -360,6 +427,7 @@ export function buildUnits(data: AnalysisInitData, opts: UnitOptions): UnitsBuil
         }
       }
       break
+    }
     case 'code':
       addCodes(texts, heard, opts, data, out)
   }
@@ -410,8 +478,10 @@ function addCodes(texts: SourceText[], heard: Set<string> | null, opts: UnitOpti
         const key = `${guid}|${sel.surveyCell?.respondentId ?? ''}|${sel.surveyCell?.questionId ?? ''}|${sel.startPosition}|${sel.endPosition}`
         if (seen.has(key)) continue
         seen.add(key)
-        if (!text.between(sel.startPosition, sel.endPosition, sel.surveyCell)?.text.trim()) { textless.add(key); continue }
-        const heardParts = said(sel, reach).flatMap((s) => text.between(s.start, s.end, sel.surveyCell) ?? []).filter((p) => p.text.trim())
+        // As written: a passage that is only a label has text, and is just left out.
+        if (!text.between(sel.startPosition, sel.endPosition, sel.surveyCell, false)?.text.trim()) { textless.add(key); continue }
+        const unlabelled = (reach && !reach.everywhere) || undefined
+        const heardParts = said(sel, reach).flatMap((s) => text.between(s.start, s.end, sel.surveyCell, unlabelled) ?? []).filter((p) => p.text.trim())
         if (heardParts.length === 0) continue
         parts.push(...heardParts)
         passages++
@@ -428,7 +498,5 @@ function addCodes(texts: SourceText[], heard: Set<string> | null, opts: UnitOpti
 /** The stretches of a passage within a reach (all of it when there is none). */
 function said(sel: PlainTextSelection, reach: Reach | undefined): { start: number; end: number }[] {
   const { startPosition: start, endPosition: end } = sel
-  if (!reach || reach === 'everywhere') return [{ start, end }]
-  return (reach.get(sel.surveyCell ? cellKey(sel.surveyCell) : '') ?? [])
-    .map((s) => ({ start: Math.max(start, s.start), end: Math.min(end, s.end) })).filter((s) => s.start < s.end)
+  return !reach || reach.everywhere ? [{ start, end }] : within(reach.stretches(sel.surveyCell), start, end)
 }

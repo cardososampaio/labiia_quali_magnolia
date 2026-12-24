@@ -11,28 +11,18 @@ import type { Coding, PlainTextSelection, QueryResult, TextSource } from '../../
 import { useDocumentStore } from '../../stores/document-store'
 import { useCodeStore } from '../../stores/code-store'
 import { useProjectStore } from '../../stores/project-store'
-import { usePreferencesStore } from '../../stores/preferences-store'
 import { useRecentCodesStore } from '../../stores/recent-codes-store'
 import { lineStartOffsets, timeRangeOfSpan } from '../../components/DocumentViewer/video-time-utils'
 import { generateGuid } from '../../utils/guid'
-import { recordEvent } from '../state/edit'
+import { editRefused, recordEvent } from '../state/edit'
 import { analyticCodes } from '../system-codes'
-
-/** A project saved by a newer version, or in use by someone else, can't be changed. */
-function refused(): boolean {
-  const project = useProjectStore.getState()
-  const other = project.checkoutMarker && project.checkoutMarker.userName !== usePreferencesStore.getState().userName.trim()
-  if (!project.newerFormat && !other) return false
-  project.markDirty() // says why
-  return true
-}
 
 const placeKey = (start: number, end: number, cell?: PlainTextSelection['surveyCell']): string =>
   `${cell ? `${cell.respondentId}\n${cell.questionId}\n` : ''}${start}:${end}`
 
 /** How many passages got the code. */
 export function codeResults(results: QueryResult[], codeGuid: string): number {
-  if (results.length === 0 || refused()) return 0
+  if (results.length === 0 || editRefused()) return 0
   const state = useDocumentStore.getState()
   const bySource = new Map<string, QueryResult[]>()
   for (const r of results) {

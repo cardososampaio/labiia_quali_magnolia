@@ -154,6 +154,11 @@
           <p><strong>Cause.</strong> labiia_quali has no automatic speech recognition. You do the transcription yourself.</p>
           <p><strong>Solution.</strong> Open the audio or video, choose <strong>Transcribing Mode</strong>, and type. Each new line is automatically given the current time in the player. If you already have a transcript made in another program, use the <strong>Import</strong> button in transcribing mode. It accepts <code>.txt</code>, <code>.md</code>, <code>.srt</code>, <code>.vtt</code>, and <code>.html</code> files (the noScribe format).</p>
         </details>
+        <details>
+          <summary>I imported an interview and the program didn’t recognize the speakers.</summary>
+          <p><strong>Cause.</strong> The program reads names at the start of a line, followed by a colon, such as “Ana:” or “[00:01:23] Ana:”. It doesn’t recognize dashes, a time with no colon, or a text without at least two people who each speak more than once.</p>
+          <p><strong>Solution.</strong> Adjust the original file and import it again, or open the panel with <strong>View &gt; Cases</strong>, create the cases, and mark the speech by hand. If the document belongs to one person, use <strong>This whole document belongs to…</strong>. See <a href="casos.html#formatos">the formats that are recognized</a>.</p>
+        </details>
       </div>
 
       <h2>Coding</h2>
@@ -274,6 +279,11 @@
           <summary>CHD found no stable classes.</summary>
           <p><strong>Cause.</strong> With this combination of classes, minimum frequency, and corpus, the program cannot divide the segments in a stable way.</p>
           <p><strong>Solution.</strong> Lower the number of classes or the minimum frequency, or add documents.</p>
+        </details>
+        <details>
+          <summary>A lexical analysis warns that a document with no identified speakers was left out.</summary>
+          <p><strong>Cause.</strong> <strong>Participants’ speech only</strong> is checked, and no passage of that document belongs to a case.</p>
+          <p><strong>Solution.</strong> Recognize its speakers (right-click, <strong>Recognise speakers…</strong>), say whose it is with <strong>This whole document belongs to…</strong>, or uncheck the option. If the warning mentions documents with no participant speech, check the roles of the cases in the <strong>Cases</strong> panel.</p>
         </details>
       </div>
 

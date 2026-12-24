@@ -104,7 +104,7 @@ export interface TableView {
 }
 
 export function tableColumns(data: QueryTableData, concordance: boolean, word: KwicWord): ColumnDef<SegmentRow>[] {
-  return concordance ? kwicColumns(word) : segmentColumns(data)
+  return concordance ? kwicColumns(word, data.rows) : segmentColumns(data)
 }
 
 /** The table as it is to be drawn (and exported). `made` are its columns,

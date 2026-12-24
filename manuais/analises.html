@@ -20,6 +20,7 @@
       <li><a href="projetos.html">Projetos</a></li>
       <li><a href="fontes.html">Documentos e fontes</a></li>
       <li><a href="codificacao.html">Codificação</a></li>
+      <li><a href="casos.html">Casos e falantes</a></li>
       <li><a href="livro-de-codigos.html">Livro de códigos</a></li>
       <li><a href="analises.html" class="atual" aria-current="page">Consultas, análises e relatórios</a></li>
       <li><a href="analises-lexicas.html">Análises léxicas</a></li>
@@ -109,6 +110,11 @@
               <td><strong>Localização</strong></td>
               <td>Os documentos pelo lugar de origem: dentro de um lugar, a certa distância dele, ou com e sem localização. O lugar é informado em <strong>Editar localização…</strong>, no menu do botão direito do documento.</td>
               <td>As entrevistas feitas a menos de 50 km de Recife.</td>
+            </tr>
+            <tr>
+              <td><strong>Caso</strong></td>
+              <td>Só o que certas pessoas dizem: casos escolhidos, participantes, moderação ou pessoas com uma característica. Aparece quando o projeto tem <a href="casos.html#filtro-caso">casos</a>.</td>
+              <td>As falas das pessoas com Gênero = F.</td>
             </tr>
             <tr>
               <td><strong>Todos os documentos</strong></td>
@@ -344,7 +350,7 @@
 
       <h3 id="tabela">Resultados em tabela</h3>
 
-      <p>Clique em <span class="botao-ui f-consultas">Tabela</span>, no alto do painel Consultas (ou da janela separada dos resultados). Cada resultado vira uma linha. A tabela traz o documento, a pasta, a linha, a página ou o tempo, o respondente e a pergunta, o trecho, os códigos, o memo e uma coluna para cada atributo do documento ou do respondente. Só aparecem as colunas que têm algum valor.</p>
+      <p>Clique em <span class="botao-ui f-consultas">Tabela</span>, no alto do painel Consultas (ou da janela separada dos resultados). Cada resultado vira uma linha. A tabela traz o documento, a pasta, a linha, a página ou o tempo, o respondente e a pergunta, o trecho, os códigos, o memo e uma coluna para cada atributo do documento ou do respondente. Só aparecem as colunas que têm algum valor. Quando há <a href="casos.html">casos</a>, entram a coluna <strong>Casos</strong> e as características de quem falou. A coluna <strong>Papel</strong> já vem visível quando há fala da moderação nos resultados.</p>
 
       <ul>
         <li><strong>Abrir o trecho:</strong> dê um duplo clique na linha, ou escolha a célula e pressione <kbd>Enter</kbd>.</li>
@@ -458,6 +464,8 @@
         <li><strong>Pasta</strong>: vira uma coluna por documento, com subtotal.</li>
       </ul>
 
+      <p>Quando o projeto tem casos, várias análises têm também o botão <strong>Casos</strong>, ao lado da caixa, que compara o que as pessoas disseram: uma coluna por caso ou por característica dos casos. Nessas colunas, o percentual é sobre a fala do caso. Veja <a href="casos.html#agrupar">Agrupar por casos</a>.</p>
+
       <p>Esse recurso serve para comparar grupos. Suponha que você tenha um atributo <em>Gênero</em> com os valores <em>Mulher</em> e <em>Homem</em>, aplicado aos entrevistados. Ao arrastá-lo para Agrupado por numa análise de códigos, você vê se o código <em>Sobrecarga</em> aparece mais nas entrevistas de um grupo do que nas do outro. Sem o agrupamento, você teria só o total, e nenhuma base para comparar.</p>
 
       <div class="cuidado">
@@ -515,10 +523,10 @@
       </ul>
 
       <h4 id="agrupamento">Agrupamento por codificação</h4>
-      <p>Aproxima os documentos ou os códigos que foram codificados de modo parecido e mostra essa proximidade como árvore (dendrograma) ou como mapa de calor.</p>
+      <p>Aproxima os documentos, os <a href="casos.html">casos</a> ou os códigos que foram codificados de modo parecido e mostra essa proximidade como árvore (dendrograma) ou como mapa de calor.</p>
       <ul>
         <li><strong>Pergunta que responde:</strong> quais entrevistas tratam dos mesmos temas? Quais códigos costumam aparecer nos mesmos lugares?</li>
-        <li><strong>Como fazer:</strong> escolha os códigos em <span class="botao-ui f-analises">Selecionar códigos</span> e, em <strong>Agrupar por similaridade entre</strong>, escolha documentos ou códigos. Entre códigos, a <strong>Unidade de comparação</strong> pode ser o documento, o parágrafo ou linha de transcrição, a frase ou o trecho sobreposto. Para comparar os respondentes de um questionário, marque <strong>Separar respondentes de questionários como unidades próprias</strong>.</li>
+        <li><strong>Como fazer:</strong> escolha os códigos em <span class="botao-ui f-analises">Selecionar códigos</span> e, em <strong>Agrupar por similaridade entre</strong>, escolha <strong>Documentos</strong>, <strong>Casos</strong> (quando o projeto tem casos) ou <strong>Códigos</strong>. Entre códigos, a <strong>Unidade de comparação</strong> pode ser o documento, o caso, o parágrafo ou linha de transcrição, a frase ou o trecho sobreposto. Para comparar os respondentes de um questionário, marque <strong>Separar respondentes de questionários como unidades próprias</strong>.</li>
         <li><strong>Como ler:</strong> na árvore, o número antes do nome é o grupo, e quanto mais à esquerda a junção, mais diferentes são os lados unidos. Clique numa junção, em dois nomes ou numa célula do mapa para ver as referências em comum e abri-las na fonte.</li>
         <li><strong>Número de grupos</strong> é uma decisão sua: experimente cortes diferentes e fique com o que fizer sentido na leitura dos trechos. O agrupamento sugere semelhanças na codificação; ele não prova que existem tipos.</li>
         <li>Itens sem referências aos códigos escolhidos ficam de fora e aparecem em <strong>itens excluídos</strong>. O limite é de 120 itens.</li>
@@ -679,6 +687,7 @@
       <p><strong>Para desconectar um aplicativo</strong>, clique em <span class="botao-ui">Remover</span> ao lado dele. Para bloquear todos de uma vez, desmarque a permissão geral no mesmo quadro. Quando tudo está pronto, os quadros se recolhem numa linha; <span class="botao-ui">Gerenciar</span> abre de novo.</p>
       <p><strong>Se o aplicativo não conseguir chegar ao labiia_quali</strong>, abra <strong>Detalhes da conexão</strong>, no quadro dos aplicativos. A lista mostra cada etapa: o serviço local, o endereço que o conector lê e a resposta do programa. Se um aplicativo apontar para um labiia_quali que não existe mais (por exemplo, uma instalação removida), clique em <span class="botao-ui">Corrigir</span> ao lado dele e reabra o aplicativo. A última etapa só se confirma quando o aplicativo faz um pedido de verdade. O ChatGPT na web não consegue usar esta conexão, que só funciona com aplicativos instalados no mesmo computador.</p>
       <p>As análises com IA do próprio labiia_quali (Análise temática e Análise de conteúdo) também mandam as propostas delas para este Visualizador. Veja <a href="analises-ia.html">Análises com IA</a>.</p>
+      <p>As análises com IA leem o documento inteiro: ainda não há filtro por <a href="casos.html">caso</a>.</p>
 
       <h2>Memos e citações nas análises</h2>
 

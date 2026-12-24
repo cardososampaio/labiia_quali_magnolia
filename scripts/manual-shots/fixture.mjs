@@ -165,6 +165,151 @@ const CODES = [
 return { T, CODES, project: 'University life', description: 'Made-up interviews.', user: 'Researcher', year: 'Year', years: ['First year', 'Second and third years', 'Fourth year'], search: 'school' }
 }
 
+/** A made-up focus group, one for each language. It is not part of the
+ *  project: the walk imports it on screen, so the speakers' dialog opens as it
+ *  does for a researcher. `values` are the participants' gender, and `codings`
+ *  pairs a code of the project with what a participant says. */
+const GROUPS = {
+  pt: {
+    name: 'Grupo focal - permanência.txt',
+    text: `Moderadora: Boa tarde. O que mais pesa na rotina de vocês neste semestre?
+
+Júlia: Para mim são as leituras. Chego do estágio cansada e ainda tem texto para o dia seguinte.
+
+Marcos: Para mim é o dinheiro. Peguei mais turnos no trabalho e sobra pouco tempo para estudar.
+
+Renata: Os dois pesam. O que me segura é o grupo de estudos, a gente divide os textos.
+
+Tiago: Eu sinto falta de orientação. Quando procuro os professores, eles ajudam, mas demoro a procurar.
+
+Moderadora: E quando aperta, a quem vocês recorrem?
+
+Júlia: Às minhas colegas de turma. A gente estuda junto na biblioteca antes das provas.
+
+Marcos: A bolsa ajudaria, mas o edital saiu tarde e perdi o prazo.
+
+Renata: Eu falo com a orientadora. Ela responde rápido e me ajuda a escolher o que priorizar.
+
+Tiago: Os monitores de estatística salvaram a minha nota no semestre passado.
+
+Moderadora: O que a universidade poderia fazer de diferente?
+
+Júlia: Publicar o calendário das provas mais cedo, para dar tempo de se organizar.
+
+Marcos: Abrir o restaurante universitário à noite, porque quem trabalha janta mal.
+
+Renata: Ter salas de estudo abertas no fim de semana.
+
+Tiago: Explicar melhor os programas de apoio logo no primeiro ano.
+
+Moderadora: Muito obrigada pela conversa.`,
+    attribute: 'Gênero',
+    values: { Júlia: 'F', Renata: 'F', Marcos: 'M', Tiago: 'M' },
+    codings: [
+      ['Carga de leitura', 'ainda tem texto para o dia seguinte'],
+      ['Dinheiro e trabalho', 'Peguei mais turnos no trabalho'],
+      ['Amigos e colegas', 'O que me segura é o grupo de estudos'],
+      ['Professores e equipe', 'eles ajudam'],
+      ['Amigos e colegas', 'Às minhas colegas de turma'],
+      ['Dinheiro e trabalho', 'o edital saiu tarde e perdi o prazo'],
+      ['Professores e equipe', 'Ela responde rápido e me ajuda a escolher o que priorizar'],
+      ['Professores e equipe', 'Os monitores de estatística salvaram a minha nota']
+    ]
+  },
+  es: {
+    name: 'Grupo focal - permanencia.txt',
+    text: `Moderadora: Buenas tardes. ¿Qué es lo que más pesa en su rutina este semestre?
+
+Julia: Para mí son las lecturas. Llego cansada de las prácticas y todavía hay textos para el día siguiente.
+
+Marcos: Para mí es el dinero. Tomé más turnos en el trabajo y queda poco tiempo para estudiar.
+
+Renata: Las dos cosas pesan. Lo que me sostiene es el grupo de estudio, nos repartimos los textos.
+
+Tomás: Yo echo de menos orientación. Cuando busco a los profesores, ayudan, pero tardo en buscarlos.
+
+Moderadora: Y cuando se complica, ¿a quién acuden?
+
+Julia: A mis compañeras de clase. Estudiamos juntas en la biblioteca antes de los exámenes.
+
+Marcos: La beca ayudaría, pero la convocatoria salió tarde y se me pasó el plazo.
+
+Renata: Yo hablo con mi asesora. Contesta rápido y me ayuda a decidir qué va primero.
+
+Tomás: Los tutores de estadística me salvaron la nota el semestre pasado.
+
+Moderadora: ¿Qué podría hacer la universidad de otra manera?
+
+Julia: Publicar antes el calendario de exámenes, para poder organizarse.
+
+Marcos: Abrir el comedor por la noche, porque quien trabaja cena mal.
+
+Renata: Tener salas de estudio abiertas el fin de semana.
+
+Tomás: Explicar mejor los programas de apoyo desde el primer año.
+
+Moderadora: Muchas gracias por la conversación.`,
+    attribute: 'Género',
+    values: { Julia: 'F', Renata: 'F', Marcos: 'M', 'Tomás': 'M' },
+    codings: [
+      ['Carga de lectura', 'todavía hay textos para el día siguiente'],
+      ['Dinero y trabajo', 'Tomé más turnos en el trabajo'],
+      ['Amigos y compañeros', 'Lo que me sostiene es el grupo de estudio'],
+      ['Profesores y personal', 'Cuando busco a los profesores, ayudan'],
+      ['Amigos y compañeros', 'A mis compañeras de clase'],
+      ['Dinero y trabajo', 'la convocatoria salió tarde y se me pasó el plazo'],
+      ['Profesores y personal', 'Contesta rápido y me ayuda a decidir qué va primero'],
+      ['Profesores y personal', 'Los tutores de estadística me salvaron la nota']
+    ]
+  },
+  en: {
+    name: 'Focus group - staying on.txt',
+    text: `Moderator: Good afternoon. What weighs most on your routine this semester?
+
+Julia: For me it is the reading. I get back from my internship tired and there are still texts for the next day.
+
+Mark: For me it is money. I took more shifts at work and there is little time left to study.
+
+Renee: Both weigh on me. What keeps me going is the study group, we split the texts.
+
+Tom: I miss having guidance. When I go to the professors, they help, but it takes me a while to go.
+
+Moderator: And when things get tight, who do you turn to?
+
+Julia: My classmates. We study together in the library before exams.
+
+Mark: The scholarship would help, but the call came out late and I missed the deadline.
+
+Renee: I talk to my advisor. She answers quickly and helps me decide what comes first.
+
+Tom: The statistics tutors saved my grade last semester.
+
+Moderator: What could the university do differently?
+
+Julia: Publish the exam calendar earlier, so there is time to get organized.
+
+Mark: Open the cafeteria in the evening, because people who work eat badly.
+
+Renee: Keep study rooms open on weekends.
+
+Tom: Explain the support programs better in the first year.
+
+Moderator: Thank you all for the conversation.`,
+    attribute: 'Gender',
+    values: { Julia: 'F', Renee: 'F', Mark: 'M', Tom: 'M' },
+    codings: [
+      ['Reading load', 'there are still texts for the next day'],
+      ['Money and work', 'I took more shifts at work'],
+      ['Friends and classmates', 'What keeps me going is the study group'],
+      ['Professors and staff', 'When I go to the professors, they help'],
+      ['Friends and classmates', 'My classmates'],
+      ['Money and work', 'the call came out late and I missed the deadline'],
+      ['Professors and staff', 'She answers quickly and helps me decide what comes first'],
+      ['Professors and staff', 'The statistics tutors saved my grade']
+    ]
+  }
+}
+
 const CONTENTS = { pt: portuguese, es: spanish, en: english }
 
 /** The project in one of the manual's languages, and the names in it the
@@ -191,7 +336,7 @@ const project = { name: words.project, origin: 'labiia_quali', description: word
 
 return {
   data: { project, sourceContents: Object.fromEntries(sources.map((s) => [s.guid, s.text])) },
-  names: { project: words.project, user: words.user, firstInterview: names[0], firstCode: CODES[0].children[0].name, search: words.search }
+  names: { project: words.project, user: words.user, firstInterview: names[0], firstCode: CODES[0].children[0].name, search: words.search, group: GROUPS[language] }
 }
 }
 

@@ -71,6 +71,7 @@ npm run build               # instalador em <pasta de compilação>/release/bund
 | Importar planilhas e corpus do IRaMuTeQ; exportar corpus | `src/renderer/labiia/tabular-import/`, `crates/labiia-sheets/`, `src-tauri/src/labiia/sheets.rs`, `corpus_export.rs` |
 | Grade de atributos e atualização por planilha; marcar como lido | `src/renderer/labiia/attributes/attribute-*`, `AttributeGrid.tsx`, `src/renderer/labiia/reading/` |
 | Agrupamento por codificação | `crates/labiia-analysis/`, `src-tauri/src/labiia/clustering.rs`, `src/renderer/labiia/clustering/`, `src/renderer/labiia/coding-units/` |
+| Casos e falantes: reconhecer quem fala, diálogo, painel, nomes no leitor, a regra de quem fala onde, filtro e colunas de casos | `src/renderer/labiia/cases/` |
 | Diagnóstico do programa (registro de erros, causa de fechamento, verificações, relatório) | `src-tauri/src/labiia/diagnostics.rs`, `src/helper/diagnostics.ts`, `src/renderer/labiia/Diagnostics.tsx`, `diagnostics-report.ts` |
 | Versão para Mac: configuração, ícones, Node do ajudante | `src-tauri/tauri.macos.conf.json`, `src-tauri/icons/*.icns`, `scripts/helper-node.json` |
 | Testes nos Macs do GitHub: corpus de teste, teste na tela, comparação Mac × Windows | `.github/workflows/mac.yml`, `scripts/mac-check/` |
@@ -107,6 +108,7 @@ npm run build               # instalador em <pasta de compilação>/release/bund
 ### Códigos de sistema
 - Quem lê os códigos ou as codificações do projeto usa `analyticCodes` e `analyticSelections`, para que casos e fichas não apareçam como códigos da pesquisa.
 - O teste `system-codes-leak.test.ts` acusa um arquivo novo que leia os códigos sem esse filtro. Quem precisa ver todos (gravar, mesclar, desfazer) entra na lista de exceções do teste, com o motivo.
+- Toda análise recebe os dados por `applySurveyCellScope` (o filtro de documentos) e `columnData` (cada coluna), que já cortam o texto pelos casos. Uma análise que leia os documentos por outro caminho ignora o filtro Caso e as colunas de casos.
 
 ### Análises léxicas
 - **Motor:** não mude a lógica de `src/helper/lexical/`. A regra de aceite é ter os mesmos resultados da 0.1.1 e do labiia_lex.

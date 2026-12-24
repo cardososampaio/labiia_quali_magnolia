@@ -15,6 +15,8 @@ export interface StoredLexicalResult {
   files: LexicalFile[]
   summary?: Record<string, number | string>
   corpus?: LexicalCorpusStats
+  /** What of each text was read, when not everything as written. */
+  read?: { participantsOnly?: boolean; ignoreLabels?: boolean }
   /** Settings the result was produced with, to tell when it is out of date. */
   ranWith: string
   ranAt: string
@@ -199,6 +201,11 @@ export function LexicalResultView({ result, stale, title, onChangeFile }: { resu
       </div>
       {stale && <div className="lex-note lex-note-warn">{t('labiia.lexical.theDocumentsOrSettingsChanged')}</div>}
       {result.corpus && <CorpusFigures corpus={result.corpus} />}
+      {result.read && (
+        <div className="lex-note">
+          {[result.read.participantsOnly && t('labiia.lexical.unit.participantsOnly'), result.read.ignoreLabels && t('labiia.lexical.unit.ignoreLabels')].filter(Boolean).join(' · ')}
+        </div>
+      )}
       {Number(result.summary?.textsWithoutTerms) > 0 && <div className="lex-note">{t('labiia.lexical.unit.textsWithoutTerms', { count: Number(result.summary!.textsWithoutTerms) })}</div>}
 
       {visuals.map((v) => v.kind === 'figure' ? <FigureView key={v.file.name} figure={v.figure} baseName={v.name} /> : (

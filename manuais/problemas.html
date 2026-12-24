@@ -20,6 +20,7 @@
       <li><a href="projetos.html">Projetos</a></li>
       <li><a href="fontes.html">Documentos e fontes</a></li>
       <li><a href="codificacao.html">Codificação</a></li>
+      <li><a href="casos.html">Casos e falantes</a></li>
       <li><a href="livro-de-codigos.html">Livro de códigos</a></li>
       <li><a href="analises.html">Consultas, análises e relatórios</a></li>
       <li><a href="analises-lexicas.html">Análises léxicas</a></li>
@@ -188,6 +189,11 @@
           <p><strong>Causa.</strong> O labiia_quali não tem reconhecimento automático de fala. A transcrição é feita por você.</p>
           <p><strong>Solução.</strong> Abra o áudio ou o vídeo, escolha o <strong>Modo de transcrição</strong> e digite. Cada linha nova recebe automaticamente o momento em que o player está. Se você já tem uma transcrição feita em outro programa, use o botão <strong>Importar</strong> dentro do modo de transcrição. Ele aceita arquivos <code>.txt</code>, <code>.md</code>, <code>.srt</code>, <code>.vtt</code> e <code>.html</code> (formato do noScribe).</p>
         </details>
+        <details>
+          <summary>Importei uma entrevista e o programa não reconheceu os falantes.</summary>
+          <p><strong>Causa.</strong> O programa lê nomes no começo da linha, seguidos de dois-pontos, como “Ana:” ou “[00:01:23] Ana:”. Travessão, horário sem dois-pontos ou um texto em que não há pelo menos duas pessoas com mais de uma fala não são reconhecidos.</p>
+          <p><strong>Solução.</strong> Ajuste o arquivo original e importe de novo, ou abra o painel em <strong>Exibir &gt; Casos</strong>, crie os casos e marque as falas à mão. Se o documento é de uma pessoa só, use <strong>Este documento inteiro é de…</strong>. Veja <a href="casos.html#formatos">os formatos reconhecidos</a>.</p>
+        </details>
       </div>
 
       <h2>Codificação</h2>
@@ -308,6 +314,11 @@
           <summary>A CHD não encontrou classes estáveis.</summary>
           <p><strong>Causa.</strong> Com essa combinação de classes, frequência mínima e corpus, o programa não consegue dividir os segmentos de modo estável.</p>
           <p><strong>Solução.</strong> Diminua o número de classes ou a frequência mínima, ou acrescente documentos.</p>
+        </details>
+        <details>
+          <summary>A análise léxica avisa que um documento sem falantes identificados ficou de fora.</summary>
+          <p><strong>Causa.</strong> A opção <strong>Só falas de participantes</strong> está marcada, e nenhum trecho desse documento é de um caso.</p>
+          <p><strong>Solução.</strong> Reconheça os falantes dele (botão direito, <strong>Reconhecer falantes…</strong>), diga de quem é em <strong>Este documento inteiro é de…</strong>, ou desmarque a opção. Se o aviso fala em documentos sem falas de participantes, confira o papel dos casos no painel <strong>Casos</strong>.</p>
         </details>
       </div>
 

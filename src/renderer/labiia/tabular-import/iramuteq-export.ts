@@ -58,8 +58,11 @@ export function toIramuteq(data: AnalysisInitData, units: AnalysisUnit[]): strin
   const pairs = (unit: AnalysisUnit): RawVariable[] => {
     if (!unit.subject) return [{ name: 'codigo', value: unit.label, fixed: true }]
     const own = rawVariablesFor(unit.subject, data).pairs
+    // What a case says in one document has that document's variables too.
+    const sourceGuid = unit.kind === 'case-in-document' ? unit.parts[0].sourceGuid : unit.subject.kind === 'case' ? undefined : unit.subject.sourceGuid
+    if (unit.kind === 'case-in-document') own.push(...rawVariablesFor({ kind: 'document', sourceGuid: sourceGuid! }, data, false).pairs)
     // As the analyses do, a text of a document says which one (a row, its spreadsheet).
-    if (unit.subject.kind !== 'case') own.push({ name: 'doc', value: documentName.get(unit.subject.sourceGuid) ?? unit.label, fixed: true })
+    if (sourceGuid) own.push({ name: 'doc', value: documentName.get(sourceGuid) ?? unit.label, fixed: true })
     return own
   }
 

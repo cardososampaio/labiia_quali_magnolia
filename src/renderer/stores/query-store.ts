@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import type { Query, QueryResult, SavedQuery, QueryGraphLayout } from '../models/types'
 import { executeQuery } from '../utils/query-engine'
-import { resolveDocGraph, type DocGraphData } from '../utils/document-graph'
+import { resolveDocGraph, resolveGraphCaseScope, type DocGraphData } from '../utils/document-graph'
 import type { SurveyEntityRef } from '../models/types'
 import { useDocumentStore } from './document-store'
 import { useCodeStore } from './code-store'
@@ -11,6 +11,9 @@ import { useProjectStore } from './project-store'
 import { makeHmrSafe } from './hmr-preserve'
 import { runQueryInWorker } from '../workers/query-runner'
 import { noteBulkReset } from './empty-save-guard'
+import { currentCaseData } from '../labiia/cases/current' // labiia_quali
+import { hasCaseBox } from '../labiia/cases/graph' // labiia_quali
+import { useLabiiaState } from '../labiia/state/store' // labiia_quali
 import { isTooSlow, searchFinished, tellTooSlow } from '../labiia/text-match/slow' // labiia_quali
 
 interface QueryState {
@@ -84,11 +87,13 @@ export function liveResolveFilter(df: Query['documentFilter']): {
     questionTagMembers: tagState.tags.reduce((acc, t) => {
       if (t.memberSurveyQuestions?.length) acc[t.guid] = t.memberSurveyQuestions
       return acc
-    }, {} as Record<string, SurveyEntityRef[]>)
+    }, {} as Record<string, SurveyEntityRef[]>),
+    labiia: hasCaseBox(graph.nodes) ? currentCaseData() : undefined // labiia_quali
   }
+  const caseScope = resolveGraphCaseScope(graph, data) // labiia_quali
   const fresh = resolveDocGraph(graph.nodes, graph.conns, data)
   if (fresh.length === 0) return { documentFilter: { ...df, sourceGuids: [] }, noDocs: true }
-  return { documentFilter: { ...df, sourceGuids: fresh }, noDocs: false }
+  return { documentFilter: { ...df, sourceGuids: fresh, caseScope }, noDocs: false }
 }
 
 /** A query ready to execute: its document filter (and its `within`
@@ -440,5 +445,10 @@ useCodeStore.subscribe((state, prev) => {
 })
 useTagStore.subscribe((state, prev) => {
   if (state.tags === prev.tags) return
+  rerunIfActive()
+})
+// labiia_quali: who is a participant, and which documents are a case's, decide what a Case box reads.
+useLabiiaState.subscribe((state, prev) => {
+  if (state.data.cases === prev.data.cases) return
   rerunIfActive()
 })

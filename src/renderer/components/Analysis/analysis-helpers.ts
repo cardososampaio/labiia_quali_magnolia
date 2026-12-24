@@ -1,7 +1,8 @@
 import type { PlainTextSelection, AnalysisInitData, SurveyEntityRef } from '../../models/types'
 import { resolveTagCellScope } from '../../utils/survey-cell-scope'
-import { resolveDocGraph, type DocumentFilterState } from '../../utils/document-graph'
+import { resolveDocGraph, resolveGraphCaseScope, type DocGraphData, type DocumentFilterState } from '../../utils/document-graph'
 import type { CellScope } from '../../utils/narrow-query'
+import { codedShareOfSpeech, limitToCases, resultsHeard, type CaseScope } from '../../labiia/cases/scope' // labiia_quali
 import { formatPercent } from '../../i18n'
 import { deriveVideoTimeRange, transcriptTimeRange } from '../DocumentViewer/video-time-utils'
 import { selectionsOverlap, placeInTime } from '../../utils/query-engine'
@@ -182,6 +183,8 @@ export function codeFrequencyInSource(
   const sels = data.sourceSelections[sourceGuid] || []
   const codeSels = selectionsWithCode(sels, codeGuid)
   if (codeSels.length === 0) return 0
+  const ofSpeech = codedShareOfSpeech(data, sourceGuid, codeGuid) // labiia_quali
+  if (ofSpeech !== undefined) return ofSpeech
 
   const source = sourceOf(data, sourceGuid)
   const sourceType = source?.sourceType ?? 'text'
@@ -366,19 +369,25 @@ export function filteredSourcesOf(
 ): string[] {
   const graph = docFilter.graph
   if (graph?.nodes?.length) {
-    const resolved = resolveDocGraph(graph.nodes, graph.conns, {
-      sources: data.sources,
-      tags: data.tags,
-      tagMembers: data.tagMembers,
-      folders: data.folders,
-      sourceFolder: data.sourceFolder ?? {},
-      respondentTagMembers: data.respondentTagMembers ?? {},
-      questionTagMembers: data.questionTagMembers ?? {}
-    })
+    const resolved = resolveDocGraph(graph.nodes, graph.conns, docGraphDataOf(data))
     // labiia_quali: an empty result must not expand to the whole project.
     if (resolved.length > 0 || graph.nodes.some((node) => node.kind === 'result')) return resolved
   }
   return resolveFilteredSources(data, docFilter.sourceGuids ?? [], docFilter.tagGuids ?? [], docFilter.tagExcludeGuids, docFilter.typeInclude, docFilter.typeExclude)
+}
+
+/** What a document graph is resolved against. */
+export function docGraphDataOf(data: AnalysisInitData): DocGraphData {
+  return {
+    sources: data.sources,
+    tags: data.tags,
+    tagMembers: data.tagMembers,
+    folders: data.folders,
+    sourceFolder: data.sourceFolder ?? {},
+    respondentTagMembers: data.respondentTagMembers ?? {},
+    questionTagMembers: data.questionTagMembers ?? {},
+    labiia: data.labiia // labiia_quali
+  }
 }
 
 /** Resolve which source guids are active based on the doc filter (union/inclusive, then exclude) */
@@ -474,8 +483,13 @@ export function applySurveyCellScope(
     /** Restrict listed surveys to these questions (the Questions
      *  scope box — applied globally to the analysis). */
     questionScope?: SurveyEntityRef[]
+    /** labiia_quali: documents limited to what some cases say; a graph with Case boxes says it instead. */
+    caseScope?: CaseScope
+    graph?: DocumentFilterState['graph']
   }
 ): AnalysisInitData {
+  const caseScope = filter.graph ? resolveGraphCaseScope(filter.graph, docGraphDataOf(data)) : filter.caseScope
+  if (caseScope) return limitToCases(applySurveyCellScope(data, { ...filter, caseScope: undefined, graph: undefined }), caseScope)
   const scope = resolveTagCellScope(filter, {
     sourceMembersByTag: data.tagMembers,
     respondentMembersByTag: data.respondentTagMembers ?? {},
@@ -594,7 +608,8 @@ export function tagColumnSources(
  *  respondent's survey cells, a tag column only the cells the tag covers
  *  (a survey tagged through some respondents or questions), any other
  *  column everything. */
-export function columnData(col: { tagScopeGuids?: string[]; respondentRef?: SurveyEntityRef }, data: AnalysisInitData): AnalysisInitData {
+export function columnData(col: { tagScopeGuids?: string[]; respondentRef?: SurveyEntityRef; caseScope?: CaseScope }, data: AnalysisInitData): AnalysisInitData {
+  if (col.caseScope) return limitToCases(data, col.caseScope) // labiia_quali
   return col.respondentRef
     ? applySurveyCellScope(data, { respondentScope: [col.respondentRef] })
     : col.tagScopeGuids
@@ -604,7 +619,7 @@ export function columnData(col: { tagScopeGuids?: string[]; respondentRef?: Surv
 
 /** columnData for every column, by column id. */
 export function columnScopedData(
-  columns: { id: string; tagScopeGuids?: string[]; respondentRef?: SurveyEntityRef }[],
+  columns: { id: string; tagScopeGuids?: string[]; respondentRef?: SurveyEntityRef; caseScope?: CaseScope }[],
   data: AnalysisInitData
 ): Map<string, AnalysisInitData> {
   return new Map(columns.map((col) => [col.id, columnData(col, data)]))
@@ -634,11 +649,12 @@ export function codeRowTotal(
 /** The query results that fall in a grid column: its documents, and for a
  *  survey only the cells the column covers (one respondent, or the cells a
  *  tag covers). */
-export function resultsInColumn<R extends { sourceGuid: string; surveyCell?: { respondentId: string; questionId: string } }>(
+export function resultsInColumn<R extends { sourceGuid: string; startPosition: number; endPosition: number; surveyCell?: { respondentId: string; questionId: string } }>(
   results: R[],
-  col: { sourceGuids: string[]; tagScopeGuids?: string[]; respondentRef?: SurveyEntityRef },
-  data: Pick<AnalysisInitData, 'tagMembers' | 'respondentTagMembers' | 'questionTagMembers'>
+  col: { sourceGuids: string[]; tagScopeGuids?: string[]; respondentRef?: SurveyEntityRef; caseScope?: CaseScope },
+  data: Pick<AnalysisInitData, 'tagMembers' | 'respondentTagMembers' | 'questionTagMembers' | 'labiia'>
 ): R[] {
+  if (col.caseScope) return resultsHeard(results, col.sourceGuids, col.caseScope, data.labiia) // labiia_quali
   if (col.respondentRef) {
     const { sourceGuid, id } = col.respondentRef
     return results.filter((r) => r.sourceGuid === sourceGuid && r.surveyCell?.respondentId === id)
@@ -660,8 +676,8 @@ export function resultsInColumn<R extends { sourceGuid: string; surveyCell?: { r
  *  (non-subtotal) columns, each counted once. */
 export function resultRowTotal<R extends { sourceGuid: string; selectionGuid?: string; startPosition: number; endPosition: number; surveyCell?: { respondentId: string; questionId: string } }>(
   results: R[],
-  columns: { sourceGuids: string[]; isSubtotal?: boolean; tagScopeGuids?: string[]; respondentRef?: SurveyEntityRef }[],
-  data: Pick<AnalysisInitData, 'tagMembers' | 'respondentTagMembers' | 'questionTagMembers'>
+  columns: { sourceGuids: string[]; isSubtotal?: boolean; tagScopeGuids?: string[]; respondentRef?: SurveyEntityRef; caseScope?: CaseScope }[],
+  data: Pick<AnalysisInitData, 'tagMembers' | 'respondentTagMembers' | 'questionTagMembers' | 'labiia'>
 ): number {
   const seen = new Set<R>()
   for (const col of columns) {
@@ -681,16 +697,20 @@ export function isAverageColumn(col: { sourceGuids: string[] }): boolean {
  *  which it counts under, and the clicked column's tags or respondent. */
 export function cellScopeOf(
   docFilter: { tagGuids?: string[]; tagExcludeGuids?: string[]; questionScope?: SurveyEntityRef[]; respondentScope?: SurveyEntityRef[] },
-  col?: { tagScopeGuids?: string[]; respondentRef?: SurveyEntityRef }
+  col?: { tagScopeGuids?: string[]; respondentRef?: SurveyEntityRef; caseScope?: CaseScope },
+  /** labiia_quali: the data counted, which says whose speech the filter leaves. */
+  data?: Pick<AnalysisInitData, 'caseLimits'>
 ): CellScope | undefined {
   const filter: NonNullable<CellScope['filter']> = {}
   if (docFilter.tagGuids?.length) filter.tagGuids = docFilter.tagGuids
   if (docFilter.tagExcludeGuids?.length) filter.tagExcludeGuids = docFilter.tagExcludeGuids
   if (docFilter.questionScope?.length) filter.questionScope = docFilter.questionScope
   if (docFilter.respondentScope?.length) filter.respondentScope = docFilter.respondentScope
+  if (data?.caseLimits) filter.caseScope = data.caseLimits // labiia_quali
   const column: NonNullable<CellScope['column']> = {}
   if (col?.tagScopeGuids?.length) column.tagGuids = col.tagScopeGuids
   if (col?.respondentRef) column.respondentRef = col.respondentRef
+  if (col?.caseScope) column.caseScope = col.caseScope // labiia_quali
   const scope: CellScope = {}
   if (Object.keys(filter).length > 0) scope.filter = filter
   if (Object.keys(column).length > 0) scope.column = column

@@ -154,6 +154,11 @@
           <p><strong>Causa.</strong> labiia_quali no tiene reconocimiento automático de voz. La transcripción la haces tú.</p>
           <p><strong>Solución.</strong> Abre el audio o el video, elige el <strong>Modo de transcripción</strong> y escribe. Cada línea nueva recibe automáticamente el momento en que está el reproductor. Si ya tienes una transcripción hecha en otro programa, usa el botón <strong>Importar</strong> dentro del modo de transcripción. Acepta archivos <code>.txt</code>, <code>.md</code>, <code>.srt</code>, <code>.vtt</code> y <code>.html</code> (formato de noScribe).</p>
         </details>
+        <details>
+          <summary>Importé una entrevista y el programa no reconoció a los hablantes.</summary>
+          <p><strong>Causa.</strong> El programa lee nombres al comienzo de la línea, seguidos de dos puntos, como «Ana:» o «[00:01:23] Ana:». No se reconocen la raya, la hora sin dos puntos ni un texto en el que no haya al menos dos personas con más de una intervención.</p>
+          <p><strong>Solución.</strong> Ajusta el archivo original e impórtalo de nuevo, o abre el panel en <strong>Ver &gt; Casos</strong>, crea los casos y marca las intervenciones a mano. Si el documento es de una sola persona, usa <strong>Este documento entero es de…</strong>. Consulta <a href="casos.html#formatos">los formatos que se reconocen</a>.</p>
+        </details>
       </div>
 
       <h2>Codificación</h2>
@@ -274,6 +279,11 @@
           <summary>La CHD no encontró clases estables.</summary>
           <p><strong>Causa.</strong> Con esa combinación de clases, frecuencia mínima y corpus, el programa no puede dividir los segmentos de forma estable.</p>
           <p><strong>Solución.</strong> Reduce el número de clases o la frecuencia mínima, o agrega documentos.</p>
+        </details>
+        <details>
+          <summary>El análisis léxico avisa que un documento sin hablantes identificados quedó fuera.</summary>
+          <p><strong>Causa.</strong> La opción <strong>Solo intervenciones de participantes</strong> está marcada, y ningún fragmento de ese documento es de un caso.</p>
+          <p><strong>Solución.</strong> Reconoce a sus hablantes (clic derecho, <strong>Reconocer hablantes…</strong>), indica de quién es con <strong>Este documento entero es de…</strong>, o quita la marca de la opción. Si el aviso habla de documentos sin intervenciones de participantes, revisa el rol de los casos en el panel <strong>Casos</strong>.</p>
         </details>
       </div>
 

@@ -2,23 +2,25 @@
  * Context units for qualitative code comparison and clustering.
  *
  * Researchers compare codes across different analytical granularities
- * (whole documents, survey respondents, paragraphs or transcript lines,
+ * (whole documents, survey respondents, cases, paragraphs or transcript lines,
  * sentences, or spatially/temporally overlapping selections) so associations
  * reflect the interpretive unit of the study rather than a fixed unit.
  */
 import type { AnalysisInitData, PlainTextSelection } from '../../models/types'
-import { expandCodes, respondentUnitId } from '../units'
+import { expandCodes, reachOf, respondentUnitId } from '../units'
+import { casesHeard } from '../cases/scope'
 import { cellKey, contextUnits, type ContextUnit } from '../units/context'
 import type {
   ClusterLinkage,
   ClusterRequest,
+  ClusterSubject,
   ClusterTarget,
   OverlapSource,
   SimilarityMeasure,
   SpanGeometry
 } from '../clustering/model'
 
-export type ComparisonUnit = 'document' | 'paragraph' | 'sentence' | 'overlap'
+export type ComparisonUnit = 'document' | 'case' | 'paragraph' | 'sentence' | 'overlap'
 
 export interface HierarchyOverlap {
   ancestorGuid: string
@@ -30,6 +32,8 @@ export interface IndexedSelection {
   selection: PlainTextSelection
   /** Chosen top-level/selected code guids matched by this selection (direct or via subcodes). */
   matchedCodes: string[]
+  /** Where it is, when the unit's name doesn't say: a case's passage, and its document. */
+  label?: string
 }
 
 export interface PreparedClusteringInput {
@@ -55,7 +59,7 @@ export interface PreparedClusteringInput {
 export interface BuildClusteringOptions {
   sourceGuids: string[]
   selectedCodeGuids: string[]
-  target: ClusterTarget
+  target: ClusterSubject
   unit: ComparisonUnit
   includeSubcodes: boolean
   expandSurveyRespondents: boolean
@@ -158,7 +162,7 @@ export function buildClusteringInput(
   const {
     sourceGuids,
     selectedCodeGuids,
-    target,
+    target: subject,
     unit,
     includeSubcodes,
     expandSurveyRespondents,
@@ -167,7 +171,9 @@ export function buildClusteringInput(
     minReferences
   } = options
 
-  const effectiveUnit: ComparisonUnit = target === 'documents' ? 'document' : unit
+  // Cases are compared as documents are: each is an item, described by its codes.
+  const target: ClusterTarget = subject === 'codes' ? 'codes' : 'documents'
+  const effectiveUnit: ComparisonUnit = subject === 'documents' ? 'document' : subject === 'cases' ? 'case' : unit
   const hierarchyOverlaps = findSelectedHierarchyOverlaps(
     data.codes,
     selectedCodeGuids,
@@ -203,6 +209,8 @@ export function buildClusteringInput(
   }
 
   const sourceByGuid = new Map(data.sources.map((s) => [s.guid, s]))
+  /** What is coded in each case's speech, over all the documents it is heard in. */
+  const byCase = new Map<string, IndexedSelection[]>()
   const units: { id: string; selections: string[][] }[] = []
   const overlapSources: OverlapSource[] = []
   let skippedNonTextSelections = 0
@@ -275,6 +283,18 @@ export function buildClusteringInput(
             codes: entry.matchedCodes
           }))
         })
+      }
+      continue
+    }
+
+    if (effectiveUnit === 'case') {
+      // A passage counts for a case when any of it is that case's speech, so one
+      // across two speeches counts for both.
+      for (const caseGuid of casesHeard(data, sourceGuid)) {
+        const reach = reachOf(new Set([caseGuid]), sourceGuid, data)
+        const own = byCase.get(caseGuid) ?? []
+        for (const entry of matchedSelections) if (reach.has(entry.selection)) own.push(entry)
+        byCase.set(caseGuid, own)
       }
       continue
     }
@@ -368,6 +388,20 @@ export function buildClusteringInput(
     if (textSelections.length === 0) continue
 
     for (const context of contextUnits(data, sourceGuid, effectiveUnit)) addContext(context, textSelections)
+  }
+
+  for (const { codeGuid, name } of effectiveUnit === 'case' ? data.labiia?.cases ?? [] : []) {
+    const entries = byCase.get(codeGuid)
+    if (!entries) continue
+    const id = `case:${codeGuid}`
+    itemLabels.set(id, name)
+    unitLabels.set(id, name)
+    for (const e of entries) {
+      const labelled = { ...e, label: `${name} · ${sourceByGuid.get(e.sourceGuid)?.name ?? e.sourceGuid}` }
+      addUnitSelection(id, labelled)
+      addItemSelection(id, labelled)
+    }
+    units.push({ id, selections: entries.map((e) => e.matchedCodes) })
   }
 
   return {

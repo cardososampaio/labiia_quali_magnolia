@@ -12,7 +12,8 @@ import { SurveyViewer } from '../SurveyViewer/SurveyViewer'
 import { TabBar } from './TabBar'
 import { NotebookOverview } from './NotebookOverview'
 import { NoteHeader } from './NoteHeader'
-import { DocumentToolbarContext, DocumentExportButton } from './DocumentToolbar'
+import { DocumentToolbarContext, DocumentExportButton, toolbarButtonStyle } from './DocumentToolbar'
+import { SpeakerCard, SpeakerToggle, WholeDocumentLine, useSpeakerCard } from '../../labiia/cases/speaker-brackets-view' // labiia_quali
 import { sourceTypeFromFilename } from '../../utils/format-registry'
 import { isAnalysisTab, isMapTab, isPreferencesTab, isMergeTab, isAiReviewTab, isQueryBuilderTab, isToolTab, mapGuidFromTabId, isNotebookTab, notebookGuidFromTabId } from '../../utils/tab-ids'
 import { isAiResultsTab } from '../../utils/tab-ids' // labiia_quali: AI Results
@@ -164,6 +165,7 @@ export function DocumentViewer() {
   }, [source])
 
   const content = selectedGuid ? sourceContents[selectedGuid] ?? '' : ''
+  useEffect(() => useSpeakerCard.getState().close(), [selectedGuid]) // labiia_quali: the card is of this document
 
   const isPdf = !!(source?.formatData?.pdfBase64 || source?.formatData?.pdfFilePath)
   const isAudio = source?.sourceType === 'audio'
@@ -319,12 +321,15 @@ export function DocumentViewer() {
           <div className="document-bar-controls">
             <span ref={setToolbarStart} style={{ display: 'contents' }} />
             <span ref={setToolbarEnd} style={{ display: 'contents' }} />
+            <SpeakerToggle source={source} style={toolbarButtonStyle} />{/* labiia_quali */}
             {!isAudio && !isVideo && <DocumentExportButton source={source} content={content} />}
             {canSplit && <SplitToggle split={splitRatio !== null} onToggle={toggleSplit} />}
             <MemoFab variant="inline" kind="document" sourceGuid={source.guid} />
           </div>
         </div>
       )}
+      {source && !isSurvey && <WholeDocumentLine sourceGuid={source.guid} />}{/* labiia_quali */}
+      <SpeakerCard />{/* labiia_quali */}
       <DocumentToolbarContext.Provider value={toolbarSlots}>
       {source && (isPdf || isText) ? (
         <div

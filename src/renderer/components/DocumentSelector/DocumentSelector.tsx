@@ -27,6 +27,12 @@ import { ItemPickerDialog } from '../ItemPicker/ItemPickerDialog'
 import type { AnalysisInitData } from '../../models/types'
 import { emptyDocumentFilter as labiiaEmptyFilter } from '../../utils/document-graph'
 import { dropZone } from '../../utils/key-activate'
+// labiia_quali: the Case box (labiia/cases).
+import { resolveGraphCaseScope, reachOfCaseBox } from '../../utils/document-graph'
+import { CaseBox, CASES_MIME, CASE_BOX_W, caseBoxHeight, droppedCases, useCaseData, valuesOfCases } from '../../labiia/cases/CaseBox'
+import { caseBoxName, partialDocumentNote, type CaseNames } from '../../labiia/cases/describe'
+import { scopeParts } from '../../labiia/cases/from-scope'
+import type { LabiiaAnalysisData } from '../../labiia/system-codes/analysis-data'
 
 /** A document category's name (docSelector.category.<category>). */
 const categoryLabel = (category: DocCategory): string => t(`docSelector.category.${category}`)
@@ -87,6 +93,8 @@ type DragState =
    ═══════════════════════════════════════════════════ */
 let _ctxTags: DocumentSelectorTag[] = []
 let _ctxCategories: DocumentSelectorCategory[] = []
+let _ctxCases: LabiiaAnalysisData | undefined // labiia_quali
+let _ctxCaseValues: { tags: DocumentSelectorTag[]; categories: DocumentSelectorCategory[] } = { tags: [], categories: [] } // labiia_quali
 
 /* ═══════════════════════════════════════════════════
    Constants
@@ -121,10 +129,11 @@ const KIND_COLOR: Record<DNodeKind, string> = {
   location: '#e11d48',
   allDocs: '#10b981',
   setOp: '#6366f1',
-  result: '#8b5cf6'
+  result: '#8b5cf6',
+  case: '#0d9488' // labiia_quali
 }
 
-const kindLabel = (kind: DNodeKind): string => t(`docSelector.kind.${kind}`)
+const kindLabel = (kind: DNodeKind): string => (kind === 'case' ? t('labiia.cases.filter.box') : t(`docSelector.kind.${kind}`)) // labiia_quali: case
 
 const SET_OP_COLOR: Record<SetOp, string> = {
   union: '#10b981',
@@ -134,7 +143,7 @@ const SET_OP_COLOR: Record<SetOp, string> = {
 
 const setOpTooltip = (op: SetOp): string => t(`docSelector.op.${op}`)
 
-const kindTooltip = (kind: DNodeKind): string => t(`docSelector.tip.${kind}`)
+const kindTooltip = (kind: DNodeKind): string => (kind === 'case' ? t('labiia.cases.filter.boxTip') : t(`docSelector.tip.${kind}`)) // labiia_quali: case
 
 /** A Location box's name: what it matches. */
 function locationNodeName(n: DNode): string {
@@ -184,13 +193,15 @@ function advanceUidPast(nodes: DNode[], conns: DConn[]): void {
 export function graphFromFilter(
   filter: DocumentFilterState,
   tags: DocumentSelectorTag[],
-  combine: 'intersect' | 'union' = 'intersect'
+  combine: 'intersect' | 'union' = 'intersect',
+  labiia?: CaseNames // labiia_quali: to draw a case scope as Case boxes
 ): { nodes: DNode[]; conns: DConn[] } | null {
   const sourceGuids = filter.sourceGuids ?? []
   const tagGuids = filter.tagGuids ?? []
   const excludeGuids = filter.tagExcludeGuids ?? []
   const folderGuids = filter.folderGuids ?? []
-  if (sourceGuids.length === 0 && tagGuids.length === 0 && excludeGuids.length === 0 && folderGuids.length === 0) return null
+  const caseScope = filter.caseScope // labiia_quali
+  if (sourceGuids.length === 0 && tagGuids.length === 0 && excludeGuids.length === 0 && folderGuids.length === 0 && !caseScope) return null
 
   const nodes: DNode[] = []
   const conns: DConn[] = []
@@ -218,11 +229,24 @@ export function graphFromFilter(
   }
   /** One node standing for several: the node itself, or their union. */
   const anyOf = (leaves: DNode[]): DNode => (leaves.length === 1 ? leaves[0] : op(leaves, 'union', COL_GROUP))
+  /** labiia_quali: the chosen documents, each part with the speech a case scope keeps of it. */
+  const documentsNode = (): DNode => {
+    if (!caseScope) return leaf({ kind: 'docs', docGuids: [...sourceGuids] })
+    const parts = scopeParts(sourceGuids, caseScope, labiia)
+    const terms: DNode[] = []
+    if (parts.whole.length > 0) terms.push(leaf({ kind: 'docs', docGuids: parts.whole }))
+    for (const [part, setOp] of [[parts.only, 'intersect'], [parts.without, 'subtract']] as const) {
+      if (!part) continue
+      const documents = leaf({ kind: 'docs', docGuids: part.documents })
+      terms.push(op([documents, leaf({ kind: 'case', caseMode: 'cases', caseGuids: part.cases })], setOp, COL_GROUP))
+    }
+    return terms.length === 1 ? terms[0] : op(terms, 'union', COL_SUBTRACT)
+  }
 
   let last: DNode
   if (combine === 'intersect') {
     const groups: DNode[] = []
-    if (sourceGuids.length > 0) groups.push(leaf({ kind: 'docs', docGuids: [...sourceGuids] }))
+    if (sourceGuids.length > 0 || caseScope) groups.push(documentsNode())
     if (tagGuids.length > 0) groups.push(anyOf(tagGuids.map(tagLeaf)))
     if (folderGuids.length > 0) groups.push(anyOf(folderGuids.map((folderGuid) => leaf({ kind: 'folder', folderGuid }))))
     if (excludeGuids.length > 0) {
@@ -233,7 +257,7 @@ export function graphFromFilter(
     last = groups.length === 1 ? groups[0] : op(groups, 'intersect', COL_COMBINE)
   } else {
     const included: DNode[] = []
-    if (sourceGuids.length > 0) included.push(leaf({ kind: 'docs', docGuids: [...sourceGuids] }))
+    if (sourceGuids.length > 0 || caseScope) included.push(documentsNode())
     included.push(...tagGuids.map(tagLeaf))
     included.push(...folderGuids.map((folderGuid) => leaf({ kind: 'folder', folderGuid })))
     if (excludeGuids.length === 0) {
@@ -293,6 +317,7 @@ function nodeW(n: DNode): number {
     case 'allDocs': return ALL_W
     case 'setOp': return OP_W
     case 'result': return RESULT_W
+    case 'case': return CASE_BOX_W // labiia_quali
     default: return OP_W
   }
 }
@@ -315,13 +340,11 @@ function inputSlots(n: DNode): number {
   return 0
 }
 
-function tagNodeH(n: DNode): number {
+function tagNodeH(n: DNode, tags = _ctxTags, categories = _ctxCategories): number { // labiia_quali: a Case box passes what cases have
   let h = HDR_H + 4 // header + container bottom padding
   h += 22 // category select (~20px + 2px breathing room)
 
   // Determine whether the mode picker is visible, matching the render logic
-  const tags = _ctxTags
-  const categories = _ctxCategories
   let showModePicker = false
   const uncatTags = tags.filter((t) => !t.categoryGuid)
   const effectiveCatGuid = n.tagCategoryGuid
@@ -366,6 +389,10 @@ function nodeH(n: DNode): number {
   if (n.kind === 'type') return HDR_H + 26
   if (n.kind === 'folder') return HDR_H + 26
   if (n.kind === 'location') return locationNodeH(n)
+  if (n.kind === 'case') { // labiia_quali
+    const { tags, categories } = _ctxCaseValues
+    return HDR_H + caseBoxHeight(n, _ctxCases, tags.length > 0 ? tagNodeH(n, tags, categories) - HDR_H : 0)
+  }
   if (n.kind === 'allDocs') return 34
   if (n.kind === 'result') return RESULT_H
   if (n.kind === 'setOp') {
@@ -484,11 +511,16 @@ interface Props {
   surveyEntityLabels?: Record<string, { respondents: Record<string, string>; questions: Record<string, string> }>
   filter: DocumentFilterState
   onChange: (filter: DocumentFilterState) => void
+  /** labiia_quali: the window's own picture of the cases; else the project's. */
+  labiia?: LabiiaAnalysisData
+  /** labiia_quali: for tools that read whole documents whatever the case boxes say. */
+  noCases?: boolean
 }
 
 export function DocumentSelector({
   sources, tags, categories, folders, sourceFolder = {}, tagMembers = {},
-  respondentTagMembers = {}, questionTagMembers = {}, surveyEntityLabels = {}, filter, onChange, flatFilter
+  respondentTagMembers = {}, questionTagMembers = {}, surveyEntityLabels = {}, filter, onChange, flatFilter,
+  labiia: givenLabiia, noCases // labiia_quali
 }: Props) {
   const { t } = useTranslation()
   const canvasRef = useRef<HTMLDivElement>(null)
@@ -502,6 +534,7 @@ export function DocumentSelector({
     if (n.kind === 'type') return n.typeExt ? categoryLabel(n.typeExt as DocCategory) : kindLabel('type')
     if (n.kind === 'folder') return folders.find((f) => f.guid === n.folderGuid)?.name || kindLabel('folder')
     if (n.kind === 'location') return locationNodeName(n)
+    if (n.kind === 'case') return caseBoxName(n, { labiia, tags, categories }) // labiia_quali
     if (n.kind === 'setOp') {
       const op = n.setOps?.find((o) => o != null)
       return op ? `${kindLabel('setOp')} — ${setOpTooltip(op)}` : kindLabel('setOp')
@@ -512,13 +545,17 @@ export function DocumentSelector({
   // Update module-level context so nodeH can compute accurate tag node heights
   _ctxTags = tags
   _ctxCategories = categories
+  const labiia = useCaseData(givenLabiia) // labiia_quali
+  const caseValues = useMemo(() => valuesOfCases(labiia, tags, categories), [labiia, tags, categories]) // labiia_quali
+  _ctxCases = labiia
+  _ctxCaseValues = caseValues
 
   // Bundle the data the shared resolver needs, rebuilt when any input
   // changes. Used by both resolve sites below (and the same shape the query
   // store builds when it re-resolves a saved filter live).
   const docGraphData = useMemo<DocGraphData>(
-    () => ({ sources, tags, tagMembers, folders, sourceFolder, respondentTagMembers, questionTagMembers }),
-    [sources, tags, tagMembers, folders, sourceFolder, respondentTagMembers, questionTagMembers]
+    () => ({ sources, tags, tagMembers, folders, sourceFolder, respondentTagMembers, questionTagMembers, labiia }), // labiia_quali
+    [sources, tags, tagMembers, folders, sourceFolder, respondentTagMembers, questionTagMembers, labiia]
   )
 
   // Initialize graph from saved filter, synthesize from arrays, or default
@@ -528,7 +565,7 @@ export function DocumentSelector({
       return filter.graph
     }
     // Synthesize graph from flat sourceGuids/tagGuids when no graph is persisted
-    const synth = graphFromFilter(filter, tags, flatFilter)
+    const synth = graphFromFilter(filter, tags, flatFilter, labiia) // labiia_quali: labiia
     if (synth) {
       advanceUidPast(synth.nodes, synth.conns)
       return synth
@@ -653,7 +690,7 @@ export function DocumentSelector({
       try {
         const data = JSON.parse(text)
         if (!data._magnoliaDocNodes || !Array.isArray(data.nodes)) return
-        const pastedNodes = data.nodes as DNode[]
+        const pastedNodes = (data.nodes as DNode[]).filter((n) => !noCases || n.kind !== 'case') // labiia_quali
         const pastedConns = data.conns as DConn[]
         if (pastedNodes.length === 0) return
         const idMap = new Map<string, string>()
@@ -667,7 +704,7 @@ export function DocumentSelector({
         setSelNodes(new Set(newNodes.map((n) => n.id)))
       } catch { /* ignore */ }
     }).catch(() => {})
-  }, [])
+  }, [noCases])
 
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
@@ -696,6 +733,7 @@ export function DocumentSelector({
     const el = canvasRef.current
     if (!el) return
     const onWheel = (e: WheelEvent) => {
+      if ((e.target as Element).closest?.('[data-own-scroll]')) return // labiia_quali: a list in a box
       e.preventDefault()
       setPan((p) => {
         const next = clampPan(p.x - e.deltaX, p.y - e.deltaY, nodesRef.current, el, nodeW, nodeH)
@@ -928,12 +966,13 @@ export function DocumentSelector({
       e.dataTransfer.types.includes('application/x-magnolia-doc') ||
       e.dataTransfer.types.includes('application/x-magnolia-doc-reorder') ||
       e.dataTransfer.types.includes('application/x-magnolia-tag') ||
-      e.dataTransfer.types.includes('application/x-magnolia-ds-node')
+      e.dataTransfer.types.includes('application/x-magnolia-ds-node') ||
+      (!noCases && e.dataTransfer.types.includes(CASES_MIME)) // labiia_quali
     ) {
       e.preventDefault()
       e.dataTransfer.dropEffect = 'copy'
     }
-  }, [])
+  }, [noCases])
 
   const handleDrop = useCallback((e: React.DragEvent) => {
     const [mx, my] = cpos(e)
@@ -998,12 +1037,21 @@ export function DocumentSelector({
       return
     }
 
+    // labiia_quali: cases dragged from their panel make a Case box of them.
+    const caseGuids = noCases ? [] : droppedCases(e)
+    if (caseGuids.length > 0) {
+      e.preventDefault()
+      setNodes((p) => [...p, { id: uid(), kind: 'case', x: mx - CASE_BOX_W / 2, y: my - 20, caseMode: 'cases', caseGuids }])
+      return
+    }
+
     // Drop toolbar node
     const dsNodeData = e.dataTransfer.getData('application/x-magnolia-ds-node')
     if (dsNodeData) {
       e.preventDefault()
       try {
         const data = JSON.parse(dsNodeData) as { kind: DNodeKind }
+        if (data.kind === 'case' && noCases) return // labiia_quali
         const w = nodeW({ kind: data.kind } as DNode)
         setNodes((p) => [
           ...p,
@@ -1013,12 +1061,13 @@ export function DocumentSelector({
             x: mx - w / 2,
             y: my - 20,
             ...(data.kind === 'docs' ? { docGuids: [] } : {}),
-            ...(data.kind === 'setOp' ? { setOps: [undefined] } : {})
+            ...(data.kind === 'setOp' ? { setOps: [undefined] } : {}),
+            ...(data.kind === 'case' ? { caseMode: 'cases' as const, caseGuids: [] } : {}) // labiia_quali
           }
         ])
       } catch { /* ignore */ }
     }
-  }, [categories, cpos, t, tags])
+  }, [categories, cpos, noCases, t, tags])
 
   /* --- source name lookup --- */
   const sourceMap = useMemo(() => {
@@ -1058,6 +1107,13 @@ export function DocumentSelector({
   const resolvedGuids = useMemo(
     () => resolveDocGraph(nodes, conns, docGraphData),
     [nodes, conns, docGraphData]
+  )
+
+  // labiia_quali: documents read only in part, and how far each Case box reaches.
+  const partial = useMemo(() => resolveGraphCaseScope({ nodes, conns }, docGraphData), [nodes, conns, docGraphData])
+  const caseReaches = useMemo(
+    () => new Map(nodes.filter((n) => n.kind === 'case').map((n) => [n.id, reachOfCaseBox(n, docGraphData)])),
+    [nodes, docGraphData]
   )
 
   // Per survey source, which respondent/question tags are narrowing it —
@@ -1116,6 +1172,16 @@ export function DocumentSelector({
     e.dataTransfer.types.includes('application/x-magnolia-docs') ||
     e.dataTransfer.types.includes('application/x-magnolia-doc') ||
     e.dataTransfer.types.includes('application/x-magnolia-doc-reorder')
+  /** labiia_quali */
+  const updateNode = (id: string, patch: Partial<DNode>): void => setNodes((p) => p.map((nd) => (nd.id === id ? { ...nd, ...patch } : nd)))
+  /** labiia_quali: cases dropped on a Case box join those it lists. */
+  const dropCasesOnNode = (e: React.DragEvent, node: DNode) => {
+    const guids = droppedCases(e)
+    if (guids.length === 0) return
+    e.preventDefault()
+    e.stopPropagation()
+    updateNode(node.id, { caseMode: 'cases', caseGuids: [...new Set([...(node.caseGuids ?? []), ...guids])] })
+  }
   /** Documents dropped (or pasted, from the keyboard) anywhere on the box. */
   const dropDocsOnNode = (e: React.DragEvent, nodeId: string) => {
     if (!isDocsDrag(e)) return
@@ -1195,6 +1261,17 @@ export function DocumentSelector({
             dragMimeType="application/x-magnolia-ds-node"
             onClick={() => addNode('location')}
           />
+          {/* labiia_quali: offered once the project has cases. */}
+          {!noCases && labiia.cases.length > 0 && (
+            <PaletteButton
+              kind="case"
+              label={kindLabel('case')}
+              color={KIND_COLOR.case}
+              tooltip={kindTooltip('case')}
+              dragMimeType="application/x-magnolia-ds-node"
+              onClick={() => addNode('case', { caseMode: 'cases', caseGuids: [] })}
+            />
+          )}
           <PaletteButton
             kind="allDocs"
             label={kindLabel('allDocs')}
@@ -1355,6 +1432,7 @@ export function DocumentSelector({
               return fname || kindLabel('folder')
             }
             if (src.kind === 'location') return locationNodeName(src)
+            if (src.kind === 'case') return caseBoxName(src, { labiia, tags, categories }) // labiia_quali
             if (src.kind === 'allDocs') return t('docSelector.allDocsPort')
             if (src.kind === 'setOp') return t('docSelector.setInput')
             return t('queryBuilder.input')
@@ -1395,8 +1473,9 @@ export function DocumentSelector({
                 setNodeMenu({ id: node.id, x: e.clientX, y: e.clientY })
               }}
               onMouseDown={(e) => nodeDown(e, node.id)}
-              onDragOver={node.kind === 'docs' ? (e) => { if (isDocsDrag(e)) { e.preventDefault(); e.stopPropagation() } } : undefined}
-              onDrop={node.kind === 'docs' ? (e) => dropDocsOnNode(e, node.id) : undefined}
+              onDragOver={node.kind === 'docs' ? (e) => { if (isDocsDrag(e)) { e.preventDefault(); e.stopPropagation() } }
+                : node.kind === 'case' && !noCases ? (e) => { if (e.dataTransfer.types.includes(CASES_MIME)) { e.preventDefault(); e.stopPropagation() } } : undefined /* labiia_quali: case */}
+              onDrop={node.kind === 'docs' ? (e) => dropDocsOnNode(e, node.id) : node.kind === 'case' && !noCases ? (e) => dropCasesOnNode(e, node) : undefined}
               onClick={(e) => e.stopPropagation()}
               style={{
                 position: 'absolute',
@@ -1482,8 +1561,19 @@ export function DocumentSelector({
                 </div>
               )}
 
-              {/* Tag node: category → mode → value(s) */}
-              {node.kind === 'tag' && (() => {
+              {/* labiia_quali: Case node */}
+              {node.kind === 'case' && (
+                <CaseBox
+                  node={node}
+                  labiia={labiia}
+                  reach={caseReaches.get(node.id) ?? { cases: 0, documents: 0 }}
+                  hasCharacteristics={caseValues.tags.length > 0}
+                  onChange={(patch) => updateNode(node.id, patch)}
+                />
+              )}
+
+              {/* Tag node: category → mode → value(s). labiia_quali: also a Case box choosing by characteristic. */}
+              {(node.kind === 'tag' || (node.kind === 'case' && node.caseMode === 'attribute' && caseValues.tags.length > 0)) && ((tags: DocumentSelectorTag[], categories: DocumentSelectorCategory[]) => {
                 const uncatTags = tags.filter((t) => !t.categoryGuid)
                 // Derive effective category: use node's value, or auto-select the first
                 // category when there are no uncategorised tags (prevents empty value list
@@ -1733,7 +1823,7 @@ export function DocumentSelector({
                     )}
                   </div>
                 )
-              })()}
+              })(node.kind === 'case' ? caseValues.tags : tags, node.kind === 'case' ? caseValues.categories : categories)}
 
               {/* Type node: dropdown */}
               {node.kind === 'type' && (
@@ -2087,6 +2177,7 @@ export function DocumentSelector({
               {resolvedGuids.map((guid) => {
                 const scope = surveyScopeByGuid.get(guid)
                 const narrowed = scope && (scope.respondents.length > 0 || scope.questions.length > 0)
+                const speech = partial?.[guid] && partialDocumentNote(guid, partial[guid], labiia) // labiia_quali
                 return (
                   <div key={guid} style={{ padding: '2px 0' }}>
                     <div
@@ -2101,6 +2192,11 @@ export function DocumentSelector({
                     >
                       {sourceMap.get(guid) || t('docSelector.deletedDocument')}
                     </div>
+                    {speech && ( /* labiia_quali: read only in part */
+                      <div title={speech.full} style={{ padding: '0 6px 0 16px', fontSize: 9, color: 'var(--text-muted)', lineHeight: 1.5 }}>
+                        {speech.short}
+                      </div>
+                    )}
                     {surveyEntityLabels[guid] && (['questions', 'respondents'] as const).map((kind) => (
                       <SurveyScopeLine
                         key={kind}

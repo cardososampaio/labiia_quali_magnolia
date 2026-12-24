@@ -13,6 +13,7 @@ import { useDocumentStore } from '../stores/document-store'
 import { useCodeStore } from '../stores/code-store'
 import { useTagStore } from '../stores/tag-store'
 import { analyticCodes } from '../labiia/system-codes' // labiia_quali: cases and records are not codes of the analysis
+import { currentCaseData } from '../labiia/cases/current' // labiia_quali
 import { useQueryStore, flushPendingQueryLayout } from '../stores/query-store'
 
 function flattenCodesWithParent(
@@ -59,6 +60,7 @@ export function buildQueryBuilderInitData(opts?: {
       return acc
     }, {} as Record<string, import('../models/types').SurveyEntityRef[]>),
     surveyEntityLabels: buildSurveyEntityLabels(docStore.sources),
+    labiia: currentCaseData(), // labiia_quali: for Case boxes
     priorQuery: qStore.currentQuery
   }
   if (opts?.editSavedQueryGuid) {

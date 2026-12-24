@@ -77,6 +77,11 @@
               <td>Interviews done within 50 km of Recife.</td>
             </tr>
             <tr>
+              <td><strong>Case</strong></td>
+              <td>Only what certain people say: chosen cases, participants, moderators, or people with a characteristic. It appears when the project has <a href="casos.html#filtro-caso">cases</a>.</td>
+              <td>What people with Gender = F say.</td>
+            </tr>
+            <tr>
               <td><strong>All docs</strong></td>
               <td>The whole project.</td>
               <td>To search the entire corpus.</td>
@@ -310,7 +315,7 @@
 
       <h3 id="tabela">Results as a table</h3>
 
-      <p>Click <span class="botao-ui f-consultas">Table</span> at the top of the Query panel (or of the separate results window). Each result is a row. The table holds the document, folder, line, page or time, respondent and question, the passage, the codes, the memo, and one column for each attribute of the document or respondent. Only columns with some value appear.</p>
+      <p>Click <span class="botao-ui f-consultas">Table</span> at the top of the Query panel (or of the separate results window). Each result is a row. The table holds the document, folder, line, page or time, respondent and question, the passage, the codes, the memo, and one column for each attribute of the document or respondent. Only columns with some value appear. When there are <a href="casos.html">cases</a>, the table adds a <strong>Cases</strong> column and the characteristics of whoever spoke. The <strong>Role</strong> column starts visible when the results include a moderator’s speech.</p>
 
       <ul>
         <li><strong>Open the passage:</strong> double-click the row, or choose a cell and press <kbd>Enter</kbd>.</li>
@@ -424,6 +429,8 @@
         <li><strong>Folder</strong>: becomes one column per document, with a subtotal.</li>
       </ul>
 
+      <p>When the project has cases, several analyses also have a <strong>Cases</strong> button next to the box, which compares what people said: one column per case, or per characteristic of the cases. In those columns, percentages are of what the case says. See <a href="casos.html#agrupar">Grouping by cases</a>.</p>
+
       <p>Use this to compare groups. Suppose you have an attribute <em>Gender</em> with the values <em>Female</em> and <em>Male</em>, applied to your interviewees. If you drag it to Grouped by in an analysis of codes, you see whether the code <em>Overload</em> appears more in one group’s interviews than in the other’s. Without the grouping, you would have only the total and nothing to compare it with.</p>
 
       <div class="cuidado">
@@ -481,10 +488,10 @@
       </ul>
 
       <h4 id="agrupamento">Coding clusters</h4>
-      <p>Brings together the documents or codes that were coded in similar ways and shows how close they are as a tree (dendrogram) or a heatmap.</p>
+      <p>Brings together the documents, <a href="casos.html">cases</a>, or codes that were coded in similar ways and shows how close they are as a tree (dendrogram) or a heatmap.</p>
       <ul>
         <li><strong>Question it answers:</strong> which interviews cover the same themes? Which codes tend to appear in the same places?</li>
-        <li><strong>How to do it:</strong> choose the codes with <span class="botao-ui f-analises">Select codes</span> and, under <strong>Group by similarity between</strong>, choose documents or codes. Between codes, the <strong>Comparison unit</strong> can be the document, the paragraph or transcript line, the sentence, or the overlapping selection. To compare the people who answered a survey, check <strong>Treat survey respondents as separate units</strong>.</li>
+        <li><strong>How to do it:</strong> choose the codes with <span class="botao-ui f-analises">Select codes</span> and, under <strong>Group by similarity between</strong>, choose <strong>Documents</strong>, <strong>Cases</strong> (when the project has cases), or <strong>Codes</strong>. Between codes, the <strong>Comparison unit</strong> can be the document, the case, the paragraph or transcript line, the sentence, or the overlapping selection. To compare the people who answered a survey, check <strong>Treat survey respondents as separate units</strong>.</li>
         <li><strong>How to read it:</strong> in the tree, the number before a name is its group, and the farther left a join is, the more different the two sides are. Click a join, two names, or a cell of the heatmap to see the shared references and open them in their source.</li>
         <li>The <strong>Number of groups</strong> is your decision: try different cuts and keep the one that makes sense when you read the passages. Clustering suggests similarities in the coding; it does not prove that types exist.</li>
         <li>Items with no references to the chosen codes are left out and listed as <strong>excluded</strong>. The limit is 120 items.</li>
@@ -645,6 +652,7 @@
       <p><strong>To disconnect an app</strong>, click <span class="botao-ui">Remove</span> next to it. To block all of them at once, uncheck the general permission in the same box. When everything is ready, the boxes collapse into one line; <span class="botao-ui">Manage</span> opens them again.</p>
       <p><strong>If the app cannot reach labiia_quali</strong>, open <strong>Connection details</strong> in the box for the apps. The list shows each step: the local service, the address the connector reads, and the program’s answer. If an app points to a labiia_quali that no longer exists (an installation you removed, for example), click <span class="botao-ui">Repair</span> next to it and reopen the app. The last step is confirmed only when the app makes a real request. ChatGPT on the web cannot use this connection, which works only with apps installed on the same computer.</p>
       <p>labiia_quali’s own AI analyses (Thematic analysis and Content analysis) also send their proposals to this viewer. See <a href="analises-ia.html">AI analyses</a>.</p>
+      <p>AI analyses read the whole document: there is no filter by <a href="casos.html">case</a> yet.</p>
 
       <h2>Memos and quotes in the analyses</h2>
 

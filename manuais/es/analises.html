@@ -77,6 +77,11 @@
               <td>Las entrevistas hechas a menos de 50 km de Guadalajara.</td>
             </tr>
             <tr>
+              <td><strong>Caso</strong></td>
+              <td>Solo lo que dicen ciertas personas: casos elegidos, participantes, moderación o personas con una característica. Aparece cuando el proyecto tiene <a href="casos.html#filtro-caso">casos</a>.</td>
+              <td>Las intervenciones de las personas con Género = F.</td>
+            </tr>
+            <tr>
               <td><strong>Todos los documentos</strong></td>
               <td>Todo el proyecto.</td>
               <td>Para buscar en todo el corpus.</td>
@@ -310,7 +315,7 @@
 
       <h3 id="tabela">Resultados en tabla</h3>
 
-      <p>Haz clic en <span class="botao-ui f-consultas">Tabla</span>, arriba en el panel Consultas (o en la ventana aparte de los resultados). Cada resultado es una fila. La tabla trae el documento, la carpeta, la línea, la página o el tiempo, el encuestado y la pregunta, el fragmento, los códigos, el memo y una columna por cada atributo del documento o del encuestado. Solo aparecen las columnas que tienen algún valor.</p>
+      <p>Haz clic en <span class="botao-ui f-consultas">Tabla</span>, arriba en el panel Consultas (o en la ventana aparte de los resultados). Cada resultado es una fila. La tabla trae el documento, la carpeta, la línea, la página o el tiempo, el encuestado y la pregunta, el fragmento, los códigos, el memo y una columna por cada atributo del documento o del encuestado. Solo aparecen las columnas que tienen algún valor. Cuando hay <a href="casos.html">casos</a>, se suman la columna <strong>Casos</strong> y las características de quien habló. La columna <strong>Rol</strong> ya viene visible cuando hay intervenciones de la moderación en los resultados.</p>
 
       <ul>
         <li><strong>Abrir el fragmento:</strong> haz doble clic en la fila, o elige una celda y presiona <kbd>Enter</kbd>.</li>
@@ -424,6 +429,8 @@
         <li><strong>Carpeta</strong>: da una columna por documento, con subtotal.</li>
       </ul>
 
+      <p>Cuando el proyecto tiene casos, varios análisis tienen además el botón <strong>Casos</strong>, junto al cuadro, que compara lo que dijeron las personas: una columna por caso o por característica de los casos. En esas columnas, el porcentaje es sobre el habla del caso. Consulta <a href="casos.html#agrupar">Agrupar por casos</a>.</p>
+
       <p>Este recurso sirve para comparar grupos. Supón que tienes un atributo <em>Género</em> con los valores <em>Mujer</em> y <em>Hombre</em>, aplicado a las personas entrevistadas. Al arrastrarlo a Agrupado por en un análisis de códigos, ves si el código <em>Sobrecarga</em> aparece más en las entrevistas de un grupo que en las del otro. Sin la agrupación solo tendrías el total, sin ninguna base para comparar.</p>
 
       <div class="cuidado">
@@ -481,10 +488,10 @@
       </ul>
 
       <h4 id="agrupamento">Agrupamiento por codificación</h4>
-      <p>Acerca los documentos o los códigos que se codificaron de forma parecida y muestra esa cercanía como un árbol (dendrograma) o como un mapa de calor.</p>
+      <p>Acerca los documentos, los <a href="casos.html">casos</a> o los códigos que se codificaron de forma parecida y muestra esa cercanía como un árbol (dendrograma) o como un mapa de calor.</p>
       <ul>
         <li><strong>Pregunta que responde:</strong> ¿qué entrevistas tratan los mismos temas? ¿Qué códigos suelen aparecer en los mismos lugares?</li>
-        <li><strong>Cómo hacerlo:</strong> elige los códigos en <span class="botao-ui f-analises">Seleccionar códigos</span> y, en <strong>Agrupar por similitud entre</strong>, elige documentos o códigos. Entre códigos, la <strong>Unidad de comparación</strong> puede ser el documento, el párrafo o línea de transcripción, la oración o el fragmento superpuesto. Para comparar a quienes respondieron una encuesta, marca <strong>Tratar a cada encuestado como una unidad aparte</strong>.</li>
+        <li><strong>Cómo hacerlo:</strong> elige los códigos en <span class="botao-ui f-analises">Seleccionar códigos</span> y, en <strong>Agrupar por similitud entre</strong>, elige <strong>Documentos</strong>, <strong>Casos</strong> (cuando el proyecto tiene casos) o <strong>Códigos</strong>. Entre códigos, la <strong>Unidad de comparación</strong> puede ser el documento, el caso, el párrafo o línea de transcripción, la oración o el fragmento superpuesto. Para comparar a quienes respondieron una encuesta, marca <strong>Tratar a cada encuestado como una unidad aparte</strong>.</li>
         <li><strong>Cómo leerlo:</strong> en el árbol, el número antes del nombre es el grupo, y cuanto más a la izquierda está una unión, más distintos son los lados que une. Haz clic en una unión, en dos nombres o en una celda del mapa para ver las referencias en común y abrirlas en su fuente.</li>
         <li>El <strong>Número de grupos</strong> lo decides tú: prueba cortes distintos y quédate con el que tenga sentido al leer los fragmentos. El agrupamiento sugiere parecidos en la codificación; no demuestra que existan tipos.</li>
         <li>Los elementos sin referencias a los códigos elegidos quedan fuera y se listan como <strong>elementos excluidos</strong>. El límite es de 120 elementos.</li>
@@ -645,6 +652,7 @@
       <p><strong>Para desconectar una aplicación</strong>, haz clic en <span class="botao-ui">Quitar</span> junto a ella. Para bloquearlas todas de una vez, desmarca el permiso general en el mismo cuadro. Cuando todo está listo, los cuadros se pliegan en una línea; <span class="botao-ui">Gestionar</span> los vuelve a abrir.</p>
       <p><strong>Si la aplicación no logra conectarse con labiia_quali</strong>, abre <strong>Detalles de la conexión</strong>, en el cuadro de las aplicaciones. La lista muestra cada etapa: el servicio local, la dirección que lee el conector y la respuesta del programa. Si una aplicación apunta a un labiia_quali que ya no existe (por ejemplo, una instalación que quitaste), haz clic en <span class="botao-ui">Corregir</span> junto a ella y vuelve a abrirla. La última etapa solo se confirma cuando la aplicación hace una solicitud real. ChatGPT en la web no puede usar esta conexión, que solo funciona con aplicaciones instaladas en la misma computadora.</p>
       <p>Los análisis con IA del propio labiia_quali (Análisis temático y Análisis de contenido) también mandan sus propuestas a este visor. Consulta <a href="analises-ia.html">Análisis con IA</a>.</p>
+      <p>Los análisis con IA leen el documento entero: todavía no hay filtro por <a href="casos.html">caso</a>.</p>
 
       <h2>Memos y citas en los análisis</h2>
 

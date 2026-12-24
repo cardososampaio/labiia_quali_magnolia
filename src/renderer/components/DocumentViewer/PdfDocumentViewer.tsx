@@ -35,7 +35,8 @@ import { draggedCodeGuids } from '../../utils/code-drag'
 import { drawnText } from '../../utils/pdf-text-map'
 import { moveCaret, type Caret } from '../../utils/text-caret'
 import { areaKey, describeArea, revealArea } from '../../utils/area-keys'
-import { analyticCodes } from '../../labiia/system-codes' // labiia_quali
+import { analyticCodes, analyticSelections } from '../../labiia/system-codes' // labiia_quali
+import { PdfSpeakerColumn, usePdfSpeakers } from '../../labiia/cases/speaker-brackets-view' // labiia_quali
 
 function buildCodeMap(codes: Code[]): Map<string, Code> {
   const m = new Map<string, Code>()
@@ -136,7 +137,7 @@ export function PdfDocumentViewer({ source, content, pane = 'primary', active = 
     () => drawnText(source.guid, pdfPageOffsetsOfText || []),
     [source.guid, pdfPageOffsetsOfText]
   )
-  const viewSelections = useMemo(
+  const drawnSelections = useMemo(
     () => source.selections.map((sel) => (sel.pdfRegion ? sel : {
       ...sel,
       startPosition: textMap.toView(sel.startPosition, 'start'),
@@ -144,6 +145,10 @@ export function PdfDocumentViewer({ source, content, pane = 'primary', active = 
     })),
     [source.selections, textMap]
   )
+  // labiia_quali: the speech of cases is no code: it is named beside the pages.
+  const viewSelections = useMemo(() => analyticSelections(drawnSelections, codes), [drawnSelections, codes])
+  const speakers = usePdfSpeakers(drawnSelections, codes)
+  const speakerRoom = speakers.width ? speakers.width + 8 : 0
   const viewMemos = useMemo(
     () => contentMemos.map((m) => (m.pdfRegion || m.startPosition === undefined || m.endPosition === undefined ? m : {
       ...m,
@@ -829,10 +834,10 @@ export function PdfDocumentViewer({ source, content, pane = 'primary', active = 
     // side, plus the RichMarginColumn flex-basis (260) + ml-8 gap.
     const PADDING = 32
     const MARGIN_COL_RESERVED_W = 268
-    const availW = Math.max(1, sc.clientWidth - PADDING - MARGIN_COL_RESERVED_W)
+    const availW = Math.max(1, sc.clientWidth - PADDING - MARGIN_COL_RESERVED_W - speakerRoom) // labiia_quali: speakerRoom
     const fitScale = Math.max(0.25, Math.min(4, availW / naturalW))
     setZoom(fitScale)
-  }, [])
+  }, [speakerRoom])
 
   // Hotkeys + ESC handling (the active half of a split only)
   useEffect(() => {
@@ -1017,6 +1022,9 @@ export function PdfDocumentViewer({ source, content, pane = 'primary', active = 
           />
         )}
         <div style={{ display: 'flex', alignItems: 'flex-start' }}>
+          {speakers.width > 0 && ( // labiia_quali
+            <PdfSpeakerColumn contentRef={pagesContentRef} turns={speakers.turns} width={speakers.width} ready={allPagesRendered} />
+          )}
           {/* PDF pages — takes available space */}
           <div ref={pagesContentRef} style={{ flexShrink: 0 }}>
             {!pdfDocument && (

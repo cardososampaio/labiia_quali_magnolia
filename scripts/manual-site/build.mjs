@@ -29,7 +29,7 @@ const CODIGO = 'https://github.com/cardososampaio/labiia_quali_magnolia'
 const VIDEO = 'QVVkoND5OUU'
 const VERSAO = JSON.parse(fs.readFileSync(path.join(RAIZ, 'package.json'), 'utf8')).version
 
-const PAGINAS = ['index', 'instalacao', 'interface', 'projetos', 'fontes', 'codificacao', 'livro-de-codigos', 'analises', 'analises-lexicas', 'analises-ia', 'problemas', 'glossario', 'sobre']
+const PAGINAS = ['index', 'instalacao', 'interface', 'projetos', 'fontes', 'codificacao', 'casos', 'livro-de-codigos', 'analises', 'analises-lexicas', 'analises-ia', 'problemas', 'glossario', 'sobre']
 
 const TEXTOS = {
   pt: {

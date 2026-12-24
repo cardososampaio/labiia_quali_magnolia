@@ -37,6 +37,7 @@ import {
   faSquareArrowRightEnter,
   faSun,
   faTable,
+  faUsers,
   faTags,
   faZoomIn,
   faZoomOut,
@@ -49,7 +50,7 @@ import { openAiConnections } from './ai/ai-connections-store'
 import { openAttributeGrid } from './attributes/attribute-grid-store'
 import type { ThemeId } from '../utils/theme-id'
 
-export type LabiiaPanel = 'documents' | 'codes' | 'tags' | 'queries' | 'memos' | 'quotes' | 'analyses'
+export type LabiiaPanel = 'documents' | 'codes' | 'cases' | 'tags' | 'queries' | 'memos' | 'quotes' | 'analyses'
 
 export interface RibbonActions {
   newProject: () => void
@@ -156,11 +157,11 @@ export function labiiaRibbonTabs(a: RibbonActions): RibbonTabDef[] {
   const panelButton = (id: LabiiaPanel): RibbonButtonDef => {
     const visible = a.panelVisible(id)
     // The Características panel takes the name it shows in its own header.
-    const name = id === 'tags' ? t('tags.heading') : t(`panes.${id}`)
+    const name = id === 'tags' ? t('tags.heading') : id === 'cases' ? t('labiia.cases.title') : t(`panes.${id}`)
     return {
       id: `panel-${id}`,
       label: name,
-      icon: faPanelsTopLeft,
+      icon: id === 'cases' ? faUsers : faPanelsTopLeft,
       family: 'neutral',
       pressed: visible,
       title: visible ? t('toolbar.hidePane', { pane: name }) : t('toolbar.showPane', { pane: name }),
@@ -282,7 +283,7 @@ export function labiiaRibbonTabs(a: RibbonActions): RibbonTabDef[] {
       groups: [
         {
           label: t('toolbar.groupPanes'),
-          buttons: (['documents', 'codes', 'tags', 'queries', 'memos', 'quotes', 'analyses'] as LabiiaPanel[]).map(panelButton)
+          buttons: (['documents', 'codes', 'cases', 'tags', 'queries', 'memos', 'quotes', 'analyses'] as LabiiaPanel[]).map(panelButton)
         },
         {
           label: t('labiia.ribbon.groupAppearance'),

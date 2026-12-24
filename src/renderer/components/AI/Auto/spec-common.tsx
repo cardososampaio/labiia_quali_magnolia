@@ -165,6 +165,7 @@ export function CorpusPicker({
             respondentTagMembers={data.respondentTagMembers ?? NO_MEMBERS}
             questionTagMembers={data.questionTagMembers ?? NO_MEMBERS}
             surveyEntityLabels={data.surveyEntityLabels ?? NO_LABELS}
+            noCases
             filter={value.docFilter}
             onChange={(docFilter) => onChange({ docFilter })}
           />

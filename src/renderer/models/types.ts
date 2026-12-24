@@ -511,6 +511,8 @@ export interface Query {
     /** Survey respondent scope: restrict the listed surveys to these
      *  respondents (same cell-level semantics as questionScope). */
     respondentScope?: SurveyEntityRef[]
+    /** labiia_quali: documents limited to what some cases say in them. */
+    caseScope?: import('../labiia/cases/reach').CaseScope
     /** The Document Selector node graph the user authored. This — not the
      *  flat arrays above — is the source of truth: the arrays are merely
      *  the graph's *resolved output*. Persisting it lets a reopened query
@@ -537,6 +539,8 @@ export interface SurveyCellScopeArgs {
   questionScope?: SurveyEntityRef[]
   respondentScope?: SurveyEntityRef[]
   tagGuids?: string[]
+  /** labiia_quali */
+  caseScope?: import('../labiia/cases/reach').CaseScope
 }
 
 export interface SavedQuery {
@@ -586,6 +590,8 @@ export interface QueryBuilderInitData {
   respondentTagMembers?: Record<string, SurveyEntityRef[]>
   questionTagMembers?: Record<string, SurveyEntityRef[]>
   surveyEntityLabels?: Record<string, { respondents: Record<string, string>; questions: Record<string, string> }>
+  /** labiia_quali: cases, for the Case boxes of the Document Selector. */
+  labiia?: import('../labiia/system-codes/analysis-data').LabiiaAnalysisData
   // When editing an existing saved query:
   editSavedQueryGuid?: string
   editQuery?: Query
@@ -1220,6 +1226,9 @@ export interface AnalysisInitData {
   tagMembers: Record<string, string[]>
   /** labiia_quali: cases, and characteristics given to them. */
   labiia?: import('../labiia/system-codes/analysis-data').LabiiaAnalysisData
+  /** labiia_quali: the documents already cut to what some cases say (labiia/cases/scope.ts), and how they are whole. */
+  caseLimits?: import('../labiia/cases/reach').CaseScope
+  caseCuts?: Record<string, import('../labiia/cases/scope').CaseCut>
   /** PDFs and images whose page sizes have been read (source guid →
    *  page key 'p1'… → width / height in points or pixels), for measuring
    *  box codings by area. A document missing here has its size estimated

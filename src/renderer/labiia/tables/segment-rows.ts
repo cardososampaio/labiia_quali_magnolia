@@ -3,7 +3,8 @@
  * said it, its codes and cases, and the attribute values it inherits.
  *
  * A passage has the attributes of its document, of the respondent and the
- * question of its survey cell, and of the cases whose speech contains it.
+ * question of its survey cell, and of the cases heard in it (cases/reach.ts,
+ * the same rule the filters and the columns of cases follow).
  *
  * Everything looked up is indexed once, for the documents that have results:
  * nothing is searched again for each row.
@@ -15,7 +16,8 @@ import { stripFormatting } from '../../utils/strip-formatting'
 import { sourceTypeFromFilename } from '../../utils/format-registry'
 import { tagValue, valueKey } from '../attributes/subjects'
 import { systemFamilies, SYSTEM_ROOT_GUID } from '../system-codes'
-import type { CaseInfo } from '../state/model'
+import type { CaseInfo, CaseRole } from '../state/model'
+import { Reach, casePassages } from '../cases/reach'
 
 export interface SegmentRow {
   id: string
@@ -38,7 +40,7 @@ export interface SegmentRow {
   contextAfter: string
   /** The researcher's codes only. */
   codes: { guid: string; name: string; path: string }[]
-  cases: { codeGuid: string; name: string }[]
+  cases: { codeGuid: string; name: string; role: CaseRole }[]
   /** Attribute (category) guid → value, several joined by "; ". */
   attributes: Record<string, string>
   coder?: string
@@ -89,15 +91,6 @@ function after(starts: { start: number }[], position: number): number {
   return lo
 }
 
-function containing<T>(spans: Spans<T> | undefined, start: number, end: number): T[] {
-  if (!spans) return []
-  const out: T[] = []
-  for (let i = after(spans.items, start) - 1; i >= 0 && spans.reach[i] >= end; i--) {
-    if (spans.items[i].end >= end) out.push(spans.items[i].value)
-  }
-  return out.reverse()
-}
-
 function overlapping<T>(spans: Spans<T> | undefined, start: number, end: number): T[] {
   if (!spans) return []
   const out: T[] = []
@@ -119,6 +112,8 @@ interface SourceIndex {
   selections?: Map<string, PlainTextSelection>
   /** Cell ('' for the text itself) → the cases that speak there. */
   speech?: Map<string, Spans<string>>
+  /** Where each case the document is of speaks: everywhere no one else does. */
+  owners?: { codeGuid: string; reach: Reach }[]
   memos?: Map<string, Spans<string>>
   boxMemos: Memo[]
   respondents?: Map<string, string>
@@ -336,12 +331,23 @@ export function rowsFromQueryResults(results: QueryResult[], ctx: TableContext):
 
     // ── Who ──
     if (caseCodes.size) {
-      const speaking = new Set(wholeCases.get(source.guid) ?? [])
+      const speaking = new Set<string>()
+      const owners = wholeCases.get(source.guid) ?? []
       if (hasText && !region) {
         index.speech ??= speechOf(source, caseCodes)
-        for (const g of containing(index.speech.get(cellKey(cell)), r.startPosition, r.endPosition)) speaking.add(g)
+        for (const g of overlapping(index.speech.get(cellKey(cell)), r.startPosition, r.endPosition)) speaking.add(g)
+        if (owners.length && !index.owners) {
+          const spoken = casePassages(source.selections, (g) => caseCodes.has(g))
+          index.owners = owners.map((codeGuid) => ({ codeGuid, reach: Reach.of(spoken, { cases: [codeGuid], owners }) }))
+        }
+        const at = { startPosition: r.startPosition, endPosition: r.endPosition, surveyCell: cell }
+        for (const o of index.owners ?? []) if (o.reach.has(at)) speaking.add(o.codeGuid)
+      } else {
+        // An area of a page or a stretch of time says nothing of who speaks:
+        // it is of whoever the document is of.
+        for (const g of owners) speaking.add(g)
       }
-      row.cases = [...speaking].map((codeGuid) => ({ codeGuid, name: cases.get(codeGuid)! }))
+      row.cases = [...speaking].map((codeGuid) => ({ codeGuid, name: cases.get(codeGuid)!, role: ctx.cases[codeGuid]?.role ?? 'participant' }))
     }
 
     // ── Who coded it, and the notes on it ──

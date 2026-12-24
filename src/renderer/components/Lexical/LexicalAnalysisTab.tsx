@@ -27,11 +27,14 @@ import {
   type LexicalTestDef
 } from './lexical-catalog'
 import {
+  caseInDocumentUnits,
   caseUnits,
   codeUnits,
   documentUnits,
+  leftOutBySpeech,
   lexicalUnitOf,
   lexicalUnitOptions,
+  readingSignature,
   rowsWithoutText,
   tableUnitFor,
   unitsSignature,
@@ -40,7 +43,7 @@ import {
   type SavedLexicalUnit,
   type TableUnits
 } from './lexical-units'
-import { buildUnits } from '../../labiia/units'
+import { buildUnits, speakerMarks } from '../../labiia/units'
 import { toIramuteq } from '../../labiia/tabular-import/iramuteq-export'
 import { canEditProject } from '../../labiia/tabular-import/attributes'
 import { useLabiiaState } from '../../labiia/state/store'
@@ -62,6 +65,10 @@ export interface LexicalSavedConfig {
   source: LexicalSource
   /** A text per row or per case, when `source` is 'documents'; absent means per document. */
   unit?: SavedLexicalUnit
+  /** Only what participants say is read. Absent means everything. */
+  participantsOnly?: boolean
+  /** Speaker labels and timestamps are left out. Absent means they are read. */
+  ignoreLabels?: boolean
   /** With a text per document, what each spreadsheet was: a text per row or one
    *  text. Absent in a saved analysis means one text each. */
   tableUnits?: TableUnits
@@ -105,6 +112,9 @@ export function LexicalAnalysisTab({ test, data: propData, savedConfig, inTab }:
   const [source, setSource] = useState<LexicalSource>(savedConfig?.source ?? 'documents')
   const [savedUnit, setSavedUnit] = useState<SavedLexicalUnit | undefined>(savedConfig?.unit)
   const [tableUnits, setTableUnits] = useState<TableUnits | undefined>(savedConfig?.tableUnits)
+  const [participantsOnly, setParticipantsOnly] = useState(savedConfig?.participantsOnly ?? false)
+  const [ignoreLabels, setIgnoreLabels] = useState(savedConfig?.ignoreLabels ?? false)
+  const reading = useMemo(() => ({ participantsOnly, ignoreLabels }), [participantsOnly, ignoreLabels])
   const projectTables = useLabiiaState((s) => s.data.tables)
   const [exported, setExported] = useState<{ units: unknown; path?: string; error?: string } | null>(null)
   const [codeGuids, setCodeGuids] = useState<string[]>(savedConfig?.codeGuids ?? [])
@@ -131,12 +141,14 @@ export function LexicalAnalysisTab({ test, data: propData, savedConfig, inTab }:
   const connected = CONNECTED_TESTS.has(test.id)
 
   // The result's run time stands for the result in dirty tracking (comparing images would be slow).
-  const currentConfig = useMemo(() => ({ docFilter, source, unit: savedUnit, tableUnits, codeGuids, includeSubcodes, language, params, usePreparation, ranAt: resultStamp(result) }), [docFilter, source, savedUnit, tableUnits, codeGuids, includeSubcodes, language, params, usePreparation, result])
+  const currentConfig = useMemo(() => ({ docFilter, source, unit: savedUnit, tableUnits, participantsOnly, ignoreLabels, codeGuids, includeSubcodes, language, params, usePreparation, ranAt: resultStamp(result) }), [docFilter, source, savedUnit, tableUnits, participantsOnly, ignoreLabels, codeGuids, includeSubcodes, language, params, usePreparation, result])
   const initialBaseline = useMemo(() => ({
     docFilter: savedConfig?.docFilter ?? emptyDocumentFilter(),
     source: (savedConfig?.source ?? 'documents') as LexicalSource,
     unit: savedConfig?.unit,
     tableUnits: savedConfig?.tableUnits,
+    participantsOnly: savedConfig?.participantsOnly ?? false,
+    ignoreLabels: savedConfig?.ignoreLabels ?? false,
     codeGuids: savedConfig?.codeGuids ?? [],
     includeSubcodes: savedConfig?.includeSubcodes ?? true,
     language: savedConfig?.language ?? newCorpusLanguage(),
@@ -153,6 +165,8 @@ export function LexicalAnalysisTab({ test, data: propData, savedConfig, inTab }:
     setSource(baseline.source)
     setSavedUnit(baseline.unit)
     setTableUnits(baseline.tableUnits)
+    setParticipantsOnly(baseline.participantsOnly)
+    setIgnoreLabels(baseline.ignoreLabels)
     setCodeGuids(baseline.codeGuids)
     setIncludeSubcodes(baseline.includeSubcodes)
     setLanguage(baseline.language)
@@ -178,23 +192,39 @@ export function LexicalAnalysisTab({ test, data: propData, savedConfig, inTab }:
     [isExisting, tableUnits, projectTables]
   )
   // Kept as one string so the texts are only built again when a choice changes.
-  const byRowKey = unit === 'code' || unit === 'case'
+  const byRowKey = unit === 'code' || unit === 'case' || unit === 'case-in-document'
     ? ''
     : sheets.filter((s) => unit === 'respondent' || unitOfSheet(s.guid) === 'row').map((s) => s.guid).join('|')
   const rowSources = useMemo(() => new Set(byRowKey ? byRowKey.split('|') : []), [byRowKey])
 
   const codeTexts = useMemo(
-    () => (unit === 'code' ? codeUnits(scoped, filteredSourceGuids, codeGuids, includeSubcodes) : null),
-    [unit, scoped, filteredSourceGuids, codeGuids, includeSubcodes]
+    () => (unit === 'code' ? codeUnits(scoped, filteredSourceGuids, codeGuids, includeSubcodes, reading) : null),
+    [unit, scoped, filteredSourceGuids, codeGuids, includeSubcodes, reading]
   )
   const otherTexts = useMemo(() => {
     if (unit === 'code') return null
-    if (unit === 'case') return caseUnits(scoped, filteredSourceGuids)
-    return documentUnits(scoped, filteredSourceGuids, rowSources)
-  }, [unit, scoped, filteredSourceGuids, rowSources])
+    if (unit === 'case') return caseUnits(scoped, filteredSourceGuids, reading)
+    if (unit === 'case-in-document') return caseInDocumentUnits(scoped, filteredSourceGuids, reading)
+    return documentUnits(scoped, filteredSourceGuids, rowSources, reading)
+  }, [unit, scoped, filteredSourceGuids, rowSources, reading])
   const units = (codeTexts ?? otherTexts!).units
+  // Documents that reading only participants leaves out whole: said, never silently.
+  const leftOut = useMemo(
+    () => (participantsOnly ? leftOutBySpeech(scoped, filteredSourceGuids) : null),
+    [participantsOnly, scoped, filteredSourceGuids]
+  )
   // What holds no text only matters when texts aren't gathered by code.
-  const skipped = codeTexts ? [] : otherTexts!.skipped
+  const skipped = useMemo(
+    () => (otherTexts?.skipped ?? []).filter((s) => !leftOut?.noSpeakers.has(s.id) && !leftOut?.noParticipants.has(s.id)),
+    [otherTexts, leftOut]
+  )
+  const ofCases = unit === 'case' || unit === 'case-in-document'
+  const hasCases = !!data.labiia?.cases.length
+  // Told from the whole documents, once for each text.
+  const hasConversation = useMemo(() => {
+    const chosen = new Set(filteredSourceGuids)
+    return data.sources.some((s) => chosen.has(s.guid) && speakerMarks(data, s) !== null)
+  }, [data, filteredSourceGuids])
   const emptyRows = useMemo(
     () => (rowSources.size ? rowsWithoutText(data, scoped, docFilter, rowSources, units) : 0),
     [data, scoped, docFilter, rowSources, units]
@@ -205,8 +235,8 @@ export function LexicalAnalysisTab({ test, data: propData, savedConfig, inTab }:
   // Variables and dates change CHD profiles and timelines: a change marks the result as outdated.
   // Without a preparation the signature is as before, so earlier results do not look outdated.
   const runSignature = useMemo(
-    () => JSON.stringify({ docs: unitsSignature(units), language, params, ...(prepApplies ? { preparation } : {}) }),
-    [units, language, params, prepApplies, preparation]
+    () => JSON.stringify({ docs: unitsSignature(units), language, params, ...(prepApplies ? { preparation } : {}), ...readingSignature(reading, units) }),
+    [units, language, params, prepApplies, preparation, reading]
   )
 
   const rStatus = useLexicalRStore((s) => s.status)
@@ -239,7 +269,8 @@ export function LexicalAnalysisTab({ test, data: propData, savedConfig, inTab }:
       })
       if (runIdRef.current !== runId) return
       if (res.ok && res.files) {
-        setResult({ files: res.files, summary: res.summary, corpus: res.corpus, ranWith: runSignature, ranAt: new Date().toISOString() })
+        const read = { ...(participantsOnly ? { participantsOnly } : {}), ...(ignoreLabels ? { ignoreLabels } : {}) }
+        setResult({ files: res.files, summary: res.summary, corpus: res.corpus, ranWith: runSignature, ranAt: new Date().toISOString(), ...(participantsOnly || ignoreLabels ? { read } : {}) })
         scrollToResult.current = true
       } else if (res.error !== 'cancelled') {
         setRunError({
@@ -258,7 +289,7 @@ export function LexicalAnalysisTab({ test, data: propData, savedConfig, inTab }:
         setProgress(null)
       }
     }
-  }, [test, language, params, units, runSignature, prepApplies, preparation])
+  }, [test, language, params, units, runSignature, prepApplies, preparation, participantsOnly, ignoreLabels])
 
   // A fresh result sits below the settings: bring it into view once it is drawn.
   useEffect(() => {
@@ -297,7 +328,7 @@ export function LexicalAnalysisTab({ test, data: propData, savedConfig, inTab }:
 
   const handleExportCorpus = async (): Promise<void> => {
     try {
-      const built = buildUnits(scoped, lexicalUnitOptions(unit, filteredSourceGuids, { rowSources, codeGuids, includeSubcodes }))
+      const built = buildUnits(scoped, lexicalUnitOptions(unit, filteredSourceGuids, { rowSources, codeGuids, includeSubcodes, ...reading }))
       const path = await window.api.labiiaExportCorpus(toIramuteq(scoped, built.units), `${analysisName || 'corpus'}.txt`)
       setExported(path ? { units, path } : null)
     } catch (err) {
@@ -312,16 +343,19 @@ export function LexicalAnalysisTab({ test, data: propData, savedConfig, inTab }:
     // be taken for one saved before there was a choice.
     const recorded = unit === 'document' ? tableUnitsNow() : tableUnits ?? (isExisting ? undefined : {})
     setTableUnits(recorded)
-    const own = { ...(savedUnit ? { unit: savedUnit } : {}), ...(recorded ? { tableUnits: recorded } : {}) }
+    const own = {
+      ...(savedUnit ? { unit: savedUnit } : {}), ...(recorded ? { tableUnits: recorded } : {}),
+      ...(participantsOnly ? { participantsOnly } : {}), ...(ignoreLabels ? { ignoreLabels } : {})
+    }
     window.api.sendAnalysisAction('save-analysis', {
       guid: analysisGuid,
       toolType: lexicalToolType(test.id),
       name,
       config: { docFilter, source, ...own, codeGuids, includeSubcodes, language, params, usePreparation, result }
     })
-    setBaseline({ docFilter, source, unit: savedUnit, tableUnits: recorded, codeGuids, includeSubcodes, language, params, usePreparation, ranAt: resultStamp(result) })
+    setBaseline({ docFilter, source, unit: savedUnit, tableUnits: recorded, participantsOnly, ignoreLabels, codeGuids, includeSubcodes, language, params, usePreparation, ranAt: resultStamp(result) })
     if (inTab) inTab.onSaved(analysisGuid, name)
-  }, [analysisGuid, test.id, isExisting, docFilter, source, unit, savedUnit, tableUnits, tableUnitsNow, codeGuids, includeSubcodes, language, params, usePreparation, result, inTab, setBaseline])
+  }, [analysisGuid, test.id, isExisting, docFilter, source, unit, savedUnit, tableUnits, tableUnitsNow, participantsOnly, ignoreLabels, codeGuids, includeSubcodes, language, params, usePreparation, result, inTab, setBaseline])
 
   useRegisterToolSave(inTab?.tabId, () => {
     if (isExisting) {
@@ -379,7 +413,7 @@ export function LexicalAnalysisTab({ test, data: propData, savedConfig, inTab }:
               value={unit}
               onChange={(v) => {
                 setSource(v === 'code' ? 'codes' : 'documents')
-                setSavedUnit(v === 'respondent' || v === 'case' ? v : undefined)
+                setSavedUnit(v === 'document' || v === 'code' ? undefined : v)
                 // With codes, the documents only narrow the passages: they start folded away.
                 setDocSectionOpen(v !== 'code')
               }}
@@ -389,7 +423,12 @@ export function LexicalAnalysisTab({ test, data: propData, savedConfig, inTab }:
                 ...(unit === 'respondent' || data.sources.some((s) => s.sourceType === 'survey')
                   ? [{ value: 'respondent' as const, label: t('labiia.lexical.unit.respondent') }]
                   : []),
-                ...(unit === 'case' || data.labiia?.cases.length ? [{ value: 'case' as const, label: t('labiia.lexical.unit.case') }] : []),
+                ...(ofCases || hasCases
+                  ? [
+                    { value: 'case' as const, label: t('labiia.lexical.unit.case') },
+                    { value: 'case-in-document' as const, label: t('labiia.lexical.unit.caseInDocument') }
+                  ]
+                  : []),
                 { value: 'code', label: t('labiia.lexical.unit.code') }
               ]}
             />
@@ -399,6 +438,31 @@ export function LexicalAnalysisTab({ test, data: propData, savedConfig, inTab }:
             </span>
             {unit === 'respondent' && <span className="lex-muted">{t('labiia.lexical.unit.respondentHelp')}</span>}
             {unit === 'case' && <span className="lex-muted">{t('labiia.lexical.unit.caseHelp')}</span>}
+            {unit === 'case-in-document' && <span className="lex-muted">{t('labiia.lexical.unit.caseInDocumentHelp')}</span>}
+            {(hasCases || participantsOnly) && (
+              <label className="lex-field lex-field-check" title={t('labiia.lexical.unit.participantsOnlyHelp')}>
+                <input type="checkbox" checked={participantsOnly} onChange={(e) => setParticipantsOnly(e.target.checked)} />
+                <span>{t('labiia.lexical.unit.participantsOnly')}</span>
+              </label>
+            )}
+            {(hasConversation || ignoreLabels) && (
+              <label className="lex-field lex-field-check" title={t('labiia.lexical.unit.ignoreLabelsHelp')}>
+                <input type="checkbox" checked={ignoreLabels} onChange={(e) => setIgnoreLabels(e.target.checked)} />
+                <span>{t('labiia.lexical.unit.ignoreLabels')}</span>
+              </label>
+            )}
+            {!!leftOut?.noSpeakers.size && (
+              <span className="lex-note lex-note-warn" role="status">
+                <Icon icon={faExclamationTriangle} style={{ fontSize: 12 }} />
+                {t('labiia.lexical.unit.noSpeakers', { count: leftOut.noSpeakers.size })}
+              </span>
+            )}
+            {!!leftOut?.noParticipants.size && (
+              <span className="lex-note lex-note-warn" role="status">
+                <Icon icon={faExclamationTriangle} style={{ fontSize: 12 }} />
+                {t('labiia.lexical.unit.noParticipants', { count: leftOut.noParticipants.size })}
+              </span>
+            )}
           </div>
           {unit === 'document' && sheets.length > 0 && (
             <div className="lex-field lex-unit-field">
@@ -537,13 +601,13 @@ export function LexicalAnalysisTab({ test, data: propData, savedConfig, inTab }:
           </div>
           {docSectionOpen && (
             <div style={{ marginTop: 10, minHeight: 160 }}>
-              <DocumentSelector flatFilter="union" sources={data.sources} tags={data.tags} categories={data.categories} folders={data.folders} sourceFolder={data.sourceFolder} tagMembers={data.tagMembers} respondentTagMembers={data.respondentTagMembers} questionTagMembers={data.questionTagMembers} surveyEntityLabels={data.surveyEntityLabels} filter={docFilter} onChange={setDocFilter} />
+              <DocumentSelector flatFilter="union" sources={data.sources} tags={data.tags} categories={data.categories} folders={data.folders} sourceFolder={data.sourceFolder} tagMembers={data.tagMembers} respondentTagMembers={data.respondentTagMembers} questionTagMembers={data.questionTagMembers} surveyEntityLabels={data.surveyEntityLabels} labiia={data.labiia} filter={docFilter} onChange={setDocFilter} />
             </div>
           )}
           {skipped.length > 0 && (
             <div className="lex-note">
               <Icon icon={faExclamationTriangle} style={{ fontSize: 12 }} />
-              {unit === 'case'
+              {ofCases
                 ? t('labiia.lexical.unit.casesWithoutText', { count: skipped.length })
                 : t('labiia.lexical.documentHasNoTextAnd', { count: skipped.length })}
               {': '}{skipped.slice(0, 5).map((s) => s.name).join(', ')}{skipped.length > 5 ? '…' : ''}
@@ -589,7 +653,9 @@ export function LexicalAnalysisTab({ test, data: propData, savedConfig, inTab }:
             <span className="lex-run-note">
               {unit === 'code'
                 ? t('labiia.lexical.chooseAtLeastOneCode')
-                : unit === 'case' ? t('labiia.lexical.unit.noCaseText') : t('labiia.lexical.chooseAtLeastOneDocument')}
+                : ofCases ? t('labiia.lexical.unit.noCaseText') : participantsOnly && filteredSourceGuids.length > 0
+                  ? t('labiia.lexical.unit.noParticipantText')
+                  : t('labiia.lexical.chooseAtLeastOneDocument')}
             </span>
           )}
         </div>

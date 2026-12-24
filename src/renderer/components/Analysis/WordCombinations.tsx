@@ -369,7 +369,7 @@ export function WordCombinations({ data: propData, savedConfig, inTab }: Props) 
   // counting coded passages) codes as the analysis, or inside the chosen
   // queries' results, which carry their own documents.
   // Counting within saved queries' results, those queries are the limit.
-  const surveyScope = useCallback((): CellScope | undefined => (byQuery ? undefined : cellScopeOf(docFilter)), [docFilter, byQuery])
+  const surveyScope = useCallback((): CellScope | undefined => (byQuery ? undefined : cellScopeOf(docFilter, undefined, data)), [docFilter, byQuery, data]) // labiia_quali
   const queryCodes = useCallback((): WordQueryCodes | undefined => (
     coded ? { codeGuids: [...codeSets.keys()], includeSubcodes } : undefined
   ), [coded, codeSets, includeSubcodes])

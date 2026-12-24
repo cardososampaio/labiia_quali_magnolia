@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { noteImportedSource } from '../labiia/cases/speakers-store' // labiia_quali
 import type { TextSource, PlainTextSelection, PdfRegionSelection, TimeRange, Coding, SourceType, DocumentFolder, NoteFormatData, SourceFormatData, GeoLocation } from '../models/types'
 import { generateGuid } from '../utils/guid'
 import { useProjectStore } from './project-store'
@@ -24,6 +25,8 @@ import { promotedArchiveHandle, mediaPathField } from '../utils/binary-handles'
 import { makeHmrSafe } from './hmr-preserve'
 import { noteName, noteData } from '../utils/notes'
 import { useRecentCodesStore } from './recent-codes-store'
+import { useCodeStore } from './code-store' // labiia_quali
+import { separateSpeech } from '../labiia/cases/speaker-brackets' // labiia_quali
 import { noteBulkReset } from './empty-save-guard'
 import { buildPdfTextMap, forgetDrawnText, setDrawnText } from '../utils/pdf-text-map'
 
@@ -287,6 +290,7 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
       sourceContents: { ...state.sourceContents, [guid]: content }
     }))
     useProjectStore.getState().markDirty()
+    noteImportedSource(guid, sourceType) // labiia_quali: conversations are offered to be read for speakers
     return guid
   },
 
@@ -633,7 +637,8 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
           s.guid === sourceGuid
             ? {
                 ...s,
-                selections: s.selections.map((sel) => {
+                // labiia_quali: moving a code leaves a speech at the same place where it was.
+                selections: separateSpeech(s.selections, selectionGuid, useCodeStore.getState().codes).map((sel) => {
                   if (sel.guid !== selectionGuid) return sel
                   const next: PlainTextSelection = { ...sel, timeRange: range }
                   if (!preserveAnchor) next.manuallyAnchored = false
@@ -669,7 +674,7 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
         s.guid === sourceGuid
           ? {
               ...s,
-              selections: s.selections.map((sel) =>
+              selections: separateSpeech(s.selections, selectionGuid, useCodeStore.getState().codes).map((sel) => // labiia_quali
                 sel.guid === selectionGuid
                   ? {
                       ...sel,

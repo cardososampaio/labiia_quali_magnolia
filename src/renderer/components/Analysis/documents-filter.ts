@@ -5,11 +5,13 @@
 import type { SurveyEntityRef } from '../../models/types'
 import { emptyDocumentFilter, type DocumentFilterState } from '../../utils/document-graph'
 import { chosenEntries } from '../DocumentSelector/SurveyScope'
+import { wiredCaseBoxes } from '../../labiia/cases/describe' // labiia_quali
 import { t } from '../../i18n'
 
 /** "All 9 documents", or "4 of 9 documents" when some are chosen, plus
- *  any survey questions or respondents chosen. */
-export function documentsSummary(count: number, total: number, filter?: Pick<DocumentFilterState, 'questionScope' | 'respondentScope'>): string {
+ *  any survey questions or respondents chosen, and whether only some
+ *  cases' speech is read. */
+export function documentsSummary(count: number, total: number, filter?: Pick<DocumentFilterState, 'questionScope' | 'respondentScope' | 'graph' | 'caseScope'>): string {
   const parts = [count === total ? t('analysis.docsAll', { count: total }) : t('analysis.docsSome', { n: count, count: total })]
   const scope = (refs: SurveyEntityRef[] | undefined, kind: 'questions' | 'respondents') => {
     if (!refs?.length) return
@@ -21,6 +23,8 @@ export function documentsSummary(count: number, total: number, filter?: Pick<Doc
   }
   scope(filter?.questionScope, 'questions')
   scope(filter?.respondentScope, 'respondents')
+  // labiia_quali: a graph says it through its Case boxes, a query made from a number through its scope.
+  if (filter?.graph?.nodes.length ? wiredCaseBoxes(filter.graph).length > 0 : filter?.caseScope) parts.push(t('labiia.cases.filter.limited'))
   return parts.join(' · ')
 }
 

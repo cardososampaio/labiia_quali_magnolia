@@ -118,8 +118,10 @@ describe('no analysis receives cases or records as codes', () => {
   })
 
   it('in the Query Builder, the agreement between coders and the lexical analyses by code', () => {
-    const { priorQuery: _q, ...builder } = buildQueryBuilderInitData()
+    const { priorQuery: _q, labiia, ...builder } = buildQueryBuilderInitData()
     expectNoSystemCode(builder)
+    // The Case boxes of its Document Selector get the cases apart, as the tools do.
+    expect(labiia).toEqual(buildAnalysisInitData('code-frequencies').labiia)
     expectNoSystemCode({ codes: openProjectCoder().codes, sources: openProjectCoder().sources })
     const units = codeUnits(buildAnalysisInitData('code-frequencies'), ['DOC'], ['ESCOLA', 'ANA'], false)
     expect(units.units.map((u) => u.text)).toEqual(['Bia fala da saúde.'])
@@ -202,14 +204,16 @@ const SEES_EVERY_CODE: Record<string, string> = {
   'components/AI/Auto/AcSpecDialog.tsx': 'uses the analysis data, already filtered',
   'components/AI/Auto/spec-common.tsx': 'only watches for changes',
   'components/Analysis/intercoder/IntercoderAgreement.tsx': 'only watches for changes; load-coders filters',
-  'components/DocumentViewer/CodeTrack.tsx': 'draws the brackets of what is coded',
   'components/DocumentViewer/VideoDocumentViewer.tsx': 'finds codes by hotkey, which cases do not have',
   'components/Merge/MergeReviewWindow.tsx': 'names the codes of codings from two copies',
   'labiia/ai/deliver.ts': 'picks the next colour',
+  'labiia/cases/CaseBox.tsx': 'only watches for changes',
+  'labiia/cases/speaker-brackets-view.tsx': 'names the cases: only theirs are read from the tree',
   'labiia/CodeHistoryDialog.tsx': 'names the codes of recorded changes',
   'labiia/system-codes/roots.ts': 'makes the top-level codes of cases and records',
   'labiia/tables/query-table-data.ts': 'hands the whole tree to the table rows, which need the cases and filter the codes',
   'stores/code-store.ts': 'holds them',
+  'stores/document-store.ts': 'tells a speech from a code when a passage is moved',
   'stores/merge-review-store.ts': 'compares two copies whole',
   'stores/query-store.ts': 'hands them to the query engine, which filters',
   'stores/undo-store.ts': 'restores them',

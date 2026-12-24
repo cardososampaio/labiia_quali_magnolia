@@ -3,6 +3,8 @@ import { selectionsSpatiallyOverlap, type PreparedClusteringInput } from '../cod
 
 export type SimilarityMeasure = 'cosine' | 'jaccard' | 'dice'
 export type ClusterTarget = 'codes' | 'documents'
+/** What the researcher groups. Cases are computed as documents are. */
+export type ClusterSubject = ClusterTarget | 'cases'
 export type ClusterLinkage = 'average' | 'complete'
 
 export type SpanGeometry =
@@ -433,7 +435,7 @@ export function sharedReferences(
         seen.add(key)
         out.push({
           document: entry.sourceGuid,
-          unitLabel,
+          unitLabel: entry.label ?? unitLabel,
           selection: entry.selection,
           matchedCodes
         })
@@ -497,11 +499,22 @@ export function sharedReferences(
       seen.add(key)
       out.push({
         document: entry.sourceGuid,
-        unitLabel,
+        unitLabel: entry.label ?? unitLabel,
         selection: entry.selection,
         matchedCodes
       })
     }
   }
   return out
+}
+
+/** A filter by cases leaves part of a text, and passages take their places in
+ *  what is left. To open one, it is taken as it is in the whole document. */
+export function atOriginalPlaces(references: SharedReferenceEntry[], selections: Record<string, PlainTextSelection[]>): SharedReferenceEntry[] {
+  const byDocument = new Map<string, Map<string, PlainTextSelection>>()
+  return references.map((r) => {
+    let own = byDocument.get(r.document)
+    if (!own) byDocument.set(r.document, (own = new Map((selections[r.document] ?? []).map((s) => [s.guid, s]))))
+    return { ...r, selection: own.get(r.selection.guid) ?? r.selection }
+  })
 }

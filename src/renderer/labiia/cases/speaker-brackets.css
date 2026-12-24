@@ -1,0 +1,100 @@
+/* Who speaks, beside the text: quieter than the code labels, and on the
+   other side of the text from them. */
+.labiia-speaker-cell {
+  flex-shrink: 0;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  margin-inline-end: 8px;
+  padding-inline-end: 6px;
+  border-inline-end: 2px solid transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+button.labiia-speaker-name {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 22px;
+  /* The case's colour, pulled towards the text's so a pale one still reads. */
+  color: color-mix(in srgb, var(--speaker) 65%, var(--text-primary));
+  cursor: pointer;
+}
+
+button.labiia-speaker-name:hover {
+  text-decoration: underline;
+}
+
+.labiia-whole-document {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  padding: 0 16px;
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.labiia-speaker-pages {
+  flex-shrink: 0;
+  align-self: stretch;
+  position: relative;
+  margin-inline-end: 8px;
+}
+
+.context-menu.labiia-speaker-card {
+  z-index: 1000;
+  width: 260px;
+  max-height: 70vh;
+  overflow: auto;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: var(--font-size-sm);
+}
+
+.labiia-speaker-card-name {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.labiia-speaker-card dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 8px;
+  margin: 0;
+}
+
+.labiia-speaker-card dt {
+  color: var(--text-muted);
+}
+
+.labiia-speaker-card dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.labiia-speaker-card-change {
+  display: flex;
+  gap: 6px;
+}
+
+.labiia-speaker-card-change select {
+  flex: 1;
+  min-width: 0;
+}

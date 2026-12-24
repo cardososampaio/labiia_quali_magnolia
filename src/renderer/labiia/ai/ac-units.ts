@@ -10,7 +10,9 @@
  *   (UTF-16 units) are never used as positions.
  * - Text, transcripts and notes: a paragraph is a line, trimmed. Empty
  *   lines and lines holding only a speaker mark (`Entrevistador:`) are not
- *   units: they say nothing to classify.
+ *   units: they say nothing to classify. In a labelled conversation, neither
+ *   are lines holding only labels and times, however they are written
+ *   (`**P1:**`, `[00:01:23] Ana:`).
  * - PDF: the extracted text has a line break per line of the page, so a
  *   paragraph is a block between blank lines. A PDF with no blank line has
  *   no paragraphs to find: the whole document is one unit, from its start
@@ -27,6 +29,7 @@ import type { AnalysisInitData } from '../../models/types'
 import type { LexicalSource } from '../../components/Lexical/lexical-units'
 import { expandCodes } from '../../components/Lexical/lexical-units'
 import { sourceTypeFromFilename } from '../../utils/format-registry'
+import { findSpeakers, type Stretch } from '../cases/detect'
 
 export interface Paragraph {
   unitId: string
@@ -108,21 +111,37 @@ function textOf(cps: string[], [s, e]: Range): string {
   return cps.slice(s, e).join('')
 }
 
+/** Whether a range is nothing but a conversation's labels and times. `marks` in order. */
+function onlyMarks(cps: string[], [s, e]: Range, marks: readonly Stretch[]): boolean {
+  let lo = 0
+  let hi = marks.length
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1
+    if (marks[mid].end > s) hi = mid
+    else lo = mid + 1
+  }
+  for (let at = s; at < e; at++) {
+    if (marks[lo] && at >= marks[lo].end) lo++
+    if (!(marks[lo] && marks[lo].start <= at) && !SPACE.test(cps[at])) return false
+  }
+  return true
+}
+
 /** A trimmed range that holds something to classify. */
-function keep(cps: string[], range: Range): boolean {
-  return range[1] > range[0] && !SPEAKER_ONLY.test(textOf(cps, range))
+function keep(cps: string[], range: Range, marks: readonly Stretch[]): boolean {
+  return range[1] > range[0] && !SPEAKER_ONLY.test(textOf(cps, range)) && !(marks.length > 0 && onlyMarks(cps, range, marks))
 }
 
 /** Paragraphs of `cps[from, to)`. `wholeIfNoBlank`: a PDF with no blank
  *  line between its lines gives back the whole range, untrimmed. */
-function paragraphsOf(cps: string[], from: number, to: number, kind: Kind, wholeIfNoBlank: boolean): { ranges: Range[]; whole: boolean } {
+function paragraphsOf(cps: string[], from: number, to: number, kind: Kind, wholeIfNoBlank: boolean, marks: readonly Stretch[] = []): { ranges: Range[]; whole: boolean } {
   // A survey answer is one paragraph, whatever lines it has.
   if (kind === 'survey') {
     const range = trim(cps, [from, to])
     return { ranges: range[1] > range[0] ? [range] : [], whole: false }
   }
   const lines = lineRanges(cps, from, to).map((l) => trim(cps, l))
-  if (kind !== 'pdf') return { ranges: lines.filter((l) => keep(cps, l)), whole: false }
+  if (kind !== 'pdf') return { ranges: lines.filter((l) => keep(cps, l, marks)), whole: false }
   const blocks: Range[] = []
   let current: Range | null = null
   for (const line of lines) {
@@ -134,7 +153,7 @@ function paragraphsOf(cps: string[], from: number, to: number, kind: Kind, whole
   }
   if (current) blocks.push(current)
   if (wholeIfNoBlank && blocks.length === 1) return { ranges: [[from, to]], whole: true }
-  return { ranges: blocks.filter((b) => keep(cps, b)), whole: false }
+  return { ranges: blocks.filter((b) => keep(cps, b, marks)), whole: false }
 }
 
 interface Found {
@@ -153,8 +172,9 @@ function documentParagraphs(data: AnalysisInitData, src: Source, kind: Kind): Fo
       return paragraphsOf(cps, 0, cps.length, 'survey', false).ranges.map((r) => ({ start: r[0], end: r[1], text: textOf(cps, r), surveyCell }))
     })
   }
-  const cps = [...(data.sourceContents[src.guid] ?? '')]
-  const { ranges, whole } = paragraphsOf(cps, 0, cps.length, kind, true)
+  const raw = data.sourceContents[src.guid] ?? ''
+  const cps = [...raw]
+  const { ranges, whole } = paragraphsOf(cps, 0, cps.length, kind, true, findSpeakers(raw)?.marks)
   return ranges.map((r) => ({ start: r[0], end: r[1], text: textOf(cps, r), ...(whole ? { whole: true as const } : {}) }))
 }
 
@@ -182,19 +202,19 @@ function codedParagraphs(data: AnalysisInitData, src: Source, kind: Kind, member
     byText.set(key, [...(byText.get(key) ?? []), [sel.startPosition, sel.endPosition]])
   }
   const found: Found[] = []
-  const add = (text: string, ranges: Range[], k: Kind, surveyCell?: Paragraph['surveyCell']): void => {
+  const add = (text: string, ranges: Range[], k: Kind, surveyCell?: Paragraph['surveyCell'], marks?: Stretch[]): void => {
     const cps = [...text]
     for (const [s, e] of merge(ranges)) {
       const from = Math.max(0, s)
       const to = Math.min(cps.length, e)
       if (to <= from) continue
-      for (const r of paragraphsOf(cps, from, to, k, false).ranges) {
+      for (const r of paragraphsOf(cps, from, to, k, false, marks).ranges) {
         found.push({ start: r[0], end: r[1], text: textOf(cps, r), ...(surveyCell ? { surveyCell } : {}) })
       }
     }
   }
   const documentRanges = byText.get('')
-  if (documentRanges && kind !== 'survey') add(raw, documentRanges, kind)
+  if (documentRanges && kind !== 'survey') add(raw, documentRanges, kind, undefined, findSpeakers(raw)?.marks)
   if (kind === 'survey') {
     for (const cell of cells) {
       const ranges = byText.get(`${cell.respondentId}\u0000${cell.questionId}`)

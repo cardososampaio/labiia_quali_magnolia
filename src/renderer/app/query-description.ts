@@ -7,6 +7,9 @@ import type { Query, CodeCondition, Code, TextSource, QDASet } from '../models/t
 import { buildSurveyEntityLabels } from '../utils/survey/survey-labels'
 import { t } from '../i18n'
 import { describeText } from '../labiia/text-match/describe' // labiia_quali
+import { describeCaseFilter } from '../labiia/cases/describe' // labiia_quali
+import { currentCaseData } from '../labiia/cases/current' // labiia_quali
+import { useTagStore } from '../stores/tag-store' // labiia_quali
 
 export function describeCondition(cond: CodeCondition, findCode: (guid: string) => Code | undefined, depth?: number): string {
   const d = depth ?? 0
@@ -103,6 +106,11 @@ export function describeQuery(
     }
   }
   if (parts.length > 0) name += ' ' + t('queryDesc.in', { scope: parts.join(', ') })
+  // labiia_quali: whose speech the query reads.
+  if (df.caseScope || df.graph?.nodes.some((n) => n.kind === 'case')) {
+    const speech = describeCaseFilter(df, { labiia: currentCaseData(), tags, categories: useTagStore.getState().categories })
+    if (speech) name += `, ${speech}`
+  }
   if (query.within) name += ' ' + t('queryDesc.within', { count: query.within.length })
   return name
 }

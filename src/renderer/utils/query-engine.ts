@@ -18,6 +18,7 @@ import { analyticSources, systemCodesAskedFor, systemFamilies } from '../labiia/
 import { conditionMatcher, findAll, isOccurrence, usesMatcher, type TextCondition } from '../labiia/text-match'
 import { foldCase, foldChar, nextTextMatch } from '../labiia/text-match/literal'
 import { codePoints } from '../labiia/text-match/positions'
+import { resultsSaid } from '../labiia/cases/scope' // labiia_quali
 
 /** Resolve the text a selection actually points into.
  *
@@ -469,7 +470,7 @@ export function executeQuery(
     }
   }
 
-  return results
+  return resultsSaid(results, query.documentFilter.caseScope, sources, codes) // labiia_quali
 }
 
 /** Whether a text match (in a document, or in one survey cell) may count. */

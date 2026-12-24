@@ -18,6 +18,9 @@ import { importZoteroItems, type ZoteroImport } from './utils/zotero-import'
 import { sourceTypeFromExtension } from './utils/format-registry'
 import { TabularImportQueue, queueTabularImport } from './labiia/tabular-import/TabularImportQueue' // labiia_quali
 import { AttributeGridDialog } from './labiia/attributes/AttributeGrid' // labiia_quali
+import { SpeakersHost } from './labiia/cases/SpeakersDialog' // labiia_quali
+import { CasesPanel } from './labiia/cases/CasesPanel' // labiia_quali
+import { closeCasesPanel, toggleCasesPanel, useCasesPanelShown } from './labiia/cases/cases-panel-store' // labiia_quali
 import type { SurveyData, SurveyFormatData } from './models/types'
 import type { QueryResultsInitData } from './models/types'
 
@@ -325,7 +328,8 @@ function App() {
   const togglePanel = useCallback((id: PanelId) => {
     setPanelVisibility((prev) => ({ ...prev, [id]: !prev[id] }))
   }, [])
-  const leftHasVisiblePanels = panelVisibility.documents || panelVisibility.codes
+  const casesShown = useCasesPanelShown() // labiia_quali: the Cases panel, under Codes
+  const leftHasVisiblePanels = panelVisibility.documents || panelVisibility.codes || casesShown // labiia_quali
   const rightHasVisiblePanels = panelVisibility.memos || panelVisibility.quotes || panelVisibility.analyses
   // Which pane last took a mousedown — read only by the keyboard handler
   // below, never during render. A ref, not state: as state, every click
@@ -1793,6 +1797,7 @@ function App() {
           break
         case 'toggle-panel-documents': togglePanel('documents'); break
         case 'toggle-panel-codes': togglePanel('codes'); break
+        case 'toggle-panel-cases': toggleCasesPanel(); break // labiia_quali
         case 'toggle-panel-queries': setQueryResultsClosed((prev) => !prev); break
         case 'toggle-panel-memos': togglePanel('memos'); break
         case 'toggle-panel-quotes': togglePanel('quotes'); break
@@ -2051,8 +2056,9 @@ function App() {
     openLicence: () => setShowLicenceDialog(true),
     lockedReason,
     // labiia_quali: Características lives inside the Documents panel (labiia/tags-panel.ts).
-    panelVisible: (id) => (id === 'queries' ? !queryResultsClosed : id === 'tags' ? tagsPanelShown(tagsPanelVisible, panelVisibility.documents) : panelVisibility[id]),
+    panelVisible: (id) => (id === 'queries' ? !queryResultsClosed : id === 'cases' ? casesShown : id === 'tags' ? tagsPanelShown(tagsPanelVisible, panelVisibility.documents) : panelVisibility[id]),
     togglePanel: (id) => (id === 'queries' ? setQueryResultsClosed((prev) => !prev)
+      : id === 'cases' ? toggleCasesPanel() // labiia_quali
       : id === 'tags' ? toggleTagsPanelFromView(panelVisibility.documents, () => setPanelVisibility((prev) => ({ ...prev, documents: true })))
       : togglePanel(id)),
     memosIcon: PANE_ICONS.memos
@@ -2070,10 +2076,11 @@ function App() {
   useEffect(() => {
     window.api.updatePanelVisibility({
       ...panelVisibility,
+      cases: casesShown, // labiia_quali
       queries: !queryResultsClosed,
       ribbon: !ribbon.collapsed
     })
-  }, [panelVisibility, queryResultsClosed, ribbon.collapsed])
+  }, [panelVisibility, queryResultsClosed, ribbon.collapsed, casesShown]) // labiia_quali
 
   return (
     <div
@@ -2218,12 +2225,12 @@ function App() {
                   const leftKey = `left-${panelVisibility.documents}-${panelVisibility.codes}`
                   const rh = { height: 1, background: 'var(--border-color)', cursor: 'row-resize' as const }
                   const panels: React.ReactNode[] = []
-                  const shares = equalShares([panelVisibility.documents, panelVisibility.codes].filter(Boolean).length)
+                  const shares = equalShares([panelVisibility.documents, panelVisibility.codes, casesShown].filter(Boolean).length) // labiia_quali
                   let at = 0
                   if (panelVisibility.documents) {
                     if (panels.length > 0) panels.push(<PanelResizeHandle key="rh-d" style={rh} />)
                     panels.push(
-                      <Panel key="documents" defaultSize={shares[at++]} minSize={15}>
+                      <Panel key="documents" id="documents" order={1} defaultSize={shares[at++]} minSize={15}>
                         <div {...inertIf(mergeActive)} style={{ height: '100%', opacity: mergeActive ? 0.62 : 1, pointerEvents: mergeActive ? 'none' : undefined, transition: 'opacity 0.15s' }} title={mergeActive ? t('app.mergeBlocks') : undefined} onMouseDown={() => setActivePanel('documents')}>
                           <DocumentBrowser
                             onImport={handleImportDocument}
@@ -2239,9 +2246,21 @@ function App() {
                   if (panelVisibility.codes) {
                     if (panels.length > 0) panels.push(<PanelResizeHandle key="rh-c" style={rh} />)
                     panels.push(
-                      <Panel key="codes" defaultSize={shares[at++]} minSize={15}>
+                      <Panel key="codes" id="codes" order={2} defaultSize={shares[at++]} minSize={15}>
                         <div {...inertIf(reportsToolActive || mergeActive)} style={{ height: '100%', opacity: (reportsToolActive || mergeActive) ? 0.62 : 1, pointerEvents: (reportsToolActive || mergeActive) ? 'none' : undefined, transition: 'opacity 0.15s' }} title={mergeActive ? t('app.mergeBlocks') : reportsToolActive ? t('app.noCodesInReport') : undefined} onMouseDown={() => setActivePanel('codes')}>
                           <CodeBrowser onNewCode={handleNewCode} onClose={() => closePanel('codes')} />
+                        </div>
+                      </Panel>
+                    )
+                  }
+                  // labiia_quali: the Cases panel. The ids and orders above let it
+                  // appear by itself without rebuilding the other two panels.
+                  if (casesShown) {
+                    if (panels.length > 0) panels.push(<PanelResizeHandle key="rh-k" style={rh} />)
+                    panels.push(
+                      <Panel key="cases" id="cases" order={3} defaultSize={shares[at++]} minSize={15}>
+                        <div {...inertIf(mergeActive)} style={{ height: '100%', opacity: mergeActive ? 0.62 : 1, pointerEvents: mergeActive ? 'none' : undefined, transition: 'opacity 0.15s' }} title={mergeActive ? t('app.mergeBlocks') : undefined} onMouseDown={() => setActivePanel('viewer')}>
+                          <CasesPanel onClose={closeCasesPanel} />
                         </div>
                       </Panel>
                     )
@@ -2635,6 +2654,7 @@ function App() {
       <AiResultsWatcher />{/* labiia_quali: AI Results opens when an analysis starts; statuses follow the runs */}
       <AiConnectionsDialog />{/* labiia_quali: AI connections */}
       <AttributeGridDialog />{/* labiia_quali: the attribute grid */}
+      <SpeakersHost />{/* labiia_quali: who speaks in a text, and whose whole documents are */}
       {codebookImportDialog}
     </div>
   )

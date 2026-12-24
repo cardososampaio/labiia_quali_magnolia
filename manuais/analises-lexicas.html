@@ -20,6 +20,7 @@
       <li><a href="projetos.html">Projetos</a></li>
       <li><a href="fontes.html">Documentos e fontes</a></li>
       <li><a href="codificacao.html">Codificação</a></li>
+      <li><a href="casos.html">Casos e falantes</a></li>
       <li><a href="livro-de-codigos.html">Livro de códigos</a></li>
       <li><a href="analises.html">Consultas, análises e relatórios</a></li>
       <li><a href="analises-lexicas.html" class="atual" aria-current="page">Análises léxicas</a></li>
@@ -133,9 +134,16 @@
       <ul>
         <li><strong>Documento</strong> (padrão). Cada documento escolhido vira um texto.</li>
         <li><strong>Respondente (linha)</strong>. Aparece quando o projeto tem questionários ou tabelas. Cada linha é um texto, com as variáveis do respondente; os outros documentos entram inteiros.</li>
+        <li><strong>Caso</strong>. Aparece quando o projeto tem <a href="casos.html">casos</a>. Cada caso é um texto, com tudo o que é dele nos documentos escolhidos e com as características dele como variáveis.</li>
+        <li><strong>Caso em cada documento</strong>. Um texto para o que cada caso diz em cada documento, com as variáveis do caso e as do documento.</li>
         <li><strong>Código</strong>. Cada código escolhido vira <strong>um texto só</strong>, que junta todos os trechos marcados com esse código nos documentos escolhidos. Assim, os resultados comparam os códigos entre si.</li>
       </ul>
       <p>Com <strong>Documento</strong>, o quadro <strong>Em cada planilha</strong> permite escolher, para cada uma, se <strong>Cada linha é um texto</strong> ou se <strong>A planilha inteira é um texto</strong>. A tela começa com a escolha feita na importação, e a análise salva guarda a que ela usou. Se as duas ficarem diferentes, o programa avisa e oferece <strong>Usar a escolha do projeto</strong>.</p>
+      <p>Em conversas, duas opções mudam o que é lido de cada texto. As duas vêm desligadas e ficam guardadas na análise salva:</p>
+      <ul>
+        <li><strong>Só falas de participantes</strong> (aparece quando o projeto tem casos): deixa de fora as falas da moderação e o que não foi atribuído a nenhum caso. Documentos sem falantes identificados, ou sem falas de participantes, ficam de fora, com aviso.</li>
+        <li><strong>Ignorar rótulos de falante e marcas de tempo</strong> (aparece quando um documento escolhido é uma conversa, mesmo sem casos): tira do texto nomes como “Ana:” e os horários, para que não virem palavras frequentes.</li>
+      </ul>
       <p>No modo Código, aparece primeiro o bloco <strong>Códigos</strong>:</p>
       <ul>
         <li>Clique em <span class="botao-ui f-lexicas">Escolher códigos…</span>. Depois da primeira escolha, o botão passa a se chamar <span class="botao-ui f-lexicas">Adicionar códigos…</span>.</li>
@@ -260,7 +268,7 @@
         </li>
         <li>
           <strong>Escolha o que analisar</strong>
-          <p>Em <strong>Unidade de texto</strong>, deixe <strong>Documento</strong> ou escolha <strong>Código</strong>. No modo Código, clique em <span class="botao-ui f-lexicas">Escolher códigos…</span> e escolha os códigos.</p>
+          <p>Em <strong>Unidade de texto</strong>, deixe <strong>Documento</strong> ou escolha outra opção, como <strong>Caso</strong> ou <strong>Código</strong>. No modo Código, clique em <span class="botao-ui f-lexicas">Escolher códigos…</span> e escolha os códigos.</p>
         </li>
         <li>
           <strong>Selecione os documentos</strong>

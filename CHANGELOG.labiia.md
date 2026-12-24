@@ -6,6 +6,15 @@ As novidades do Magnolia, em que o labiia_quali se baseia, estão em
 ## 0.5.1 (em preparação)
 
 ### Novidades
+- **Casos e falantes:** o programa reconhece quem fala em entrevistas e grupos
+  focais (ao importar, pelo menu do documento e depois de importar uma
+  transcrição), e cada pessoa vira um caso, com papel e características. Há o
+  painel Casos, os nomes ao lado do texto, o filtro **Caso** na seleção de
+  documentos, o agrupamento por casos ou por característica deles e o caso como
+  unidade nas análises léxicas e no agrupamento por codificação. Importar uma
+  transcrição passa a criar casos, e não códigos. Um projeto com casos abre só
+  para leitura nas versões 0.4.0 a 0.5.0 e no Magnolia 2.3. As análises com IA
+  ainda leem o documento inteiro.
 - **Agrupamento por codificação**, na aba Análises: aproxima documentos ou
   códigos que foram codificados de modo parecido, em dendrograma ou mapa de
   calor, com acesso às referências em comum e exportação em CSV e SVG.

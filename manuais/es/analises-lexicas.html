@@ -99,9 +99,16 @@
       <ul>
         <li><strong>Documento</strong> (opción predeterminada). Cada documento elegido es un texto.</li>
         <li><strong>Encuestado (fila)</strong>. Aparece cuando el proyecto tiene encuestas o tablas. Cada fila es un texto, con las variables del encuestado; los demás documentos entran completos.</li>
+        <li><strong>Caso</strong>. Aparece cuando el proyecto tiene <a href="casos.html">casos</a>. Cada caso es un texto, con todo lo suyo en los documentos elegidos y con sus características como variables.</li>
+        <li><strong>Caso en cada documento</strong>. Un texto para lo que cada caso dice en cada documento, con las variables del caso y las del documento.</li>
         <li><strong>Código</strong>. Cada código elegido se convierte en <strong>un solo texto</strong>, que junta todos los fragmentos marcados con ese código en los documentos elegidos. Así, los resultados comparan los códigos entre sí.</li>
       </ul>
       <p>Con <strong>Documento</strong>, el recuadro <strong>En cada hoja de cálculo</strong> permite elegir, para cada una, si <strong>Cada fila es un texto</strong> o si <strong>La hoja completa es un texto</strong>. La pantalla empieza con la opción elegida al importar, y el análisis guardado conserva la que usó. Si las dos son distintas, el programa avisa y ofrece <strong>Usar la opción del proyecto</strong>.</p>
+      <p>En las conversaciones, dos opciones cambian lo que se lee de cada texto. Las dos vienen desactivadas y se guardan con el análisis:</p>
+      <ul>
+        <li><strong>Solo intervenciones de participantes</strong> (aparece cuando el proyecto tiene casos): deja fuera las intervenciones de la moderación y lo que no se asignó a ningún caso. Los documentos sin hablantes identificados, o sin intervenciones de participantes, quedan fuera, con un aviso.</li>
+        <li><strong>Ignorar etiquetas de hablante y marcas de tiempo</strong> (aparece cuando un documento elegido es una conversación, aunque no haya casos): quita del texto nombres como «Ana:» y las horas, para que no aparezcan como palabras frecuentes.</li>
+      </ul>
       <p>En el modo Código aparece primero el bloque <strong>Códigos</strong>:</p>
       <ul>
         <li>Haz clic en <span class="botao-ui f-lexicas">Elegir códigos…</span>. Después de la primera elección, el botón pasa a llamarse <span class="botao-ui f-lexicas">Añadir códigos…</span>.</li>
@@ -226,7 +233,7 @@
         </li>
         <li>
           <strong>Elige qué analizar</strong>
-          <p>En <strong>Unidad de texto</strong>, deja <strong>Documento</strong> o elige <strong>Código</strong>. En el modo Código, haz clic en <span class="botao-ui f-lexicas">Elegir códigos…</span> y elige los códigos.</p>
+          <p>En <strong>Unidad de texto</strong>, deja <strong>Documento</strong> o elige otra opción, como <strong>Caso</strong> o <strong>Código</strong>. En el modo Código, haz clic en <span class="botao-ui f-lexicas">Elegir códigos…</span> y elige los códigos.</p>
         </li>
         <li>
           <strong>Selecciona los documentos</strong>

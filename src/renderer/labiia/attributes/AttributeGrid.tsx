@@ -70,7 +70,12 @@ function AttributeGridWindow() {
   const userName = usePreferencesStore((s) => s.userName)
   const readOnly = newerFormat || (!!marker && marker.userName !== userName.trim())
 
-  const [chosenKind, setKind] = useState<GridKind>('document')
+  const [startCase] = useState(() => useAttributeGrid.getState().caseGuid)
+  const [chosenKind, setKind] = useState<GridKind>(startCase ? 'case' : 'document')
+  const reveal = useMemo(
+    () => (startCase ? { match: (r: GridSubject) => r.ref.kind === 'case' && r.ref.codeGuid === startCase, seq: 1 } : null),
+    [startCase]
+  )
   const [surveyGuid, setSurveyGuid] = useState('')
   const [looks, setLooks] = useState<Partial<Record<GridKind, Look>>>({})
   const [, setColumnsVersion] = useState(0)
@@ -324,6 +329,7 @@ function AttributeGridWindow() {
               onPasteCells={readOnly ? undefined : paste}
               label={tt('title')}
               emptyText={tt('empty')}
+              reveal={kind === 'case' ? reveal : null}
             />
           </div>
 

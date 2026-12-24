@@ -66,7 +66,7 @@ describe('rows of a text document', () => {
 
   it('lists the researcher codes only, with their path, and the case as a case', () => {
     expect(rows[0].codes).toEqual([{ guid: 'B', name: 'Fila', path: 'Saúde › Fila' }])
-    expect(rows[0].cases).toEqual([{ codeGuid: 'CASE-ANA', name: 'Ana' }])
+    expect(rows[0].cases).toEqual([{ codeGuid: 'CASE-ANA', name: 'Ana', role: 'participant' }])
     expect(rows[1].cases).toEqual([])
   })
 
@@ -144,6 +144,49 @@ describe('rows of other kinds of document', () => {
       cases: { 'CASE-ANA': { codeGuid: 'CASE-ANA', role: 'participant', aliases: [], wholeSourceGuids: ['W'] } }
     }))
     expect(row.cases.map((c) => c.name)).toEqual(['Ana'])
+  })
+})
+
+describe('who is heard in a passage', () => {
+  // The interview is Ana's from beginning to end; what is marked as the
+  // moderator's is the moderator's, not both's.
+  const codes = [code('A', 'Saúde'), code(SYSTEM_ROOT_GUID.cases, 'Cases', [code('ANA', 'Ana'), code('MOD', 'Mod')])]
+  const doc: TextSource = { guid: 'D', name: 'D.txt', sourceType: 'text', selections: [sel('m', 10, 20, ['MOD']), sel('c', 30, 34, ['A'])] }
+  const rows = rowsFromQueryResults(
+    [
+      result('D', 'text-match-D-12', 12, 16, 'fila', []),
+      result('D', 'text-match-D-18', 18, 24, 'posto', []),
+      result('D', 'c', 30, 34, 'bom ', ['A'])
+    ],
+    context([doc], { D: 'x'.repeat(40) }, [
+      tag('sex', 'F', { memberCodeGuids: ['ANA'] }),
+      tag('role', 'mediação', { memberCodeGuids: ['MOD'] }),
+      tag('city', 'Natal', { memberSourceGuids: ['D'] })
+    ], {
+      codes,
+      cases: {
+        ANA: { codeGuid: 'ANA', role: 'participant', aliases: [], wholeSourceGuids: ['D'] },
+        MOD: { codeGuid: 'MOD', role: 'moderator', aliases: [], wholeSourceGuids: [] }
+      }
+    })
+  )
+
+  it('is whoever speaks any part of it, the owner only where no one else does', () => {
+    expect(rows.map((r) => r.cases.map((c) => c.name))).toEqual([['Mod'], ['Mod', 'Ana'], ['Ana']])
+    expect(rows[0].cases[0].role).toBe('moderator')
+  })
+
+  it('brings the characteristics of the document and of the cases heard', () => {
+    expect(rows[0].attributes).toEqual({ role: 'mediação', city: 'Natal' })
+    expect(rows[2].attributes).toEqual({ sex: 'F', city: 'Natal' })
+  })
+
+  it('has a column for the role when the moderator is among the rows, and names speakers in a concordance', () => {
+    const column = (list: ReturnType<typeof segmentColumns>, id: string) => list.find((c) => c.id === id)!
+    expect(column(segmentColumns({ rows, attributes: [] }), 'caseRole').defaultVisible).toBe(true)
+    expect(column(segmentColumns({ rows: [rows[2]], attributes: [] }), 'caseRole').defaultVisible).toBe(false)
+    expect(column(kwicColumns(1, rows), 'cases').get(rows[1])).toBe('Mod; Ana')
+    expect(kwicColumns(1).map((c) => c.id)).toEqual(['document', 'left', 'match', 'right'])
   })
 })
 
@@ -261,7 +304,10 @@ describe('size', () => {
       ...Array.from({ length: 3000 }, (_, i) => result(`d${i % 999}`, `s${i % 999}`, i % 100, (i % 100) + 8, 'um trecho', ['A']))
     ]
     const contents = Object.fromEntries(docs.map((d) => [d.guid, body]))
-    const ctx = context([survey, ...docs], contents, tags)
+    // Half the documents are a case's from beginning to end.
+    const ctx = context([survey, ...docs], contents, tags, {
+      cases: { 'CASE-ANA': { codeGuid: 'CASE-ANA', role: 'participant', aliases: [], wholeSourceGuids: docs.filter((_, i) => i % 2).map((d) => d.guid) } }
+    })
     const start = performance.now()
     const rows = rowsFromQueryResults(results, ctx)
     const took = performance.now() - start

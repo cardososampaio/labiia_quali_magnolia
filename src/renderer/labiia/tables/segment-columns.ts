@@ -54,7 +54,7 @@ const names = (list: { name: string }[]): string | null => (list.length ? list.m
 export function segmentColumns(data: QueryTableData): ColumnDef<SegmentRow>[] {
   const has = {
     folder: false, line: false, page: false, time: false, respondent: false, question: false,
-    cases: false, coder: false, codedAt: false, memo: false, pattern: false, form: false, codes: false
+    cases: false, moderator: false, coder: false, codedAt: false, memo: false, pattern: false, form: false, codes: false
   }
   for (const r of data.rows) {
     has.folder ||= !!r.folderPath
@@ -64,6 +64,7 @@ export function segmentColumns(data: QueryTableData): ColumnDef<SegmentRow>[] {
     has.respondent ||= !!r.respondent
     has.question ||= !!r.question
     has.cases ||= r.cases.length > 0
+    has.moderator ||= r.cases.some((c) => c.role === 'moderator')
     has.codes ||= r.codes.length > 0
     has.coder ||= !!r.coder
     has.codedAt ||= !!r.codedAt
@@ -90,6 +91,10 @@ export function segmentColumns(data: QueryTableData): ColumnDef<SegmentRow>[] {
   add(has.codes, 'codes', 'labiia.tables.col.codes', (r) => names(r.codes), { width: 180 })
   add(has.codes, 'codePaths', 'labiia.tables.col.codePaths', (r) => (r.codes.length ? r.codes.map((c) => c.path).join('; ') : null), { defaultVisible: false, width: 220 })
   add(has.cases, 'cases', 'labiia.tables.col.cases', (r) => names(r.cases))
+  // Worth a column of its own when the moderator's speech is among the rows.
+  add(has.cases, 'caseRole', 'labiia.tables.col.role', (r) => (r.cases.length
+    ? [...new Set(r.cases.map((c) => t(c.role === 'moderator' ? 'labiia.cases.reader.moderator' : 'labiia.cases.reader.participant')))].join('; ')
+    : null), { defaultVisible: has.moderator, width: 120 })
   for (const a of data.attributes) {
     out.push({
       id: `attr:${a.guid}`, header: () => a.name, get: (r) => attributeValue(r.attributes[a.guid], a.kind),
@@ -129,15 +134,17 @@ export function sideWords(row: Pick<SegmentRow, 'text' | 'contextBefore' | 'cont
   return wordTokens(rest).map((w) => w.word).reverse()
 }
 
-/** The document, what comes before the term, the term and what comes after.
- *  Ordering by a side compares its words from the chosen one outwards. */
-export function kwicColumns(word: KwicWord): ColumnDef<SegmentRow>[] {
+/** The document, what comes before the term, the term and what comes after,
+ *  and who said it when `rows` have cases. Ordering by a side compares its
+ *  words from the chosen one outwards. */
+export function kwicColumns(word: KwicWord, rows: SegmentRow[] = []): ColumnDef<SegmentRow>[] {
   const from = (side: 'left' | 'right') => (row: SegmentRow): CellValue =>
     sideWords(row, side).slice(word - 1, word + 2).join(' ') || null
   const column = (id: string, header: string, get: ColumnDef<SegmentRow>['get'], more: Partial<ColumnDef<SegmentRow>> = {}): ColumnDef<SegmentRow> =>
     ({ id, header: () => t(header), get, kind: 'text', defaultVisible: true, ...more })
   return [
     column('document', 'labiia.tables.col.document', (r) => r.sourceName, { width: 160 }),
+    ...(rows.some((r) => r.cases.length) ? [column('cases', 'labiia.tables.col.cases', (r) => names(r.cases), { width: 110 })] : []),
     column('left', 'labiia.tables.col.left', (r) => oneLine(r.contextBefore), { sortValue: from('left'), align: 'end', long: true, width: 320 }),
     column('match', 'labiia.tables.col.match', (r) => oneLine(r.text), { emphasis: true, width: 150 }),
     column('right', 'labiia.tables.col.right', (r) => oneLine(r.contextAfter), { sortValue: from('right'), long: true, width: 320 })

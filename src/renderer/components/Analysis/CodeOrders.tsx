@@ -6,7 +6,7 @@ import { Icon, faBarsStaggered } from '../Icon'
 import { type DocumentFilterState } from '../DocumentSelector/DocumentSelector'
 import { DocumentsSection } from './DocumentsSection'
 import { documentFilterFromConfig } from './documents-filter'
-import { truncate, filteredSourcesOf, applySurveyCellScope, cellScopeOf, contentLength } from './analysis-helpers'
+import { truncate, filteredSourcesOf, applySurveyCellScope, cellScopeOf, contentLength, columnData } from './analysis-helpers'
 import { generateGuid } from '../../utils/guid'
 import {
   type GroupByEntry,
@@ -20,8 +20,10 @@ import {
 } from './group-by'
 import {
   buildSurveyAwareColumns,
-  type QuestionScopeRef
+  type QuestionScopeRef,
+  type AnalysisColumn
 } from './survey-grouping'
+import { CaseGroupByButton } from '../../labiia/cases/CaseGroupBy' // labiia_quali
 import { useLiveAnalysisData } from './use-live-analysis-data'
 import { EditableTitleSuffix } from '../EditableTitleSuffix'
 import { renameSavedAnalysis } from '../../utils/rename-saved-analysis'
@@ -212,8 +214,8 @@ export function CodeOrders({ data: propData, savedConfig, inTab }: Props) {
   // chosen in From these documents plus, for a
   // respondent / tagged row, that row's narrowing.
   const surveyScope = useCallback(
-    (col?: { respondentRef?: SurveyEntityRef; tagScopeGuids?: string[] }): CellScope | undefined => cellScopeOf(docFilter, col),
-    [docFilter]
+    (col?: { respondentRef?: SurveyEntityRef; tagScopeGuids?: string[]; caseScope?: AnalysisColumn['caseScope'] }): CellScope | undefined => cellScopeOf(docFilter, col, data), // labiia_quali
+    [docFilter, data]
   )
 
   // Auto-add a Group-by chip for each survey and notebook in scope.
@@ -259,13 +261,9 @@ export function CodeOrders({ data: propData, savedConfig, inTab }: Props) {
   // Build segments for each row, concatenating documents end-to-end when grouped
   const rowSegments = useMemo(() => {
     return rows.map((row) => {
-      // A tag-grouped row counts only that tag's survey cells; a
-      // respondent row counts only that respondent's cells.
-      const rd = row.respondentRef
-        ? applySurveyCellScope(data, { respondentScope: [row.respondentRef] })
-        : row.tagScopeGuids
-          ? applySurveyCellScope(data, { tagGuids: row.tagScopeGuids })
-          : data
+      // A tag-grouped row counts only that tag's survey cells, a respondent
+      // row only that respondent's, a case row only what the case says.
+      const rd = columnData(row, data) // labiia_quali
       if (row.sourceGuids.length === 1) {
         return buildSegments(rd, row.sourceGuids[0], codeGuids, codeMap)
       }
@@ -284,7 +282,7 @@ export function CodeOrders({ data: propData, savedConfig, inTab }: Props) {
           sourceLengths.push(layout.total)
           totalCp += layout.total
         } else {
-          const len = contentLength(data, sg)
+          const len = contentLength(rd, sg)
           layouts.push(null)
           sourceLengths.push(len)
           totalCp += len
@@ -347,9 +345,9 @@ export function CodeOrders({ data: propData, savedConfig, inTab }: Props) {
   const handleTagDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault()
     setTagDropOver(false)
-    const fresh = parseGroupByDrop(e)
+    const fresh = parseGroupByDrop(e, data) // labiia_quali
     if (fresh.length > 0) setGroupBy((p) => mergeGroupBy(p, fresh))
-  }, [])
+  }, [data])
 
   const handleRemoveGroupBy = useCallback((entry: GroupByEntry) => {
     dismissAutoGroup(entry)
@@ -568,6 +566,7 @@ export function CodeOrders({ data: propData, savedConfig, inTab }: Props) {
               {t('analysis.dragGroupHint')}
               {/* labiia_quali: choose from a list instead of dragging. */}
               <ManualSelectButton kinds={['tag', 'category', 'folder', 'respondents-group']} title={t('analysis.groupedBy')} />
+              <CaseGroupByButton data={data} onPick={(entry) => setGroupBy((p) => mergeGroupBy(p, [entry]))} />
             </span>
           </div>
           <div style={{ position: 'relative', zIndex: 1 }}>
@@ -714,7 +713,7 @@ export function CodeOrders({ data: propData, savedConfig, inTab }: Props) {
                               window.api.sendAnalysisAction('run-code-in-doc-query', seg.codeGuid, row.sourceGuids, filteredSourceGuids, surveyScope(row))
                             }}
                           >
-                            <title>{`${seg.codeName} (${formatPercent(seg.start * 100, 0)}–${formatPercent(seg.end * 100, 0)})`}</title>
+                            <title>{`${seg.codeName} (${formatPercent(seg.start * 100, 0)}–${formatPercent(seg.end * 100, 0)})${row.caseScope ? `: ${t('labiia.cases.groupBy.positionInSpeech')}` : ''}`}</title>
                           </rect>
                         )
                       })}
@@ -722,6 +721,9 @@ export function CodeOrders({ data: propData, savedConfig, inTab }: Props) {
                   )
                 })}
               </svg>
+              {rows.some((r) => r.caseScope) && (
+                <div style={{ marginTop: 8, fontSize: 11, color: 'var(--text-muted)' }}>{t('labiia.cases.groupBy.positionInSpeech')}</div>
+              )}
             </div>
           )}
           {dropOver && (

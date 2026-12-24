@@ -15,8 +15,11 @@
 import { sourceTypeFromFilename } from './format-registry'
 import type { GeoLocation, SurveyEntityRef } from '../models/types'
 import { overlapsRegion, withinKm } from './geo'
+import { casesOfBox, hasCaseBox, resolveCaseGraph, scopeOfGraph, type CaseMode } from '../labiia/cases/graph' // labiia_quali
+import { speakersByDocument } from '../labiia/cases/scope' // labiia_quali
+import type { CaseScope } from '../labiia/cases/reach' // labiia_quali
 
-export type DNodeKind = 'docs' | 'tag' | 'type' | 'folder' | 'location' | 'allDocs' | 'setOp' | 'result'
+export type DNodeKind = 'docs' | 'tag' | 'type' | 'folder' | 'location' | 'allDocs' | 'setOp' | 'result' | 'case' /* labiia_quali */
 
 /** How a Location box matches: documents whose location lies inside a
  *  place, within a distance of it, or that have (or haven't) a location. */
@@ -52,6 +55,10 @@ export interface DNode {
   geoMode?: GeoMode
   geoPlace?: GeoLocation
   geoRadiusKm?: number
+  /** labiia_quali: case node. By attribute, it chooses with the fields of the
+   *  tag node (tagCategoryGuid, tagGuid, betweenMode…), read against cases. */
+  caseMode?: CaseMode
+  caseGuids?: string[]
   /** setOp node: operators between consecutive input slots */
   setOps?: (SetOp | undefined)[]
 }
@@ -70,6 +77,8 @@ export interface DocumentFilterState {
    *  of them. Only surveys in the selection are kept. */
   questionScope?: SurveyEntityRef[]
   respondentScope?: SurveyEntityRef[]
+  /** labiia_quali: documents that count only in part (labiia/cases/scope.ts). With a graph, it is the graph that says. */
+  caseScope?: CaseScope
 }
 
 export function emptyDocumentFilter(): DocumentFilterState {
@@ -179,6 +188,8 @@ export interface DocGraphData {
   respondentTagMembers: Record<string, SurveyEntityRef[]>
   /** tag guid → survey questions tagged with it */
   questionTagMembers: Record<string, SurveyEntityRef[]>
+  /** labiia_quali: cases, for Case boxes. */
+  labiia?: import('../labiia/system-codes/analysis-data').LabiiaAnalysisData
 }
 
 /** Resolve a Document Selector graph to the set of source guids it selects. */
@@ -188,7 +199,50 @@ export function resolveDocGraph(nodes: DNode[], conns: DConn[], data: DocGraphDa
   if (!res) return []
   const inp = conns.find((c) => c.to === res.id)
   if (!inp) return [] // nothing wired to Result = no documents selected
+  if (hasCaseBox(nodes)) { // labiia_quali
+    const chosen = caseGraph(inp.from, nodes, conns, data, allSet)
+    return [...allSet].filter((g) => chosen.has(g))
+  }
   return Array.from(walkNode(inp.from, nodes, conns, data, allSet, new Set()))
+}
+
+/** labiia_quali: a graph with Case boxes gives documents and what of each counts. */
+function caseGraph(from: string, nodes: DNode[], conns: DConn[], data: DocGraphData, all: Set<string>): ReturnType<typeof resolveCaseGraph> {
+  return resolveCaseGraph(from, caseResolver(nodes, conns, data, all))
+}
+
+/** labiia_quali */
+function caseResolver(nodes: DNode[], conns: DConn[], data: DocGraphData, all: Set<string>): Parameters<typeof resolveCaseGraph>[1] {
+  const { labiia } = data
+  // A characteristic is looked up among cases as it is among documents.
+  const asDocuments: DocGraphData = {
+    ...data, sources: (labiia?.cases ?? []).map((c) => ({ guid: c.codeGuid, name: c.name })),
+    tagMembers: labiia?.codeTagMembers ?? {}, respondentTagMembers: {}, questionTagMembers: {}
+  }
+  const cases = new Set(asDocuments.sources.map((s) => s.guid))
+  return {
+    nodes, conns, labiia, all,
+    documents: (n) => walkNode(n.id, nodes, conns, data, all, new Set()),
+    casesByAttribute: (n) => walkNode(n.id, [{ ...n, kind: 'tag' }], [], asDocuments, cases, new Set())
+  }
+}
+
+/** labiia_quali: what a Case box reaches by itself, however it is wired. */
+export function reachOfCaseBox(node: DNode, data: DocGraphData): { cases: number; documents: number } {
+  const all = new Set(data.sources.map((s) => s.guid))
+  const chosen = casesOfBox(node, data.labiia, caseResolver([node], [], data, all).casesByAttribute)
+  let documents = 0
+  for (const [guid, who] of speakersByDocument(data.labiia)) if (all.has(guid) && [...who.cases].some((c) => chosen.has(c))) documents++
+  return { cases: chosen.size, documents }
+}
+
+/** labiia_quali: the documents that a graph selects only in part, by who speaks. */
+export function resolveGraphCaseScope(graph: { nodes: DNode[]; conns: DConn[] } | undefined, data: DocGraphData): CaseScope | undefined {
+  if (!graph || !hasCaseBox(graph.nodes)) return undefined
+  const res = graph.nodes.find((n) => n.kind === 'result')
+  const inp = res && graph.conns.find((c) => c.to === res.id)
+  if (!inp) return undefined
+  return scopeOfGraph(caseGraph(inp.from, graph.nodes, graph.conns, data, new Set(data.sources.map((s) => s.guid))), data.labiia)
 }
 
 function walkNode(
