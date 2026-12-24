@@ -33,6 +33,9 @@ As novidades do Magnolia, em que o labiia_quali se baseia, estão em
 - Voltar para a 0.5.0 ou a 0.5.1 depois de usar a 0.5.2 não impede mais a
   leitura das configurações de IA.
 - Avisos curtos aparecem no corpo da janela, e não só na barra de título.
+- A gravação automática funciona desde a abertura do projeto. Com uma aba de
+  Agrupamento por codificação ou de Códigos novos por documento aberta, ela só
+  começava depois de um Ctrl+S, e o projeto abria como editado.
 - As janelas e as mensagens mostram o nome labiia_quali desde a abertura, e os
   PDFs exportados levam esse nome no alto da página, no lugar de Magnolia. Os
   créditos ao Magnolia continuam.

@@ -107,6 +107,9 @@ export const useAnalysisTabsStore = create<AnalysisTabsState>((set, get) => ({
   setConfig: (tabId, config) => {
     const cur = get().instances[tabId]
     if (!cur) return
+    // labiia_quali: a tab reopened with the project gives back the settings
+    // it was given. That is no edit: the project must not open as edited.
+    if (JSON.stringify(cur.config) === JSON.stringify(config)) return
     set((state) => ({ instances: { ...state.instances, [tabId]: { ...cur, config } } }))
     useProjectStore.getState().markDirty()
   },

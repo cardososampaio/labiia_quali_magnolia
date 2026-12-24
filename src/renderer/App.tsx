@@ -592,6 +592,9 @@ function App() {
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         loadInProgressRef.current = false
+        // labiia_quali: an edit made meanwhile left the project edited with
+        // no save scheduled, and isDirty, already true, would schedule none.
+        armAutoSaveRef.current()
       })
     })
   }, [])
