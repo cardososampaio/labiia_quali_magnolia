@@ -61,7 +61,17 @@ async function spec(t) {
   }
 
   // ── The other panes ──
-  for (const label of ['Tags', 'Saved Memos', 'Saved Quotes', 'Queries', 'Saved Analyses']) {
+  // labiia_quali opens with these closed: the ribbon's View tab shows them.
+  const ribbonTab = (name) => t.press([...document.querySelectorAll('.app-toolbar [role="tab"], .ribbon-host [role="tab"]')].find((b) => b.textContent.trim() === name))
+  ribbonTab('View')
+  for (const label of ['Queries', 'Saved Memos', 'Saved Quotes', 'Saved Analyses']) {
+    const button = await t.until(() => [...document.querySelectorAll('.ribbon-host button')].find((b) => t.visible(b) && b.textContent.trim() === label), 3000)
+    t.check(`the View tab has a button for the ${label} pane`, !!button)
+    if (button && button.getAttribute('aria-pressed') !== 'true') t.press(button)
+  }
+  ribbonTab('Home')
+  t.check('the saved memos and the queries are shown', !!(await t.until(() => tree('Saved Memos') && tree('Queries'), 5000)))
+  for (const label of ['Characteristics', 'Saved Memos', 'Saved Quotes', 'Queries', 'Saved Analyses']) {
     const pane = tree(label)
     // An empty pane isn't a tree (it has no rows).
     if (!pane) { t.log(`${label}: empty`); continue }
@@ -159,7 +169,7 @@ async function spec(t) {
   // A tag onto a document.
   const tag = tagsStore.getState().tags.find((g) => (g.value ?? g.name) === 'International')
   const target = docs.getState().sources.find((s) => (s.sourceType ?? 'text') === 'text' && !tag.memberSourceGuids.includes(s.guid))
-  const tagRow = [...tree('Tags').querySelectorAll('[role="treeitem"]')].find((r) => r.textContent.trim().startsWith('International'))
+  const tagRow = [...tree('Characteristics').querySelectorAll('[role="treeitem"]')].find((r) => r.textContent.trim().startsWith('International'))
   const docRow = document.querySelector(`[data-document-guid="${target.guid}"][role="treeitem"]`)
   tagRow.focus()
   copyKey()

@@ -18,6 +18,9 @@ import { AI_APPS, COMMANDS, OUTCOMES, appRow, steps, type AiApp, type Mark, type
 
 const SYMBOL: Record<Mark, string> = { ok: '✓', problem: '✗', pending: '…' }
 const COLOR: Record<Mark, string> = { ok: 'var(--success)', problem: 'var(--danger)', pending: 'var(--text-muted)' }
+/** A result's or a problem's message in its colour, mixed with the theme's
+ *  text colour so it reads at 4.5:1 (WCAG AA) on the card in every theme. */
+const messageColor = (ok: boolean): string => `color-mix(in srgb, ${ok ? 'var(--success)' : 'var(--danger)'} 50%, var(--text-primary))`
 /** Read by screen readers, not shown: the mark's meaning, which the symbol only shows by its look. */
 const HIDDEN: React.CSSProperties = { position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' }
 const card: React.CSSProperties = { padding: '12px 14px', borderRadius: 8, border: '1px solid var(--border-color)', background: 'var(--bg-secondary)', fontSize: 12.5, lineHeight: 1.5, color: 'var(--text-secondary)' }
@@ -135,7 +138,7 @@ export function AiConnectionPanel() {
                   )}
                 </div>
                 {outcome?.app === app && (
-                  <p role={outcome.ok ? 'status' : 'alert'} style={{ ...note, color: outcome.ok ? 'var(--success)' : 'var(--danger)' }}>
+                  <p role={outcome.ok ? 'status' : 'alert'} style={{ ...note, color: messageColor(outcome.ok) }}>
                     {t(`labiia.mcp.outcome.${OUTCOMES.has(outcome.code) ? outcome.code : 'failed'}`, { detail: outcome.code })}
                   </p>
                 )}
@@ -172,7 +175,7 @@ export function AiConnectionPanel() {
           </details>
         )}
         {enabled && connection.some((s) => s.mark === 'problem') && (
-          <p style={{ ...note, color: 'var(--danger)' }}>{t('labiia.mcp.hasProblem')}</p>
+          <p style={{ ...note, color: messageColor(false) }}>{t('labiia.mcp.hasProblem')}</p>
         )}
       </section>
 

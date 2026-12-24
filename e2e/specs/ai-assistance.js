@@ -1,8 +1,8 @@
 // AI Assistance, with an AI app on this computer (Claude Desktop, through
 // Magnolia's connector: the connector itself is tested in
 // src-tauri/src/mcp.rs) making its requests: the AI Assistance Viewer
-// opens to ask before the app can read anything, and opens from View → AI
-// Assistance; the app's proposals appear in it as they come, change
+// opens to ask before the app can read anything, and opens from the ribbon's AI
+// tab; the app's proposals appear in it as they come, change
 // nothing until approved, and when approved are made by an AI coder,
 // noted in the Logbook, and taken back by one Undo.
 
@@ -52,14 +52,14 @@ async function spec(t) {
   // labiia_quali: allowing lasts while the project is open, and is not saved in its file.
   t.check('allowing lasts while the project is open, and is not saved in it', ai.getState().appsAllowed === true && ai.getState().projectAi().appsAllowed === undefined)
 
-  // Closed, it opens again from View → AI Assistance.
+  // Closed, it opens again from the ribbon's AI tab.
   docs.getState().closeTab((await t.module('utils/tab-ids')).AI_REVIEW_TAB_ID)
   await t.sleep(100)
-  ;[...document.querySelectorAll('[role="tab"]')].find((b) => b.textContent.trim() === 'View')?.click()
+  ;[...document.querySelectorAll('[role="tab"]')].find((b) => b.textContent.trim() === 'AI')?.click()
   const button = await t.until(() => [...document.querySelectorAll('button')].find((b) => t.visible(b) && b.textContent.trim() === 'AI Assistance'), 5000)
   button?.click()
   review = await t.until(findReview, 3000)
-  t.check('View → AI Assistance opens the Viewer', !!review)
+  t.check('AI → AI Assistance opens the Viewer', !!review)
   t.check('with nothing to review yet', /Nothing to review/.test(review?.textContent ?? ''))
 
   // The app reads, then proposes a new code, a coding with it, and a renaming.
@@ -106,7 +106,7 @@ async function spec(t) {
     const still = document.createElement('style')
     still.textContent = '*, *::before, *::after { transition: none !important; animation: none !important; }'
     document.head.appendChild(still)
-    for (const theme of ['magnolia', 'magnolia-dark', 'high-contrast']) {
+    for (const theme of ['windows', 'windows-dark', 'magnolia', 'magnolia-dark', 'high-contrast']) {
       document.documentElement.setAttribute('data-theme', theme)
       await t.sleep(300)
       // Not the faint cards either side of the current one in Focused: a
@@ -256,15 +256,15 @@ async function spec(t) {
   t.check('and with decided ones', v2.length === 0, v2.join(' || ').slice(0, 1200))
   filterBtn('To Review')?.click()
 
-  // Preferences → AI Assistance.
-  docs.getState().openToolTab((await t.module('utils/tab-ids')).PREFERENCES_TAB_ID)
-  const category = await t.until(() => [...document.querySelectorAll('div')].find((d) => t.visible(d) && d.children.length === 0 && d.textContent === 'AI Assistance'), 5000)
-  category?.click()
-  const service = await t.until(() => [...document.querySelectorAll('input[type="checkbox"]')].find((c) => t.visible(c) && /AI apps on this computer/.test(c.parentElement?.textContent ?? '')), 5000)
-  t.check('Preferences has an AI Assistance section', !!service)
-  const prefsPane = service?.closest('div[style*="max-width"]')
-  const rp = await window.axe.run(prefsPane ?? document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa'] }, resultTypes: ['violations'] })
-  t.check('which passes axe', rp.violations.length === 0, rp.violations.map((v) => v.id + ': ' + v.nodes.slice(0, 2).map((n) => n.html.slice(0, 100)).join(' / ')).join(' || '))
+  // The AI apps are set up in the Viewer's own tab, not in Preferences:
+  // folded into a line while an app may use the project, "Manage" opens it.
+  ;[...review.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Manage')?.click()
+  const setup = await t.until(() => { const s = review.querySelector('section[aria-label="AI apps on this computer"]'); return s?.querySelectorAll('[data-ai-app]').length === 2 && s }, 5000)
+  t.check('the Viewer has the AI apps\' settings', !!setup)
+  if (setup) {
+    const v3 = await axeThemes(setup.parentElement)
+    t.check('which pass axe in every theme', v3.length === 0, v3.join(' || ').slice(0, 1200))
+  }
 
   // In the document, the AI's coding has the sparkle beside its code's
   // name, and the user's own codings don't.

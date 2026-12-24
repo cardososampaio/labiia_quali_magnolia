@@ -1,5 +1,5 @@
 // The main window's views pass axe-core's automatic accessibility checks
-// (WCAG 2.1 A and AA) in each of the three themes: a text document, the
+// (WCAG 2.1 A and AA) in each of the five themes: a text document, the
 // survey, analysis tools, the Query Builder, and a document's and a code's
 // right-click menus. axe finds what the markup shows (roles, names,
 // contrast); it can't tell a clickable div should have been a button —
@@ -52,7 +52,7 @@ async function spec(t) {
   ]
 
   const all = {}
-  for (const theme of ['magnolia', 'magnolia-dark', 'high-contrast']) {
+  for (const theme of ['windows', 'windows-dark', 'magnolia', 'magnolia-dark', 'high-contrast']) {
     document.documentElement.setAttribute('data-theme', theme)
     for (const [view, open, after] of views) {
       open()

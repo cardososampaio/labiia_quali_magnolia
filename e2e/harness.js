@@ -26,6 +26,36 @@
   addEventListener('error', (e) => log('ERROR ' + e.message))
   addEventListener('unhandledrejection', (e) => log('ERROR unhandled rejection: ' + ((e.reason && e.reason.message) || e.reason)))
 
+  // A test window works behind the others, and Windows (WebView2) doesn't
+  // tell the page about the focus while its window hasn't got it: focus()
+  // moves document.activeElement, but no focus or blur event comes, so
+  // nothing that waits for one happens. Send those the browser left out, so
+  // a spec sees what a user, whose window is in front, does.
+  let told = null
+  for (const type of ['focus', 'blur']) addEventListener(type, (e) => { if (e.isTrusted) told?.add(type) }, true)
+  const tell = (el, type, bubbling, relatedTarget) => {
+    el.dispatchEvent(new FocusEvent(type, { relatedTarget, composed: true }))
+    el.dispatchEvent(new FocusEvent(bubbling, { relatedTarget, composed: true, bubbles: true }))
+  }
+  const held = () => (document.activeElement === document.body ? null : document.activeElement)
+  for (const proto of [HTMLElement.prototype, SVGElement.prototype]) {
+    for (const method of ['focus', 'blur']) {
+      const original = proto[method]
+      proto[method] = function (...args) {
+        const outer = told
+        const mine = (told = new Set())
+        const from = held()
+        original.apply(this, args)
+        const to = held()
+        told = outer
+        if (from === to) return
+        if (from && !mine.has('blur')) tell(from, 'blur', 'focusout', to)
+        // Something told of the blur may have moved the focus on.
+        if (to && to === held() && !mine.has('focus')) tell(to, 'focus', 'focusin', from)
+      }
+    }
+  }
+
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
   const t = {
     log,

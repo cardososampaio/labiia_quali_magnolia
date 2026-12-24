@@ -21,6 +21,9 @@ As novidades do Magnolia, em que o labiia_quali se baseia, estão em
 - **Mesclar projetos:** um código movido para dentro de outro não some mais da
   lista, código-pai e subcódigo novos não entram duplicados e o trecho de
   vídeo mantém o seu tempo.
+- **Textos pequenos mais legíveis:** o "Salvo" da barra de status, os textos
+  em cinza dos temas Windows, os avisos do construtor de consultas e os da aba
+  Assistência de IA têm contraste suficiente em todos os temas.
 
 ## 0.5.0
 

@@ -60,6 +60,10 @@ const KIND_COLOR: Record<NodeKind, string> = {
   result: '#8b5cf6'
 }
 
+// labiia_quali: small text in a kind's or a state's colour, mixed with the
+// theme's text colour so it reads at 4.5:1 (WCAG AA) in every theme.
+const smallTextColor = (color: string): string => `color-mix(in srgb, ${color} 50%, var(--text-primary))`
+
 /** A node kind's name (queryBuilder.kind.<kind>); code nodes show their code instead. */
 const kindLabel = (kind: NodeKind): string => (kind === 'code' ? '' : t(`queryBuilder.kind.${kind}`))
 
@@ -1486,7 +1490,7 @@ export function QueryNodeEditor({ onChange, onGraphChange, initialCondition, ini
                   <span style={{ color: KIND_COLOR.any, fontSize: 10, flexShrink: 0 }}>✱</span>
                 )}
                 {node.kind === 'text' && (
-                  <span style={{ color: KIND_COLOR.text, fontSize: 10, flexShrink: 0 }}>Aa</span>
+                  <span style={{ color: smallTextColor(KIND_COLOR.text), fontSize: 10, flexShrink: 0 }}>Aa</span>
                 )}
                 {node.kind === 'result' && (
                   <span style={{ color: KIND_COLOR.result }}>
@@ -1846,7 +1850,7 @@ export function QueryNodeEditor({ onChange, onGraphChange, initialCondition, ini
                       paddingInlineStart: PORT_R + 6,
                       fontSize: 8,
                       fontWeight: 700,
-                      color: KIND_COLOR[node.kind],
+                      color: smallTextColor(KIND_COLOR[node.kind]), // labiia_quali
                       letterSpacing: 0.5
                     }}
                   >
@@ -2055,9 +2059,9 @@ export function QueryNodeEditor({ onChange, onGraphChange, initialCondition, ini
         </span>
         <span
           style={{
-            color: condition
+            color: smallTextColor(condition // labiia_quali
               ? (validationError ? '#f59e0b' : '#22c55e')
-              : '#ef4444',
+              : '#ef4444'),
             fontWeight: 600
           }}
         >

@@ -1,6 +1,6 @@
 // The pop-out windows (Codebook, Memos, Logbook, Query Results) pass
 // axe-core's automatic accessibility checks (WCAG 2.1 A and AA) in each
-// of the three themes, as the main window does (accessibility.js). Each
+// of the five themes, as the main window does (accessibility.js). Each
 // runs axe itself and leaves its result in localStorage, which the
 // windows share, for this spec to report.
 
@@ -38,7 +38,7 @@ async function spec(t) {
       still.textContent = '*, *::before, *::after { transition: none !important; animation: none !important; }'
       document.head.appendChild(still)
       const found = []
-      for (const theme of ['magnolia', 'magnolia-dark', 'high-contrast']) {
+      for (const theme of ['windows', 'windows-dark', 'magnolia', 'magnolia-dark', 'high-contrast']) {
         document.documentElement.setAttribute('data-theme', theme)
         await new Promise((r) => setTimeout(r, 600))
         const res = await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }, resultTypes: ['violations'] })

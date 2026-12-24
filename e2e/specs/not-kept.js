@@ -1,9 +1,9 @@
-// A project holding something Magnolia can't keep says so when it opens
+// A project holding something labiia_quali can't keep says so when it opens
 // (a dialog), and offers to save the work as a new file; closed, a pill in
 // the toolbar's corner stays and reopens it.
 
 async function spec(t) {
-  const banner = () => [...document.querySelectorAll('[role="alertdialog"]')].find((e) => /can.t be kept in Magnolia/.test(e.innerText))
+  const banner = () => [...document.querySelectorAll('[role="alertdialog"]')].find((e) => /can.t be kept in labiia_quali/.test(e.innerText))
   const shown = await t.until(banner, 10000)
   t.check('the user is told what can’t be kept', !!shown && /1 link between two items/.test(shown.innerText), shown && shown.innerText)
   const buttons = shown ? [...shown.querySelectorAll('button')].map((b) => b.textContent) : []

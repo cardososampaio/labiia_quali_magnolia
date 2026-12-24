@@ -314,7 +314,8 @@ describe('AI Results: statuses and actions', () => {
     expect(text()).toContain(t('labiia.ai.results.limitAutoResume'))
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
     rescheduleLimitResumes()
-    vi.advanceTimersByTime(60 * 60 * 1000 + 59_000)
+    // Counted from now, not from the start: showing the screen takes time too.
+    vi.advanceTimersByTime(Date.parse(resetsAt) - Date.now() + 59_000)
     expect(ai.runResume).not.toHaveBeenCalled()
     vi.advanceTimersByTime(2_000)
     expect(ai.runResume).toHaveBeenCalledWith('l1')
