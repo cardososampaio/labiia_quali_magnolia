@@ -6,10 +6,10 @@ text for each is reproduced below, ordered alphabetically by package.
 ────────────────────────────────────────────────────────────────────────
 Linux AppImage: system libraries, including GStreamer and FFmpeg
 
-The Linux AppImage (Magnolia-linux-x86_64.AppImage) also carries the
-system libraries Magnolia needs to run on any distribution, taken from
+The Linux AppImage (labiia_quali_<version>_x86_64.AppImage) also carries the
+system libraries labiia_quali needs to run on any distribution, taken from
 Ubuntu 22.04, on which it is built. They include GTK, WebKitGTK and the
-GStreamer media framework with its plugins, which Magnolia uses to play
+GStreamer media framework with its plugins, which the program uses to play
 audio and video. Each library keeps its own licence: most are under
 the GNU Lesser General Public License, some under the GNU General
 Public License, the Mozilla Public License, the Apache License and
@@ -28,8 +28,8 @@ trademark of Fabrice Bellard, originator of the FFmpeg project.
 
 The source code of every one of these libraries, in the versions the
 AppImage bundles, is published with each release beside the AppImage,
-as Magnolia-linux-x86_64-AppImage-sources.tar
-(https://github.com/caledavis/Magnolia/releases).
+as labiia_quali-linux-AppImage-sources.tar
+(https://github.com/cardososampaio/labiia_quali_magnolia/releases).
 
 The .deb and .rpm packages bundle none of these: they use the copies
 your distribution installs.
