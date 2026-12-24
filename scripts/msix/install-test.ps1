@@ -21,8 +21,13 @@ try {
     $pkg = Get-AppxPackage -Name $name
     if (!$pkg -or $pkg.Status -ne 'Ok') { throw 'Registro ausente ou inválido' }
     Write-Host "Instalado $($pkg.PackageFullName)"
-    # WindowsApps só permite iniciar o auxiliar no contexto do próprio aplicativo.
-    $app = Start-Process -FilePath (Join-Path $pkg.InstallLocation 'labiia_quali.exe') -WorkingDirectory $env:LABIIA_DATA_DIR -PassThru
+    # O diagnóstico pede o Node na janela do projeto. A tela de boas-vindas pode ficar sem ele.
+    $project = Join-Path $env:LABIIA_DATA_DIR 'sample.qdpx'
+    $xml = Join-Path $env:LABIIA_DATA_DIR 'project.qde'
+    '<Project xmlns="urn:QDA-XML:project:1.0" name="Sample"><CodeBook><Codes/></CodeBook><Sources/></Project>' | Set-Content $xml -Encoding UTF8
+    Compress-Archive -LiteralPath $xml -DestinationPath "$project.zip"
+    Rename-Item -LiteralPath "$project.zip" -NewName 'sample.qdpx'
+    $app = Start-Process -FilePath (Join-Path $pkg.InstallLocation 'labiia_quali.exe') -ArgumentList ('"' + $project + '"') -WorkingDirectory $env:LABIIA_DATA_DIR -PassThru
     for ($i = 0; $i -lt 60; $i++) {
         Start-Sleep -Seconds 1
         $app.Refresh()
@@ -30,7 +35,10 @@ try {
         $helper = Get-CimInstance Win32_Process -Filter "Name='labiia-node.exe' AND ParentProcessId=$($app.Id)"
         if ($helper -and $app.MainWindowHandle -ne 0) { break }
     }
-    if (!$helper -or !$app.MainWindowHandle) {
+    Write-Host "Janela: $($app.MainWindowTitle) $($app.MainWindowHandle)"
+    if (!$helper -or $app.MainWindowHandle -eq 0) {
+        Get-CimInstance Win32_Process -Filter "ParentProcessId=$($app.Id)" | Select-Object Name, ProcessId | Format-Table
+        Get-ChildItem $env:LABIIA_DATA_DIR -Recurse -File | Select-Object Name, Length | Format-Table
         Get-Content "$env:LABIIA_DATA_DIR/logs/helper.log" -Tail 12 -ErrorAction SilentlyContinue
         throw 'Não foi possível confirmar a janela e o Node iniciado pelo aplicativo instalado'
     }
