@@ -46,9 +46,29 @@ try {
     $wack = "${env:ProgramFiles(x86)}\Windows Kits\10\App Certification Kit\appcert.exe"
     if (Test-Path $wack) {
         Write-Host 'WACK encontrado. Verificando o pacote registrado.'
-        & $wack reset
-        & $wack test -packagefullname $pkg.PackageFullName -reportoutputpath "$env:RUNNER_TEMP\wack.xml"
-        if ($LASTEXITCODE -or !(Test-Path "$env:RUNNER_TEMP\wack.xml")) { Write-Warning 'Conferir execução do WACK' }
+        $reports = (New-Item -ItemType Directory -Path out/wack -Force).FullName
+        $report = Join-Path $reports 'result.xml'
+        Push-Location (Split-Path $wack)
+        try {
+            & $wack reset
+            if ($LASTEXITCODE) { throw 'WACK não inicializado' }
+            & $wack test -packagefullname $pkg.PackageFullName -reportoutputpath $report |
+                Tee-Object -FilePath "$reports/console.txt"
+            $code = $LASTEXITCODE
+        } finally { Pop-Location }
+        Write-Host "WACK exit=$code, XML=$(Test-Path $report)"
+        if (Test-Path $report) {
+            Select-String -Path $report -Pattern 'FAIL|ERROR' | Select-Object -First 12 |
+                ForEach-Object { Write-Host $_.Line.Substring(0, [Math]::Min(300, $_.Line.Length)) }
+        }
+        if ($code -or !(Test-Path $report)) {
+            $log = Get-Content "$reports/console.txt" -Raw
+            if ($log -notmatch 'additional data was being added to the report' -or
+                $log -match 'execution result was (failure|failed)') { throw 'Verificação WACK falhou' }
+            # O kit pode executar as tarefas e falhar ao montar o relatório no Windows Server.
+            Write-Host '::warning::WACK inconclusivo. Repita em sessão interativa antes de submeter.'
+            $global:LASTEXITCODE = 0
+        }
     } else { Write-Warning 'WACK indisponível' }
 } finally {
     try {
