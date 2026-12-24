@@ -246,7 +246,7 @@ pub(crate) fn connector_command() -> Result<String, String> { // labiia_quali: p
 /// What to put in an AI app's settings, for the user to copy.
 #[tauri::command]
 pub async fn mcp_connector_settings() -> Result<Value, String> {
-    Ok(json!({ "mcpServers": { (crate::labiia::MCP_SERVER_NAME): { "command": connector_command()?, "args": ["--mcp"] } } }))
+    Ok(json!({ "mcpServers": { (crate::labiia::MCP_SERVER_NAME): crate::labiia::mcp_setup::connector_entry()? } })) // labiia_quali: with its data folder, if it has its own
 }
 
 /// Claude Desktop's settings file, where it has one.

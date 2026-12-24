@@ -2829,6 +2829,9 @@
         "skippedAlreadyCoded_one": "{{count}} párrafo ya tenía el código, no propuesto",
         "skippedAlreadyCoded_many": "{{count}} de párrafos ya tenían el código, no propuestos",
         "skippedAlreadyCoded_other": "{{count}} párrafos ya tenían el código, no propuestos",
+        "skippedNoCategory_one": "{{count}} unidad que no cabe en ninguna categoría, no propuesta",
+        "skippedNoCategory_many": "{{count}} de unidades que no caben en ninguna categoría, no propuestas",
+        "skippedNoCategory_other": "{{count}} unidades que no caben en ninguna categoría, no propuestas",
         "skippedNoMajority_one": "{{count}} unidad sin mayoría, no propuesta",
         "skippedNoMajority_many": "{{count}} de unidades sin mayoría, no propuestas",
         "skippedNoMajority_other": "{{count}} unidades sin mayoría, no propuestas",
@@ -4115,14 +4118,13 @@
       },
       "checkAgain": "Comprobar de nuevo",
       "remove": "Quitar",
-      "devBuild": "Esta es una versión de desarrollo, que cambia con cada compilación; por eso no se conecta a las aplicaciones. Usa el labiia_quali instalado.",
+      "devBuild": "Esta es una copia de prueba. La aplicación que conectes aquí la usará en lugar del labiia_quali instalado. Para volver, conecta la aplicación de nuevo desde el instalado.",
       "sharedNote": "Lo que una aplicación de IA lee del proyecto pasa al servicio de IA que usa esa aplicación, según las condiciones de ese servicio.",
       "outcome": {
         "added": "Conectado. Cierra la aplicación por completo y vuelve a abrirla. La configuración anterior quedó guardada en una copia.",
         "alreadyCurrent": "La aplicación ya estaba conectada a este labiia_quali. Si no aparece allí, cierra la aplicación por completo y vuelve a abrirla.",
         "removed": "Se quitó. El resto de la configuración de la aplicación no cambió. Ciérrala y vuelve a abrirla.",
         "notPresent": "labiia_quali no estaba en la configuración de la aplicación.",
-        "devBuild": "Una versión de desarrollo no se conecta. Usa el labiia_quali instalado.",
         "changedMeanwhile": "La aplicación modificó su propia configuración en ese mismo instante, así que no se cambió nada. Inténtalo de nuevo.",
         "verifyFailed": "No se pudo confirmar el cambio, así que la configuración de la aplicación volvió a quedar como estaba.",
         "backupFailed": "No se pudo guardar una copia de la configuración de la aplicación, así que no se cambió nada.",
@@ -4136,7 +4138,8 @@
       "projectTitle": "Este proyecto",
       "app": {
         "claude": "Claude Desktop",
-        "codex": "ChatGPT y Codex"
+        "codex": "ChatGPT y Codex",
+        "antigravity": "Antigravity"
       },
       "connect": "Conectar",
       "repair": "Corregir",
@@ -4162,10 +4165,10 @@
     },
     "support": {
       "text": "labiia_quali es gratuito y de código abierto, sin anuncios ni suscripción. Si ayuda a tu investigación, una contribución de cualquier monto ayuda a mantener el proyecto.",
-      "call": "Haz un Pix a {{key}}",
+      "call": "Haz un Pix al Profesor {{name}}",
       "copy": "Copiar clave",
       "copied": "Clave copiada.",
-      "copyFailed": "No se pudo copiar la clave. Selecciónala arriba y cópiala a mano.",
+      "copyFailed": "No se pudo copiar. Escribe esta clave en la aplicación del banco: {{key}}",
       "note": "Pix es el sistema de pagos instantáneos de Brasil, así que necesitas una cuenta en un banco brasileño. Verifica el nombre de quien recibe antes de confirmar."
     },
     "close": {

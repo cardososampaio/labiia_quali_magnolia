@@ -2829,6 +2829,9 @@
         "skippedAlreadyCoded_one": "{{count}} parágrafo já tinha o código, não proposto",
         "skippedAlreadyCoded_many": "{{count}} parágrafos já tinham o código, não propostos",
         "skippedAlreadyCoded_other": "{{count}} parágrafos já tinham o código, não propostos",
+        "skippedNoCategory_one": "{{count}} unidade que não cabe em nenhuma categoria, não proposta",
+        "skippedNoCategory_many": "{{count}} unidades que não cabem em nenhuma categoria, não propostas",
+        "skippedNoCategory_other": "{{count}} unidades que não cabem em nenhuma categoria, não propostas",
         "skippedNoMajority_one": "{{count}} unidade sem maioria, não proposta",
         "skippedNoMajority_many": "{{count}} unidades sem maioria, não propostas",
         "skippedNoMajority_other": "{{count}} unidades sem maioria, não propostas",
@@ -4116,14 +4119,13 @@
       },
       "checkAgain": "Verificar de novo",
       "remove": "Remover",
-      "devBuild": "Esta é uma versão de desenvolvimento, que muda a cada compilação, por isso ela não se conecta aos aplicativos. Use o labiia_quali instalado.",
+      "devBuild": "Esta é uma cópia de teste. O aplicativo conectado aqui passa a usá-la no lugar do labiia_quali instalado. Para voltar, conecte o aplicativo de novo pelo instalado.",
       "sharedNote": "O que um aplicativo de IA lê do projeto segue para o serviço de IA que esse aplicativo usa, nas condições desse serviço.",
       "outcome": {
         "added": "Conectado. Feche o aplicativo por completo e abra de novo. As configurações anteriores ficaram guardadas numa cópia.",
         "alreadyCurrent": "O aplicativo já estava conectado a este labiia_quali. Se ele não aparecer lá, feche o aplicativo por completo e abra de novo.",
         "removed": "Removido. As outras configurações do aplicativo não mudaram. Feche-o e abra de novo.",
         "notPresent": "O labiia_quali não estava nas configurações do aplicativo.",
-        "devBuild": "Uma versão de desenvolvimento não se conecta. Use o labiia_quali instalado.",
         "changedMeanwhile": "O aplicativo alterou as próprias configurações no mesmo instante, então nada foi alterado. Tente de novo.",
         "verifyFailed": "Não foi possível confirmar a alteração, então as configurações do aplicativo voltaram a ser como eram.",
         "backupFailed": "Não foi possível guardar uma cópia das configurações do aplicativo, então nada foi alterado.",
@@ -4137,7 +4139,8 @@
       "projectTitle": "Este projeto",
       "app": {
         "claude": "Claude Desktop",
-        "codex": "ChatGPT e Codex"
+        "codex": "ChatGPT e Codex",
+        "antigravity": "Antigravity"
       },
       "connect": "Conectar",
       "repair": "Corrigir",
@@ -4163,10 +4166,10 @@
     },
     "support": {
       "text": "O labiia_quali é gratuito e de código aberto, sem anúncios nem assinatura. Se ele ajuda a sua pesquisa, uma contribuição de qualquer valor mantém o trabalho.",
-      "call": "Faça um Pix para {{key}}",
+      "call": "Faça um Pix para Professor {{name}}",
       "copy": "Copiar chave",
       "copied": "Chave copiada.",
-      "copyFailed": "Não foi possível copiar a chave. Selecione-a acima e copie à mão.",
+      "copyFailed": "Não foi possível copiar. Digite esta chave no aplicativo do banco: {{key}}",
       "note": "No aplicativo do seu banco, escolha pagar com Pix e cole a chave. Confira o nome de quem recebe antes de confirmar."
     },
     "close": {

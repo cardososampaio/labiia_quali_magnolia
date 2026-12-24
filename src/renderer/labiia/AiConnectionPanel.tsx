@@ -5,6 +5,10 @@
  * app's settings and turns AI apps on in one click; the project is a
  * separate choice, since it is what lets research data leave the program.
  *
+ * The apps' box opens and closes by its title. Until the person chooses, it
+ * is open only while no app is connected: after that, what matters each time
+ * is the project's permission, which must be in sight without scrolling.
+ *
  * Once an app may use the project the panel folds into one line, to leave
  * the tab to the suggestions waiting for review. Nothing here shows the
  * connection's token, another app's settings or any project content.
@@ -14,6 +18,7 @@ import { useTranslation } from 'react-i18next'
 import { invoke } from '@tauri-apps/api/core'
 import { useAiStore } from '../stores/ai-store'
 import { usePreferencesStore } from '../stores/preferences-store'
+import { Icon, faChevronDown, faChevronRight } from '../components/Icon'
 import { AI_APPS, COMMANDS, OUTCOMES, appRow, steps, type AiApp, type Mark, type McpStatus } from './mcp-status'
 
 const SYMBOL: Record<Mark, string> = { ok: '✓', problem: '✗', pending: '…' }
@@ -35,6 +40,12 @@ function MarkSign({ mark }: { mark: Mark }) {
       <span style={HIDDEN}>{t(`labiia.mcp.mark.${mark}`)} </span>
     </>
   )
+}
+
+const OPEN_KEY = 'labiia.ai.appsOpen'
+/** The person's choice, kept on this computer; null before the first one. */
+function savedOpen(): boolean | null {
+  try { const v = localStorage.getItem(OPEN_KEY); return v === null ? null : v === '1' } catch { return null }
 }
 
 /** Saves whether AI apps may use the program, keeping every other
@@ -59,12 +70,18 @@ export function AiConnectionPanel() {
   const [outcome, setOutcome] = useState<{ app: AiApp; ok: boolean; code: string } | null>(null)
   const [managing, setManaging] = useState(false)
   const [settings, setSettings] = useState('')
+  const [open, setOpen] = useState<boolean | null>(savedOpen)
 
   const check = useCallback(async () => {
     try {
-      setStatus(await invoke<McpStatus>('mcp_status'))
+      const now = await invoke<McpStatus>('mcp_status')
+      setStatus(now)
+      // Decided once: connecting an app must not hide what came of it.
+      const on = usePreferencesStore.getState().aiAppsEnabled
+      setOpen((was) => was ?? !AI_APPS.some((app) => appRow(now[app], on).mark === 'ok'))
     } catch {
       setStatus(null)
+      setOpen((was) => was ?? true)
     }
   }, [])
   useEffect(() => {
@@ -86,6 +103,11 @@ export function AiConnectionPanel() {
       setOutcome({ app, ok: false, code: String(err) })
     }
     await check()
+  }
+
+  const toggle = (): void => {
+    setOpen(!open)
+    try { localStorage.setItem(OPEN_KEY, open ? '0' : '1') } catch { /* viewing convenience only */ }
   }
 
   const name = (app: AiApp): string => t(`labiia.mcp.app.${app}`)
@@ -113,12 +135,19 @@ export function AiConnectionPanel() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10, margin: '0 0 12px', flexShrink: 1, minHeight: 120, overflowY: 'auto' }}>
       <section style={card} aria-label={t('labiia.mcp.appsTitle')}>
-        <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-          <h3 style={{ ...title, flex: 1 }}>{t('labiia.mcp.appsTitle')}</h3>
-          {enabled && allowed && (
-            <button type="button" className="secondary" onClick={() => setManaging(false)}>{t('labiia.mcp.fold')}</button>
-          )}
-        </div>
+        <h3 style={{ ...title, margin: 0 }}>
+          <button
+            type="button"
+            aria-expanded={!!open}
+            aria-controls={open ? 'labiia-ai-apps' : undefined}
+            onClick={toggle}
+            className="labiia-disclosure"
+          >
+            <Icon icon={open ? faChevronDown : faChevronRight} style={{ width: 10, color: 'var(--text-muted)' }} />
+            {t('labiia.mcp.appsTitle')}
+          </button>
+        </h3>
+        {open && <div id="labiia-ai-apps" style={{ marginTop: 4 }}>
         <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
           {status && AI_APPS.map((app) => {
             const row = appRow(status[app], enabled)
@@ -130,7 +159,7 @@ export function AiConnectionPanel() {
                     <MarkSign mark={row.mark} />
                     <span>{t(`labiia.mcp.${row.state}`)}</span>
                   </span>
-                  {row.add && !status.devBuild && (
+                  {row.add && (
                     <button type="button" aria-label={`${t(`labiia.mcp.${row.add}`)}: ${name(app)}`} onClick={() => void change(app, 'add')}>{t(`labiia.mcp.${row.add}`)}</button>
                   )}
                   {row.remove && (
@@ -177,6 +206,7 @@ export function AiConnectionPanel() {
         {enabled && connection.some((s) => s.mark === 'problem') && (
           <p style={{ ...note, color: messageColor(false) }}>{t('labiia.mcp.hasProblem')}</p>
         )}
+        </div>}
       </section>
 
       <section style={card} role={request ? 'alert' : undefined} aria-label={t('labiia.mcp.projectTitle')}>
@@ -185,7 +215,12 @@ export function AiConnectionPanel() {
           <strong style={{ flex: 1, minWidth: 220, color: 'var(--text-primary)' }}>
             {allowed ? t('labiia.mcp.projectAllowed') : request ? t('ai.pane.appAsks', { name: request }) : t('ai.pane.appsTitle')}
           </strong>
-          {allowed ? revoke : (
+          {allowed ? (
+            <>
+              {revoke}
+              {enabled && <button type="button" className="secondary" onClick={() => setManaging(false)}>{t('labiia.mcp.fold')}</button>}
+            </>
+          ) : (
             <>
               {request && <button type="button" className="secondary" onClick={() => useAiStore.getState().setAppRequest(null)}>{t('ai.pane.notNow')}</button>}
               <button type="button" disabled={!enabled} onClick={() => useAiStore.getState().allowApps(true)}>{t('ai.pane.allowApps')}</button>

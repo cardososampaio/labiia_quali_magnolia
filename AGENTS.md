@@ -55,7 +55,7 @@ npm run build               # instalador em <pasta de compilação>/release/bund
 | Dicionários, léxicos e scripts R | `resources/lexical/` |
 | Instalador: etapa do R | `src-tauri/windows/hooks.nsh`, `build/installer/` |
 | Manual do usuário: português (base), espanhol e inglês; montagem do site | `manuais/`, `manuais/es/`, `manuais/en/`, `scripts/manual-site/` |
-| Conexão MCP com aplicativos de IA: cadastro no Claude Desktop e no ChatGPT/Codex, tela única da Assistência de IA, registro do conector | `src-tauri/src/mcp.rs` (Magnolia), `src-tauri/src/labiia/mcp_setup.rs`, `mcp_codex.rs`, `src/renderer/labiia/AiConnectionPanel.tsx`, `scripts/mcp-check/` |
+| Conexão MCP com aplicativos de IA: cadastro no Claude Desktop, no ChatGPT/Codex e no Antigravity, tela única da Assistência de IA, registro do conector | `src-tauri/src/mcp.rs` (Magnolia), `src-tauri/src/labiia/mcp_setup.rs`, `mcp_codex.rs`, `mcp_antigravity.rs`, `src/renderer/labiia/AiConnectionPanel.tsx`, `scripts/mcp-check/` |
 | Idioma das análises com IA: textos por idioma, método traduzido, auditoria | `src/helper/ai/idioma.ts`, `idioma-motor.ts`, `src/helper/ai/textos/`, `resources/ai/analise-tematica-reflexiva-es` e `-en`, `crates/labiia-atr/src/auditar/idioma.rs`, `src/renderer/labiia/ai/analysis-language.ts` |
 | Fechar sem salvar: cópia do último salvamento feito pela pessoa | `src-tauri/src/labiia/last_saved.rs`, `close.rs`, `src/renderer/labiia/last-saved.ts` |
 | Desfazer a última codificação de um código | `src/renderer/labiia/undo-last-coding.ts`, `UndoLastCodingItem.tsx` |

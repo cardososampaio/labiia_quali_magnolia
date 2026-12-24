@@ -827,6 +827,8 @@ export const EN: Readonly<Record<string, string>> = {
   'Depois o programa classifica um piloto com o seu livro e devolve o resultado para você rever as definições.': 'The program will then classify a pilot with your codebook and return the result so you can revise the definitions.',
   'AMOSTRA:\n\n{0}': 'SAMPLE:\n\n{0}',
   'resposta inválida': 'invalid answer',
+  'nenhuma categoria': 'no category',
+  'texto que não cabe em nenhuma categoria não é forçado a uma: com essa resposta em pelo menos 2 das 3 rodadas, a unidade fica `sem_categoria` e não vira proposta;': 'a text that fits no category is not forced into one: with that answer in at least 2 of the 3 rounds, the unit is marked `sem_categoria` and does not become a proposal;',
   'O programa classificou um piloto de {0} unidades com o seu livro (uma rodada por unidade):': 'The program classified a pilot of {0} units with your codebook (one round per unit):',
   'Reveja as definições à luz do piloto: onde houve classificação duvidosa, resposta inválida ou categoria que ninguém usou, ajuste nomes, definições e exemplos, junte ou separe categorias. ': 'Revise the definitions in light of the pilot: wherever there was a doubtful classification, an invalid answer, or a category no unit received, adjust names, definitions, and examples, and combine or separate categories. ',
   'Grave de novo `{0}`, no mesmo formato e com {1} a {2} categorias, ': 'Save `{0}` again, in the same format and with {1} to {2} categories, ',

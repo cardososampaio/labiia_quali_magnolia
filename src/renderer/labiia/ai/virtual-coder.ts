@@ -89,7 +89,8 @@ async function readAnalysis(id: string): Promise<Read | null> {
   for (const row of jsonLines(results)) {
     if (typeof row.unitId !== 'string') continue
     // A unit classified twice (a resumed run) counts once: its last line.
-    if (row.status !== 'ok' || !Array.isArray(row.categories)) {
+    // "No category fits" is a judgement too: the AI left the unit uncoded.
+    if ((row.status !== 'ok' && row.status !== 'sem_categoria') || !Array.isArray(row.categories)) {
       answers.delete(row.unitId)
       continue
     }

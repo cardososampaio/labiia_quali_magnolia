@@ -19,7 +19,7 @@ codificação do material. Clique na miniatura para assistir no YouTube.
   em Preferências → Geral → Idioma. Os termos Características e Atributos
   ficam no lugar de Etiquetas e Categorias.
 - **Análises com IA** (temática e de conteúdo) nos três idiomas, e conexão com
-  o Claude Desktop, o ChatGPT e o Codex numa tela só.
+  o Claude Desktop, o ChatGPT, o Codex e o Antigravity numa tela só.
 - **Contagem de palavras em português**: vem do Magnolia 2.1, que lê
   palavras acentuadas inteiras e traz uma lista de palavras vazias em
   português, editável na ferramenta Frequência de palavras. Números e datas

@@ -15,9 +15,9 @@
 //! Desktop's settings (`mcp_setup::replace_file`). Which tools ChatGPT asks
 //! about before using them is the person's setting there, and stays as it is.
 
-use super::mcp_setup::{ARGS, Registration, connector_program, registration_of, replace_file, same_program};
+use super::mcp_setup::{ARGS, DATA_DIR_VAR, Registration, connector_data_dir, connector_program, registration_of, replace_file, same_data_dir, same_program};
 use std::path::{Path, PathBuf};
-use toml_edit::{Array, DocumentMut, Item, Table, TableLike, Value, value};
+use toml_edit::{Array, DocumentMut, InlineTable, Item, Table, TableLike, Value, value};
 
 const SERVERS: &str = "mcp_servers";
 
@@ -60,12 +60,13 @@ fn text_of<'a>(entry: &'a dyn TableLike, key: &str) -> Option<&'a str> {
     entry.get(key)?.as_str()
 }
 
-fn starts(entry: &dyn TableLike, program: &str) -> bool {
+fn starts(entry: &dyn TableLike, program: &str, data_dir: Option<&str>) -> bool {
     let args_ok = entry
         .get("args")
         .and_then(Item::as_array)
         .is_some_and(|a| a.len() == ARGS.len() && a.iter().zip(ARGS).all(|(x, y)| x.as_str() == Some(y)));
-    args_ok && text_of(entry, "command").is_some_and(|c| same_program(c, program))
+    let entry_dir = entry.get("env").and_then(Item::as_table_like).and_then(|env| text_of(env, DATA_DIR_VAR));
+    args_ok && same_data_dir(entry_dir, data_dir) && text_of(entry, "command").is_some_and(|c| same_program(c, program))
 }
 
 /// The person can turn a server off in ChatGPT, which keeps its entry.
@@ -74,7 +75,7 @@ fn turned_off(entry: &dyn TableLike) -> bool {
 }
 
 /// What the settings at `path` say about the connector of `program`.
-pub fn registration(path: Option<&Path>, program: &str) -> Registration {
+pub fn registration(path: Option<&Path>, program: &str, data_dir: Option<&str>) -> Registration {
     let Some(path) = path.filter(|p| p.parent().is_some_and(Path::is_dir)) else { return Registration::NotInstalled };
     let doc = match read_settings(path) {
         Ok(Some((_, doc))) => doc,
@@ -82,7 +83,7 @@ pub fn registration(path: Option<&Path>, program: &str) -> Registration {
         Err(state) => return state,
     };
     let Some(entry) = entry_of(&doc) else { return Registration::Missing };
-    match registration_of(starts(entry, program), text_of(entry, "command")) {
+    match registration_of(starts(entry, program, data_dir), text_of(entry, "command")) {
         Registration::Current if turned_off(entry) => Registration::TurnedOff,
         state => state,
     }
@@ -105,9 +106,9 @@ fn settings_for_change(path: &Path) -> Result<(PathBuf, Option<Vec<u8>>, Documen
 
 /// Points labiia_quali's entry at `program`, turned on, keeping every other
 /// entry, setting and comment. `alreadyCurrent` when nothing had to change.
-pub fn register(path: &Path, program: &str) -> Result<&'static str, String> {
+pub fn register(path: &Path, program: &str, data_dir: Option<&str>) -> Result<&'static str, String> {
     let (path, original, mut doc) = settings_for_change(path)?;
-    if entry_of(&doc).is_some_and(|e| starts(e, program) && !turned_off(e)) {
+    if entry_of(&doc).is_some_and(|e| starts(e, program, data_dir) && !turned_off(e)) {
         return Ok("alreadyCurrent");
     }
     if doc.get(SERVERS).is_none() {
@@ -125,12 +126,24 @@ pub fn register(path: &Path, program: &str) -> Result<&'static str, String> {
     let entry = servers.get_mut(name).and_then(Item::as_table_like_mut).ok_or("badSettings")?;
     entry.insert("command", value(program));
     entry.insert("args", value(ARGS.iter().copied().collect::<Array>()));
+    // Only the data folder is labiia_quali's: other variables are the person's.
+    if let Some(dir) = data_dir {
+        if !entry.get("env").is_some_and(Item::is_table_like) {
+            entry.insert("env", value(InlineTable::new()));
+        }
+        entry.get_mut("env").and_then(Item::as_table_like_mut).ok_or("badSettings")?.insert(DATA_DIR_VAR, value(dir));
+    } else if let Some(env) = entry.get_mut("env").and_then(Item::as_table_like_mut) {
+        env.remove(DATA_DIR_VAR);
+        if env.is_empty() {
+            entry.remove("env");
+        }
+    }
     entry.remove("enabled");
     if !entry.contains_key("tool_timeout_sec") {
         entry.insert("tool_timeout_sec", Item::Value(Value::from(TOOL_TIMEOUT)));
     }
     replace_file(&path, original.as_deref(), &doc.to_string(), |bytes| {
-        parse(bytes).is_ok_and(|d| entry_of(&d).is_some_and(|e| starts(e, program) && !turned_off(e)))
+        parse(bytes).is_ok_and(|d| entry_of(&d).is_some_and(|e| starts(e, program, data_dir) && !turned_off(e)))
     })?;
     Ok("added")
 }
@@ -150,7 +163,7 @@ pub fn unregister(path: &Path) -> Result<&'static str, String> {
 #[tauri::command]
 pub async fn mcp_add_to_codex() -> Result<String, String> {
     let program = connector_program()?;
-    register(&config_file().ok_or("notInstalled")?, &program).map(str::to_string)
+    register(&config_file().ok_or("notInstalled")?, &program, connector_data_dir().as_deref()).map(str::to_string)
 }
 
 /// AI Assistance → ChatGPT and Codex → Remove.
@@ -184,9 +197,9 @@ trust_level = "trusted"
         let (d, file) = temp("config.toml");
         let me = program_in(&d.0);
         std::fs::write(&file, PERSONS_OWN).unwrap();
-        assert_eq!(registration(Some(&file), &me), Registration::Missing);
-        assert_eq!(register(&file, &me), Ok("added"));
-        assert_eq!(registration(Some(&file), &me), Registration::Current);
+        assert_eq!(registration(Some(&file), &me, None), Registration::Missing);
+        assert_eq!(register(&file, &me, None), Ok("added"));
+        assert_eq!(registration(Some(&file), &me, None), Registration::Current);
 
         let after = std::fs::read_to_string(&file).unwrap();
         let mut left = after.as_str();
@@ -202,7 +215,7 @@ trust_level = "trusted"
         assert_eq!(std::fs::read_to_string(with_suffix(&file, BACKUP_SUFFIX)).unwrap(), PERSONS_OWN);
         assert!(!with_suffix(&file, "labiia_quali-tmp").exists());
 
-        assert_eq!(register(&file, &me), Ok("alreadyCurrent"));
+        assert_eq!(register(&file, &me, None), Ok("alreadyCurrent"));
         assert_eq!(std::fs::read_to_string(&file).unwrap(), after);
 
         assert_eq!(unregister(&file), Ok("removed"));
@@ -215,13 +228,13 @@ trust_level = "trusted"
         let (d, file) = temp("config.toml");
         let me = program_in(&d.0);
         let nowhere = d.0.join("nada").join("config.toml");
-        assert_eq!(registration(None, &me), Registration::NotInstalled);
-        assert_eq!(registration(Some(&nowhere), &me), Registration::NotInstalled);
-        assert_eq!(register(&nowhere, &me), Err("notInstalled".into()));
+        assert_eq!(registration(None, &me, None), Registration::NotInstalled);
+        assert_eq!(registration(Some(&nowhere), &me, None), Registration::NotInstalled);
+        assert_eq!(register(&nowhere, &me, None), Err("notInstalled".into()));
         assert!(!nowhere.parent().unwrap().exists());
 
-        assert_eq!(registration(Some(&file), &me), Registration::Missing);
-        assert_eq!(register(&file, &me), Ok("added"));
+        assert_eq!(registration(Some(&file), &me, None), Registration::Missing);
+        assert_eq!(register(&file, &me, None), Ok("added"));
         let text = std::fs::read_to_string(&file).unwrap();
         assert!(text.trim_start().starts_with("[mcp_servers.labiia_quali]"), "{text}");
     }
@@ -232,8 +245,8 @@ trust_level = "trusted"
         let me = program_in(&d.0);
         for broken in ["model = ", "[mcp_servers", "mcp_servers = [\"lista\"]\n", "a = 1\na = 2\n"] {
             std::fs::write(&file, broken).unwrap();
-            assert_eq!(registration(Some(&file), &me), Registration::BadSettings, "{broken}");
-            assert_eq!(register(&file, &me), Err("badSettings".into()), "{broken}");
+            assert_eq!(registration(Some(&file), &me, None), Registration::BadSettings, "{broken}");
+            assert_eq!(register(&file, &me, None), Err("badSettings".into()), "{broken}");
             assert_eq!(unregister(&file), Err("badSettings".into()), "{broken}");
             assert_eq!(std::fs::read_to_string(&file).unwrap(), broken);
         }
@@ -246,28 +259,28 @@ trust_level = "trusted"
         let me = program_in(&d.0);
         let entry = |command: &str, more: &str| format!("[mcp_servers.labiia_quali]\ncommand = '{command}'\nargs = [\"--mcp\"]\n{more}");
         std::fs::write(&file, entry(r"C:\sumiu\labiia_quali.exe", "tool_timeout_sec = 300\ndefault_tools_approval_mode = \"prompt\"\n")).unwrap();
-        assert_eq!(registration(Some(&file), &me), Registration::ProgramMissing);
-        assert_eq!(register(&file, &me), Ok("added"));
-        assert_eq!(registration(Some(&file), &me), Registration::Current);
+        assert_eq!(registration(Some(&file), &me, None), Registration::ProgramMissing);
+        assert_eq!(register(&file, &me, None), Ok("added"));
+        assert_eq!(registration(Some(&file), &me, None), Registration::Current);
         let text = std::fs::read_to_string(&file).unwrap();
         assert!(text.contains("tool_timeout_sec = 300") && text.contains("default_tools_approval_mode = \"prompt\""), "{text}");
 
         let other = d.0.join("outra.exe");
         std::fs::write(&other, b"").unwrap();
         std::fs::write(&file, entry(&other.to_string_lossy(), "")).unwrap();
-        assert_eq!(registration(Some(&file), &me), Registration::OtherProgram);
+        assert_eq!(registration(Some(&file), &me, None), Registration::OtherProgram);
     }
 
     #[test]
     fn a_server_turned_off_in_chatgpt_says_so_and_connecting_turns_it_on() {
         let (d, file) = temp("config.toml");
         let me = program_in(&d.0);
-        register(&file, &me).unwrap();
+        register(&file, &me, None).unwrap();
         let off = std::fs::read_to_string(&file).unwrap() + "enabled = false\n";
         std::fs::write(&file, off).unwrap();
-        assert_eq!(registration(Some(&file), &me), Registration::TurnedOff);
-        assert_eq!(register(&file, &me), Ok("added"));
-        assert_eq!(registration(Some(&file), &me), Registration::Current);
+        assert_eq!(registration(Some(&file), &me, None), Registration::TurnedOff);
+        assert_eq!(register(&file, &me, None), Ok("added"));
+        assert_eq!(registration(Some(&file), &me, None), Registration::Current);
     }
 
     #[test]
@@ -275,10 +288,30 @@ trust_level = "trusted"
         let (d, file) = temp("config.toml");
         let me = program_in(&d.0);
         std::fs::write(&file, "mcp_servers = { outro = { command = \"npx\" } }\nmodel = \"m\"\n").unwrap();
-        assert_eq!(register(&file, &me), Ok("added"));
-        assert_eq!(registration(Some(&file), &me), Registration::Current);
+        assert_eq!(register(&file, &me, None), Ok("added"));
+        assert_eq!(registration(Some(&file), &me, None), Registration::Current);
         let doc: DocumentMut = std::fs::read_to_string(&file).unwrap().parse().unwrap();
         assert_eq!(doc["mcp_servers"]["outro"]["command"].as_str(), Some("npx"));
         assert_eq!(doc["model"].as_str(), Some("m"));
+    }
+
+    #[test]
+    fn a_copy_with_its_own_data_folder_says_where_it_is_and_keeps_other_variables() {
+        let (d, file) = temp("config.toml");
+        let me = program_in(&d.0);
+        let data = d.0.join("dados de teste").to_string_lossy().into_owned();
+        assert_eq!(register(&file, &me, Some(&data)), Ok("added"));
+        assert_eq!(registration(Some(&file), &me, Some(&data)), Registration::Current);
+        assert_eq!(registration(Some(&file), &me, None), Registration::OtherProgram);
+        assert_eq!(register(&file, &me, None), Ok("added"));
+        assert!(!std::fs::read_to_string(&file).unwrap().contains("env"));
+
+        std::fs::write(&file, "[mcp_servers.labiia_quali]\ncommand = 'x'\n[mcp_servers.labiia_quali.env]\nOUTRA = \"1\"\n").unwrap();
+        assert_eq!(register(&file, &me, Some(&data)), Ok("added"));
+        assert_eq!(registration(Some(&file), &me, Some(&data)), Registration::Current);
+        assert_eq!(register(&file, &me, None), Ok("added"));
+        let doc: DocumentMut = std::fs::read_to_string(&file).unwrap().parse().unwrap();
+        let env = doc["mcp_servers"]["labiia_quali"]["env"].as_table_like().unwrap();
+        assert_eq!(env.iter().map(|(k, _)| k).collect::<Vec<_>>(), ["OUTRA"]);
     }
 }

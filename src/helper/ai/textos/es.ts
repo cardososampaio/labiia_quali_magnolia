@@ -827,6 +827,8 @@ export const ES: Readonly<Record<string, string>> = {
   'Depois o programa classifica um piloto com o seu livro e devolve o resultado para você rever as definições.': 'Después el programa hace una prueba piloto de clasificación con tu libro y te devuelve el resultado para que revises las definiciones.',
   'AMOSTRA:\n\n{0}': 'MUESTRA:\n\n{0}',
   'resposta inválida': 'respuesta no válida',
+  'nenhuma categoria': 'ninguna categoría',
+  'texto que não cabe em nenhuma categoria não é forçado a uma: com essa resposta em pelo menos 2 das 3 rodadas, a unidade fica `sem_categoria` e não vira proposta;': 'un texto que no cabe en ninguna categoría no se fuerza a una: con esa respuesta en al menos 2 de las 3 rondas, la unidad queda como `sem_categoria` y no se convierte en propuesta;',
   'O programa classificou um piloto de {0} unidades com o seu livro (uma rodada por unidade):': 'El programa hizo una prueba piloto de clasificación con {0} unidades y tu libro (una ronda por unidad):',
   'Reveja as definições à luz do piloto: onde houve classificação duvidosa, resposta inválida ou categoria que ninguém usou, ajuste nomes, definições e exemplos, junte ou separe categorias. ': 'Revisa las definiciones a la luz de la prueba piloto: donde haya clasificaciones dudosas, respuestas no válidas o categorías que nadie usó, ajusta nombres, definiciones y ejemplos, y junta o separa categorías. ',
   'Grave de novo `{0}`, no mesmo formato e com {1} a {2} categorias, ': 'Guarda de nuevo `{0}`, en el mismo formato y con {1} a {2} categorías, ',

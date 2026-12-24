@@ -37,5 +37,8 @@ export async function importAnnotationsFor(
 export function reportAnnotations(total: AnnotationSummary): void {
   let message = total.found > 0 ? t('labiia.zotero.annotations.summary', { count: total.found }) : t('labiia.zotero.annotations.none')
   if (total.notFound > 0) message += '\n\n' + t('labiia.zotero.annotations.notFound', { count: total.notFound })
-  try { void window.api.showMessage(message, 'info') } catch { /* no window (tests) */ }
+  // A notice's first paragraph goes in the window's title bar, where a result
+  // reads as an error. A blank one keeps all the text in the middle; a space,
+  // because Windows shows the program's file name when the title is empty.
+  try { void window.api.showMessage(' \n\n' + message, 'info') } catch { /* no window (tests) */ }
 }

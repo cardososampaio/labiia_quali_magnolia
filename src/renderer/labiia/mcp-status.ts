@@ -1,19 +1,20 @@
 /**
  * What the program knows about its connection with AI apps on this computer
- * (src-tauri/src/labiia/mcp_setup.rs and mcp_codex.rs), and how the AI
+ * (src-tauri/src/labiia/mcp_setup.rs, mcp_codex.rs, mcp_antigravity.rs), and how the AI
  * Assistance tab says it. Kept apart from the panel so the rules can be
  * tested without drawing it.
  */
 
 export type Registration = 'notInstalled' | 'unreadable' | 'badSettings' | 'missing' | 'current' | 'otherProgram' | 'programMissing' | 'turnedOff'
 
-export type AiApp = 'claude' | 'codex'
-export const AI_APPS: readonly AiApp[] = ['claude', 'codex']
+export type AiApp = 'claude' | 'codex' | 'antigravity'
+export const AI_APPS: readonly AiApp[] = ['claude', 'codex', 'antigravity']
 
 /** The commands that add and remove labiia_quali in each app's settings. */
 export const COMMANDS: Record<AiApp, { add: string; remove: string }> = {
   claude: { add: 'mcp_add_to_claude_desktop', remove: 'mcp_remove_from_claude_desktop' },
-  codex: { add: 'mcp_add_to_codex', remove: 'mcp_remove_from_codex' }
+  codex: { add: 'mcp_add_to_codex', remove: 'mcp_remove_from_codex' },
+  antigravity: { add: 'mcp_add_to_antigravity', remove: 'mcp_remove_from_antigravity' }
 }
 
 export interface McpStatus {
@@ -25,6 +26,7 @@ export interface McpStatus {
   reachable: boolean
   claude: Registration
   codex: Registration
+  antigravity: Registration
   devBuild: boolean
   lastAppCall: string | null
 }
@@ -91,4 +93,4 @@ export function appRow(registration: Registration, enabled: boolean): AppRow {
 }
 
 /** The add and remove outcomes that have a message of their own. */
-export const OUTCOMES: ReadonlySet<string> = new Set(['added', 'alreadyCurrent', 'removed', 'notPresent', 'devBuild', 'notInstalled', 'badSettings', 'unreadableSettings', 'changedMeanwhile', 'verifyFailed', 'backupFailed', 'writeFailed'])
+export const OUTCOMES: ReadonlySet<string> = new Set(['added', 'alreadyCurrent', 'removed', 'notPresent', 'notInstalled', 'badSettings', 'unreadableSettings', 'changedMeanwhile', 'verifyFailed', 'backupFailed', 'writeFailed'])

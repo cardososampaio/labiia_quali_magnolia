@@ -43,7 +43,7 @@ export interface DeliveryCounts {
   codes: number
   notFound?: number
   counterEvidence?: number
-  skipped?: { alreadyCoded: number; noMajority: number; invalid: number }
+  skipped?: { alreadyCoded: number; noMajority: number; invalid: number; noCategory?: number }
 }
 
 const count = (v: unknown): number | undefined => (typeof v === 'number' && Number.isInteger(v) && v >= 0 ? v : undefined)
@@ -61,7 +61,7 @@ export function normalizeDelivery(v: unknown): DeliveryCounts | undefined {
   const s = o.skipped as Record<string, unknown> | undefined
   if (s && typeof s === 'object') {
     const [a, n, i] = [count(s.alreadyCoded), count(s.noMajority), count(s.invalid)]
-    if (a !== undefined && n !== undefined && i !== undefined) out.skipped = { alreadyCoded: a, noMajority: n, invalid: i }
+    if (a !== undefined && n !== undefined && i !== undefined) out.skipped = { alreadyCoded: a, noMajority: n, invalid: i, ...(count(s.noCategory) ? { noCategory: count(s.noCategory) } : {}) }
   }
   return out
 }

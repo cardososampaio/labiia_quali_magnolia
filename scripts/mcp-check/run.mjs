@@ -223,7 +223,7 @@ try {
   record('3. estado na tela Assistência de IA: cada etapa verificada', s?.listening && s?.sameFolder && s?.endpointFound && s?.reachable && !!s?.lastAppCall, { listening: s?.listening, sameFolder: s?.sameFolder, endpointFound: s?.endpointFound, reachable: s?.reachable, lastAppCall: !!s?.lastAppCall, claude: s?.claude, codex: s?.codex })
   await inWindow(`window.__TAURI_INTERNALS__.invoke('mcp_add_to_codex')`)
   const connected = (await status())?.codex
-  record('3. ChatGPT e Codex: uma cópia de teste diz por que não conecta', devBuild ? connected === 'missing' : connected === 'current', { codex: connected })
+  record('3. ChatGPT e Codex: a conexão é gravada', connected === 'current', { codex: connected })
   const saved = await inWindow(`window.__TAURI_INTERNALS__.invoke('ai_key_status')`).catch(() => null)
   record('3. nenhuma chave de serviço na pasta de teste', Array.isArray(saved) && saved.every((k) => k.saved === false), { estado: saved })
 

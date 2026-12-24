@@ -66,7 +66,7 @@ beforeEach(() => {
     'classificacoes.jsonl': rows([
       { unitId: 'U1', status: 'ok', categories: ['K1'] },
       { unitId: 'U2', status: 'ok', categories: ['K2'] },
-      { unitId: 'U3', status: 'ok', categories: [] },
+      { unitId: 'U3', status: 'sem_categoria', categories: [] },
       { unitId: 'U4', status: 'sem_maioria', categories: [] }
     ])
   }

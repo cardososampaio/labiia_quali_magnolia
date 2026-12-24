@@ -224,7 +224,7 @@
     await sleep(500)
   })
   await step('ai assistance', async () => {
-    // What a reader sees the first time: both apps installed, none connected.
+    // What a reader sees the first time: every app installed, none connected.
     // Asked for real, it would show the connections of whoever took the
     // pictures, and a development build offers no Connect button.
     // Tauri's own `invoke` cannot be replaced, but its answers come by fetch.
@@ -232,7 +232,7 @@
     window.fetch = async (url, ...rest) => {
       const answer = await real(url, ...rest)
       if (!String(url).includes('mcp_status')) return answer
-      const state = { ...(await answer.json()), claude: 'missing', codex: 'missing', devBuild: false }
+      const state = { ...(await answer.json()), claude: 'missing', codex: 'missing', antigravity: 'missing', devBuild: false }
       return new Response(JSON.stringify(state), { status: answer.status, headers: answer.headers })
     }
     try {

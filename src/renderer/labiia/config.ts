@@ -23,6 +23,9 @@ export function manualUrl(language: string): string {
 /** The Pix key that receives contributions to labiia_quali. */
 export const PIX_KEY = 'cardososampaio@gmail.com'
 
+/** Who receives them, named on the screen in place of the key. */
+export const PIX_RECIPIENT = 'Rafael Cardoso Sampaio (UFPE)'
+
 export const PRODUCT_NAME = 'labiia_quali'
 
 /** The language of preferences saved without one: until 0.4 the program

@@ -10,7 +10,7 @@ import en from '../../src/renderer/locales/en.json'
 
 const text = (key: string): unknown => key.split('.').reduce<unknown>((o, k) => (o as Record<string, unknown> | undefined)?.[k], en.labiia.mcp)
 const ALL: Registration[] = ['notInstalled', 'unreadable', 'badSettings', 'missing', 'current', 'otherProgram', 'programMissing', 'turnedOff']
-const status: McpStatus = { enabled: true, listening: true, listenError: null, sameFolder: true, endpointFound: true, reachable: true, claude: 'current', codex: 'missing', devBuild: false, lastAppCall: null }
+const status: McpStatus = { enabled: true, listening: true, listenError: null, sameFolder: true, endpointFound: true, reachable: true, claude: 'current', codex: 'missing', antigravity: 'missing', devBuild: false, lastAppCall: null }
 
 describe("an app's line", () => {
   it('is connected only with AI apps allowed too', () => {

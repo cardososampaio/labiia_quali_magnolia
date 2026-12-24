@@ -6,6 +6,9 @@ As novidades do Magnolia, em que o labiia_quali se baseia, estão em
 ## 0.5.1 (em preparação)
 
 ### Novidades
+- **Antigravity**, do Google, conecta-se ao labiia_quali com um clique, na
+  Assistência de IA, como o Claude Desktop, o ChatGPT e o Codex. As outras
+  conexões da pessoa no Antigravity não mudam.
 - **Casos e falantes:** o programa reconhece quem fala em entrevistas e grupos
   focais (ao importar, pelo menu do documento e depois de importar uma
   transcrição), e cada pessoa vira um caso, com papel e características. Há o
@@ -92,6 +95,10 @@ As novidades do Magnolia, em que o labiia_quali se baseia, estão em
   busca, de dicionários que acompanham o programa. Nada entra sem ser marcado.
 
 ### Correções
+- **Análise de conteúdo com IA:** um texto que não cabe em nenhuma categoria
+  fica sem categoria, em vez de ser forçado a uma ou de repetir o pedido muitas
+  vezes. Os resultados contam esses textos. Quando faltam respostas de um lote,
+  só os textos que faltaram são pedidos de novo.
 - **Histórico dos códigos e Preparar corpus:** em projetos cujo arquivo não diz
   quem o criou nem quando, como alguns vindos de outros programas, salvar
   apagava os dois. Agora são mantidos.

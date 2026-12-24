@@ -18,6 +18,10 @@ use std::sync::Mutex;
 /// The arguments that start the connector.
 pub(super) const ARGS: [&str; 1] = ["--mcp"];
 
+/// Where a copy started with its own data folder keeps its address: the
+/// connector, started by the AI app, only finds it if the entry says so.
+pub(super) const DATA_DIR_VAR: &str = "LABIIA_DATA_DIR";
+
 /// The copy of an AI app's settings kept before labiia_quali changes them,
 /// beside the file.
 pub(super) const BACKUP_SUFFIX: &str = "before-labiia_quali";
@@ -61,17 +65,26 @@ pub(super) fn same_program(a: &str, b: &str) -> bool {
     if cfg!(windows) { norm(a).eq_ignore_ascii_case(&norm(b)) } else { a == b }
 }
 
-fn entry_of(config: &Value) -> Option<&Value> {
+/// Whether an entry reaches the data folder in use: none for the usual one.
+/// An entry with another folder would look for the program in the wrong place.
+pub(super) fn same_data_dir(entry: Option<&str>, in_use: Option<&str>) -> bool {
+    match (entry, in_use) {
+        (Some(a), Some(b)) => same_program(a, b),
+        (a, b) => a.is_none() && b.is_none(),
+    }
+}
+
+pub(super) fn entry_of(config: &Value) -> Option<&Value> {
     config.get("mcpServers")?.get(crate::labiia::MCP_SERVER_NAME)
 }
 
-fn starts(entry: &Value, program: &str) -> bool {
+pub(super) fn starts(entry: &Value, program: &str, data_dir: Option<&str>) -> bool {
     let args_ok = entry["args"].as_array().is_some_and(|a| a.len() == ARGS.len() && a.iter().zip(ARGS).all(|(x, y)| x == y));
-    args_ok && entry["command"].as_str().is_some_and(|c| same_program(c, program))
+    args_ok && same_data_dir(entry["env"][DATA_DIR_VAR].as_str(), data_dir) && entry["command"].as_str().is_some_and(|c| same_program(c, program))
 }
 
 /// Reads the settings. `Ok(None)` when the file does not exist yet.
-fn read_settings(path: &Path) -> Result<Option<(Vec<u8>, Value)>, Registration> {
+pub(super) fn read_settings(path: &Path) -> Result<Option<(Vec<u8>, Value)>, Registration> {
     match std::fs::read(path) {
         Ok(bytes) => parse(&bytes).map(|v| Some((bytes, v))),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
@@ -91,7 +104,7 @@ fn parse(bytes: &[u8]) -> Result<Value, Registration> {
 
 /// What the settings at `path` (Claude Desktop's, if it has a folder) say
 /// about the connector of `program`.
-pub fn registration(path: Option<&Path>, program: &str) -> Registration {
+pub fn registration(path: Option<&Path>, program: &str, data_dir: Option<&str>) -> Registration {
     let Some(path) = path.filter(|p| p.parent().is_some_and(Path::is_dir)) else { return Registration::NotInstalled };
     let config = match read_settings(path) {
         Ok(Some((_, v))) => v,
@@ -99,7 +112,7 @@ pub fn registration(path: Option<&Path>, program: &str) -> Registration {
         Err(state) => return state,
     };
     let Some(entry) = entry_of(&config).filter(|e| e.is_object()) else { return Registration::Missing };
-    registration_of(starts(entry, program), entry["command"].as_str())
+    registration_of(starts(entry, program, data_dir), entry["command"].as_str())
 }
 
 pub(super) fn with_suffix(path: &Path, suffix: &str) -> PathBuf {
@@ -109,7 +122,7 @@ pub(super) fn with_suffix(path: &Path, suffix: &str) -> PathBuf {
     path.with_file_name(name)
 }
 
-fn replace_settings(path: &Path, original: Option<&[u8]>, config: &Value, holds: impl Fn(&Value) -> bool) -> Result<(), String> {
+pub(super) fn replace_settings(path: &Path, original: Option<&[u8]>, config: &Value, holds: impl Fn(&Value) -> bool) -> Result<(), String> {
     let text = serde_json::to_string_pretty(config).map_err(|_| "writeFailed".to_string())?;
     replace_file(path, original, &text, |bytes| parse(bytes).is_ok_and(|v| holds(&v)))
 }
@@ -184,7 +197,7 @@ pub(super) fn replace_file(path: &Path, original: Option<&[u8]>, text: &str, hol
     }
 }
 
-fn settings_for_change(path: &Path) -> Result<(Option<Vec<u8>>, Value), String> {
+pub(super) fn settings_for_change(path: &Path) -> Result<(Option<Vec<u8>>, Value), String> {
     if !path.parent().is_some_and(Path::is_dir) {
         return Err("notInstalled".into());
     }
@@ -196,18 +209,27 @@ fn settings_for_change(path: &Path) -> Result<(Option<Vec<u8>>, Value), String> 
     }
 }
 
+/// labiia_quali's entry in an AI app's settings.
+pub fn entry(program: &str, data_dir: Option<&str>) -> Value {
+    let mut entry = json!({ "command": program, "args": ARGS });
+    if let Some(dir) = data_dir {
+        entry["env"] = json!({ (DATA_DIR_VAR): dir });
+    }
+    entry
+}
+
 /// Points labiia_quali's entry in the settings at `program`, keeping every
 /// other entry and setting. `alreadyCurrent` when nothing had to change.
-pub fn register(path: &Path, program: &str) -> Result<&'static str, String> {
+pub fn register(path: &Path, program: &str, data_dir: Option<&str>) -> Result<&'static str, String> {
     let (original, mut config) = settings_for_change(path)?;
-    if entry_of(&config).is_some_and(|e| starts(e, program)) {
+    if entry_of(&config).is_some_and(|e| starts(e, program, data_dir)) {
         return Ok("alreadyCurrent");
     }
     if config.get("mcpServers").is_none() {
         config["mcpServers"] = json!({});
     }
-    config["mcpServers"][crate::labiia::MCP_SERVER_NAME] = json!({ "command": program, "args": ARGS });
-    replace_settings(path, original.as_deref(), &config, |v| entry_of(v).is_some_and(|e| starts(e, program)))?;
+    config["mcpServers"][crate::labiia::MCP_SERVER_NAME] = entry(program, data_dir);
+    replace_settings(path, original.as_deref(), &config, |v| entry_of(v).is_some_and(|e| starts(e, program, data_dir)))?;
     Ok("added")
 }
 
@@ -286,11 +308,13 @@ pub struct McpStatus {
     pub claude: Registration,
     /// The settings ChatGPT for desktop and Codex share.
     pub codex: Registration,
+    /// Google Antigravity's settings.
+    pub antigravity: Registration,
     pub dev_build: bool,
     pub last_app_call: Option<String>,
 }
 
-pub fn status(listening: bool, app_dir: &Path, connector_dir: Option<&Path>, claude: Registration, codex: Registration) -> McpStatus {
+pub fn status(listening: bool, app_dir: &Path, connector_dir: Option<&Path>, claude: Registration, codex: Registration, antigravity: Registration) -> McpStatus {
     let enabled = crate::storage::load_preferences().get("aiAppsEnabled") == Some(&Value::Bool(true));
     let same_folder = connector_dir.is_some_and(|d| d == app_dir);
     let port = connector_dir.and_then(endpoint_port);
@@ -304,26 +328,44 @@ pub fn status(listening: bool, app_dir: &Path, connector_dir: Option<&Path>, cla
         reachable: port.is_some_and(answers),
         claude,
         codex,
+        antigravity,
         dev_build: cfg!(debug_assertions),
         last_app_call: s.last_app_call.clone(),
     }
 }
 
-/// This program, to put in an AI app's settings. A development build does
-/// not register itself: its program is replaced or removed with each build,
-/// and an entry pointing at it leaves the app unable to start the connector
-/// once it is gone.
-pub(super) fn connector_program() -> Result<String, String> {
-    if cfg!(debug_assertions) {
-        return Err("devBuild".into());
+/// The path of `path` as every program on the computer sees it. A
+/// development copy started by another app may be in a folder Windows
+/// redirects for that app alone, which an AI app would not find.
+fn real_path(path: &Path) -> String {
+    let real = std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
+    let text = real.to_string_lossy();
+    match text.strip_prefix(r"\\?\") {
+        Some(plain) if !plain.starts_with("UNC") => plain.to_string(),
+        _ => text.into_owned(),
     }
-    crate::mcp::connector_command()
+}
+
+/// This program, to put in an AI app's settings.
+pub(super) fn connector_program() -> Result<String, String> {
+    let program = crate::mcp::connector_command()?;
+    Ok(if cfg!(debug_assertions) { real_path(Path::new(&program)) } else { program })
+}
+
+/// The data folder to put beside it, when this copy has its own.
+pub(super) fn connector_data_dir() -> Option<String> {
+    crate::labiia::data_dir_override().map(|d| real_path(&d))
+}
+
+/// labiia_quali's entry, for the person to copy into another app's settings.
+pub fn connector_entry() -> Result<Value, String> {
+    Ok(entry(&connector_program()?, connector_data_dir().as_deref()))
 }
 
 /// AI Assistance → Claude Desktop → Connect.
 pub fn add_to_claude_desktop() -> Result<&'static str, String> {
     let program = connector_program()?;
-    register(&crate::mcp::claude_desktop_config().ok_or("notInstalled")?, &program)
+    register(&crate::mcp::claude_desktop_config().ok_or("notInstalled")?, &program, connector_data_dir().as_deref())
 }
 
 /// AI Assistance → Claude Desktop → Remove: takes out only labiia_quali's entry.
@@ -338,14 +380,16 @@ pub async fn mcp_remove_from_claude_desktop() -> Result<String, String> {
 #[tauri::command]
 pub async fn mcp_status() -> Result<McpStatus, String> {
     let claude = crate::mcp::claude_desktop_config();
-    let program = crate::mcp::connector_command().unwrap_or_default();
+    let program = connector_program().unwrap_or_default();
+    let data_dir = connector_data_dir();
     let connector_dir = crate::mcp::data_dir();
     Ok(status(
         crate::mcp::is_listening(),
         crate::storage::user_data_dir(),
         connector_dir.as_deref(),
-        registration(claude.as_deref(), &program),
-        super::mcp_codex::registration(super::mcp_codex::config_file().as_deref(), &program),
+        registration(claude.as_deref(), &program, data_dir.as_deref()),
+        super::mcp_codex::registration(super::mcp_codex::config_file().as_deref(), &program, data_dir.as_deref()),
+        super::mcp_antigravity::current(&program, data_dir.as_deref()),
     ))
 }
 
@@ -479,25 +523,25 @@ mod tests {
     fn an_entry_for_a_program_that_is_gone_is_told_apart_from_one_that_works() {
         let (d, file) = temp();
         let me = program_in(&d.0);
-        assert_eq!(registration(None, &me), Registration::NotInstalled);
-        assert_eq!(registration(Some(&d.0.join("nada").join("x.json")), &me), Registration::NotInstalled);
-        assert_eq!(registration(Some(&file), &me), Registration::Missing);
+        assert_eq!(registration(None, &me, None), Registration::NotInstalled);
+        assert_eq!(registration(Some(&d.0.join("nada").join("x.json")), &me, None), Registration::NotInstalled);
+        assert_eq!(registration(Some(&file), &me, None), Registration::Missing);
 
         let gone = d.0.join("target-live").join("debug").join("magnolia.exe");
         std::fs::write(&file, json!({ "mcpServers": { "labiia_quali": { "command": gone, "args": ["--mcp"] } } }).to_string()).unwrap();
-        assert_eq!(registration(Some(&file), &me), Registration::ProgramMissing);
+        assert_eq!(registration(Some(&file), &me, None), Registration::ProgramMissing);
 
         let other = d.0.join("outra.exe");
         std::fs::write(&other, b"").unwrap();
         std::fs::write(&file, json!({ "mcpServers": { "labiia_quali": { "command": other, "args": ["--mcp"] } } }).to_string()).unwrap();
-        assert_eq!(registration(Some(&file), &me), Registration::OtherProgram);
+        assert_eq!(registration(Some(&file), &me, None), Registration::OtherProgram);
 
         // Magnolia's own entry is not labiia_quali's.
         std::fs::write(&file, json!({ "mcpServers": { "magnolia": { "command": me, "args": ["--mcp"] } } }).to_string()).unwrap();
-        assert_eq!(registration(Some(&file), &me), Registration::Missing);
+        assert_eq!(registration(Some(&file), &me, None), Registration::Missing);
 
         std::fs::write(&file, "{ not json").unwrap();
-        assert_eq!(registration(Some(&file), &me), Registration::BadSettings);
+        assert_eq!(registration(Some(&file), &me, None), Registration::BadSettings);
     }
 
     #[test]
@@ -505,8 +549,8 @@ mod tests {
         let (d, file) = temp();
         let before = br#"{"other":true}"#;
         std::fs::write(&file, before).unwrap();
-        register(&file, &program_in(&d.0)).unwrap();
-        register(&file, "another-install").unwrap();
+        register(&file, &program_in(&d.0), None).unwrap();
+        register(&file, "another-install", None).unwrap();
         unregister(&file).unwrap();
         assert_eq!(std::fs::read(with_suffix(&file, BACKUP_SUFFIX)).unwrap(), before);
     }
@@ -525,7 +569,7 @@ mod tests {
   "alfa": { "b": 2, "a": 1 }
 }"#;
         std::fs::write(&file, before).unwrap();
-        assert_eq!(register(&file, &me), Ok("added"));
+        assert_eq!(register(&file, &me, None), Ok("added"));
         let after: Value = serde_json::from_str(&std::fs::read_to_string(&file).unwrap()).unwrap();
         let old: Value = serde_json::from_str(before).unwrap();
         assert_eq!(after.as_object().unwrap().keys().collect::<Vec<_>>(), vec!["zeta", "mcpServers", "alfa"]);
@@ -534,7 +578,7 @@ mod tests {
         assert_eq!(after["mcpServers"]["magnolia"], old["mcpServers"]["magnolia"]);
         assert_eq!(after["mcpServers"]["labiia_quali"], json!({ "command": me, "args": ["--mcp"] }));
         assert_eq!(std::fs::read_to_string(with_suffix(&file, BACKUP_SUFFIX)).unwrap(), before);
-        assert_eq!(registration(Some(&file), &me), Registration::Current);
+        assert_eq!(registration(Some(&file), &me, None), Registration::Current);
         assert!(!with_suffix(&file, "labiia_quali-tmp").exists());
     }
 
@@ -544,7 +588,7 @@ mod tests {
         let me = program_in(&d.0);
         let text = format!("{{\"mcpServers\":{{\"labiia_quali\":{{\"command\":{},\"args\":[\"--mcp\"]}}}}}}", json!(me));
         std::fs::write(&file, &text).unwrap();
-        assert_eq!(register(&file, &me), Ok("alreadyCurrent"));
+        assert_eq!(register(&file, &me, None), Ok("alreadyCurrent"));
         assert_eq!(std::fs::read_to_string(&file).unwrap(), text);
         assert!(!with_suffix(&file, BACKUP_SUFFIX).exists());
     }
@@ -555,19 +599,36 @@ mod tests {
         let me = program_in(&d.0);
         for broken in ["{ \"mcpServers\": ", "[1, 2]", "{\"mcpServers\": [\"não é objeto\"]}"] {
             std::fs::write(&file, broken).unwrap();
-            assert_eq!(register(&file, &me), Err("badSettings".to_string()));
+            assert_eq!(register(&file, &me, None), Err("badSettings".to_string()));
             assert_eq!(unregister(&file), Err("badSettings".to_string()));
             assert_eq!(std::fs::read_to_string(&file).unwrap(), broken);
         }
         assert!(!with_suffix(&file, BACKUP_SUFFIX).exists());
-        assert_eq!(register(&d.0.join("sem-pasta").join("c.json"), &me), Err("notInstalled".to_string()));
+        assert_eq!(register(&d.0.join("sem-pasta").join("c.json"), &me, None), Err("notInstalled".to_string()));
+    }
+
+    #[test]
+    fn a_copy_with_its_own_data_folder_says_where_it_is() {
+        let (d, file) = temp();
+        let me = program_in(&d.0);
+        let data = d.0.join("dados de teste").to_string_lossy().into_owned();
+        assert_eq!(register(&file, &me, Some(&data)), Ok("added"));
+        let v: Value = serde_json::from_str(&std::fs::read_to_string(&file).unwrap()).unwrap();
+        assert_eq!(v["mcpServers"]["labiia_quali"], json!({ "command": me, "args": ["--mcp"], "env": { "LABIIA_DATA_DIR": data } }));
+        assert_eq!(registration(Some(&file), &me, Some(&data)), Registration::Current);
+        // Without a folder of its own, the program is not looked for in the
+        // test data, and connecting takes that folder out.
+        assert_eq!(registration(Some(&file), &me, None), Registration::OtherProgram);
+        assert_eq!(register(&file, &me, None), Ok("added"));
+        let v: Value = serde_json::from_str(&std::fs::read_to_string(&file).unwrap()).unwrap();
+        assert_eq!(v["mcpServers"]["labiia_quali"], json!({ "command": me, "args": ["--mcp"] }));
     }
 
     #[test]
     fn a_missing_file_gets_only_labiia_quali() {
         let (d, file) = temp();
         let me = program_in(&d.0);
-        assert_eq!(register(&file, &me), Ok("added"));
+        assert_eq!(register(&file, &me, None), Ok("added"));
         let v: Value = serde_json::from_str(&std::fs::read_to_string(&file).unwrap()).unwrap();
         assert_eq!(v, json!({ "mcpServers": { "labiia_quali": { "command": me, "args": ["--mcp"] } } }));
     }
@@ -577,7 +638,7 @@ mod tests {
         let (d, file) = temp();
         let me = program_in(&d.0);
         std::fs::write(&file, json!({ "mcpServers": { "magnolia": { "command": "m.exe", "args": ["--mcp"] } } }).to_string()).unwrap();
-        register(&file, &me).unwrap();
+        register(&file, &me, None).unwrap();
         // Another app adds its own entry after labiia_quali's.
         let mut v: Value = serde_json::from_str(&std::fs::read_to_string(&file).unwrap()).unwrap();
         v["mcpServers"]["depois"] = json!({ "command": "d.exe" });

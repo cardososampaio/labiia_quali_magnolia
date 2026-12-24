@@ -1,11 +1,12 @@
 /**
  * Preferences → Support labiia_quali: contributions arrive by Pix, so the
- * panel shows the key and copies it for the person to paste in their bank's
- * app. There is no payment link: a Pix is always made from the bank's app.
+ * panel copies the key for the person to paste in their bank's app. The key
+ * is an email address: the screen names who receives, and the address only
+ * leaves with the Copy button (or beside it, if the copy fails). There is no payment link: a Pix is always made from the bank's app.
  */
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { PIX_KEY } from './config'
+import { PIX_KEY, PIX_RECIPIENT } from './config'
 
 export function SupportPanel() {
   const { t } = useTranslation()
@@ -16,7 +17,7 @@ export function SupportPanel() {
       await navigator.clipboard.writeText(PIX_KEY)
       setNote(t('labiia.support.copied'))
     } catch {
-      setNote(t('labiia.support.copyFailed'))
+      setNote(t('labiia.support.copyFailed', { key: PIX_KEY }))
     }
   }
 
@@ -37,7 +38,7 @@ export function SupportPanel() {
         }}
       >
         <p style={{ margin: '0 0 10px', fontSize: 14, fontWeight: 600, color: 'var(--text-primary)', userSelect: 'text' }}>
-          {t('labiia.support.call', { key: PIX_KEY })}
+          {t('labiia.support.call', { name: PIX_RECIPIENT })}
         </p>
         <button onClick={() => void copy()}>{t('labiia.support.copy')}</button>
         <span role="status" style={{ marginInlineStart: 10, fontSize: 12, color: 'var(--text-secondary)' }}>{note}</span>

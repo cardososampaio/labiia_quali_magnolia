@@ -10,6 +10,8 @@ INSTRUCTIONS: classify each text you receive according to the category book belo
 
 {{REGRA}}
 
+If no category fits a text, do not force it into one: in "categorias", return the empty list ([]).
+
 CATEGORIES:
 {{CATEGORIAS}}
 

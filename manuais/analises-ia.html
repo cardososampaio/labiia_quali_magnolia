@@ -155,7 +155,7 @@
       <p>Quando termina, a análise deixa na pasta <code>saida</code> o relatório final (<code>06-relatorio-final.md</code>) e o dossiê de auditoria (<code>07-dossie-de-auditoria.md</code>), além do registro das evidências e da verificação de cada citação contra o texto dos documentos.</p>
 
       <h2 id="conteudo">Análise de conteúdo</h2>
-      <p>A <span class="botao-ui f-analises">Análise de conteúdo</span> classifica o material <strong>parágrafo por parágrafo</strong> num livro de categorias. Cada parágrafo é classificado <strong>três vezes</strong>, em chamadas independentes, e a categoria escolhida pela <strong>maioria</strong> (pelo menos duas das três) vira uma proposta de codificação. Quando as três respostas discordam, o parágrafo fica sem maioria e não vira proposta. O pedido feito ao modelo foi adaptado do pacote acR, de Anderson Henrique.</p>
+      <p>A <span class="botao-ui f-analises">Análise de conteúdo</span> classifica o material <strong>parágrafo por parágrafo</strong> num livro de categorias. Cada parágrafo é classificado <strong>três vezes</strong>, em chamadas independentes, e a categoria escolhida pela <strong>maioria</strong> (pelo menos duas das três) vira uma proposta de codificação. Quando as três respostas discordam, o parágrafo fica sem maioria e não vira proposta. Um parágrafo que não cabe em nenhuma categoria não é forçado a uma: ele fica sem categoria e também não vira proposta. O pedido feito ao modelo foi adaptado do pacote acR, de Anderson Henrique.</p>
 
       <h3>O que conta como parágrafo</h3>
       <ul>
@@ -284,7 +284,7 @@
       </ul>
 
       <h3>Propostas da Análise de conteúdo</h3>
-      <p>As propostas da análise de conteúdo vão <strong>sozinhas</strong> para a Assistência de IA quando a análise termina, se o projeto em que ela começou estiver aberto; senão, na próxima vez que ele for aberto. Cada parágrafo classificado vira uma proposta de codificação, com a justificativa do modelo e a confiança (a parte das três rodadas que concordou). A tela de Resultados conta o que ficou de fora: parágrafos que já tinham o código, unidades sem maioria e unidades com resposta inválida.</p>
+      <p>As propostas da análise de conteúdo vão <strong>sozinhas</strong> para a Assistência de IA quando a análise termina, se o projeto em que ela começou estiver aberto; senão, na próxima vez que ele for aberto. Cada parágrafo classificado vira uma proposta de codificação, com a justificativa do modelo e a confiança (a parte das três rodadas que concordou). A tela de Resultados conta o que ficou de fora: parágrafos que já tinham o código, unidades que não cabem em nenhuma categoria, unidades sem maioria e unidades com resposta inválida.</p>
       <p>A análise feita com o livro de códigos do projeto também pode ser comparada com a codificação da equipe. Veja <a href="equipe.html#ia-codificadora">A IA como mais um codificador</a>.</p>
 
       <h2 id="privacidade">Privacidade</h2>

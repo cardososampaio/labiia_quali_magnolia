@@ -286,6 +286,15 @@ describe('content analysis vote', () => {
     expect(vote([['K1'], ['K2'], ['K3']], true)).toMatchObject({ categories: [], status: 'sem_maioria' })
   })
 
+  it('no category in two runs is an answer of its own, not a missing majority', () => {
+    expect(vote([[], [], ['K1']], false)).toEqual({ categories: [], confidence: 0.67, status: 'sem_categoria' })
+    expect(vote([[], [], []], true)).toEqual({ categories: [], confidence: 1, status: 'sem_categoria' })
+    expect(vote([['K1'], [], ['K1']], false)).toEqual({ categories: ['K1'], confidence: 0.67, status: 'ok' })
+    expect(vote([['K1'], [], ['K2']], false)).toMatchObject({ categories: [], status: 'sem_maioria' })
+    // A run that failed does not count as "no category".
+    expect(vote([[], null, null], false)).toMatchObject({ status: 'resposta_invalida' })
+  })
+
   it('fewer than two valid runs is resposta_invalida', async () => {
     expect(vote([['K1'], null, null], false)).toMatchObject({ categories: [], status: 'resposta_invalida' })
     expect(vote([['K1'], null, ['K1']], false)).toEqual({ categories: ['K1'], confidence: 0.67, status: 'ok' })
@@ -329,7 +338,17 @@ describe('content analysis run', () => {
     expect(requests.filter((r) => runOf(r) === 2)).toHaveLength(3)
   })
 
-  it('an invalid batch is retried twice and then split per unit', async () => {
+  it('texts that fit no category cost no extra call and say so in the results', async () => {
+    const spec = prepare(acSpec(), [para(1), para(2), para(3)])
+    const requests = respond((_req, ids) => answer(ids.map((id) => [id, id === 'U2' ? [] : ['K1']])))
+    await classifyRun(spec, hooks())
+    expect(requests).toHaveLength(3)
+    expect(results()[1]).toMatchObject({ unitId: 'U2', categories: [], confidence: 1, reasoning: 'porque U2', status: 'sem_categoria' })
+    expect(files.get('classificacoes.csv')!.split('\n')[2]).toMatch(/,,1\.00,porque U2,sem_categoria$/)
+    expect(files.get('relatorio.md')).toMatch(/\| sem_categoria \| 1 \|/)
+  })
+
+  it('answers already given are kept: only the missing units are asked again', async () => {
     const spec = prepare(acSpec(), [para(1), para(2), para(3)])
     const requests = respond((req, ids) => {
       // The first run's batch answer always leaves one unit out.
@@ -338,14 +357,25 @@ describe('content analysis run', () => {
     })
     await classifyRun(spec, hooks())
     const first = requests.filter((r) => runOf(r) === 1)
-    expect(first.map((r) => idsOf(r).length)).toEqual([3, 3, 3, 1, 1, 1])
-    expect(first.slice(3).map((r) => idsOf(r)[0])).toEqual(['U1', 'U2', 'U3'])
+    expect(first.map((r) => idsOf(r).length)).toEqual([3, 1])
+    expect(idsOf(first[1]!)).toEqual(['U1'])
     expect(requests.filter((r) => runOf(r) !== 1)).toHaveLength(2)
     expect(results().map((r) => [r.unitId, r.status, r.confidence])).toEqual([
       ['U1', 'ok', 1],
       ['U2', 'ok', 1],
       ['U3', 'ok', 1]
     ])
+  })
+
+  it('units still missing after two more tries are asked one per call', async () => {
+    const spec = prepare(acSpec(), [para(1), para(2), para(3)])
+    const requests = respond((req, ids) => {
+      if (runOf(req) === 1 && ids.length > 1) return answer(ids.filter((id) => id === 'U3').map((id) => [id, ['K1']]))
+      return answer(ids.map((id) => [id, ['K1']]))
+    })
+    await classifyRun(spec, hooks())
+    expect(requests.filter((r) => runOf(r) === 1).map((r) => idsOf(r))).toEqual([['U1', 'U2', 'U3'], ['U1', 'U2'], ['U1', 'U2'], ['U1'], ['U2']])
+    expect(results().every((r) => r.status === 'ok' && r.confidence === 1)).toBe(true)
   })
 
   it('each batch is appended to the jsonl and resume starts at the next batch', async () => {

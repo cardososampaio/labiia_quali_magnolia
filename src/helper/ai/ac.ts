@@ -14,9 +14,11 @@
  *    system prompt's categories slot is filled with it.
  * 3. Classification in batches of up to `batch` units; a unit taken as a
  *    whole document goes alone in its call. Each batch gets `k` independent
- *    calls, each one a new conversation without tools. An invalid answer is
- *    asked again twice; still invalid, the batch's units are asked one per
- *    call. A unit's categories come from `vote`.
+ *    calls, each one a new conversation without tools. Units without a valid
+ *    answer are asked again twice, without the ones already answered; still
+ *    invalid, they are asked one per call. A unit's categories come from
+ *    `vote`. No category is an answer too: a text the codebook does not cover
+ *    is neither forced into it nor asked again.
  * 4. Each finished batch adds its lines to `classificacoes.jsonl` and the
  *    state records the next batch: a resumed run never repeats a batch.
  * 5. At the end the program, not the model, writes `classificacoes.csv`,
@@ -74,7 +76,7 @@ export interface AcRunSpec {
   question: string
 }
 
-export type UnitStatus = 'ok' | 'sem_maioria' | 'resposta_invalida' | 'estouro_contexto' | 'limite_taxa' | 'timeout' | 'erro_servidor'
+export type UnitStatus = 'ok' | 'sem_categoria' | 'sem_maioria' | 'resposta_invalida' | 'estouro_contexto' | 'limite_taxa' | 'timeout' | 'erro_servidor'
 
 export interface UnitResult {
   unitId: string
@@ -152,6 +154,7 @@ export const ACR_COMMIT = '46f6bf9bfc1cfd28a828b9a4279160cfa0e26576'
 /** What this program does differently from acR, stated in every report. */
 export const acDifferences = (): string[] => [
   tx('categoria final por maioria de 3 rodadas independentes; sem maioria (1-1-1), a unidade fica `sem_maioria` e não vira proposta;'),
+  tx('texto que não cabe em nenhuma categoria não é forçado a uma: com essa resposta em pelo menos 2 das 3 rodadas, a unidade fica `sem_categoria` e não vira proposta;'),
   tx('categorias múltiplas: fica a categoria que aparece em pelo menos 2 das 3 rodadas (regra nossa);'),
   tx('lotes de até 20 parágrafos por chamada;'),
   tx('sem temperatura; a variação vem de chamadas independentes;'),
@@ -159,7 +162,7 @@ export const acDifferences = (): string[] => [
   tx('o peso não é usado (todas as categorias com peso 1).')
 ]
 
-const STATUSES: UnitStatus[] = ['ok', 'sem_maioria', 'resposta_invalida', 'estouro_contexto', 'limite_taxa', 'timeout', 'erro_servidor']
+const STATUSES: UnitStatus[] = ['ok', 'sem_categoria', 'sem_maioria', 'resposta_invalida', 'estouro_contexto', 'limite_taxa', 'timeout', 'erro_servidor']
 
 // ---------------------------------------------------------------- the spec
 
@@ -193,6 +196,8 @@ const round2 = (x: number): number => Math.round(x * 100) / 100
  * The categories of one unit from its runs (`null`: a run with no valid
  * answer, which does not vote).
  * - Fewer than 2 valid runs: `resposta_invalida`.
+ * - No category in at least 2 runs: `sem_categoria`, with confidence votes ÷
+ *   runs.
  * - One category: 2 or 3 equal votes win, with confidence votes ÷ runs;
  *   all different is `sem_maioria`, without a category.
  * - Several categories: every category in at least 2 runs stays; the
@@ -202,10 +207,12 @@ const round2 = (x: number): number => Math.round(x * 100) / 100
 export function vote(
   runs: (string[] | null)[],
   multilabel: boolean
-): { categories: string[]; confidence: number; status: 'ok' | 'sem_maioria' | 'resposta_invalida' } {
+): { categories: string[]; confidence: number; status: 'ok' | 'sem_categoria' | 'sem_maioria' | 'resposta_invalida' } {
   const valid = runs.filter((r): r is string[] => r !== null)
   if (valid.length < 2) return { categories: [], confidence: 0, status: 'resposta_invalida' }
   const total = runs.length
+  const none = valid.filter((r) => !r.length).length
+  if (none >= 2) return { categories: [], confidence: round2(none / total), status: 'sem_categoria' }
   const counts = new Map<string, number>()
   for (const run of valid) {
     const cats = multilabel ? [...new Set(run)] : run.slice(0, 1)
@@ -337,8 +344,9 @@ function batchMessage(units: AcUnit[]): string {
 /**
  * The valid answers of a reply, by unit. An entry is valid when it names a
  * unit of the call and its categories are all refs of the codebook: one
- * exactly, or at least one with several allowed. A category outside the
- * codebook makes that entry invalid.
+ * exactly, or at least one with several allowed. An empty list is valid too:
+ * no category fits the text. A category outside the codebook makes that entry
+ * invalid.
  */
 export function parseAnswers(content: string, unitIds: string[], refs: Set<string>, multilabel: boolean): Map<string, Answer> {
   const out = new Map<string, Answer>()
@@ -356,8 +364,8 @@ export function parseAnswers(content: string, unitIds: string[], refs: Set<strin
     const raw = Array.isArray(e.categorias) ? e.categorias : typeof e.categorias === 'string' ? [e.categorias] : null
     if (!raw || raw.some((c) => typeof c !== 'string')) continue
     const categories = [...new Set((raw as string[]).map((c) => c.trim().toUpperCase()))]
-    if (!categories.length || categories.some((c) => !refs.has(c))) continue
-    if (!multilabel && categories.length !== 1) continue
+    if (categories.some((c) => !refs.has(c))) continue
+    if (!multilabel && categories.length > 1) continue
     out.set(unit, { categories, reasoning: typeof e.raciocinio === 'string' ? e.raciocinio.trim() : '' })
   }
   return out
@@ -727,7 +735,7 @@ export async function classifyRun(spec: RunSpec, hooks: AgentHooks, resume?: Age
       )
     }
 
-    /** One run over `batch`: asked again while invalid, then one unit per call. */
+    /** One run over `batch`: what is still invalid is asked again, then one unit per call. */
     const runOver = async (
       system: string,
       refs: Set<string>,
@@ -735,27 +743,33 @@ export async function classifyRun(spec: RunSpec, hooks: AgentHooks, resume?: Age
       batch: AcUnit[],
       session: string
     ): Promise<Map<string, RunAnswer>> => {
+      const out = new Map<string, RunAnswer>()
+      let pending = batch
+      let asked = batch
       let failure: UnitStatus = 'resposta_invalida'
       for (let attempt = 1; attempt <= 1 + AC_INVALID_RETRIES; attempt++) {
-        const got = await callOnce(system, refs, multilabel, batch, `${session}-t${attempt}`)
+        asked = pending
+        const got = await callOnce(system, refs, multilabel, asked, `${session}-t${attempt}`)
         if (typeof got === 'string') {
           // The service failed after its own retries: asking again here
           // would only repeat the failure. A context overflow is split below.
           failure = got
           break
         }
-        if (batch.every((u) => got.has(u.unitId))) return got
+        for (const [id, answer] of got) out.set(id, answer)
+        pending = asked.filter((u) => !got.has(u.unitId))
+        if (!pending.length) return out
         failure = 'resposta_invalida'
       }
-      const out = new Map<string, RunAnswer>()
-      if (batch.length > 1 && (failure === 'resposta_invalida' || failure === 'estouro_contexto')) {
-        for (const u of batch) {
+      // A unit already asked alone is not asked alone again.
+      if (asked.length > 1 && (failure === 'resposta_invalida' || failure === 'estouro_contexto')) {
+        for (const u of pending) {
           const one = await runOver(system, refs, multilabel, [u], `${session}-${u.unitId}`)
           out.set(u.unitId, one.get(u.unitId) ?? 'resposta_invalida')
         }
         return out
       }
-      for (const u of batch) out.set(u.unitId, failure)
+      for (const u of pending) out.set(u.unitId, failure)
       return out
     }
 
@@ -898,15 +912,16 @@ function unitResult(unitId: string, answers: (RunAnswer | undefined)[], multilab
     const failures = answers.filter((a): a is UnitStatus => typeof a === 'string')
     if (failures.length && failures.every((f) => f !== 'resposta_invalida')) status = failures[0]!
   }
-  // The reasoning of a run that voted for the final categories.
+  // The reasoning of a run that voted for the final categories, or for none.
   const voter =
+    (v.status === 'sem_categoria' ? answers.find((a): a is Answer => isAnswer(a) && !a.categories.length) : undefined) ??
     answers.find((a): a is Answer => isAnswer(a) && v.categories.length > 0 && v.categories.every((c) => a.categories.includes(c))) ??
     answers.find((a): a is Answer => isAnswer(a) && a.categories.some((c) => v.categories.includes(c)))
   return {
     unitId,
     categories: v.categories,
     confidence: v.confidence,
-    reasoning: v.status === 'ok' ? (voter?.reasoning ?? '') : '',
+    reasoning: v.status === 'ok' || v.status === 'sem_categoria' ? (voter?.reasoning ?? '') : '',
     status,
     votes: runs.map((r) => r ?? [])
   }

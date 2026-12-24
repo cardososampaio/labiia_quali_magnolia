@@ -214,6 +214,7 @@ function DeliveryCountsView({ counts }: { counts: DeliveryCounts }) {
       {counts.skipped && (
         <>
           <div>{t('labiia.ai.proposals.skippedAlreadyCoded', { count: counts.skipped.alreadyCoded })}</div>
+          {!!counts.skipped.noCategory && <div>{t('labiia.ai.proposals.skippedNoCategory', { count: counts.skipped.noCategory })}</div>}
           <div>{t('labiia.ai.proposals.skippedNoMajority', { count: counts.skipped.noMajority })}</div>
           <div>{t('labiia.ai.proposals.skippedInvalid', { count: counts.skipped.invalid })}</div>
         </>

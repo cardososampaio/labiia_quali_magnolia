@@ -117,7 +117,7 @@
       <p>Cuando termina, el análisis deja en la carpeta <code>saida</code> («salida») el informe final (<code>06-relatorio-final.md</code>) y el dosier de auditoría (<code>07-dossie-de-auditoria.md</code>), además del registro de evidencias y de la comprobación de cada cita contra el texto de los documentos.</p>
 
       <h2 id="conteudo">Análisis de contenido</h2>
-      <p>El <span class="botao-ui f-analises">Análisis de contenido</span> clasifica el material <strong>párrafo por párrafo</strong> en un libro de categorías. Cada párrafo se clasifica <strong>tres veces</strong>, en llamadas independientes, y la categoría elegida por la <strong>mayoría</strong> (al menos dos de las tres) se convierte en una propuesta de codificación. Cuando las tres respuestas son distintas, el párrafo queda sin mayoría y no genera propuesta. Las instrucciones que recibe el modelo son una adaptación de las del paquete acR, de Anderson Henrique.</p>
+      <p>El <span class="botao-ui f-analises">Análisis de contenido</span> clasifica el material <strong>párrafo por párrafo</strong> en un libro de categorías. Cada párrafo se clasifica <strong>tres veces</strong>, en llamadas independientes, y la categoría elegida por la <strong>mayoría</strong> (al menos dos de las tres) se convierte en una propuesta de codificación. Cuando las tres respuestas son distintas, el párrafo queda sin mayoría y no genera propuesta. Un párrafo que no cabe en ninguna categoría no se fuerza a una: queda sin categoría y tampoco genera propuesta. Las instrucciones que recibe el modelo son una adaptación de las del paquete acR, de Anderson Henrique.</p>
 
       <h3>Qué cuenta como párrafo</h3>
       <ul>
@@ -246,7 +246,7 @@
       </ul>
 
       <h3>Propuestas del Análisis de contenido</h3>
-      <p>Las propuestas del análisis de contenido pasan <strong>automáticamente</strong> a la Asistencia de IA cuando el análisis termina, si está abierto el proyecto en que empezó; si no, la próxima vez que lo abras. Cada párrafo clasificado se convierte en una propuesta de codificación, con la justificación del modelo y la confianza (la parte de las tres rondas que coincidió). La pantalla de Resultados cuenta lo que quedó fuera: párrafos que ya tenían el código, unidades sin mayoría y unidades con respuesta no válida.</p>
+      <p>Las propuestas del análisis de contenido pasan <strong>automáticamente</strong> a la Asistencia de IA cuando el análisis termina, si está abierto el proyecto en que empezó; si no, la próxima vez que lo abras. Cada párrafo clasificado se convierte en una propuesta de codificación, con la justificación del modelo y la confianza (la parte de las tres rondas que coincidió). La pantalla de Resultados cuenta lo que quedó fuera: párrafos que ya tenían el código, unidades que no caben en ninguna categoría, unidades sin mayoría y unidades con respuesta no válida.</p>
       <p>El análisis hecho con el libro de códigos del proyecto también se puede comparar con la codificación del equipo. Consulta <a href="equipe.html#ia-codificadora">La IA como un codificador más</a>.</p>
 
       <h2 id="privacidade">Privacidad</h2>

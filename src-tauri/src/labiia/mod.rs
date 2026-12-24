@@ -15,6 +15,7 @@ pub mod diagnostics;
 pub mod helper;
 pub mod last_saved;
 pub mod lexical;
+pub mod mcp_antigravity;
 pub mod mcp_codex;
 pub mod mcp_setup;
 pub mod ocr;

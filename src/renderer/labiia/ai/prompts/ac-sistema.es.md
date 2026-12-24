@@ -10,6 +10,8 @@ INSTRUCCIONES: clasifica cada texto recibido según el libro de categorías de a
 
 {{REGRA}}
 
+Si ninguna categoría sirve para un texto, no lo fuerces: en "categorias", devuelve la lista vacía ([]).
+
 CATEGORÍAS:
 {{CATEGORIAS}}
 

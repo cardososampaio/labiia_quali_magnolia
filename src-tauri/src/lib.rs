@@ -147,7 +147,7 @@ pub fn run() {
             mcp::mcp_connector_settings,
             mcp::mcp_add_to_claude_desktop,
             mcp::mcp_claude_desktop_found,
-            labiia::mcp_setup::mcp_status, labiia::mcp_setup::mcp_remove_from_claude_desktop, labiia::mcp_codex::mcp_add_to_codex, labiia::mcp_codex::mcp_remove_from_codex, // labiia_quali: each step of the AI-app connection; removing its entry from Claude Desktop
+            labiia::mcp_setup::mcp_status, labiia::mcp_setup::mcp_remove_from_claude_desktop, labiia::mcp_codex::mcp_add_to_codex, labiia::mcp_codex::mcp_remove_from_codex, labiia::mcp_antigravity::mcp_add_to_antigravity, labiia::mcp_antigravity::mcp_remove_from_antigravity, // labiia_quali: each step of the AI-app connection; removing its entry from Claude Desktop
             commands::open_external,
             commands::diagnostics_info,
             commands::open_project,

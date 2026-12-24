@@ -2722,6 +2722,8 @@
         },
         "skippedAlreadyCoded_one": "{{count}} paragraph already had the code, not proposed",
         "skippedAlreadyCoded_other": "{{count}} paragraphs already had the code, not proposed",
+        "skippedNoCategory_one": "{{count}} unit that fits no category, not proposed",
+        "skippedNoCategory_other": "{{count}} units that fit no category, not proposed",
         "skippedNoMajority_one": "{{count}} unit without a majority, not proposed",
         "skippedNoMajority_other": "{{count}} units without a majority, not proposed",
         "skippedInvalid_one": "{{count}} invalid unit (failed answer or call), not proposed",
@@ -3942,14 +3944,13 @@
       },
       "checkAgain": "Check again",
       "remove": "Remove",
-      "devBuild": "This is a development build, which changes each time it is compiled, so it does not connect to apps. Use the installed labiia_quali.",
+      "devBuild": "This is a test copy. An app connected here uses it in place of the installed labiia_quali. To go back, connect the app again from the installed one.",
       "sharedNote": "What an AI app reads from the project goes on to the AI service that app uses, under that service's terms.",
       "outcome": {
         "added": "Connected. Close the app completely and open it again. A copy of its previous settings was kept.",
         "alreadyCurrent": "The app was already connected to this labiia_quali. If it does not appear there, close the app completely and open it again.",
         "removed": "Removed. The other settings of the app did not change. Close it and open it again.",
         "notPresent": "labiia_quali was not in the settings of the app.",
-        "devBuild": "A development build does not connect. Use the installed labiia_quali.",
         "changedMeanwhile": "The app changed its own settings at the same moment, so nothing was changed. Try again.",
         "verifyFailed": "The change could not be confirmed, so the settings of the app were put back as they were.",
         "backupFailed": "A copy of the settings of the app could not be kept, so nothing was changed.",
@@ -3963,7 +3964,8 @@
       "projectTitle": "This project",
       "app": {
         "claude": "Claude Desktop",
-        "codex": "ChatGPT and Codex"
+        "codex": "ChatGPT and Codex",
+        "antigravity": "Antigravity"
       },
       "connect": "Connect",
       "repair": "Repair",
@@ -3989,10 +3991,10 @@
     },
     "support": {
       "text": "labiia_quali is free and open source, with no ads and no subscription. If it helps your research, a contribution of any amount keeps the work going.",
-      "call": "Send a Pix to {{key}}",
+      "call": "Send a Pix to Professor {{name}}",
       "copy": "Copy Key",
       "copied": "Key copied.",
-      "copyFailed": "The key could not be copied. Select it above and copy it by hand.",
+      "copyFailed": "The key could not be copied. Type it in your bank’s app: {{key}}",
       "note": "Pix is Brazil’s instant payment system, so you need an account at a Brazilian bank. Check the recipient’s name before you confirm."
     },
     "close": {

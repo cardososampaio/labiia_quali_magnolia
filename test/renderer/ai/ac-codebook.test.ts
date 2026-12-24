@@ -121,6 +121,7 @@ describe('AC codebook', () => {
     expect(single).toContain('Você é assistente de análise de conteúdo qualitativa.')
     expect(single).toContain('Cada texto deve ser classificado em EXATAMENTE UMA categoria.')
     expect(single).not.toContain('MAIS DE UMA')
+    for (const l of ['pt', 'es', 'en'] as const) for (const multi of [true, false]) expect(acSystem(categories, multi, 'Q', l)).toContain('([])')
     expect(single).toContain('Como $& falam?')
     expect(single).toContain('CATEGORIAS:\n- K1, Saúde: Falas sobre saúde.\n  Exemplos positivos:\n    - "O posto fechou cedo."\n  Exemplos negativos:\n    - "A escola abriu."\n- K2, Escola: Falas sobre escola.')
     expect(single).toContain('Responda SEMPRE em JSON válido')

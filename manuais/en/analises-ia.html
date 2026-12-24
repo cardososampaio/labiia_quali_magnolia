@@ -117,7 +117,7 @@
       <p>When it finishes, the analysis saves the final report (<code>06-relatorio-final.md</code>) and the audit dossier (<code>07-dossie-de-auditoria.md</code>) in the <code>saida</code> (output) folder, along with the evidence record and the check of each quotation against the text of the documents.</p>
 
       <h2 id="conteudo">Content analysis</h2>
-      <p><span class="botao-ui f-analises">Content analysis</span> classifies the material <strong>paragraph by paragraph</strong> using a set of categories. Each paragraph is classified <strong>three times</strong>, in independent calls, and the category chosen by the <strong>majority</strong> (at least two of the three) becomes a coding proposal. When all three answers differ, the paragraph has no majority and does not become a proposal. The request made to the model was adapted from the acR package, by Anderson Henrique.</p>
+      <p><span class="botao-ui f-analises">Content analysis</span> classifies the material <strong>paragraph by paragraph</strong> using a set of categories. Each paragraph is classified <strong>three times</strong>, in independent calls, and the category chosen by the <strong>majority</strong> (at least two of the three) becomes a coding proposal. When all three answers differ, the paragraph has no majority and does not become a proposal. A paragraph that fits no category is not forced into one: it is left without a category and does not become a proposal either. The request made to the model was adapted from the acR package, by Anderson Henrique.</p>
 
       <h3>What counts as a paragraph</h3>
       <ul>
@@ -246,7 +246,7 @@
       </ul>
 
       <h3>Proposals from Content analysis</h3>
-      <p>Content analysis sends its proposals to AI Assistance <strong>on its own</strong> when it finishes, if the project it started in is open; otherwise, the next time that project is opened. Each classified paragraph becomes a coding proposal, with the model’s reasoning and the confidence (the share of the three rounds that agreed). The results screen counts what was left out: paragraphs that already had the code, units without a majority, and units with an invalid answer.</p>
+      <p>Content analysis sends its proposals to AI Assistance <strong>on its own</strong> when it finishes, if the project it started in is open; otherwise, the next time that project is opened. Each classified paragraph becomes a coding proposal, with the model’s reasoning and the confidence (the share of the three rounds that agreed). The results screen counts what was left out: paragraphs that already had the code, units that fit no category, units without a majority, and units with an invalid answer.</p>
       <p>An analysis made with the project’s codebook can also be compared with the team’s coding. See <a href="equipe.html#ia-codificadora">The AI as one more coder</a>.</p>
 
       <h2 id="privacidade">Privacy</h2>

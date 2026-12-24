@@ -11,7 +11,7 @@
  *   description) before the first coding that uses it; categories no unit
  *   got are not proposed.
  * - Left out and counted for the screen: paragraphs already coded, units
- *   without a majority, and every other row (invalid answers, failed calls,
+ *   that fit no category, units without a majority, and every other row (invalid answers, failed calls,
  *   unknown units or categories, a document, survey cell or code no longer
  *   in the project, a place that is not a non-empty range of its text, a
  *   place whose text changed since the analysis started: its fingerprint in
@@ -46,6 +46,8 @@ export interface UnitResult {
 export interface AcSkipped {
   alreadyCoded: number
   noMajority: number
+  /** Units the model answered that fit no category; absent when none did. */
+  noCategory?: number
   invalid: number
 }
 
@@ -123,6 +125,10 @@ export function acToProposals(rows: UnitResult[], units: DeliveredUnit[], catego
   const skipped: AcSkipped = { alreadyCoded: 0, noMajority: 0, invalid: 0 }
 
   for (const row of last.values()) {
+    if (row.status === 'sem_categoria') {
+      skipped.noCategory = (skipped.noCategory ?? 0) + 1
+      continue
+    }
     if (row.status === 'sem_maioria') {
       skipped.noMajority++
       continue

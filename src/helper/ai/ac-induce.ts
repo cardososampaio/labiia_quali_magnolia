@@ -176,7 +176,7 @@ function pilotMessage(lines: PilotLine[], units: Map<string, AcUnit>): string {
   const body = lines
     .map((l) => {
       const text = cut(oneLine(units.get(l.unitId)?.text ?? ''), PILOT_UNIT_CHARS)
-      const verdict = l.status === 'ok' ? `${l.categories.join(', ')}: ${oneLine(l.reasoning)}` : tx('resposta inválida')
+      const verdict = l.status === 'ok' ? `${l.categories.join(', ') || tx('nenhuma categoria')}: ${oneLine(l.reasoning)}` : tx('resposta inválida')
       return `[${l.unitId}] ${verdict}\n  "${text}"`
     })
     .join('\n')

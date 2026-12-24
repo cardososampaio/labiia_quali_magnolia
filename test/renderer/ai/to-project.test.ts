@@ -24,7 +24,7 @@ import { acRunFiles } from '../../../src/renderer/labiia/ai/ac-run'
 import type { AcCategory } from '../../../src/renderer/labiia/ai/ac-codebook'
 import type { Paragraph } from '../../../src/renderer/labiia/ai/ac-units'
 import type { AtrManifest } from '../../../src/renderer/labiia/ai/atr-corpus'
-import { aiFor, normalizeAi, projectKey, rememberOpenedAi, useAiState } from '../../../src/renderer/labiia/ai/ai-project-state'
+import { aiFor, normalizeAi, normalizeDelivery, projectKey, rememberOpenedAi, useAiState } from '../../../src/renderer/labiia/ai/ai-project-state'
 import { aiProjectOpened, refreshAiRuns, stopWatchingAiRuns, useAiRunsStore } from '../../../src/renderer/labiia/ai/ai-runs-store'
 import { deliverPendingAc, retryDelivery, useAiDeliveryStore } from '../../../src/renderer/labiia/ai/deliver'
 import type { RunSummary } from '../../../src/renderer/labiia/ai/ai-bridge'
@@ -306,6 +306,13 @@ describe('content analysis to proposals', () => {
     const { items, skipped } = acToProposals(rows, UNITS, [cat('K1', { codeGuid: 'c1' })], acData(selections), emptyRefs())
     expect(items).toEqual([])
     expect(skipped).toEqual({ alreadyCoded: 1, noMajority: 1, invalid: 2 })
+  })
+
+  it('a unit that fits no category is counted apart, and the count is kept with the project', () => {
+    const { items, skipped } = acToProposals([row('U1', { status: 'sem_categoria', categories: [] })], UNITS, [cat('K1', { codeGuid: 'c1' })], acData(), emptyRefs())
+    expect(items).toEqual([])
+    expect(skipped).toEqual({ alreadyCoded: 0, noMajority: 0, invalid: 0, noCategory: 1 })
+    expect(normalizeDelivery({ codings: 0, codes: 0, skipped })?.skipped).toEqual(skipped)
   })
 
   it('a unit whose text was edited since the analysis started is not proposed', () => {
