@@ -25,35 +25,7 @@ jobs:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feature/msix-store-distribution'
     permissions:
       contents: read
-      actions: read
-    runs-on: windows-2025
-    timeout-minutes: 18
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
-        with:
-          name: msix-x64-51467615873-1
-          run-id: 51467615873
-          github-token: ${{ github.token }}
-          path: out/msix
-      - name: Conferir o pacote antes de repetir a instalação
-        shell: powershell
-        env:
-          RUNNER_ENVIRONMENT: ${{ runner.environment }}
-          LABIIA_DATA_DIR: ${{ runner.temp }}\isolated-data
-        run: |
-          $file = @(Get-ChildItem out/msix/*.msix)
-          if ($file.Count -ne 1 -or (Get-FileHash $file[0]).Hash -ne 'A4B2EAAD7874FBC9FFFC687E2F09CFE77340D071ED5E4336C4FA8CB82B5FAE1C') { throw 'Pacote divergente' }
-          New-Item -ItemType Directory $env:LABIIA_DATA_DIR | Out-Null
-          ./scripts/msix/install-test.ps1
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        if: always()
-        with:
-          name: wack
-          path: out/wack/
-          retention-days: 7
+    uses: ./.github/workflows/msix.yml
   build:
     if: github.event_name != 'workflow_dispatch' || github.ref != 'refs/heads/feature/msix-store-distribution'
     runs-on: windows-latest
