@@ -184,11 +184,18 @@ pub fn intercept(app: &AppHandle, label: &str, api: &CloseRequestApi) -> bool {
     true
 }
 
-/// With "No" as the default button, so pressing Enter by accident keeps the
-/// program open.
+/// The same three buttons as the question about saving. Only Yes closes, and
+/// "No" is the default, so pressing Enter by accident keeps the program open.
 fn ask(app: &AppHandle, window: Option<&tauri::WebviewWindow>, detail: &str) -> bool {
-    let question = Message::question(Kind::Question, t("labiia.closeTitle"), t(detail), t("labiia.closeYes"), t("labiia.closeNo"));
-    Message { default: 1, ..question }.confirmed(app, window)
+    let question = Message {
+        kind: Kind::Question,
+        text: t("labiia.closeTitle"),
+        detail: t(detail),
+        buttons: vec![t("labiia.closeYes"), t("labiia.closeNo"), t("labiia.closeCancel")],
+        default: 1,
+        cancel: 2,
+    };
+    question.confirmed(app, window)
 }
 
 /// Yes is the default, as nothing is lost by it.

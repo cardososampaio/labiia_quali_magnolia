@@ -419,8 +419,7 @@ mod native {
                     let dc = HDC(wparam.0 as _);
                     let mut all = RECT::default();
                     let _ = GetClientRect(dialog, &mut all);
-                    FillRect(dc, &RECT { bottom: state.footer_top, ..all }, GetSysColorBrush(COLOR_WINDOW));
-                    FillRect(dc, &RECT { top: state.footer_top, ..all }, GetSysColorBrush(COLOR_BTNFACE));
+                    FillRect(dc, &all, GetSysColorBrush(COLOR_WINDOW));
                     let px = |v: i32| v * dpi(dialog) / 96;
                     let _ = DrawIconEx(dc, px(MARGIN), px(MARGIN), state.icon, px(ICON), px(ICON), 0, None, DI_NORMAL);
                     let _ = SetWindowLongPtrW(dialog, WINDOW_LONG_PTR_INDEX(0), LRESULT(1).0);
@@ -432,7 +431,7 @@ mod native {
                     SetBkColor(dc, windows::Win32::Foundation::COLORREF(GetSysColor(COLOR_WINDOW)));
                     GetSysColorBrush(COLOR_WINDOW).0 as isize
                 }
-                WM_CTLCOLORBTN => GetSysColorBrush(COLOR_BTNFACE).0 as isize,
+                WM_CTLCOLORBTN => GetSysColorBrush(COLOR_WINDOW).0 as isize,
                 _ => 0,
             }
         }
