@@ -10,7 +10,8 @@ import { EVENT_ACTIONS, describeEvent, eventTitle } from '../../src/renderer/lab
 import type { EventScope, ProjectEvent } from '../../src/renderer/labiia/state/model'
 
 const RENDERER = 'src/renderer'
-const read = (path: string): string => readFileSync(join(RENDERER, path), 'utf-8')
+// Line ends as git writes them: a Windows checkout has CRLF.
+const read = (path: string): string => readFileSync(join(RENDERER, path), 'utf-8').replace(/\r\n/g, '\n')
 const files = (dir: string): string[] => readdirSync(join(RENDERER, dir)).flatMap((name) => {
   const path = dir ? `${dir}/${name}` : name
   return statSync(join(RENDERER, path)).isDirectory() ? files(path) : /\.tsx?$/.test(name) ? [path] : []
