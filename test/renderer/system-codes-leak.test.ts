@@ -208,6 +208,7 @@ const SEES_EVERY_CODE: Record<string, string> = {
   'labiia/ai/deliver.ts': 'picks the next colour',
   'labiia/CodeHistoryDialog.tsx': 'names the codes of recorded changes',
   'labiia/system-codes/roots.ts': 'makes the top-level codes of cases and records',
+  'labiia/tables/query-table-data.ts': 'hands the whole tree to the table rows, which need the cases and filter the codes',
   'stores/code-store.ts': 'holds them',
   'stores/merge-review-store.ts': 'compares two copies whole',
   'stores/query-store.ts': 'hands them to the query engine, which filters',

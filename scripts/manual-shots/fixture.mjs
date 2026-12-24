@@ -56,7 +56,7 @@ const CODES = [
   { name: 'Dinheiro e trabalho', color: '#4CAF8E', phrases: ['Também trabalho duas noites por semana', 'Passei para meio período por causa do emprego', 'O estágio não é remunerado, então o dinheiro é curto', 'A bolsa de pesquisa ajuda a pagar o transporte, mas atrasa às vezes'] },
   { name: 'Futuro profissional', color: '#9C6ADE', phrases: ['ninguém conversou comigo sobre o que vem depois da graduação'] }
 ]
-return { T, CODES, project: 'Vida universitária', description: 'Entrevistas inventadas.', user: 'Pesquisadora', year: 'Ano', years: ['Primeiro ano', 'Segundo e terceiro anos', 'Quarto ano'] }
+return { T, CODES, project: 'Vida universitária', description: 'Entrevistas inventadas.', user: 'Pesquisadora', year: 'Ano', years: ['Primeiro ano', 'Segundo e terceiro anos', 'Quarto ano'], search: 'escola' }
 }
 
 function spanish() {
@@ -109,7 +109,7 @@ const CODES = [
   { name: 'Dinero y trabajo', color: '#4CAF8E', phrases: ['También trabajo dos noches por semana', 'Pasé a medio tiempo por el empleo', 'Las prácticas no son pagadas, así que el dinero no alcanza', 'La beca de investigación ayuda a pagar el transporte, pero a veces se atrasa'] },
   { name: 'Futuro profesional', color: '#9C6ADE', phrases: ['nadie ha hablado conmigo sobre lo que viene después de la carrera'] }
 ]
-return { T, CODES, project: 'Vida universitaria', description: 'Entrevistas inventadas.', user: 'Investigadora', year: 'Año', years: ['Primer año', 'Segundo y tercer año', 'Cuarto año'] }
+return { T, CODES, project: 'Vida universitaria', description: 'Entrevistas inventadas.', user: 'Investigadora', year: 'Año', years: ['Primer año', 'Segundo y tercer año', 'Cuarto año'], search: 'escuela' }
 }
 
 function english() {
@@ -162,7 +162,7 @@ const CODES = [
   { name: 'Money and work', color: '#4CAF8E', phrases: ['I also work two nights a week', 'I switched to part-time because of my job', 'The internship is unpaid, so money is short', 'The research grant helps pay for transportation, but it is late sometimes'] },
   { name: 'Career', color: '#9C6ADE', phrases: ['nobody has talked to me about what comes after graduation'] }
 ]
-return { T, CODES, project: 'University life', description: 'Made-up interviews.', user: 'Researcher', year: 'Year', years: ['First year', 'Second and third years', 'Fourth year'] }
+return { T, CODES, project: 'University life', description: 'Made-up interviews.', user: 'Researcher', year: 'Year', years: ['First year', 'Second and third years', 'Fourth year'], search: 'school' }
 }
 
 const CONTENTS = { pt: portuguese, es: spanish, en: english }
@@ -191,7 +191,7 @@ const project = { name: words.project, origin: 'labiia_quali', description: word
 
 return {
   data: { project, sourceContents: Object.fromEntries(sources.map((s) => [s.guid, s.text])) },
-  names: { project: words.project, user: words.user, firstInterview: names[0], firstCode: CODES[0].children[0].name }
+  names: { project: words.project, user: words.user, firstInterview: names[0], firstCode: CODES[0].children[0].name, search: words.search }
 }
 }
 

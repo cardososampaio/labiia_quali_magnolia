@@ -1,0 +1,18 @@
+[package]
+name = "labiia-tables"
+version = "0.1.0"
+edition = "2024"
+description = "labiia_quali's exported tables: Excel workbooks and Word documents from one description of the columns."
+license = "EUPL-1.2"
+
+[dependencies]
+labiia-docx = { path = "../labiia-docx" }
+rust_xlsxwriter = "0.107"
+serde = { version = "1", features = ["derive"] }
+chrono = "0.4"
+
+[dev-dependencies]
+calamine = "0.38.0"
+serde_json = "1"
+tempfile = "3.27.0"
+zip = "9.1.2"

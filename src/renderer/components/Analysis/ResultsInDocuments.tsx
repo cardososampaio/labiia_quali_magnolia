@@ -1,7 +1,7 @@
 import { useState, useMemo, useCallback } from 'react'
 import type { AnalysisInitData, Query, QueryResult, SurveyEntityRef, SurveyCellScopeArgs } from '../../models/types'
 import { Icon, faFileSearchCorner, faXmark } from '../Icon'
-import { runQueryLive } from '../../stores/query-store'
+import { runQueryOrTell } from '../../stores/query-store' // labiia_quali
 import { truncate, toCsv, pctOfTotal, csvPctOfTotal, binarizeGrid, resultsInColumn, resultRowTotal } from './analysis-helpers'
 import { generateGuid } from '../../utils/guid'
 import {
@@ -109,7 +109,7 @@ export function runResultsQueries(
   for (const qGuid of queryGuids) {
     const query = queries.get(qGuid)?.query
     if (!query) continue
-    const { results, missingDocuments } = runQueryLive(query)
+    const { results, missingDocuments } = runQueryOrTell(query) // labiia_quali
     queryResults.set(qGuid, scoped.size > 0 ? results.filter(inScope) : results)
     missingDocCount += missingDocuments.length
   }

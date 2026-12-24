@@ -638,6 +638,8 @@ const api: MagnoliaAPI = {
   clusterCodingProfiles: (request) => invoke('cluster_coding_profiles', { request }), // labiia_quali
   exportCsv: (content, defaultName) => invoke('export_csv', { content, defaultName }),
   exportSvg: (content, defaultName) => invoke('export_svg', { content, defaultName }),
+  labiiaExportTable: ({ format, table, csv, defaultName }) => invoke('labiia_export_table', { format, table, csv, defaultName }), // labiia_quali
+  labiiaExportCorpus: (content, defaultName) => invoke('labiia_export_corpus', { content, defaultName }), // labiia_quali
   focusWindow: () => void invoke('raise_other_windows'),
   quitApp: () => void invoke('quit_app'),
 

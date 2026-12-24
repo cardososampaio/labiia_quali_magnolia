@@ -1,0 +1,16 @@
+[package]
+name = "labiia-sheets"
+version = "0.1.0"
+edition = "2024"
+description = "labiia_quali's reader of spreadsheets and IRaMuTeQ corpora for the tabular import."
+
+[dependencies]
+calamine = "0.38.0"
+chrono = "0.4.45"
+encoding_rs = "0.8.42"
+roxmltree = "0.21.2"
+serde = { version = "1", features = ["derive"] }
+zip = { version = "9.1.2", default-features = false, features = ["deflate"] }
+
+[dev-dependencies]
+encoding_rs = "0.8.42"

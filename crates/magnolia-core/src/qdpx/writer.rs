@@ -206,7 +206,13 @@ pub fn write_qdpx(
 
     // Prepared copy for the serializer: every source points at its .txt, and
     // audio/video carry a <Transcript> built from their text + line times.
-    let mut prepared = project.clone();
+    // labiia_quali: the documents are prepared one by one below, not copied twice.
+    let mut prepared = Value::Object(
+        project
+            .as_object()
+            .map(|o| o.iter().filter(|(k, _)| *k != "sources").map(|(k, v)| (k.clone(), v.clone())).collect())
+            .unwrap_or_default(),
+    );
     let mut prepared_sources = Vec::with_capacity(sources.len());
     for s in &sources {
         let guid = get_str(s, "guid").unwrap_or("");

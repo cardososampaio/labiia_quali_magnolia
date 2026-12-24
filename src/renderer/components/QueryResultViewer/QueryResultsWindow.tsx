@@ -14,6 +14,8 @@ import { exportPdfWithHeader, buildPdfDocument, escHtml } from '../../utils/pdf-
 import { EditableTitleSuffix } from '../EditableTitleSuffix'
 import { useTranslation } from 'react-i18next'
 import { draggedCodeGuids } from '../../utils/code-drag'
+import { QueryResultsTable, QueryViewControls } from '../../labiia/tables/QueryResultsTable' // labiia_quali
+import { useQueryTableState } from '../../labiia/tables/query-table-state' // labiia_quali
 
 // Fallbacks that are the same value every render, so hooks that depend on
 // them don't rerun for nothing.
@@ -32,6 +34,7 @@ export function QueryResultsWindow() {
   const actionsRef = useRef<HTMLDivElement>(null)
   const stackedHeader = useStackedHeader(headerRef, actionsRef, !!data?.isActive)
   useEffect(() => window.api.onQueryResultsReveal((guid) => setReveal((r) => ({ guid, seq: (r?.seq ?? 0) + 1 }))), [])
+  const resultsMode = useQueryTableState((s) => s.mode) // labiia_quali
 
   useEffect(() => {
     void window.api.getQueryResultsData().then((initData) => {
@@ -472,6 +475,15 @@ export function QueryResultsWindow() {
           >
             {t('queries.edit')}
           </button>
+          {data.results.length > 0 && ( // labiia_quali: list or table, and Excel, Word, CSV. The main window makes the rows.
+            <QueryViewControls
+              disabled={data.isLoading}
+              title={data.queryName || t('results.title')}
+              getData={() => { if (!data.table) throw new Error(t('results.loading')); return data.table }}
+              onModeChange={(mode) => window.api.sendQueryResultsAction('results-view', { mode })}
+              onExportIntent={() => { if (!data.table) window.api.sendQueryResultsAction('results-view', { needsTable: true }) }}
+            />
+          )}
           <button
             style={{ fontSize: 11, padding: '2px 8px', marginInlineEnd: 4 }}
             className="secondary"
@@ -568,6 +580,14 @@ export function QueryResultsWindow() {
             {header}
             <QueryLoadingBar active={!!data.isLoading} />
             <div className="panel-content" aria-busy={!!data.isLoading} style={data.isLoading ? { opacity: 0.5, pointerEvents: 'none' } : undefined}>
+              {resultsMode === 'table' && data.isActive && data.results.length > 0 ? ( // labiia_quali
+                <QueryResultsTable
+                  data={data.table}
+                  queryKey={JSON.stringify(data.currentQuery)}
+                  reveal={reveal}
+                  onOpen={(i) => handleOpenResult(data.results[i])}
+                />
+              ) : (
               <QueryResultsBody
                 reveal={reveal}
                 results={data.results}
@@ -583,6 +603,7 @@ export function QueryResultsWindow() {
                 pdfPageOffsetsForGuid={(guid) => data.pdfPageOffsets?.[guid]}
                 surveyForGuid={(guid) => data.surveysByGuid?.[guid]}
               />
+              )}
             </div>
           </div>
         </Panel>

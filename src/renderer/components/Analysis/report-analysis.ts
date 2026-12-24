@@ -25,6 +25,7 @@ import {
   resultsInColumn,
   resultRowTotal
 } from './analysis-helpers'
+import { anyCodeRow } from '../../labiia/any-code-frequency' // labiia_quali
 import { buildSurveyAwareColumns, type AnalysisColumn } from './survey-grouping'
 import { buildDisplayRows, fullLabel, summaryKey } from './framework-matrix-model'
 import { buildExportSvg } from './RelationshipMap/svg-export'
@@ -370,9 +371,11 @@ function codeFrequenciesHtml(config: any, _options: AnalysisItemOptions): string
       return `<tr><td class="rowhead">${codeIndent(depths[i])}${escHtml(codeMap.get(cg)?.name ?? t('analysis.code'))}</td>${cells}</tr>`
     })
     .join('')
+  // labiia_quali: how much is coded with any code, overlaps once.
+  const anyCode = `<tr><td class="rowhead">${escHtml(t('labiia.tables.anyCode'))}</td>${anyCodeRow(columns, data).map((v) => `<td class="${v === 0 ? 'zero' : ''}">${formatPercent(v)}</td>`).join('')}</tr>`
   const estimated = filtered.filter((g) => sizeEstimated(data, g)).map((g) => sourceMap.get(g) ?? '')
   const note = estimated.length ? `<p class="report-note">${escHtml(t('codeFreq.estimatedNote', { names: estimated.join(', ') }))}</p>` : ''
-  return wrapTable(`<thead>${thead}</thead><tbody>${body}</tbody>`, columns.length) + note
+  return wrapTable(`<thead>${thead}</thead><tbody>${body}${anyCode}</tbody>`, columns.length) + note
 }
 
 // ── Code Co-Occurrences ────────────────────────────────────────────

@@ -9,15 +9,15 @@ import type {
   QDASet,
   SurveyFormatData
 } from '../models/types'
-import { codepointSlice, getContext } from './unicode'
 import { buildCellText } from './survey/cell-text'
 import { sentenceSpans } from './sentences'
 import { resolveTagCellScope, tagMembershipFromTags, type TagCellScope } from './survey-cell-scope'
-import { isWordBoundary, isWordEdge } from './words'
 import { deriveVideoTimeRange, transcriptTimeRange } from '../components/DocumentViewer/video-time-utils'
 import { analyticSources, systemCodesAskedFor, systemFamilies } from '../labiia/system-codes' // labiia_quali
-
-type TextCondition = Extract<CodeCondition, { type: 'text' }>
+// labiia_quali: matching lives in labiia/text-match (wildcards, expressions, inflections, accents).
+import { conditionMatcher, findAll, isOccurrence, usesMatcher, type TextCondition } from '../labiia/text-match'
+import { foldCase, foldChar, nextTextMatch } from '../labiia/text-match/literal'
+import { codePoints } from '../labiia/text-match/positions'
 
 /** Resolve the text a selection actually points into.
  *
@@ -206,8 +206,8 @@ function spanKey(sel: Pick<PlainTextSelection, 'startPosition' | 'endPosition' |
 
 /** The text a selection covers, for evaluating `condition` against it — or
  *  undefined when the condition has no text term and never reads it.
- *  codepointSlice splits the whole document, so skipping it for code-only
- *  conditions is what keeps large documents fast. */
+ *  Indexing a long document by code point takes a pass over it, so skipping
+ *  it for code-only conditions is what keeps large documents fast. */
 function conditionSelectionText(
   condition: CodeCondition,
   source: TextSource,
@@ -215,13 +215,21 @@ function conditionSelectionText(
   content: string
 ): string | undefined {
   if (!containsTextCondition(condition)) return undefined
-  return codepointSlice(textForSelection(source, selection, content), selection.startPosition, selection.endPosition)
+  return codePoints(textForSelection(source, selection, content)).slice(selection.startPosition, selection.endPosition)
 }
+
+// labiia_quali: a survey can have thousands of respondents, looked up once per passage.
+const respondentsById = new WeakMap<object, Map<string, SurveyFormatData['survey']['respondents'][number]>>()
 
 function surveyCellText(source: TextSource, respondentId: string, questionId: string): string {
   const survey = (source.formatData as SurveyFormatData | undefined)?.survey
   if (!survey) return ''
-  const respondent = survey.respondents.find((r) => r.id === respondentId)
+  let byId = respondentsById.get(survey.respondents)
+  if (!byId) {
+    byId = new Map(survey.respondents.map((r) => [r.id, r]))
+    respondentsById.set(survey.respondents, byId)
+  }
+  const respondent = byId.get(respondentId)
   if (!respondent) return ''
   return buildCellText(respondent.answers[questionId])
 }
@@ -542,6 +550,8 @@ function textSearchDocument(
             contextBefore: hit.before,
             contextAfter: hit.after,
             matchedCodes: [],
+            matchedPattern: cond.searchText, // labiia_quali
+            matchedForm: hit.form,
             surveyCell: { respondentId: respondent.id, questionId: question.id }
           })
         }
@@ -561,7 +571,9 @@ function textSearchDocument(
       matchedText: hit.matched,
       contextBefore: hit.before,
       contextAfter: hit.after,
-      matchedCodes: []
+      matchedCodes: [],
+      matchedPattern: cond.searchText, // labiia_quali
+      matchedForm: hit.form
     })
   }
   return results
@@ -573,88 +585,34 @@ interface TextMatch {
   matched: string
   before: string
   after: string
+  /** The text found, before any widening to its sentence. */
+  form: string
 }
 
-/** The UTF-16 index of the next match of `needle` in `haystack` at or
- *  after `from`, or -1. Both are already case-folded as needed. With
- *  `wholeWord`, only an end of the needle that is part of a word needs a
- *  boundary beside it: ", trust" still matches in "teachers, trust". */
-function nextTextMatch(haystack: string, needle: string, wholeWord: boolean | undefined, from: number): number {
-  const startsInWord = !isWordBoundary(needle[0])
-  const endsInWord = !isWordBoundary(needle[needle.length - 1])
-  let pos = from
-  while (true) {
-    const idx = haystack.indexOf(needle, pos)
-    if (idx === -1 || !wholeWord) return idx
-    // A word edge: beside a space or punctuation, or a dictionary word
-    // break in a script written without spaces (Chinese, Thai).
-    if ((!startsInWord || isWordEdge(haystack, idx)) && (!endsInWord || isWordEdge(haystack, idx + needle.length))) return idx
-    pos = idx + 1
-  }
-}
-
-/** Lowercases one character for comparing without case. Final sigma is
- *  folded to σ, as Unicode case folding does, so "ΔΡΟΜΟΣ" and "δρομος"
- *  match however the word ends. */
-function foldChar(ch: string): string {
-  const lower = ch.toLowerCase()
-  return lower === 'ς' ? 'σ' : lower
-}
-
-/** `text` without case, and where each of its UTF-16 positions is in
- *  `text`. Folded a character at a time because a few letters change
- *  length when lowercased ("İ" becomes "i" and a combining dot), so a
- *  position in the folded text isn't the same position in the original:
- *  converting with the original's indices shifted every later match.
- *  `startAt[k]` is where the character holding folded unit k starts;
- *  `endAt[k]` is the original position for a match ending at folded k
- *  (the end of the character, when k falls inside one that grew). */
-function foldCase(text: string): { folded: string; startAt: number[]; endAt: number[] } {
-  let folded = ''
-  const startAt: number[] = []
-  const endAt: number[] = []
-  let i = 0
-  for (const ch of text) {
-    const f = foldChar(ch)
-    folded += f
-    for (let k = 0; k < f.length; k++) {
-      startAt.push(i)
-      endAt.push(k === 0 ? i : i + ch.length)
-    }
-    i += ch.length
-  }
-  endAt.push(i)
-  return { folded, startAt, endAt }
-}
-
-function findTextMatches(
-  text: string,
-  cond: { searchText: string; caseSensitive?: boolean; wholeWord?: boolean; sentences?: boolean }
-): TextMatch[] {
+function findTextMatches(text: string, cond: TextCondition): TextMatch[] {
+  const at = codePoints(text)
   const out: TextMatch[] = []
+  const push = (cpStart: number, cpEnd: number): void => {
+    const matched = at.slice(cpStart, cpEnd)
+    const { before, after } = at.context(cpStart, cpEnd)
+    out.push({ start: cpStart, end: cpEnd, matched, before, after, form: matched })
+  }
+  // labiia_quali: every other way of searching has its own matcher.
+  if (usesMatcher(cond)) {
+    const matcher = conditionMatcher(cond)
+    if (matcher) for (const hit of findAll(matcher, text)) push(hit.start, hit.end)
+    return cond.sentences ? toSentences(text, out) : out
+  }
   const fold = cond.caseSensitive ? null : foldCase(text)
   const haystack = fold ? fold.folded : text
   const needle = fold ? Array.from(cond.searchText, foldChar).join('') : cond.searchText
-  // Codepoints before `counted` (a UTF-16 index in `text`), counted as
-  // matches come in order rather than from the start each time.
-  let counted = 0
-  let cpCounted = 0
-  const cpAt = (index: number): number => {
-    cpCounted += Array.from(text.slice(counted, index)).length
-    counted = index
-    return cpCounted
-  }
   let pos = 0
   while (true) {
     const idx = nextTextMatch(haystack, needle, cond.wholeWord, pos)
     if (idx === -1) break
-    const start = fold ? fold.startAt[idx] : idx
-    const end = fold ? fold.endAt[idx + needle.length] : idx + needle.length
-    const cpStart = cpAt(start)
-    const cpEnd = cpStart + Array.from(text.slice(start, end)).length
-    const matched = codepointSlice(text, cpStart, cpEnd)
-    const { before, after } = getContext(text, cpStart, cpEnd)
-    out.push({ start: cpStart, end: cpEnd, matched, before, after })
+    const cpStart = at.toCp(fold ? fold.startAt[idx] : idx)
+    const cpEnd = at.toCp(fold ? fold.endAt[idx + needle.length] : idx + needle.length)
+    push(cpStart, cpEnd)
     pos = idx + (needle.length || 1)
   }
   return cond.sentences ? toSentences(text, out) : out
@@ -664,6 +622,7 @@ function findTextMatches(
  *  one that runs across a break), once per sentence. */
 function toSentences(text: string, matches: TextMatch[]): TextMatch[] {
   if (matches.length === 0) return matches
+  const at = codePoints(text)
   const sentences = sentenceSpans(text)
   const out: TextMatch[] = []
   let i = 0
@@ -677,13 +636,13 @@ function toSentences(text: string, matches: TextMatch[]): TextMatch[] {
     if (last && start < last.end) {
       if (end > last.end) {
         last.end = end
-        last.matched = codepointSlice(text, last.start, end)
-        last.after = getContext(text, last.start, end).after
+        last.matched = at.slice(last.start, end)
+        last.after = at.context(last.start, end).after
       }
       continue
     }
-    const { before, after } = getContext(text, start, end)
-    out.push({ start, end, matched: codepointSlice(text, start, end), before, after })
+    const { before, after } = at.context(start, end)
+    out.push({ start, end, matched: at.slice(start, end), before, after, form: m.form })
   }
   return out
 }
@@ -856,6 +815,8 @@ function evaluateCondition(
       return hasAnalyticCode(codeGuids) // labiia_quali
     case 'text': {
       if (!selectionText || !condition.searchText) return false
+      // labiia_quali
+      if (usesMatcher(condition)) return (conditionMatcher(condition)?.spans(selectionText, 1).length ?? 0) > 0
       const hay = condition.caseSensitive ? selectionText : selectionText.toLowerCase()
       const ndl = condition.caseSensitive ? condition.searchText : condition.searchText.toLowerCase()
       // Same matching as a document-wide search, so a whole word is the
@@ -889,16 +850,26 @@ function evaluateCondition(
   }
 }
 
-/** The words a words-only operand searches for, lowercased (cached per
- *  condition: operands are checked inside the spatial loops). */
-const operandWords = new WeakMap<CodeCondition, Set<string> | null>()
-function wordsOfOperand(cond: CodeCondition): Set<string> | null {
-  let words = operandWords.get(cond)
-  if (words === undefined) {
-    words = wordsOnly(cond) ? new Set(collectTextConditions(cond).map((t) => t.searchText.toLowerCase())) : null
-    operandWords.set(cond, words)
+/** Whether a text is exactly an occurrence of one of the words: the word
+ *  itself in an exact-text search, ignoring case, or a whole match of the
+ *  matcher in the others (labiia_quali). */
+function occurrenceTest(texts: TextCondition[]): (text: string) => boolean {
+  const words = new Set(texts.filter((t) => !usesMatcher(t)).map((t) => t.searchText.toLowerCase()))
+  const others = texts.filter(usesMatcher)
+  return (text) => words.has(text.toLowerCase()) || others.some((t) => isOccurrence(t, text))
+}
+
+/** The test a words-only operand puts coded passages to, or null for one
+ *  that names codes (cached per condition: operands are checked inside the
+ *  spatial loops). */
+const operandTests = new WeakMap<CodeCondition, ((text: string) => boolean) | null>()
+function testOfOperand(cond: CodeCondition): ((text: string) => boolean) | null {
+  let test = operandTests.get(cond)
+  if (test === undefined) {
+    test = wordsOnly(cond) ? occurrenceTest(collectTextConditions(cond)) : null
+    operandTests.set(cond, test)
   }
-  return words
+  return test
 }
 
 /** Words joined by and/or/xor, with no codes (and no Not, which stands
@@ -924,10 +895,10 @@ function operandMatches(
   content: string,
   allSelections?: PlainTextSelection[]
 ): boolean {
-  const words = wordsOfOperand(condition)
-  if (words && !selection.guid.startsWith('text-span-')) {
+  const isWord = testOfOperand(condition)
+  if (isWord && !selection.guid.startsWith('text-span-')) {
     const base = selection._text ?? content
-    if (!words.has(codepointSlice(base, selection.startPosition, selection.endPosition).toLowerCase())) return false
+    if (!isWord(codePoints(base).slice(selection.startPosition, selection.endPosition))) return false
   }
   return selectionMatchesCondition(selection, condition, content, allSelections)
 }
@@ -1031,7 +1002,7 @@ function selectionMatchesCondition(
   // seconds on large PDFs — so skip it for code-only conditions.
   const sliceBase = (selection as { _text?: string })._text ?? content
   const selText = sliceBase && containsTextCondition(condition)
-    ? codepointSlice(sliceBase, selection.startPosition, selection.endPosition)
+    ? codePoints(sliceBase).slice(selection.startPosition, selection.endPosition)
     : undefined
   return evaluateCondition(condition, codeGuids, selText, selection, allSelections, content)
 }
@@ -1099,8 +1070,8 @@ function findOverlapIntersections(
     // survey intersection shows whatever bytes sit at those offsets in the
     // CSV (typically the header row).
     const sliceSource = textForSelection(source, selection, content)
-    const matchedText = codepointSlice(sliceSource, intStart, intEnd)
-    const { before, after } = getContext(sliceSource, intStart, intEnd)
+    const matchedText = codePoints(sliceSource).slice(intStart, intEnd)
+    const { before, after } = codePoints(sliceSource).context(intStart, intEnd)
     const allCodes = new Set([
       ...selection.codings.map((c) => c.codeGuid),
       ...other.codings.map((c) => c.codeGuid)
@@ -1252,11 +1223,12 @@ function findSameSentences(
   // including a long coded passage, which would claim every sentence it
   // touches. Only the spans where the text itself occurs count here.
   const operand = (cond: CodeCondition) => {
-    const texts = new Set(collectTextConditions(cond).map((t) => t.searchText.toLowerCase()))
+    const texts = collectTextConditions(cond)
+    const isWord = occurrenceTest(texts)
     return (sel: EvalSelection) => {
-      if (texts.size > 0) {
+      if (texts.length > 0) {
         const base = sel._text ?? textForSelection(source, sel, content)
-        if (!texts.has(codepointSlice(base, sel.startPosition, sel.endPosition).toLowerCase())) return false
+        if (!isWord(codePoints(base).slice(sel.startPosition, sel.endPosition))) return false
       }
       return selectionMatchesCondition(sel, cond, content, allSelections)
     }
@@ -1337,8 +1309,8 @@ function buildResult(
     // result snippet shows whatever bytes happen to live at those
     // offsets in the CSV — typically the file's header row.
     const sliceSource = textForSelection(source, selection, content)
-    matchedText = codepointSlice(sliceSource, selection.startPosition, selection.endPosition)
-    const ctx = getContext(sliceSource, selection.startPosition, selection.endPosition)
+    matchedText = codePoints(sliceSource).slice(selection.startPosition, selection.endPosition)
+    const ctx = codePoints(sliceSource).context(selection.startPosition, selection.endPosition)
     before = ctx.before
     after = ctx.after
   }

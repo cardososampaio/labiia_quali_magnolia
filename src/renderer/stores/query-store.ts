@@ -11,6 +11,7 @@ import { useProjectStore } from './project-store'
 import { makeHmrSafe } from './hmr-preserve'
 import { runQueryInWorker } from '../workers/query-runner'
 import { noteBulkReset } from './empty-save-guard'
+import { isTooSlow, searchFinished, tellTooSlow } from '../labiia/text-match/slow' // labiia_quali
 
 interface QueryState {
   currentQuery: Query | null
@@ -30,6 +31,8 @@ interface QueryState {
   isLoading: boolean
   /** Names of documents referenced by the current query that no longer exist */
   missingDocuments: string[]
+  /** labiia_quali: the last run was stopped for taking too long, so it has no results. */
+  tooSlow?: boolean
   savedQueries: SavedQuery[]
 
   setComplexQuery: (query: Query, graphLayout?: QueryGraphLayout) => void
@@ -125,6 +128,18 @@ export function runQueryLive(query: Query): { results: QueryResult[]; missingDoc
   return { results: run.noDocs ? [] : executeOnMainThread(run.query), missingDocuments: run.missingDocuments }
 }
 
+/** labiia_quali: runQueryLive for a view that draws it: a search stopped for
+ *  taking too long says so and gives nothing, instead of breaking the view. */
+export function runQueryOrTell(query: Query): { results: QueryResult[]; missingDocuments: string[] } {
+  try {
+    return runQueryLive(query)
+  } catch (err) {
+    if (!isTooSlow(err)) throw err
+    tellTooSlow(query.codeCondition)
+    return { results: [], missingDocuments: [] }
+  }
+}
+
 /** runQueryLive in the query worker, so the window stays responsive while
  *  it calculates. Null when a newer run replaced it before it started. */
 async function runQueryLiveInBackground(
@@ -145,7 +160,8 @@ async function runQueryLiveInBackground(
       sourceFolder: docState.sourceFolder,
       folders: docState.folders
     })
-  } catch {
+  } catch (err) {
+    if (isTooSlow(err)) throw err // labiia_quali: not again in the window, where it would hold the program
     // No worker (or it failed): run here, as before the worker existed.
     // A query that itself throws throws again here, where it's reported.
     results = executeOnMainThread(run.query)
@@ -235,7 +251,7 @@ function afterNextPaint(): Promise<void> {
 function scheduleRun(query: Query, key: string = executionKey(query)): void {
   const token = ++runToken
   lastRunKey = key
-  useQueryStore.setState({ isLoading: true })
+  useQueryStore.setState({ isLoading: true, tooSlow: false }) // labiia_quali
   void afterNextPaint().then(async () => {
     if (token !== runToken) return
     try {
@@ -243,8 +259,16 @@ function scheduleRun(query: Query, key: string = executionKey(query)): void {
       // Null: replaced by a newer run, which will publish (and clear the bar).
       if (run && token === runToken) {
         useQueryStore.setState({ results: run.results, missingDocuments: run.missingDocuments, isLoading: false })
+        searchFinished() // labiia_quali
       }
     } catch (err) {
+      // labiia_quali: no results rather than some of them, and why.
+      if (isTooSlow(err)) {
+        if (token !== runToken) return
+        useQueryStore.setState({ results: [], missingDocuments: [], isLoading: false, tooSlow: true })
+        tellTooSlow(query.codeCondition)
+        return
+      }
       if (token === runToken) useQueryStore.setState({ isLoading: false })
       throw err
     }

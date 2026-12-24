@@ -17,6 +17,7 @@ import { generateGuid } from '../../utils/guid'
 import { useTranslation } from 'react-i18next'
 import { t } from '../../i18n'
 import { keyActivate } from '../../utils/key-activate'
+import { describeText } from '../../labiia/text-match/describe' // labiia_quali
 
 function describeDocFilter(
   df: Query['documentFilter'],
@@ -68,7 +69,7 @@ function describeCondition(cond: CodeCondition, codes: { guid: string; name: str
   }
   switch (cond.type) {
     case 'code': return cond.includeSubcodes ? t('queryDesc.inclSubcodes', { name: findName(cond.codeGuid) }) : findName(cond.codeGuid)
-    case 'text': return cond.sentences ? t('queryDesc.sentencesWith', { text: cond.searchText }) : `"${cond.searchText}"`
+    case 'text': return describeText(cond) // labiia_quali
     case 'and': return cond.conditions.map((c) => describeCondition(c, codes)).join(' AND ')
     case 'or': return cond.conditions.map((c) => describeCondition(c, codes)).join(' OR ')
     case 'xor': return cond.conditions.map((c) => describeCondition(c, codes)).join(' XOR ')

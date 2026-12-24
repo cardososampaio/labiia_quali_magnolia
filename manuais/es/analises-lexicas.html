@@ -94,13 +94,15 @@
       <h2 id="corpus">Cómo se arma el corpus</h2>
       <p>El <strong>corpus</strong> es el conjunto de textos que lee el análisis. Tú eliges los documentos y el programa prepara ese material antes de contar ninguna palabra. Esta sección explica cada etapa, para que sepas exactamente qué se está contando.</p>
 
-      <h3>Origen: documentos o códigos</h3>
-      <p>La pantalla de cada análisis empieza con la pregunta <strong>¿Qué analizar?</strong>. Ahí eliges la unidad de texto:</p>
+      <h3 id="unidade-de-texto">Unidad de texto</h3>
+      <p>La pantalla de cada análisis empieza con la elección de la <strong>Unidad de texto</strong>, es decir, qué cuenta como un texto:</p>
       <ul>
-        <li><strong>Documentos</strong> (opción predeterminada). Cada documento elegido es un texto.</li>
-        <li><strong>Códigos</strong>. Cada código elegido se convierte en <strong>un solo texto</strong>, que junta todos los fragmentos marcados con ese código en los documentos elegidos. Así, los resultados comparan los códigos entre sí.</li>
+        <li><strong>Documento</strong> (opción predeterminada). Cada documento elegido es un texto.</li>
+        <li><strong>Encuestado (fila)</strong>. Aparece cuando el proyecto tiene encuestas o tablas. Cada fila es un texto, con las variables del encuestado; los demás documentos entran completos.</li>
+        <li><strong>Código</strong>. Cada código elegido se convierte en <strong>un solo texto</strong>, que junta todos los fragmentos marcados con ese código en los documentos elegidos. Así, los resultados comparan los códigos entre sí.</li>
       </ul>
-      <p>En el modo Códigos aparece primero el bloque <strong>Códigos</strong>:</p>
+      <p>Con <strong>Documento</strong>, el recuadro <strong>En cada hoja de cálculo</strong> permite elegir, para cada una, si <strong>Cada fila es un texto</strong> o si <strong>La hoja completa es un texto</strong>. La pantalla empieza con la opción elegida al importar, y el análisis guardado conserva la que usó. Si las dos son distintas, el programa avisa y ofrece <strong>Usar la opción del proyecto</strong>.</p>
+      <p>En el modo Código aparece primero el bloque <strong>Códigos</strong>:</p>
       <ul>
         <li>Haz clic en <span class="botao-ui f-lexicas">Elegir códigos…</span>. Después de la primera elección, el botón pasa a llamarse <span class="botao-ui f-lexicas">Añadir códigos…</span>.</li>
         <li>Cada código elegido aparece como una etiqueta con su número de fragmentos, por ejemplo «3 fragmentos». Para quitar un código de la lista, haz clic en la × de la etiqueta.</li>
@@ -127,6 +129,11 @@
       </ul>
 
       <p>Al seleccionar documentos, el panel muestra «N documentos · alrededor de M palabras». El número de palabras es solo una estimación para que te orientes. El conteo final sale después de preparar el corpus.</p>
+
+      <figure class="tela">
+        <img src="imagens/unidade-de-texto.png" alt="Pantalla de un análisis léxico con la Unidad de texto y, para cada hoja, la elección entre cada fila o la hoja entera." loading="lazy">
+        <figcaption>La <strong>Unidad de texto</strong>, con la elección hecha para cada hoja de cálculo.</figcaption>
+      </figure>
 
       <h3>Segmentos de unas 40 palabras</h3>
       <p>Muchos métodos comparan fragmentos cortos, no textos largos. Por eso el programa corta cada texto en <strong>segmentos</strong> de unas 40 palabras. Siempre que puede, corta al final de una oración. Un texto corto puede quedar en un solo segmento; uno largo da varios.</p>
@@ -199,6 +206,9 @@
         <p>Una característica que solo aparece en dos o tres documentos da una comparación frágil. Antes de sacar conclusiones de una variable, comprueba cuántos documentos la tienen.</p>
       </div>
 
+      <h3 id="exportar-corpus">Llevar el corpus a IRaMuTeQ</h3>
+      <p>El botón <strong>Exportar corpus (IRaMuTeQ)…</strong>, junto al botón que ejecuta el análisis, guarda un archivo <code>.txt</code> en el formato de IRaMuTeQ, con la unidad de texto, los documentos y los códigos elegidos en la pantalla. Cada texto comienza con una línea <code>****</code> con sus variables. Los nombres y los valores salen sin acentos, sin espacios y en minúsculas.</p>
+
       <h3>Orden de los documentos</h3>
       <p>Los textos se ordenan por el nombre del documento, sin distinguir mayúsculas de minúsculas. No importa en qué orden importaste los archivos. La CHD, los Tópicos LDA, el Mapa temático y YAKE pueden cambiar un poco según ese orden. Si el orden de los documentos te importa, pon números al principio de los nombres de archivo, como «01_entrevista» y «02_entrevista».</p>
 
@@ -216,7 +226,7 @@
         </li>
         <li>
           <strong>Elige qué analizar</strong>
-          <p>En la pregunta <strong>¿Qué analizar?</strong>, deja <strong>Documentos</strong> o elige <strong>Códigos</strong>. En el modo Códigos, haz clic en <span class="botao-ui f-lexicas">Elegir códigos…</span> y elige los códigos.</p>
+          <p>En <strong>Unidad de texto</strong>, deja <strong>Documento</strong> o elige <strong>Código</strong>. En el modo Código, haz clic en <span class="botao-ui f-lexicas">Elegir códigos…</span> y elige los códigos.</p>
         </li>
         <li>
           <strong>Selecciona los documentos</strong>
@@ -721,7 +731,7 @@
       <h4>Para qué sirve</h4>
       <p>Busca el número de <strong>tópicos</strong> que tú elijas. Cada tópico es una lista de palabras que tienden a aparecer juntas, y cada documento es una mezcla de esos tópicos en proporciones distintas. El método se llama LDA (asignación latente de Dirichlet). Este análisis usa R.</p>
       <h4>Cuándo usarlo</h4>
-      <p>Para ver qué asuntos aparecen en el corpus y en qué proporción los combina cada documento, sin definir antes las categorías. Funciona mejor con muchos documentos.</p>
+      <p>Para ver qué asuntos aparecen en el corpus y en qué proporción los combina cada documento, sin definir antes las categorías. Funciona mejor con muchos documentos. Un texto en el que no se cuenta ninguna palabra, como una respuesta «no sé», queda fuera, y el resultado dice cuántos quedaron.</p>
       <h4>Cómo leer el resultado</h4>
       <ul>
         <li><strong>Distribución de los tópicos.</strong> Muestra cuánto pesa cada tópico en el corpus completo.</li>
@@ -735,7 +745,7 @@
       <ol class="passos">
         <li>
           <strong>Elige los códigos</strong>
-          <p>En <strong>¿Qué analizar?</strong>, elige <strong>Códigos</strong>. Haz clic en <span class="botao-ui f-lexicas">Elegir códigos…</span>, marca «Salud» y «Educación» y revisa el número de fragmentos en las etiquetas.</p>
+          <p>En <strong>Unidad de texto</strong>, elige <strong>Código</strong>. Haz clic en <span class="botao-ui f-lexicas">Elegir códigos…</span>, marca «Salud» y «Educación» y revisa el número de fragmentos en las etiquetas.</p>
         </li>
         <li>
           <strong>Ajusta el número de tópicos</strong>

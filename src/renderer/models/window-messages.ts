@@ -123,6 +123,8 @@ export interface QueryResultsMessages {
   'select-documents': []
   /** Open the Results Map window. */
   'show-map': []
+  /** labiia_quali: list or table was chosen, or the table's rows are about to be exported. */
+  'results-view': [view: { mode?: 'list' | 'table'; needsTable?: boolean }]
   'run-saved-query': [query: { guid: string }]
   'delete-saved-query': [query: { guid: string }]
   'rename-saved-query': [query: { guid: string; name: string }]

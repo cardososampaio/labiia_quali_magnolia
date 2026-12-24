@@ -19,6 +19,9 @@ import { useTranslation } from 'react-i18next'
 import { draggedCodeGuids } from '../../utils/code-drag'
 import { useResultsMapStore, useQueryResultsReveal } from '../../app/results-map'
 import { isSystemCode } from '../../labiia/system-codes' // labiia_quali
+import { QueryResultsTable, QueryViewControls } from '../../labiia/tables/QueryResultsTable' // labiia_quali
+import { queryTableData, useQueryTableData } from '../../labiia/tables/query-table-data' // labiia_quali
+import type { QueryResult } from '../../models/types' // labiia_quali
 
 interface Props {
   onSaveQuery?: () => void
@@ -287,6 +290,35 @@ export function QueryResultViewer({ onSaveQuery, onEditQuery, queryName, onCodeA
     await exportPdfWithHeader(html, safeName)
   }, [groups, queryName, t, results.length, sourceSelectionsMap, sources])
 
+  // labiia_quali: the list and the table open a result the same way.
+  const openResult = (result: QueryResult, selection?: PlainTextSelection) => {
+    // Survey-cell results: also flip the survey viewer to
+    // the matching respondent and tell it which cell to
+    // scroll into view. The cell-relative startPosition
+    // wouldn't navigate to anything in the raw CSV view,
+    // and the SurveyViewer ignores the doc-store
+    // scrollTarget — it has its own.
+    const surveyCell = result.surveyCell ?? selection?.surveyCell
+    if (surveyCell) {
+      const svs = useSurveyViewStore.getState()
+      svs.setView(result.sourceGuid, 'respondent', surveyCell.respondentId)
+      svs.setScrollTarget({
+        surveyGuid: result.sourceGuid,
+        respondentId: surveyCell.respondentId,
+        questionId: surveyCell.questionId
+      })
+    }
+    viewDocumentAt(
+      result.sourceGuid,
+      result.startPosition,
+      result.endPosition,
+      selection?.pdfRegion,
+      result.timeRange
+    )
+  }
+  const table = useQueryTableData(results) // labiia_quali
+  const asTable = table.mode === 'table' && isActive && results.length > 0 // labiia_quali
+
   const toggleExpand = (key: string) => {
     setExpandedKeys((prev) => {
       const next = new Set(prev)
@@ -453,6 +485,9 @@ export function QueryResultViewer({ onSaveQuery, onEditQuery, queryName, onCodeA
                 {t('queries.edit')}
               </button>
             )}
+            {results.length > 0 && ( // labiia_quali: list or table, and Excel, Word, CSV.
+              <QueryViewControls disabled={isLoading} title={queryName || t('results.title')} getData={() => queryTableData(results)} />
+            )}
             <button
               style={{ fontSize: 11, padding: '2px 8px', marginInlineEnd: 4 }}
               className="secondary"
@@ -506,6 +541,15 @@ export function QueryResultViewer({ onSaveQuery, onEditQuery, queryName, onCodeA
               dimmed and inert, so a click or a dropped code can't act on
               rows that are about to be replaced. */}
           <div className="panel-content" aria-busy={isLoading} style={isLoading ? { opacity: 0.5, pointerEvents: 'none' } : undefined}>
+            {asTable ? ( // labiia_quali
+              <QueryResultsTable
+                data={table.data}
+                queryKey={JSON.stringify(currentQuery)}
+                reveal={reveal}
+                missingDocuments={missingDocuments.length}
+                onOpen={(i) => openResult(results[i], sourceSelectionsMap.get(results[i].sourceGuid)?.find((s) => s.guid === results[i].selectionGuid))}
+              />
+            ) : (
             <QueryResultsBody
               reveal={reveal}
               results={results}
@@ -516,31 +560,7 @@ export function QueryResultViewer({ onSaveQuery, onEditQuery, queryName, onCodeA
               toggleGroup={toggleGroup}
               sourceSelectionsByGuid={sourceSelectionsMap}
               findCode={findCodeInfo}
-              onOpenResult={(result, selection) => {
-                // Survey-cell results: also flip the survey viewer to
-                // the matching respondent and tell it which cell to
-                // scroll into view. The cell-relative startPosition
-                // wouldn't navigate to anything in the raw CSV view,
-                // and the SurveyViewer ignores the doc-store
-                // scrollTarget — it has its own.
-                const surveyCell = result.surveyCell ?? selection?.surveyCell
-                if (surveyCell) {
-                  const svs = useSurveyViewStore.getState()
-                  svs.setView(result.sourceGuid, 'respondent', surveyCell.respondentId)
-                  svs.setScrollTarget({
-                    surveyGuid: result.sourceGuid,
-                    respondentId: surveyCell.respondentId,
-                    questionId: surveyCell.questionId
-                  })
-                }
-                viewDocumentAt(
-                  result.sourceGuid,
-                  result.startPosition,
-                  result.endPosition,
-                  selection?.pdfRegion,
-                  result.timeRange
-                )
-              }}
+              onOpenResult={openResult}
               onOpenSource={viewDocument}
               sourceTypeForGuid={(guid) => {
                 const src = sources.find((s) => s.guid === guid)
@@ -554,6 +574,7 @@ export function QueryResultViewer({ onSaveQuery, onEditQuery, queryName, onCodeA
               }}
               missingDocuments={missingDocuments}
             />
+            )}
           </div>
           </>
         )

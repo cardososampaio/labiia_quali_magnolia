@@ -173,7 +173,7 @@
             </tr>
             <tr>
               <td><strong>Texto</strong></td>
-              <td>Procura uma palavra ou expressão no texto dos documentos. Há duas opções: <strong>Diferenciar maiúsculas e minúsculas</strong> (sem ela, a busca ignora maiúsculas e minúsculas) e <strong>Palavra inteira</strong> (a palavra precisa aparecer sozinha, e não como parte de outra). Com <strong>Encontrar frases que contenham</strong>, cada resultado é a frase inteira em que a palavra aparece, uma vez por frase.</td>
+              <td>Procura uma palavra ou expressão no texto dos documentos. Em <strong>Como buscar</strong>, você escolhe o tipo de busca (veja <a href="#busca">Busca de texto</a>). Há também <strong>Diferenciar maiúsculas e minúsculas</strong> (sem ela, a busca ignora maiúsculas e minúsculas) e <strong>Palavra inteira</strong> (a palavra precisa aparecer sozinha, e não como parte de outra). Com <strong>Encontrar frases que contenham</strong>, cada resultado é a frase inteira em que a palavra aparece, uma vez por frase.</td>
             </tr>
             <tr>
               <td><strong>Operador lógico</strong></td>
@@ -265,6 +265,51 @@
         <p>Se a busca tiver só entradas de <em>Texto</em>, a única combinação permitida é <strong>OR</strong>. Com <strong>AND</strong> ou <strong>XOR</strong>, o programa mostra uma mensagem explicando o limite.</p>
       </div>
 
+      <h3 id="busca">Busca de texto</h3>
+
+      <p>Você procura texto de dois jeitos: com a peça <strong>Texto</strong> da Consulta, nos documentos escolhidos, ou com <strong>Localizar</strong> (<kbd>Ctrl</kbd> + <kbd>F</kbd>), só no documento aberto. Os dois têm as mesmas opções. Na Consulta, elas ficam abaixo da área de trabalho, num quadro para cada peça de texto.</p>
+
+      <div class="tabela">
+        <table>
+          <caption>Opções de Como buscar</caption>
+          <thead>
+            <tr>
+              <th scope="col">Como buscar</th>
+              <th scope="col">O que encontra</th>
+              <th scope="col">Exemplo</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Texto exato</strong></td>
+              <td>O que você escreveu, do jeito que escreveu. Sem <strong>Palavra inteira</strong>, também acha o texto no meio de outra palavra.</td>
+              <td><em>escola</em> acha também <em>escolaridade</em>.</td>
+            </tr>
+            <tr>
+              <td><strong>Com curinga</strong></td>
+              <td><code>*</code> vale por qualquer número de letras, e <code>?</code>, por uma letra. O padrão precisa casar com a palavra inteira. Várias palavras procuram palavras seguidas.</td>
+              <td><em>escol*</em> acha <em>escola</em>, <em>escolas</em> e <em>escolaridade</em>.</td>
+            </tr>
+            <tr>
+              <td><strong>Todas as flexões</strong></td>
+              <td>As formas de uma palavra: tempos e pessoas do verbo, plural, feminino.</td>
+              <td><em>fazer</em> acha <em>faço</em>, <em>fez</em>, <em>fizeram</em> e <em>feito</em>.</td>
+            </tr>
+            <tr>
+              <td><strong>Expressão regular</strong></td>
+              <td>Um padrão escrito na notação de expressões regulares.</td>
+              <td><code>\d{4}</code> acha quatro algarismos seguidos, como um ano.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ul>
+        <li><strong>Ignorar acentos</strong> vale em qualquer tipo de busca: <em>acao</em> acha <em>ação</em>. Atenção: a opção também junta palavras diferentes, como <em>país</em> e <em>pais</em>.</li>
+        <li><strong>Todas as flexões:</strong> digite uma palavra só e escolha o <strong>Idioma da palavra</strong> (Português, Espanhol ou Inglês). O programa mostra as <strong>Formas procuradas</strong>. Tire com <strong>×</strong> as que não interessam, ou clique em <strong>Trazer todas as formas de volta</strong>. Uma palavra fora do dicionário encontra só ela mesma. A consulta salva guarda a lista de formas.</li>
+        <li><strong>Expressão regular:</strong> a busca é feita parágrafo por parágrafo (<code>^</code> e <code>$</code> são o começo e o fim dele), e <code>\w</code> inclui letras acentuadas. <code>\b</code> só funciona no começo ou no fim da expressão. Condições sobre o que vem antes ou depois e referências a um grupo anterior não são aceitas. Se a expressão tiver um erro, o programa diz qual é e não faz a busca.</li>
+      </ul>
+
       <h3>Resultados no painel Consultas</h3>
 
       <p>Os resultados aparecem agrupados por documento. Cada item mostra os códigos associados (com a cor), o trecho com o termo em destaque e o contexto antes e depois. Em áudio e vídeo, você vê o intervalo de tempo. Em PDF e imagem com área, você vê a miniatura da área. Em questionários, você vê a pergunta e o respondente.</p>
@@ -282,19 +327,55 @@
         <li><span class="botao-ui f-consultas">Salvar consulta</span> guarda a busca no projeto.</li>
         <li><span class="botao-ui f-consultas">Selecionar documentos</span> marca no painel Documentos os documentos que têm resultado. Depois, você pode arrastar uma característica para todos eles de uma vez.</li>
         <li><span class="botao-ui f-consultas">Codificar tudo</span> aplica um código a todos os trechos encontrados. Você cria um código novo ou escolhe um existente.</li>
+        <li><span class="botao-ui f-consultas">Lista</span> e <span class="botao-ui f-consultas">Tabela</span> trocam a forma de ver os resultados, e <span class="botao-ui f-consultas">Exportar</span> grava a tabela em Excel, Word ou CSV (veja <a href="#tabela">Resultados em tabela</a>).</li>
         <li><span class="botao-ui f-consultas">Exportar PDF</span> gera um PDF com os resultados agrupados por documento.</li>
         <li><span class="botao-ui f-consultas">Mostrar mapa</span> mostra num mapa de onde vêm os documentos dos resultados. Vale para documentos com localização e precisa de internet.</li>
       </ul>
 
       <div class="atencao">
         <strong>Codificar tudo muda o projeto</strong>
-        <p>Esse botão aplica o código a cada trecho encontrado, de uma vez. Confira os resultados antes de usá-lo.</p>
+        <p>Esse botão aplica o código a cada trecho encontrado, de uma vez. Confira os resultados antes de usá-lo. Se precisar voltar atrás, um <kbd>Ctrl</kbd> + <kbd>Z</kbd> desfaz tudo.</p>
       </div>
 
       <div class="dica">
         <strong>Quando a busca muda</strong>
         <p>Como o painel se atualiza enquanto você monta a busca, você pode ajustar um operador e ver o efeito na hora. Para testar uma hipótese, ajuste, confira e só depois salve.</p>
       </div>
+
+      <h3 id="tabela">Resultados em tabela</h3>
+
+      <p>Clique em <span class="botao-ui f-consultas">Tabela</span>, no alto do painel Consultas (ou da janela separada dos resultados). Cada resultado vira uma linha. A tabela traz o documento, a pasta, a linha, a página ou o tempo, o respondente e a pergunta, o trecho, os códigos, o memo e uma coluna para cada atributo do documento ou do respondente. Só aparecem as colunas que têm algum valor.</p>
+
+      <ul>
+        <li><strong>Abrir o trecho:</strong> dê um duplo clique na linha, ou escolha a célula e pressione <kbd>Enter</kbd>.</li>
+        <li><strong>Colunas:</strong> em <strong>Colunas</strong>, marque as que quer ver. Começam escondidas, entre outras, <em>Contexto antes</em>, <em>Contexto depois</em>, <em>Caminho dos códigos</em>, <em>Codificado por</em> e <em>Codificado em</em>. Para mudar a ordem, arraste o cabeçalho ou use as setas da lista. Para mudar a largura, arraste a borda da coluna. <strong>Restaurar colunas padrão</strong> volta ao começo.</li>
+        <li><strong>Ordenar:</strong> clique no cabeçalho; um segundo clique inverte, e o terceiro tira a ordem. Com <kbd>Shift</kbd> + clique, você ordena por até três colunas.</li>
+        <li><strong>Filtrar:</strong> clique em <strong>Filtros</strong> e escreva no campo abaixo de cada coluna. A contagem mostra quantas linhas sobraram. Clicar de novo em <strong>Filtros</strong> limpa todos.</li>
+        <li><strong>Copiar:</strong> selecione as linhas ou as células, pressione <kbd>Ctrl</kbd> + <kbd>C</kbd> e cole numa planilha.</li>
+      </ul>
+
+      <p>A escolha entre lista e tabela, as colunas e as larguras ficam guardadas neste computador. A ordem e os filtros valem só para os resultados na tela.</p>
+
+      <h4>Concordância (KWIC)</h4>
+      <p>Quando os resultados vêm de uma busca de texto, aparece o botão <strong>Concordância</strong>. Ele mostra o termo no meio, com o texto <strong>À esquerda</strong> e <strong>À direita</strong>. Na lista ao lado, você ordena pela 1ª, 2ª ou 3ª palavra de um dos lados, para ver o que costuma vir antes ou depois do termo. <strong>Ordem dos documentos</strong> volta à ordem inicial.</p>
+
+      <h4>Exportar a tabela</h4>
+      <p>Clique em <span class="botao-ui f-consultas">Exportar</span> e escolha <strong>Excel (.xlsx)</strong>, <strong>Word (.docx)</strong> ou <strong>CSV (.csv)</strong>. O arquivo leva as colunas que estão à mostra, com as linhas filtradas e na ordem da tela. Na visão em lista, leva todos os resultados. Para o CSV, o mesmo menu permite escolher o separador: ponto e vírgula ou vírgula.</p>
+
+      <div class="cuidado">
+        <strong>Para o Excel, prefira .xlsx</strong>
+        <p>O CSV leva o texto exatamente como está: uma célula que começa com <code>=</code> ou <code>-</code> pode ser lida pela planilha como fórmula. Os números saem com ponto decimal, e as datas, como ano-mês-dia. O CSV serve bem para R, Python e outros programas. No .xlsx, o texto é sempre texto. Se algo não couber no formato (uma célula longa demais, por exemplo), o programa avisa.</p>
+      </div>
+
+      <figure class="tela">
+        <img src="imagens/resultados-em-tabela.png" alt="Resultados em tabela: cada linha é um trecho, com o documento, os códigos e os atributos. O menu Exportar oferece Excel, Word e CSV." loading="lazy">
+        <figcaption>Os resultados de uma consulta em tabela, com o menu <strong>Exportar</strong> aberto.</figcaption>
+      </figure>
+
+      <figure class="tela">
+        <img src="imagens/concordancia.png" alt="Concordância: o termo buscado fica no centro, com as palavras que vêm antes à esquerda e as que vêm depois à direita." loading="lazy">
+        <figcaption><strong>Concordância</strong> ordenada pela primeira palavra à direita do termo buscado.</figcaption>
+      </figure>
 
       <h3>Consultas salvas</h3>
 
@@ -429,6 +510,7 @@
       <ul>
         <li><strong>Pergunta que responde:</strong> quanto do material fala de cada tema?</li>
         <li><strong>Como ler:</strong> a porcentagem depende do tipo do documento. Em texto, é a parte dos caracteres coberta (trechos que se sobrepõem contam uma vez). Em áudio e vídeo, é a parte da duração coberta. Em PDF, é a parte do texto coberta ou, para caixas, a parte da área das páginas; com os dois, vale a média. Em imagem, é a parte da área. Em questionário, é a parte dos caracteres das respostas abertas. O link <em>Como esses percentuais são calculados?</em>, na própria análise, mostra essas regras.</li>
+        <li><strong>Qualquer código</strong>, a última linha da tabela, mostra quanto de cada documento tem pelo menos um código, considerando todos os códigos do projeto. Trechos que se sobrepõem contam uma vez. Por isso, ela não é a soma das linhas de cima.</li>
         <li>A tabela vem primeiro. O <strong>Gráfico</strong> fica logo abaixo.</li>
       </ul>
 
@@ -623,6 +705,11 @@
           </thead>
           <tbody>
             <tr>
+              <td><strong>Excel, Word e CSV</strong></td>
+              <td>Resultados de consulta (<span class="botao-ui f-consultas">Exportar</span>) e Grade de atributos</td>
+              <td>A tabela de trechos ou a de atributos, com as colunas à mostra. Veja <a href="#tabela">Resultados em tabela</a> e <a href="fontes.html#grade-de-atributos">Grade de atributos</a>.</td>
+            </tr>
+            <tr>
               <td><strong>CSV</strong></td>
               <td>Códigos nos documentos; Resultados nos documentos; Coocorrências de códigos; Frequências de códigos (valores em %); Matriz de estrutura; tabelas de Frequências de palavras e de Combinações de palavras</td>
               <td>A tabela como está na tela, com subtotais e totais. A Matriz de estrutura inclui os resumos.</td>
@@ -660,7 +747,7 @@
 
       <div class="atencao">
         <strong>Não há Word, Excel nem PNG nas análises</strong>
-        <p>As análises não exportam para Word (.docx), para Excel (.xlsx) nem para imagem PNG. Para usar uma tabela no Word, exporte o CSV e abra-o no Excel, ou gere um PDF do relatório. As análises léxicas exportam PNG: veja <a href="analises-lexicas.html">Análises léxicas</a>.</p>
+        <p>As análises não exportam para Word (.docx), para Excel (.xlsx) nem para imagem PNG. A exceção é a <a href="#tabela">tabela de resultados de uma consulta</a>. Para usar uma tabela no Word, exporte o CSV e abra-o no Excel, ou gere um PDF do relatório. As análises léxicas exportam PNG: veja <a href="analises-lexicas.html">Análises léxicas</a>.</p>
       </div>
 
       <h3>Salvar não é o mesmo que exportar</h3>

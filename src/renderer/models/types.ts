@@ -1,4 +1,5 @@
 import type { DConn, DNode } from '../utils/document-graph'
+import type { MatchFields } from '../labiia/text-match/spec' // labiia_quali
 import type { Preferences } from '../stores/preferences-store'
 import type { IntercoderWindowData } from '../components/Analysis/intercoder/IntercoderResults'
 import type { ResultsMapData } from '../components/Geo/results-map-data'
@@ -478,7 +479,8 @@ export type CodeCondition =
   | { type: 'any' }
   /** `sentences`: each result is the whole sentence the text occurs in,
    *  not the occurrence itself. */
-  | { type: 'text'; searchText: string; caseSensitive?: boolean; wholeWord?: boolean; sentences?: boolean }
+  // labiia_quali: MatchFields, the ways of searching beyond exact text.
+  | ({ type: 'text'; searchText: string; caseSensitive?: boolean; wholeWord?: boolean; sentences?: boolean } & MatchFields)
   | { type: 'and'; conditions: CodeCondition[] }
   | { type: 'or'; conditions: CodeCondition[] }
   | { type: 'xor'; conditions: CodeCondition[] }
@@ -564,6 +566,9 @@ export interface QueryResult {
    *  the (respondent, question) so consumers (e.g. the Select Documents
    *  button) can map a result back to its respondent. */
   surveyCell?: { respondentId: string; questionId: string }
+  /** labiia_quali: for a text match, what was searched and the text found. */
+  matchedPattern?: string
+  matchedForm?: string
 }
 
 // Data sent to the query builder window
@@ -863,6 +868,10 @@ export interface MagnoliaAPI {
   onAnalysisAction: (callback: (message: ArgsMessage<AnalysisMessages>) => void) => () => void
   exportCsv: (content: string, defaultName: string) => Promise<string | null>
   exportSvg: (content: string, defaultName: string) => Promise<string | null>
+  /** labiia_quali: a table saved as Excel, Word or CSV (labiia/tables/export.ts). */
+  labiiaExportTable: (request: import('../labiia/tables/export').TableExportRequest) => Promise<import('../labiia/tables/export').ExportedTable | null>
+  /** labiia_quali: a corpus in IRaMuTeQ's format saved as .txt; the path, or null when cancelled. */
+  labiiaExportCorpus: (content: string, defaultName: string) => Promise<string | null>
   focusWindow: () => void
   /** Quit, as File → Quit does: the project is saved and memo windows are
    *  asked about first. Needed because Windows never delivers the menu's
@@ -1152,6 +1161,8 @@ export interface QueryResultsInitData {
   videoMimeTypes?: Record<string, string>
   /** Flat code list for lookup */
   codes?: { guid: string; name: string; color?: string }[]
+  /** labiia_quali: the results as rows of the table, when the window shows or exports it. */
+  table?: import('../labiia/tables/segment-columns').QueryTableData
   /** Saved queries for the embedded Saved Queries sidebar inside the
    *  popped-out Queries window. Synced on each update of the popped
    *  window's data so the sidebar stays in sync with the main app. */
@@ -1318,7 +1329,7 @@ export type SaveOutcome = { ok: true; error?: undefined; lockedBy?: undefined } 
  *  extension, and for media the details the source keeps as formatData),
  *  or why it couldn't be read. */
 export type ImportedFile =
-  | { name: string; content: string; extension: string; formatting?: TextSource['formatData']; error?: undefined }
+  | { name: string; content: string; extension: string; formatting?: TextSource['formatData']; error?: undefined; /* labiia_quali: a spreadsheet, for the tabular import */ sheetToken?: string }
   | { name: string; error: string; content?: undefined; extension?: undefined; formatting?: undefined }
 
 // ── Query Builder graph ──
@@ -1329,7 +1340,7 @@ export type QueryGraphNodeKind = 'code' | 'any' | 'text' | 'logical' | 'overlap'
 export type QueryGraphLogicalOp = 'and' | 'or' | 'not' | 'xor'
 
 /** A node in the Query Builder's graph (saved with the query, so it reopens as drawn). */
-export interface QueryGraphNode {
+export interface QueryGraphNode extends MatchFields { // labiia_quali
   id: string
   kind: QueryGraphNodeKind
   x: number

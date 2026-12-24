@@ -8,6 +8,7 @@
  * kept here between runs, so a run message carries just the query.
  */
 import { executeQuery } from '../utils/query-engine'
+import { PatternError } from '../labiia/text-match/regex' // labiia_quali
 import type { QueryWorkerRequest, QueryWorkerResponse, QueryWorkerData } from './query-runner'
 
 const data: QueryWorkerData = {
@@ -35,7 +36,7 @@ self.onmessage = (e: MessageEvent<QueryWorkerRequest>) => {
     )
     reply = { id: msg.id, results }
   } catch (err) {
-    reply = { id: msg.id, error: err instanceof Error ? err.message : String(err) }
+    reply = { id: msg.id, error: err instanceof Error ? err.message : String(err), problem: err instanceof PatternError ? err.problem : undefined } // labiia_quali
   }
   self.postMessage(reply)
 }

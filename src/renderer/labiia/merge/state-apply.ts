@@ -19,6 +19,7 @@ import { editLabiia, recordEvent } from '../state/edit'
 import { labiiaData } from '../state/store'
 import { linkKey, type CaseInfo, type EvidenceRef, type ExtractionRecord, type Link, type LinkEnd, type RecordType, type SubjectRef } from '../state/model'
 import { codesDeleted } from '../attributes/code-references'
+import { subjectKeyPointedAt } from '../attributes/subjects'
 import { addCodes, codeGuidsOf, moveCodes, removeCodes } from './code-tree'
 import { NO_INFO, familyEntries, type CaseEntry, type StateComparison, type StateDiffItem } from './state-diff'
 
@@ -174,7 +175,20 @@ export function finishStateMerge(plan: ApplyPlan): void {
     const attributeMeta = { ...d.attributeMeta }
     for (const item of plan.tagCategories) {
       if (!bringing(item)) delete attributeMeta[item.guid]
-      else if (theirs.data.attributeMeta[item.guid]) attributeMeta[item.guid] = theirs.data.attributeMeta[item.guid]
+      else if (theirs.data.attributeMeta[item.guid]) {
+        // How the attribute works is theirs; what each copy said of a subject
+        // without a value adds up.
+        const { absent: theirAbsent, ...about } = theirs.data.attributeMeta[item.guid]
+        const absent = { ...d.attributeMeta[item.guid]?.absent }
+        for (const [key, why] of Object.entries(theirAbsent ?? {})) {
+          const here = subjectKeyPointedAt(key, (kind, g) => {
+            const guid = kind === 'case' ? joined.get(g) ?? g : source(g)
+            return (kind === 'case' ? codes : sources).has(guid) ? guid : null
+          })
+          if (here) absent[here] = why
+        }
+        attributeMeta[item.guid] = { ...about, ...(Object.keys(absent).length ? { absent } : {}) }
+      }
     }
 
     // What came is as sensitive here as it was there.

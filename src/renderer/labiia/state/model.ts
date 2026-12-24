@@ -36,6 +36,10 @@ export interface CaseInfo {
   wholeSourceGuids: string[]
 }
 
+/** Why a subject has no value of an attribute, when somebody said why.
+ *  Stored as these keys and translated only on screen and in exports. */
+export type AbsentState = 'missing' | 'notApplicable'
+
 export interface AttributeMeta {
   /** Whether a subject may have more than one value. Attributes from before this existed accept many. */
   cardinality: 'one' | 'many'
@@ -47,6 +51,10 @@ export interface AttributeMeta {
   display?: 'boolean'
   /** Which of the two options is "yes". */
   trueOption?: string
+  /** An attribute the program itself uses: the one that marks what was read. */
+  role?: 'reading'
+  /** Subject key (attributes/subjects.ts) → the reason it has no value. */
+  absent?: Record<string, AbsentState>
 }
 
 export type FieldType = 'text' | 'longtext' | 'date' | 'numeric' | 'list'
@@ -182,6 +190,23 @@ const str = (v: unknown): v is string => typeof v === 'string'
 const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter(str) : [])
 const guid = (v: unknown): string => (str(v) ? v.toUpperCase() : '')
 const guids = (v: unknown): string[] => strings(v).map(guid)
+/** A subject key ("kind\0guid", "kind\0guid\0id": attributes/subjects.ts)
+ *  with its guid in capitals, so the marks of a file edited elsewhere still
+ *  find their subjects. */
+const subjectKeyRead = (key: string): string => {
+  const [kind, id, ...rest] = key.split('\u0000')
+  return [kind, guid(id), ...rest].join('\u0000')
+}
+function readMeta(m: Raw): AttributeMeta {
+  const absent = Object.entries(obj(m.absent)).flatMap(([key, state]) =>
+    state === 'missing' || state === 'notApplicable' ? [[subjectKeyRead(key), state] as const] : [])
+  const { absent: _read, ...rest } = m
+  return {
+    ...(rest as unknown as AttributeMeta),
+    cardinality: oneOf(m.cardinality, ['one', 'many'], 'many'),
+    ...(absent.length ? { absent: Object.fromEntries(absent) } : {})
+  }
+}
 const oneOf = <T extends string>(v: unknown, all: readonly T[], otherwise: T): T => (all.includes(v as T) ? (v as T) : otherwise)
 
 function byGuid<T>(v: unknown, read: (x: Raw, key: string) => T): Record<string, T> {
@@ -226,9 +251,7 @@ export function normalizeState(v: unknown): { data: LabiiaData; events: ProjectE
         aliases: strings(c.aliases),
         wholeSourceGuids: guids(c.wholeSourceGuids)
       })),
-      attributeMeta: byGuid(raw.attributeMeta, (m): AttributeMeta => ({
-        ...(m as unknown as AttributeMeta), cardinality: oneOf(m.cardinality, ['one', 'many'], 'many')
-      })),
+      attributeMeta: byGuid(raw.attributeMeta, readMeta),
       recordTypes: list(raw.recordTypes).filter((t) => str(t.guid)).map((t): RecordType => ({
         ...(t as unknown as RecordType),
         guid: guid(t.guid), name: str(t.name) ? t.name : '', codeGuid: guid(t.codeGuid),

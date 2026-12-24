@@ -75,15 +75,16 @@ impl TagVariables {
             }
             // A number category whose values are all numbers is numeric;
             // anything else (dates included, which can be partial) is text.
+            let decimal = crate::qdpx::labiia_decimal::Column::of(mine.iter().map(|t| tag_value(t))); // labiia_quali
             let numeric = get_str(cat, "type") == Some("numeric")
-                && mine.iter().all(|t| tag_value(t).replace(',', "").parse::<f64>().is_ok_and(f64::is_finite));
+                && mine.iter().all(|t| decimal.parse(&tag_value(t)).is_some());
             let value_of = |t: &Value| -> Option<Value> {
                 let v = tag_value(t);
                 if v.is_empty() {
                     return None;
                 }
                 Some(if numeric {
-                    json!({ "variableGuid": cat_guid, "floatValue": num(v.replace(',', "").parse::<f64>().unwrap()) })
+                    json!({ "variableGuid": cat_guid, "floatValue": num(decimal.parse(&v).unwrap()) })
                 } else {
                     json!({ "variableGuid": cat_guid, "textValue": v })
                 })
@@ -225,7 +226,22 @@ pub fn restore_from_backup(project: &mut Value) {
             .collect()
     };
 
-    let mut sets: Vec<Value> = get_arr(project, "sets").to_vec();
+    // labiia_quali: the tags in place, found by guid and by (category, value)
+    // without searching them all; a merged one leaves its place empty.
+    let mut sets: Vec<Option<Value>> = Vec::new();
+    let mut by_guid: HashMap<String, Vec<usize>> = HashMap::new();
+    let mut by_value: HashMap<(String, String), Vec<usize>> = HashMap::new();
+    let put = |sets: &mut Vec<Option<Value>>, by_guid: &mut HashMap<String, Vec<usize>>, by_value: &mut HashMap<(String, String), Vec<usize>>, tag: Value| {
+        by_guid.entry(normalize_guid(get_str(&tag, "guid"))).or_default().push(sets.len());
+        by_value
+            .entry((normalize_guid(get_nonempty(&tag, "categoryGuid")), tag_value(&tag).to_lowercase()))
+            .or_default()
+            .push(sets.len());
+        sets.push(Some(tag));
+    };
+    for tag in get_arr(project, "sets") {
+        put(&mut sets, &mut by_guid, &mut by_value, tag.clone());
+    }
     for cat in &categories {
         let cat_guid = normalize_guid(get_str(cat, "guid"));
         // A tag is an object; anything else is from a fault or a crafted
@@ -243,17 +259,17 @@ pub fn restore_from_backup(project: &mut Value) {
             let value = tag_value(&tag).to_lowercase();
             // The same tag (by guid), or one made again in an older version
             // (same category and value): merged into this one.
-            let same: Vec<usize> = sets
-                .iter()
-                .enumerate()
-                .filter(|(_, s)| {
-                    normalize_guid(get_str(s, "guid")) == guid
-                        || (normalize_guid(get_nonempty(s, "categoryGuid")) == cat_guid && tag_value(s).to_lowercase() == value)
-                })
-                .map(|(i, _)| i)
+            let mut same: Vec<usize> = by_guid
+                .get(&guid)
+                .into_iter()
+                .chain(by_value.get(&(cat_guid.clone(), value)))
+                .flatten()
+                .copied()
                 .collect();
+            same.sort_unstable();
+            same.dedup();
             for &i in same.iter().rev() {
-                let other = sets.remove(i);
+                let Some(other) = sets[i].take() else { continue };
                 for k in ["memberSourceGuids", "memberCodeGuids"] {
                     let list = tag[k].as_array_mut().unwrap();
                     for g in get_arr(&other, k) {
@@ -274,10 +290,10 @@ pub fn restore_from_backup(project: &mut Value) {
                     }
                 }
             }
-            sets.push(tag);
+            put(&mut sets, &mut by_guid, &mut by_value, tag);
         }
     }
-    project["sets"] = sets.into();
+    project["sets"] = sets.into_iter().flatten().collect::<Vec<_>>().into();
     if let Some(cats) = project.get_mut("tagCategories").and_then(Value::as_array_mut) {
         for c in cats {
             if let Some(o) = c.as_object_mut() {

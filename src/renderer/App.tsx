@@ -16,10 +16,8 @@ import { ImportProgressDialog } from './components/ImportProgressDialog'
 import { ZoteroImportDialog } from './components/ZoteroImportDialog'
 import { importZoteroItems, type ZoteroImport } from './utils/zotero-import'
 import { sourceTypeFromExtension } from './utils/format-registry'
-import { parseSurveyGrid, type SurveyFormat } from './utils/survey/survey-parser'
-import { parseCsv } from './utils/survey/csv-parser'
-import { detectSurveyFormat } from './utils/survey/format-detect'
-import { SurveyImportDialog } from './components/SurveyImportDialog'
+import { TabularImportQueue, queueTabularImport } from './labiia/tabular-import/TabularImportQueue' // labiia_quali
+import { AttributeGridDialog } from './labiia/attributes/AttributeGrid' // labiia_quali
 import type { SurveyData, SurveyFormatData } from './models/types'
 import type { QueryResultsInitData } from './models/types'
 
@@ -110,6 +108,7 @@ import { reportExportFailure } from './utils/report-export-failure'
 import type { QueryBuilderTabConfig, PlainTextSelection, ToolConfig } from './models/types'
 import type { RelationshipMapConfig } from './components/Analysis/RelationshipMap/types'
 import { analyticCodes, analyticSelections } from './labiia/system-codes' // labiia_quali
+import { queryWindowTable } from './labiia/tables/query-table-data' // labiia_quali
 import { flattenCodes } from './utils/code-tree' // labiia_quali
 
 // AI apps on this computer (Claude Desktop…) reach the open project
@@ -185,57 +184,6 @@ function App() {
   const [showNewCodeDialog, setShowNewCodeDialog] = useState(false)
   const [pendingCodeAllNewCode, setPendingCodeAllNewCode] = useState(false)
   const [showManageDocTags, setShowManageDocTags] = useState(false)
-  // Surveys imported via CSV are queued here so the user can preview /
-  // adjust column types one at a time. The queue lets a multi-file
-  // import (e.g. dropping three CSVs) walk through each survey
-  // sequentially without losing the others. `folderGuid` carries the
-  // drop target so the survey lands in the right folder on confirm.
-  const [surveyImportQueue, setSurveyImportQueue] = useState<
-    {
-      id: number
-      csv: string
-      suggestedName: string
-      parsed: SurveyData
-      detectedFormat: SurveyFormat
-      detectionConfident: boolean
-      folderGuid?: string
-    }[]
-  >([])
-
-  /** Parse a CSV into a SurveyData and append to the preview queue.
-   *  Auto-detects SurveyMonkey vs Microsoft Forms vs generic; the
-   *  detected format and confidence flag travel with the queue entry
-   *  so the dialog can show "Detected as …" and let the user override
-   *  if the detection was a guess. Errors surface as an alert; the
-   *  file is skipped on failure. */
-  // Keys the preview dialog per queue entry: it seeds its state from props
-  // once, so without a fresh key the next survey would show (and import)
-  // the previous one's parse.
-  const surveyImportSeq = useRef(0)
-  const queueSurveyImport = useCallback(
-    (csv: string, suggestedName: string, folderGuid?: string) => {
-      try {
-        const grid = parseCsv(csv)
-        const { format, confident } = detectSurveyFormat(grid)
-        const parsed = parseSurveyGrid(grid, suggestedName, format)
-        setSurveyImportQueue((prev) => [
-          ...prev,
-          {
-            id: ++surveyImportSeq.current,
-            csv,
-            suggestedName,
-            parsed,
-            detectedFormat: format,
-            detectionConfident: confident,
-            folderGuid
-          }
-        ])
-      } catch (err) {
-        void window.api.showMessage(t('app.parseFailed', { name: suggestedName, error: errorMessage(err) }), 'error')
-      }
-    },
-    [t]
-  )
   const [showProjectDetails, setShowProjectDetails] = useState(false)
   const [showZoteroImport, setShowZoteroImport] = useState(false)
   const [showLicenceDialog, setShowLicenceDialog] = useState(false)
@@ -573,6 +521,7 @@ function App() {
       videoFilePaths,
       videoMimeTypes,
       codes,
+      table: queryWindowTable(qs.results), // labiia_quali
       savedQueries: qs.savedQueries,
       currentQuery: qs.currentQuery ?? undefined
     }
@@ -1427,9 +1376,9 @@ function App() {
   // Browser keeps its own drop handlers (which call stopPropagation),
   // so folder-targeted drops still land in the right folder; this is
   // the fallback for drops on any other pane / the canvas. Mirrors
-  // DocumentBrowser.tsx's handleFileDrop so both paths route csv/xlsx
-  // through the survey-import preview dialog and all other formats
-  // through documentStore.addSource.
+  // DocumentBrowser.tsx's handleFileDrop so both paths route spreadsheets
+  // through the tabular import and all other formats through
+  // documentStore.addSource.
   const handleOSFileDrop = useCallback(async (filePaths: string[]) => {
     if (checkoutLockedBy) { setCheckoutConflict(); return }
     const files = await window.api.readTextFiles(filePaths)
@@ -1439,18 +1388,14 @@ function App() {
       // Files that couldn't be read are listed in the import dialog.
       if (f.error !== undefined) continue
       const ext = f.extension || f.name.split('.').pop()?.toLowerCase() || ''
-      if (ext === 'csv' || ext === 'xlsx') {
-        const suggestedName = f.name.replace(/\.(csv|xlsx)$/i, '')
-        queueSurveyImport(f.content, suggestedName)
-        continue
-      }
+      if (queueTabularImport(f)) continue // labiia_quali
       const sourceType = sourceTypeFromExtension(ext)
       const formatting = f.formatting
       documentStore.addSource(f.name, f.content, sourceType !== 'text' ? sourceType : undefined, formatting)
       addedDirect = true
     }
     flushImportSave(addedDirect)
-  }, [documentStore, queueSurveyImport, flushImportSave, checkoutLockedBy, setCheckoutConflict])
+  }, [documentStore, flushImportSave, checkoutLockedBy, setCheckoutConflict])
 
   const handleMergeProject = useCallback(async () => {
     const filePath = await window.api.pickProjectFile()
@@ -1491,22 +1436,14 @@ function App() {
       // Files that couldn't be read are listed in the import dialog.
       if (file.error !== undefined) continue
       const ext = file.extension || file.name.split('.').pop()?.toLowerCase() || ''
-      // CSV / XLSX → defer to the survey-import preview dialog
-      // (queueSurveyImport handles parse errors itself). XLSX files
-      // are converted to CSV text in the main process so the same
-      // pipeline handles both. All other formats land directly.
-      if (ext === 'csv' || ext === 'xlsx') {
-        const suggestedName = file.name.replace(/\.(csv|xlsx)$/i, '')
-        queueSurveyImport(file.content, suggestedName)
-        continue
-      }
+      if (queueTabularImport(file)) continue // labiia_quali: spreadsheets and corpora
       const sourceType = sourceTypeFromExtension(ext)
       const formatting = file.formatting
       documentStore.addSource(file.name, file.content, sourceType !== 'text' ? sourceType : undefined, formatting)
       addedDirect = true
     }
     flushImportSave(addedDirect)
-  }, [documentStore, queueSurveyImport, flushImportSave, checkoutLockedBy, setCheckoutConflict])
+  }, [documentStore, flushImportSave, checkoutLockedBy, setCheckoutConflict])
 
   const openQueryBuilder = useCallback((editSavedQueryGuid?: string, editCurrentQuery?: boolean) => {
     // Editing a saved query enforces one tab per saved query (and
@@ -2290,7 +2227,6 @@ function App() {
                         <div {...inertIf(mergeActive)} style={{ height: '100%', opacity: mergeActive ? 0.62 : 1, pointerEvents: mergeActive ? 'none' : undefined, transition: 'opacity 0.15s' }} title={mergeActive ? t('app.mergeBlocks') : undefined} onMouseDown={() => setActivePanel('documents')}>
                           <DocumentBrowser
                             onImport={handleImportDocument}
-                            onSurveyImport={queueSurveyImport}
                             showManageDocTags={showManageDocTags}
                             onCloseManageDocTags={() => setShowManageDocTags(false)}
 
@@ -2688,26 +2624,7 @@ function App() {
         </div>
       )}
 
-      {surveyImportQueue.length > 0 && (
-        <SurveyImportDialog
-          key={surveyImportQueue[0].id}
-          initial={surveyImportQueue[0].parsed}
-          suggestedName={surveyImportQueue[0].suggestedName}
-          rawCsv={surveyImportQueue[0].csv}
-          detectedFormat={surveyImportQueue[0].detectedFormat}
-          detectionConfident={surveyImportQueue[0].detectionConfident}
-          onCancel={() => setSurveyImportQueue((prev) => prev.slice(1))}
-          onConfirm={(survey) => {
-            const head = surveyImportQueue[0]
-            const formatData: SurveyFormatData = { survey, rawCsv: head.csv }
-            const guid = documentStore.addSource(survey.name, head.csv, 'survey', formatData)
-            if (head.folderGuid) {
-              documentStore.moveSourceToFolder(guid, head.folderGuid)
-            }
-            setSurveyImportQueue((prev) => prev.slice(1))
-          }}
-        />
-      )}
+      <TabularImportQueue onImported={() => flushImportSave(true)} />{/* labiia_quali: spreadsheets and corpora */}
       {/* labiia_quali: coding without dragging, then the save state along the bottom. */}
       <QuickCoding />
       <StatusBar />
@@ -2717,6 +2634,7 @@ function App() {
       <AiSpecDialogs />{/* labiia_quali: settings of the automatic AI analyses */}
       <AiResultsWatcher />{/* labiia_quali: AI Results opens when an analysis starts; statuses follow the runs */}
       <AiConnectionsDialog />{/* labiia_quali: AI connections */}
+      <AttributeGridDialog />{/* labiia_quali: the attribute grid */}
       {codebookImportDialog}
     </div>
   )

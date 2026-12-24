@@ -199,6 +199,7 @@ export function LexicalResultView({ result, stale, title, onChangeFile }: { resu
       </div>
       {stale && <div className="lex-note lex-note-warn">{t('labiia.lexical.theDocumentsOrSettingsChanged')}</div>}
       {result.corpus && <CorpusFigures corpus={result.corpus} />}
+      {Number(result.summary?.textsWithoutTerms) > 0 && <div className="lex-note">{t('labiia.lexical.unit.textsWithoutTerms', { count: Number(result.summary!.textsWithoutTerms) })}</div>}
 
       {visuals.map((v) => v.kind === 'figure' ? <FigureView key={v.file.name} figure={v.figure} baseName={v.name} /> : (
         <ZoomFrame key={v.file.name} tools={<button className="secondary lex-small-btn" onClick={() => save(v.file)}>{t('labiia.lexical.exportPng')}</button>}>

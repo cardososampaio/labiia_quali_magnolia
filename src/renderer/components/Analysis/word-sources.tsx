@@ -9,7 +9,7 @@ import type { AnalysisInitData, QueryResult } from '../../models/types'
 import { Icon, faXmark } from '../Icon'
 import { SegmentedControl } from './SegmentedControl'
 import { codeSet } from './word-counts'
-import { runQueryLive, useQueryStore } from '../../stores/query-store'
+import { runQueryOrTell, useQueryStore } from '../../stores/query-store' // labiia_quali
 import { useTranslation } from 'react-i18next'
 import { isCodeDrag, draggedCodeGuids } from '../../utils/code-drag'
 import { keyActivate, dropZone } from '../../utils/key-activate'
@@ -44,7 +44,7 @@ export function runQueries(queryGuids: string[]): Map<string, QueryRun> {
   const m = new Map<string, QueryRun>()
   for (const g of queryGuids) {
     const sq = saved.get(g)
-    if (sq?.query) m.set(g, { name: sq.name, results: runQueryLive(sq.query).results })
+    if (sq?.query) m.set(g, { name: sq.name, results: runQueryOrTell(sq.query).results }) // labiia_quali
   }
   return m
 }

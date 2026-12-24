@@ -53,6 +53,8 @@ export interface UnitOptions {
   speech?: Speech
   /** Only the answers to these questions; none listed means all. */
   surveyQuestions?: SurveyEntityRef[]
+  /** Documents: the spreadsheets among them in which each row is a text. */
+  rowSources?: ReadonlySet<string>
 }
 
 export interface UnitsBuilt {
@@ -72,8 +74,16 @@ type Cell = NonNullable<AnalysisInitData['surveyCodableCells']>[string][number]
 
 /** IRaMuTeQ variable part: no accents, spaces or punctuation (they would break *variable_value). */
 export function variablePart(text: string): string {
-  return text.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '').toLowerCase() || 'x'
+  // The same names and values come back row after row.
+  let part = variableParts.get(text)
+  if (part === undefined) {
+    part = text.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '').toLowerCase() || 'x'
+    if (variableParts.size >= 100_000) variableParts.clear()
+    variableParts.set(text, part)
+  }
+  return part
 }
+const variableParts = new Map<string, string>()
 
 /**
  * Reads the date of a date tag as people type it (dd/mm/yyyy, mm/yyyy,
@@ -104,6 +114,13 @@ export function parseTagDate(raw: string): string | undefined {
 
 type Tag = AnalysisInitData['tags'][number]
 
+export interface RawVariable {
+  name: string
+  value: string
+  /** A name the program gives, not an attribute of the project. */
+  fixed?: boolean
+}
+
 const SEP = '\u0000'
 
 /** Characteristics by subject. A spreadsheet has thousands of rows, each
@@ -128,26 +145,28 @@ function tagsBySubject(data: AnalysisInitData): Map<string, Tag[]> {
  * what it is part of. A row has its spreadsheet's too, and a document that
  * is one person's from beginning to end has that person's.
  *
- * The parts before "_" that name a kind of thing (caracteristica, pasta,
- * codigo, caso) are the same in every language: they are part of the result.
+ * Names and values are as the person wrote them. The names that stand for a
+ * kind of thing (caracteristica, pasta, caso) are marked `fixed`; they are
+ * the same in every language, being part of the result.
  */
-export function variablesFor(ref: SubjectRef, data: AnalysisInitData): { variables: string[]; date?: string } {
-  const variables: string[] = []
+export function rawVariablesFor(ref: SubjectRef, data: AnalysisInitData): { pairs: RawVariable[]; date?: string } {
+  const pairs: RawVariable[] = []
   let date: string | undefined
   const index = tagsBySubject(data)
-  const catOf = new Map((data.categories ?? []).map((c) => [c.guid, c]))
+  const catOf = categoriesByGuid(data)
+  const fixed = (name: string, value: string): void => { pairs.push({ name, value, fixed: true }) }
   const take = (key: string): void => {
     for (const tag of index.get(key) ?? []) {
       const cat = tag.categoryGuid ? catOf.get(tag.categoryGuid) : undefined
       const value = (tag.value || tag.name || '').trim()
       if (!value) continue
-      variables.push(`*${variablePart(cat?.name ?? 'caracteristica')}_${variablePart(value)}`)
+      pairs.push(cat ? { name: cat.name, value } : { name: 'caracteristica', value, fixed: true })
       if (cat?.type === 'date' && date === undefined) date = parseTagDate(value)
     }
   }
   if (ref.kind === 'case') {
     const name = data.labiia?.cases.find((c) => c.codeGuid === ref.codeGuid)?.name
-    if (name) variables.push(`*caso_${variablePart(name)}`)
+    if (name) fixed('caso', name)
     take(`case${SEP}${ref.codeGuid}`)
   } else {
     if (ref.kind === 'respondent') take(`respondent${SEP}${ref.sourceGuid}${SEP}${ref.id}`)
@@ -155,9 +174,22 @@ export function variablesFor(ref: SubjectRef, data: AnalysisInitData): { variabl
     for (const c of data.labiia?.cases ?? []) if (c.wholeSourceGuids.includes(ref.sourceGuid)) take(`case${SEP}${c.codeGuid}`)
     const folderGuid = data.sourceFolder?.[ref.sourceGuid]
     const folder = folderGuid ? (data.folders ?? []).find((f) => f.guid === folderGuid) : undefined
-    if (folder) variables.push(`*pasta_${variablePart(folder.name)}`)
+    if (folder) fixed('pasta', folder.name)
   }
-  return { variables: [...new Set(variables)].sort(), date }
+  return { pairs, date }
+}
+
+/** The same in IRaMuTeQ's form, *variable_value. */
+export function variablesFor(ref: SubjectRef, data: AnalysisInitData): { variables: string[]; date?: string } {
+  const { pairs, date } = rawVariablesFor(ref, data)
+  return { variables: [...new Set(pairs.map((p) => `*${variablePart(p.name)}_${variablePart(p.value)}`))].sort(), date }
+}
+
+const categoryIndexes = new WeakMap<AnalysisInitData, Map<string, AnalysisInitData['categories'][number]>>()
+function categoriesByGuid(data: AnalysisInitData): Map<string, AnalysisInitData['categories'][number]> {
+  let index = categoryIndexes.get(data)
+  if (!index) categoryIndexes.set(data, (index = new Map((data.categories ?? []).map((c) => [c.guid, c]))))
+  return index
 }
 
 // ── The text of a document ────────────────────────────────────────────
@@ -204,7 +236,9 @@ class SourceText {
   }
 
   private cellPart(c: Cell, start: number, end: number): UnitPart {
-    return { sourceGuid: this.source.guid, start, end, surveyCell: { respondentId: c.respondentId, questionId: c.questionId }, text: codepointSlice(c.text, start, end) }
+    // A whole cell is its text; cutting it character by character is for passages.
+    const text = start === 0 && end >= length(c.text) ? c.text : codepointSlice(c.text, start, end)
+    return { sourceGuid: this.source.guid, start, end, surveyCell: { respondentId: c.respondentId, questionId: c.questionId }, text }
   }
 
   private plain(text: string): string {
@@ -297,7 +331,7 @@ export function buildUnits(data: AnalysisInitData, opts: UnitOptions): UnitsBuil
     case 'respondent':
       for (const text of texts) {
         const { guid, name } = text.source
-        if (opts.unit === 'respondent' && text.isTable) addRespondents(text, partsOf(text), data, add)
+        if (text.isTable && (opts.unit === 'respondent' || opts.rowSources?.has(guid))) addRespondents(text, partsOf(text), data, add)
         else {
           const subject: SubjectRef = { kind: 'document', sourceGuid: guid }
           add({ id: guid, kind: 'document', label: name, subject, parts: partsOf(text), ...variablesFor(subject, data) })

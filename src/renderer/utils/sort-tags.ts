@@ -15,6 +15,7 @@
  */
 import type { QDASet, TagCategory } from '../models/types'
 import { compareText } from '../i18n'
+import { dateSpan } from './document-graph' // labiia_quali
 
 function alpha(a: QDASet, b: QDASet): number {
   return compareText(a.value || a.name || '', b.value || b.name || '')
@@ -28,8 +29,9 @@ export function sortTagsForCategory(tags: QDASet[], category: TagCategory | unde
   }
   if (category.type === 'date') {
     out.sort((a, b) => {
-      const da = Date.parse(a.value || '')
-      const db = Date.parse(b.value || '')
+      // labiia_quali: "09/03/2026" is the 9th of March here as everywhere else.
+      const da = dateSpan(a.value || '')?.[0] ?? Date.parse(a.value || '')
+      const db = dateSpan(b.value || '')?.[0] ?? Date.parse(b.value || '')
       const aOk = !isNaN(da)
       const bOk = !isNaN(db)
       if (aOk && bOk) return db - da // newest first

@@ -51,9 +51,14 @@
               <td>The program turns it into a PDF as it imports it, with headings, lists, tables, and images, and you read it as a PDF.</td>
             </tr>
             <tr>
-              <td>Survey</td>
-              <td><code>.csv</code>, <code>.xlsx</code></td>
-              <td>Becomes a survey, with respondents and questions. In an <code>.xlsx</code> file, only the first sheet is read.</td>
+              <td>Spreadsheet</td>
+              <td><code>.csv</code>, <code>.tsv</code>, <code>.xlsx</code>, <code>.xls</code>, <code>.ods</code></td>
+              <td>Goes through the <a href="#planilhas">import wizard</a> and becomes a table, like a survey, or one document per row.</td>
+            </tr>
+            <tr>
+              <td>IRaMuTeQ corpus</td>
+              <td><code>.txt</code> starting with <code>****</code></td>
+              <td>Goes through the same wizard. See <a href="#iramuteq">IRaMuTeQ corpus</a>.</td>
             </tr>
             <tr>
               <td>Image</td>
@@ -199,6 +204,13 @@
       <h3>Recording where a document comes from</h3>
       <p>Right-click the document and choose <strong>Edit Location...</strong>. Search for an address or place, or click the map. After that, you can choose documents by place in a <a href="analises.html">Query</a> and see the results on a map. The map and the place search need an internet connection. The place you search for or click is looked up in OpenStreetMap, an outside service.</p>
 
+      <h3 id="leitura">Marking what you have read</h3>
+      <ul>
+        <li>Right-click the document and choose <strong>Mark as read</strong>. With several documents selected, the mark applies to all of them. <strong>Mark as unread</strong> removes it.</li>
+        <li>In the panel header, the <span class="botao-ui f-fontes">Reading</span> button (open book icon) shows how many documents you have read and has the option <strong>Open a random unread document</strong>. If they have all been read, the program says so.</li>
+        <li>The mark is the <em>Reading</em> attribute, with the value <em>Read</em>, created the first time you mark a document. It appears among the characteristics and can be used to filter and group; you can rename it. Notebook notes don’t count.</li>
+      </ul>
+
       <h3>Icon colors by type</h3>
       <p>Each item has a color that shows its type, so you can tell what it is without opening it.</p>
 
@@ -332,71 +344,96 @@
       <h3>Exporting the transcript</h3>
       <p>To use the text in another program, click <strong>Export</strong> and choose <strong>Export as TXT</strong>, <strong>Export as Markdown</strong>, or <strong>Export as PDF</strong>.</p>
 
-      <h2>Surveys (CSV and XLSX)</h2>
-      <p>A survey is a spreadsheet in which each person who answered takes up one row. When you import it, the program separates the people from the questions so you can analyze each answer.</p>
+      <h2 id="planilhas">Spreadsheets and surveys</h2>
+      <p>A spreadsheet comes in through a four-step wizard. In it you decide what each row becomes: a record in a table, as in a survey, or a document.</p>
 
-      <h3>Importing</h3>
+      <h3>Importing a spreadsheet</h3>
       <ol class="passos">
         <li>
           <strong>Choose the file</strong>
-          <p>Use the same <span class="botao-ui f-fontes">+</span> button, or drag the <code>.csv</code> or <code>.xlsx</code> file into the panel.</p>
+          <p>Use the <span class="botao-ui f-fontes">+</span> button of the Documents panel or drag the file onto the panel. With several files, the wizard opens one at a time.</p>
         </li>
         <li>
-          <strong>Check the format</strong>
-          <p>The <strong>Import Survey</strong> window recognizes three formats on its own: <strong>SurveyMonkey</strong>, <strong>Microsoft Forms</strong>, and <strong>Generic</strong> (a single header row). If it isn’t sure which one it is, it asks you to confirm. You can also change the format there.</p>
+          <strong>File step</strong>
+          <p>Check the sample. If it doesn’t look right, adjust the Excel <strong>Sheet</strong>, the <strong>Column separator</strong> (comma, semicolon, tab, or vertical bar), the <strong>Text encoding</strong>, the <strong>Kind of file</strong> (spreadsheet or database, survey from another program, SurveyMonkey, or Microsoft Forms), and the <strong>Header rows</strong>.</p>
         </li>
         <li>
-          <strong>Adjust the question types</strong>
-          <p>Each answer column becomes a question with a type. Click the type to change it before importing.</p>
+          <strong>Rows step</strong>
+          <p>Answer <strong>What is each row?</strong> With <strong>A record in a table</strong>, each row is a respondent, and the text columns can be coded. With <strong>A document</strong>, each row becomes a document, in a folder named after the file. Above 2,000 rows, use the table: the program runs faster. If the project already has a table, you can add the rows to it.</p>
         </li>
         <li>
-          <strong>Import</strong>
-          <p>If you chose several files, each survey opens in its own window, one after another.</p>
+          <strong>Columns step</strong>
+          <p>For each column, the program already suggests <strong>What it is</strong>. Change what you need (see the table below).</p>
+        </li>
+        <li>
+          <strong>Review step</strong>
+          <p>Read what will come in: how many records or documents, the empty cells, the values that are not dates or numbers, and the attributes that will be created or reused. Click <strong>Import</strong>. One <kbd>Ctrl</kbd> + <kbd>Z</kbd> undoes the whole import.</p>
         </li>
       </ol>
 
-      <h3>How columns become data</h3>
-      <ul>
-        <li><strong>Each row</strong> of the spreadsheet is a <strong>respondent</strong>. If there are name columns, the program uses the first and last name. If not, it uses the name <em>Respondent N</em>.</li>
-        <li><strong>Identification columns</strong> (such as ID, start date, email, and name) say who answered. They don’t become questions.</li>
-        <li><strong>Each answer column</strong> becomes a <strong>question</strong>.</li>
-      </ul>
-
-      <h3>Question types</h3>
       <div class="tabela">
         <table>
-          <caption>Question types and how they are recognized</caption>
+          <caption>What a column can be</caption>
           <thead>
             <tr>
-              <th scope="col">Type</th>
               <th scope="col">What it is</th>
-              <th scope="col">Can it be coded?</th>
+              <th scope="col">What happens to the column</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td>Open-ended</td>
-              <td>Free text. Long answers, or answers that vary a lot, end up here.</td>
-              <td>Yes</td>
+              <td><strong>Identifier</strong></td>
+              <td>Tells the rows apart, like a record number. It is used to find repeated rows. In documents, it becomes the <em>ID</em> attribute.</td>
             </tr>
             <tr>
-              <td>Single choice</td>
-              <td>One option out of several. Short, repeated answers end up here.</td>
-              <td>No</td>
+              <td><strong>Name</strong></td>
+              <td>The name of the respondent or of the document.</td>
             </tr>
             <tr>
-              <td>Multi-select</td>
-              <td>Several columns that make up one question, where people can check more than one option.</td>
-              <td>No</td>
+              <td><strong>Text to analyse</strong></td>
+              <td>In the table, it becomes an open-ended question, which can be coded. In a document, it is its text. With several text columns, each one goes under its own title. To import documents, choose at least one; rows without text are left out.</td>
             </tr>
             <tr>
-              <td>Numeric</td>
-              <td>Numbers, such as age or income.</td>
-              <td>No</td>
+              <td><strong>Characteristic</strong></td>
+              <td>Becomes an attribute of the respondent or document. Choose the name and the type: <strong>Text</strong>, <strong>List</strong>, <strong>Number</strong>, <strong>Date</strong>, or <strong>Yes or no</strong>. If a cell holds more than one value, separated by <code>;</code>, tick <strong>Several values, separated by “;”</strong>.</td>
+            </tr>
+            <tr>
+              <td><strong>Closed question</strong></td>
+              <td>In the table only: a single-choice or numeric question of the survey.</td>
+            </tr>
+            <tr>
+              <td><strong>Record data only</strong></td>
+              <td>In the table only: kept with the respondent, without becoming a characteristic.</td>
+            </tr>
+            <tr>
+              <td><strong>Ignore</strong></td>
+              <td>Does not come into the project.</td>
             </tr>
           </tbody>
         </table>
       </div>
+
+      <div class="dica">
+        <strong>Dates, decimal comma, and columns with one value per row</strong>
+        <p>If the dates can be read as day/month or month/day, choose the <strong>Date order</strong> to continue. For numbers, check the <strong>Decimal separator</strong>: <em>3,14</em> has to come in as three point one four. When almost every row has a different value (a time, an email), the program warns you: choose <strong>Identifier</strong> or <strong>Ignore</strong> instead of creating thousands of characteristics.</p>
+      </div>
+
+      <figure class="tela">
+        <img src="imagens/importar-planilha-colunas.png" alt="The Columns step of the assistant: each column of the spreadsheet gets a role, such as identifier, characteristic, or text to analyze." loading="lazy">
+        <figcaption>The <strong>Columns</strong> step: the program suggests what each column is, and you check it.</figcaption>
+      </figure>
+
+      <h3>The question about the lexical analyses</h3>
+      <p>When you import a table with text, the Review step asks how the lexical analyses should read it: <strong>each row is a text</strong> or <strong>the whole spreadsheet is one text</strong>. Neither option comes ticked, and the import only goes on after you choose. With each row as a text, each respondent’s variables go with their text. When each row becomes a document, the question does not appear.</p>
+
+      <h3>Adding rows to a table</h3>
+      <p>In the <strong>Rows</strong> step, under <strong>Where the rows go</strong>, choose the table. Columns are recognized by their headings. If an identifier already exists, choose <strong>Skip</strong>, <strong>Replace</strong>, or <strong>Add anyway</strong>. A row with coded passages is not replaced, and the program says how many were left as they were.</p>
+
+      <h3 id="iramuteq">IRaMuTeQ corpus</h3>
+      <p>A <code>.txt</code> file that starts with a <code>****</code> line opens the same wizard. Each text of the corpus is a row, and each variable (<code>*name_value</code>) is a column, which can become a characteristic. Thematic lines (<code>-*theme</code>) split the text and give a column with the theme. If you prefer to keep the file as it is, click <strong>Import as a single document</strong>.</p>
+
+      <h3 id="pergunta-em-atributo">Turning a closed question into an attribute</h3>
+      <p>In a survey already imported, right-click the question in the Documents panel and choose <strong>Turn into attribute</strong>. Each respondent’s answer becomes a characteristic of theirs, which you can use to filter and group. The question stays in the survey, and one <kbd>Ctrl</kbd> + <kbd>Z</kbd> undoes it.</p>
 
       <div class="dica">
         <strong>Only open-ended answers can be coded</strong>
@@ -462,6 +499,38 @@
         <strong>Characteristics without an attribute</strong>
         <p>You can create a characteristic without putting it in an attribute, such as <em>Interviewee</em>. It shows up as <em>uncategorised</em>.</p>
       </div>
+
+      <h3 id="grade-de-atributos">Attribute grid</h3>
+      <p>To fill in many attributes at once, open the <strong>Attribute grid</strong>: its button is on the Home tab, in the Coding group, and in the header of the Documents panel. Each row is a document (or a respondent, under <strong>Respondents</strong>), and each column is an attribute.</p>
+      <ul>
+        <li><strong>Creating or changing an attribute:</strong> use <strong>New attribute…</strong> or <strong>Attribute properties…</strong>. The types are <strong>Text</strong>, <strong>Closed list</strong>, <strong>Number</strong>, <strong>Date</strong>, and <strong>Yes or no</strong>. You set how many values each item can have and write a description of how to fill it in.</li>
+        <li><strong>Filling in:</strong> type in a cell or paste a block copied from a spreadsheet. To give several rows the same value, select them, choose the attribute and the value at the bottom, and click <strong>Fill selected</strong>.</li>
+        <li><strong>What does not fit the type</strong> is not saved, and the program says which cell it was. In a closed list, a new value only goes in if you confirm with <strong>Add to the list and apply</strong>.</li>
+        <li><strong>Not stated</strong> and <strong>Not applicable</strong> can be typed into any attribute, so they are not mistaken for a cell still to be filled in.</li>
+        <li><strong>Exporting:</strong> the <strong>Export</strong> button saves the grid as Excel, Word, or CSV.</li>
+      </ul>
+      <p>Each change, even to several cells, is undone with one <kbd>Ctrl</kbd> + <kbd>Z</kbd>.</p>
+
+      <figure class="tela">
+        <img src="imagens/grade-de-atributos.png" alt="Attribute grid: one row per respondent and one column per attribute, with the field for filling in several at once at the bottom." loading="lazy">
+        <figcaption>The <strong>Attribute grid</strong> with the respondents of a spreadsheet.</figcaption>
+      </figure>
+
+      <h3 id="atualizar-por-planilha">Updating attributes with a spreadsheet</h3>
+      <ol class="passos">
+        <li>
+          <strong>Export the grid</strong>
+          <p>Export it to Excel and fill it in outside the program. Leave the <code>labiia_id</code> column alone: it says whose row each one is. Another sheet, with one row per item, also works.</p>
+        </li>
+        <li>
+          <strong>Choose the file</strong>
+          <p>In the grid, click <strong>Update with a spreadsheet…</strong> and then <strong>Choose file…</strong>. Check the <strong>Column that identifies the row</strong>, the <strong>Match by</strong> option, and the <strong>Columns to update</strong>. An unknown column can become a new attribute.</p>
+        </li>
+        <li>
+          <strong>Check the differences and apply</strong>
+          <p>The program shows the <strong>Current value</strong> and the <strong>New value</strong> of each change, plus the rows with no match and the invalid values. Nothing changes until you click the <strong>Apply</strong> button. Empty cells only erase a value if you tick <strong>Empty cells erase the value</strong>.</p>
+        </li>
+      </ol>
 
       <p>To learn how to use characteristics as you code, see <a href="codificacao.html">Coding</a>.</p>
 

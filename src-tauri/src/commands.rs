@@ -103,7 +103,7 @@ pub fn pick_qdpx(app: &AppHandle, parent: Option<&WebviewWindow>) -> Option<Stri
     Some(path.to_string_lossy().into_owned())
 }
 
-fn save_dialog(
+pub(crate) fn save_dialog( // labiia_quali: also used by labiia/tables.rs
     app: &AppHandle,
     parent: &WebviewWindow,
     title: &str,
@@ -745,6 +745,7 @@ const SUPPORTED: &[&str] = &[
     "txt", "md", "markdown", "pdf", "docx", "rtf", "odt", "doc", "csv", "xlsx", "wav", "mp3",
     "ogg", "flac", "m4a", "aac", "jpg", "jpeg", "png", "gif", "webp", "tif", "tiff", "heic",
     "heif", "mp4", "mov",
+    "tsv", "xls", "ods", // labiia_quali: more spreadsheets (labiia/sheets.rs)
 ];
 const AUDIO: &[&str] = &["wav", "mp3", "ogg", "flac", "m4a", "aac"];
 const IMAGE: &[&str] = &["jpg", "jpeg", "png", "gif", "webp"];
@@ -821,9 +822,12 @@ fn read_document(
         "rtf" => office_pdf(convert::rtf::rtf_to_html(&bytes)),
         "odt" => office_pdf(convert::odt::odt_to_html(&bytes)),
         "doc" => Err(t("import.legacyDoc")),
-        // CSV for the survey importer; the extension stays xlsx so the
-        // renderer routes it through the survey import.
-        "xlsx" => Ok(json!({ "name": name, "content": convert::xlsx::xlsx_to_csv(&bytes)?, "extension": "xlsx" })),
+        // labiia_quali: spreadsheets and IRaMuTeQ corpora go to the tabular
+        // import, which reads the file again by its token (labiia/sheets.rs).
+        e if crate::labiia::sheets::is_tabular(e, &bytes) => {
+            let content = crate::labiia::sheets::as_text(e, &bytes)?;
+            Ok(json!({ "name": name, "content": content, "extension": e, "sheetToken": crate::labiia::sheets::keep(e, bytes) }))
+        }
         e if IMAGE.contains(&e) || DECODED_IMAGE.contains(&e) => {
             let (bytes, ext) = match e {
                 "tif" | "tiff" => (convert::image::tiff_to_png(&bytes)?, "png".to_string()),

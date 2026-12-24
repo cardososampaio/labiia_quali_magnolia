@@ -36,6 +36,7 @@ import {
   faSparkles,
   faSquareArrowRightEnter,
   faSun,
+  faTable,
   faTags,
   faZoomIn,
   faZoomOut,
@@ -45,6 +46,7 @@ import { t, i18n } from '../i18n'
 import { manualUrl } from './config'
 import { isMac } from '../utils/platform'
 import { openAiConnections } from './ai/ai-connections-store'
+import { openAttributeGrid } from './attributes/attribute-grid-store'
 import type { ThemeId } from '../utils/theme-id'
 
 export type LabiiaPanel = 'documents' | 'codes' | 'tags' | 'queries' | 'memos' | 'quotes' | 'analyses'
@@ -212,6 +214,7 @@ export function labiiaRibbonTabs(a: RibbonActions): RibbonTabDef[] {
           buttons: [
             { id: 'codebook', label: t('toolbar.codebook'), icon: faBook, family: 'coding', onClick: a.openCodebook },
             { id: 'tags', label: t('toolbar.tags'), title: t('toolbar.tagsTitle'), icon: faTags, family: 'coding', onClick: a.manageTags },
+            { id: 'attribute-grid', label: t('labiia.attributes.title'), title: t('labiia.attributes.ribbonHint'), icon: faTable, family: 'coding', onClick: openAttributeGrid },
             { id: 'logbook', label: t('toolbar.logbook'), icon: faNotebookPen, family: 'coding', onClick: a.openLogbook },
             { id: 'memos', label: t('toolbar.memos'), title: t('toolbar.memosTitle'), icon: a.memosIcon ?? faNotebookPen, family: 'coding', onClick: a.openMemos }
           ]

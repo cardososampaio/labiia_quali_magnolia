@@ -40,6 +40,7 @@ import { ZERO_CELL } from './zero-cell'
 import { useColumnWindow, useScrollView } from '../../utils/use-column-window'
 import { flushSync } from 'react-dom'
 import { reportExportFailure } from '../../utils/report-export-failure'
+import { anyCodeRow } from '../../labiia/any-code-frequency' // labiia_quali
 
 interface Props {
   data: AnalysisInitData
@@ -212,6 +213,8 @@ export function CodeFrequencies({ data: propData, savedConfig, inTab }: Props) {
     )
   }, [codeGuids, columns, data])
 
+  const anyCode = useMemo(() => anyCodeRow(columns, data), [columns, data]) // labiia_quali
+
   // Per-column band membership + reusable tint constants. Replaces the
   // bracket-of-vertical-lines around the band with a faint background
   // tint so the grouped columns read as a unit.
@@ -261,8 +264,9 @@ export function CodeFrequencies({ data: propData, savedConfig, inTab }: Props) {
     for (let i = 0; i < codeGuids.length; i++) {
       rows.push([codeMap.get(codeGuids[i])?.name || '', ...grid[i].map((v) => v.toFixed(1) + '%')])
     }
+    rows.push([t('labiia.tables.anyCode'), ...anyCode.map((v) => v.toFixed(1) + '%')]) // labiia_quali
     window.api.exportCsv(toCsv(rows), 'code-frequencies.csv').catch(reportExportFailure)
-  }, [columns, t, codeGuids, codeMap, grid])
+  }, [columns, t, codeGuids, codeMap, grid, anyCode])
 
   const handleTagDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault()
@@ -697,6 +701,20 @@ export function CodeFrequencies({ data: propData, savedConfig, inTab }: Props) {
                       {spacer(win.after)}
                     </tr>
                   ))}
+                  {/* labiia_quali: how much is coded at all, overlaps once. */}
+                  <tr style={{ borderTop: '2px solid var(--border-color)' }}>
+                    <td title={t('labiia.tables.anyCodeHint')} style={{ padding: '4px 6px', fontWeight: 600, whiteSpace: 'nowrap', color: 'var(--text-secondary)' }}>{t('labiia.tables.anyCode')}</td>
+                    {spacer(win.before)}
+                    {shown.map((col, k) => {
+                      const val = anyCode[win.start + k]
+                      return (
+                        <td key={col.id} {...gridCell()} style={{ padding: '4px 6px', textAlign: 'center', background: inBand[win.start + k] ? BAND_TINT : undefined, ...(val === 0 ? ZERO_CELL : null) }}>
+                          {formatPercent(val)}
+                        </td>
+                      )
+                    })}
+                    {spacer(win.after)}
+                  </tr>
                 </tbody>
               </table>
               {estimatedNames.length > 0 && (

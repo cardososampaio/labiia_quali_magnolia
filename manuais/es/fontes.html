@@ -51,9 +51,14 @@
               <td>El propio programa lo convierte en PDF al importarlo, con títulos, listas, tablas e imágenes, y se lee como PDF.</td>
             </tr>
             <tr>
-              <td>Encuesta</td>
-              <td><code>.csv</code>, <code>.xlsx</code></td>
-              <td>Se convierte en una encuesta, con encuestados y preguntas. De un <code>.xlsx</code> solo se lee la primera hoja.</td>
+              <td>Hoja de cálculo</td>
+              <td><code>.csv</code>, <code>.tsv</code>, <code>.xlsx</code>, <code>.xls</code>, <code>.ods</code></td>
+              <td>Pasa por el <a href="#planilhas">asistente de importación</a> y se convierte en una tabla, como una encuesta, o en un documento por fila.</td>
+            </tr>
+            <tr>
+              <td>Corpus de IRaMuTeQ</td>
+              <td><code>.txt</code> que comienza con <code>****</code></td>
+              <td>Pasa por el mismo asistente. Consulta <a href="#iramuteq">Corpus de IRaMuTeQ</a>.</td>
             </tr>
             <tr>
               <td>Imagen</td>
@@ -199,6 +204,13 @@
       <h3>Indicar de dónde viene un documento</h3>
       <p>Haz clic con el botón derecho en el documento y elige <strong>Editar ubicación…</strong>. Busca una dirección o un lugar, o haz clic en el mapa. Después puedes elegir documentos por su lugar en la <a href="analises.html">Consulta</a> y ver los resultados en un mapa. El mapa y la búsqueda de lugares necesitan internet. El lugar que buscas o en el que haces clic se consulta en OpenStreetMap, un servicio externo.</p>
 
+      <h3 id="leitura">Marcar lo que ya leíste</h3>
+      <ul>
+        <li>Haz clic derecho en el documento y elige <strong>Marcar como leído</strong>. Con varios documentos seleccionados, la marca vale para todos. <strong>Desmarcar como leído</strong> la quita.</li>
+        <li>En el encabezado del panel, el botón <span class="botao-ui f-fontes">Lectura</span> (ícono de libro abierto) muestra cuántos documentos ya leíste y tiene la opción <strong>Abrir un documento no leído al azar</strong>. Si ya se leyeron todos, el programa avisa.</li>
+        <li>La marca es el atributo <em>Lectura</em>, con el valor <em>Leído</em>, que se crea la primera vez que marcas un documento. Aparece en Características y sirve para filtrar y agrupar; puedes cambiarle el nombre. Las notas de los cuadernos no cuentan.</li>
+      </ul>
+
       <h3>Íconos de colores por tipo</h3>
       <p>El color de cada elemento indica su tipo. Así lo reconoces sin abrir el documento.</p>
 
@@ -332,71 +344,96 @@
       <h3>Exportar la transcripción</h3>
       <p>Para llevar el texto a otro programa, usa el botón <strong>Exportar</strong> y elige <strong>Exportar como TXT</strong>, <strong>Exportar como Markdown</strong> o <strong>Exportar como PDF</strong>.</p>
 
-      <h2>Encuestas (CSV y XLSX)</h2>
-      <p>Una encuesta es una hoja de cálculo con las respuestas a un cuestionario, en la que cada persona que respondió ocupa una fila. Al importarla, el programa separa las personas y las preguntas para que analices cada respuesta.</p>
+      <h2 id="planilhas">Hojas de cálculo y encuestas</h2>
+      <p>Una hoja de cálculo entra por un asistente de cuatro pasos. En él decides en qué se convierte cada fila: un registro en una tabla, como en una encuesta, o un documento.</p>
 
-      <h3>Importar</h3>
+      <h3>Importar una hoja de cálculo</h3>
       <ol class="passos">
         <li>
           <strong>Elige el archivo</strong>
-          <p>Usa el mismo botón <span class="botao-ui f-fontes">+</span> o arrastra el archivo <code>.csv</code> o <code>.xlsx</code> al panel.</p>
+          <p>Usa el botón <span class="botao-ui f-fontes">+</span> del panel Documentos o arrastra el archivo al panel. Con varios archivos, el asistente se abre uno por uno.</p>
         </li>
         <li>
-          <strong>Revisa el formato</strong>
-          <p>La ventana <strong>Importar encuesta</strong> reconoce automáticamente tres formatos: <strong>SurveyMonkey</strong>, <strong>Microsoft Forms</strong> y <strong>Genérico</strong> (una fila de encabezado). Si la detección no es segura, te pide que lo confirmes. También puedes cambiar el formato ahí mismo.</p>
+          <strong>Paso Archivo</strong>
+          <p>Revisa la muestra. Si no se ve bien, ajusta la <strong>Hoja</strong> de Excel, el <strong>Separador de columnas</strong> (coma, punto y coma, tabulación o barra vertical), la <strong>Codificación de caracteres</strong>, el <strong>Tipo de archivo</strong> (hoja de cálculo o base de datos, encuesta de otro programa, SurveyMonkey o Microsoft Forms) y las <strong>Filas de encabezado</strong>.</p>
         </li>
         <li>
-          <strong>Ajusta los tipos de pregunta</strong>
-          <p>Cada columna de respuestas se convierte en una pregunta de un tipo determinado. Haz clic en el tipo para cambiarlo antes de importar.</p>
+          <strong>Paso Filas</strong>
+          <p>Responde <strong>¿Qué es cada fila?</strong> Con <strong>Un registro en una tabla</strong>, cada fila es un encuestado, y las columnas de texto se pueden codificar. Con <strong>Un documento</strong>, cada fila se convierte en un documento, en una carpeta con el nombre del archivo. Si hay más de 2.000 filas, usa la tabla: el programa funciona más rápido. Si el proyecto ya tiene una tabla, puedes agregarle las filas.</p>
         </li>
         <li>
-          <strong>Importa</strong>
-          <p>Si elegiste varios archivos, cada encuesta se abre en su ventana, una después de otra.</p>
+          <strong>Paso Columnas</strong>
+          <p>Para cada columna, el programa ya sugiere <strong>Qué es</strong>. Cambia lo que haga falta (consulta la tabla de abajo).</p>
+        </li>
+        <li>
+          <strong>Paso Revisión</strong>
+          <p>Lee lo que va a entrar: cuántos registros o documentos, las celdas vacías, los valores que no son fecha ni número y los atributos que se crearán o se reutilizarán. Haz clic en <strong>Importar</strong>. Toda la importación se deshace con un <kbd>Ctrl</kbd> + <kbd>Z</kbd>.</p>
         </li>
       </ol>
 
-      <h3>Cómo se convierten las columnas en datos</h3>
-      <ul>
-        <li><strong>Cada fila</strong> de la hoja es un <strong>encuestado</strong>. Si hay columnas de nombre, el programa usa el nombre y el apellido. Si no las hay, crea el nombre <em>Encuestado N</em>.</li>
-        <li><strong>Las columnas de identificación</strong> (como ID, fecha de inicio, correo electrónico y nombre) identifican a quien respondió. No se convierten en preguntas.</li>
-        <li><strong>Cada columna de respuestas</strong> se convierte en una <strong>pregunta</strong>.</li>
-      </ul>
-
-      <h3>Tipos de pregunta</h3>
       <div class="tabela">
         <table>
-          <caption>Tipos de pregunta y cómo se reconocen</caption>
+          <caption>Qué puede ser una columna</caption>
           <thead>
             <tr>
-              <th scope="col">Tipo</th>
               <th scope="col">Qué es</th>
-              <th scope="col">¿Puede recibir códigos?</th>
+              <th scope="col">Qué pasa con la columna</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td>Abierta</td>
-              <td>Texto libre. Aquí entran las respuestas largas o con muchos valores distintos.</td>
-              <td>Sí</td>
+              <td><strong>Identificador</strong></td>
+              <td>Distingue las filas, como un número de registro. Sirve para encontrar filas repetidas. En los documentos, se convierte en el atributo <em>ID</em>.</td>
             </tr>
             <tr>
-              <td>Opción única</td>
-              <td>Una opción entre varias. Aquí entran las respuestas cortas que se repiten.</td>
-              <td>No</td>
+              <td><strong>Nombre</strong></td>
+              <td>El nombre del encuestado o del documento.</td>
             </tr>
             <tr>
-              <td>Selección múltiple</td>
-              <td>Varias columnas que forman una sola pregunta, en la que la persona marca más de una opción.</td>
-              <td>No</td>
+              <td><strong>Texto para analizar</strong></td>
+              <td>En la tabla, es una pregunta abierta, que puede recibir códigos. En un documento, es su texto. Si hay varias columnas de texto, cada una entra bajo su título. Para importar documentos, elige al menos una; las filas sin texto quedan fuera.</td>
             </tr>
             <tr>
-              <td>Numérica</td>
-              <td>Números, como la edad o los ingresos.</td>
-              <td>No</td>
+              <td><strong>Característica</strong></td>
+              <td>Se convierte en un atributo del encuestado o del documento. Elige el nombre y el tipo: <strong>Texto</strong>, <strong>Lista</strong>, <strong>Número</strong>, <strong>Fecha</strong> o <strong>Sí o no</strong>. Si una celda trae más de un valor, separados por <code>;</code>, marca <strong>Varios valores, separados por «;»</strong>.</td>
+            </tr>
+            <tr>
+              <td><strong>Pregunta cerrada</strong></td>
+              <td>Solo en la tabla: una pregunta de opción única o numérica de la encuesta.</td>
+            </tr>
+            <tr>
+              <td><strong>Solo dato del registro</strong></td>
+              <td>Solo en la tabla: se guarda con el encuestado, sin convertirse en característica.</td>
+            </tr>
+            <tr>
+              <td><strong>Ignorar</strong></td>
+              <td>No entra en el proyecto.</td>
             </tr>
           </tbody>
         </table>
       </div>
+
+      <div class="dica">
+        <strong>Fechas, coma decimal y columnas con un valor por fila</strong>
+        <p>Si las fechas se pueden leer como día/mes o mes/día, elige el <strong>Orden de la fecha</strong> para continuar. En los números, revisa el <strong>Separador decimal</strong>: <em>3,14</em> debe entrar como tres coma catorce. Cuando casi cada fila tiene un valor distinto (una hora, un correo), el programa avisa: es mejor elegir <strong>Identificador</strong> o <strong>Ignorar</strong> que crear miles de características.</p>
+      </div>
+
+      <figure class="tela">
+        <img src="imagens/importar-planilha-colunas.png" alt="Paso Columnas del asistente: cada columna de la hoja recibe un papel, como identificador, característica o texto para analizar." loading="lazy">
+        <figcaption>El paso <strong>Columnas</strong>: el programa sugiere qué es cada columna y tú lo revisas.</figcaption>
+      </figure>
+
+      <h3>La pregunta sobre los análisis léxicos</h3>
+      <p>Al importar una tabla con texto, el paso Revisión pregunta cómo deben leerla los análisis léxicos: <strong>cada fila es un texto</strong> o <strong>la hoja completa es un texto</strong>. Ninguna opción viene marcada, y la importación solo sigue después de que elijas. Si cada fila es un texto, las variables de cada encuestado acompañan su texto. Cuando cada fila se convierte en un documento, la pregunta no aparece.</p>
+
+      <h3>Agregar filas a una tabla</h3>
+      <p>En el paso <strong>Filas</strong>, en <strong>Dónde van las filas</strong>, elige la tabla. Las columnas se reconocen por su título. Si un identificador ya existe, elige <strong>Omitir</strong>, <strong>Reemplazar</strong> o <strong>Agregar</strong>. Una fila con fragmentos codificados no se reemplaza, y el programa dice cuántas quedaron como estaban.</p>
+
+      <h3 id="iramuteq">Corpus de IRaMuTeQ</h3>
+      <p>Un archivo <code>.txt</code> que comienza con una línea <code>****</code> abre el mismo asistente. Cada texto del corpus es una fila, y cada variable (<code>*nombre_valor</code>) es una columna, que puede convertirse en característica. Las líneas temáticas (<code>-*tema</code>) separan el texto y generan una columna con el tema. Si prefieres dejar el archivo como está, haz clic en <strong>Importar como un solo documento</strong>.</p>
+
+      <h3 id="pergunta-em-atributo">Convertir una pregunta cerrada en atributo</h3>
+      <p>En una encuesta ya importada, haz clic derecho en la pregunta, en el panel Documentos, y elige <strong>Convertir en atributo</strong>. La respuesta de cada encuestado se convierte en una característica suya, que sirve para filtrar y agrupar. La pregunta sigue en la encuesta, y un <kbd>Ctrl</kbd> + <kbd>Z</kbd> lo deshace.</p>
 
       <div class="dica">
         <strong>Solo las respuestas abiertas reciben códigos</strong>
@@ -462,6 +499,38 @@
         <strong>Característica sin atributo</strong>
         <p>Puedes crear una característica sin ponerla en ningún atributo, como <em>Entrevistado</em>. Aparece en el grupo <em>General</em>, con la indicación <em>sin atributo</em>.</p>
       </div>
+
+      <h3 id="grade-de-atributos">Cuadrícula de atributos</h3>
+      <p>Para completar muchos atributos de una vez, abre la <strong>Cuadrícula de atributos</strong>: el botón está en la pestaña Inicio, en el grupo Codificación, y en el encabezado del panel Documentos. Cada fila es un documento (o un encuestado, en <strong>Encuestados</strong>), y cada columna es un atributo.</p>
+      <ul>
+        <li><strong>Crear o cambiar un atributo:</strong> usa <strong>Nuevo atributo…</strong> o <strong>Propiedades del atributo…</strong>. Los tipos son <strong>Texto</strong>, <strong>Lista cerrada</strong>, <strong>Número</strong>, <strong>Fecha</strong> y <strong>Sí o no</strong>. Tú decides cuántos valores puede tener cada elemento y escribes una descripción de cómo completarlo.</li>
+        <li><strong>Completar:</strong> escribe en la celda o pega un bloque copiado de una hoja de cálculo. Para dar el mismo valor a varias filas, selecciónalas, elige abajo el atributo y el valor y haz clic en <strong>Completar seleccionados</strong>.</li>
+        <li><strong>Lo que no corresponde al tipo</strong> no se guarda, y el programa dice en qué celda fue. En una lista cerrada, un valor nuevo solo entra si lo confirmas con <strong>Agregar a la lista y aplicar</strong>.</li>
+        <li><strong>No informado</strong> y <strong>No aplica</strong> se pueden escribir en cualquier atributo, para no confundirlos con una celda que falta completar.</li>
+        <li><strong>Exportar:</strong> el botón <strong>Exportar</strong> guarda la cuadrícula en Excel, Word o CSV.</li>
+      </ul>
+      <p>Cada cambio, incluso de varias celdas, se deshace con un <kbd>Ctrl</kbd> + <kbd>Z</kbd>.</p>
+
+      <figure class="tela">
+        <img src="imagens/grade-de-atributos.png" alt="Cuadrícula de atributos: una fila por encuestado y una columna por atributo, con el campo para rellenar varios a la vez abajo." loading="lazy">
+        <figcaption>La <strong>Cuadrícula de atributos</strong> con los encuestados de una hoja de cálculo.</figcaption>
+      </figure>
+
+      <h3 id="atualizar-por-planilha">Actualizar los atributos con una hoja de cálculo</h3>
+      <ol class="passos">
+        <li>
+          <strong>Exporta la cuadrícula</strong>
+          <p>Expórtala a Excel y complétala fuera del programa. No cambies la columna <code>labiia_id</code>: es la que dice de quién es cada fila. También sirve otra hoja, con una fila por elemento.</p>
+        </li>
+        <li>
+          <strong>Elige el archivo</strong>
+          <p>En la cuadrícula, haz clic en <strong>Actualizar con una hoja de cálculo…</strong> y en <strong>Elegir archivo…</strong>. Revisa la <strong>Columna que identifica la fila</strong>, la opción de <strong>Relacionar por</strong> y las <strong>Columnas a actualizar</strong>. Una columna desconocida puede convertirse en un atributo nuevo.</p>
+        </li>
+        <li>
+          <strong>Revisa las diferencias y aplica</strong>
+          <p>El programa muestra el <strong>Valor actual</strong> y el <strong>Valor nuevo</strong> de cada cambio, además de las filas sin correspondencia y los valores no válidos. Nada cambia hasta que hagas clic en el botón <strong>Aplicar</strong>. Las celdas vacías solo borran un valor si marcas <strong>Las celdas vacías borran el valor</strong>.</p>
+        </li>
+      </ol>
 
       <p>Para saber cómo usar las características al codificar fragmentos, consulta <a href="codificacao.html">Codificación</a>.</p>
 

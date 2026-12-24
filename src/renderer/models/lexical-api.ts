@@ -86,6 +86,15 @@ export interface LexicalUnit {
   date?: string
 }
 
+/** A word's inflections, for the search (helper/word-forms.ts). */
+export interface WordForms {
+  language: 'pt' | 'en' | 'es'
+  word: string
+  /** False when the word isn't known: `forms` is then only itself. */
+  found: boolean
+  forms: string[]
+}
+
 export interface LexicalRunRequest {
   runId: string
   testId: LexicalTestId
@@ -182,6 +191,8 @@ export interface LexicalRunResult {
 }
 
 export interface LexicalApi {
+  /** Every inflection of a word, from the dictionaries (no R needed). */
+  forms: (language: WordForms['language'], word: string) => Promise<WordForms>
   run: (req: LexicalRunRequest) => Promise<LexicalRunResult>
   cancelRun: (runId: string) => Promise<void>
   onRunProgress: (callback: (p: LexicalRunProgress) => void) => () => void

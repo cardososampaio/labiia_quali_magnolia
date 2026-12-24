@@ -151,16 +151,5 @@ pub fn escape_text(s: &str) -> String {
 /// GUIDs uppercase already, so this is defence-in-depth: the QDA-XML schema's
 /// GUIDType pattern is uppercase hex and Atlas.ti / MAXQDA reject lowercase.
 pub fn uppercase_guids(xml: &str, attr_names: &str) -> String {
-    use regex::Regex;
-    let attr_re = Regex::new(&format!(r#"\b({attr_names})="([^"]+)""#)).unwrap();
-    let guid_re = Regex::new(
-        r"\b([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})\b",
-    )
-    .unwrap();
-    attr_re
-        .replace_all(xml, |caps: &regex::Captures| {
-            let upped = guid_re.replace_all(&caps[2], |g: &regex::Captures| g[1].to_uppercase());
-            format!("{}=\"{}\"", &caps[1], upped)
-        })
-        .into_owned()
+    crate::qdpx::labiia_guids::uppercase(xml, attr_names) // labiia_quali: quick on large files
 }

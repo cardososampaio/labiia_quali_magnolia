@@ -138,7 +138,17 @@ export function deriveVideoTimeRange(
   lineTimes: Record<string, number> | undefined
 ): { startTime: number; endTime: number } | undefined {
   if (!lineTimes || Object.keys(lineTimes).length === 0) return undefined
-  const offsets = lineStartOffsets(text)
+  return timeRangeOfSpan(lineStartOffsets(text), startCp, endCp, lineTimes)
+}
+
+/** labiia_quali: deriveVideoTimeRange with the line offsets already worked
+ *  out, for coding thousands of passages of one transcript at once. */
+export function timeRangeOfSpan(
+  offsets: number[],
+  startCp: number,
+  endCp: number,
+  lineTimes: Record<string, number>
+): { startTime: number; endTime: number } | undefined {
   const startLine = lineForChar(offsets, startCp)
   const endLine = lineForChar(offsets, Math.max(endCp - 1, startCp))
   const at = (line: number): number | undefined => {

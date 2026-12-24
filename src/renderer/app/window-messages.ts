@@ -32,6 +32,7 @@ import { fromOpenProject } from './window-project'
 import type { MemoUpdate, WindowSender } from '../models/window-messages'
 import type { Memo } from '../models/types'
 import { analyticCodes, analyticSelections } from '../labiia/system-codes' // labiia_quali
+import { onQueryWindowView, queryWindowTable, useQueryWindowStamp } from '../labiia/tables/query-table-data' // labiia_quali
 import { flattenCodes } from '../utils/code-tree' // labiia_quali
 
 /** Act on what the logbook window does: add, edit and remove entries. */
@@ -404,6 +405,9 @@ export function useQueryResultsWindowMessages(handlers: QueryResultsWindowHandle
           // As from the pane: every result gets the code.
           codeAllResults(payload.guid)
           break
+        case 'results-view': // labiia_quali: list or table in the popped-out window.
+          onQueryWindowView(payload ?? {})
+          break
         case 'show-map':
           useResultsMapStore.getState().show()
           break
@@ -626,6 +630,7 @@ export function useQueryResultsWindowUpdates(poppedOut: boolean): void {
   const findCode = useCodeStore((s) => s.findCode)
   const sources = useDocumentStore((s) => s.sources)
   const tags = useTagStore((s) => s.tags)
+  const tableStamp = useQueryWindowStamp(poppedOut) // labiia_quali
 
   // Push live updates to popped-out query results window
   useEffect(() => {
@@ -685,9 +690,11 @@ export function useQueryResultsWindowUpdates(poppedOut: boolean): void {
       videoFilePaths,
       videoMimeTypes,
       codes,
+      table: queryWindowTable(qs.results), // labiia_quali
       savedQueries: qs.savedQueries,
       currentQuery: qs.currentQuery ?? undefined
     }
     window.api.updateQueryResultsWindow(initData)
-  }, [poppedOut, results, currentQuery, isActive, isLoading, savedQueries, findCode, sources, tags, t])
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- labiia_quali: what the table shows, always as many entries
+  }, [poppedOut, results, currentQuery, isActive, isLoading, savedQueries, findCode, sources, tags, t, ...tableStamp]) // labiia_quali
 }

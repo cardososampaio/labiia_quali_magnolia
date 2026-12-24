@@ -72,6 +72,16 @@ export const R_CREDITS: CreditRow[] = [
   { name: 'RColorBrewer', get role() { return t('labiia.credits.colourPalettes') }, licence: 'Apache-2.0' }
 ]
 
+/** The library that writes the exported Excel files; licence as in its Cargo.toml. */
+export const TABLE_CREDITS: CreditRow[] = [
+  { name: 'rust_xlsxwriter', get role() { return t('labiia.tables.xlsxRole') }, licence: 'MIT / Apache-2.0' }
+]
+
+/** The library that runs the search's regular expressions; licence as in its package.json. */
+export const SEARCH_CREDITS: CreditRow[] = [
+  { name: 're2js', get role() { return t('labiia.search.creditRole') }, licence: 'MIT' }
+]
+
 /** Versions and licences as in resources/ai/analise-tematica-reflexiva/VERSAO.txt,
  *  the header of labiia/ai/prompts/ac-sistema.md and Cargo.lock. */
 export const AI_CREDITS: CreditRow[] = [

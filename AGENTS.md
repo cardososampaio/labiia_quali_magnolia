@@ -66,6 +66,10 @@ npm run build               # instalador em <pasta de compilação>/release/bund
 | Características e atributos de documentos, respondentes e casos; limpeza ao apagar ou fundir código | `src/renderer/labiia/attributes/` |
 | Mesclar projetos: árvore de códigos, codificações e dados do labiia_quali | `src/renderer/labiia/merge/` |
 | Unidades de texto para as análises (documento, respondente, caso, código) e de contexto (parágrafo, frase) | `src/renderer/labiia/units/` |
+| Tabelas (resultados de consulta, concordância, grade de atributos): colunas e estado, desenho só das linhas à vista, exportação | `src/renderer/labiia/tables/`, `crates/labiia-tables/` (Excel e CSV), `crates/labiia-docx/` (Word), `src-tauri/src/labiia/tables.rs` |
+| Busca de texto: curinga, expressão regular (re2js), sem acentos, todas as flexões | `src/renderer/labiia/text-match/`, `src/helper/word-forms.ts`, `irregular-forms.ts` |
+| Importar planilhas e corpus do IRaMuTeQ; exportar corpus | `src/renderer/labiia/tabular-import/`, `crates/labiia-sheets/`, `src-tauri/src/labiia/sheets.rs`, `corpus_export.rs` |
+| Grade de atributos e atualização por planilha; marcar como lido | `src/renderer/labiia/attributes/attribute-*`, `AttributeGrid.tsx`, `src/renderer/labiia/reading/` |
 | Agrupamento por codificação | `crates/labiia-analysis/`, `src-tauri/src/labiia/clustering.rs`, `src/renderer/labiia/clustering/`, `src/renderer/labiia/coding-units/` |
 | Diagnóstico do programa (registro de erros, causa de fechamento, verificações, relatório) | `src-tauri/src/labiia/diagnostics.rs`, `src/helper/diagnostics.ts`, `src/renderer/labiia/Diagnostics.tsx`, `diagnostics-report.ts` |
 | Versão para Mac: configuração, ícones, Node do ajudante | `src-tauri/tauri.macos.conf.json`, `src-tauri/icons/*.icns`, `scripts/helper-node.json` |
@@ -118,6 +122,12 @@ npm run build               # instalador em <pasta de compilação>/release/bund
 - **Mudança no preparo do corpus:** quando o mesmo texto passar a dar um resultado diferente, aumente `PREPARATION_VERSION`.
 - **Pacotes R:** a lista fica em `LEXICAL_R_PACKAGES` (`src/renderer/models/lexical-api.ts`). O build gera `build/installer/r_packages.txt` a partir dela (`scripts/write-r-packages.mjs`). Ao mudar a lista, atualize também `components/Licence/credits.ts`.
 - **Cache dos corpora:** fica em `<dados>\lexical-cache-v2`, separado do cache da 0.1, porque é gravado pelo V8 do Node que o criou.
+
+### Tabelas, busca e planilhas
+- **Datas e números** de atributos ficam gravados como `AAAA-MM-DD` e com ponto decimal; a tela mostra e lê no formato do idioma e da região. Nas respostas de um questionário, a vírgula decimal vira ponto ao gravar no formato REFI, para outros programas não lerem 3,14 como 314.
+- **Expressão regular** usa sempre `re2js`, que não trava com expressões ruins, e nunca `RegExp` sobre o texto do projeto com o que a pessoa digitou.
+- **Muitas linhas:** quem grava em lote usa `assignMany` ou `setManyValues` (uma mudança, um Ctrl+Z). Lista ou tabela que pode ter milhares de linhas desenha só as que estão à vista.
+- **Unidade de texto nas análises léxicas:** a escolha feita na importação fica em `tables` do estado do projeto. Planilha sem escolha continua como um texto só, para não mudar resultados já publicados.
 
 ### Licença e créditos
 - Licença do programa: EUPL-1.2.

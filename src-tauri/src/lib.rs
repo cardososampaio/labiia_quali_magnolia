@@ -244,7 +244,11 @@ pub fn run() {
             labiia::lexical::lexical_run,
             labiia::lexical::lexical_cancel_run,
             labiia::lexical::lexical_save_file,
+            labiia::lexical::lexical_forms,
             labiia::clustering::cluster_coding_profiles,
+            labiia::tables::labiia_export_table,
+            labiia::corpus_export::labiia_export_corpus, // labiia_quali
+            labiia::sheets::labiia_sheet_read, labiia::sheets::labiia_sheet_release, // labiia_quali: spreadsheets for the tabular import
             labiia::corpus_prep::corpus_prep_suggest,
             labiia::corpus_prep::corpus_prep_build,
             labiia::diagnostics::labiia_startup_check,

@@ -73,7 +73,8 @@ const theirs = {
   labiiaState: {
     format: 1,
     cases: { 'ANA-T': { role: 'participant', aliases: ['P1'], wholeSourceGuids: [] }, BIA: { role: 'moderator', aliases: [], wholeSourceGuids: ['DOC', 'ELSEWHERE'] } },
-    attributeMeta: { SEXO: { cardinality: 'one', description: 'Declarado' } },
+    // Ana has a value there; the document and someone gone have a reason instead.
+    attributeMeta: { SEXO: { cardinality: 'one', description: 'Declarado', absent: { 'document\u0000DOC': 'notApplicable', 'case\u0000ANA-T': 'missing', 'case\u0000GONE': 'missing' } } },
     recordTypes: [{ guid: 'TYPE', name: 'Política', codeGuid: 'POL', fields: [] }],
     records: [{ guid: 'REC', typeGuid: 'TYPE', about: { kind: 'case', codeGuid: 'ANA-T' }, values: {}, evidence: [evidence], createdAt: '', origin: 'manual' }],
     linkTypes: [{ guid: 'LT', name: 'x', direction: 'none' }],
@@ -144,7 +145,10 @@ describe('cases, records and relations from another copy', () => {
       BIA: { codeGuid: 'BIA', role: 'moderator', aliases: [], wholeSourceGuids: ['DOC'] }
     })
     expect(subjectsOf('F')).toEqual([{ kind: 'case', codeGuid: 'ANA-M' }, { kind: 'case', codeGuid: 'BIA' }])
-    expect(labiiaData().attributeMeta.SEXO).toEqual({ cardinality: 'one', description: 'Declarado' })
+    // Why there is no value points at the people of this copy.
+    expect(labiiaData().attributeMeta.SEXO).toEqual({
+      cardinality: 'one', description: 'Declarado', absent: { 'document\u0000DOC': 'notApplicable', 'case\u0000ANA-M': 'missing' }
+    })
     expect(labiiaData().redaction.sensitiveCodeGuids).toEqual(['TEMA'])
     expect(labiiaData().links.map((l) => [l.from.guid, l.to.guid])).toEqual([['ANA-M', 'TEMA'], ['TEMA', 'SUB']])
     expect(labiiaData().linkTypes.map((t) => t.guid)).toEqual(['LT'])

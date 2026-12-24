@@ -118,6 +118,73 @@
     tree.closest('.analysis-section').scrollIntoView({ block: 'end' })
     await shot('agrupamento-por-codificacao')
   })
+  // The modules the page itself loaded, which hold the open project.
+  const appModule = (file) => {
+    const plain = location.origin + '/' + file
+    const loaded = performance.getEntriesByType('resource').map((e) => e.name).filter((n) => n.split('?')[0] === plain).pop()
+    return import(loaded ?? plain)
+  }
+  await step('results table', async () => {
+    const queries = (await appModule('stores/query-store.ts')).useQueryStore
+    // How results were last looked at is remembered from one language to the next.
+    localStorage.removeItem('labiia.queryTable')
+    dispatchEvent(new StorageEvent('storage', { key: 'labiia.queryTable', newValue: null }))
+    press(await waitFor(() => leaf(W.firstInterview), 'the first interview'), true)
+    await sleep(1500)
+    queries.getState().setComplexQuery({ documentFilter: {}, codeCondition: { type: 'any' } })
+    const table = await waitFor(() => button(W.table), 'the Table button')
+    press(table)
+    await waitFor(() => document.querySelector('.labiia-grid-body-row'), 'the rows')
+    press(await waitFor(() => [...document.querySelectorAll('.labiia-results-export button')].find(visible), 'Export'))
+    await shot('resultados-em-tabela')
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    queries.getState().setComplexQuery({ documentFilter: {}, codeCondition: { type: 'text', searchText: W.search, wholeWord: true } })
+    // The last query's table stays up until the new results are in.
+    await sleep(2000)
+    press(await waitFor(() => button(W.concordance), 'Concordance'))
+    const order = await waitFor(() => [...document.querySelectorAll('.labiia-grid-toolbar select')].find(visible), 'the order')
+    order.value = 'right:1'
+    order.dispatchEvent(new Event('change', { bubbles: true }))
+    await waitFor(() => button(W.concordance)?.getAttribute('aria-pressed') === 'true', 'the concordance')
+    await shot('concordancia')
+    queries.getState().clearQuery?.()
+    await sleep(500)
+  })
+  await step('spreadsheet', async () => {
+    await call('automation_grant', { path: W.sheetPath })
+    const [file] = await window.api.readTextFiles([W.sheetPath])
+    if (file.error) throw new Error(file.error)
+    const { queueTabularImport } = await appModule('labiia/tabular-import/TabularImportQueue.tsx')
+    queueTabularImport(file)
+    const next = () => { const b = button(W.next); return b && !b.disabled && b }
+    press(await waitFor(next, 'the file step'))
+    await sleep(500)
+    press(await waitFor(next, 'the rows step'))
+    await sleep(800)
+    await shot('importar-planilha-colunas')
+    press(await waitFor(next, 'the columns step'))
+    const choice = await waitFor(() => document.querySelector('input[name="lexical"]'), 'the question about the lexical analyses')
+    press(choice)
+    press(await waitFor(() => { const b = button(W.importSheet); return b && !b.disabled && b }, 'Import'))
+    await waitFor(() => !document.querySelector('.modal-overlay'), 'the import')
+    await sleep(1000)
+    // The ribbon opens on the tab it was left on; the grid is on the first.
+    press(document.querySelector('.ribbon-tab'))
+    const press2 = await waitFor(() => { const b = document.querySelector('.ribbon-btn[data-ribbon-id="attribute-grid"]'); return visible(b) && b }, 'the attribute grid').catch(() => null)
+    if (!press2) await log('ISSUE spreadsheet: no attribute grid button on this tab')
+    else {
+      press(press2)
+      const dialog = await waitFor(() => [...document.querySelectorAll('.modal')].find((m) => m.querySelector('[role="grid"]')), 'the grid')
+      press(await waitFor(() => button(W.respondents, dialog), 'Respondents'))
+      await shot('grade-de-atributos')
+      press([...dialog.querySelectorAll('.modal-actions button, button')].filter(visible).pop())
+    }
+    await sleep(500)
+    await ribbonTab(W.lexical)
+    press(await waitFor(() => { const b = document.querySelector('.ribbon-btn[data-ribbon-id="chd"]'); return visible(b) && b }, 'Reinert'))
+    await waitFor(() => [...document.querySelectorAll('.lex-tab')].find(visible), 'the tab')
+    await shot('unidade-de-texto')
+  })
   await step('diagnostics', async () => {
     press(await waitFor(() => document.querySelector('.start-button'), 'the Start button'))
     await sleep(500)

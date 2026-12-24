@@ -139,7 +139,7 @@
             </tr>
             <tr>
               <td><strong>Text</strong></td>
-              <td>Looks for a word or phrase in the text of the documents. There are two options: <strong>Case sensitive</strong> (without it, the search ignores upper and lower case) and <strong>Whole word</strong> (the word must stand alone, not be part of another). With <strong>Find sentences containing</strong>, each result is the whole sentence in which the word appears, once per sentence.</td>
+              <td>Looks for a word or phrase in the text of the documents. Under <strong>How to search</strong> you choose the kind of search (see <a href="#busca">Text search</a>). There are also two options: <strong>Case sensitive</strong> (without it, the search ignores upper and lower case) and <strong>Whole word</strong> (the word must stand alone, not be part of another). With <strong>Find sentences containing</strong>, each result is the whole sentence in which the word appears, once per sentence.</td>
             </tr>
             <tr>
               <td><strong>Logical operator</strong></td>
@@ -231,6 +231,51 @@
         <p>If the search has only <em>Text</em> inputs, the only combination allowed is <strong>OR</strong>. With <strong>AND</strong> or <strong>XOR</strong>, the program shows a message explaining the limit.</p>
       </div>
 
+      <h3 id="busca">Text search</h3>
+
+      <p>You can search for text in two ways: with the <strong>Text</strong> input of a query, in the chosen documents, or with <strong>Find</strong> (<kbd>Ctrl</kbd> + <kbd>F</kbd>), in the open document only. Both have the same options. In the Query Builder they sit below the canvas, in one box for each text input.</p>
+
+      <div class="tabela">
+        <table>
+          <caption>The How to search options</caption>
+          <thead>
+            <tr>
+              <th scope="col">How to search</th>
+              <th scope="col">What it finds</th>
+              <th scope="col">Example</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Exact text</strong></td>
+              <td>What you typed, as you typed it. Without <strong>Whole word</strong>, it also finds the text inside another word.</td>
+              <td><em>school</em> also finds <em>schooling</em>.</td>
+            </tr>
+            <tr>
+              <td><strong>With wildcards</strong></td>
+              <td><code>*</code> stands for any number of letters and <code>?</code> for one letter. The pattern has to match the whole word. Several words search for consecutive words.</td>
+              <td><em>school*</em> finds <em>school</em>, <em>schools</em>, and <em>schooling</em>.</td>
+            </tr>
+            <tr>
+              <td><strong>All inflections</strong></td>
+              <td>The forms of a word: verb tenses and persons, plurals, feminine forms.</td>
+              <td><em>go</em> finds <em>goes</em>, <em>going</em>, <em>went</em>, and <em>gone</em>.</td>
+            </tr>
+            <tr>
+              <td><strong>Regular expression</strong></td>
+              <td>A pattern written in regular expression notation.</td>
+              <td><code>\d{4}</code> finds four digits in a row, such as a year.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ul>
+        <li><strong>Ignore accents</strong> works with any kind of search: <em>cafe</em> finds <em>café</em>. Be careful: it also brings together different words, such as the Spanish <em>año</em> and <em>ano</em>.</li>
+        <li><strong>All inflections:</strong> type a single word and choose the <strong>Language of the word</strong> (Portuguese, Spanish, or English). The program shows the <strong>Forms searched for</strong>. Remove the ones you don’t want with <strong>×</strong>, or click <strong>Bring all forms back</strong>. A word that is not in the dictionary finds only itself. A saved query keeps the list of forms.</li>
+        <li><strong>Regular expression:</strong> the search runs paragraph by paragraph (<code>^</code> and <code>$</code> are its start and end), and <code>\w</code> includes accented letters. <code>\b</code> only works at the start or end of the expression. Conditions on what comes before or after, and references to an earlier group, are not accepted. If the expression has an error, the program says what it is and does not search.</li>
+      </ul>
+
       <h3>Results in the Query panel</h3>
 
       <p>Results are grouped by document. Each item shows its codes (with their colors), the passage with the search term highlighted, and the context before and after. For audio and video, you see the time range. For areas of a PDF or image, you see a thumbnail of the area. For surveys, you see the question and the respondent.</p>
@@ -248,19 +293,55 @@
         <li><span class="botao-ui f-consultas">Save Query</span> keeps the search in the project.</li>
         <li><span class="botao-ui f-consultas">Select Documents</span> selects, in the Documents panel, the documents that have results. You can then drag a characteristic onto all of them at once.</li>
         <li><span class="botao-ui f-consultas">Code All</span> applies a code to every passage found. You can create a new code or choose an existing one.</li>
+        <li><span class="botao-ui f-consultas">List</span> and <span class="botao-ui f-consultas">Table</span> change how you see the results, and <span class="botao-ui f-consultas">Export</span> saves the table as Excel, Word, or CSV (see <a href="#tabela">Results as a table</a>).</li>
         <li><span class="botao-ui f-consultas">Export PDF</span> creates a PDF with the results grouped by document.</li>
         <li><span class="botao-ui f-consultas">Show Map</span> shows on a map where the documents in the results come from. It works for documents that have a location and needs an internet connection.</li>
       </ul>
 
       <div class="atencao">
         <strong>Code All changes the project</strong>
-        <p>This button applies the code to every passage found, all at once. Check the results before using it.</p>
+        <p>This button applies the code to every passage found, all at once. Check the results before using it. If you need to go back, one <kbd>Ctrl</kbd> + <kbd>Z</kbd> undoes it all.</p>
       </div>
 
       <div class="dica">
         <strong>As the search changes</strong>
         <p>Because the panel updates while you build the search, you can adjust an operator and see the effect right away. To try out a hypothesis, adjust, check, and only then save.</p>
       </div>
+
+      <h3 id="tabela">Results as a table</h3>
+
+      <p>Click <span class="botao-ui f-consultas">Table</span> at the top of the Query panel (or of the separate results window). Each result is a row. The table holds the document, folder, line, page or time, respondent and question, the passage, the codes, the memo, and one column for each attribute of the document or respondent. Only columns with some value appear.</p>
+
+      <ul>
+        <li><strong>Open the passage:</strong> double-click the row, or choose a cell and press <kbd>Enter</kbd>.</li>
+        <li><strong>Columns:</strong> under <strong>Columns</strong>, tick the ones you want to see. Some start hidden, among them <em>Context before</em>, <em>Context after</em>, <em>Code paths</em>, <em>Coded by</em>, and <em>Coded on</em>. To change the order, drag a heading or use the arrows in the list. To change a width, drag the edge of the column. <strong>Restore default columns</strong> takes you back.</li>
+        <li><strong>Sort:</strong> click a heading; a second click reverses the order and a third removes it. With <kbd>Shift</kbd> + click you sort by up to three columns.</li>
+        <li><strong>Filter:</strong> click <strong>Filters</strong> and type in the box under each column. The count shows how many rows are left. Clicking <strong>Filters</strong> again clears them all.</li>
+        <li><strong>Copy:</strong> select rows or cells, press <kbd>Ctrl</kbd> + <kbd>C</kbd>, and paste into a spreadsheet.</li>
+      </ul>
+
+      <p>The choice between list and table, the columns, and the widths are kept on this computer. Sorting and filters apply only to the results on screen.</p>
+
+      <h4>Concordance (KWIC)</h4>
+      <p>When the results come from a text search, the <strong>Concordance</strong> button appears. It shows the term in the middle, with the text to the <strong>Left</strong> and to the <strong>Right</strong>. In the list next to it, you can sort by the 1st, 2nd, or 3rd word on either side, to see what tends to come before or after the term. <strong>Order of the documents</strong> goes back to the starting order.</p>
+
+      <h4>Exporting the table</h4>
+      <p>Click <span class="botao-ui f-consultas">Export</span> and choose <strong>Excel (.xlsx)</strong>, <strong>Word (.docx)</strong>, or <strong>CSV (.csv)</strong>. The file holds the visible columns, with the rows filtered and in the order on screen. In the list view, it holds all the results. For CSV, the same menu lets you choose the separator: semicolon or comma.</p>
+
+      <div class="cuidado">
+        <strong>For Excel, prefer .xlsx</strong>
+        <p>CSV carries the text exactly as it is: a cell that starts with <code>=</code> or <code>-</code> may be read as a formula. Numbers come out with a decimal point, and dates as year-month-day. CSV works well for R, Python, and other programs. In .xlsx, text is always text. If something does not fit the format (a cell that is too long, for example), the program warns you.</p>
+      </div>
+
+      <figure class="tela">
+        <img src="imagens/resultados-em-tabela.png" alt="Results as a table: each row is a passage, with its document, codes, and attributes. The Export menu offers Excel, Word, and CSV." loading="lazy">
+        <figcaption>The results of a query as a table, with the <strong>Export</strong> menu open.</figcaption>
+      </figure>
+
+      <figure class="tela">
+        <img src="imagens/concordancia.png" alt="Concordance: the search term is in the center, with the words before it on the left and the words after it on the right." loading="lazy">
+        <figcaption><strong>Concordance</strong> sorted by the first word to the right of the search term.</figcaption>
+      </figure>
 
       <h3>Saved queries</h3>
 
@@ -395,6 +476,7 @@
       <ul>
         <li><strong>Question it answers:</strong> how much of the material is about each theme?</li>
         <li><strong>How to read it:</strong> the percentage depends on the type of document. For text, it is the share of characters covered (overlapping passages count once). For audio and video, it is the share of the duration covered. For PDFs, it is the share of the text covered or, for boxes, the share of the page area; with both, it is the average. For images, it is the share of the area. For surveys, it is the share of characters in the open-ended answers. The link <em>How are these percentages calculated?</em>, in the analysis itself, shows these rules.</li>
+        <li><strong>Any code</strong>, the last row of the table, shows how much of each document has at least one code, counting all the codes in the project. Overlapping passages count once. That is why it is not the sum of the rows above.</li>
         <li>The table comes first. The <strong>Chart</strong> is right below it.</li>
       </ul>
 
@@ -589,6 +671,11 @@
           </thead>
           <tbody>
             <tr>
+              <td><strong>Excel, Word, and CSV</strong></td>
+              <td>Query results (<span class="botao-ui f-consultas">Export</span>) and Attribute grid</td>
+              <td>The table of passages or of attributes, with the visible columns. See <a href="#tabela">Results as a table</a> and <a href="fontes.html#grade-de-atributos">Attribute grid</a>.</td>
+            </tr>
+            <tr>
               <td><strong>CSV</strong></td>
               <td>Codes in Documents; Results in Documents; Code Co-Occurrences; Code Frequencies (values in %); Framework Matrix; the tables in Word Frequencies and Word Combinations</td>
               <td>The table as it is on the screen, with subtotals and totals. The Framework Matrix includes the summaries.</td>
@@ -626,7 +713,7 @@
 
       <div class="atencao">
         <strong>No Word, Excel, or PNG from the analyses</strong>
-        <p>The analyses do not export to Word (.docx), Excel (.xlsx), or PNG images. To use a table in Word, export the CSV and open it in Excel, or create a PDF of the report. The lexical analyses do export PNG: see <a href="analises-lexicas.html">Lexical analyses</a>.</p>
+        <p>The analyses do not export to Word (.docx), Excel (.xlsx), or PNG images. The exception is the <a href="#tabela">results table of a query</a>. To use a table in Word, export the CSV and open it in Excel, or create a PDF of the report. The lexical analyses do export PNG: see <a href="analises-lexicas.html">Lexical analyses</a>.</p>
       </div>
 
       <h3>Saving is not the same as exporting</h3>

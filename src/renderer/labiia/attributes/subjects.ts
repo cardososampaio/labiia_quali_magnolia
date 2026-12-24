@@ -31,6 +31,14 @@ export function subjectKey(ref: SubjectRef): string {
   }
 }
 
+/** The same key for a subject whose code or document goes by another guid
+ *  now; null when the subject is gone. */
+export function subjectKeyPointedAt(key: string, to: (kind: SubjectRef['kind'], guid: string) => string | null): string | null {
+  const [kind, guid, ...rest] = key.split(SEP)
+  const next = to(kind as SubjectRef['kind'], guid)
+  return next && [kind, next, ...rest].join(SEP)
+}
+
 /** Two values with the same key are the same value. */
 export function valueKey(value: string): string {
   return value.normalize('NFC').trim().toLocaleLowerCase()
@@ -84,9 +92,9 @@ export function isSingleValued(categoryGuid: string): boolean {
 }
 
 /** A tag with members added and removed, in one pass over its lists. */
-function withMembers(tag: QDASet, add: Map<string, SubjectRef>, remove: ReadonlySet<string>): QDASet {
+function withMembers(tag: QDASet, add: Map<string, SubjectRef>, remove: (key: string) => boolean): QDASet {
   const members = membersOf(tag)
-  const kept = members.filter((m) => !remove.has(subjectKey(m)))
+  const kept = members.filter((m) => !remove(subjectKey(m)))
   const already = new Set(kept.map(subjectKey))
   const added = [...add].filter(([key]) => !already.has(key)).map(([, ref]) => ref)
   if (added.length === 0 && kept.length === members.length) return tag
@@ -110,30 +118,29 @@ export interface Assignment {
   value: string
 }
 
-/**
- * Gives many values at once, as an import or a whole column of the grid
- * does: thousands of rows take one pass and one change to the project.
- * Values that don't exist yet are made, as options too for a list. An empty
- * value and an attribute the project doesn't have are skipped.
- */
-export function assignMany(assignments: Iterable<Assignment>): void {
+/** Gives the values and, for the subjects in `replaced`, takes away the other
+ *  values of those attributes: one pass over the tags, one change. */
+function change(assignments: Iterable<Assignment>, replaced: ReadonlyMap<string, ReadonlySet<string>>): void {
   const store = useTagStore.getState()
   const categories = new Map(store.categories.map((c) => [c.guid, c]))
 
   // The characteristics there are, by attribute and value; new ones join them.
   const tagByValue = new Map<string, Map<string, QDASet>>()
-  const siblings = new Map<string, QDASet[]>()
   for (const tag of store.tags) {
     if (!tag.categoryGuid) continue
-    if (!tagByValue.has(tag.categoryGuid)) { tagByValue.set(tag.categoryGuid, new Map()); siblings.set(tag.categoryGuid, []) }
+    if (!tagByValue.has(tag.categoryGuid)) tagByValue.set(tag.categoryGuid, new Map())
     const values = tagByValue.get(tag.categoryGuid)!
     const key = valueKey(tagValue(tag))
     if (!values.has(key)) values.set(key, tag)
-    siblings.get(tag.categoryGuid)!.push(tag)
   }
 
   const add = new Map<string, Map<string, SubjectRef>>()
-  const remove = new Map<string, Set<string>>()
+  const give = (tagGuid: string, key: string, ref: SubjectRef): void => {
+    if (!add.has(tagGuid)) add.set(tagGuid, new Map())
+    add.get(tagGuid)!.set(key, ref)
+  }
+  /** Attributes of one value: the one each subject ends up with. */
+  const only = new Map<string, Map<string, { tag: string; ref: SubjectRef }>>()
   const created: QDASet[] = []
   const newOptions = new Map<string, string[]>()
   const single = new Map<string, boolean>()
@@ -142,39 +149,40 @@ export function assignMany(assignments: Iterable<Assignment>): void {
     const category = categories.get(categoryGuid)
     const text = value.trim()
     if (!category || !text) continue
-    if (!tagByValue.has(categoryGuid)) { tagByValue.set(categoryGuid, new Map()); siblings.set(categoryGuid, []) }
+    if (!tagByValue.has(categoryGuid)) tagByValue.set(categoryGuid, new Map())
     const values = tagByValue.get(categoryGuid)!
     let tag = values.get(valueKey(text))
     if (!tag) {
       tag = { guid: generateGuid(), name: `${category.name}:${text}`, categoryGuid, value: text, memberSourceGuids: [], memberCodeGuids: [] }
       values.set(valueKey(text), tag)
-      siblings.get(categoryGuid)!.push(tag)
       created.push(tag)
       if (category.type === 'list' && !(category.listOptions ?? []).some((o) => valueKey(o) === valueKey(text))) {
-        newOptions.set(categoryGuid, [...(newOptions.get(categoryGuid) ?? []), text])
+        if (!newOptions.has(categoryGuid)) newOptions.set(categoryGuid, [])
+        newOptions.get(categoryGuid)!.push(text)
       }
     }
     const key = subjectKey(ref)
     if (!single.has(categoryGuid)) single.set(categoryGuid, isSingleValued(categoryGuid))
     if (single.get(categoryGuid)) {
-      for (const other of siblings.get(categoryGuid)!) {
-        if (other === tag) continue
-        add.get(other.guid)?.delete(key)
-        if (!remove.has(other.guid)) remove.set(other.guid, new Set())
-        remove.get(other.guid)!.add(key)
-      }
-      remove.get(tag.guid)?.delete(key)
-    }
-    if (!add.has(tag.guid)) add.set(tag.guid, new Map())
-    add.get(tag.guid)!.set(key, ref)
+      if (!only.has(categoryGuid)) only.set(categoryGuid, new Map())
+      only.get(categoryGuid)!.set(key, { tag: tag.guid, ref })
+    } else give(tag.guid, key, ref)
+  }
+  for (const subjects of only.values()) {
+    for (const [key, { tag, ref }] of subjects) give(tag, key, ref)
   }
 
   const NO_REFS = new Map<string, SubjectRef>()
-  const NO_KEYS = new Set<string>()
   let changed = created.length > 0
   const tags = [...store.tags, ...created].map((tag) => {
-    if (!add.has(tag.guid) && !remove.has(tag.guid)) return tag
-    const next = withMembers(tag, add.get(tag.guid) ?? NO_REFS, remove.get(tag.guid) ?? NO_KEYS)
+    const winners = tag.categoryGuid ? only.get(tag.categoryGuid) : undefined
+    const cleared = tag.categoryGuid ? replaced.get(tag.categoryGuid) : undefined
+    const added = add.get(tag.guid)
+    if (!added && !winners && !cleared) return tag
+    const next = withMembers(tag, added ?? NO_REFS, (key) => {
+      const winner = winners?.get(key)
+      return winner ? winner.tag !== tag.guid : !!cleared?.has(key) && !added?.has(key)
+    })
     if (next !== tag) changed = true
     return next
   })
@@ -185,6 +193,27 @@ export function assignMany(assignments: Iterable<Assignment>): void {
       newOptions.has(c.guid) ? { ...c, listOptions: [...(c.listOptions ?? []), ...newOptions.get(c.guid)!] } : c))
   }
   useProjectStore.getState().markDirty()
+}
+
+/**
+ * Gives many values at once, as an import or a whole column of the grid
+ * does: thousands of rows take one pass and one change to the project.
+ * Values that don't exist yet are made, as options too for a list. An empty
+ * value and an attribute the project doesn't have are skipped.
+ */
+export function assignMany(assignments: Iterable<Assignment>): void {
+  change(assignments, new Map())
+}
+
+/** Sets exactly these values of an attribute on each subject; none takes
+ *  them all away. All in one change. */
+export function setManyValues(entries: readonly { ref: SubjectRef; categoryGuid: string; values: readonly string[] }[]): void {
+  const replaced = new Map<string, Set<string>>()
+  for (const { ref, categoryGuid } of entries) {
+    if (!replaced.has(categoryGuid)) replaced.set(categoryGuid, new Set())
+    replaced.get(categoryGuid)!.add(subjectKey(ref))
+  }
+  change(entries.flatMap(({ ref, categoryGuid, values }) => values.map((value) => ({ ref, categoryGuid, value }))), replaced)
 }
 
 export function setValue(ref: SubjectRef, categoryGuid: string, value: string): void {
@@ -199,7 +228,7 @@ export function clearValue(ref: SubjectRef, categoryGuid: string, value?: string
   let changed = false
   const tags = store.tags.map((tag) => {
     if (tag.categoryGuid !== categoryGuid || (value !== undefined && valueKey(tagValue(tag)) !== valueKey(value))) return tag
-    const next = withMembers(tag, new Map(), key)
+    const next = withMembers(tag, new Map(), (k) => key.has(k))
     if (next !== tag) changed = true
     return next
   })

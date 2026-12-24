@@ -2,6 +2,9 @@
 // (an overlap query gives each place it overlaps), and each is a row.
 
 async function spec(t) {
+  // The program remembers how results were last looked at; this starts as a new user does.
+  localStorage.removeItem('labiia.queryTable')
+  dispatchEvent(new StorageEvent('storage', { key: 'labiia.queryTable', newValue: null }))
   const docs = (await t.module('stores/document-store')).useDocumentStore
   const codes = (await t.module('stores/code-store')).useCodeStore
   const queries = (await t.module('stores/query-store')).useQueryStore

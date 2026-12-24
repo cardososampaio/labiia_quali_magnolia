@@ -26,6 +26,8 @@ pub struct Archive {
     zip: ZipArchive<BufReader<File>>,
     /// File (non-directory) entry names, in archive order.
     names: Vec<String>,
+    /// labiia_quali: the same names, so that finding one doesn't search them all.
+    name_set: std::collections::HashSet<String>,
     /// Text entries left unread for being over `MAX_TEXT_READ` (see
     /// `refused_text`).
     refused_text: Vec<String>,
@@ -42,8 +44,9 @@ impl Archive {
                     .map(|n| n.into_owned())
             })
             .filter(|n| !n.ends_with('/'))
-            .collect();
-        Ok(Archive { zip, names, refused_text: Vec::new() })
+            .collect::<Vec<String>>();
+        let name_set = names.iter().cloned().collect(); // labiia_quali
+        Ok(Archive { zip, names, name_set, refused_text: Vec::new() })
     }
 
     pub fn names(&self) -> &[String] {
@@ -51,7 +54,7 @@ impl Archive {
     }
 
     pub fn has(&self, name: &str) -> bool {
-        self.names.iter().any(|n| n == name)
+        self.name_set.contains(name) // labiia_quali
     }
 
     pub fn read(&mut self, name: &str) -> Option<Vec<u8>> {

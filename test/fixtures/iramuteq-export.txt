@@ -1,0 +1,12 @@
+**** *cidade_saopaulo *doc_entrevistatxt *pasta_saopaulo
+Uma entrevista.
+· **** *nao_eh variável
+·   -*nem tema
+fim **** no meio.
+
+**** *cidade2_riodejaneiro *cidade_saopaulo *doc_pesquisaaguacsv
+água ruim 😀
+muito cara
+
+**** *cidade_saopaulo *cidade_saopaulo2 *doc_pesquisaaguacsv
+boa

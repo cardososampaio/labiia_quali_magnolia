@@ -442,6 +442,9 @@ span.color-pip-category {
   text-transform: none;
   color: var(--text-primary);
 }
+/* Documents has one button more: closer together, its title still fits at the
+   width the pane opens with. */
+.panel-header:has(.labiia-reading-button) { gap: 5px; }
 :root[data-theme^="windows"] .panel-header.query-results-header > span:first-child {
   font-size: 13px;
   font-weight: 600;

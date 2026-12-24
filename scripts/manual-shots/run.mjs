@@ -17,6 +17,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { fixture } from './fixture.mjs'
+import { sheet } from './sheet.mjs'
 
 const ROOT = path.resolve(import.meta.dirname, '../..')
 const LANGUAGES = { pt: { locale: 'pt-BR', folder: '' }, es: { locale: 'es', folder: 'es' }, en: { locale: 'en', folder: 'en' } }
@@ -48,7 +49,10 @@ function screenWords(language) {
     lexical: word('labiia.ribbon.tabLexical'), analyses: word('labiia.ribbon.tabAnalyses'), ai: word('labiia.ai.tab'),
     query: word('queryBuilder.canvas'), codeFrequencies: word('tools.codeFrequencies.label'), chooseCodes: word('labiia.clustering.chooseCodes'),
     selectManually: word('labiia.itemPicker.selectManually').replace('…', ''), selectAll: word('labiia.itemPicker.selectAll'), ok: word('labiia.itemPicker.ok'),
-    diagnostics: word('labiia.diagnostics.title'), close: word('common.close')
+    diagnostics: word('labiia.diagnostics.title'), close: word('common.close'),
+    table: word('labiia.tables.viewTable'), concordance: word('labiia.tables.concordance'), exportTable: word('common.export'),
+    next: word('labiia.tabular.next'), importSheet: word('labiia.tabular.import'), respondents: word('labiia.attributes.respondents'),
+    find: word('find.title')
   }
 }
 
@@ -73,8 +77,10 @@ async function capture(name, out) {
   console.log('  ' + name + '.png')
 }
 
-const targetDir = JSON.parse(execFileSync('cargo', ['metadata', '--format-version', '1', '--no-deps'], { cwd: ROOT, maxBuffer: 64 << 20 }).toString()).target_directory
-if (!process.argv.includes('--skip-build')) {
+// MAGNOLIA_BIN: a build kept elsewhere, with the qdpx_tool example beside it.
+const BIN = process.env.MAGNOLIA_BIN
+const targetDir = BIN ? null : JSON.parse(execFileSync('cargo', ['metadata', '--format-version', '1', '--no-deps'], { cwd: ROOT, maxBuffer: 64 << 20 }).toString()).target_directory
+if (!BIN && !process.argv.includes('--skip-build')) {
   // The lexical figures come from the helper, which cargo only copies.
   execFileSync('node', ['scripts/build-helper.mjs'], { cwd: ROOT, stdio: 'inherit' })
   execFileSync('cargo', ['build'], { cwd: path.join(ROOT, 'src-tauri'), stdio: 'inherit' })
@@ -93,9 +99,12 @@ function prepare(language) {
   const json = path.join(work, 'fixture.json')
   const project = path.join(work, `${names.project}.qdpx`)
   fs.writeFileSync(json, JSON.stringify(contents))
-  execFileSync(path.join(targetDir, 'debug', 'examples', `qdpx_tool${exe}`), ['write', json, project])
+  execFileSync(BIN ? path.join(path.dirname(BIN), `qdpx_tool${exe}`) : path.join(targetDir, 'debug', 'examples', `qdpx_tool${exe}`), ['write', json, project])
+  const { file, text } = sheet(language)
+  const sheetPath = path.join(work, file)
+  fs.writeFileSync(sheetPath, text)
   const script = path.join(work, 'shots.js')
-  const words = { ...screenWords(language), firstInterview: names.firstInterview, firstCode: names.firstCode, folder: names.user.toLowerCase(), only: only ?? null }
+  const words = { ...screenWords(language), firstInterview: names.firstInterview, firstCode: names.firstCode, folder: names.user.toLowerCase(), search: names.search, sheetPath, only: only ?? null }
   fs.writeFileSync(script, `window.__manualWords = ${JSON.stringify(words)}\n${fs.readFileSync(path.join(import.meta.dirname, 'shots.js'), 'utf8')}`)
   return { data, out, project, script }
 }
@@ -112,7 +121,7 @@ try {
   const { data, out, project, script } = prepare(language)
   console.log(language)
   await new Promise((resolve) => {
-    const child = spawn(path.join(targetDir, 'debug', `magnolia${exe}`), [project], {
+    const child = spawn(BIN ?? path.join(targetDir, 'debug', `magnolia${exe}`), [project], {
       env: {
         ...process.env,
         MAGNOLIA_AUTOMATION: script,

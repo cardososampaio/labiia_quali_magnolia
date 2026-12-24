@@ -106,7 +106,57 @@ describe('query worker runner', () => {
     const run = runQueryInWorker(textQuery('alpha'), inputs())
     fake.onerror?.(new Event('error'))
     await expect(run).rejects.toBeInstanceOf(QueryWorkerUnavailable)
-    await expect(runQueryInWorker(textQuery('alpha'), inputs())).rejects.toBeInstanceOf(QueryWorkerUnavailable)
+  })
+
+  it('starts a new worker for the next query, and gives up after failing repeatedly', async () => {
+    const base = inputs()
+    for (let i = 0; i < 2; i++) {
+      const run = runQueryInWorker(textQuery('alpha'), base)
+      fake.onerror?.(new Event('error'))
+      await expect(run).rejects.toBeInstanceOf(QueryWorkerUnavailable)
+    }
+    const sentBefore = fake.received.length
+    const third = runQueryInWorker(textQuery('beta'), base)
+    // The new worker holds nothing yet, so it gets the whole project again.
+    expect(Object.keys(fake.received[sentBefore].data)).toContain('sourceContents')
+    fake.onerror?.(new Event('error'))
+    await expect(third).rejects.toBeInstanceOf(QueryWorkerUnavailable)
+    await expect(runQueryInWorker(textQuery('alpha'), base)).rejects.toBeInstanceOf(QueryWorkerUnavailable)
+    expect(fake.received).toHaveLength(sentBefore + 1)
+  })
+})
+
+describe('a search stopped for taking too long', () => {
+  beforeEach(() => {
+    useQueryStore.getState().clearAll()
+    useCodeStore.setState({ codes: [] })
+    useDocumentStore.setState({ sources: [source], sourceContents: { doc: source.plainTextContent! }, folders: [], sourceFolder: {} })
+  })
+
+  it('leaves no results, says why once, is not run again in the window and keeps the worker', async () => {
+    const showMessage = vi.fn(() => Promise.resolve())
+    vi.stubGlobal('window', { api: { showMessage } })
+    const settle = () => new Promise((r) => setTimeout(r, 0))
+    try {
+      for (let run = 1; run <= 2; run++) {
+        useQueryStore.getState().setComplexQuery(textQuery('alpha'))
+        useQueryStore.getState().runQuery()
+        await settle()
+        fake.onmessage?.({ data: { id: fake.received.at(-1)!.id, error: 'tooSlow', problem: 'tooSlow' } } as any)
+        await settle()
+        expect(useQueryStore.getState()).toMatchObject({ results: [], isLoading: false, tooSlow: true })
+      }
+      expect(showMessage).toHaveBeenCalledTimes(1)
+
+      useQueryStore.getState().setComplexQuery(textQuery('beta'))
+      await settle()
+      fake.answer()
+      await settle()
+      expect(useQueryStore.getState()).toMatchObject({ isLoading: false, tooSlow: false })
+      expect(useQueryStore.getState().results.map((r) => r.matchedText)).toEqual(['beta'])
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 })
 

@@ -6,6 +6,7 @@ import { useQueryStore } from '../stores/query-store'
 import type { Query, CodeCondition, Code, TextSource, QDASet } from '../models/types'
 import { buildSurveyEntityLabels } from '../utils/survey/survey-labels'
 import { t } from '../i18n'
+import { describeText } from '../labiia/text-match/describe' // labiia_quali
 
 export function describeCondition(cond: CodeCondition, findCode: (guid: string) => Code | undefined, depth?: number): string {
   const d = depth ?? 0
@@ -15,7 +16,7 @@ export function describeCondition(cond: CodeCondition, findCode: (guid: string) 
       return cond.includeSubcodes ? t('queryDesc.inclSubcodes', { name: codeName(cond.codeGuid) }) : codeName(cond.codeGuid)
     case 'text':
       if (!cond.searchText) return t('queryBuilder.kind.text')
-      return cond.sentences ? t('queryDesc.sentencesWith', { text: cond.searchText }) : `"${cond.searchText}"`
+      return describeText(cond) // labiia_quali
     case 'and':
       return cond.conditions.map((c) => describeCondition(c, findCode, d + 1)).join(' AND ')
     case 'or':

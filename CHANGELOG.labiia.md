@@ -9,15 +9,41 @@ As novidades do Magnolia, em que o labiia_quali se baseia, estão em
 - **Agrupamento por codificação**, na aba Análises: aproxima documentos ou
   códigos que foram codificados de modo parecido, em dendrograma ou mapa de
   calor, com acesso às referências em comum e exportação em CSV e SVG.
+- **Resultados de consulta em tabela**, com colunas à escolha, ordem, filtros
+  e **concordância** (KWIC) nas buscas de texto. A tabela sai em Excel, Word
+  e CSV.
+- **Busca de texto** com curinga, todas as flexões de uma palavra, expressão
+  regular e a opção de ignorar acentos, na Consulta e no Localizar.
+- **Qualquer código**: nova linha em Frequências de códigos, com quanto de cada
+  documento tem ao menos um código.
+- **Importação de planilhas** por um assistente de quatro passos (CSV, TSV,
+  XLSX, XLS, ODS e corpus do IRaMuTeQ): cada linha vira um registro de uma
+  tabela ou um documento, e dá para acrescentar linhas a uma tabela que já
+  existe. Uma pergunta fechada de questionário pode virar atributo.
+- **Grade de atributos:** preencher os atributos numa tabela, colar de uma
+  planilha, exportar e atualizar a partir de um arquivo, conferindo as
+  diferenças antes.
+- **Unidade de texto** nas análises léxicas: documento, respondente (linha) ou
+  código, com a escolha para cada planilha. O corpus pode ser exportado no
+  formato do IRaMuTeQ.
+- **Leitura:** marcar documentos como lidos, ver quantos faltam e abrir um não
+  lido ao acaso.
 
 ### Correções
+- **Codificar tudo** passa a ser desfeito com um único Ctrl+Z.
 - **Anonimização na análise de conteúdo com IA:** os exemplos do livro de
   códigos passam pela mesma troca de nomes dos documentos antes do envio.
   Antes, iam com o texto original.
 - Nas análises léxicas por códigos, um emoji no documento não desloca mais os
   trechos seguintes.
-- O filtro por uma característica **e** outra passa a valer nas análises
-  léxicas e nas análises com IA.
+- O filtro que exige duas características ao mesmo tempo (uma **e** outra)
+  passa a funcionar nas análises léxicas e nas análises com IA.
+- **Vírgula decimal** em perguntas numéricas de questionário: 3,14 chegava a
+  outros programas como 314. Projetos antigos são corrigidos ao salvar.
+- **Tópicos LDA** deixam de falhar quando um texto não tem nenhuma palavra
+  contada. Ele fica de fora, e o resultado diz quantos ficaram.
+- **Planilhas grandes** (dezenas de milhares de linhas) abrem, rolam e são
+  salvas mais depressa.
 - **Mesclar projetos:** um código movido para dentro de outro não some mais da
   lista, código-pai e subcódigo novos não entram duplicados e o trecho de
   vídeo mantém o seu tempo.
