@@ -437,5 +437,5 @@ export function thematicMap(c: PreparedCorpus, lex: Lexicon, o: ThematicOptions)
     largest_component_ratio: Math.round((Math.max(...components) / graph.size) * 1e6) / 1e6,
     segments: nSeg
   }
-  return { network, strategic: strategicFigure(rows), themes: rows, nodesCsv, edgesCsv, documentsCsv, sentencesCsv, summary }
+  return { network, strategic: strategicFigure(rows, c.language), themes: rows, nodesCsv, edgesCsv, documentsCsv, sentencesCsv, summary }
 }

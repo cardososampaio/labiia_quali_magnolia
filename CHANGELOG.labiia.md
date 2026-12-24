@@ -45,6 +45,8 @@ As novidades do Magnolia, em que o labiia_quali se baseia, estão em
 - As janelas e as mensagens mostram o nome labiia_quali desde a abertura, e os
   PDFs exportados levam esse nome no alto da página, no lugar de Magnolia. Os
   créditos ao Magnolia continuam.
+- O Mapa temático de textos em espanhol e em inglês sai com título, eixos e
+  quadrantes na língua dos textos, e não mais em português.
 
 ## 0.5.1
 

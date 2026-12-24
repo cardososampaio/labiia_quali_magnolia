@@ -74,4 +74,25 @@ describe('thematic map themes', () => {
     }
     expect(r.strategic.bubbles).toHaveLength(r.themes.length)
   })
+
+  it('writes the figure in the language of the corpus', async () => {
+    const { thematicMap } = await import('../../src/helper/lexical/analyses/thematic-map')
+    const { Lexicon } = await import('../../src/helper/lexical/corpus/lexicon')
+    const { prepareCorpus } = await import('../../src/helper/lexical/corpus/prepare')
+    const { labelsFor } = await import('../../src/helper/lexical/labels')
+    const RES = join(__dirname, '..', '..', 'resources', 'lexical')
+    const texts = {
+      es: 'La escuela pública necesita maestros y comida escolar. El hospital público necesita médicos y medicinas. La escuela y el hospital dependen del presupuesto municipal. ',
+      en: 'The public school needs teachers and school meals. The public hospital needs doctors and medicines. The school and the hospital depend on the city budget. '
+    }
+    for (const language of ['es', 'en'] as const) {
+      const lexicon = new Lexicon(language, RES)
+      const text = texts[language].repeat(30)
+      const c = prepareCorpus([{ id: 'a', name: 'A', text }, { id: 'b', name: 'B', text }], lexicon, { language, uceSize: 40 })
+      const r = thematicMap(c, lexicon, { minFreq: 2, maxFeatures: 300, topEdges: 160, maxNodes: 120, minCooc: 2, useLemmas: true, resolution: 0.5, labelWords: 2, labelAlpha: 0.5, minThemeFreq: 5 })
+      if ('error' in r) throw new Error(r.error)
+      expect(JSON.stringify(r.strategic)).toContain(labelsFor(language).thematic.title)
+      expect(JSON.stringify(r.strategic)).not.toContain(labelsFor('pt').thematic.title)
+    }
+  })
 })

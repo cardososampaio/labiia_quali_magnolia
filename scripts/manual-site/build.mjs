@@ -28,6 +28,9 @@ const ENDERECO = 'https://cardososampaio.github.io/labiia_quali/manual/'
 const CODIGO = 'https://github.com/cardososampaio/labiia_quali_magnolia'
 const VIDEO = 'QVVkoND5OUU'
 const VERSAO = JSON.parse(fs.readFileSync(path.join(RAIZ, 'package.json'), 'utf8')).version
+/** The version people can download. While the manual is about a later one,
+ *  every page says so; change it when a version is released. */
+const LANCADA = '0.4.2'
 
 const PAGINAS = ['index', 'instalacao', 'interface', 'projetos', 'fontes', 'codificacao', 'casos', 'fichas', 'livro-de-codigos', 'analises', 'analises-lexicas', 'analises-ia', 'equipe', 'protecao', 'problemas', 'glossario', 'sobre']
 
@@ -40,31 +43,31 @@ const TEXTOS = {
     sumario: 'Sumário do manual', buscar: 'Buscar no manual', exemplo: 'Ex.: codificar, Zotero, CHD', nada: 'Nada encontrado com esse termo.',
     rotulo: 'manual', paginas: 'Páginas do manual', nesta: 'nesta página', secoes: 'Seções desta página', idioma: 'Idioma do manual',
     entre: 'Navegação entre páginas', anterior: 'Anterior', proxima: 'Próxima',
-    rodape: `Manual da versão ${VERSAO}.`, inicial: 'Página inicial', baixarPrograma: 'Baixar o programa', sobre: 'Sobre e créditos',
+    rodape: `Manual da versão ${VERSAO}.`, inicial: 'Página inicial', aviso: `Este manual descreve a versão ${VERSAO}, ainda não lançada. Na ${LANCADA}, a que está para baixar, algumas telas e funções são diferentes.`, baixarPrograma: 'Baixar o programa', sobre: 'Sobre e créditos',
     projeto: 'Projeto de Rafael Cardoso Sampaio no <a href="https://labiialab.com.br">Labiia Lab</a>. É um fork do Magnolia, criado por Cale Davis.',
     video: { titulo: 'Veja o programa em uso', id: 'veja-o-programa-em-uso', texto: 'Antes de ler, você pode assistir ao tutorial em vídeo, que mostra o programa em uso. O vídeo toca nesta página e só carrega depois do clique.', aria: 'Assistir ao vídeo tutorial do labiia_quali nesta página', botao: 'Assistir ao tutorial', legenda: 'Tutorial em vídeo do labiia_quali.', abrir: 'Abrir no YouTube' }
   },
   es: {
-    lang: 'es', nome: 'Español', pasta: 'es/', raiz: '../../',
+    lang: 'es', nome: 'Español', pasta: 'es/', raiz: '../../es/',
     manual: 'Manual de labiia_quali', titulo: 'Manual de <mark>labiia_quali</mark>',
     descricao: 'Manual de labiia_quali, programa libre de análisis cualitativo en español, portugués e inglés.',
     pular: 'Ir al contenido', principal: 'Navegación principal', baixar: 'Descargar', item: 'Manual', codigo: 'Código fuente',
     sumario: 'Índice del manual', buscar: 'Buscar en el manual', exemplo: 'Ej.: codificar, Zotero, CHD', nada: 'No hay resultados para esa búsqueda.',
     rotulo: 'manual', paginas: 'Páginas del manual', nesta: 'en esta página', secoes: 'Secciones de esta página', idioma: 'Idioma del manual',
     entre: 'Navegación entre páginas', anterior: 'Anterior', proxima: 'Siguiente',
-    rodape: `Manual de la versión ${VERSAO}.`, inicial: 'Página de inicio (en portugués)', baixarPrograma: 'Descargar el programa', sobre: 'Acerca del programa y créditos',
+    rodape: `Manual de la versión ${VERSAO}.`, inicial: 'Página de inicio', aviso: `Este manual describe la versión ${VERSAO}, que aún no se ha publicado. En la ${LANCADA}, la que se puede descargar, algunas pantallas y funciones son distintas, y la pantalla no está en español.`, baixarPrograma: 'Descargar el programa', sobre: 'Acerca del programa y créditos',
     projeto: 'Proyecto de Rafael Cardoso Sampaio en el <a href="https://labiialab.com.br">Labiia Lab</a>. Es un fork de Magnolia, creado por Cale Davis.',
     video: { titulo: 'El programa en uso', id: 'el-programa-en-uso', texto: 'Hay un tutorial en video, en portugués, que muestra el programa en uso. Se reproduce en esta página y solo se carga al hacer clic.', aria: 'Ver en esta página el video tutorial de labiia_quali, en portugués', botao: 'Ver el tutorial (en portugués)', legenda: 'Tutorial en video de labiia_quali, en portugués.', abrir: 'Abrir en YouTube' }
   },
   en: {
-    lang: 'en', nome: 'English', pasta: 'en/', raiz: '../../',
+    lang: 'en', nome: 'English', pasta: 'en/', raiz: '../../en/',
     manual: 'labiia_quali manual', titulo: '<mark>labiia_quali</mark> manual',
     descricao: 'Manual for labiia_quali, free qualitative data analysis software in English, Spanish and Portuguese.',
     pular: 'Skip to content', principal: 'Main navigation', baixar: 'Download', item: 'Manual', codigo: 'Source code',
     sumario: 'Manual contents', buscar: 'Search the manual', exemplo: 'E.g., coding, Zotero, CHD', nada: 'No results for that search.',
     rotulo: 'manual', paginas: 'Pages of the manual', nesta: 'on this page', secoes: 'Sections of this page', idioma: 'Manual language',
     entre: 'Page navigation', anterior: 'Previous', proxima: 'Next',
-    rodape: `Manual for version ${VERSAO}.`, inicial: 'Home page (in Portuguese)', baixarPrograma: 'Download the program', sobre: 'About and credits',
+    rodape: `Manual for version ${VERSAO}.`, inicial: 'Home page', aviso: `This manual describes version ${VERSAO}, which has not been released yet. In ${LANCADA}, the one you can download, some screens and features are different.`, baixarPrograma: 'Download the program', sobre: 'About and credits',
     projeto: 'A project by Rafael Cardoso Sampaio at <a href="https://labiialab.com.br">Labiia Lab</a>. It is a fork of Magnolia, created by Cale Davis.',
     video: { titulo: 'See the program in use', id: 'see-the-program-in-use', texto: 'There is a video tutorial, in Portuguese, that shows the program in use. It plays on this page and only loads when you click it.', aria: 'Watch the labiia_quali video tutorial, in Portuguese, on this page', botao: 'Watch the tutorial (in Portuguese)', legenda: 'labiia_quali video tutorial, in Portuguese.', abrir: 'Open on YouTube' }
   }
@@ -177,18 +180,20 @@ ${ICONE}
 <header class="topo">
   <div class="wrap topo-linha">
     <a class="nome" href="${t.raiz}" translate="no">labiia<span class="sublinhado">_</span>quali</a>
-    <nav class="principal" aria-label="${t.principal}">
-      <a href="${t.raiz}#baixar">${t.baixar}</a>
-      <a href="index.html" class="atual" aria-current="true">${t.item}</a>
-      <a href="${CODIGO}">${t.codigo}</a>
-    </nav>
+    <div class="topo-menus">
+      <nav class="principal" aria-label="${t.principal}">
+        <a href="${t.raiz}#baixar">${t.baixar}</a>
+        <a href="index.html" class="atual" aria-current="true">${t.item}</a>
+        <a href="${CODIGO}">${t.codigo}</a>
+      </nav>
+      <nav class="idiomas" aria-label="${t.idioma}">
+        ${['pt', 'en', 'es'].filter((m) => m !== l).map((m) => `<a href="${outra(m)}" lang="${TEXTOS[m].lang}" hreflang="${TEXTOS[m].lang}">${TEXTOS[m].nome}</a>`).join('\n        ')}
+      </nav>
+    </div>
   </div>
 </header>
 <div class="grade">
   <aside class="sumario">
-    <nav class="idiomas" aria-label="${t.idioma}">
-      ${LINGUAS.map((m) => (m === l ? `<span lang="${TEXTOS[m].lang}" aria-current="true">${TEXTOS[m].nome}</span>` : `<a href="${outra(m)}" lang="${TEXTOS[m].lang}" hreflang="${TEXTOS[m].lang}">${TEXTOS[m].nome}</a>`)).join('\n      ')}
-    </nav>
     <details open>
       <summary>${t.sumario}</summary>
       <div class="busca">
@@ -211,7 +216,7 @@ ${x.secoes.filter((s) => s.nivel === 2).map((s) => `          <li><a href="#${s.
     </details>
   </aside>
   <main class="artigo" id="conteudo">
-      ${x.corpo}
+${VERSAO === LANCADA ? '' : `      <p class="aviso-versao">${t.aviso}</p>\n`}      ${x.corpo}
     <nav class="anterior-proxima" aria-label="${t.entre}">
       ${vizinha(i - 1, 'anterior', 'prev', t.anterior)}
       ${vizinha(i + 1, 'proxima', 'next', t.proxima)}

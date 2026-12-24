@@ -211,9 +211,12 @@ footer .nome-rodape{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;fo
 @media (prefers-reduced-motion:reduce){.video-play svg{transition:none}.video-fachada:hover .video-play svg{transform:none}}
 
 /* troca de idioma */
-nav.idiomas{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 22px}
-nav.idiomas a,nav.idiomas span{padding:5px 10px;border-radius:6px;font-size:14.5px;line-height:22px;color:var(--tinta-suave);
-  text-decoration:none;border:1px solid var(--linha)}
-nav.idiomas a:hover{color:var(--tinta);background:var(--papel-2)}
-nav.idiomas [aria-current]{color:var(--tinta);font-weight:650;background:#fff}
-@media print{nav.idiomas{display:none}}
+.topo-menus{display:flex;align-items:baseline;gap:12px 28px;flex-wrap:wrap}
+nav.idiomas{display:flex;gap:20px;padding-left:28px;border-left:1px solid var(--linha)}
+nav.idiomas a{color:var(--tinta-suave);text-decoration:none;font-size:16px;font-weight:500;padding-block:10px;
+  background-image:linear-gradient(var(--marca-amarelo),var(--marca-amarelo));background-repeat:no-repeat;
+  background-position:0 92%;background-size:0% 34%;transition:background-size var(--duration-fast) var(--ease-smooth-out)}
+nav.idiomas a:hover{color:var(--tinta);background-size:100% 34%}
+@media (max-width:680px){.topo-menus{gap:0 18px}nav.idiomas{gap:18px;padding-left:0;border-left:0}nav.idiomas a{font-size:15px}}
+@media (prefers-reduced-motion:reduce){nav.idiomas a{transition:none}}
+.aviso-versao{margin:0 0 28px;padding:10px 14px;border-radius:6px;background:var(--papel-2);font-size:15px;line-height:23px;color:var(--tinta-suave)}
