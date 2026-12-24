@@ -44,6 +44,8 @@ async function spec(t) {
   t.check('the list warns beside the scanned PDF, and only there', shown('.ocr-badge').length === 1, String(shown('.ocr-badge').length))
   await shot('ocr-list-warning')
   t.check('and it is the PDF with images only', !!shown('.ocr-badge')[0]?.closest('[role="treeitem"], li, div')?.textContent.includes('scanned-only'))
+  // The window that says what was imported covers the list until it closes.
+  await t.until(() => !shown('.import-progress').length, 15000)
   t.press(shown('.ocr-badge')[0])
   const dialog = () => shown('.labiia-ocr')[0]
   t.check('the warning opens "Recognize text"', !!(await t.until(dialog, 5000)))

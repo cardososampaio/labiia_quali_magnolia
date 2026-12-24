@@ -5,7 +5,7 @@
  * The list is taken once, when the window opens, so a decision can be changed
  * after it is written; what the open project has now is read live.
  */
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { usePreferencesStore } from '../../stores/preferences-store'
@@ -114,7 +114,8 @@ export function ReconcileDialog({ coders, docs, codes, measure, threshold, onClo
     [rows]
   )
 
-  useEffect(() => { setPendingDecisions(toWrite.length) }, [toWrite])
+  // With the drawing, not after it: closing asks about the number on screen.
+  useLayoutEffect(() => { setPendingDecisions(toWrite.length) }, [toWrite])
   useEffect(() => () => setPendingDecisions(0), [])
   // The keyboard goes to the list, and back to where it was on closing.
   useEffect(() => {
