@@ -2587,9 +2587,9 @@
         "approve": "Aprobar",
         "reject": "Rechazar",
         "rejected": "Rechazado: el código queda fuera.",
-        "wholePdfs_one": "Este PDF no tiene líneas en blanco y se analizará entero, como una sola unidad: {{names}}",
-        "wholePdfs_many": "Estos PDF no tienen líneas en blanco y cada uno se analizará entero, como una sola unidad: {{names}}",
-        "wholePdfs_other": "Estos PDF no tienen líneas en blanco y cada uno se analizará entero, como una sola unidad: {{names}}",
+        "wholePdfs_one": "No se pudieron separar los párrafos de este documento, que se analizará entero, como una sola unidad: {{names}}",
+        "wholePdfs_many": "No se pudieron separar los párrafos de estos documentos. Cada uno se analizará entero, como una sola unidad: {{names}}",
+        "wholePdfs_other": "No se pudieron separar los párrafos de estos documentos. Cada uno se analizará entero, como una sola unidad: {{names}}",
         "run": "Ejecutar",
         "cancel": "Cancelar",
         "starting": "Iniciando…",
@@ -2603,7 +2603,8 @@
           "noQuestion": "Escribe la pregunta o el objetivo de la investigación.",
           "emptyCorpus": "El corpus está vacío: elige documentos o códigos con texto.",
           "noCategories": "Elige al menos un código con descripción para usarlo como categoría.",
-          "unsaved": "Guarda antes el proyecto: los análisis se guardan en el archivo del proyecto."
+          "unsaved": "Guarda antes el proyecto: los análisis se guardan en el archivo del proyecto.",
+          "reading": "Leyendo los párrafos de los documentos…"
         },
         "withheldHidden_one": "{{count}} fragmento queda totalmente oculto por el enmascaramiento y no se enviará.",
         "withheldHidden_many": "{{count}} fragmentos quedan totalmente ocultos por el enmascaramiento y no se enviarán.",

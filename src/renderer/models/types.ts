@@ -1229,6 +1229,8 @@ export interface AnalysisInitData {
   categories: { guid: string; name: string; type?: TagCategoryType; listOptions?: string[] }[]
   /** Source content keyed by source guid (for word frequencies, code frequencies) */
   sourceContents: Record<string, string>
+  /** labiia_quali: where the paragraphs of Word, RTF and ODT documents are (labiia/ai/document-paragraphs.ts). */
+  paragraphs?: Record<string, [number, number][]>
   /** Full selections per source for computing co-occurrences, code-in-doc, frequencies */
   sourceSelections: Record<string, PlainTextSelection[]>
   /** Tag member source guids */

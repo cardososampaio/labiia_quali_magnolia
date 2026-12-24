@@ -13,10 +13,11 @@
  *   approved, edited or refused, and an approved one is written to the
  *   code's description as a normal project edit, which can be undone.
  *
- * PDFs with no blank line are analysed whole, as one unit each, and are
- * named before running.
+ * The paragraphs of Word documents are read before the counts are shown and
+ * Run is offered. A document whose paragraphs cannot be told apart is
+ * analysed whole, as one unit, and is named before running.
  */
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AnalysisInitData } from '../../../models/types'
 import { emptyDocumentFilter } from '../../DocumentSelector/DocumentSelector'
@@ -29,6 +30,7 @@ import { acOutgoing } from '../../../labiia/ai/outgoing'
 import { acDocuments, acSize, roughTokens } from '../../../labiia/ai/send-preview'
 import { projectMasker } from '../../../labiia/redaction'
 import { SendPreviewDialog } from './SendPreviewDialog'
+import { withParagraphs } from '../../../labiia/ai/document-paragraphs'
 import { draftDefinition } from '../../../labiia/ai/ac-draft'
 import type { AcSpec } from '../../../labiia/ai/ac-run'
 import { estimateAc } from '../../../labiia/ai/ac-units'
@@ -74,7 +76,20 @@ export function AcSpecDialog({ onClose, data: dataProp, onStart, initial }: Prop
   }, [ctx.data, approved])
 
   const documents = useMemo(() => filteredDocuments(data, corpus.docFilter), [data, corpus.docFilter])
-  const scoped = useMemo(() => filteredAnswers(data, corpus.docFilter), [data, corpus.docFilter])
+  const answers = useMemo(() => filteredAnswers(data, corpus.docFilter), [data, corpus.docFilter])
+  // The same data with the paragraphs of its Word documents, once read.
+  const [read, setRead] = useState<{ from: AnalysisInitData; documents: string[]; data: AnalysisInitData } | null>(null)
+  useEffect(() => {
+    let alive = true
+    void withParagraphs(answers, documents).then((withThem) => {
+      if (alive) setRead({ from: answers, documents, data: withThem })
+    })
+    return () => {
+      alive = false
+    }
+  }, [answers, documents])
+  const reading = read?.from !== answers || read.documents !== documents
+  const scoped = reading ? answers : read.data
   const corpusCodes = corpus.source === 'codes' ? corpus.codes : []
   // The paragraphs that will be sent: one hidden whole is not among them.
   const { units, hidden, excluded } = useMemo(
@@ -91,7 +106,7 @@ export function AcSpecDialog({ onClose, data: dataProp, onStart, initial }: Prop
     [mode, scoped, categoryCodes]
   )
   const estimate = useMemo(() => estimateAc(units), [units])
-  const wholePdfs = wholeSources.map((g) => data.sources.find((s) => s.guid === g)?.name ?? g)
+  const wholePdfs = (reading ? [] : wholeSources).map((g) => data.sources.find((s) => s.guid === g)?.name ?? g)
   const codeName = (guid: string): string => data.codes.find((c) => c.guid === guid)?.name ?? guid
 
   const spec: AcSpec | null = main
@@ -118,7 +133,8 @@ export function AcSpecDialog({ onClose, data: dataProp, onStart, initial }: Prop
     corpusEmpty: units.length === 0,
     noCategories: mode === 'project' && codebook.categories.length === 0,
     running: ctx.running,
-    saved: ctx.saved
+    saved: ctx.saved,
+    reading
   })
 
   const missing = codebook.missingDefinition
@@ -156,7 +172,7 @@ export function AcSpecDialog({ onClose, data: dataProp, onStart, initial }: Prop
         data={data}
         value={corpus}
         onChange={(change) => setCorpus((c) => ({ ...c, ...change }))}
-        summary={<>{t('labiia.ai.spec.paragraphs', { count: units.length })} · {t('labiia.ai.spec.aboutWords', { count: estimate.words })}</>}
+        summary={reading ? t('labiia.ai.spec.blocked.reading') : <>{t('labiia.ai.spec.paragraphs', { count: units.length })} · {t('labiia.ai.spec.aboutWords', { count: estimate.words })}</>}
       />
       <p className="labiia-ai-muted">{t('labiia.ai.spec.unit')}</p>
       {wholePdfs.length > 0 && (

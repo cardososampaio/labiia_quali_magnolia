@@ -30,6 +30,7 @@ import { analysisLanguage } from './analysis-language'
 import { acRunFiles, acRunSpec, exampleUnits, examplesAreAnonymized, sentText, type AcSpec } from './ac-run'
 import { AC_BATCH, estimateAc, type Paragraph } from './ac-units'
 import { corpusFiles, runFiles } from './atr-corpus'
+import { withParagraphs } from './document-paragraphs'
 import { acOutgoing, atrOutgoing } from './outgoing'
 import { projectMaskFingerprint, projectMasker } from '../redaction'
 import { atrRunSpec, estimateAtr, type AtrSpec } from './atr-run'
@@ -139,7 +140,7 @@ export async function markFirstSendSeen(service: ServiceId): Promise<void> {
 
 // ── Why Run is disabled ───────────────────────────────────────────────
 
-export type RunBlocker = 'noService' | 'noModel' | 'noSecondary' | 'noQuestion' | 'emptyCorpus' | 'noCategories' | 'running' | 'unsaved'
+export type RunBlocker = 'noService' | 'noModel' | 'noSecondary' | 'noQuestion' | 'emptyCorpus' | 'noCategories' | 'running' | 'unsaved' | 'reading'
 
 export const BLOCKER_KEYS: Record<RunBlocker, string> = {
   noService: 'labiia.ai.spec.blocked.noService',
@@ -149,7 +150,8 @@ export const BLOCKER_KEYS: Record<RunBlocker, string> = {
   emptyCorpus: 'labiia.ai.spec.blocked.emptyCorpus',
   noCategories: 'labiia.ai.spec.blocked.noCategories',
   running: 'labiia.ai.oneRunAtATime',
-  unsaved: 'labiia.ai.spec.blocked.unsaved'
+  unsaved: 'labiia.ai.spec.blocked.unsaved',
+  reading: 'labiia.ai.spec.blocked.reading'
 }
 
 /** Every reason Run cannot start now, in the order the screen lists them. */
@@ -163,6 +165,8 @@ export function runBlockers(o: {
   noCategories?: boolean
   running: boolean
   saved: boolean
+  /** The documents' paragraphs are still being read. */
+  reading?: boolean
 }): RunBlocker[] {
   const out: RunBlocker[] = []
   if (!o.anyConnected) out.push('noService')
@@ -173,6 +177,7 @@ export function runBlockers(o: {
   if (o.noCategories) out.push('noCategories')
   if (o.running) out.push('running')
   if (!o.saved) out.push('unsaved')
+  if (o.reading) out.push('reading')
   return out
 }
 
@@ -261,7 +266,8 @@ function prepare(kind: 'atr' | 'ac', spec: AnalysisSpec, data: AnalysisInitData,
 export async function startRun(kind: 'atr' | 'ac', spec: AnalysisSpec, data: AnalysisInitData = analysisData()): Promise<string> {
   const id = newRunId(kind)
   const mask = projectMaskFingerprint()
-  const { runSpec, manifest, files } = prepare(kind, spec, data, id)
+  const ready = kind === 'ac' ? await withParagraphs(data, spec.documents) : data
+  const { runSpec, manifest, files } = prepare(kind, spec, ready, id)
   const projectId = ensureProjectId()
   const owner = projectKey(useProjectStore.getState())
   const createdAt = new Date().toISOString()

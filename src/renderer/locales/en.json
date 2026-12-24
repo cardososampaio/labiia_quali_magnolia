@@ -2489,8 +2489,8 @@
         "approve": "Approve",
         "reject": "Refuse",
         "rejected": "Refused: the code stays out.",
-        "wholePdfs_one": "This PDF has no blank lines and will be analysed whole, as a single unit: {{names}}",
-        "wholePdfs_other": "These PDFs have no blank lines and will each be analysed whole, as a single unit: {{names}}",
+        "wholePdfs_one": "The paragraphs of this document could not be told apart, so it will be analyzed whole, as a single unit: {{names}}",
+        "wholePdfs_other": "The paragraphs of these documents could not be told apart, so each will be analyzed whole, as a single unit: {{names}}",
         "run": "Run",
         "cancel": "Cancel",
         "starting": "Starting…",
@@ -2504,7 +2504,8 @@
           "noQuestion": "Write the research question or objective.",
           "emptyCorpus": "The corpus is empty: choose documents or codes with text.",
           "noCategories": "Choose at least one code with a description to be a category.",
-          "unsaved": "Save the project first: the analyses are kept in the project file."
+          "unsaved": "Save the project first: the analyses are kept in the project file.",
+          "reading": "Reading the documents’ paragraphs…"
         },
         "withheldHidden_one": "{{count}} passage is entirely hidden by masking and will not be sent.",
         "withheldHidden_other": "{{count}} passages are entirely hidden by masking and will not be sent.",

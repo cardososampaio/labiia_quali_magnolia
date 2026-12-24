@@ -95,6 +95,9 @@ As novidades do Magnolia, em que o labiia_quali se baseia, estão em
   busca, de dicionários que acompanham o programa. Nada entra sem ser marcado.
 
 ### Correções
+- **Análise de conteúdo com IA:** documentos do Word, RTF e ODT são separados
+  nos seus parágrafos. Antes, cada documento era analisado inteiro, como uma
+  unidade só. O nome de quem fala, sozinho numa linha, não é classificado.
 - **Análise de conteúdo com IA:** um texto que não cabe em nenhuma categoria
   fica sem categoria, em vez de ser forçado a uma ou de repetir o pedido muitas
   vezes. Os resultados contam esses textos. Quando faltam respostas de um lote,

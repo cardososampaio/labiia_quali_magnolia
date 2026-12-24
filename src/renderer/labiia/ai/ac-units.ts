@@ -13,6 +13,10 @@
  *   units: they say nothing to classify. In a labelled conversation, neither
  *   are lines holding only labels and times, however they are written
  *   (`**P1:**`, `[00:01:23] Ana:`).
+ * - A name alone above each speech, as Word's transcription writes it, is
+ *   not a unit either (`speakerNames`).
+ * - Word, RTF and ODT: the document's own paragraphs, read from where its
+ *   lines sit on the page (`data.paragraphs`, document-paragraphs.ts).
  * - PDF: the extracted text has a line break per line of the page, so a
  *   paragraph is a block between blank lines. A PDF with no blank line has
  *   no paragraphs to find: the whole document is one unit, from its start
@@ -30,6 +34,7 @@ import type { LexicalSource } from '../../components/Lexical/lexical-units'
 import { expandCodes } from '../../components/Lexical/lexical-units'
 import { sourceTypeFromFilename } from '../../utils/format-registry'
 import { findSpeakers, type Stretch } from '../cases/detect'
+import { speakerNames } from './document-paragraphs'
 
 export interface Paragraph {
   unitId: string
@@ -176,8 +181,11 @@ function documentParagraphs(data: AnalysisInitData, src: Source, kind: Kind): Fo
   }
   const raw = data.sourceContents[src.guid] ?? ''
   const cps = [...raw]
-  const { ranges, whole } = paragraphsOf(cps, 0, cps.length, kind, true, findSpeakers(raw)?.marks)
-  return ranges.map((r) => ({ start: r[0], end: r[1], text: textOf(cps, r), ...(whole ? { whole: true as const } : {}) }))
+  const marks = findSpeakers(raw)?.marks ?? []
+  const known = data.paragraphs?.[src.guid]
+  const { ranges, whole } = known ? { ranges: known.map((r) => trim(cps, r)).filter((r) => keep(cps, r, marks)), whole: false } : paragraphsOf(cps, 0, cps.length, kind, true, marks)
+  const names = speakerNames(ranges.map((r) => textOf(cps, r)))
+  return ranges.filter((_, i) => !names.has(i)).map((r) => ({ start: r[0], end: r[1], text: textOf(cps, r), ...(whole ? { whole: true as const } : {}) }))
 }
 
 /** Joins overlapping ranges. */
@@ -216,7 +224,18 @@ function codedParagraphs(data: AnalysisInitData, src: Source, kind: Kind, member
     }
   }
   const documentRanges = byText.get('')
-  if (documentRanges && kind !== 'survey') add(raw, documentRanges, kind, undefined, findSpeakers(raw)?.marks)
+  const known = data.paragraphs?.[src.guid]
+  if (documentRanges && known) {
+    // The part of each paragraph that is coded.
+    const cps = [...raw]
+    const paragraphs = documentParagraphs(data, src, kind)
+    for (const [s, e] of merge(documentRanges)) {
+      for (const p of paragraphs) {
+        const [start, end] = trim(cps, [Math.max(p.start, s), Math.min(p.end, e)])
+        if (end > start) found.push({ start, end, text: textOf(cps, [start, end]) })
+      }
+    }
+  } else if (documentRanges && kind !== 'survey') add(raw, documentRanges, kind, undefined, findSpeakers(raw)?.marks)
   if (kind === 'survey') {
     for (const cell of cells) {
       const ranges = byText.get(`${cell.respondentId}\u0000${cell.questionId}`)
