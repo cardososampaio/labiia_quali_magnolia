@@ -52,6 +52,7 @@ import { documentFilterFromConfig } from './documents-filter'
 import { runResultsQueries } from './ResultsInDocuments'
 import { codingClustersReportHtml } from '../../labiia/clustering/report-html' // labiia_quali
 import { newCodesReportHtml } from '../../labiia/new-codes/report-html' // labiia_quali
+import { dictionaryReportHtml } from '../../labiia/dictionary/report-html' // labiia_quali
 import { escHtml } from '../../utils/pdf-export'
 import { visualBoxHex } from '../../utils/code-colours'
 import { TOOL_REGISTRY } from '../../utils/tool-registry'
@@ -859,6 +860,9 @@ export function renderAnalysisItemHtml(
         break
       case 'new-codes': // labiia_quali
         inner = newCodesReportHtml(sa.config)
+        break
+      case 'dictionary': // labiia_quali
+        inner = dictionaryReportHtml(sa.config)
         break
       case 'coding-clusters': // labiia_quali
         inner = codingClustersReportHtml(sa.config)

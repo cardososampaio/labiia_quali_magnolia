@@ -34,6 +34,7 @@ import { IntercoderAgreement } from './intercoder/IntercoderAgreement'
 import { CodeFrequencies } from './CodeFrequencies'
 import { ClusteringTab } from '../../labiia/clustering/ClusteringTab' // labiia_quali
 import { NewCodesTab } from '../../labiia/new-codes/NewCodesTab' // labiia_quali
+import { DictionaryTab } from '../../labiia/dictionary/DictionaryTab' // labiia_quali
 import { CodeOrders } from './CodeOrders'
 import { WordFrequencies } from './WordFrequencies'
 import { WordCombinations } from './WordCombinations'
@@ -219,6 +220,8 @@ function dispatch(
       return <ClusteringTab data={data} savedConfig={savedConfig} inTab={inTab} />
     case 'new-codes': // labiia_quali
       return <NewCodesTab data={data} savedConfig={savedConfig} inTab={inTab} />
+    case 'dictionary': // labiia_quali
+      return <DictionaryTab data={data} savedConfig={savedConfig} inTab={inTab} />
     case 'code-frequencies':
       return <CodeFrequencies data={data} savedConfig={savedConfig} inTab={inTab} />
     case 'code-orders':

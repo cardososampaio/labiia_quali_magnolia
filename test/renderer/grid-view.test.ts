@@ -104,7 +104,7 @@ describe('the grid', () => {
     await act(async () => { grid().focus() })
     await press('ArrowDown')
     await press('Enter')
-    expect(onOpenRow).toHaveBeenCalledWith(people[0])
+    expect(onOpenRow).toHaveBeenCalledWith(people[0], columns[0])
 
     await press('ArrowRight')
     await press('F2')

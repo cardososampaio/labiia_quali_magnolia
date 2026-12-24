@@ -5342,7 +5342,8 @@
         },
         "coding-batch": {
           "split": "Code divided",
-          "code-results": "Results coded all at once"
+          "code-results": "Results coded all at once",
+          "dictionary": "Coding by dictionary"
         },
         "import": {
           "merged": "Another copy of the project merged in",
@@ -5858,6 +5859,163 @@
       "creditPt": "Portuguese synonyms in “Similar terms”; the data file is under the same licence",
       "creditEs": "Spanish synonyms in “Similar terms”",
       "creditEn": "English synonyms and the relations between senses in “Similar terms”"
+    },
+    "dictionary": {
+      "short": "Dictionary",
+      "label": "Dictionary analysis",
+      "description": "Counts how often the words and phrases of each category appear in the texts and shows every passage for review",
+      "dictionary": "Dictionary",
+      "help": "Write one term per line. Other ways of writing the same term go on the same line, after a semicolon: “artificial intelligence; AI”. An asterisk stands for any ending: “politic*” finds politics and political. Capital letters make no difference.",
+      "unnamed": "Unnamed",
+      "categoryN": "Category {{n}}",
+      "categoryName": "Category name",
+      "termsPlaceholder": "One term per line",
+      "termsOf": "Terms of {{name}}",
+      "addCategory": "New category",
+      "remove": "Remove",
+      "removeTitle": "Remove {{name}}",
+      "removeConfirm": "Remove the category “{{name}}” and its terms?",
+      "import": "Import…",
+      "importHint": "Spreadsheet or CSV with the columns category, term and variant",
+      "importTitle": "Import dictionary: {{name}}",
+      "terms": "Terms",
+      "firstTerms": "First terms",
+      "importAdd": "Add to the current one",
+      "importReplace": "Replace the current one",
+      "importTake": "Import",
+      "importProblems_one": "{{count}} item in the file is left out:",
+      "importProblems_other": "{{count}} items in the file are left out:",
+      "namesSearched_one": "{{count}} term is in the file only as the name of its variants. Here it will be searched for too. If you don’t want that, replace it with one of the variants after importing.",
+      "namesSearched_other": "{{count}} terms are in the file only as the names of their variants. Here they will be searched for too. If you don’t want that, replace each with one of its variants after importing.",
+      "lineProblem": {
+        "noCategory": "Line {{line}}: the category is missing",
+        "noTerm": "Line {{line}}: the term is missing"
+      },
+      "fileError": {
+        "columns": "The columns were not found. The first line of the file needs the headings category and term (and variant, if any).",
+        "json": "This JSON file is not a dictionary.",
+        "empty": "The file has no terms.",
+        "unreadable": "The file could not be read: {{error}}"
+      },
+      "file": {
+        "category": "category",
+        "term": "term",
+        "variant": "variant"
+      },
+      "problem": {
+        "punctuation": "“{{form}}” will not be searched for: it has punctuation in it",
+        "onlyWildcard": "“{{form}}” will not be searched for: write at least one letter next to the asterisk"
+      },
+      "moreProblems_one": "and {{count}} more",
+      "moreProblems_other": "and {{count}} more",
+      "moreForms_one": "and {{count}} more",
+      "moreForms_other": "and {{count}} more",
+      "willSearch_one": "{{count}} form will be searched for",
+      "willSearch_other": "{{count}} forms will be searched for",
+      "ignoreAccents": "Ignore accents",
+      "ignoreAccentsHelp": "“cafe” also finds “café”. Careful: in Spanish, “ano” also finds “año”.",
+      "longestOnly": "Count only the longest term",
+      "longestOnlyHelp": "When one term is inside another, such as “democracy” in “digital democracy”, only the longest counts. Turned off, both count.",
+      "run": "Run",
+      "runAgain": "Run again",
+      "running": "Reading the texts: {{done}} of {{total}}",
+      "nothingToSearch": "Write at least one term.",
+      "stale": "The texts, the dictionary or the options changed after this result. Run it again to update it. Your review is kept for the passages that are still the same.",
+      "staleCode": "Run it again before coding",
+      "changedSince": "The texts have changed since this analysis was saved. The result below is already up to date.",
+      "skipped_one": "{{count}} document with no text to read is left out",
+      "skipped_other": "{{count}} documents with no text to read are left out",
+      "casesSkipped_one": "{{count}} case with no text is left out",
+      "casesSkipped_other": "{{count}} cases with no text are left out",
+      "summary_one": "{{found}} occurrence, in {{texts}} of {{of}} texts",
+      "summary_other": "{{found}} occurrences, in {{texts}} of {{of}} texts",
+      "reviewed": "accepted: {{accepted}}, excluded: {{excluded}}, to review: {{pending}}",
+      "reportExcluded_one": "{{count}} of {{total}} occurrences was excluded in the review and is not counted.",
+      "reportExcluded_other": "{{count}} of {{total}} occurrences were excluded in the review and are not counted.",
+      "view": {
+        "label": "What to show",
+        "table": "Table",
+        "passages": "Passages",
+        "terms": "Terms"
+      },
+      "measure": {
+        "title": "Show",
+        "count": "Occurrences",
+        "terms": "Different terms",
+        "presence": "Presence",
+        "rate": "Occurrences per thousand words"
+      },
+      "measureHelp": {
+        "count": "How often the terms of each category appear.",
+        "terms": "How many different terms of each category appear.",
+        "presence": "1 when the category appears in the text, 0 when it does not. The total still counts the occurrences.",
+        "rate": "Occurrences for every thousand words of the text, to compare texts of different lengths."
+      },
+      "tableHelp": "Click a number to see its passages. What you exclude in the review leaves the counts.",
+      "passagesHelp": "The buttons act on the selected rows or, with none selected, on every row in the list. Double-click a passage to see it in the document.",
+      "review": {
+        "acceptSelected_one": "Accept: {{count}} selected",
+        "acceptSelected_other": "Accept: {{count}} selected",
+        "acceptListed_one": "Accept: the only one listed",
+        "acceptListed_other": "Accept: all {{count}} listed",
+        "excludeSelected_one": "Exclude from the count: {{count}} selected",
+        "excludeSelected_other": "Exclude from the count: {{count}} selected",
+        "excludeListed_one": "Exclude from the count: the only one listed",
+        "excludeListed_other": "Exclude from the count: all {{count}} listed",
+        "clearSelected_one": "Put back to review: {{count}} selected",
+        "clearSelected_other": "Put back to review: {{count}} selected",
+        "clearListed_one": "Put back to review: the only one listed",
+        "clearListed_other": "Put back to review: all {{count}} listed",
+        "open": "Open in the text",
+        "openHelp": "Select one passage to see it in the document"
+      },
+      "onlyOf": "Only from: {{name}}",
+      "showAll": "Show every passage",
+      "noPassages": "No passages.",
+      "nothing": "No results with this dictionary and these texts.",
+      "decision": {
+        "pending": "To review",
+        "accepted": "Accepted",
+        "excluded": "Excluded"
+      },
+      "col": {
+        "text": "Text",
+        "words": "Words",
+        "total": "Total",
+        "totalRate": "Total per thousand",
+        "found": "Before review",
+        "decision": "Review",
+        "category": "Category",
+        "term": "Term",
+        "match": "Found",
+        "case": "Case",
+        "occurrences": "Occurrences",
+        "texts": "Texts",
+        "forms": "Forms found"
+      },
+      "code": {
+        "open": "Code the passages…",
+        "title": "Code what the dictionary found",
+        "extent": "What to mark",
+        "expression": "The expression",
+        "sentence": "The sentence",
+        "paragraph": "The paragraph",
+        "pendingToo": "Include the passages still to review",
+        "code": "Code",
+        "codeOf": "Code for {{name}}",
+        "none": "Do not code",
+        "create": "Create the code “{{name}}”",
+        "new": "New codings",
+        "already": "Already coded",
+        "noneAccepted": "No passage has been accepted yet. Accept them in the list of passages, or include those still to review.",
+        "linesOnly": "Imported PDFs don’t say where paragraphs begin. In them, the line of the page will be marked. For those documents, choose the sentence instead.",
+        "help": "Two finds in the same paragraph make one coding. Ctrl+Z undoes everything at once.",
+        "reading": "Reading the paragraphs…",
+        "apply_one": "Code {{count}} passage",
+        "apply_other": "Code {{count}} passages",
+        "done_one": "{{count}} coding made. Ctrl+Z undoes it.",
+        "done_other": "{{count}} codings made. Ctrl+Z undoes them all."
+      }
     }
   }
 }

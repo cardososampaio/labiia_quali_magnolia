@@ -6,6 +6,12 @@ As novidades do Magnolia, em que o labiia_quali se baseia, estão em
 ## 0.5.2 (em preparação)
 
 ### Novidades
+- **Análise por dicionário**, em Análises léxicas: categorias com palavras e
+  expressões, `*` no fim ou no meio, opção de ignorar acentos, e textos em
+  português, espanhol e inglês. A tabela conta por documento, linha de
+  planilha ou caso; cada trecho pode ser aceito ou excluído; e os aceitos
+  viram codificações da expressão, da frase ou do parágrafo, desfeitas com um
+  Ctrl+Z. Importa e exporta o dicionário em planilha.
 - **Análise temática e análise de conteúdo com o Claude Code ou o
   Antigravity**, pela lista Serviço da tela da análise, com a assinatura da
   própria pessoa e sem chave de API (experimental). O programa abre as

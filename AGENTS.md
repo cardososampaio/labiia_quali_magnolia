@@ -80,6 +80,7 @@ npm run build               # instalador em <pasta de compilação>/release/bund
 | Resolver divergências, concordância sobre atributos e codificadores montados em memória (IA como codificador) | `src/renderer/labiia/agreement/`, `ai/virtual-coder.ts` |
 | Histórico em linha do tempo e pontos de restauração | `src/renderer/labiia/history/`, `snapshots/`, `src-tauri/src/labiia/snapshots.rs` |
 | Códigos novos por documento | `src/renderer/labiia/new-codes/` |
+| Análise por dicionário: busca das palavras (`words.ts`), o que é lido (`reading.ts`), contagens e revisão (`run.ts`), importação e codificação em lote. O projeto guarda só o dicionário, as opções e a revisão; as contagens são refeitas ao abrir | `src/renderer/labiia/dictionary/` |
 | Código sensível, mascaramento do que sai e relatório de transparência | `src/renderer/labiia/redaction/`, `transparency/` |
 | IA: o que vai no envio, "Ver o que será enviado" e Preencher com IA | `src/renderer/labiia/ai/outgoing.ts`, `send-preview.ts`, `fill-run.ts`, `fill-prompts.ts` |
 | Editar texto importado | `src/renderer/labiia/text-edit/` |

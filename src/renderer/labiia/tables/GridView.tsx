@@ -49,7 +49,9 @@ export interface GridViewProps<R> {
   state: GridState
   onStateChange: (state: GridState) => void
   /** Double click or Enter on a cell that can't be changed. */
-  onOpenRow?: (row: R) => void
+  onOpenRow?: (row: R, column: ColumnDef<R>) => void
+  /** Cells that a single click opens, as a link does. */
+  isLink?: (row: R, column: ColumnDef<R>) => boolean
   /** The selected rows, when the owner keeps them. */
   selectedKeys?: ReadonlySet<string>
   onSelectionChange?: (keys: Set<string>) => void
@@ -78,7 +80,7 @@ interface Spot { key: string; columnId: string }
 interface Editing extends Spot { value: string }
 
 export function GridView<R>(props: GridViewProps<R>) {
-  const { rows, columns, rowKey, state, onStateChange, onOpenRow, onEditCell, onPasteCells, label, emptyText, toolbar, headingAction, rowHeight = ROW_HEIGHT } = props
+  const { rows, columns, rowKey, state, onStateChange, onOpenRow, isLink, onEditCell, onPasteCells, label, emptyText, toolbar, headingAction, rowHeight = ROW_HEIGHT } = props
   const { t } = useTranslation()
   const id = useId()
   const language = i18n.language
@@ -347,7 +349,7 @@ export function GridView<R>(props: GridViewProps<R>) {
       e.preventDefault()
       e.stopPropagation()
       if (editable(at.row, at.column)) startEditing(at.row, at.column)
-      else if (e.key === 'Enter') onOpenRow?.(view[at.row])
+      else if (e.key === 'Enter') onOpenRow?.(view[at.row], shown[at.column])
     } else if (e.key === ' ') {
       e.preventDefault()
       e.stopPropagation()
@@ -678,6 +680,7 @@ export function GridView<R>(props: GridViewProps<R>) {
                   const text = displayValue(column.get(row), column.kind)
                   const current = r === at.row && c === at.column
                   const isEditing = editing?.key === key && editing.columnId === column.id
+                  const link = !!isLink?.(row, column)
                   return (
                     <div
                       key={column.id}
@@ -685,14 +688,15 @@ export function GridView<R>(props: GridViewProps<R>) {
                       role="gridcell"
                       aria-colindex={c + 2}
                       aria-readonly={onEditCell ? !canEdit(column, row) : undefined}
-                      className={`labiia-grid-cell${current ? ' current' : ''}${column.align === 'end' ? ' end' : ''}${column.align === 'center' || column.emphasis ? ' center' : ''}${column.emphasis ? ' emphasis' : ''}${column.kind === 'number' ? ' number' : ''}${column.kind === 'date' ? ' date' : ''}${text && column.faint?.(text) ? ' faint' : ''}${pinned(c)}`}
+                      className={`labiia-grid-cell${current ? ' current' : ''}${column.align === 'end' ? ' end' : ''}${column.align === 'center' || column.emphasis ? ' center' : ''}${column.emphasis ? ' emphasis' : ''}${column.kind === 'number' ? ' number' : ''}${column.kind === 'date' ? ' date' : ''}${text && column.faint?.(text) ? ' faint' : ''}${link ? ' link' : ''}${pinned(c)}`}
                       style={place(c)}
                       title={isEditing ? undefined : text || undefined}
                       onMouseDown={(e) => onCellMouseDown(e, r, c)}
                       onDoubleClick={() => {
                         if (editable(r, c)) startEditing(r, c)
-                        else onOpenRow?.(row)
+                        else if (!link) onOpenRow?.(row, column)
                       }}
+                      onClick={link ? (e) => { if (!e.shiftKey && !e.ctrlKey && !e.metaKey) onOpenRow?.(row, column) } : undefined}
                     >
                       {isEditing ? editor(column) : <>{column.mark?.(row)}{content(column, text)}</>}
                     </div>

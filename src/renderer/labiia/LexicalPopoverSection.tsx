@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next'
 import { Icon, type IconComponent } from '../components/Icon'
 import { LEXICAL_TESTS, lexicalToolType } from '../components/Lexical/lexical-catalog'
 import { PALETTE_ICON_CLASS } from '../utils/icon-tint'
+import { TOOL_REGISTRY } from '../utils/tool-registry'
 import type { AnalysisToolType } from '../models/types'
 import type { LexicalTestId } from '../models/lexical-api'
 
@@ -22,6 +23,7 @@ const ORDER: LexicalTestId[] = [
 
 export function LexicalPopoverSection({ onSelect }: { onSelect: (toolType: AnalysisToolType) => void }) {
   const { t } = useTranslation()
+  const dictionary = TOOL_REGISTRY.dictionary
   return (
     <>
       <div className="analysis-popover-title" style={{ marginTop: 14 }}>{t('labiia.ribbon.tabLexical')}</div>
@@ -43,6 +45,10 @@ export function LexicalPopoverSection({ onSelect }: { onSelect: (toolType: Analy
             </button>
           )
         })}
+        <button type="button" role="menuitem" className="analysis-popover-tile" title={dictionary.description} onClick={() => onSelect('dictionary')}>
+          <Icon icon={dictionary.icon} className={PALETTE_ICON_CLASS} style={{ fontSize: 14 }} />
+          <div className="analysis-popover-tile-name">{dictionary.label}</div>
+        </button>
       </div>
     </>
   )

@@ -152,6 +152,7 @@ export const ANALYSIS_TOOL_COLORS: Record<string, string> = {
   'code-orders': '#1880D8',
   'coding-clusters': '#4659A6', // labiia_quali
   'new-codes': '#8A7A20', // labiia_quali
+  'dictionary': '#A0522D', // labiia_quali
   'word-frequencies': '#6848E0',
   'word-combinations': '#C83C3C',
   'relationship-map': '#A830D0'

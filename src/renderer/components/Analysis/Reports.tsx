@@ -86,6 +86,7 @@ const ANALYSIS_CAPS: Record<string, { totalsOnly?: boolean; binary?: boolean; vi
   'code-frequencies': {},
   'coding-clusters': {}, // labiia_quali
   'new-codes': {}, // labiia_quali
+  'dictionary': {}, // labiia_quali
   'code-orders': {},
   'word-frequencies': { barChart: true, wordCloud: true },
   'word-combinations': {},

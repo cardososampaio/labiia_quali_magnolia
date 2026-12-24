@@ -48,6 +48,7 @@
             <tr><td>Keyword Associations</td><td>Keywords and affect</td><td>No</td></tr>
             <tr><td>Sentiment</td><td>Keywords and affect</td><td>No</td></tr>
             <tr><td>Emotions</td><td>Keywords and affect</td><td>Yes</td></tr>
+            <tr><td>Dictionary</td><td>Keywords and affect</td><td>No</td></tr>
           </tbody>
         </table>
       </div>
@@ -969,6 +970,51 @@
         </ul>
       </div>
 
+      <h3 id="dicionario"><span class="botao-ui f-lexicas">Dictionary</span></h3>
+      <h4>What it is for</h4>
+      <p>Counts the words and phrases that <strong>you</strong> chose. You create categories (Economy, Health), write the terms of each one, and the program shows how often they appear in each text. It works in English, Spanish and Portuguese, with no language to choose. It uses neither R nor the Prepare corpus option.</p>
+      <figure class="tela">
+        <img src="imagens/dicionario.png" alt="Dictionary analysis: two categories with their terms and, below, the table with the occurrences of each category in each interview." loading="lazy">
+        <figcaption>Two categories with their terms and the table with the occurrences in each interview.</figcaption>
+      </figure>
+      <h4>When to use it</h4>
+      <p>When you already know what to look for: to compare how present some subjects are across texts, to apply a dictionary from another study, or to find passages to code.</p>
+      <h4>How to write the dictionary</h4>
+      <ul>
+        <li><strong>One term per line.</strong> It can be a word or a phrase, such as “artificial intelligence”.</li>
+        <li><strong>Other forms of the same term</strong> go on the same line, after a semicolon: “artificial intelligence; AI”. They count as one term.</li>
+        <li><strong>The asterisk</strong> stands for any run of letters: “politic*” finds politics and political. Plurals and verb forms are not found by themselves: write them or use the asterisk.</li>
+        <li><strong>Only whole words count.</strong> “vote” does not find “voter”. The possessive is no obstacle: “government” finds “government’s”. Capital letters make no difference.</li>
+        <li><strong>Accents count.</strong> With <strong>Ignore accents</strong>, “cafe” finds “café”, but in Spanish “ano” also finds “año”.</li>
+        <li><strong>Count only the longest term</strong> settles terms that are inside others. With it, “digital democracy” does not also count as “democracy”.</li>
+      </ul>
+      <p>Under each category, open the line that says how many forms <strong>will be searched for</strong> to check the list, and look at the warning about what cannot be searched for, such as a term with a comma in it.</p>
+      <h4>Importing and exporting</h4>
+      <p>The <span class="botao-ui f-lexicas">Import…</span> button reads a spreadsheet (Excel, ODS or CSV) with the columns <strong>category</strong>, <strong>term</strong> and, if any, <strong>variant</strong>. The headings may also be in Portuguese or Spanish. Before importing, a window shows what was read and the lines with problems, and you choose whether the file replaces the current dictionary or is added to it. The <span class="botao-ui f-lexicas">Export</span> button saves the dictionary in the same format.</p>
+      <h4>How to read the result</h4>
+      <ul>
+        <li><strong>Table.</strong> One row per text and one column per category. Under <strong>Show</strong>, choose occurrences, different terms, presence or occurrences per thousand words (the right measure to compare texts of different lengths). Click a number to see its passages.</li>
+        <li><strong>Passages.</strong> Every occurrence with the text before and after it. Accept those that fit and exclude those that don’t have the expected meaning. The buttons act on the selected rows or, with none selected, on every row in the list, and say how many there are. Double-click to see the passage in the document.</li>
+        <li><strong>Terms.</strong> How often and in how many texts each term appears, including those that were not found.</li>
+      </ul>
+      <p>What you exclude leaves the counts, and the <strong>Before review</strong> column keeps the original total. If the texts or the dictionary change, a notice asks you to run it again; your review is kept for the passages that are still the same.</p>
+      <h4>Coding the passages</h4>
+      <ol>
+        <li>Click <span class="botao-ui f-lexicas">Code the passages…</span>.</li>
+        <li>Choose what to mark: the expression, the sentence or the paragraph.</li>
+        <li>For each category, choose an existing code, a new one or <strong>Do not code</strong>.</li>
+        <li>Check how many codings are new and how many already exist, and click <span class="botao-ui f-lexicas">Code</span>.</li>
+      </ol>
+      <p>Only accepted passages are coded, unless you also include those still to review. One Ctrl+Z undoes everything. After closing and reopening the project, use <strong>Undo the last coding</strong>, in the menu of each code.</p>
+      <h4>Cautions for interpretation</h4>
+      <div class="cuidado">
+        <strong>Cautions</strong>
+        <ul>
+          <li>The program finds words, not meanings. “Bank” counts the same by the river and in the economy. Read the passages before drawing conclusions.</li>
+          <li>In a PDF, a word split by a hyphen at the end of a line is not found. An imported PDF does not say where paragraphs begin either: to code in one, choose the sentence.</li>
+        </ul>
+      </div>
+
       <h2>Which analysis to use for which research question</h2>
       <p>Use this table as a starting point. It is almost always worth combining two or more analyses and reading the passages before you conclude anything.</p>
 
@@ -992,6 +1038,7 @@
             <tr><td>Which subjects does each document combine?</td><td>LDA Topics</td><td>Shows each document as a mixture of topics, in proportions.</td></tr>
             <tr><td>Do different groups talk differently?</td><td>CHD with variables (the Variables per class table); repeat the analyses above with only the documents of each group</td><td>Compares how present each characteristic is in the classes, and lets you compare groups separately.</td></tr>
             <tr><td>What is the overall tone of the texts?</td><td>Sentiment</td><td>Counts positive, negative, and neutral words (in Spanish, only positive and negative).</td></tr>
+            <tr><td>How often do the subjects I have already defined appear?</td><td><a href="#dicionario">Dictionary</a></td><td>Counts the words and phrases you chose for each category.</td></tr>
             <tr><td>Which emotions appear in the texts?</td><td>Emotions</td><td>Shows the profile of the eight emotions and the polarity.</td></tr>
             <tr><td>How do the tone or the topics change over time?</td><td>Sentiment and LDA Topics, with the timeline</td><td>The timeline depends on date attributes in the documents. It does not appear in Codes mode.</td></tr>
           </tbody>

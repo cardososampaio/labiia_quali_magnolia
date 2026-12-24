@@ -48,6 +48,7 @@
             <tr><td>Asociaciones de palabras clave</td><td>Palabras clave y afecto</td><td>No</td></tr>
             <tr><td>Sentimiento</td><td>Palabras clave y afecto</td><td>No</td></tr>
             <tr><td>Emociones</td><td>Palabras clave y afecto</td><td>Sí</td></tr>
+            <tr><td>Diccionario</td><td>Palabras clave y afecto</td><td>No</td></tr>
           </tbody>
         </table>
       </div>
@@ -969,6 +970,51 @@
         </ul>
       </div>
 
+      <h3 id="dicionario"><span class="botao-ui f-lexicas">Diccionario</span></h3>
+      <h4>Para qué sirve</h4>
+      <p>Cuenta las palabras y expresiones que <strong>tú</strong> elegiste. Creas categorías (Economía, Salud), escribes los términos de cada una, y el programa muestra cuántas veces aparecen en cada texto. Funciona en español, portugués e inglés, sin elegir idioma. No usa R ni la opción Preparar corpus.</p>
+      <figure class="tela">
+        <img src="imagens/dicionario.png" alt="Análisis por diccionario: dos categorías con sus términos y, debajo, la tabla con las apariciones de cada categoría en cada entrevista." loading="lazy">
+        <figcaption>Dos categorías con sus términos y la tabla con las apariciones en cada entrevista.</figcaption>
+      </figure>
+      <h4>Cuándo usarlo</h4>
+      <p>Cuando ya sabes qué buscar: para comparar la presencia de asuntos entre textos, aplicar un diccionario de otra investigación o localizar fragmentos para codificar.</p>
+      <h4>Cómo escribir el diccionario</h4>
+      <ul>
+        <li><strong>Un término por línea.</strong> Puede ser una palabra o una expresión, como “inteligencia artificial”.</li>
+        <li><strong>Otras formas del mismo término</strong> van en la misma línea, después de punto y coma: “inteligencia artificial; IA”. Cuentan como un solo término.</li>
+        <li><strong>El asterisco</strong> vale por cualquier secuencia de letras: “polít*” encuentra política y políticos. Los plurales y las formas verbales no se encuentran solos: escríbelos o usa el asterisco.</li>
+        <li><strong>Solo cuentan palabras enteras.</strong> “urna” no encuentra “urnas”. Las mayúsculas no importan.</li>
+        <li><strong>Las tildes cuentan.</strong> Con <strong>Ignorar tildes</strong>, “politica” encuentra “política”, pero la ñ se lee como n, y “ano” también encuentra “año”.</li>
+        <li><strong>Contar solo el término más largo</strong> resuelve los términos que están dentro de otros. Con esa opción, “democracia digital” no cuenta también como “democracia”.</li>
+      </ul>
+      <p>Debajo de cada categoría, abre la línea que dice cuántas formas <strong>se buscarán</strong> para revisar la lista, y mira el aviso sobre lo que no se puede buscar, como un término con una coma en medio.</p>
+      <h4>Importar y exportar</h4>
+      <p>El botón <span class="botao-ui f-lexicas">Importar…</span> lee una hoja de cálculo (Excel, ODS o CSV) con las columnas <strong>categoría</strong>, <strong>término</strong> y, si hay, <strong>variante</strong>. Los títulos también pueden estar en portugués o en inglés. Antes de importar, una ventana muestra lo que se leyó y las líneas con problemas, y eliges si el archivo reemplaza el diccionario actual o se añade a él. El botón <span class="botao-ui f-lexicas">Exportar</span> guarda el diccionario en el mismo formato.</p>
+      <h4>Cómo leer el resultado</h4>
+      <ul>
+        <li><strong>Tabla.</strong> Una fila por texto y una columna por categoría. En <strong>Mostrar</strong>, elige apariciones, términos distintos, presencia o apariciones por mil palabras (la medida adecuada para comparar textos de distinto tamaño). Haz clic en un número para ver sus fragmentos.</li>
+        <li><strong>Fragmentos.</strong> Cada aparición con el texto anterior y posterior. Acepta las que sirven y excluye las que no tienen el sentido esperado. Los botones valen para las filas seleccionadas o, sin selección, para todas las de la lista, y dicen cuántas son. Haz doble clic para ver el fragmento en el documento.</li>
+        <li><strong>Términos.</strong> Cuántas veces y en cuántos textos aparece cada término, incluso los que no se encontraron.</li>
+      </ul>
+      <p>Lo que excluyes sale de los recuentos, y la columna <strong>Antes de la revisión</strong> guarda el total original. Si cambian los textos o el diccionario, un aviso pide ejecutar de nuevo; tu revisión se conserva en los fragmentos que siguen iguales.</p>
+      <h4>Codificar los fragmentos</h4>
+      <ol>
+        <li>Haz clic en <span class="botao-ui f-lexicas">Codificar los fragmentos…</span>.</li>
+        <li>Elige qué marcar: la expresión, la oración o el párrafo.</li>
+        <li>Para cada categoría, elige un código que ya existe, uno nuevo o <strong>No codificar</strong>.</li>
+        <li>Revisa cuántas codificaciones son nuevas y cuántas ya existen, y haz clic en <span class="botao-ui f-lexicas">Codificar</span>.</li>
+      </ol>
+      <p>Solo entran los fragmentos aceptados, a menos que incluyas también los que están por revisar. Un Ctrl+Z deshace todo. Después de cerrar y abrir el proyecto, usa <strong>Deshacer la última codificación</strong>, en el menú de cada código.</p>
+      <h4>Precauciones de interpretación</h4>
+      <div class="cuidado">
+        <strong>Precauciones</strong>
+        <ul>
+          <li>El programa encuentra palabras, no sentidos. “Banco” cuenta igual en la plaza que en la economía. Lee los fragmentos antes de concluir.</li>
+          <li>En un PDF, una palabra partida con guion al final de la línea no se encuentra. Un PDF importado tampoco indica dónde empiezan los párrafos: para codificar en él, prefiere la oración.</li>
+        </ul>
+      </div>
+
       <h2>Qué análisis usar para cada pregunta de investigación</h2>
       <p>Usa este cuadro como punto de partida. Casi siempre conviene combinar dos o más análisis y leer los fragmentos antes de concluir.</p>
 
@@ -992,6 +1038,7 @@
             <tr><td>¿Qué asuntos mezclan los documentos?</td><td>Tópicos LDA</td><td>Muestra cada documento como una mezcla de tópicos, en proporciones.</td></tr>
             <tr><td>¿Los grupos hablan de forma distinta?</td><td>CHD con variables (tabla Variables por clase); repite los análisis anteriores solo con los documentos de cada grupo</td><td>Compara la presencia de cada característica en las clases y permite comparar los grupos por separado.</td></tr>
             <tr><td>¿Cuál es el tono general de los textos?</td><td>Sentimiento</td><td>Cuenta palabras positivas, negativas y neutras (en español, solo positivas y negativas).</td></tr>
+            <tr><td>¿Con qué frecuencia aparecen los asuntos que ya definí?</td><td><a href="#dicionario">Diccionario</a></td><td>Cuenta las palabras y expresiones que elegiste para cada categoría.</td></tr>
             <tr><td>¿Qué emociones aparecen en los textos?</td><td>Emociones</td><td>Muestra el perfil de las ocho emociones y la polaridad.</td></tr>
             <tr><td>¿Cómo cambian el tono o los temas con el tiempo?</td><td>Sentimiento y Tópicos LDA, con línea de tiempo</td><td>La línea de tiempo depende de atributos de tipo fecha en los documentos. No aparece en el modo Códigos.</td></tr>
           </tbody>

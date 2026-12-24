@@ -421,3 +421,6 @@
 .labiia-attributes-fill input { width: 230px; }
 .labiia-attributes-fill select { max-width: 260px; }
 .labiia-attributes-count { font-weight: 600; margin-inline-end: 4px; }
+/* A cell that a click opens. */
+.labiia-grid-cell.link { cursor: pointer; color: var(--accent); }
+.labiia-grid-cell.link:hover { text-decoration: underline; }

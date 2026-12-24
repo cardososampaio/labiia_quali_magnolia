@@ -86,6 +86,7 @@
             <tr><td>Associações de palavras-chave</td><td>Palavras-chave e afeto</td><td>Não</td></tr>
             <tr><td>Sentimento</td><td>Palavras-chave e afeto</td><td>Não</td></tr>
             <tr><td>Emoções</td><td>Palavras-chave e afeto</td><td>Sim</td></tr>
+            <tr><td>Dicionário</td><td>Palavras-chave e afeto</td><td>Não</td></tr>
           </tbody>
         </table>
       </div>
@@ -1007,6 +1008,51 @@
         </ul>
       </div>
 
+      <h3 id="dicionario"><span class="botao-ui f-lexicas">Dicionário</span></h3>
+      <h4>Para que serve</h4>
+      <p>Conta as palavras e expressões que <strong>você</strong> escolheu. Você cria categorias (Economia, Saúde), escreve os termos de cada uma, e o programa mostra quantas vezes aparecem em cada texto. Funciona em português, espanhol e inglês, sem escolher idioma. Não usa o R nem a opção Preparar corpus.</p>
+      <figure class="tela">
+        <img src="imagens/dicionario.png" alt="Análise por dicionário: duas categorias com seus termos e, abaixo, a tabela com as ocorrências de cada categoria em cada entrevista." loading="lazy">
+        <figcaption>Duas categorias com seus termos e a tabela com as ocorrências em cada entrevista.</figcaption>
+      </figure>
+      <h4>Quando usar</h4>
+      <p>Quando você já sabe o que procurar: para comparar a presença de assuntos entre textos, aplicar um dicionário de outra pesquisa ou localizar trechos para codificar.</p>
+      <h4>Como escrever o dicionário</h4>
+      <ul>
+        <li><strong>Um termo por linha.</strong> Pode ser uma palavra ou uma expressão, como “inteligência artificial”.</li>
+        <li><strong>Outras formas do mesmo termo</strong> vão na mesma linha, depois de ponto e vírgula: “inteligência artificial; IA”. Elas contam como um termo só.</li>
+        <li><strong>O asterisco</strong> vale por qualquer sequência de letras: “polít*” acha política e políticos. Plurais e formas verbais não são achados sozinhos: escreva-os ou use o asterisco.</li>
+        <li><strong>Só palavras inteiras contam.</strong> “urna” não acha “urnas”. Maiúsculas não fazem diferença.</li>
+        <li><strong>Acentos contam.</strong> Com <strong>Ignorar acentos</strong>, “politica” acha “política”, mas em espanhol “ano” também passa a achar “año”.</li>
+        <li><strong>Contar só o termo mais longo</strong> resolve termos que estão dentro de outros. Com ele, “democracia digital” não conta também como “democracia”.</li>
+      </ul>
+      <p>Abaixo de cada categoria, abra <strong>formas serão procuradas</strong> para conferir a lista e veja o aviso sobre o que não pode ser procurado, como um termo com vírgula no meio.</p>
+      <h4>Importar e exportar</h4>
+      <p>O botão <span class="botao-ui f-lexicas">Importar…</span> lê uma planilha (Excel, ODS ou CSV) com as colunas <strong>categoria</strong>, <strong>termo</strong> e, se houver, <strong>variante</strong>. Os títulos também podem estar em espanhol ou em inglês. Antes de importar, uma janela mostra o que foi lido e as linhas com problema, e você escolhe se o arquivo substitui o dicionário atual ou se junta a ele. O botão <span class="botao-ui f-lexicas">Exportar</span> grava o dicionário no mesmo formato.</p>
+      <h4>Como ler o resultado</h4>
+      <ul>
+        <li><strong>Tabela.</strong> Uma linha por texto e uma coluna por categoria. Em <strong>Mostrar</strong>, escolha ocorrências, termos diferentes, presença ou ocorrências por mil palavras (a medida certa para comparar textos de tamanhos diferentes). Clique num número para ver os trechos dele.</li>
+        <li><strong>Trechos.</strong> Cada ocorrência com o texto antes e depois. Aceite as que servem e exclua as que não têm o sentido esperado. Os botões valem para as linhas selecionadas ou, sem seleção, para todas as da lista, e dizem quantas são. Clique duas vezes para ver o trecho no documento.</li>
+        <li><strong>Termos.</strong> Quantas vezes e em quantos textos cada termo aparece, inclusive os que não foram achados.</li>
+      </ul>
+      <p>O que você exclui sai das contagens, e a coluna <strong>Antes da revisão</strong> guarda o total original. Se os textos ou o dicionário mudarem, um aviso pede para executar de novo; a sua revisão é mantida nos trechos que continuam iguais.</p>
+      <h4>Codificar os trechos</h4>
+      <ol>
+        <li>Clique em <span class="botao-ui f-lexicas">Codificar os trechos…</span>.</li>
+        <li>Escolha o que marcar: a expressão, a frase ou o parágrafo.</li>
+        <li>Para cada categoria, escolha um código que já existe, um código novo ou <strong>Não codificar</strong>.</li>
+        <li>Confira quantas codificações são novas e quantas já existem, e clique em <span class="botao-ui f-lexicas">Codificar</span>.</li>
+      </ol>
+      <p>Só entram os trechos aceitos, a menos que você inclua também os que estão por revisar. Um Ctrl+Z desfaz tudo. Depois de fechar e abrir o projeto, use <strong>Desfazer a última codificação</strong>, no menu de cada código.</p>
+      <h4>Cuidados de interpretação</h4>
+      <div class="cuidado">
+        <strong>Cuidados</strong>
+        <ul>
+          <li>O programa acha palavras, não sentidos. “Banco” conta tanto na praça quanto na economia. Leia os trechos antes de concluir.</li>
+          <li>Em PDF, uma palavra partida por hífen no fim da linha não é achada. Um PDF importado também não diz onde os parágrafos começam: para codificar nele, prefira a frase.</li>
+        </ul>
+      </div>
+
       <h2>Qual análise usar para qual pergunta de pesquisa</h2>
       <p>Use este quadro como ponto de partida. Quase sempre vale combinar duas ou mais análises e ler os trechos antes de concluir.</p>
 
@@ -1030,6 +1076,7 @@
             <tr><td>Quais assuntos os documentos misturam?</td><td>Tópicos LDA</td><td>Mostra cada documento como uma mistura de tópicos, em proporções.</td></tr>
             <tr><td>Grupos diferentes falam de forma diferente?</td><td>CHD com variáveis (tabela Variáveis por classe); repita as análises acima só com os documentos de cada grupo</td><td>Compara a presença de cada característica nas classes e permite comparar grupos separadamente.</td></tr>
             <tr><td>Qual é o tom geral dos textos?</td><td>Sentimento</td><td>Conta palavras positivas, negativas e neutras (em espanhol, só positivas e negativas).</td></tr>
+            <tr><td>Com que frequência aparecem os assuntos que eu já defini?</td><td><a href="#dicionario">Dicionário</a></td><td>Conta as palavras e expressões que você escolheu para cada categoria.</td></tr>
             <tr><td>Quais emoções aparecem nos textos?</td><td>Emoções</td><td>Mostra o perfil das oito emoções e a polaridade.</td></tr>
             <tr><td>Como o tom ou os temas mudam ao longo do tempo?</td><td>Sentimento e Tópicos LDA, com linha do tempo</td><td>A linha do tempo depende de atributos do tipo data nos documentos. Não aparece no modo Códigos.</td></tr>
           </tbody>

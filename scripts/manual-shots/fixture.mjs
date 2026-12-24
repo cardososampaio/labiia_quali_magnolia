@@ -319,6 +319,7 @@ Moderator: Thank you all for the conversation.`,
  *  restore point and the terms to mask, all found in the interviews. */
 const TOOLS = {
   pt: {
+    dictionary: [{ name: 'Dinheiro e trabalho', terms: 'dinheiro\nbolsa*\ntrabalh*; emprego\nestágio' }, { name: 'Apoio', terms: 'orientadora\nprofessor*\ngrupo de estudos; amigos\nbiblioteca' }],
     team: { coder: 'Marina', about: 'Segunda codificadora da equipe.', similar: 'turma, trabalho', restoreLabel: 'Antes de revisar os códigos',
       masked: [['biblioteca', '[lugar]'], ['centro acadêmico', '[entidade]'], ['laboratório', '[lugar]']] },
     split: { names: ['Jornada de trabalho', 'Bolsa e renda'], why: 'Falta de tempo e falta de dinheiro pedem respostas diferentes.' },
@@ -333,6 +334,7 @@ const TOOLS = {
       ] }
   },
   es: {
+    dictionary: [{ name: 'Dinero y trabajo', terms: 'dinero\nbeca*\ntrabaj*; empleo\nprácticas' }, { name: 'Apoyo', terms: 'asesora\nprofesor*\ngrupo de estudio; amigos\nbiblioteca' }],
     team: { coder: 'Marina', about: 'Segunda codificadora del equipo.', similar: 'grupo, trabajo', restoreLabel: 'Antes de revisar los códigos',
       masked: [['biblioteca', '[lugar]'], ['centro de estudiantes', '[entidad]'], ['laboratorio', '[lugar]']] },
     split: { names: ['Jornada laboral', 'Beca e ingresos'], why: 'La falta de tiempo y la falta de dinero piden respuestas distintas.' },
@@ -347,6 +349,7 @@ const TOOLS = {
       ] }
   },
   en: {
+    dictionary: [{ name: 'Money and work', terms: 'money\ngrant*\nwork*; job\ninternship' }, { name: 'Support', terms: 'advisor\nprofessor*\nstudy group; friends\nlibrary' }],
     team: { coder: 'Marina', about: 'Second coder of the team.', similar: 'class, work', restoreLabel: 'Before revising the codes',
       masked: [['library', '[place]'], ['student union', '[organisation]'], ['lab', '[place]']] },
     split: { names: ['Working hours', 'Grants and income'], why: 'Lack of time and lack of money call for different answers.' },

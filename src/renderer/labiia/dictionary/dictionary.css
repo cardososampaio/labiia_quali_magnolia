@@ -1,0 +1,37 @@
+/* "Dictionary" (DictionaryTab.tsx); the frame is the grouping's. */
+.labiia-dictionary > .analysis-section + .analysis-section { margin-top: 12px; }
+.labiia-dictionary h3 { margin: 0 0 6px; font-size: 14px; }
+.labiia-dictionary .labiia-dictionary-help { margin: 0 0 10px; color: var(--text-secondary); font-size: var(--font-size-sm); }
+.labiia-dictionary-check { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.labiia-dictionary-options { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; align-items: baseline; margin: 12px 0; }
+.labiia-dictionary-options > .labiia-dictionary-check { grid-column: 1; }
+.labiia-dictionary-options > .lex-muted { grid-column: 2; }
+.labiia-dictionary-categories { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; margin-bottom: 10px; }
+.labiia-dictionary-category {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+}
+.labiia-dictionary-name { display: flex; gap: 6px; }
+.labiia-dictionary-name input { flex: 1; min-width: 0; font-weight: 600; }
+.labiia-dictionary-name button { padding: 2px 9px; }
+.labiia-dictionary-category textarea { width: 100%; resize: vertical; font: inherit; line-height: 1.5; }
+.labiia-dictionary-category details { margin: 0; font-size: var(--font-size-sm); color: var(--text-secondary); }
+.labiia-dictionary-category summary { cursor: pointer; }
+.labiia-dictionary-category .lex-chips { max-height: 140px; overflow: auto; margin-top: 6px; }
+.labiia-dictionary-form { border-inline-start-width: 1px; padding: 1px 7px; }
+.labiia-dictionary-problems { margin: 0; padding: 0; list-style: none; color: var(--warning-text); font-size: var(--font-size-sm); }
+.labiia-dictionary-summary { font-weight: 600; }
+.labiia-dictionary-grid { height: 460px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); overflow: hidden; }
+.labiia-dictionary-review { margin: 10px 0 0; }
+.modal.labiia-dictionary-dialog { width: min(820px, 94vw); max-width: 94vw; max-height: 88vh; display: flex; flex-direction: column; gap: 10px; }
+.labiia-dictionary-dialog h2 { margin: 0; }
+.labiia-dictionary-dialog-body { min-height: 0; overflow: auto; }
+.labiia-dictionary-table { width: 100%; border-collapse: collapse; font-size: var(--font-size-sm); }
+.labiia-dictionary-table th, .labiia-dictionary-table td { padding: 5px 8px; border-bottom: 1px solid var(--border-color); text-align: start; vertical-align: middle; overflow-wrap: anywhere; }
+.labiia-dictionary-table .num { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.labiia-dictionary-table select { max-width: 300px; }

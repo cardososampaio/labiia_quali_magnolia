@@ -26,6 +26,9 @@ const DYNAMIC: Record<string, () => string[]> = {
     literals(/export type Choice =([\s\S]*?)\n\n/.exec(read('labiia/agreement/reconcile.ts'))![1], /kind: '([\w-]+)'/g)
       // Choosing one coder's version is recorded as keeping it.
       .map((k) => (k === 'coder' ? 'keep' : k)),
+  // Coding in one go is recorded with where its passages came from.
+  'labiia/text-match/code-results.ts': () =>
+    literals(/action: ((?:'[\w-]+' ?\|? ?)+)\): number/.exec(read('labiia/text-match/code-results.ts'))![1], /'([\w-]+)'/g),
   // Exports of every window pass through the platform bridge.
   'labiia/history/record.ts': () => {
     const bridge = read('platform/tauri-api.ts')

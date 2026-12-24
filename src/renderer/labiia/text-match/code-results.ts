@@ -14,7 +14,7 @@ import { useProjectStore } from '../../stores/project-store'
 import { useRecentCodesStore } from '../../stores/recent-codes-store'
 import { lineStartOffsets, timeRangeOfSpan } from '../../components/DocumentViewer/video-time-utils'
 import { generateGuid } from '../../utils/guid'
-import { editRefused, recordEvent } from '../state/edit'
+import { editRefused, recordEvents } from '../state/edit'
 import { analyticCodes } from '../system-codes'
 
 const placeKey = (start: number, end: number, cell?: PlainTextSelection['surveyCell']): string =>
@@ -22,19 +22,28 @@ const placeKey = (start: number, end: number, cell?: PlainTextSelection['surveyC
 
 /** How many passages got the code. */
 export function codeResults(results: QueryResult[], codeGuid: string): number {
-  if (results.length === 0 || editRefused()) return 0
+  return codeBatches([{ codeGuid, results }], 'code-results')
+}
+
+/** The same with several codes, each with its results, still as one change:
+ *  one Undo, and one entry in the history per code. Returns how many times a
+ *  passage got a code. */
+export function codeBatches(batches: { codeGuid: string; results: QueryResult[] }[], action: 'code-results' | 'dictionary'): number {
+  if (batches.every((b) => b.results.length === 0) || editRefused()) return 0
   const state = useDocumentStore.getState()
-  const bySource = new Map<string, QueryResult[]>()
-  for (const r of results) {
-    let list = bySource.get(r.sourceGuid)
-    if (!list) bySource.set(r.sourceGuid, (list = []))
-    list.push(r)
+  const bySource = new Map<string, { codeGuid: string; r: QueryResult }[]>()
+  for (const { codeGuid, results } of batches) {
+    for (const r of results) {
+      let list = bySource.get(r.sourceGuid)
+      if (!list) bySource.set(r.sourceGuid, (list = []))
+      list.push({ codeGuid, r })
+    }
   }
 
   const creatingUser = useProjectStore.getState().creatingUserGUID
   const now = new Date().toISOString()
-  const coding = (): Coding => ({ guid: generateGuid(), codeGuid, creatingUser, creationDateTime: now })
-  let coded = 0
+  const coding = (codeGuid: string): Coding => ({ guid: generateGuid(), codeGuid, creatingUser, creationDateTime: now })
+  const coded = new Map<string, number>()
 
   const sources = state.sources.map((source): TextSource => {
     const mine = bySource.get(source.guid)
@@ -50,7 +59,7 @@ export function codeResults(results: QueryResult[], codeGuid: string): number {
     const offsets = lineTimes && Object.keys(lineTimes).length > 0 ? lineStartOffsets(state.sourceContents[source.guid] ?? '') : undefined
     let changed = false
 
-    for (const r of mine) {
+    for (const { codeGuid, r } of mine) {
       let index = byGuid.get(r.selectionGuid)
       if (index === undefined) {
         if (r.endPosition <= r.startPosition) continue
@@ -75,17 +84,18 @@ export function codeResults(results: QueryResult[], codeGuid: string): number {
       }
       const selection = selections[index]
       if (selection.codings.some((c) => c.codeGuid === codeGuid)) continue
-      selections[index] = { ...selection, codings: [...selection.codings, coding()] }
-      coded++
+      selections[index] = { ...selection, codings: [...selection.codings, coding(codeGuid)] }
+      coded.set(codeGuid, (coded.get(codeGuid) ?? 0) + 1)
       changed = true
     }
     return changed ? { ...source, selections } : source
   })
 
-  if (coded === 0) return 0
+  if (coded.size === 0) return 0
   useDocumentStore.setState({ sources })
-  useRecentCodesStore.getState().noteUsed(codeGuid)
-  const code = analyticCodes(useCodeStore.getState().flatCodes()).find((c) => c.guid === codeGuid)
-  recordEvent({ scope: 'coding-batch', action: 'code-results', target: { guid: codeGuid, name: code?.name }, counts: { passages: coded } })
-  return coded
+  const names = new Map(analyticCodes(useCodeStore.getState().flatCodes()).map((c) => [c.guid, c.name]))
+  for (const codeGuid of coded.keys()) useRecentCodesStore.getState().noteUsed(codeGuid)
+  recordEvents([...coded].map(([codeGuid, passages]) =>
+    ({ scope: 'coding-batch', action, target: { guid: codeGuid, name: names.get(codeGuid) }, counts: { passages } })))
+  return [...coded.values()].reduce((a, b) => a + b, 0)
 }

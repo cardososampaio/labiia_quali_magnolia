@@ -438,6 +438,26 @@
     await waitFor(() => [...document.querySelectorAll('.labiia-newcodes-chart')].find(visible), 'the figure of new codes')
     await shot('codigos-novos')
   })
+  await step('dictionary', async () => {
+    const t = await words()
+    await ribbonButton(W.lexical, 'dictionary')
+    const tab = await waitFor(() => [...document.querySelectorAll('.labiia-dictionary')].find(visible), 'the dictionary tab')
+    const write = async (el, text) => {
+      Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), 'value').set.call(el, text)
+      el.dispatchEvent(new Event('input', { bubbles: true }))
+      await sleep(200)
+    }
+    press(button(t('labiia.dictionary.addCategory'), tab))
+    await sleep(300)
+    for (const [i, { name, terms }] of W.tools.dictionary.entries()) {
+      await write(tab.querySelectorAll('.labiia-dictionary-name input')[i], name)
+      await write(tab.querySelectorAll('.labiia-dictionary-category textarea')[i], terms)
+    }
+    press(await waitFor(() => { const b = tab.querySelector('.lex-run'); return b && !b.disabled && b }, 'Run'))
+    await waitFor(() => tab.querySelector('.labiia-dictionary-grid .labiia-grid-body-row'), 'the table')
+    tab.querySelector('.labiia-dictionary-categories').scrollIntoView({ block: 'start' })
+    await shot('dicionario')
+  })
   await step('reconcile', async () => {
     const t = await words()
     const virtual = await appModule('labiia/agreement/virtual-coders.ts')
