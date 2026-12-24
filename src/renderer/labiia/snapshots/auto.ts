@@ -7,6 +7,7 @@
  */
 import { t } from '../../i18n'
 import { errorMessage } from '../../utils/error-message'
+import { onLinux } from '../../utils/import-errors'
 import { useProjectStore } from '../../stores/project-store'
 import { changesRefused, recordPoint, saveCurrent } from './common'
 import { snapshotApi } from './api'
@@ -35,7 +36,7 @@ async function take(reason: string): Promise<void> {
     recordPoint(point, 'batch')
     if (point.inDataFolder && !toldAboutDataFolder) {
       toldAboutDataFolder = true
-      void window.api.showMessage(t('labiia.snapshots.inDataFolderNotice'), 'info')
+      void window.api.showMessage(t(onLinux() ? 'labiia.snapshots.inDataFolderNoticeLinux' : 'labiia.snapshots.inDataFolderNotice'), 'info')
     }
   } catch (err) {
     console.error('[restore point]', err)

@@ -31,7 +31,13 @@ fn error(message: String) -> Value {
 /// what to do about it.
 fn read_error(e: &std::io::Error) -> String {
     if e.kind() == std::io::ErrorKind::PermissionDenied {
-        t(if cfg!(target_os = "macos") { "labiia.macPrivacyBlocked" } else { "labiia.antivirusBlocked" })
+        t(if cfg!(target_os = "macos") {
+            "labiia.macPrivacyBlocked"
+        } else if cfg!(target_os = "linux") {
+            "labiia.linuxNoPermission"
+        } else {
+            "labiia.antivirusBlocked"
+        })
     } else {
         e.to_string()
     }
@@ -44,6 +50,7 @@ fn hidden(cmd: &mut Command) -> &mut Command {
 }
 #[cfg(not(windows))]
 fn hidden(cmd: &mut Command) -> &mut Command {
+    super::system_env::use_system(cmd);
     cmd
 }
 

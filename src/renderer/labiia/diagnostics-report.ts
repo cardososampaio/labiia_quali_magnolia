@@ -76,6 +76,7 @@ function blockedBySystem(error: string): boolean {
 export function diagnosticItems(d: DiagnosticsData): DiagnosticItem[] {
   const items: DiagnosticItem[] = []
   const mac = d.program.os === 'macos'
+  const linux = d.program.os === 'linux'
   const self = d.selfCheck.ok
 
   items.push({
@@ -110,7 +111,7 @@ export function diagnosticItems(d: DiagnosticsData): DiagnosticItem[] {
     helperState = 'bad'
     helperDetail = d.ping.error
     helperAdvice = blockedBySystem(d.ping.error)
-      ? t(mac ? 'labiia.diagnostics.helperBlockedMac' : 'labiia.diagnostics.helperBlockedWindows')
+      ? t(mac ? 'labiia.diagnostics.helperBlockedMac' : linux ? 'labiia.diagnostics.helperBlockedLinux' : 'labiia.diagnostics.helperBlockedWindows')
       : t('labiia.diagnostics.reinstall')
   }
   items.push({ id: 'helper', state: helperState, title: t('labiia.diagnostics.helper'), detail: helperDetail, advice: helperAdvice })
@@ -176,7 +177,7 @@ export function diagnosticItems(d: DiagnosticsData): DiagnosticItem[] {
         : r?.problem === 'too-old'
           ? t('labiia.lexical.thisRIsTooOld')
           : t('labiia.diagnostics.rNotFound', { places: looked }),
-      advice: t(mac ? 'labiia.diagnostics.rAdviceMac' : 'labiia.diagnostics.rAdviceWindows')
+      advice: t(mac ? 'labiia.diagnostics.rAdviceMac' : linux ? 'labiia.diagnostics.rAdviceLinux' : 'labiia.diagnostics.rAdviceWindows')
     })
   }
 

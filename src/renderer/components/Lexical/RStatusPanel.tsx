@@ -15,12 +15,13 @@ import { LEXICAL_TESTS } from './lexical-catalog'
 import { requestPreferencesCategory } from '../Preferences/PreferencesWindow'
 import { useDocumentStore } from '../../stores/document-store'
 import { PREFERENCES_TAB_ID } from '../../utils/tab-ids'
-import { isMac } from '../../utils/platform'
+import { isLinux, isMac } from '../../utils/platform'
 import { DiagnosticsButton } from '../../labiia/Diagnostics'
 
-// On a Mac, CRAN's page with the installer for Apple chips.
-const R_DOWNLOAD_URL = isMac ? 'https://cloud.r-project.org/bin/macosx/' : 'https://cran.r-project.org/'
-const downloadRLabel = (): string => t(isMac ? 'labiia.lexical.downloadRMac' : 'labiia.lexical.downloadR')
+// On a Mac, CRAN's page with the installer for Apple chips; on Linux, the
+// one that says how each distribution installs R.
+const R_DOWNLOAD_URL = isMac ? 'https://cloud.r-project.org/bin/macosx/' : isLinux ? 'https://cloud.r-project.org/bin/linux/' : 'https://cran.r-project.org/'
+const downloadRLabel = (): string => t(isMac ? 'labiia.lexical.downloadRMac' : isLinux ? 'labiia.lexical.downloadRLinux' : 'labiia.lexical.downloadR')
 
 /** Problems R itself has; anything else means the helper that looks for R did not answer. */
 const R_PROBLEMS = new Set(['not-found', 'not-runnable', 'too-old'])

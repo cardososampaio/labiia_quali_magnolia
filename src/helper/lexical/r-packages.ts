@@ -10,6 +10,14 @@ import { runRScript, cancelRun } from './r-runner'
 import type { RInstallation } from './r-runtime'
 
 const CRAN = 'https://cloud.r-project.org'
+/**
+ * CRAN has no compiled packages for Linux, and compiling them needs tools a
+ * researcher's computer rarely has. Posit's public mirror of CRAN has them
+ * compiled for any Linux with glibc 2.28 or newer; it sends them only to an
+ * R that says its version and system (HTTPUserAgent), and the source code
+ * to an R too old for them.
+ */
+const LINUX_BINARIES = 'https://packagemanager.posit.co/cran/__linux__/manylinux_2_28/latest'
 const VALID_NAME = /^[A-Za-z][A-Za-z0-9.]*$/
 
 function tempDir(prefix: string): string {
@@ -90,10 +98,14 @@ export async function installPackages(
       '.libPaths(c(lib, .libPaths()))',
       `options(repos = c(CRAN = ${JSON.stringify(CRAN)}), timeout = 600)`,
       'type <- if (.Platform$OS.type == "windows" || Sys.info()[["sysname"]] == "Darwin") "binary" else getOption("pkgType")',
+      'linux <- Sys.info()[["sysname"]] == "Linux" && R.version[["arch"]] == "x86_64"',
+      'if (linux) options(HTTPUserAgent = sprintf("R/%s R (%s)", getRversion(), paste(getRversion(), R.version[["platform"]], R.version[["arch"]], R.version[["os"]])))',
+      `sources <- c(if (linux) ${JSON.stringify(LINUX_BINARIES)}, getOption("repos")[["CRAN"]])`,
       `for (p in ${packageVector(pkgs)}) {`,
       '  cat("@@START", p, "\\n"); flush.console()',
-      '  if (!requireNamespace(p, quietly = TRUE)) {',
-      '    try(install.packages(p, lib = lib, type = type, dependencies = c("Depends", "Imports", "LinkingTo")), silent = FALSE)',
+      '  for (from in sources) {',
+      '    if (requireNamespace(p, quietly = TRUE)) break',
+      '    try(install.packages(p, lib = lib, repos = from, type = type, dependencies = c("Depends", "Imports", "LinkingTo")), silent = FALSE)',
       '  }',
       '  cat("@@END", p, if (requireNamespace(p, quietly = TRUE)) "1" else "0", "\\n"); flush.console()',
       '}'

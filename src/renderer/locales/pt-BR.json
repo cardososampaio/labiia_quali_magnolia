@@ -284,6 +284,7 @@
       "closeYes": "Sim",
       "closeCancel": "Cancelar",
       "macPrivacyBlocked": "O macOS não deixou o labiia_quali abrir este arquivo. Em Ajustes do Sistema → Privacidade e Segurança → Arquivos e Pastas (ou Acesso Total ao Disco), permita o labiia_quali, ou copie o arquivo para outra pasta, e importe de novo.",
+      "linuxNoPermission": "O arquivo não pôde ser aberto: o seu usuário não tem permissão para ler. Mude as permissões do arquivo, ou copie para a sua pasta pessoal, e importe de novo.",
       "diagnostics": "Diagnóstico do programa…",
       "windowFailedTitle": "O labiia_quali não conseguiu abrir a janela.",
       "windowFailedDetail": "Um programa de segurança deste computador impediu o programa de abrir a janela. Em geral é o módulo de segurança de bancos (Warsaw / Topaz OFD) ou o antivírus. Permita o labiia_quali nesse programa, ou reinicie o computador, e abra o labiia_quali de novo. Se continuar, envie ao suporte o arquivo logs\\labiia_quali.log da pasta de dados do programa.",
@@ -2521,7 +2522,8 @@
         "failed": "Não foi possível exportar. Tente de novo.",
         "insideAnalysis": "Escolha um lugar fora da pasta de análises com IA do programa.",
         "accessDenied": "O Windows não deixou o labiia_quali salvar ali. Em geral é o antivírus protegendo pastas como a Área de Trabalho ou Documentos (no Avast: Proteção → Escudo de dados confidenciais ou Escudo contra ransomware). Permita o labiia_quali no antivírus, ou escolha outra pasta e salve de novo.",
-        "accessDeniedMac": "O macOS não deixou o labiia_quali salvar ali. Em Ajustes do Sistema → Privacidade e Segurança → Arquivos e Pastas (ou Acesso Total ao Disco), permita o labiia_quali, ou escolha outra pasta e salve de novo."
+        "accessDeniedMac": "O macOS não deixou o labiia_quali salvar ali. Em Ajustes do Sistema → Privacidade e Segurança → Arquivos e Pastas (ou Acesso Total ao Disco), permita o labiia_quali, ou escolha outra pasta e salve de novo.",
+        "accessDeniedLinux": "O labiia_quali não conseguiu salvar ali: o seu usuário não tem permissão para gravar nessa pasta. Escolha outra pasta e salve de novo."
       },
       "run": {
         "failed": "A análise parou por causa de um erro.",
@@ -2847,7 +2849,7 @@
         "atrRole": "Skill de Análise Temática Reflexiva de Rafael Cardoso Sampaio / labiia-lab, que conduz a análise temática (fases F0 a F6). Distribuída sem alteração; os scripts de verificação de citações e de auditoria foram reescritos em Rust (crates/labiia-atr), com a mesma licença.",
         "acrRole": "Pedido de sistema e situações das unidades da análise de conteúdo. Henrique, A. (2026). acR: Análise de Conteúdo em R. Pacote R, versão 0.6.1. Centro de Estudos da Metrópole (CEM-Cepid), Universidade de São Paulo. https://ahenriquecp.com/acR/",
         "writingRole": "Extensão de Rafael Cardoso Sampaio: o modo de conversar com ChatGPT, OpenAI, Anthropic, Gemini, OpenRouter, OpenCode Go e Ollama.",
-        "keyringRole": "Guarda as chaves de API e o login do ChatGPT no cofre de credenciais do sistema (Gerenciador de Credenciais do Windows, Keychain do macOS).",
+        "keyringRole": "Guarda as chaves de API e o login do ChatGPT no cofre de credenciais do sistema (Gerenciador de Credenciais do Windows, Keychain do macOS, chaveiro de senhas do Linux).",
         "ringRole": "Resumos criptográficos e conferência de assinaturas do login do ChatGPT.",
         "regexRole": "Padrões de texto da auditoria da ATR e da anonimização.",
         "pulldownRole": "Lê o Markdown dos resultados de IA para gravá-los como arquivos do Word (.docx)."
@@ -3584,6 +3586,7 @@
       "dragToMoveThePictureMac": "Arraste para mover a imagem · ⌘ + roda do mouse ou pinça no trackpad muda o zoom",
       "cmdMouseWheelZooms": "⌘ + roda do mouse ou pinça no trackpad muda o zoom",
       "downloadRMac": "Baixar o R para Mac",
+      "downloadRLinux": "Como instalar o R no Linux",
       "sentimentNoLexicon": "O Sentimento funciona com textos em português e em espanhol. O labiia_quali ainda não tem um léxico em inglês.",
       "sentimentDescription": "Palavras positivas e negativas por documento (OpLexicon em português, ElhPolar em espanhol)",
       "sentimentSpanishHelp": "Em espanhol, as palavras são só positivas ou negativas: o léxico não tem palavras neutras. Regionalismos, como “chévere”, “chido” ou “laburo”, podem não ser reconhecidos.",
@@ -3670,7 +3673,8 @@
       "smaller": "Diminuir",
       "smallerTitle": "Diminuir o tamanho da interface",
       "manualTitle": "Abre no navegador o manual do labiia_quali.",
-      "browseHintMac": "Abre a janela de arquivos do Finder"
+      "browseHintMac": "Abre a janela de arquivos do Finder",
+      "browseHintLinux": "Abre a janela de arquivos"
     },
     "start": {
       "newProject": "Novo projeto",
@@ -3734,6 +3738,8 @@
       "accessDeniedByWindows": "acesso negado pelo Windows",
       "windowsDidNotLetLabiia": "O Windows não deixou o labiia_quali abrir estes arquivos. Em geral é o antivírus protegendo documentos de pastas como a Área de Trabalho ou Documentos (no Avast: Proteção → Escudo de dados confidenciais ou Escudo contra ransomware). Permita o labiia_quali no antivírus, ou copie os arquivos para outra pasta, e importe de novo.",
       "accessDeniedByMac": "acesso negado pelo macOS",
+      "accessDeniedByLinux": "sem permissão para ler o arquivo",
+      "linuxNoPermission": "Estes arquivos não puderam ser abertos: o seu usuário não tem permissão para ler. Mude as permissões dos arquivos, ou copie para a sua pasta pessoal, e importe de novo.",
       "macDidNotLetLabiia": "O macOS não deixou o labiia_quali abrir estes arquivos. Em Ajustes do Sistema → Privacidade e Segurança → Arquivos e Pastas (ou Acesso Total ao Disco), permita o labiia_quali, ou copie os arquivos para outra pasta, e importe de novo."
     },
     "welcome": {
@@ -3858,6 +3864,7 @@
       "helperFilesMissing": "Faltam na instalação arquivos de que as análises léxicas precisam.",
       "reinstall": "A instalação está incompleta. Instale o labiia_quali de novo; se o problema continuar, envie o relatório.",
       "helperBlockedMac": "O macOS impediu o componente de rodar. Abra Ajustes do Sistema → Privacidade e Segurança, role até o fim e clique em \"Abrir mesmo assim\" se aparecer o labiia_quali ou o labiia-node. Se não aparecer, apague o labiia_quali de Aplicativos e instale de novo a partir do .dmg.",
+      "helperBlockedLinux": "O Linux não deixou o componente rodar. Instale o labiia_quali de novo; se você usa o AppImage, guarde-o numa pasta em que programas possam rodar, como a sua pasta pessoal.",
       "helperBlockedWindows": "O Windows ou o antivírus impediu o componente de rodar. Permita o labiia_quali no antivírus e abra o programa de novo.",
       "resources": "Dicionários e scripts do R",
       "resourcesMissing": "Faltam: {{list}}",
@@ -3870,6 +3877,7 @@
       "packagesAdvice": "Instale em Preferências → R (Instalar pacotes que faltam). Só as análises que usam esses pacotes precisam deles.",
       "rNotFound": "O R não foi encontrado ({{places}} lugares conferidos; a lista está no relatório).",
       "rAdviceMac": "No painel do R de uma análise léxica, clique em Baixar o R para Mac. Escolha o instalador compatível com o processador do seu Mac (Apple Silicon ou Intel) e com a versão do macOS. Após a instalação, clique em Procurar de novo. As análises que não usam o R continuam disponíveis.",
+      "rAdviceLinux": "Instale o R pelo gerenciador de pacotes do seu sistema (no Ubuntu e no Debian, o pacote r-base; no Fedora, R) e clique em Procurar de novo no painel do R de uma análise léxica. Com o R 4.2 ou mais novo, os pacotes são instalados muito mais rápido. As análises que não usam o R continuam disponíveis.",
       "rAdviceWindows": "Instale o R (o instalador do labiia_quali oferece isso) ou escolha onde ele está em Preferências → R. Enquanto isso, as análises que não usam o R funcionam.",
       "libreOfficeMissing": "Não encontrado. Só é necessário para importar livros de códigos no formato antigo do Word (.doc).",
       "lastCrash": "Fechamento inesperado",
@@ -5456,7 +5464,9 @@
       "sensitive": "As cópias contêm todo o material da pesquisa, sem mascaramento.",
       "where": "Elas ficam em:",
       "alsoInDataFolder": "Não foi possível gravar na pasta ao lado do projeto (o Windows ou o antivírus pode estar bloqueando), então há cópias na pasta de dados do programa:",
+      "alsoInDataFolderLinux": "Não foi possível gravar na pasta ao lado do projeto, então há cópias na pasta de dados do programa:",
       "inDataFolderNotice": "Não foi possível gravar o ponto de restauração ao lado do projeto (o Windows ou o antivírus pode estar bloqueando a pasta). Ele foi gravado na pasta de dados do programa: veja em Iniciar → Pontos de restauração.",
+      "inDataFolderNoticeLinux": "Não foi possível gravar o ponto de restauração ao lado do projeto. Ele foi gravado na pasta de dados do programa: veja em Iniciar → Pontos de restauração.",
       "inDataFolder": "Na pasta de dados do programa",
       "labelField": "Rótulo do novo ponto (opcional)",
       "create": "Criar ponto",

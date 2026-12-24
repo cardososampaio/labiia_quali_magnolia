@@ -1,0 +1,382 @@
+# Builds and checks labiia_quali for Linux on GitHub: nobody on the team uses
+# Linux every day, so what a person would check by hand is checked here.
+#
+#   check      tests; the lexical analyses through the helper, with the R
+#              packages installed the way the program installs them; and the
+#              program on a virtual screen, with photos
+#   package    the AppImage, the .deb and the .rpm, built on Ubuntu 22.04: an
+#              AppImage takes the C library from the person's system, so one
+#              built on a newer Ubuntu would not start on older systems
+#   install    each package installed on clean systems, where the program must
+#              open a project and start the helper, and the AppImage must be
+#              able to play audio and video
+#   compare    the rule: the same corpus gives the same results on Linux and
+#              on Windows
+#
+# Runs on pushes to the linux branch and by hand (Actions → Linux → Run
+# workflow). It publishes nothing: the packages, the source code of the
+# libraries the AppImage carries (which the GPL and the LGPL ask to be offered
+# beside it) and the report are kept as the run's artifacts for 30 days.
+
+name: Linux
+
+on:
+  push:
+    branches: [linux]
+  workflow_dispatch:
+
+concurrency:
+  group: linux-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  TESTS: wordcloud,bigrams,trigrams,word-tree,yake,keyword-associations,sentiment,emotions,similitude,lda,thematic-map,chd,network-text
+  CATALOG: src/renderer/components/Lexical/lexical-catalog.ts
+  NODE_FILE: src-tauri/binaries/labiia-node-x86_64-unknown-linux-gnu
+
+jobs:
+  check:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    env:
+      REPORT: ${{ github.workspace }}/linux-check-report
+      CORPUS: ${{ github.workspace }}/linux-check-report/corpus
+      DATA: ${{ github.workspace }}/linux-check-report/data
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: System libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libayatana-appindicator3-dev \
+            xvfb imagemagick dbus-x11 gnome-keyring libsecret-tools fonts-dejavu
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      # R alone, as a researcher installs it: the program installs the packages.
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: release
+          use-public-rspm: false
+
+      - run: npm ci
+
+      - name: Helper (Node and the lexical engine)
+        run: npm run prepare:helper
+
+      - name: Interface and helper typecheck and tests
+        run: |
+          mkdir -p "$REPORT"
+          npm run typecheck
+          npx vitest run
+
+      - name: Rust tests
+        if: ${{ !cancelled() }}
+        run: cargo test --workspace
+
+      - name: Lexical analyses through the helper (installs the R packages first)
+        if: ${{ !cancelled() }}
+        run: |
+          set -o pipefail
+          node scripts/mac-check/corpus.mjs "$CORPUS"
+          PARITY_DIR="$CORPUS" PARITY_OUT="$REPORT/runs/linux" PARITY_CATALOG="$CATALOG" \
+          PARITY_HELPER=helper/dist/labiia-helper.cjs PARITY_NODE="$NODE_FILE" \
+          PARITY_DATA="$DATA" PARITY_INSTALL=1 PARITY_TESTS="$TESTS" \
+            npx vitest run test/helper/parity.local.test.ts 2>&1 | tee "$REPORT/analyses.log"
+
+      # A desktop has a session bus and a password keyring, already unlocked
+      # when the person logs in; a server has neither, so both are started.
+      - name: The program on screen (development build, with photos)
+        if: ${{ !cancelled() }}
+        run: |
+          cat > "$RUNNER_TEMP/screen.sh" <<'SH'
+          set -u
+          printf 'labiia\n' | gnome-keyring-daemon --unlock --components=secrets > /dev/null
+          mkdir -p "$REPORT/photos"
+          ( n=0; while sleep 12; do n=$((n+1)); import -window root "$REPORT/photos/$(printf %03d $n).png" 2>/dev/null; done ) &
+          photos=$!
+          node scripts/mac-check/ui-check.mjs --out "$REPORT/ui" --data "$DATA"; status=$?
+          kill $photos; exit $status
+          SH
+          xvfb-run -a -s "-screen 0 1440x900x24" dbus-run-session -- bash "$RUNNER_TEMP/screen.sh"
+
+      - name: Password keyring line of Program diagnostics
+        if: ${{ !cancelled() }}
+        run: |
+          node -e "const d=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')); console.log(d.vault?.line ?? 'no line')" "$REPORT/ui/diagnostics.json" \
+            | tee "$REPORT/keyring.txt" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: linux-check-report
+          path: |
+            linux-check-report
+            !linux-check-report/data
+            !linux-check-report/ui/userdata
+          retention-days: 30
+
+  package:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: System libraries
+        run: |
+          sudo apt-get update
+          # Up to date first, so the AppImage carries libraries with their
+          # security updates and the archive still has their source code.
+          sudo DEBIAN_FRONTEND=noninteractive apt-get upgrade -y
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libayatana-appindicator3-dev patchelf libxml2-utils file rpm \
+            gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-libav
+          grep -hE '^deb (\[[^]]*\] )?(https?://[^ ]*ubuntu\.com|mirror\+file:)' /etc/apt/sources.list /etc/apt/sources.list.d/*.list 2>/dev/null \
+            | sed 's/^deb /deb-src /' | sudo tee /etc/apt/sources.list.d/labiia-deb-src.list
+          sudo apt-get update
+          sudo apt-get install -y ubuntu-dev-tools
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - run: npm ci
+
+      - name: Build the packages
+        env:
+          GSTREAMER_PLUGINS_DIR: ${{ github.workspace }}/target/appimage-gstreamer/plugins
+          GSTREAMER_INCLUDE_BAD_PLUGINS: '1'
+        run: npx tauri build --verbose
+
+      - name: Collect the packages
+        run: |
+          mkdir -p packages
+          VERSION=$(node -p "require('./package.json').version")
+          cp target/release/bundle/appimage/*.AppImage "packages/labiia_quali_${VERSION}_x86_64.AppImage"
+          cp target/release/bundle/deb/*.deb "packages/labiia_quali_${VERSION}_amd64.deb"
+          cp target/release/bundle/rpm/*.rpm "packages/labiia_quali_${VERSION}_x86_64.rpm"
+          (cd packages && sha256sum * | tee SHA256SUMS.txt); ls -la packages
+          dpkg-deb -I packages/*.deb; dpkg-deb -c packages/*.deb | awk '{print $6}' | head -60
+          rpm -qip packages/*.rpm; rpm -qp --requires packages/*.rpm
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: labiia_quali-linux
+          path: packages
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Source code of the libraries in the AppImage
+        run: scripts/collect-appimage-sources.sh target/release/bundle/appimage/labiia_quali.AppDir "$RUNNER_TEMP/labiia_quali-linux-AppImage-sources.tar"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: labiia_quali-linux-sources
+          path: ${{ runner.temp }}/labiia_quali-linux-AppImage-sources.tar
+          retention-days: 30
+          if-no-files-found: error
+
+      # The made-up project the clean systems open.
+      - name: Test project
+        run: |
+          mkdir -p project && cp e2e/fixture/sample.qdpx project/Projeto.qdpx
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-test-project
+          path: project
+
+  install:
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { image: 'ubuntu:22.04', kind: deb }
+          - { image: 'ubuntu:24.04', kind: deb }
+          - { image: 'debian:12', kind: deb }
+          - { image: 'debian:13', kind: deb }
+          - { image: 'fedora:latest', kind: rpm }
+          - { image: 'ubuntu:22.04', kind: AppImage }
+          - { image: 'ubuntu:24.04', kind: AppImage }
+          - { image: 'debian:12', kind: AppImage }
+          - { image: 'fedora:latest', kind: AppImage }
+    container: ${{ matrix.image }}
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      KIND: ${{ matrix.kind }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: labiia_quali-linux
+          path: packages
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux-test-project
+          path: project
+
+      - name: A virtual screen
+        run: |
+          if command -v apt-get > /dev/null; then
+            apt-get update
+            apt-get install -y --no-install-recommends xvfb xauth dbus dbus-x11 procps imagemagick python3 ca-certificates fonts-dejavu-core shared-mime-info
+          else
+            dnf install -y xorg-x11-server-Xvfb xorg-x11-xauth dbus-daemon dbus-x11 procps-ng ImageMagick python3 dejavu-sans-fonts shared-mime-info
+          fi
+
+      - name: Install
+        run: |
+          case "$KIND" in
+            deb) apt-get install -y --no-install-recommends ./packages/*.deb; echo "PROGRAM=/usr/bin/labiia_quali" >> "$GITHUB_ENV" ;;
+            rpm) dnf install -y --setopt=install_weak_deps=False ./packages/*.rpm; echo "PROGRAM=/usr/bin/labiia_quali" >> "$GITHUB_ENV" ;;
+            AppImage)
+              # What every desktop already has, and the AppImage leaves out.
+              if command -v apt-get > /dev/null; then
+                apt-get install -y --no-install-recommends libgtk-3-0 libegl1 libgl1 libgles2 libfribidi0 libharfbuzz0b libfontconfig1
+                apt-get install -y --no-install-recommends libasound2t64 || apt-get install -y --no-install-recommends libasound2
+              else
+                dnf install -y gtk3 mesa-libEGL mesa-libGL alsa-lib
+              fi
+              chmod +x packages/*.AppImage
+              ./packages/*.AppImage --appimage-extract > /dev/null
+              echo "PROGRAM=$PWD/squashfs-root/AppRun" >> "$GITHUB_ENV" ;;
+          esac
+
+      - name: The files are in place, and a project is known as a project
+        if: matrix.kind != 'AppImage'
+        run: |
+          test -x /usr/bin/labiia_quali; /usr/bin/labiia-node --version
+          find /usr/lib/labiia_quali -maxdepth 2 | sort | head -40
+          test -f /usr/lib/labiia_quali/helper/labiia-helper.cjs
+          test -f /usr/lib/labiia_quali/lexical/dictionaries/lexique_pt.txt
+          test -f /usr/lib/labiia_quali/ai/analise-tematica-reflexiva/SKILL.md
+          test ! -e /usr/lib/labiia_quali/installer
+          # Magnolia's own package has this file: with it, a person could not
+          # have both programs.
+          test ! -e /usr/share/mime/packages/magnolia.xml
+          grep -q 'application/x-qdpx' /usr/share/applications/labiia_quali.desktop
+          update-mime-database /usr/share/mime; grep -q 'application/x-qdpx:\*.qdpx' /usr/share/mime/globs2
+
+      - name: Open a project
+        shell: bash
+        run: |
+          mkdir -p report
+          export LABIIA_DATA_DIR="$PWD/data" HOME="$PWD/home"; mkdir -p "$HOME" "$LABIIA_DATA_DIR"
+          printf '{"userName":"Teste","toolbarStyle":"ribbon","language":"pt-BR"}' > "$LABIIA_DATA_DIR/magnolia-preferences.json"
+          [ "$KIND" = AppImage ] && export APPIMAGE="$(ls "$PWD"/packages/*.AppImage)"
+          # WebKit's own sandbox needs privileges a container doesn't have.
+          export WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1
+          cat > open.sh <<'SH'
+          "$PROGRAM" "$PWD/project/Projeto.qdpx" > report/program.log 2>&1 &
+          for i in $(seq 90); do
+            sleep 1
+            grep -qs "starting helper" "$LABIIA_DATA_DIR/logs/helper.log" && [ "$i" -ge 25 ] && break
+          done
+          import -window root report/screen.png
+          ps -eo pid,args | grep -E 'labiia' | grep -v grep | tee report/processes.txt
+          SH
+          xvfb-run -a -s "-screen 0 1440x900x24" dbus-run-session -- bash open.sh
+          cat report/program.log | head -60; cp -r "$LABIIA_DATA_DIR/logs" report/ || true; cat "$LABIIA_DATA_DIR"/logs/*.log || true
+          if grep -Eq 'symbol lookup error|undefined symbol|error while loading shared libraries|version .GLIBC' report/program.log; then echo "::error::a library could not be loaded"; exit 1; fi
+          grep -q "labiia-node" report/processes.txt || { echo "::error::the helper is not running"; exit 1; }
+          ! grep -q "startup check:" "$LABIIA_DATA_DIR/logs/labiia_quali.log" || { echo "::error::the program reported a problem at startup"; exit 1; }
+          grep -q 'Projeto.qdpx' "$LABIIA_DATA_DIR/recent-projects.json"
+
+      - uses: actions/checkout@v4
+        if: matrix.kind == 'AppImage'
+        with:
+          path: source
+          sparse-checkout: scripts/check-appimage-media.py
+          sparse-checkout-cone-mode: false
+
+      - name: The AppImage can play audio and video
+        if: matrix.kind == 'AppImage'
+        shell: bash
+        run: |
+          export APPDIR="$PWD/squashfs-root"
+          . squashfs-root/apprun-hooks/linuxdeploy-plugin-gstreamer.sh
+          LD_LIBRARY_PATH="$PWD/squashfs-root/usr/lib" python3 -I source/scripts/check-appimage-media.py squashfs-root
+
+      - name: Name for the report
+        if: always()
+        run: echo "REPORT_NAME=linux-install-$(echo '${{ matrix.image }}-${{ matrix.kind }}' | tr ':' '-')" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ env.REPORT_NAME }}
+          path: report
+          retention-days: 30
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: release
+          use-public-rspm: false
+
+      - run: npm ci
+
+      - run: npm run prepare:helper
+
+      - name: Lexical analyses through the helper
+        shell: bash
+        run: |
+          node scripts/mac-check/corpus.mjs "$RUNNER_TEMP/corpus"
+          PARITY_DIR="$RUNNER_TEMP/corpus" PARITY_OUT="$GITHUB_WORKSPACE/runs/windows" PARITY_CATALOG="$CATALOG" \
+          PARITY_HELPER=helper/dist/labiia-helper.cjs PARITY_NODE=src-tauri/binaries/labiia-node-x86_64-pc-windows-msvc.exe \
+          PARITY_DATA="$RUNNER_TEMP/labiia-data" PARITY_INSTALL=1 PARITY_TESTS="$TESTS" \
+            npx vitest run test/helper/parity.local.test.ts
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-runs-for-linux
+          path: runs
+          retention-days: 30
+
+  compare:
+    needs: [check, windows]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux-check-report
+          path: linux
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-runs-for-linux
+          path: windows
+      - name: Same corpus, same results on Linux and Windows
+        run: |
+          status=0
+          node scripts/mac-check/compare-runs.mjs windows/windows linux/runs/linux compare.md || status=$?
+          cat compare.md >> "$GITHUB_STEP_SUMMARY"; cat compare.md
+          exit $status

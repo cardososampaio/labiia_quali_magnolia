@@ -45,7 +45,7 @@ import {
 } from '../components/Icon'
 import { t, i18n } from '../i18n'
 import { manualUrl } from './config'
-import { isMac } from '../utils/platform'
+import { isLinux, isMac } from '../utils/platform'
 import { openAiConnections } from './ai/ai-connections-store'
 import { openAttributeGrid } from './attributes/attribute-grid-store'
 import { openRecordsTable } from './records/records-store'
@@ -130,7 +130,7 @@ async function recentProjectsMenu(openProject: () => void): Promise<RibbonMenuIt
   items.push({
     id: 'browse',
     label: t('labiia.ribbon.browseForProject'),
-    hint: t(isMac ? 'labiia.ribbon.browseHintMac' : 'labiia.ribbon.browseHint'),
+    hint: t(isMac ? 'labiia.ribbon.browseHintMac' : isLinux ? 'labiia.ribbon.browseHintLinux' : 'labiia.ribbon.browseHint'),
     icon: faFolderOpen,
     separated: true,
     onClick: openProject

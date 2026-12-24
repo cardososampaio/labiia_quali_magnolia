@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formatNumber } from '../../i18n'
 import { errorMessage } from '../../utils/error-message'
+import { onLinux } from '../../utils/import-errors'
 import { useProjectStore } from '../../stores/project-store'
 import { usePreferencesStore } from '../../stores/preferences-store'
 import { snapshotApi, type RestoreListing, type RestorePoint } from './api'
@@ -62,7 +63,7 @@ export function RestorePointsView({ onRestored }: { onRestored?: () => void }) {
   const create = () => run(t('labiia.snapshots.creating'), async () => {
     const point = await createPoint(label.trim())
     setLabel('')
-    if (point?.inDataFolder) await window.api.showMessage(t('labiia.snapshots.inDataFolderNotice'), 'info')
+    if (point?.inDataFolder) await window.api.showMessage(t(onLinux() ? 'labiia.snapshots.inDataFolderNoticeLinux' : 'labiia.snapshots.inDataFolderNotice'), 'info')
   })
 
   const restore = async (point: RestorePoint) => {
@@ -103,7 +104,7 @@ export function RestorePointsView({ onRestored }: { onRestored?: () => void }) {
         {listing && <>{t('labiia.snapshots.where')} <code>{listing.folder}</code></>}
       </p>
       {listing && hasData && (
-        <p className="labiia-history-paused">{t('labiia.snapshots.alsoInDataFolder')} <code>{listing.dataFolder}</code></p>
+        <p className="labiia-history-paused">{t(onLinux() ? 'labiia.snapshots.alsoInDataFolderLinux' : 'labiia.snapshots.alsoInDataFolder')} <code>{listing.dataFolder}</code></p>
       )}
       {(newer || lockedByOther) && (
         <p className="labiia-history-paused">{t(newer ? 'labiia.snapshots.readOnlyNewer' : 'labiia.snapshots.readOnlyLocked')}</p>

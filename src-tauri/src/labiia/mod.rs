@@ -26,6 +26,7 @@ pub mod ocr;
 pub mod prefs;
 pub mod sheets;
 pub mod snapshots;
+pub(crate) mod system_env;
 pub mod tables;
 pub mod terms;
 pub mod text_encoding;

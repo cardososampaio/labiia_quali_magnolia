@@ -21,6 +21,7 @@ function hostTriple() {
   if (process.platform === 'win32' && process.arch === 'x64') return 'x86_64-pc-windows-msvc'
   if (process.platform === 'darwin' && process.arch === 'arm64') return 'aarch64-apple-darwin'
   if (process.platform === 'darwin' && process.arch === 'x64') return 'x86_64-apple-darwin'
+  if (process.platform === 'linux' && process.arch === 'x64') return 'x86_64-unknown-linux-gnu'
   return `${process.arch}-${process.platform}`
 }
 
@@ -68,7 +69,7 @@ if (got !== pin.sha256) {
 
 let program = buf
 if (pin.member) {
-  // The macOS download is a .tar.gz; only its `bin/node` is shipped.
+  // Outside Windows the download is a .tar.gz; only its `bin/node` is shipped.
   const work = mkdtempSync(join(tmpdir(), 'labiia-node-'))
   try {
     writeFileSync(join(work, 'node.tar.gz'), buf)

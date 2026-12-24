@@ -1,0 +1,41 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "bundle": {
+    "targets": ["appimage", "deb", "rpm"],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.png"
+    ],
+    "resources": {
+      "../build/installer/": null
+    },
+    "linux": {
+      "deb": {
+        "files": {
+          "/usr/share/mime/packages/magnolia.xml": null,
+          "/usr/share/mime/packages/labiia_quali.xml": "linux/labiia_quali-mime.xml"
+        },
+        "recommends": [
+          "gstreamer1.0-plugins-good",
+          "gstreamer1.0-libav",
+          "r-base-core"
+        ],
+        "postInstallScript": null
+      },
+      "rpm": {
+        "files": {
+          "/usr/share/mime/packages/magnolia.xml": null,
+          "/usr/share/mime/packages/labiia_quali.xml": "linux/labiia_quali-mime.xml"
+        },
+        "recommends": [
+          "gstreamer1-plugins-good",
+          "gstreamer1-plugin-libav",
+          "R-core"
+        ],
+        "postInstallScript": null
+      }
+    }
+  }
+}

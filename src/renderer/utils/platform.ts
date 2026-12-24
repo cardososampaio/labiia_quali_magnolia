@@ -14,6 +14,10 @@ export const isMac = window.api?.platform === 'darwin'
  *  and F11 in platform/tauri-api.ts). */
 export const isWindows = window.api?.platform === 'win32'
 
+/** labiia_quali: true on Linux, where messages about blocked files and
+ *  installing R name neither Windows nor its antivirus. */
+export const isLinux = window.api?.platform === 'linux'
+
 /** OS-appropriate "Cmd/Ctrl+<key>" label, e.g. modKey(5) → "⌘5" on macOS,
  *  "Ctrl+5" elsewhere. */
 export function modKey(key: string | number): string {

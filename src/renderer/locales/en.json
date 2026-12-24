@@ -281,6 +281,7 @@
       "closeYes": "Yes",
       "closeCancel": "Cancel",
       "macPrivacyBlocked": "macOS did not let labiia_quali open this file. In System Settings → Privacy & Security → Files and Folders (or Full Disk Access), allow labiia_quali, or copy the file to another folder, and import again.",
+      "linuxNoPermission": "This file couldn't be opened: your user has no permission to read it. Change the file's permissions, or copy it to your home folder, and import again.",
       "diagnostics": "Program Diagnostics…",
       "windowFailedTitle": "labiia_quali could not open its window.",
       "windowFailedDetail": "Security software on this computer stopped the program from starting its window. It is usually the online-banking security module (Warsaw / Topaz OFD) or the antivirus. Allow labiia_quali in that program, or restart the computer, and open labiia_quali again. If it keeps happening, send the file logs\\labiia_quali.log from the program's data folder to support.",
@@ -2426,7 +2427,8 @@
         "failed": "The export did not work. Try again.",
         "insideAnalysis": "Choose a place outside the program's folder of AI analyses.",
         "accessDenied": "Windows did not let labiia_quali save there. This is usually an antivirus protecting folders such as the Desktop or Documents (in Avast: Protection → Sensitive Data Shield or Ransomware Shield). Allow labiia_quali in the antivirus, or choose another folder and save again.",
-        "accessDeniedMac": "macOS did not let labiia_quali save there. In System Settings → Privacy & Security → Files and Folders (or Full Disk Access), allow labiia_quali, or choose another folder and save again."
+        "accessDeniedMac": "macOS did not let labiia_quali save there. In System Settings → Privacy & Security → Files and Folders (or Full Disk Access), allow labiia_quali, or choose another folder and save again.",
+        "accessDeniedLinux": "labiia_quali couldn't save there: your user has no permission to write in that folder. Choose another folder and save again."
       },
       "run": {
         "failed": "The analysis stopped because of an error.",
@@ -2737,7 +2739,7 @@
         "atrRole": "Reflexive Thematic Analysis skill by Rafael Cardoso Sampaio / labiia-lab, which guides the thematic analysis (phases F0 to F6). Shipped unchanged; its citation-check and audit scripts are rewritten in Rust (crates/labiia-atr) under the same licence.",
         "acrRole": "System prompt and unit statuses of the content analysis. Henrique, A. (2026). acR: Análise de Conteúdo em R. R package, version 0.6.1. Centro de Estudos da Metrópole (CEM-Cepid), Universidade de São Paulo. https://ahenriquecp.com/acR/",
         "writingRole": "Extension by Rafael Cardoso Sampaio: the way of talking to ChatGPT, OpenAI, Anthropic, Gemini, OpenRouter, OpenCode Go and Ollama.",
-        "keyringRole": "Keeps API keys and the ChatGPT sign-in in the system credential vault (Windows Credential Manager, macOS Keychain).",
+        "keyringRole": "Keeps API keys and the ChatGPT sign-in in the system credential vault (Windows Credential Manager, macOS Keychain, the Linux password keyring).",
         "ringRole": "Hashes and signature checks of the ChatGPT sign-in.",
         "regexRole": "Text patterns of the ATR audit and of the anonymisation.",
         "pulldownRole": "Reads the Markdown of AI results to write them as Word (.docx) files."
@@ -3434,6 +3436,7 @@
       "dragToMoveThePictureMac": "Drag to move the picture · ⌘ + mouse wheel or a trackpad pinch zooms",
       "cmdMouseWheelZooms": "⌘ + mouse wheel or a trackpad pinch zooms",
       "downloadRMac": "Download R for Mac",
+      "downloadRLinux": "How to install R on Linux",
       "sentimentNoLexicon": "Sentiment works with Portuguese and Spanish texts. There is no English lexicon in labiia_quali yet.",
       "sentimentDescription": "Positive and negative words per document (OpLexicon in Portuguese, ElhPolar in Spanish)",
       "sentimentSpanishHelp": "In Spanish, words are only positive or negative: the lexicon has no neutral words. Regional words, such as “chévere”, “chido” or “laburo”, may not be recognized.",
@@ -3513,7 +3516,8 @@
       "smaller": "Smaller",
       "smallerTitle": "Make the interface smaller",
       "manualTitle": "Open the labiia_quali user manual in your browser.",
-      "browseHintMac": "Open the Finder file picker"
+      "browseHintMac": "Open the Finder file picker",
+      "browseHintLinux": "Open the file picker"
     },
     "start": {
       "newProject": "New project",
@@ -3575,6 +3579,8 @@
       "accessDeniedByWindows": "access denied by Windows",
       "windowsDidNotLetLabiia": "Windows did not let labiia_quali open these files. This is usually an antivirus protecting documents in folders such as the Desktop or Documents (in Avast: Protection → Sensitive Data Shield or Ransomware Shield). Allow labiia_quali in the antivirus, or copy the files to another folder, and import again.",
       "accessDeniedByMac": "access denied by macOS",
+      "accessDeniedByLinux": "no permission to read the file",
+      "linuxNoPermission": "These files couldn't be opened: your user has no permission to read them. Change the files' permissions, or copy them to your home folder, and import again.",
       "macDidNotLetLabiia": "macOS did not let labiia_quali open these files. In System Settings → Privacy & Security → Files and Folders (or Full Disk Access), allow labiia_quali, or copy the files to another folder, and import again."
     },
     "welcome": {
@@ -3699,6 +3705,7 @@
       "helperFilesMissing": "Files the lexical analyses need are missing from the installation.",
       "reinstall": "The installation is incomplete. Install labiia_quali again; if the problem stays, send the report.",
       "helperBlockedMac": "macOS stopped the component from running. Open System Settings → Privacy & Security, scroll to the end and click \"Open Anyway\" if labiia_quali or labiia-node is listed. Otherwise, delete labiia_quali from Applications and install it again from the .dmg.",
+      "helperBlockedLinux": "Linux did not let the component run. Install labiia_quali again; if you use the AppImage, keep it in a folder where programs may run, such as your home folder.",
       "helperBlockedWindows": "Windows or the antivirus stopped the component from running. Allow labiia_quali in the antivirus and open the program again.",
       "resources": "Dictionaries and R scripts",
       "resourcesMissing": "Missing: {{list}}",
@@ -3711,6 +3718,7 @@
       "packagesAdvice": "Install them from Preferences → R (Install missing packages). Only the analyses that use them need them.",
       "rNotFound": "R was not found ({{places}} places checked; the list is in the report).",
       "rAdviceMac": "In the R panel of a lexical analysis, click Download R for Mac. Choose the installer for your Mac (Apple silicon or Intel) and macOS version. After installation, click Look again. Analyses that do not need R still work.",
+      "rAdviceLinux": "Install R with your system’s package manager (on Ubuntu and Debian, the r-base package; on Fedora, R), then click Look again in the R panel of a lexical analysis. R 4.2 or newer installs the packages much faster. Analyses that do not need R still work.",
       "rAdviceWindows": "Install R (the labiia_quali installer offers to) or choose where it is in Preferences → R. Analyses without R work meanwhile.",
       "libreOfficeMissing": "Not found. Only needed to import codebooks saved in the old Word format (.doc).",
       "lastCrash": "Unexpected close",
@@ -5204,7 +5212,9 @@
       "sensitive": "The copies contain all the research material, without masking.",
       "where": "They are in:",
       "alsoInDataFolder": "The folder beside the project could not be written (Windows or the antivirus may be blocking it), so some copies are in the program’s data folder:",
+      "alsoInDataFolderLinux": "The folder beside the project could not be written, so some copies are in the program’s data folder:",
       "inDataFolderNotice": "The restore point could not be saved beside the project (Windows or the antivirus may be blocking the folder). It was saved in the program’s data folder: see Start → Restore points.",
+      "inDataFolderNoticeLinux": "The restore point could not be saved beside the project. It was saved in the program’s data folder: see Start → Restore points.",
       "inDataFolder": "In the program’s data folder",
       "labelField": "Label of the new point (optional)",
       "create": "Create point",

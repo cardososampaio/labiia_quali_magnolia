@@ -11,7 +11,7 @@
 import { invoke } from '@tauri-apps/api/core'
 import { getCurrentWebviewWindow } from '@tauri-apps/api/webviewWindow'
 import { t } from '../../i18n'
-import { onMac } from '../../utils/import-errors'
+import { onLinux, onMac } from '../../utils/import-errors'
 import type { ModelConfig, RunFile, RunSpec, ServiceId } from './types'
 
 export interface KeyStatus {
@@ -282,9 +282,9 @@ export class ExportError extends Error {
  *  privacy setting on a Mac) and ends with what to do when saving; a
  *  destination inside the analyses is explained; anything else gets the
  *  general message, never the backend's own text. */
-export function exportError(e: unknown, mac: boolean = onMac()): ExportError {
+export function exportError(e: unknown, mac: boolean = onMac(), linux: boolean = onLinux()): ExportError {
   const code = typeof e === 'string' ? e : e instanceof Error ? e.message : ''
-  if (code === 'access-denied') return new ExportError(code, t(mac ? 'labiia.ai.export.accessDeniedMac' : 'labiia.ai.export.accessDenied'))
+  if (code === 'access-denied') return new ExportError(code, t(mac ? 'labiia.ai.export.accessDeniedMac' : linux ? 'labiia.ai.export.accessDeniedLinux' : 'labiia.ai.export.accessDenied'))
   if (code === 'inside-analysis') return new ExportError(code, t('labiia.ai.export.insideAnalysis'))
   return new ExportError(code, t('labiia.ai.export.failed'))
 }

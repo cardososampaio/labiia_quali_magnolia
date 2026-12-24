@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  labiia_quali's file types, for shared-mime-info: without them Linux takes
+  a .qdpx project for an ordinary zip and opens it in an archive manager.
+  A file of its own, not Magnolia's magnolia.xml: two packages can't install
+  the same file, and a researcher may have both programs.
+-->
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-qdpx">
+    <comment>REFI-QDA project</comment>
+    <comment xml:lang="pt_BR">Projeto REFI-QDA</comment>
+    <comment xml:lang="es">Proyecto REFI-QDA</comment>
+    <sub-class-of type="application/zip"/>
+    <glob pattern="*.qdpx" weight="60"/>
+  </mime-type>
+  <mime-type type="application/x-qdc">
+    <comment>REFI-QDA codebook</comment>
+    <comment xml:lang="pt_BR">Livro de códigos REFI-QDA</comment>
+    <comment xml:lang="es">Libro de códigos REFI-QDA</comment>
+    <sub-class-of type="application/xml"/>
+    <glob pattern="*.qdc" weight="60"/>
+  </mime-type>
+</mime-info>

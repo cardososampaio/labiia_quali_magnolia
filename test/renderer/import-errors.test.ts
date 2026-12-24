@@ -23,3 +23,11 @@ describe('access denied from the Rust side', () => {
     expect(describeImportErrors(['a.docx: Access is denied. (os error 5)'])).toContain('\n\n')
   })
 })
+
+describe('a file the person has no permission to read, on Linux', () => {
+  it('names the permissions, never Windows or an antivirus', () => {
+    const text = describeImportErrors(['a.pdf: Permission denied (os error 13)'], false, true)
+    expect(text).toContain('\n\n')
+    expect(text).not.toMatch(/Permission denied|Windows|Avast|macOS/)
+  })
+})

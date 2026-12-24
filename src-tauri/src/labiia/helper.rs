@@ -53,8 +53,12 @@ pub(crate) fn hide_window(cmd: &mut Command) {
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
     cmd.creation_flags(CREATE_NO_WINDOW);
 }
+/// Outside Windows there is no console window to hide; on Linux the
+/// program started gets the person's own system, not the AppImage's.
 #[cfg(not(windows))]
-pub(crate) fn hide_window(_cmd: &mut Command) {}
+pub(crate) fn hide_window(cmd: &mut Command) {
+    super::system_env::use_system(cmd);
+}
 
 /// Removes the `\\?\` prefix Windows uses for long paths. R cannot open a
 /// file under such a path ("Invalid argument"), and the helper passes the
