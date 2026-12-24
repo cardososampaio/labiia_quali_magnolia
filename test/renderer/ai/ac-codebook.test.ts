@@ -233,6 +233,17 @@ describe('AC run files', () => {
     const run = acRunSpec(ai, 'r1', [])
     expect(run).toMatchObject({ id: 'r1', kind: 'ac', anonymize: true, ac: { mode: 'ai', multilabel: false, k: 3, batch: 20 } })
     expect(run.system).toContain(AC_CATEGORIES_SLOT)
-    expect(acRunSpec(spec, 'r2', categories).system).toContain('- K1, A: A.')
+    expect(acRunSpec({ ...spec, anonymize: false }, 'r2', categories).system).toContain('- K1, A: A.')
+  })
+
+  it('an anonymised run keeps the examples apart from the prompt and the codebook, in a file that is anonymised', () => {
+    const withExamples: AcCategory[] = [{ ...categories[0], examplesPos: ['Maria Silva mora aqui.'], examplesNeg: ['João saiu.'] }]
+    const { files } = acRunFiles(spec, units, withExamples)
+    expect(files.map((f) => f.path)).toEqual(['programa/unidades.jsonl', 'programa/livro-de-categorias.json', 'corpus/U.txt', 'programa/exemplos.json', 'corpus/E.txt'])
+    expect(files.filter((f) => /Maria|João/.test(f.text)).map((f) => f.path)).toEqual(['corpus/E.txt'])
+    expect(JSON.parse(files[3].text)).toEqual([{ unitId: 'U1', ref: 'K1', kind: 'pos' }, { unitId: 'U2', ref: 'K1', kind: 'neg' }])
+    const run = acRunSpec(spec, 'r3', withExamples)
+    expect(run.system).toContain(AC_CATEGORIES_SLOT)
+    expect(JSON.stringify(run)).not.toMatch(/Maria|João/)
   })
 })

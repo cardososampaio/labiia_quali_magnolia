@@ -45,8 +45,8 @@ jobs:
           npm run lint
           npx vitest run
 
-      - name: Core tests (QDPX, converters, codebooks, lexical results)
-        run: cargo test -p magnolia-core
+      - name: Rust tests (projects, converters, codebooks, analyses)
+        run: cargo test --workspace
 
       - name: Build the app
         run: npx tauri build --no-bundle

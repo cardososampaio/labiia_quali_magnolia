@@ -15,6 +15,7 @@ import { sentenceSpans } from './sentences'
 import { resolveTagCellScope, tagMembershipFromTags, type TagCellScope } from './survey-cell-scope'
 import { isWordBoundary, isWordEdge } from './words'
 import { deriveVideoTimeRange, transcriptTimeRange } from '../components/DocumentViewer/video-time-utils'
+import { analyticSources, systemCodesAskedFor, systemFamilies } from '../labiia/system-codes' // labiia_quali
 
 type TextCondition = Extract<CodeCondition, { type: 'text' }>
 
@@ -287,8 +288,10 @@ export function executeQuery(
 ): QueryResult[] {
   const results: QueryResult[] = []
 
+  // labiia_quali: a query sees cases and records only when it names them.
+  systemGuids = systemFamilies(codes)
   // Filter documents
-  let filteredSources = sources
+  let filteredSources = analyticSources(sources, codes, systemCodesAskedFor(query, codes))
   if (query.documentFilter.sourceGuids && query.documentFilter.sourceGuids.length > 0) {
     const guids = new Set(query.documentFilter.sourceGuids)
     filteredSources = filteredSources.filter((s) => guids.has(s.guid))
@@ -827,6 +830,16 @@ function flattenOr(cond: CodeCondition): CodeCondition[] {
   return [cond]
 }
 
+/** labiia_quali: the system codes of the project the running query reads. */
+let systemGuids: ReadonlyMap<string, unknown> = new Map()
+
+/** labiia_quali: "any code" is any code of the analysis, even in a query that names a case. */
+function hasAnalyticCode(codeGuids: Set<string>): boolean {
+  if (systemGuids.size === 0) return codeGuids.size > 0
+  for (const guid of codeGuids) if (!systemGuids.has(guid)) return true
+  return false
+}
+
 function evaluateCondition(
   condition: CodeCondition,
   codeGuids: Set<string>,
@@ -840,7 +853,7 @@ function evaluateCondition(
     case 'code':
       return codeGuids.has(condition.codeGuid)
     case 'any':
-      return codeGuids.size > 0
+      return hasAnalyticCode(codeGuids) // labiia_quali
     case 'text': {
       if (!selectionText || !condition.searchText) return false
       const hay = condition.caseSensitive ? selectionText : selectionText.toLowerCase()

@@ -3,6 +3,25 @@
 As novidades do Magnolia, em que o labiia_quali se baseia, estão em
 [CHANGELOG.md](CHANGELOG.md).
 
+## 0.5.1 (em preparação)
+
+### Novidades
+- **Agrupamento por codificação**, na aba Análises: aproxima documentos ou
+  códigos que foram codificados de modo parecido, em dendrograma ou mapa de
+  calor, com acesso às referências em comum e exportação em CSV e SVG.
+
+### Correções
+- **Anonimização na análise de conteúdo com IA:** os exemplos do livro de
+  códigos passam pela mesma troca de nomes dos documentos antes do envio.
+  Antes, iam com o texto original.
+- Nas análises léxicas por códigos, um emoji no documento não desloca mais os
+  trechos seguintes.
+- O filtro por uma característica **e** outra passa a valer nas análises
+  léxicas e nas análises com IA.
+- **Mesclar projetos:** um código movido para dentro de outro não some mais da
+  lista, código-pai e subcódigo novos não entram duplicados e o trecho de
+  vídeo mantém o seu tempo.
+
 ## 0.5.0
 
 ### Novidades

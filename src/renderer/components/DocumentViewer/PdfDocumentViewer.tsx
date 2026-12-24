@@ -35,6 +35,7 @@ import { draggedCodeGuids } from '../../utils/code-drag'
 import { drawnText } from '../../utils/pdf-text-map'
 import { moveCaret, type Caret } from '../../utils/text-caret'
 import { areaKey, describeArea, revealArea } from '../../utils/area-keys'
+import { analyticCodes } from '../../labiia/system-codes' // labiia_quali
 
 function buildCodeMap(codes: Code[]): Map<string, Code> {
   const m = new Map<string, Code>()
@@ -331,7 +332,7 @@ export function PdfDocumentViewer({ source, content, pane = 'primary', active = 
   })
 
   const codeMap = useMemo(() => buildCodeMap(codes), [codes])
-  const flatCodes = useMemo(() => flattenCodesWithDepth(codes), [codes])
+  const flatCodes = useMemo(() => flattenCodesWithDepth(analyticCodes(codes)), [codes]) // labiia_quali
   const hotkeyMap = useMemo(() => {
     const map = new Map<number, Code>()
     for (const { code } of flatCodes) {

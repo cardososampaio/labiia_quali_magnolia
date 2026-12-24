@@ -12,6 +12,7 @@ import { useMemoStore } from '../stores/memo-store'
 import { useRelationshipMapStore } from '../stores/relationship-map-store'
 import { memoPlacer, type MemoPlace } from '../utils/memo-places'
 import type { Memo, MemoEditInitData, MemosWindowData } from '../models/types'
+import { analyticCodes } from '../labiia/system-codes' // labiia_quali
 
 /** Send the Codebook window the current codes and their coded-segment
  *  counts (counted as the Codes pane counts them), opening it if it
@@ -24,7 +25,7 @@ export function sendCodebookData(renameGuid?: string): void {
     }
   }
   const initData: CodebookInitData = {
-    codes: useCodeStore.getState().codes,
+    codes: analyticCodes(useCodeStore.getState().codes), // labiia_quali
     codeCounts,
     renameGuid,
     theme: document.documentElement.getAttribute('data-theme') || ''

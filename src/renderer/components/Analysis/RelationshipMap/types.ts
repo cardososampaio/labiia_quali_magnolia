@@ -144,6 +144,7 @@ export const ANALYSIS_TOOL_COLORS: Record<string, string> = {
   'code-cooccurrences': '#30A830',
   'code-frequencies': '#10A8A0',
   'code-orders': '#1880D8',
+  'coding-clusters': '#4659A6', // labiia_quali
   'word-frequencies': '#6848E0',
   'word-combinations': '#C83C3C',
   'relationship-map': '#A830D0'

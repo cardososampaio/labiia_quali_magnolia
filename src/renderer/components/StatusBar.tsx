@@ -12,6 +12,7 @@ import type { Code } from '../models/types'
 import { Icon, faCheck, faPen } from './Icon'
 import { t } from '../i18n'
 import { useAiSaveNotice } from '../labiia/ai/ai-save-notice'
+import { analyticCodes } from '../labiia/system-codes' // labiia_quali
 
 function countCodes(codes: Code[]): number {
   return codes.reduce((n, code) => n + 1 + countCodes(code.children), 0)
@@ -21,7 +22,7 @@ export function StatusBar(): JSX.Element {
   const isDirty = useProjectStore((s) => s.isDirty)
   const hasFile = useProjectStore((s) => !!s.filePath)
   const sources = useDocumentStore((s) => s.sources.length)
-  const codes = useCodeStore((s) => countCodes(s.codes))
+  const codes = useCodeStore((s) => countCodes(analyticCodes(s.codes)))
   const filePath = useProjectStore((s) => s.filePath)
   const notice = useAiSaveNotice()
   const aiSkipped = notice.count > 0 && !!filePath && notice.filePath === filePath ? notice.count : 0

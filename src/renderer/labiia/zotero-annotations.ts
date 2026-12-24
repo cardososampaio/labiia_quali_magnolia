@@ -22,6 +22,7 @@ import { useQuoteStore } from '../stores/quote-store'
 import type { Code } from '../models/types'
 import { getAll, type ZoteroGet, type ZoteroItem } from '../utils/zotero'
 import { beginCodeIntent, endCodeIntent } from './code-history-model'
+import { analyticCodes } from './system-codes'
 
 export interface ZoteroAnnotation {
   key: string
@@ -153,7 +154,7 @@ const sameName = (a: string, b: string) => a.replace(/\s+/g, ' ').trim().toLocal
 /** The code for a comment, under the parent code, made the first time. */
 function commentCode(comment: string, color: string, labels: AnnotationLabels): string {
   const store = useCodeStore.getState()
-  let parent: Code | undefined = store.codes.find((c) => sameName(c.name, labels.parentCode))
+  let parent: Code | undefined = analyticCodes(store.codes).find((c) => sameName(c.name, labels.parentCode))
   const parentGuid = parent?.guid ?? store.addCode(labels.parentCode, '#7a7a7a')
   parent = useCodeStore.getState().findCode(parentGuid)
   const found = parent?.children.find((c) => sameName(c.name, comment))

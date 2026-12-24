@@ -19,6 +19,7 @@ import { buildCellText } from '../survey/cell-text'
 import { textForSelection } from '../query-engine'
 import { codeColourPresetsFor } from '../code-colours'
 import { usePreferencesStore } from '../../stores/preferences-store'
+import { analyticCodes, isSystemCode } from '../../labiia/system-codes' // labiia_quali
 
 /** A passage a chat has shown the AI (cited as [P12]). */
 export interface PassageRef {
@@ -121,6 +122,7 @@ function findDocument(refs: ChatRefs, ref: unknown): TextSource | null {
 
 function findCode(refs: ChatRefs, ref: unknown): Code | null {
   const guid = refs.codes[norm(ref)]
+  if (guid && isSystemCode(guid, useCodeStore.getState().codes)) return null // labiia_quali
   return (guid && useCodeStore.getState().findCode(guid)) || null
 }
 
@@ -241,7 +243,7 @@ function listDocuments(refs: ChatRefs): ToolOutcome {
 function listCodes(refs: ChatRefs): ToolOutcome {
   const counts = new Map<string, number>()
   for (const s of sources()) for (const sel of s.selections) for (const c of sel.codings) counts.set(c.codeGuid, (counts.get(c.codeGuid) ?? 0) + 1)
-  const rows = flattenCodesWithDepth(useCodeStore.getState().codes)
+  const rows = flattenCodesWithDepth(analyticCodes(useCodeStore.getState().codes))
   const lines = rows.map(({ code, depth }) => {
     const ref = refFor(refs.codes, 'C', code.guid)
     const desc = code.description?.trim() ? ` — ${code.description.trim().replace(/\s+/g, ' ').slice(0, 300)}` : ''

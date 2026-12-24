@@ -1,0 +1,97 @@
+//! The state labiia_quali adds to a project (`labiia-projeto/`): it survives
+//! saving and reopening, and a version that would lose it opens the project
+//! read-only.
+mod common;
+
+use magnolia_core::qdpx::format::FORMAT;
+use magnolia_core::qdpx::{reader::read_qdpx, writer::{WriteOptions, write_qdpx}};
+use serde_json::{Map, Value, json};
+use std::io::Read;
+use std::path::Path;
+
+const CASES: &str = "1AB11A00-CA5E-4000-8000-000000000001";
+const ANA: &str = "50000000-0000-0000-0000-000000000001";
+
+fn entry(path: &Path, name: &str) -> Option<Value> {
+    let mut zip = zip::ZipArchive::new(std::fs::File::open(path).unwrap()).unwrap();
+    let mut out = Vec::new();
+    zip.by_name(name).ok()?.read_to_end(&mut out).unwrap();
+    serde_json::from_slice(&out).ok()
+}
+
+fn project(state: Value) -> Value {
+    json!({
+        "name": "Estado", "origin": "labiia_quali", "users": [], "sources": [], "sets": [], "notes": [],
+        "codes": [{ "guid": CASES, "name": "Casos", "isCodable": false, "children": [
+            { "guid": ANA, "name": "Ana", "isCodable": true, "color": "#112233", "children": [] }
+        ] }],
+        "labiiaState": state
+    })
+}
+
+fn save(state: Value) -> (tempfile::TempDir, std::path::PathBuf) {
+    let d = tempfile::tempdir().unwrap();
+    let path = d.path().join("estado.qdpx");
+    write_qdpx(&path, &mut project(state), &Map::new(), &WriteOptions { app_version: "0.5.1", ..Default::default() }).unwrap();
+    (d, path)
+}
+
+fn full() -> Value {
+    json!({
+        "format": 1,
+        "cases": { ANA: { "codeGuid": ANA, "role": "participant", "aliases": ["Ana", "ANÁ"], "wholeSourceGuids": [] } },
+        "attributeMeta": { "C1": { "cardinality": "one", "description": "idade em anos" } },
+        "recordTypes": [{ "guid": "T1", "name": "Política", "codeGuid": "R1", "fields": [] }],
+        "records": [{ "guid": "F1", "typeGuid": "T1", "values": {}, "evidence": [], "createdAt": "2026-12-23T00:00:00Z", "origin": "manual" }],
+        "linkTypes": [{ "guid": "L", "key": "causes", "direction": "directed" }],
+        "links": [{ "guid": "K", "typeGuid": "L", "from": { "kind": "code", "guid": ANA }, "to": { "kind": "code", "guid": CASES }, "createdAt": "2026-12-23T00:00:00Z" }],
+        "redaction": { "sensitiveCodeGuids": [ANA], "terms": [{ "text": "Recife", "replacement": "Cidade A" }] },
+        "events": [{ "id": "e", "at": "2026-12-23T00:00:00Z", "user": "Bia", "scope": "case", "action": "created", "origin": "edit" }],
+        "defaults": { "corpusLanguage": "es" },
+        "tables": { "S1": { "lexicalUnit": "row" } }
+    })
+}
+
+#[test]
+fn every_part_survives_saving_and_reopening() {
+    let (_d, path) = save(full());
+    let back = read_qdpx(&path, None).unwrap();
+    assert_eq!(back["labiiaState"], full());
+    // The codes the state points at keep their guids, and the root stays uncodable.
+    assert_eq!(back["codes"][0]["guid"], CASES);
+    assert_eq!(back["codes"][0]["isCodable"], false);
+    assert_eq!(back["codes"][0]["children"][0]["guid"], ANA);
+    // The program that wrote it can go on editing it.
+    assert!(back.get("newerFormat").is_none());
+    assert_eq!(entry(&path, "labiia-projeto/formato.json").unwrap()["format"], 1);
+}
+
+#[test]
+fn a_project_with_nothing_of_it_is_saved_as_before() {
+    for state in [Value::Null, json!({}), json!({ "format": 1, "cases": {}, "records": [], "redaction": { "sensitiveCodeGuids": [], "terms": [] }, "events": [], "defaults": {} })] {
+        let (_d, path) = save(state);
+        let zip = zip::ZipArchive::new(std::fs::File::open(&path).unwrap()).unwrap();
+        assert!(!zip.file_names().any(|n| n.unwrap().starts_with("labiia-projeto/")));
+        assert_eq!(entry(&path, "magnolia-format.json").unwrap()["format"], FORMAT);
+        assert!(read_qdpx(&path, None).unwrap().get("labiiaState").is_none());
+    }
+}
+
+/// Versions before 0.5.1 drop `labiia-projeto/` when they save. They compare
+/// only the number in `format` with theirs, 1.
+#[test]
+fn older_versions_are_kept_from_saving_over_researchers_work_and_from_nothing_else() {
+    for part in ["cases", "attributeMeta", "recordTypes", "records", "links", "redaction"] {
+        let (_d, path) = save(json!({ part: full()[part] }));
+        let format = entry(&path, "magnolia-format.json").unwrap();
+        assert!(format["format"].as_u64().unwrap() > FORMAT, "{part}");
+        assert_eq!(format["savedBy"], "labiia_quali 0.5.1");
+        // Saving again over it, by this version, works.
+        write_qdpx(&path, &mut project(full()), &Map::new(), &WriteOptions { app_version: "0.5.1", ..Default::default() }).unwrap();
+    }
+    for part in ["events", "defaults", "tables", "linkTypes"] {
+        let (_d, path) = save(json!({ part: full()[part] }));
+        assert_eq!(entry(&path, "magnolia-format.json").unwrap()["format"], FORMAT, "{part}");
+        assert_eq!(read_qdpx(&path, None).unwrap()["labiiaState"][part], full()[part]);
+    }
+}

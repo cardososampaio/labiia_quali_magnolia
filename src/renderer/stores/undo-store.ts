@@ -6,6 +6,7 @@ import { useQueryStore } from './query-store'
 import { useQuoteStore } from './quote-store'
 import { useAiStore, type AiProposal } from './ai-store'
 import { useProjectStore } from './project-store'
+import { restoreLabiia, snapshotLabiia, useLabiiaState, type LabiiaSnapshot } from '../labiia/state/store' // labiia_quali
 
 type StateOf<S extends { getState: () => unknown }> = ReturnType<S['getState']>
 
@@ -24,6 +25,8 @@ interface Snapshot {
   // proposal back to review. Only the decisions: a proposal arriving from
   // an AI app isn't an Undo step (Undo never takes away one not yet seen).
   ai: { decisions: string; proposals: AiProposal[]; createdCodes: Record<string, string> }
+  /** labiia_quali: cases, records and the rest of its state, without the history. */
+  labiia: LabiiaSnapshot
 }
 
 /** What's been decided, as a value that changes only when a decision does. */
@@ -85,7 +88,8 @@ function takeSnapshot(): Snapshot {
     ai: (() => {
       const ai = useAiStore.getState()
       return { decisions: decisionsOf(ai.proposals), proposals: ai.proposals, createdCodes: ai.createdCodes }
-    })()
+    })(),
+    labiia: snapshotLabiia() // labiia_quali
   }
 }
 
@@ -95,6 +99,7 @@ function restoreSnapshot(snapshot: Snapshot): void {
   useTagStore.setState(snapshot.tag)
   useQueryStore.setState(snapshot.query)
   if (snapshot.quote) useQuoteStore.setState(snapshot.quote)
+  if (snapshot.labiia) restoreLabiia(snapshot.labiia, useUndoStore.getState()._labiiaRestoring) // labiia_quali
   // The decisions as they were; proposals that have arrived since stay.
   if (snapshot.ai) {
     const was = new Map(snapshot.ai.proposals.map((p) => [p.id, p]))
@@ -222,7 +227,8 @@ function snapshotValues(s: Snapshot): unknown[] {
     s.tag.tags, s.tag.categories,
     s.query.savedQueries, s.query.currentQuery, s.query.isActive,
     s.quote.quotes,
-    s.ai.decisions, s.ai.createdCodes
+    s.ai.decisions, s.ai.createdCodes,
+    s.labiia.data, s.labiia.inEffect // labiia_quali
   ]
 }
 
@@ -265,3 +271,4 @@ useTagStore.subscribe(onStoreChange)
 useQueryStore.subscribe(onStoreChange)
 useQuoteStore.subscribe(onStoreChange)
 useAiStore.subscribe(onStoreChange)
+useLabiiaState.subscribe(onStoreChange) // labiia_quali

@@ -86,6 +86,7 @@ import { digitKey } from '../../utils/keys'
 import { draggedCodeGuids, isCodeDrag } from '../../utils/code-drag'
 import { gridCell, useGridKeyboard } from '../../utils/use-grid-keyboard'
 import { keyActivate } from '../../utils/key-activate'
+import { analyticCodes } from '../../labiia/system-codes' // labiia_quali
 
 interface Props {
   source: TextSource
@@ -2186,14 +2187,14 @@ export function SurveyViewer({ source }: Props) {
         walk(c.children, depth + 1)
       }
     }
-    walk(codes, 0)
+    walk(analyticCodes(codes), 0) // labiia_quali
     return out
   }, [codes])
   const hotkeyCodes = useMemo(
     () => flatCodes.filter((c) => c.code.hotkey !== undefined).sort((a, b) => (a.code.hotkey ?? 0) - (b.code.hotkey ?? 0)),
     [flatCodes]
   )
-  const findCode = useCallback((guid: string) => flatCodes.find((f) => f.code.guid === guid)?.code, [flatCodes])
+  const findCode = useCodeStore((s) => s.findCode) // labiia_quali: every code, for the brackets
 
   const addSelection = useDocumentStore((s) => s.addSelection)
   const addCodingToSelection = useDocumentStore((s) => s.addCodingToSelection)

@@ -21,6 +21,7 @@
  */
 import { create } from 'zustand'
 import type { Code } from '../models/types'
+import { analyticCodes } from './system-codes'
 
 export const HISTORY_FIELD = 'labiiaCodeHistory'
 
@@ -83,6 +84,9 @@ export interface CodeHistory {
   version: 1
   enabled: boolean
   entries: HistoryEntry[]
+  /** Entries of a kind a later version records: not shown, but written back,
+   *  since a history never loses entries. */
+  later?: HistoryEntry[]
 }
 
 export function emptyHistory(): CodeHistory {
@@ -97,15 +101,16 @@ export function normalizeHistory(v: unknown): CodeHistory {
   if (!v || typeof v !== 'object') return emptyHistory()
   const raw = v as Record<string, unknown>
   const entries: HistoryEntry[] = []
+  const later: HistoryEntry[] = []
   if (Array.isArray(raw.entries)) {
     for (const e of raw.entries) {
       if (!e || typeof e !== 'object') continue
       const x = e as Record<string, unknown>
-      if (!isStr(x.id) || !isStr(x.at) || !HISTORY_ACTIONS.includes(x.action as HistoryAction)) continue
-      entries.push({ ...(x as unknown as HistoryEntry), user: isStr(x.user) ? x.user : '', origin: (isStr(x.origin) ? x.origin : 'edit') as HistoryOrigin })
+      if (!isStr(x.id) || !isStr(x.at) || !isStr(x.action)) continue
+      ;(HISTORY_ACTIONS.includes(x.action as HistoryAction) ? entries : later).push({ ...(x as unknown as HistoryEntry), user: isStr(x.user) ? x.user : '', origin: (isStr(x.origin) ? x.origin : 'edit') as HistoryOrigin })
     }
   }
-  return { version: 1, enabled: raw.enabled !== false, entries }
+  return { version: 1, enabled: raw.enabled !== false, entries, ...(later.length && { later }) }
 }
 
 export const PATH_SEPARATOR = ' › '
@@ -237,10 +242,12 @@ export function withHistory<T extends { project?: any; userName?: string }>(data
   let history = historyFor(data.project)
   if (history.enabled && history.entries.length === 0) {
     const codes: Code[] = Array.isArray(data.project.codes) ? data.project.codes : []
-    history = { ...history, entries: [startEntry(codes, (data.userName ?? '').trim(), new Date().toISOString())] }
+    history = { ...history, entries: [startEntry(analyticCodes(codes), (data.userName ?? '').trim(), new Date().toISOString())] }
     useHistoryState.setState({ owner: key, history })
   }
-  return { ...data, project: { ...data.project, [HISTORY_FIELD]: history } }
+  const { later, ...saved } = history
+  if (later) saved.entries = [...saved.entries, ...later].sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0))
+  return { ...data, project: { ...data.project, [HISTORY_FIELD]: saved } }
 }
 
 // ── Why the next change to the codes happens ──────────────────────────

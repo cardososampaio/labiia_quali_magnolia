@@ -72,11 +72,11 @@ function acSpec(over: Partial<AcSpec> = {}): AcSpec {
 }
 
 /** Fills the analysis folder as the program does when the run starts. */
-function prepare(spec: AcSpec, units: Paragraph[], id = 'ac1'): RunSpec {
-  const { files: runFiles, manifest } = acRunFiles(spec, units, CATEGORIES, { g1: 'Entrevista Ana.docx', g2: 'Relatório.pdf' })
+function prepare(spec: AcSpec, units: Paragraph[], id = 'ac1', categories = CATEGORIES): RunSpec {
+  const { files: runFiles, manifest } = acRunFiles(spec, units, categories, { g1: 'Entrevista Ana.docx', g2: 'Relatório.pdf' })
   for (const f of runFiles) files.set(f.path, f.text)
   files.set('labiia-manifesto.json', JSON.stringify({ ...manifest, projectId: 'p1', id, kind: 'ac' }))
-  return acRunSpec(spec, id, CATEGORIES) as unknown as RunSpec
+  return acRunSpec(spec, id, categories) as unknown as RunSpec
 }
 
 beforeEach(() => {
@@ -114,9 +114,12 @@ beforeEach(() => {
         return {}
       case 'ai.anonymize': {
         const names: { texto: string }[] = params.nomes
-        let text = files.get('corpus/U.txt')!
-        names.forEach((n, i) => (text = text.split(n.texto).join(`[PESSOA_${i + 1}]`)))
-        files.set('corpus-anonimizado/U.txt', text)
+        // As the program: every file of the corpus, with the same names.
+        for (const [path, original] of [...files].filter(([p]) => p.startsWith('corpus/'))) {
+          let text = original
+          names.forEach((n, i) => (text = text.split(n.texto).join(`[PESSOA_${i + 1}]`)))
+          files.set(path.replace('corpus/', 'corpus-anonimizado/'), text)
+        }
         return { trocas: names.length }
       }
       default:
@@ -499,6 +502,56 @@ describe('content analysis run', () => {
     expect(plain).toContain('- "Bruno Lima foi à escola"')
     // The AI mode's examples come from the anonymised sample and stay.
     expect(codebookMd(withExamples, 'ai', true)).toContain('Exemplos positivos')
+  })
+
+  // The examples are passages of the documents: with anonymisation on, no
+  // original name may leave the computer inside them.
+  describe('examples of the project codebook in an anonymized run', () => {
+    const withExamples: AcCategory[] = CATEGORIES.map((c, i) =>
+      i === 0 ? { ...c, examplesPos: ['Bruno Lima foi ao posto de saúde'], examplesNeg: ['Dona Clara fechou a escola'] } : c
+    )
+    const units = [para(1, 'Ana Souza mora perto do posto')]
+    const classify = (r: Req[]): Req[] => r.filter((q) => q.sessionId.includes('lote'))
+    const reply = (req: Req, ids: string[]): ModelReply => (req.sessionId.includes('-anonimizar') ? namesIn(req) : answer(ids.map((id) => [id, ['K1']])))
+
+    it('go out with the names replaced, though only the examples hold them', async () => {
+      const spec = prepare(acSpec({ anonymize: true }), units, 'ac1', withExamples)
+      expect(JSON.stringify(spec)).not.toContain('Bruno Lima')
+      expect(files.get('programa/livro-de-categorias.json')).not.toContain('Bruno Lima')
+      const requests = respond(reply)
+      const result = await classifyRun(spec, hooks())
+      expect([result.status, result.error]).toEqual(['done', undefined])
+      expect(classify(requests)).toHaveLength(3)
+      for (const r of classify(requests)) {
+        expect(r.system).toMatch(/Exemplos positivos:\n {4}- "\[PESSOA_\d\] foi ao posto de saúde"/)
+        expect(r.system).toMatch(/Exemplos negativos:\n {4}- "\[PESSOA_\d\] fechou a escola"/)
+        expect(r.system).not.toMatch(/Bruno Lima|Dona Clara|Ana Souza|\{\{/)
+      }
+    })
+
+    it('stay out when their anonymized copy is missing', async () => {
+      const spec = prepare(acSpec({ anonymize: true }), units, 'ac1', withExamples)
+      files.delete('corpus/E.txt')
+      const requests = respond(reply)
+      expect((await classifyRun(spec, hooks())).status).toBe('done')
+      for (const r of classify(requests)) {
+        expect(r.system).toContain('- K1, Saúde: fala de saúde')
+        expect(r.system).not.toMatch(/Exemplos|Bruno Lima|\{\{/)
+      }
+    })
+
+    it('stay out of a run started when the prompt still carried them as they are', async () => {
+      const spec = prepare(acSpec({ anonymize: true }), units)
+      const old = acRunSpec(acSpec({ anonymize: false }), 'ac1', withExamples)
+      expect(old.system).toContain('Bruno Lima')
+      const requests = respond(reply)
+      const result = await classifyRun({ ...spec, system: old.system, ac: old.ac } as RunSpec, hooks())
+      expect(result.status).toBe('done')
+      for (const r of classify(requests)) {
+        expect(r.system).toContain('- K1, Saúde: fala de saúde')
+        expect(r.system).not.toMatch(/Exemplos|Bruno Lima|Dona Clara/)
+      }
+    })
   })
 
   it('a corpus split into several chunks ends with names from every chunk replaced', async () => {

@@ -18,6 +18,7 @@ import { exportPdfWithHeader, buildPdfDocument, escHtml } from '../../utils/pdf-
 import { useTranslation } from 'react-i18next'
 import { draggedCodeGuids } from '../../utils/code-drag'
 import { useResultsMapStore, useQueryResultsReveal } from '../../app/results-map'
+import { isSystemCode } from '../../labiia/system-codes' // labiia_quali
 
 interface Props {
   onSaveQuery?: () => void
@@ -82,6 +83,7 @@ export function QueryResultViewer({ onSaveQuery, onEditQuery, queryName, onCodeA
 
   // Wrap findCode to return just name+color
   const findCodeInfo = useCallback((guid: string) => {
+    if (isSystemCode(guid, useCodeStore.getState().codes)) return undefined // labiia_quali
     const c = codeFindCode(guid)
     return c ? { name: c.name, color: c.color } : undefined
   }, [codeFindCode])

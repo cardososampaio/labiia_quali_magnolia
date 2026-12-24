@@ -32,6 +32,7 @@ import { t, formatDateTime } from '../../i18n'
 import { digitKey } from '../../utils/keys'
 import { flattenCodesWithDepth } from '../../utils/code-tree'
 import { draggedCodeGuids } from '../../utils/code-drag'
+import { analyticCodes } from '../../labiia/system-codes' // labiia_quali
 
 interface Props {
   sourceGuid: string
@@ -227,7 +228,7 @@ export function TranscriptEditor({
     skipRestore: !!externalHighlight
   })
 
-  const flatCodes = useMemo(() => flattenCodesWithDepth(codes), [codes])
+  const flatCodes = useMemo(() => flattenCodesWithDepth(analyticCodes(codes)), [codes]) // labiia_quali
   const hotkeyMap = useMemo(() => {
     const map = new Map<number, Code>()
     for (const { code } of flatCodes) {

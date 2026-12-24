@@ -93,6 +93,8 @@ export interface Project {
   tabState?: PersistedTabState
   /** labiia_quali: the project's id and index of AI analyses (labiia-ia/ in the .qdpx). */
   labiiaAi?: import('../labiia/ai/ai-project-state').LabiiaAi
+  /** labiia_quali: cases, records, relations and the project's history (labiia-projeto/ in the .qdpx). */
+  labiiaState?: import('../labiia/state/model').LabiiaState
 }
 
 /** Persisted Document Viewer tab state. Lives in `magnolia-tabs.json`
@@ -650,6 +652,8 @@ export interface ImportItem { name: string; stage: ImportStage; error?: string }
 export interface ImportState { items: ImportItem[]; finished: boolean }
 
 export interface MagnoliaAPI {
+  /** labiia_quali: coding-profile analysis in the native backend. */
+  clusterCodingProfiles: (request: import('../labiia/clustering/model').ClusterRequest) => Promise<import('../labiia/clustering/model').ClusterResult>
   /** labiia_quali's lexical analyses (src/renderer/labiia/lexical-bridge.ts). */
   lexical: import('./lexical-api').LexicalApi
   ai: import('../labiia/ai/ai-bridge').AiApi // labiia_quali: automatic AI analyses (src/renderer/labiia/ai/ai-bridge.ts)
@@ -1164,6 +1168,7 @@ export type AnalysisToolType =
   | 'intercoder-agreement'
   | 'results-in-documents'
   | 'code-frequencies'
+  | 'coding-clusters' // labiia_quali
   | 'code-orders'
   | 'word-frequencies'
   | 'word-combinations'
@@ -1202,6 +1207,8 @@ export interface AnalysisInitData {
   sourceSelections: Record<string, PlainTextSelection[]>
   /** Tag member source guids */
   tagMembers: Record<string, string[]>
+  /** labiia_quali: cases, and characteristics given to them. */
+  labiia?: import('../labiia/system-codes/analysis-data').LabiiaAnalysisData
   /** PDFs and images whose page sizes have been read (source guid →
    *  page key 'p1'… → width / height in points or pixels), for measuring
    *  box codings by area. A document missing here has its size estimated

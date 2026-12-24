@@ -32,6 +32,7 @@ import { digitKey } from '../../utils/keys'
 import { flattenCodesWithDepth } from '../../utils/code-tree'
 import { draggedCodeGuids } from '../../utils/code-drag'
 import { useAiReviewStore } from '../../stores/ai-review-store'
+import { analyticCodes } from '../../labiia/system-codes' // labiia_quali
 
 /** After a long jump, how many frames the target must stay put, and how
  *  long to keep re-centring it at most. */
@@ -244,7 +245,7 @@ export function TextDocumentPane({ source, content, sourceType, pane, active, on
     skipRestore: active && !!scrollTarget
   })
 
-  const flatCodes = useMemo(() => flattenCodesWithDepth(codes), [codes])
+  const flatCodes = useMemo(() => flattenCodesWithDepth(analyticCodes(codes)), [codes]) // labiia_quali
 
   // Build hotkey map: number -> code
   const hotkeyMap = useMemo(() => {

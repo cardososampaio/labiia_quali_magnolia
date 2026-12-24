@@ -9,7 +9,7 @@ use super::archive_write::AtomicZip;
 use super::checkout::{
     EDITOR_ENTRY, LOCK_ENTRY, PROJECT_ID_ENTRY, lock_entry_bytes, parse_lock_entry, parse_project_id,
 };
-use super::format::{FORMAT_ENTRY, format_entry, newer_format_at};
+use super::format::{FORMAT_ENTRY, format_entry_of, newer_format_at};
 use super::serializer::{audio_extension_for, representation_guid_for, serialize_project};
 use super::transcript_refi::build_transcript;
 use crate::binary_store::{BinaryStore, MediaSource};
@@ -384,6 +384,8 @@ pub fn write_qdpx(
     super::labiia_lexical::write_preparation(project, &mut zip)?;
     // labiia_quali: the history of the codes.
     super::labiia_code_history::write_code_history(project, &mut zip)?;
+    // labiia_quali: cases, records, relations and the rest of `labiia-projeto/`.
+    super::labiia_state::write_state(project, &mut zip)?;
     // labiia_quali: the AI analyses, with their working files; what did not fit is kept for the program to report.
     let ai_skipped = match project.get(super::labiia_ai::FIELD).filter(|v| v.is_object()) {
         Some(ai) => super::labiia_ai::pack(ai, &mut zip, opts.carry_forward_from.unwrap_or(path))?.skipped,
@@ -650,7 +652,8 @@ pub fn write_qdpx(
     // The format this save is in (see format.rs).
     zip.add(
         FORMAT_ENTRY,
-        format_entry(opts.app_version).to_string().as_bytes(),
+        // labiia_quali: read-only in versions that would lose what it holds.
+        format_entry_of(project, opts.app_version).to_string().as_bytes(),
     )?;
 
     // Who last saved this project, written fresh on every save.

@@ -21,11 +21,11 @@ import { t } from '../../i18n'
 import type { AnalysisInitData } from '../../models/types'
 import { useProjectStore } from '../../stores/project-store'
 import { buildAnalysisInitData } from '../../utils/build-analysis-init-data'
-import { codebookFromProject } from './ac-codebook'
+import { codebookFromProject, type AcCategory } from './ac-codebook'
 import { packChunks } from '../../../helper/ai/anonymize-text'
 import { anonymizeBudget } from '../../../helper/ai/budget'
 import { analysisLanguage } from './analysis-language'
-import { acRunFiles, acRunSpec, sentText, type AcSpec } from './ac-run'
+import { acRunFiles, acRunSpec, exampleUnits, examplesAreAnonymized, sentText, type AcSpec } from './ac-run'
 import { AC_BATCH, estimateAc, paragraphUnits, type Paragraph } from './ac-units'
 import { atrBlocks, blocksFile } from './atr-blocks'
 import { buildAtrCorpus, corpusFiles, runFiles } from './atr-corpus'
@@ -191,15 +191,14 @@ const AC_INDUCTION_CALLS = 10
  *   cuts them (whole units, `packChunks`, `anonymizeBudget`).
  * The pilot and induction counts are approximate, like the rest of the estimate.
  */
-export function acExtraCalls(spec: Pick<AcSpec, 'mode' | 'anonymize' | 'main'>, units: Paragraph[]): { pilot: number; induction: boolean; anonymize: number } {
+export function acExtraCalls(spec: Pick<AcSpec, 'mode' | 'anonymize' | 'main'>, units: Paragraph[], categories: AcCategory[] = []): { pilot: number; induction: boolean; anonymize: number } {
   const pilotUnits = Math.min(AC_PILOT, units.length)
   const pilotWhole = Math.min(pilotUnits, units.filter((u) => u.whole).length)
   const pilot = spec.mode === 'ai' && pilotUnits > 0 ? Math.ceil((pilotUnits - pilotWhole) / AC_BATCH) + pilotWhole : 0
+  const chunksOf = (texts: { unitId: string; text: string }[]): number =>
+    packChunks(texts.map((u) => `[${u.unitId}]\n${u.text}`), anonymizeBudget(spec.main)).length
   const anonymize = spec.anonymize
-    ? packChunks(
-        units.map((u) => `[${u.unitId}]\n${sentText(u).text}`),
-        anonymizeBudget(spec.main)
-      ).length
+    ? chunksOf(units.map((u) => ({ unitId: u.unitId, text: sentText(u).text }))) + (examplesAreAnonymized(spec) ? chunksOf(exampleUnits(categories)) : 0)
     : 0
   return { pilot, induction: spec.mode === 'ai' && units.length > 0, anonymize }
 }
@@ -250,7 +249,7 @@ function prepare(kind: 'atr' | 'ac', spec: AnalysisSpec, data: AnalysisInitData,
   if (units.length === 0) throw new StartRunError(BLOCKER_KEYS.emptyCorpus)
   const names = Object.fromEntries(data.sources.map((s) => [s.guid, s.name]))
   const built = acRunFiles(ac, units, categories, names)
-  const extra = acExtraCalls(ac, units)
+  const extra = acExtraCalls(ac, units, categories)
   const estimatedCalls = estimateAc(units).calls + extra.pilot + extra.anonymize + (extra.induction ? AC_INDUCTION_CALLS : 0)
   return { runSpec: { ...acRunSpec(ac, id, categories, language), estimatedCalls }, manifest: built.manifest, files: runFiles(built.files) }
 }

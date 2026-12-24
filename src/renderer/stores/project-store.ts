@@ -4,6 +4,7 @@ import { generateGuid } from '../utils/guid'
 import { makeHmrSafe } from './hmr-preserve'
 import { usePreferencesStore } from './preferences-store'
 import { t } from '../i18n'
+import { loadLabiiaState } from '../labiia/state/store' // labiia_quali
 
 /** Strip directory and .qdpx extension from a file path. */
 function deriveNameFromPath(filePath: string): string {
@@ -57,6 +58,8 @@ interface ProjectState {
     modifiedDateTime?: string
     filePath?: string
     savedAnalyses?: SavedAnalysis[]
+    /** labiia_quali: none for a new project. */
+    labiiaState?: unknown
   }) => void
   setFilePath: (path: string) => void
   markDirty: () => void
@@ -142,6 +145,7 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
   createNewProject: () => {
     const userGuid = generateGuid()
     projectOpened(null)
+    loadLabiiaState(undefined) // labiia_quali
     set({
       name: 'Untitled Project',
       origin: `labiia_quali ${__APP_VERSION__}`, // labiia_quali: the program that wrote the project
@@ -163,6 +167,7 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
 
   loadProject: (data) => {
     projectOpened(data.filePath ?? null)
+    loadLabiiaState(data.labiiaState) // labiia_quali
     set({
       name: data.name && data.name.trim() ? data.name : (data.filePath ? deriveNameFromPath(data.filePath) : t('project.untitled')),
       origin: data.origin,

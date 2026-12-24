@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { documentVariables, parseTagDate, variablePart } from '../../src/renderer/components/Lexical/lexical-units'
+import { codeUnits, documentVariables, parseTagDate, variablePart } from '../../src/renderer/components/Lexical/lexical-units'
 import type { AnalysisInitData } from '../../src/renderer/models/types'
 
 // Tags and folders become IRaMuTeQ variables (*variable_value) and a date tag
@@ -34,6 +34,24 @@ describe('document variables', () => {
       variables: ['*caracteristica_gestor', '*datadaentrevista_15032024', '*genero_feminino', '*pasta_rodada1'],
       date: '2024-03-15'
     })
+  })
+})
+
+// Selections count code points, so an emoji (two UTF-16 units) before a
+// passage must not shift what the analyses read.
+describe('passages after an emoji (Codes source)', () => {
+  it('are read whole, in documents and in survey answers', () => {
+    const data = {
+      sources: [{ guid: 'd', name: 'Conversa.txt', sourceType: 'text' }, { guid: 's', name: 'Q.csv', sourceType: 'survey' }],
+      codes: [{ guid: 'c', name: 'Saúde', isCodable: true }],
+      sourceContents: { d: '😀😀 o posto fechou' },
+      surveyCodableCells: { s: [{ respondentId: 'r', questionId: 'q', text: '👍 falta médico' }] },
+      sourceSelections: {
+        d: [{ guid: '1', startPosition: 3, endPosition: 10, codings: [{ codeGuid: 'c' }] }],
+        s: [{ guid: '2', startPosition: 2, endPosition: 7, codings: [{ codeGuid: 'c' }], surveyCell: { respondentId: 'r', questionId: 'q' } }]
+      }
+    } as unknown as AnalysisInitData
+    expect(codeUnits(data, ['d', 's'], ['c'], true).units[0].parts).toEqual(['o posto', 'falta'])
   })
 })
 

@@ -8,6 +8,7 @@ import { makeHmrSafe } from './hmr-preserve'
 import { beginCodeIntent, endCodeIntent, mergeIntent } from '../labiia/code-history-model'
 import { noteBulkReset } from './empty-save-guard'
 import { flattenCodes } from '../utils/code-tree'
+import { codesDeleted, codesMerged } from '../labiia/attributes/code-references' // labiia_quali
 
 interface CodeState {
   codes: Code[]
@@ -121,7 +122,9 @@ export const useCodeStore = create<CodeState>((set, get) => ({
   },
 
   removeCode: (guid) => {
+    const before = get().codes // labiia_quali
     set((state) => ({ codes: removeFromTree(state.codes, guid) }))
+    codesDeleted(flattenCodes([findInTree(before, guid)].filter((c): c is Code => !!c)).map((c) => c.guid), before) // labiia_quali
     useProjectStore.getState().markDirty()
   },
 
@@ -245,6 +248,7 @@ export const useCodeStore = create<CodeState>((set, get) => ({
         }))
       }
     })
+    codesMerged(recoded, targetGuid) // labiia_quali
     } finally { endCodeIntent() }
     useProjectStore.getState().markDirty()
   },

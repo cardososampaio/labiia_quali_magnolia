@@ -31,6 +31,7 @@ import {
   startEntry,
   useHistoryState
 } from './code-history-model'
+import { analyticCodes } from './system-codes'
 
 function currentUser(): string {
   return usePreferencesStore.getState().userName.trim()
@@ -58,7 +59,9 @@ export function installCodeHistory(): void {
     if (state.codes === prev.codes) return
     const intents = currentIntents()
     if (intents.some((i) => i.kind === 'load')) return
-    const changes = diffCodeTrees(prev.codes, state.codes)
+    // Cases and records have the project's history (labiia/state), not this one.
+    const before = analyticCodes(prev.codes)
+    const changes = diffCodeTrees(before, analyticCodes(state.codes))
     if (changes.length === 0) return
     const history = ownHistory()
     if (!history.enabled) return
@@ -69,7 +72,7 @@ export function installCodeHistory(): void {
     const sources = useDocumentStore.getState().sources as never[]
     const entries: HistoryEntry[] = [...history.entries]
     // The history starts with the codes the project had before its first recorded change.
-    if (entries.length === 0) entries.push(startEntry(prev.codes, user, at))
+    if (entries.length === 0) entries.push(startEntry(before, user, at))
     entries.push(...changesToEntries(changes, { user, at, intents, undoing, passagesOf: (g) => countPassages(sources, [g]) }))
     saveHistory({ ...history, entries })
   })
@@ -109,7 +112,7 @@ export function setHistoryEnabled(enabled: boolean): void {
   const at = new Date().toISOString()
   const user = currentUser()
   const entries = [...history.entries]
-  const codes = useCodeStore.getState().codes
+  const codes = analyticCodes(useCodeStore.getState().codes)
   if (enabled) {
     entries.push(startEntry(codes, user, at, entries.length === 0 ? 'start' : 'resumed'))
   } else {

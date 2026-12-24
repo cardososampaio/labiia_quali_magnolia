@@ -16,6 +16,8 @@ import { ExportMenuButton, type ExportMenuItem } from './DocumentToolbar'
 import { Icon, faPlus } from '../Icon'
 import { useProjectStore, useCheckoutLockedBy } from '../../stores/project-store'
 import { gridCell, useGridKeyboard } from '../../utils/use-grid-keyboard'
+import { analyticSelections } from '../../labiia/system-codes' // labiia_quali
+import { useCodeStore } from '../../stores/code-store' // labiia_quali
 
 export function NotebookOverview({ folderGuid }: { folderGuid: string }) {
   const { t } = useTranslation()
@@ -40,7 +42,7 @@ export function NotebookOverview({ folderGuid }: { folderGuid: string }) {
       when: new Date(data.noteDateTime),
       words: wordTokens(contents[note.guid] ?? '').length,
       preview: notePreview(contents[note.guid] ?? ''),
-      coded: note.selections.filter((s) => s.codings.length > 0).length
+      coded: analyticSelections(note.selections, useCodeStore.getState().codes).filter((s) => s.codings.length > 0).length
     }
   }), [notes, contents])
 

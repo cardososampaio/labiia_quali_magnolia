@@ -12,6 +12,7 @@ import { useCodeStore } from '../../stores/code-store'
 import { manualCondition } from '../../labiia/manual-query'
 import { draggedCodes, isCodeDrag } from '../../utils/code-drag'
 import { dropZone } from '../../utils/key-activate'
+import { analyticCodes } from '../../labiia/system-codes' // labiia_quali
 
 /* ═══════════════════════════════════════════════════
    Types
@@ -1242,7 +1243,7 @@ export function QueryNodeEditor({ onChange, onGraphChange, initialCondition, ini
               const visit = (cs: ReturnType<typeof useCodeStore.getState>['codes'], parentGuid?: string): void => {
                 for (const c of cs) { acc.push({ guid: c.guid, name: c.name, color: c.color, isCodable: c.isCodable, parentGuid }); visit(c.children, c.guid) }
               }
-              visit(useCodeStore.getState().codes)
+              visit(analyticCodes(useCodeStore.getState().codes)) // labiia_quali
               return acc
             })()
             const cond = manualCondition(picked, manualOp, manualText, includeSubcodes, codeInfos)

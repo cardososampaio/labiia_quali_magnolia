@@ -5,6 +5,8 @@ import { useDocumentStore } from '../../stores/document-store'
 import { useCodeStore } from '../../stores/code-store'
 import { MarkdownEditor } from '../MarkdownEditor'
 import { useTranslation } from 'react-i18next'
+import { analyticCodes } from '../../labiia/system-codes' // labiia_quali
+import { flattenCodes } from '../../utils/code-tree' // labiia_quali
 
 interface Props {
   open: boolean
@@ -29,7 +31,7 @@ export function ProjectDetailsDialog({ open, onClose }: Props) {
   const setName = useProjectStore((s) => s.setName)
   const setDescription = useProjectStore((s) => s.setDescription)
   const docCount = useDocumentStore((s) => s.sources.length)
-  const codeCount = useCodeStore((s) => s.flatCodes().length)
+  const codeCount = useCodeStore((s) => flattenCodes(analyticCodes(s.codes)).length)
 
   const [draftName, setDraftName] = useState(name)
   const [draftDescription, setDraftDescription] = useState(description ?? '')

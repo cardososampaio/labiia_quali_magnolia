@@ -109,6 +109,8 @@ import { errorMessage } from './utils/error-message'
 import { reportExportFailure } from './utils/report-export-failure'
 import type { QueryBuilderTabConfig, PlainTextSelection, ToolConfig } from './models/types'
 import type { RelationshipMapConfig } from './components/Analysis/RelationshipMap/types'
+import { analyticCodes, analyticSelections } from './labiia/system-codes' // labiia_quali
+import { flattenCodes } from './utils/code-tree' // labiia_quali
 
 // AI apps on this computer (Claude Desktop…) reach the open project
 // through this window.
@@ -540,7 +542,7 @@ function App() {
     const videoMimeTypes: Record<string, string> = {}
     const surveysByGuid: Record<string, SurveyData> = {}
     for (const src of docStore.sources) {
-      if (src.selections.length > 0) sourceSelections[src.guid] = src.selections
+      if (src.selections.length > 0) sourceSelections[src.guid] = analyticSelections(src.selections, cdStore.codes) // labiia_quali
       const fp = src.formatData?.pdfFilePath ?? src.formatData?.imageFilePath
       if (fp) pdfFilePaths[src.guid] = fp
       const po = src.formatData?.pdfPageOffsets
@@ -555,7 +557,7 @@ function App() {
         if (survey) surveysByGuid[src.guid] = survey
       }
     }
-    const codes = cdStore.flatCodes().map((c) => ({ guid: c.guid, name: c.name, color: c.color }))
+    const codes = flattenCodes(analyticCodes(cdStore.codes)).map((c) => ({ guid: c.guid, name: c.name, color: c.color }))
 
     const initData: QueryResultsInitData = {
       results: qs.results,
@@ -789,7 +791,8 @@ function App() {
               modifyingUserGUID: project.modifyingUserGUID,
               modifiedDateTime: project.modifiedDateTime,
               filePath: data.filePath,
-              savedAnalyses: project.savedAnalyses
+              savedAnalyses: project.savedAnalyses,
+              labiiaState: project.labiiaState // labiia_quali
             })
         },
         { label: t('app.step.documents'), run: () => useDocumentStore.getState().setSources(project.sources, sourceContents) },
@@ -1828,7 +1831,7 @@ function App() {
           openLogbook()
           break
         case 'export-codebook':
-          window.api.exportCodebook(codeStore.codes).catch(reportExportFailure)
+          window.api.exportCodebook(analyticCodes(codeStore.codes)).catch(reportExportFailure)
           break
         case 'import-codebook':
           void startCodebookImport()
@@ -2013,7 +2016,7 @@ function App() {
       window.api.notifyFlushComplete()
     })
     return unsub
-  }, [latestT])
+  }, [latestT, handleSaveProjectAsRef])
 
   // Listen for new-project-at-path from the welcome screen. The main
   // process has already written an empty .qdpx at filePath; we just need

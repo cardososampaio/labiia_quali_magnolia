@@ -11,6 +11,7 @@ import { mediaPathField } from '../../../utils/binary-handles'
 import { t } from '../../../i18n'
 import { OPEN_PROJECT_ID, type CoderProject, type DocExtents, type MatchedDoc } from './intercoder-model'
 import { loadPdfjs, pdfParams } from '../../../utils/pdfjs'
+import { analyticCodes, analyticSources } from '../../../labiia/system-codes' // labiia_quali
 
 const baseName = (p: string): string => p.split(/[/\\]/).pop() ?? p
 
@@ -26,8 +27,8 @@ export function openProjectCoder(): CoderProject {
     label: user || fileName.replace(/\.qdpx$/i, ''),
     fileName,
     filePath: null,
-    codes: project.codes,
-    sources: project.sources,
+    codes: analyticCodes(project.codes), // labiia_quali
+    sources: analyticSources(project.sources, project.codes),
     sourceContents: useDocumentStore.getState().sourceContents
   }
 }
@@ -50,8 +51,8 @@ export async function fileCoder(filePath: string): Promise<CoderProject> {
     label: data.editorInfo?.lastEditedBy?.trim() || fileName.replace(/\.qdpx$/i, ''),
     fileName,
     filePath,
-    codes: data.codes,
-    sources: data.sources,
+    codes: analyticCodes(data.codes), // labiia_quali
+    sources: analyticSources(data.sources, data.codes),
     sourceContents: data.sourceContents
   }
 }

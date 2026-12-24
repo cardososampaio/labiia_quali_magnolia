@@ -41,6 +41,7 @@ import { selectionForgotten, takeForNewCode } from '../../labiia/current-text-se
 import { t } from '../../i18n'
 import { Icon, faXmark, faPen, faPlus } from '../Icon'
 import './QuickCoding.css'
+import { analyticCodes } from '../../labiia/system-codes' // labiia_quali
 
 /** Recent-code shortcuts shown in the bar. */
 const BAR_SHORTCUTS = 5
@@ -64,7 +65,7 @@ const keepSelection = (e: React.MouseEvent): void => {
 }
 
 function useFlatCodes(): FlatCode[] {
-  const codes = useCodeStore((s) => s.codes)
+  const codes = useCodeStore((s) => analyticCodes(s.codes))
   return useMemo(() => flattenCodeTree(codes), [codes])
 }
 
@@ -155,7 +156,7 @@ export function QuickCoding() {
     if (!name) return
     if (lockedBy) { useProjectStore.getState().promptCheckoutConflict(); return }
     const store = useCodeStore.getState()
-    const siblings = parentGuid ? store.findCode(parentGuid)?.children ?? [] : store.codes
+    const siblings = parentGuid ? store.findCode(parentGuid)?.children ?? [] : analyticCodes(store.codes)
     const same = siblings.find((c) => foldForSearch(c.name) === foldForSearch(name))
     if (same) { apply(same); return }
     const all = store.flatCodes()

@@ -55,6 +55,16 @@ describe('the history kept with the project file', () => {
     expect(h.entries.map((e) => e.id)).toEqual(['1'])
   })
 
+  it('gives back what a later version recorded, in its place', () => {
+    const later = { id: '2', at: '2026-01-02', user: 'Ana', action: 'split', splitFromGuid: 'X' }
+    const entries = [{ id: '1', at: '2026-01-01', user: 'Ana', action: 'created', origin: 'edit' }, later, { id: '3', at: '2026-01-03', user: 'Ana', action: 'deleted', origin: 'edit' }]
+    rememberOpenedHistory({ ...project, labiiaCodeHistory: { version: 1, enabled: true, entries } })
+    expect(useHistoryState.getState().history.entries.map((e) => e.id)).toEqual(['1', '3'])
+    const saved = withHistory({ project: { ...project, codes: [] } }).project as unknown as { labiiaCodeHistory: { entries: object[] } }
+    expect(saved.labiiaCodeHistory.entries).toEqual([entries[0], { ...later, origin: 'edit' }, entries[2]])
+    expect(saved.labiiaCodeHistory).not.toHaveProperty('later')
+  })
+
   it('starts the history of an older project with the codes it already has, when it is saved', () => {
     rememberOpenedHistory({ ...project })
     const saved = withHistory({ project: { ...project, codes: [code('A', 'Saúde', [code('B', 'Acesso')])] }, userName: 'Ana' }).project.labiiaCodeHistory

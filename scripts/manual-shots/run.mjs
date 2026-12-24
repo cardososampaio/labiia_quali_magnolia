@@ -46,7 +46,7 @@ function screenWords(language) {
   }
   return {
     lexical: word('labiia.ribbon.tabLexical'), analyses: word('labiia.ribbon.tabAnalyses'), ai: word('labiia.ai.tab'),
-    query: word('queryBuilder.canvas'), codeFrequencies: word('tools.codeFrequencies.label'),
+    query: word('queryBuilder.canvas'), codeFrequencies: word('tools.codeFrequencies.label'), chooseCodes: word('labiia.clustering.chooseCodes'),
     selectManually: word('labiia.itemPicker.selectManually').replace('…', ''), selectAll: word('labiia.itemPicker.selectAll'), ok: word('labiia.itemPicker.ok'),
     diagnostics: word('labiia.diagnostics.title'), close: word('common.close')
   }

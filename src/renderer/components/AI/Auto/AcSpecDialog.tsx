@@ -31,7 +31,7 @@ import { acExtraCalls, runBlockers, startRun } from '../../../labiia/ai/start-ru
 import type { ModelConfig } from '../../../labiia/ai/types'
 import { ModelPicker } from './ModelPicker'
 import { RunWarningDialog } from './RunWarningDialog'
-import { AnonymizeBox, CodeChips, CorpusPicker, QuestionField, RunBar, SpecFrame, filteredDocuments, useRunFlow, useSpecContext, type CorpusChoice, type StartFn } from './spec-common'
+import { AnonymizeBox, CodeChips, CorpusPicker, QuestionField, RunBar, SpecFrame, filteredAnswers, filteredDocuments, useRunFlow, useSpecContext, type CorpusChoice, type StartFn } from './spec-common'
 
 interface Props {
   onClose: () => void
@@ -69,16 +69,17 @@ export function AcSpecDialog({ onClose, data: dataProp, onStart, initial }: Prop
   }, [ctx.data, approved])
 
   const documents = useMemo(() => filteredDocuments(data, corpus.docFilter), [data, corpus.docFilter])
+  const scoped = useMemo(() => filteredAnswers(data, corpus.docFilter), [data, corpus.docFilter])
   const corpusCodes = corpus.source === 'codes' ? corpus.codes : []
   const { units, wholeSources } = useMemo(
-    () => paragraphUnits(data, corpus.source, documents, corpusCodes, corpus.includeSubcodes),
+    () => paragraphUnits(scoped, corpus.source, documents, corpusCodes, corpus.includeSubcodes),
     // `corpusCodes` is derived from these.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [data, corpus.source, documents, corpus.codes, corpus.includeSubcodes]
+    [scoped, corpus.source, documents, corpus.codes, corpus.includeSubcodes]
   )
   const codebook = useMemo(
-    () => (mode === 'project' ? codebookFromProject(data, categoryCodes) : { categories: [], missingDefinition: [] }),
-    [mode, data, categoryCodes]
+    () => (mode === 'project' ? codebookFromProject(scoped, categoryCodes) : { categories: [], missingDefinition: [] }),
+    [mode, scoped, categoryCodes]
   )
   const estimate = useMemo(() => estimateAc(units), [units])
   const wholePdfs = wholeSources.map((g) => data.sources.find((s) => s.guid === g)?.name ?? g)
@@ -100,7 +101,7 @@ export function AcSpecDialog({ onClose, data: dataProp, onStart, initial }: Prop
       }
     : null
 
-  const flow = useRunFlow('ac', onStart ?? ((kind, s) => startRun(kind, s, data)), onClose)
+  const flow = useRunFlow('ac', onStart ?? ((kind, s) => startRun(kind, s, scoped)), onClose)
   const blockers = runBlockers({
     anyConnected: ctx.anyConnected,
     main,
@@ -253,7 +254,7 @@ export function AcSpecDialog({ onClose, data: dataProp, onStart, initial }: Prop
           calls={estimate.calls}
           service={main.service}
           model={main.model}
-          ac={{ paragraphs: units.length, proposals: estimate.proposals, extra: acExtraCalls(spec, units) }}
+          ac={{ paragraphs: units.length, proposals: estimate.proposals, extra: acExtraCalls(spec, units, codebook.categories) }}
           wholePdfs={wholePdfs}
           onRun={flow.confirmWarning}
           onBack={flow.back}

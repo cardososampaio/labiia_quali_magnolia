@@ -17,10 +17,13 @@ import { t } from '../../i18n'
 import { emptySaveAllowed, noteStateMatchesFile } from '../../stores/empty-save-guard'
 import { keyActivate } from '../../utils/key-activate'
 import { savedByThePerson } from '../../labiia/last-saved' // labiia_quali
+import { OWN_SECTIONS, StateItemLabel, isOwnSection, ownSection, type OwnSection } from '../../labiia/merge/sections' // labiia_quali
+import type { StateDiffItem } from '../../labiia/merge/state-diff' // labiia_quali
 
 /** A category's items (each kind is a DiffItem of its own type). Document
  *  text differences are not DiffItems: each caller handles them first. */
 function itemsIn(diff: MergeDiff, category: ItemCategory): DiffItem<unknown>[] {
+  if (category === 'labiia') return diff.labiia?.items ?? [] // labiia_quali
   return diff[category]
 }
 
@@ -107,6 +110,7 @@ function describeItem(category: FlatCategory, item: DiffItem<unknown>): React.Re
   // The fields an item is named by, whichever kind it is.
   const obj = (item.theirs ?? item.mine) as { name?: string; color?: string; title?: string; text?: string } | undefined
   switch (category) {
+    case 'labiia': return <StateItemLabel item={item as StateDiffItem} /> // labiia_quali
     case 'codes': {
       const code = item as CodeDiffItem
       const base = obj?.name ?? code.guid
@@ -559,6 +563,14 @@ function buildApplyPlan(diff: MergeDiff, approved: Record<FlatCategory, Set<stri
     const items = itemsIn(diff, meta.id)
     ;(plan as unknown as Record<FlatCategory, DiffItem<unknown>[]>)[meta.id] = items.filter((i) => approved[meta.id].has(i.guid))
   }
+  // labiia_quali: cases, records and relations.
+  if (diff.labiia) {
+    plan.labiia = {
+      comparison: diff.labiia,
+      items: diff.labiia.items.filter((i) => approved.labiia.has(i.guid)),
+      apart: useMergeReviewStore.getState().casesApart
+    }
+  }
   plan.sources = diff.sources.filter((i) => approved.sources.has(i.guid))
   plan.documentText = diff.documentText.filter((d) => approved.documentText.has(d.sourceGuid))
 
@@ -603,7 +615,7 @@ function totalApprovedCount(approved: Record<FlatCategory, Set<string>>, codings
  *  split in two, notebooks (and their notes, and the notes' text) apart
  *  from everything else. Approvals stay in the same categories (folders,
  *  sources, documentText), so applying a merge is the same either way. */
-type Section = FlatCategory | 'codings' | 'notebooks'
+type Section = FlatCategory | 'codings' | 'notebooks' | OwnSection
 const NOTEBOOK_PARTS: (FlatCategory | 'codings')[] = ['folders', 'sources', 'documentText', 'codings']
 
 function splitDiff(diff: MergeDiff): { main: MergeDiff; notebooks: MergeDiff } {
@@ -759,6 +771,7 @@ export function MergeReviewWindow({ onClose }: MergeReviewWindowProps): JSX.Elem
       else store.selectAll(id, keys, scopeOf(id, d))
     }
     if (selected === 'notebooks') for (const id of NOTEBOOK_PARTS) run(id, parts.notebooks)
+    else if (isOwnSection(selected)) run('labiia', ownSection(parts.main, selected)) // labiia_quali
     else run(selected, parts.main)
   }
   const handleSelectAll = (): void => setAll(false)
@@ -890,6 +903,7 @@ export function MergeReviewWindow({ onClose }: MergeReviewWindowProps): JSX.Elem
   const view = parts!.main
   const categoryCount = (id: Section, diff: MergeDiff = view): number => {
     if (id === 'notebooks') return NOTEBOOK_PARTS.reduce((n, p) => n + categoryCount(p, parts!.notebooks), 0)
+    if (isOwnSection(id)) return itemsIn(ownSection(diff, id), 'labiia').length // labiia_quali
     if (id === 'codings') return diff.codings.reduce((n, c) => n + (c.coarse ? 1 : (c.onlyMine?.length ?? 0) + (c.onlyTheirs?.length ?? 0)), 0)
     if (id === 'documentText') return diff.documentText.length
     if (id === 'sources') return diff.sources.length
@@ -904,6 +918,7 @@ export function MergeReviewWindow({ onClose }: MergeReviewWindowProps): JSX.Elem
   // onlyMine item is CHECKED but deliberately absent from the set).
   const approvedCount = (id: Section, diff: MergeDiff = view): number => {
     if (id === 'notebooks') return NOTEBOOK_PARTS.reduce((n, p) => n + approvedCount(p, parts!.notebooks), 0)
+    if (isOwnSection(id)) return approvedCount('labiia', ownSection(diff, id)) // labiia_quali
     if (id === 'codings') {
       return diff.codings.reduce((n, c) => {
         if (c.coarse) return n + (codingsApproved.has(`coarse::${c.sourceGuid}`) ? 1 : 0)
@@ -921,6 +936,8 @@ export function MergeReviewWindow({ onClose }: MergeReviewWindowProps): JSX.Elem
   const allCategories: { id: Section; label: string }[] = (
     ['sources', 'notebooks', ...FLAT_CATEGORIES.filter((c) => c.id !== 'savedAnalyses').map((c) => c.id), 'documentText', 'codings', 'savedAnalyses'] as Section[]
   ).map((id) => ({ id, label: t(`merge.cat.${id}`) }))
+  // labiia_quali: cases, records and relations, when the copies differ in them.
+  allCategories.push(...OWN_SECTIONS.filter((id) => categoryCount(id) > 0).map((id) => ({ id, label: t(`labiia.merge.${id}`) })))
 
   const totalApproved = totalApprovedCount(approved, codingsApproved)
 
@@ -971,11 +988,12 @@ export function MergeReviewWindow({ onClose }: MergeReviewWindowProps): JSX.Elem
               <button className="secondary" onClick={handleSelectAll}>{t('merge.selectAll')}</button>
             </div>
           )}
+          {isOwnSection(selected) && <FlatCategoryPane category="labiia" diff={ownSection(view, selected)} />}{/* labiia_quali */}
           {selected === 'codings' && <CodingsPane diff={view} />}
           {selected === 'documentText' && <DocumentTextPane diff={view} />}
           {selected === 'sources' && <SourcesPane diff={view} />}
           {selected === 'notebooks' && <NotebooksPane diff={parts!.notebooks} />}
-          {selected !== 'codings' && selected !== 'documentText' && selected !== 'sources' && selected !== 'notebooks' && <FlatCategoryPane category={selected} diff={view} />}
+          {selected !== 'codings' && selected !== 'documentText' && selected !== 'sources' && selected !== 'notebooks' && !isOwnSection(selected) && <FlatCategoryPane category={selected} diff={view} />}
         </div>
       </div>
 

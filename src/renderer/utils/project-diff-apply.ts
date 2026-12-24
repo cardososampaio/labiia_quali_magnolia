@@ -6,10 +6,14 @@ import { useLogbookStore } from '../stores/logbook-store'
 import { useQueryStore } from '../stores/query-store'
 import { useDocumentStore } from '../stores/document-store'
 import { useProjectStore } from '../stores/project-store'
-import { anchorKey, attachCoders, diffCodingsOnSameText, type DiffItem, type CodeDiffItem, type CodingsDiffItem, type CodingInstance, type DocumentTextDiffItem, type SavedAnalysisDiffItem, type SourceDiffItem } from './project-diff'
+import { attachCoders, diffCodingsOnSameText, type DiffItem, type CodeDiffItem, type CodingsDiffItem, type CodingInstance, type DocumentTextDiffItem, type SavedAnalysisDiffItem, type SourceDiffItem } from './project-diff'
 import { mediaPathField } from './binary-handles'
 import type { Code, QDASet, TagCategory, Memo, Quote, LogbookEntry, SavedQuery, DocumentFolder, TextSource, User } from '../models/types'
 import { beginCodeIntent, endCodeIntent } from '../labiia/code-history-model' // labiia_quali
+import { codesDeleted } from '../labiia/attributes/code-references' // labiia_quali
+import { addCodes, moveCodes, removeCodes } from '../labiia/merge/code-tree' // labiia_quali
+import { addCodingsFromCopy } from '../labiia/merge/codings' // labiia_quali
+import { finishStateMerge, prepareStateMerge, type StatePlan } from '../labiia/merge/state-apply' // labiia_quali
 
 /**
  * Turns a set of user-approved diff items (see project-diff.ts) into real
@@ -46,6 +50,8 @@ export interface ApplyPlan {
   codingsCoarse: CodingsDiffItem[]
   codingsAdd: { sourceGuid: string; instance: CodingInstance }[]
   codingsRemove: { sourceGuid: string; instance: CodingInstance }[]
+  /** labiia_quali: approved cases, records and relations. */
+  labiia?: StatePlan
 }
 
 export function emptyApplyPlan(): ApplyPlan {
@@ -57,7 +63,7 @@ export function emptyApplyPlan(): ApplyPlan {
 }
 
 function isPlanEmpty(plan: ApplyPlan): boolean {
-  return Object.values(plan).every((arr) => Array.isArray(arr) && arr.length === 0)
+  return Object.values({ ...plan, labiia: plan.labiia?.items ?? [] }).every((arr) => Array.isArray(arr) && arr.length === 0) // labiia_quali
 }
 
 /** Bulk-splice guid-keyed items into a flat array, preserving order and
@@ -87,28 +93,23 @@ function applyCodeChanges(items: CodeDiffItem[]): void {
   // labiia_quali: the history of the codes records these as coming from another copy.
   beginCodeIntent({ kind: 'projectMerge' })
   try {
-  const toAdd: Code[] = []
-  for (const item of items) {
-    if (item.bucket === 'onlyTheirs' && item.theirs) {
-      // Landing new codes at root (not their original nested position)
-      // matches the existing mergeCodes precedent in code-store.ts.
-      toAdd.push(item.theirs)
-    } else if (item.bucket === 'onlyMine') {
-      useCodeStore.getState().removeCode(item.guid)
-    } else if (item.bucket === 'bothDiffer' && item.theirs) {
-      if (item.changedFields && item.changedFields.length > 0) {
-        const patch: Partial<Code> = {}
-        for (const field of item.changedFields) {
-          ;(patch as Record<string, unknown>)[field] = (item.theirs as unknown as Record<string, unknown>)[field]
-        }
-        useCodeStore.setState((s) => ({ codes: updateCodeInTree(s.codes, item.guid, patch) }))
+    // labiia_quali: each approved code on its own, under the code it is
+    // under there; a code that isn't approved never moves or goes with one
+    // that is (see labiia/merge/code-tree.ts).
+    const before = useCodeStore.getState().codes
+    let codes = addCodes(before, items.flatMap((i) => (i.bucket === 'onlyTheirs' && i.theirs ? [{ code: i.theirs, parentGuid: i.parentGuid }] : [])))
+    for (const item of items) {
+      if (item.bucket !== 'bothDiffer' || !item.theirs || !item.changedFields?.length) continue
+      const patch: Partial<Code> = {}
+      for (const field of item.changedFields) {
+        ;(patch as Record<string, unknown>)[field] = (item.theirs as unknown as Record<string, unknown>)[field]
       }
-      if (item.moved) {
-        useCodeStore.getState().moveCode(item.guid, item.moved.toParentGuid)
-      }
+      codes = updateCodeInTree(codes, item.guid, patch)
     }
-  }
-  if (toAdd.length > 0) useCodeStore.getState().mergeCodes(toAdd)
+    codes = moveCodes(codes, items.flatMap((i) => (i.moved ? [{ guid: i.guid, to: i.moved.toParentGuid }] : [])))
+    const removed = new Set(items.filter((i) => i.bucket === 'onlyMine').map((i) => i.guid))
+    useCodeStore.setState({ codes: removeCodes(codes, removed) })
+    codesDeleted(removed, before)
   } finally { endCodeIntent() }
 }
 
@@ -422,17 +423,6 @@ function applyDocumentTextAndCoarseCodings(
   ds.setSources(newSources, newContents)
 }
 
-/** Finds an existing selection in "mine" at the same anchor as the given
- *  instance (ignoring which code it's tagged with), so adding a second
- *  coding at an anchor mine already has reuses that selection instead of
- *  creating a duplicate overlapping one. */
-function findMatchingSelectionGuid(sourceGuid: string, key: string): string | null {
-  const source = useDocumentStore.getState().sources.find((s) => s.guid === sourceGuid)
-  if (!source) return null
-  const match = source.selections.find((sel) => anchorKey(sel) === key)
-  return match?.guid ?? null
-}
-
 function applyItemizedCodings(
   codingsAdd: { sourceGuid: string; instance: CodingInstance }[],
   codingsRemove: { sourceGuid: string; instance: CodingInstance }[]
@@ -441,24 +431,7 @@ function applyItemizedCodings(
   for (const { sourceGuid, instance } of codingsRemove) {
     ds.removeCoding(sourceGuid, instance.selection.guid, instance.coding.guid)
   }
-  for (const { sourceGuid, instance } of codingsAdd) {
-    const key = anchorKey(instance.selection)
-    let selectionGuid = findMatchingSelectionGuid(sourceGuid, key)
-    if (!selectionGuid) {
-      const sel = instance.selection
-      selectionGuid = useDocumentStore.getState().addSelection(
-        sourceGuid,
-        sel.startPosition,
-        sel.endPosition,
-        sel.name ?? '',
-        sel.pdfRegion,
-        sel.surveyCell,
-        sel.creatingUser
-      )
-    }
-    // Their coder, not whoever is merging (the default).
-    useDocumentStore.getState().addCodingToSelection(sourceGuid, selectionGuid, instance.coding.codeGuid, instance.coding.creatingUser)
-  }
+  addCodingsFromCopy(codingsAdd) // labiia_quali: in one step, each passage as it is there
 }
 
 /** Adds theirs' records of the people whose codings the merge brings,
@@ -481,8 +454,9 @@ function addCoders(plan: ApplyPlan): void {
   if (added.length > 0) useProjectStore.setState({ users: [...users, ...added] })
 }
 
-export function applyMerge(plan: ApplyPlan): void {
-  if (isPlanEmpty(plan)) return
+export function applyMerge(approved: ApplyPlan): void {
+  if (isPlanEmpty(approved)) return
+  const plan = prepareStateMerge(approved) // labiia_quali
 
   applyCodeChanges(plan.codes)
   // Folders first, so documents can be filed in the ones just added.
@@ -521,6 +495,7 @@ export function applyMerge(plan: ApplyPlan): void {
   applyDocumentTextAndCoarseCodings(plan.documentText, plan.codingsCoarse)
   applyItemizedCodings(plan.codingsAdd, plan.codingsRemove)
   addCoders(plan)
+  finishStateMerge(plan) // labiia_quali
 
   // Bulk setters (setTags/setMemos/etc.) don't call markDirty themselves
   // (they're also used for project *load*, which must NOT dirty a freshly

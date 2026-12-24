@@ -9,6 +9,7 @@ import { useQueryStore } from './query-store'
 import { useLogbookStore } from './logbook-store'
 import { useMemoStore } from './memo-store'
 import { useQuoteStore } from './quote-store'
+import { savedLabiiaState } from '../labiia/state/store' // labiia_quali
 import type { Project } from '../models/types'
 
 /** Dispatches to whichever of the app's existing per-type read IPCs
@@ -60,7 +61,8 @@ export function collectCurrentProject(): Project {
     quotes: useQuoteStore.getState().quotes,
     savedAnalyses: projectStore.savedAnalyses,
     folders: documentStore.folders,
-    sourceFolder: documentStore.sourceFolder
+    sourceFolder: documentStore.sourceFolder,
+    labiiaState: savedLabiiaState() // labiia_quali
   }
 }
 
@@ -72,6 +74,7 @@ export function collectCurrentProject(): Project {
 export type FlatCategory =
   | 'codes' | 'tags' | 'tagCategories' | 'memos' | 'quotes' | 'logbookEntries'
   | 'savedQueries' | 'folders' | 'savedAnalyses' | 'documentText' | 'sources'
+  | 'labiia' // labiia_quali: cases, records and relations
 
 interface MergeReviewState {
   comparisonFilePath: string | null
@@ -86,6 +89,8 @@ interface MergeReviewState {
   error: string | null
   approved: Record<FlatCategory, Set<string>>
   codingsApproved: Set<string>
+  /** labiia_quali: cases of theirs to keep apart from the one here with the same name. */
+  casesApart: Set<string>
   /** True when this compare came from Steal Back (App.tsx's
    *  handleStealBack) rather than the ordinary "Compare with a second
    *  file" merge (handleMergeProject). Both diff the same two projects the
@@ -102,6 +107,7 @@ interface MergeReviewState {
   openCompare: (filePath: string, opts?: { reconciling?: boolean }) => Promise<void>
   toggle: (category: FlatCategory, guid: string) => void
   toggleCoding: (key: string) => void
+  toggleApart: (caseGuid: string) => void // labiia_quali
   /** Marks every given guid as approved for one category — used by the
    *  review screen's "Select All" button, scoped to whichever category is
    *  currently active. With `scope`, only those guids are touched (a
@@ -118,7 +124,7 @@ function emptyApproved(): Record<FlatCategory, Set<string>> {
     codes: new Set(), tags: new Set(), tagCategories: new Set(), memos: new Set(),
     quotes: new Set(), logbookEntries: new Set(), savedQueries: new Set(),
     folders: new Set(), savedAnalyses: new Set(), documentText: new Set(),
-    sources: new Set()
+    sources: new Set(), labiia: new Set()
   }
 }
 
@@ -135,6 +141,7 @@ export const useMergeReviewStore = create<MergeReviewState>((set) => ({
   error: null,
   approved: emptyApproved(),
   codingsApproved: new Set(),
+  casesApart: new Set(),
   reconciling: false,
 
   openCompare: async (filePath, opts) => {
@@ -162,6 +169,7 @@ export const useMergeReviewStore = create<MergeReviewState>((set) => ({
       )
       // The document is the same, but their codings on it may not be:
       // offer those as for any document the two have in common.
+      diff.labiia?.samePairs.push(...samePairs) // labiia_quali
       diff.codings.push(...codingsOfSameDocuments(samePairs, mine.sources, project.sources, project.users ?? []))
       if (request !== compareRequest) return
       set({
@@ -172,6 +180,7 @@ export const useMergeReviewStore = create<MergeReviewState>((set) => ({
         loading: false,
         approved: emptyApproved(),
         codingsApproved: new Set(),
+        casesApart: new Set(),
         reconciling: !!opts?.reconciling
       })
     } catch (err) {
@@ -186,6 +195,14 @@ export const useMergeReviewStore = create<MergeReviewState>((set) => ({
       if (next.has(guid)) next.delete(guid)
       else next.add(guid)
       return { approved: { ...s.approved, [category]: next } }
+    })
+  },
+
+  toggleApart: (guid) => {
+    set((s) => {
+      const next = new Set(s.casesApart)
+      if (!next.delete(guid)) next.add(guid)
+      return { casesApart: next }
     })
   },
 
@@ -228,6 +245,7 @@ export const useMergeReviewStore = create<MergeReviewState>((set) => ({
       error: null,
       approved: emptyApproved(),
       codingsApproved: new Set(),
+      casesApart: new Set(),
       reconciling: false
     })
   }

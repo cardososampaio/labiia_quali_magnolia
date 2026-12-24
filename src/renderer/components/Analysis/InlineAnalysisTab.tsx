@@ -32,6 +32,7 @@ import { CodesInDocuments } from './CodesInDocuments'
 import { FrameworkMatrix } from './FrameworkMatrix'
 import { IntercoderAgreement } from './intercoder/IntercoderAgreement'
 import { CodeFrequencies } from './CodeFrequencies'
+import { ClusteringTab } from '../../labiia/clustering/ClusteringTab' // labiia_quali
 import { CodeOrders } from './CodeOrders'
 import { WordFrequencies } from './WordFrequencies'
 import { WordCombinations } from './WordCombinations'
@@ -213,6 +214,8 @@ function dispatch(
       return <IntercoderAgreement data={data} savedConfig={savedConfig} inTab={inTab} />
     case 'results-in-documents':
       return <ResultsInDocuments data={data} savedConfig={savedConfig} inTab={inTab} />
+    case 'coding-clusters': // labiia_quali
+      return <ClusteringTab data={data} savedConfig={savedConfig} inTab={inTab} />
     case 'code-frequencies':
       return <CodeFrequencies data={data} savedConfig={savedConfig} inTab={inTab} />
     case 'code-orders':

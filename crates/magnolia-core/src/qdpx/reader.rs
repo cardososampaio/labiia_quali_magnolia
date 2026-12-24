@@ -905,6 +905,8 @@ fn restore_side_tables(
     super::labiia_lexical::read_preparation(project, zip);
     // labiia_quali: the history of the codes.
     super::labiia_code_history::read_code_history(project, zip);
+    // labiia_quali: cases, records, relations and the rest of `labiia-projeto/`.
+    super::labiia_state::read_state(project, zip);
     // labiia_quali: the index of the AI analyses (their files stay in the file).
     if let Some(ai) = super::labiia_ai::unpack(zip) {
         project[super::labiia_ai::FIELD] = ai;

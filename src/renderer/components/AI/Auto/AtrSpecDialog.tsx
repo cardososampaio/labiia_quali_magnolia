@@ -16,7 +16,7 @@ import { runBlockers, startRun } from '../../../labiia/ai/start-run'
 import type { ModelConfig } from '../../../labiia/ai/types'
 import { ModelPicker } from './ModelPicker'
 import { RunWarningDialog } from './RunWarningDialog'
-import { AnonymizeBox, CorpusPicker, QuestionField, RunBar, SpecFrame, filteredDocuments, useRunFlow, useSpecContext, type CorpusChoice, type StartFn } from './spec-common'
+import { AnonymizeBox, CorpusPicker, QuestionField, RunBar, SpecFrame, filteredAnswers, filteredDocuments, useRunFlow, useSpecContext, type CorpusChoice, type StartFn } from './spec-common'
 
 import { CONTEXT_ACCEPT, readContextFile } from '../../../labiia/ai/context-attachment'
 
@@ -60,6 +60,7 @@ export function AtrSpecDialog({ onClose, data: dataProp, onStart, initial }: Pro
   const secondary: ModelConfig | null = chosenSecondary ?? (main ? { ...main, effort: 'high' } : null)
 
   const documents = useMemo(() => filteredDocuments(data, corpus.docFilter), [data, corpus.docFilter])
+  const scoped = useMemo(() => filteredAnswers(data, corpus.docFilter), [data, corpus.docFilter])
   const spec: AtrSpec | null = main
     ? {
         question,
@@ -78,12 +79,12 @@ export function AtrSpecDialog({ onClose, data: dataProp, onStart, initial }: Pro
   const sizing = useMemo(() => {
     // The corpus and the estimate depend only on these fields of the settings.
     const probe = { source: corpus.source, documents, codes: corpus.codes, includeSubcodes: corpus.includeSubcodes, depth } as AtrSpec
-    const built = buildAtrCorpus(data, probe)
+    const built = buildAtrCorpus(scoped, probe)
     const files = corpusFiles(built.files)
     return { files: files.length, built, ...estimateAtr({ depth, ...(main ? { main } : {}) }, built) }
-  }, [data, corpus.source, documents, corpus.codes, corpus.includeSubcodes, depth, main])
+  }, [scoped, corpus.source, documents, corpus.codes, corpus.includeSubcodes, depth, main])
 
-  const flow = useRunFlow('atr', onStart ?? ((kind, s) => startRun(kind, s, data)), onClose)
+  const flow = useRunFlow('atr', onStart ?? ((kind, s) => startRun(kind, s, scoped)), onClose)
   const blockers = runBlockers({
     anyConnected: ctx.anyConnected,
     main,

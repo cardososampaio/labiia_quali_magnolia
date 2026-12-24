@@ -27,6 +27,7 @@ import { foldForSearch } from '../../utils/apply-coding'
 import type { PickKind, PickedItems } from '../../utils/drag-payload'
 import { t, formatNumber } from '../../i18n'
 import './ItemPicker.css'
+import { analyticCodes } from '../../labiia/system-codes' // labiia_quali
 
 const KIND_LABEL: Record<PickKind, () => string> = {
   code: () => t('labiia.itemPicker.codes'),
@@ -72,7 +73,7 @@ export interface ItemPickerDialogProps {
 }
 
 function useRows(kinds: PickKind[], data?: AnalysisInitData): Record<PickKind, Row[]> {
-  const storeCodes = useCodeStore((s) => s.codes)
+  const storeCodes = useCodeStore((s) => analyticCodes(s.codes))
   const storeSources = useDocumentStore((s) => s.sources)
   const storeFolders = useDocumentStore((s) => s.folders)
   const storeTags = useTagStore((s) => s.tags)

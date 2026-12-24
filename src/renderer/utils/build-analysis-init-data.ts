@@ -16,6 +16,9 @@ import { useQueryStore } from '../stores/query-store'
 import { useMemoStore } from '../stores/memo-store'
 import { useQuoteStore } from '../stores/quote-store'
 import { useProjectStore } from '../stores/project-store'
+import { labiiaData } from '../labiia/state/store' // labiia_quali
+import { labiiaAnalysisData } from '../labiia/system-codes/analysis-data' // labiia_quali
+import { analyticCodes, analyticSelections } from '../labiia/system-codes' // labiia_quali: cases and records are not codes of the analysis
 
 function flattenCodesWithParent(
   codes: Code[],
@@ -40,7 +43,7 @@ export function buildAnalysisInitData(
   const theme = document.documentElement.getAttribute('data-theme') || ''
 
   const sourceSelections: Record<string, PlainTextSelection[]> = {}
-  for (const src of docStore.sources) sourceSelections[src.guid] = src.selections
+  for (const src of docStore.sources) sourceSelections[src.guid] = analyticSelections(src.selections, cdStore.codes)
 
   // Codable cells per survey = the open-ended answer cells (the only
   // cells a user can apply codes to). Drives the survey denominator for
@@ -83,7 +86,8 @@ export function buildAnalysisInitData(
     })),
     folders: docStore.folders.map((f) => ({ guid: f.guid, name: f.name, parentGuid: f.parentGuid ?? null, kind: f.kind })),
     sourceFolder: docStore.sourceFolder,
-    codes: flattenCodesWithParent(cdStore.codes),
+    codes: flattenCodesWithParent(analyticCodes(cdStore.codes)),
+    labiia: labiiaAnalysisData(cdStore.codes, docStore.sources, tgStore.tags, labiiaData()), // labiia_quali
     tags: tgStore.tags.map((t) => ({ guid: t.guid, name: t.name, categoryGuid: t.categoryGuid, value: t.value })),
     categories: tgStore.categories.map((c) => ({ guid: c.guid, name: c.name, type: c.type, listOptions: c.listOptions })),
     sourceContents: docStore.sourceContents,

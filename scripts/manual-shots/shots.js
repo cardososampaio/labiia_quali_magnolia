@@ -106,6 +106,18 @@
     }
     await shot('frequencias-de-codigos')
   })
+  await step('coding clusters', async () => {
+    await ribbonTab(W.analyses)
+    press(await waitFor(() => { const b = document.querySelector('.ribbon-btn[data-ribbon-id="coding-clusters"]'); return visible(b) && b }, 'Coding clusters'))
+    const tab = await waitFor(() => [...document.querySelectorAll('.labiia-clustering-shell')].find(visible), 'the clusters tab')
+    press(await waitFor(() => button(W.chooseCodes, tab), 'Select codes'))
+    press(await waitFor(() => button(W.selectAll), 'Select All'))
+    await sleep(300)
+    press(await waitFor(() => [...document.querySelectorAll('button')].filter((b) => visible(b) && b.textContent.trim() === W.ok).pop(), 'OK'))
+    const tree = await waitFor(() => tab.querySelector('.labiia-cluster-tree'), 'the dendrogram')
+    tree.closest('.analysis-section').scrollIntoView({ block: 'end' })
+    await shot('agrupamento-por-codificacao')
+  })
   await step('diagnostics', async () => {
     press(await waitFor(() => document.querySelector('.start-button'), 'the Start button'))
     await sleep(500)

@@ -7,6 +7,7 @@
 
 pub mod ai;
 pub mod close;
+pub mod clustering;
 pub mod codebook;
 pub mod corpus_prep;
 pub mod diagnostics;

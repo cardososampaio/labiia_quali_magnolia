@@ -12,6 +12,7 @@ import { buildSurveyEntityLabels } from './survey/survey-labels'
 import { useDocumentStore } from '../stores/document-store'
 import { useCodeStore } from '../stores/code-store'
 import { useTagStore } from '../stores/tag-store'
+import { analyticCodes } from '../labiia/system-codes' // labiia_quali: cases and records are not codes of the analysis
 import { useQueryStore, flushPendingQueryLayout } from '../stores/query-store'
 
 function flattenCodesWithParent(
@@ -42,7 +43,7 @@ export function buildQueryBuilderInitData(opts?: {
     sources: docStore.sources.map((s) => ({ guid: s.guid, name: s.name, sourceType: s.sourceType, location: s.location })),
     folders: docStore.folders.map((f) => ({ guid: f.guid, name: f.name, parentGuid: f.parentGuid ?? null })),
     sourceFolder: docStore.sourceFolder,
-    codes: flattenCodesWithParent(cdStore.codes),
+    codes: flattenCodesWithParent(analyticCodes(cdStore.codes)),
     tags: tgStore.tags.map((t) => ({ guid: t.guid, name: t.name, categoryGuid: t.categoryGuid, value: t.value })),
     categories: tgStore.categories.map((c) => ({ guid: c.guid, name: c.name, type: c.type, listOptions: c.listOptions })),
     tagMembers: tgStore.tags.reduce((acc, t) => {

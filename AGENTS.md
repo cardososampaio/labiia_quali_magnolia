@@ -61,6 +61,12 @@ npm run build               # instalador em <pasta de compilação>/release/bund
 | Desfazer a última codificação de um código | `src/renderer/labiia/undo-last-coding.ts`, `UndoLastCodingItem.tsx` |
 | Títulos e rótulos das análises léxicas por idioma do corpus | `src/helper/lexical/labels.ts` |
 | Requisições aos serviços de IA nunca seguem redirecionamentos | `src/helper/ai/providers/no-redirect.ts` |
+| Dados do projeto que só o labiia_quali tem (casos, fichas, relações, linha do tempo), gravados em `labiia-*` no `.qdpx`, e a proteção contra abertura para edição em versão antiga | `crates/magnolia-core/src/qdpx/labiia_state.rs`, `src/renderer/labiia/state/` |
+| Códigos de sistema (casos e fichas guardados como códigos): o que cada tela e análise deixa de ver | `src/renderer/labiia/system-codes/` |
+| Características e atributos de documentos, respondentes e casos; limpeza ao apagar ou fundir código | `src/renderer/labiia/attributes/` |
+| Mesclar projetos: árvore de códigos, codificações e dados do labiia_quali | `src/renderer/labiia/merge/` |
+| Unidades de texto para as análises (documento, respondente, caso, código) e de contexto (parágrafo, frase) | `src/renderer/labiia/units/` |
+| Agrupamento por codificação | `crates/labiia-analysis/`, `src-tauri/src/labiia/clustering.rs`, `src/renderer/labiia/clustering/`, `src/renderer/labiia/coding-units/` |
 | Diagnóstico do programa (registro de erros, causa de fechamento, verificações, relatório) | `src-tauri/src/labiia/diagnostics.rs`, `src/helper/diagnostics.ts`, `src/renderer/labiia/Diagnostics.tsx`, `diagnostics-report.ts` |
 | Versão para Mac: configuração, ícones, Node do ajudante | `src-tauri/tauri.macos.conf.json`, `src-tauri/icons/*.icns`, `scripts/helper-node.json` |
 | Testes nos Macs do GitHub: corpus de teste, teste na tela, comparação Mac × Windows | `.github/workflows/mac.yml`, `scripts/mac-check/` |
@@ -94,9 +100,14 @@ npm run build               # instalador em <pasta de compilação>/release/bund
 - O teste `labiia-terms.test.ts` avisa quando uma versão nova do Magnolia muda uma frase sobreposta.
 - "Magnolia" vira "labiia_quali" quando é o nome do programa e continua "Magnolia" nos créditos.
 
+### Códigos de sistema
+- Quem lê os códigos ou as codificações do projeto usa `analyticCodes` e `analyticSelections`, para que casos e fichas não apareçam como códigos da pesquisa.
+- O teste `system-codes-leak.test.ts` acusa um arquivo novo que leia os códigos sem esse filtro. Quem precisa ver todos (gravar, mesclar, desfazer) entra na lista de exceções do teste, com o motivo.
+
 ### Análises léxicas
 - **Motor:** não mude a lógica de `src/helper/lexical/`. A regra de aceite é ter os mesmos resultados da 0.1.1 e do labiia_lex.
 - **Unidade de análise:** as análises leem "unidades de texto" (`components/Lexical/lexical-units.ts`).
+  - A montagem fica em `src/renderer/labiia/units/`; o teste `units.test.ts` a compara, caractere a caractere, com a que gerou os resultados já publicados.
   - Em **Documentos**, cada documento é uma unidade. As notas dos cadernos são fontes de texto e entram como documentos.
   - Em **Códigos**, cada código escolhido é uma unidade, com todos os seus trechos. Os subcódigos somam no código-pai.
 - **Preparar corpus:** plurais fora do dicionário, variantes, equivalências e expressões compostas.

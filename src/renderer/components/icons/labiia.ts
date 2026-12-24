@@ -33,7 +33,8 @@ import {
   SlidersHorizontal,
   AArrowUp,
   AArrowDown,
-  History
+  History,
+  Network
 } from 'lucide-react'
 
 export const faPen = Pencil
@@ -53,6 +54,9 @@ export const faThumbsUp = ThumbsUp
 export const faListTree = ListTree
 export const faSpline = Spline
 export const faWorkflow = Workflow
+
+/** Coding clusters: a tree joining what is alike. */
+export const faNetwork = Network
 
 // Windows shell: title bar, Start menu and ribbon.
 export const faFilePlus = FilePlus

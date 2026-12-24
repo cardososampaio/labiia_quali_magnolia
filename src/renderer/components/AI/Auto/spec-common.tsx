@@ -12,7 +12,7 @@ import { Icon, faChevronDown, faChevronRight } from '../../Icon'
 import { DocumentSelector, type DocumentFilterState } from '../../DocumentSelector/DocumentSelector'
 import { ManualSelectButton } from '../../ItemPicker/ManualSelectButton'
 import { SegmentedControl } from '../../Analysis/SegmentedControl'
-import { resolveFilteredSources } from '../../Analysis/analysis-helpers'
+import { applySurveyCellScope, filteredSourcesOf } from '../../Analysis/analysis-helpers'
 import type { LexicalSource } from '../../Lexical/lexical-units'
 import { useCodeStore } from '../../../stores/code-store'
 import { useProjectStore } from '../../../stores/project-store'
@@ -81,7 +81,13 @@ export interface CorpusChoice {
 
 /** The documents the filter leaves (every document when nothing is chosen). */
 export function filteredDocuments(data: AnalysisInitData, f: DocumentFilterState): string[] {
-  return resolveFilteredSources(data, f.sourceGuids, f.tagGuids, f.tagExcludeGuids, f.typeInclude, f.typeExclude)
+  return filteredSourcesOf(data, f)
+}
+
+/** The project with only the survey answers the filter keeps: choosing a
+ *  characteristic of respondents never sends the other respondents' answers. */
+export function filteredAnswers(data: AnalysisInitData, f: DocumentFilterState): AnalysisInitData {
+  return applySurveyCellScope(data, f)
 }
 
 // The same empty values on every render: the document selector reports a

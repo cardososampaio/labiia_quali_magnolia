@@ -38,6 +38,7 @@ import { digitKey } from '../../utils/keys'
 import { areaKey, describeArea, revealArea } from '../../utils/area-keys'
 import { flattenCodesWithDepth } from '../../utils/code-tree'
 import { draggedCodeGuids } from '../../utils/code-drag'
+import { analyticCodes } from '../../labiia/system-codes' // labiia_quali
 
 // Horizontal space the right-hand RichMarginColumn + its 8-px gap actually
 // occupy in the flex row. The margin column has flex-basis 260 plus an 8-px
@@ -260,7 +261,7 @@ export function ImageDocumentViewer({ source }: Props) {
   }, [])
 
   const codeMap = useMemo(() => buildCodeMap(codes), [codes])
-  const flatCodes = useMemo(() => flattenCodesWithDepth(codes), [codes])
+  const flatCodes = useMemo(() => flattenCodesWithDepth(analyticCodes(codes)), [codes]) // labiia_quali
   const hotkeyMap = useMemo(() => {
     const map = new Map<number, Code>()
     for (const { code } of flatCodes) {

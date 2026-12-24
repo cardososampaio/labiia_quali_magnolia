@@ -31,6 +31,8 @@ import { showMemoLocation } from '../utils/show-memo'
 import { fromOpenProject } from './window-project'
 import type { MemoUpdate, WindowSender } from '../models/window-messages'
 import type { Memo } from '../models/types'
+import { analyticCodes, analyticSelections } from '../labiia/system-codes' // labiia_quali
+import { flattenCodes } from '../utils/code-tree' // labiia_quali
 
 /** Act on what the logbook window does: add, edit and remove entries. */
 export function useLogbookMessages(): void {
@@ -652,7 +654,7 @@ export function useQueryResultsWindowUpdates(poppedOut: boolean): void {
     const videoMimeTypes: Record<string, string> = {}
     const surveysByGuid: Record<string, SurveyData> = {}
     for (const src of docStore.sources) {
-      if (src.selections.length > 0) sourceSelections[src.guid] = src.selections
+      if (src.selections.length > 0) sourceSelections[src.guid] = analyticSelections(src.selections, cdStore.codes) // labiia_quali
       const fp = src.formatData?.pdfFilePath ?? src.formatData?.imageFilePath
       if (fp) pdfFilePaths[src.guid] = fp
       const po = src.formatData?.pdfPageOffsets
@@ -667,7 +669,7 @@ export function useQueryResultsWindowUpdates(poppedOut: boolean): void {
         if (survey) surveysByGuid[src.guid] = survey
       }
     }
-    const codes = cdStore.flatCodes().map((c) => ({ guid: c.guid, name: c.name, color: c.color }))
+    const codes = flattenCodes(analyticCodes(cdStore.codes)).map((c) => ({ guid: c.guid, name: c.name, color: c.color }))
 
     const initData: QueryResultsInitData = {
       results: qs.results,

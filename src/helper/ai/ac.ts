@@ -7,7 +7,9 @@
  * 1. With anonymisation on, the program anonymises `corpus/U.txt` in
  *    chunks of whole units (`anonymize.ts`, shared with the thematic
  *    analysis). From then on the units sent come from
- *    `corpus-anonimizado/U.txt`.
+ *    `corpus-anonimizado/U.txt`. The examples of the project's codebook are
+ *    passages of the documents too: they go through the same replacement
+ *    (`corpus/E.txt`), and the prompt takes them from the anonymised copy.
  * 2. In the AI mode the model writes the codebook (`ac-induce.ts`) and the
  *    system prompt's categories slot is filled with it.
  * 3. Classification in batches of up to `batch` units; a unit taken as a
@@ -126,6 +128,10 @@ export const AC_UNITS_FILE = 'programa/unidades.jsonl'
 export const AC_CODEBOOK_FILE = 'programa/livro-de-categorias.json'
 export const AC_CORPUS_FILE = 'corpus/U.txt'
 export const AC_ANONYMIZED_CORPUS_FILE = 'corpus-anonimizado/U.txt'
+/** The project codebook's examples of an anonymised run, and whose they are. */
+export const AC_EXAMPLES_FILE = 'corpus/E.txt'
+export const AC_ANONYMIZED_EXAMPLES_FILE = 'corpus-anonimizado/E.txt'
+export const AC_EXAMPLES_INDEX = 'programa/exemplos.json'
 export const AC_RESULTS_FILE = 'classificacoes.jsonl'
 export const AC_TABLE_FILE = 'classificacoes.csv'
 export const AC_CODEBOOK_MD = 'livro-de-categorias.md'
@@ -251,6 +257,28 @@ export function parseUnitCorpus(text: string): Map<string, string> {
   }
   close(false)
   return out
+}
+
+const EXAMPLE_HEAD = /^ {2}(?:Exemplos (?:positivos|negativos)|Ejemplos (?:positivos|negativos)|(?:Positive|Negative) examples):$/
+const EXAMPLE_LINE = /^ {4}- ".*"$/
+
+/** A system prompt without the examples of its categories: those of a run
+ *  started before the examples were anonymised are original passages. */
+export function withoutExamples(system: string): string {
+  return system
+    .split('\n')
+    .filter((l) => !EXAMPLE_HEAD.test(l) && !EXAMPLE_LINE.test(l))
+    .join('\n')
+}
+
+/** The codebook with its examples read from their anonymised copy. */
+export function withAnonymizedExamples(categories: AcCategory[], index: string, corpus: string): AcCategory[] {
+  const texts = parseUnitCorpus(corpus)
+  const entries = JSON.parse(index) as { unitId?: unknown; ref?: unknown; kind?: unknown }[]
+  if (!Array.isArray(entries)) throw new Error('invalid-examples')
+  const of = (ref: string, kind: string): string[] =>
+    entries.filter((e) => e.ref === ref && e.kind === kind).map((e) => texts.get(String(e.unitId))).filter((t): t is string => !!t)
+  return categories.map((c) => ({ ...c, examplesPos: of(c.ref, 'pos'), examplesNeg: of(c.ref, 'neg') }))
 }
 
 function parseUnits(text: string, texts: Map<string, string>): AcUnit[] {
@@ -546,6 +574,15 @@ export async function classifyRun(spec: RunSpec, hooks: AgentHooks, resume?: Age
   }
   const readText = async (path: string): Promise<string> =>
     (await callRust<{ text: string }>('ai.workspace.readAll', { id: spec.id, path })).text
+  /** A file that may not be there; any other failure is one. */
+  const readOptional = async (path: string): Promise<string | null> => {
+    try {
+      return await readText(path)
+    } catch (err) {
+      if (err instanceof Error && err.message === 'not-found') return null
+      throw err
+    }
+  }
   const writeText = async (path: string, text: string): Promise<void> => {
     await callRust('ai.workspace.write', { id: spec.id, path, text })
     addFile(path)
@@ -627,7 +664,9 @@ export async function classifyRun(spec: RunSpec, hooks: AgentHooks, resume?: Age
   try {
     // 1. Anonymisation, driven by the program.
     if (progress.phase === 'anonymize') {
-      const chunks = anonymizeChunks(await readText(AC_CORPUS_FILE), anonymizeBudget(spec.main))
+      const budget = anonymizeBudget(spec.main)
+      const examples = await readOptional(AC_EXAMPLES_FILE)
+      const chunks = [...anonymizeChunks(await readText(AC_CORPUS_FILE), budget), ...(examples ? anonymizeChunks(examples, budget) : [])]
       anonCount = { done: progress.anonChunk ?? 0, total: chunks.length }
       note({ calls: state.calls, activity: { kind: 'anonymize' } })
       await anonymizeCorpus({
@@ -761,7 +800,16 @@ export async function classifyRun(spec: RunSpec, hooks: AgentHooks, resume?: Age
         throw new AcStop('error', 'invalid-codebook')
       }
     }
-    const system = ac.mode === 'ai' ? ac.system.split(AC_CATEGORIES_SLOT).join(categoryList(categories)) : ac.system
+    let system = ac.system
+    if (ac.mode === 'ai') system = system.split(AC_CATEGORIES_SLOT).join(categoryList(categories))
+    else if (spec.anonymize) {
+      // Names never go out in the examples: they come from the anonymised
+      // copy, or stay out.
+      const index = await readOptional(AC_EXAMPLES_INDEX)
+      const copy = index === null ? null : await readOptional(AC_ANONYMIZED_EXAMPLES_FILE)
+      const listed = index !== null && copy !== null ? withAnonymizedExamples(categories, index, copy) : categories.map((c) => ({ ...c, examplesPos: [], examplesNeg: [] }))
+      system = withoutExamples(system).split(AC_CATEGORIES_SLOT).join(categoryList(listed))
+    }
     const refs = new Set(categories.map((c) => c.ref))
     const batches = planBatches(units, ac.batch)
 

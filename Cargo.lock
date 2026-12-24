@@ -3206,6 +3206,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "labiia-analysis"
+version = "0.1.0"
+dependencies = [
+ "serde",
+]
+
+[[package]]
 name = "labiia-atr"
 version = "0.1.0"
 dependencies = [
@@ -3450,6 +3457,7 @@ dependencies = [
  "icu_locale_core",
  "icu_plurals",
  "keyring",
+ "labiia-analysis",
  "labiia-atr",
  "labiia-docx",
  "labiia-prep",

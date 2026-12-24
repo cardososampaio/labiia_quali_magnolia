@@ -10,6 +10,7 @@ import {
   faSquaresIntersect,
   faChartColumn,
   faBarsStaggered,
+  faNetwork, // labiia_quali
   faFont,
   faWholeWord,
   faCircleNodes,
@@ -60,6 +61,12 @@ export const TOOL_REGISTRY: Record<string, ToolDef> = {
   'intercoder-agreement':  tool('intercoderAgreement', faUsers,          '#8C6A3C'), // bronze
   'relationship-map':      tool('relationshipMap',    faCircleNodes,      '#A830D0'), // violet
   'reports':               tool('reports',            faNotebookTabs,     '#607080'), // slate
+  'coding-clusters': { // labiia_quali
+    icon: faNetwork,
+    color: '#4659A6',
+    get label() { return t('labiia.clustering.label') },
+    get description() { return t('labiia.clustering.description') }
+  },
   // labiia_quali: one entry per lexical analysis, labels read when shown.
   ...Object.fromEntries(
     LEXICAL_TESTS.map((d) => [

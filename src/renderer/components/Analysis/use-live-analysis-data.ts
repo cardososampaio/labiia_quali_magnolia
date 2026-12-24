@@ -37,6 +37,11 @@ import { useTagStore } from '../../stores/tag-store'
 import { useDocumentStore } from '../../stores/document-store'
 import { buildCellText } from '../../utils/survey/cell-text'
 import { buildSurveyEntityLabels } from '../../utils/survey/survey-labels'
+// labiia_quali: cases and records are not codes of the analysis; the analyses get them apart.
+import { analyticCodes, analyticSelections } from '../../labiia/system-codes'
+import { labiiaAnalysisData } from '../../labiia/system-codes/analysis-data'
+import { useLabiiaState } from '../../labiia/state/store'
+import type { LabiiaData } from '../../labiia/state/model'
 
 function flattenCodesWithParent(
   codes: Code[],
@@ -55,7 +60,7 @@ export type LiveAnalysisData = Pick<
   'codes' | 'tags' | 'categories' | 'folders' | 'tagMembers' | 'sourceFolder'
   | 'respondentTagMembers' | 'questionTagMembers'
   | 'sources' | 'sourceContents' | 'sourceSelections'
-  | 'surveyCodableCells' | 'surveyEntityLabels'
+  | 'surveyCodableCells' | 'surveyEntityLabels' | 'labiia' // labiia_quali: + labiia
 >
 
 interface StoreInputs {
@@ -66,6 +71,7 @@ interface StoreInputs {
   docFolders: ReturnType<typeof useDocumentStore.getState>['folders']
   sourceFolder: ReturnType<typeof useDocumentStore.getState>['sourceFolder']
   sourceContents: ReturnType<typeof useDocumentStore.getState>['sourceContents']
+  labiiaState: LabiiaData // labiia_quali
 }
 
 /** Whether the tool tab around a component is the one showing. Tools not
@@ -87,9 +93,12 @@ export function useLiveAnalysisData(): LiveAnalysisData {
   const docFolders = useDocumentStore((s) => hold(s.folders, (h) => h.docFolders))
   const sourceFolder = useDocumentStore((s) => hold(s.sourceFolder, (h) => h.sourceFolder))
   const sourceContents = useDocumentStore((s) => hold(s.sourceContents, (h) => h.sourceContents))
-  held.current = { codesTree, tags, categories, docSources, docFolders, sourceFolder, sourceContents }
+  const labiiaState = useLabiiaState((s) => hold(s.data, (h) => h.labiiaState)) // labiia_quali
+  held.current = { codesTree, tags, categories, docSources, docFolders, sourceFolder, sourceContents, labiiaState }
 
-  const codes = useMemo(() => flattenCodesWithParent(codesTree), [codesTree])
+  const codes = useMemo(() => flattenCodesWithParent(analyticCodes(codesTree)), [codesTree])
+  // labiia_quali: cases, and characteristics given to them.
+  const labiia = useMemo(() => labiiaAnalysisData(codesTree, docSources, tags, labiiaState), [codesTree, docSources, tags, labiiaState])
   const folders = useMemo(
     () => docFolders.map((f) => ({ guid: f.guid, name: f.name, parentGuid: f.parentGuid ?? null, kind: f.kind })),
     [docFolders]
@@ -133,9 +142,9 @@ export function useLiveAnalysisData(): LiveAnalysisData {
   )
   const sourceSelections = useMemo(() => {
     const m: Record<string, PlainTextSelection[]> = {}
-    for (const src of docSources) m[src.guid] = src.selections
+    for (const src of docSources) m[src.guid] = analyticSelections(src.selections, codesTree) // labiia_quali
     return m
-  }, [docSources])
+  }, [docSources, codesTree])
   const surveyCodableCells = useMemo(() => {
     const m: NonNullable<AnalysisInitData['surveyCodableCells']> = {}
     for (const src of docSources) {
@@ -173,11 +182,12 @@ export function useLiveAnalysisData(): LiveAnalysisData {
       sourceContents,
       sourceSelections,
       surveyCodableCells,
-      surveyEntityLabels
+      surveyEntityLabels,
+      labiia
     }),
     [
       codes, slimTags, slimCategories, folders, tagMembers, respondentTagMembers, questionTagMembers,
-      sourceFolder, sources, sourceContents, sourceSelections, surveyCodableCells, surveyEntityLabels
+      sourceFolder, sources, sourceContents, sourceSelections, surveyCodableCells, surveyEntityLabels, labiia
     ]
   )
 }

@@ -28,6 +28,7 @@ import {
   type PageLabel,
   type TextSegment
 } from './coded-html'
+import { analyticCodes } from '../../labiia/system-codes' // labiia_quali
 
 /** Longest side, in pixels, of a page image embedded in the PDF. */
 const MAX_IMAGE_SIDE = 1800
@@ -43,7 +44,7 @@ function codeLookup(): Map<string, CodeRef> {
       walk(c.children)
     }
   }
-  walk(useCodeStore.getState().codes)
+  walk(analyticCodes(useCodeStore.getState().codes)) // labiia_quali
   return map
 }
 

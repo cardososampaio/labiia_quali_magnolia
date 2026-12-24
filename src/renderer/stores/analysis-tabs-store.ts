@@ -36,6 +36,7 @@ export const TOOL_KINDS = [
   'intercoder-agreement',
   'results-in-documents',
   'code-frequencies',
+  'coding-clusters', // labiia_quali
   'code-orders',
   'word-frequencies',
   'word-combinations',

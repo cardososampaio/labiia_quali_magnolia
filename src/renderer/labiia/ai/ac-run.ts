@@ -58,6 +58,14 @@ export const AC_CODEBOOK_FILE = `${PROGRAM_DIR}livro-de-categorias.json`
 /** The AI mode's codebook, written by the model. */
 export const AC_INDUCED_CODEBOOK_FILE = 'livro-de-categorias.json'
 export const AC_CORPUS_FILE = `${CORPUS_DIR}U.txt`
+/**
+ * The codebook's examples in an anonymised run of the project mode: they are
+ * passages of the documents, so they go through the same replacement of names
+ * as the units and reach the model only from the anonymised copy. Same format
+ * as `corpus/U.txt`; `AC_EXAMPLES_INDEX` says which category each entry is of.
+ */
+export const AC_EXAMPLES_FILE = `${CORPUS_DIR}E.txt`
+export const AC_EXAMPLES_INDEX = `${PROGRAM_DIR}exemplos.json`
 
 /** The run is done when the program has written its table and report. */
 export const AC_DONE_FILES = ['classificacoes.csv', 'relatorio.md']
@@ -76,6 +84,27 @@ export function unitCorpus(units: { unitId: string; text: string }[]): string {
   return units.map((u) => `[${u.unitId}]\n${normalizeLines(u.text).replace(MARKER_LIKE, (line) => ` ${line}`)}`).join('\n\n') + '\n'
 }
 
+export interface ExampleEntry {
+  unitId: string
+  ref: string
+  kind: 'pos' | 'neg'
+}
+
+/** Whether the examples have to be anonymised before they are sent. */
+export function examplesAreAnonymized(spec: Pick<AcSpec, 'mode' | 'anonymize'>): boolean {
+  return spec.anonymize && spec.mode === 'project'
+}
+
+/** The codebook's examples, one entry each, in codebook order. */
+export function exampleUnits(categories: AcCategory[]): (ExampleEntry & { text: string })[] {
+  const out: (ExampleEntry & { text: string })[] = []
+  for (const c of categories) {
+    for (const text of c.examplesPos) out.push({ unitId: `U${out.length + 1}`, ref: c.ref, kind: 'pos', text })
+    for (const text of c.examplesNeg) out.push({ unitId: `U${out.length + 1}`, ref: c.ref, kind: 'neg', text })
+  }
+  return out
+}
+
 export function acRunFiles(
   spec: AcSpec,
   units: Paragraph[],
@@ -92,10 +121,18 @@ export function acRunFiles(
     })
     .join('')
   const corpus = unitCorpus(sent.map(({ unit, text }) => ({ unitId: unit.unitId, text })))
+  const examples = examplesAreAnonymized(spec) ? exampleUnits(categories) : []
+  const codebook = examples.length ? categories.map((c) => ({ ...c, examplesPos: [], examplesNeg: [] })) : categories
   const files = [
     { path: AC_UNITS_FILE, text: unitLines },
-    ...(spec.mode === 'project' ? [{ path: AC_CODEBOOK_FILE, text: JSON.stringify(categories, null, 2) + '\n' }] : []),
-    { path: AC_CORPUS_FILE, text: corpus }
+    ...(spec.mode === 'project' ? [{ path: AC_CODEBOOK_FILE, text: JSON.stringify(codebook, null, 2) + '\n' }] : []),
+    { path: AC_CORPUS_FILE, text: corpus },
+    ...(examples.length
+      ? [
+          { path: AC_EXAMPLES_INDEX, text: JSON.stringify(examples.map(({ unitId, ref, kind }) => ({ unitId, ref, kind }))) + '\n' },
+          { path: AC_EXAMPLES_FILE, text: unitCorpus(examples) }
+        ]
+      : [])
   ]
   const guids = [...new Set(units.map((u) => u.sourceGuid))]
   const manifest = {
@@ -114,10 +151,11 @@ export function acRunFiles(
   return { files, manifest }
 }
 
-/** The helper's run spec. In the AI mode the system prompt keeps the
- *  categories slot, which the helper fills once the codebook is written. */
+/** The helper's run spec. In the AI mode, and in an anonymised run of the
+ *  project mode, the system prompt keeps the categories slot: the helper
+ *  fills it once the codebook is written, or its examples anonymised. */
 export function acRunSpec(spec: AcSpec, id: string, categories: AcCategory[], language: AnalysisLanguage = 'pt'): RunSpec {
-  const system = acSystem(spec.mode === 'project' ? categories : [], spec.multilabel, spec.question, language)
+  const system = acSystem(spec.mode === 'project' && !examplesAreAnonymized(spec) ? categories : [], spec.multilabel, spec.question, language)
   return {
     id,
     kind: 'ac',

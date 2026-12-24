@@ -16,6 +16,8 @@ import type {
   User
 } from '../models/types'
 import type { RelationshipMapConfig } from '../components/Analysis/RelationshipMap/types'
+import { analyticCodes } from '../labiia/system-codes' // labiia_quali
+import { compareState, noteOwnDifferences, type StateComparison } from '../labiia/merge/state-diff' // labiia_quali
 
 /**
  * Pure diff engine for Stage 2 merge: compares "mine" (the currently-open
@@ -50,6 +52,8 @@ export interface CodeDiffItem extends DiffItem<Code> {
    *  (hierarchy is positional), so this is tracked separately from
    *  changedFields. */
   moved?: { fromParentGuid: string | null; toParentGuid: string | null }
+  /** labiia_quali: onlyTheirs only, the code it is under there. */
+  parentGuid?: string | null
 }
 
 export interface TagDiffItem extends DiffItem<QDASet> {
@@ -167,6 +171,8 @@ export interface MergeDiff {
   documentText: DocumentTextDiffItem[]
   codings: CodingsDiffItem[]
   savedAnalyses: SavedAnalysisDiffItem[]
+  /** labiia_quali: cases, records and relations. */
+  labiia?: StateComparison
 }
 
 export interface ProjectSide {
@@ -263,7 +269,7 @@ function diffCodes(mine: Code[], theirs: Code[]): CodeDiffItem[] {
     if (m && !t) {
       items.push({ guid, bucket: 'onlyMine', mine: m.code })
     } else if (!m && t) {
-      items.push({ guid, bucket: 'onlyTheirs', theirs: t.code })
+      items.push({ guid, bucket: 'onlyTheirs', theirs: t.code, ...(t.parentGuid && { parentGuid: t.parentGuid }) })
     } else if (m && t) {
       const changedFields = CODE_FIELDS.filter((f) => fieldsDiffer(m.code[f], t.code[f])).map(String)
       const moved = m.parentGuid !== t.parentGuid
@@ -282,6 +288,13 @@ function diffCodes(mine: Code[], theirs: Code[]): CodeDiffItem[] {
 
 const TAG_FIELDS: (keyof QDASet)[] = ['name', 'description', 'categoryGuid', 'value']
 
+/** labiia_quali: whether the tag was given to other respondents or questions. */
+function surveyMembersDiffer(m: QDASet, t: QDASet): boolean {
+  const keys = (list: { sourceGuid: string; id: string }[] = []): string[] => list.map((x) => `${x.sourceGuid}|${x.id}`).sort()
+  return fieldsDiffer(keys(m.memberSurveyRespondents), keys(t.memberSurveyRespondents))
+    || fieldsDiffer(keys(m.memberSurveyQuestions), keys(t.memberSurveyQuestions))
+}
+
 function diffTags(mine: QDASet[], theirs: QDASet[]): TagDiffItem[] {
   const { onlyMine, onlyTheirs, bothPairs } = bucketByKey(mine, theirs, (x) => x.guid)
   const items: TagDiffItem[] = []
@@ -293,7 +306,8 @@ function diffTags(mine: QDASet[], theirs: QDASet[]): TagDiffItem[] {
     const codesMem = diffStringArray(m.memberCodeGuids, t.memberCodeGuids)
     const hasMembershipChange =
       sources.added.length > 0 || sources.removed.length > 0 ||
-      codesMem.added.length > 0 || codesMem.removed.length > 0
+      codesMem.added.length > 0 || codesMem.removed.length > 0 ||
+      surveyMembersDiffer(m, t) // labiia_quali
     if (changedFields.length > 0 || hasMembershipChange) {
       items.push({
         guid: m.guid,
@@ -548,8 +562,8 @@ export function diffProjects(mine: ProjectSide, theirs: ProjectSide): MergeDiff 
   )
   const sources = diffSources(mine, theirs)
   attachCoders(codings, sources, theirs.project.users ?? [])
-  return {
-    codes: diffCodes(mine.project.codes, theirs.project.codes),
+  const diff: MergeDiff = {
+    codes: diffCodes(analyticCodes(mine.project.codes), analyticCodes(theirs.project.codes)), // labiia_quali
     tags: diffTags(mine.project.sets, theirs.project.sets),
     tagCategories: diffByGuid(mine.project.tagCategories ?? [], theirs.project.tagCategories ?? [], ['name', 'type', 'listOptions']),
     memos: diffByGuid(mine.project.memos ?? [], theirs.project.memos ?? [], [
@@ -565,6 +579,9 @@ export function diffProjects(mine: ProjectSide, theirs: ProjectSide): MergeDiff 
     sources,
     documentText,
     codings,
-    savedAnalyses: diffSavedAnalyses(mine.project.savedAnalyses ?? [], theirs.project.savedAnalyses ?? [])
+    savedAnalyses: diffSavedAnalyses(mine.project.savedAnalyses ?? [], theirs.project.savedAnalyses ?? []),
+    labiia: compareState(mine.project, theirs.project, codings) // labiia_quali
   }
+  noteOwnDifferences(diff, mine.project, theirs.project) // labiia_quali
+  return diff
 }

@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { AnalysisInitData } from '../../models/types'
 import { Icon, faChevronDown, faChevronRight, faExclamationTriangle } from '../Icon'
 import { DocumentSelector, emptyDocumentFilter, type DocumentFilterState } from '../DocumentSelector/DocumentSelector'
-import { resolveFilteredSources } from '../Analysis/analysis-helpers'
+import { applySurveyCellScope, filteredSourcesOf } from '../Analysis/analysis-helpers'
 import { useLiveAnalysisData } from '../Analysis/use-live-analysis-data'
 import { SegmentedControl } from '../Analysis/SegmentedControl'
 import { EditableTitleSuffix } from '../EditableTitleSuffix'
@@ -131,14 +131,13 @@ export function LexicalAnalysisTab({ test, data: propData, savedConfig, inTab }:
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [baseline])
 
-  const filteredSourceGuids = useMemo(
-    () => resolveFilteredSources(data, docFilter.sourceGuids, docFilter.tagGuids, docFilter.tagExcludeGuids, docFilter.typeInclude, docFilter.typeExclude),
-    [data, docFilter]
-  )
-  const docUnits = useMemo(() => documentUnits(data, filteredSourceGuids), [data, filteredSourceGuids])
+  const filteredSourceGuids = useMemo(() => filteredSourcesOf(data, docFilter), [data, docFilter])
+  // A characteristic of respondents (or questions) keeps only their answers, not the whole survey.
+  const scoped = useMemo(() => applySurveyCellScope(data, docFilter), [data, docFilter])
+  const docUnits = useMemo(() => documentUnits(scoped, filteredSourceGuids), [scoped, filteredSourceGuids])
   const codeTexts = useMemo(
-    () => (source === 'codes' ? codeUnits(data, filteredSourceGuids, codeGuids, includeSubcodes) : null),
-    [source, data, filteredSourceGuids, codeGuids, includeSubcodes]
+    () => (source === 'codes' ? codeUnits(scoped, filteredSourceGuids, codeGuids, includeSubcodes) : null),
+    [source, scoped, filteredSourceGuids, codeGuids, includeSubcodes]
   )
   // The "Codes" source analyses one text per chosen code (its passages in the chosen documents)
   // instead of whole documents.

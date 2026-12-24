@@ -21,6 +21,7 @@ import { UndoLastCodingItem } from '../../labiia/UndoLastCodingItem' // labiia_q
 import { CODES_DRAG_TYPE, codeGuidsFromJson } from '../../utils/code-drag'
 import { useTreeKeyboard } from '../../utils/use-tree-keyboard'
 import { keyActivate } from '../../utils/key-activate'
+import { analyticCodes } from '../../labiia/system-codes' // labiia_quali
 
 interface Props {
   onNewCode: () => void
@@ -862,7 +863,7 @@ export function CodeBrowser({ onNewCode, onClose, onPopOut, isPoppedOut }: Props
   // add/delete/rename/reorder/merge and dragging a code onto text are
   // disabled while someone else holds the lock.
   const lockedBy = useCheckoutLockedBy()
-  const codes = useCodeStore((s) => s.codes)
+  const codes = useCodeStore((s) => analyticCodes(s.codes)) // labiia_quali
   const renameCode = useCodeStore((s) => s.renameCode)
   const removeCode = useCodeStore((s) => s.removeCode)
   const recolorCode = useCodeStore((s) => s.recolorCode)

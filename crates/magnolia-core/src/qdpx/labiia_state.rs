@@ -1,0 +1,119 @@
+//! What labiia_quali adds to a project (cases, extraction records, relations,
+//! attribute descriptions, sensitive passages, the project's history), inside
+//! the project file.
+//!
+//! The interface keeps all of it in one field of the project, `labiiaState`.
+//! In the file each part has its own entry in `labiia-projeto/`, which other
+//! REFI-QDA programs ignore; a part with nothing in it has no entry, so a
+//! project that uses none of these features is saved as before.
+//!
+//! Programs that don't know these entries drop them when they save. Losing
+//! researcher's work that way is what [`guarded`] prevents: a project with
+//! any of the parts it lists is saved in a format that Magnolia 2.3 and
+//! labiia_quali 0.4.0 and later open read-only (see `format.rs`).
+
+use super::archive::Archive;
+use super::archive_write::AtomicZip;
+use serde_json::{Map, Value, json};
+
+/// Where the interface keeps this state in the project it saves and opens.
+pub const FIELD: &str = "labiiaState";
+/// The version of these entries this program writes and reads in full.
+pub const LABIIA_FORMAT: u64 = 1;
+
+const FOLDER: &str = "labiia-projeto/";
+const FORMAT_PART: &str = "labiia-projeto/formato.json";
+
+/// The entry of each part, with the fields of the state it holds.
+const PARTS: [(&str, &[&str]); 7] = [
+    ("casos.json", &["cases"]),
+    ("atributos.json", &["attributeMeta"]),
+    ("fichas.json", &["recordTypes", "records"]),
+    ("vinculos.json", &["linkTypes", "links"]),
+    ("mascaramento.json", &["redaction"]),
+    ("historico.json", &["events"]),
+    ("preferencias.json", &["defaults", "tables"]),
+];
+
+/// The fields whose loss would be lost work. The history and the choice of
+/// text unit of a spreadsheet are not: on their own they don't stop an older
+/// version from editing the project.
+const GUARDED: [&str; 6] = ["cases", "attributeMeta", "recordTypes", "records", "links", "redaction"];
+
+/// Whether a value holds anything: an object or list counts by its contents.
+fn holds(v: &Value) -> bool {
+    match v {
+        Value::Null => false,
+        Value::Bool(b) => *b,
+        Value::Number(_) => true,
+        Value::String(s) => !s.is_empty(),
+        Value::Array(a) => !a.is_empty(),
+        Value::Object(o) => o.values().any(holds),
+    }
+}
+
+/// Like [`holds`], but any entry of a map keyed by guid counts, even one
+/// with empty contents (a case with no alias yet is still a case).
+fn has(state: &Value, field: &str) -> bool {
+    match state.get(field) {
+        Some(Value::Object(o)) if field == "cases" => !o.is_empty(),
+        Some(v) => holds(v),
+        None => false,
+    }
+}
+
+/// Whether an older version saving over this project would lose work.
+pub fn guarded(project: &Value) -> bool {
+    project
+        .get(FIELD)
+        .is_some_and(|state| GUARDED.iter().any(|f| has(state, f)))
+}
+
+/// Writes the parts of the state that hold something.
+pub fn write_state(project: &Value, zip: &mut AtomicZip) -> std::io::Result<()> {
+    let Some(state) = project.get(FIELD).filter(|v| v.is_object()) else {
+        return Ok(());
+    };
+    let mut wrote = false;
+    for (name, fields) in PARTS {
+        let part: Map<String, Value> = fields
+            .iter()
+            .filter(|f| has(state, f))
+            .map(|f| (f.to_string(), state[*f].clone()))
+            .collect();
+        if !part.is_empty() {
+            zip.add(&format!("{FOLDER}{name}"), Value::Object(part).to_string().as_bytes())?;
+            wrote = true;
+        }
+    }
+    if wrote {
+        zip.add(FORMAT_PART, json!({ "format": LABIIA_FORMAT }).to_string().as_bytes())?;
+    }
+    Ok(())
+}
+
+/// Reads the state back into the project, when the file has any. A part that
+/// can't be read is left out; the others still come back.
+pub fn read_state(project: &mut Value, zip: &mut Archive) {
+    let mut state = Map::new();
+    for (name, fields) in PARTS {
+        let Some(Value::Object(part)) = zip
+            .read(&format!("{FOLDER}{name}"))
+            .and_then(|b| serde_json::from_slice::<Value>(&b).ok())
+        else {
+            continue;
+        };
+        for f in fields {
+            if let Some(v) = part.get(*f) {
+                state.insert(f.to_string(), v.clone());
+            }
+        }
+    }
+    if state.is_empty() {
+        return;
+    }
+    state.insert("format".into(), json!(LABIIA_FORMAT));
+    if let Some(o) = project.as_object_mut() {
+        o.insert(FIELD.into(), Value::Object(state));
+    }
+}
