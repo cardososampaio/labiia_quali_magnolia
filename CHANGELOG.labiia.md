@@ -15,6 +15,23 @@ As novidades do Magnolia, em que o labiia_quali se baseia, estão em
   transcrição passa a criar casos, e não códigos. Um projeto com casos abre só
   para leitura nas versões 0.4.0 a 0.5.0 e no Magnolia 2.3. As análises com IA
   ainda leem o documento inteiro.
+- **Memo do código:** cada código pode ter um memo, pelo botão direito. Ele
+  aparece no painel Memos salvos, na janela Livro de códigos e no PDF do livro.
+  Memos de código vindos de outros programas passam a ser reconhecidos.
+- **Dividir em subcódigos:** uma janela com todos os trechos do código, para
+  marcar o destino de cada um. Um Ctrl+Z desfaz a divisão, que fica no
+  histórico dos códigos com o motivo.
+- **Repetir codificação:** procura os mesmos textos dos trechos já codificados
+  no resto do material. Nada é codificado sem ser marcado.
+- **Relações** entre códigos, casos e atributos, com seis tipos prontos e os
+  que a pessoa criar, tabela exportável e uso no mapa de relações. Um projeto
+  com relações abre só para leitura nas versões 0.4.0 a 0.5.0 e no Magnolia
+  2.3.
+- **Fichas:** tipos de ficha com campos, fichas sustentadas por trechos dos
+  documentos, painel e tabela (com preenchimento em série e exportação para
+  Excel, Word e CSV), tabela no relatório, fichas no mapa e a cópia de um campo
+  para as características. Um projeto com fichas abre só para leitura nas
+  versões 0.4.0 a 0.5.0 e no Magnolia 2.3.
 - **Agrupamento por codificação**, na aba Análises: aproxima documentos ou
   códigos que foram codificados de modo parecido, em dendrograma ou mapa de
   calor, com acesso às referências em comum e exportação em CSV e SVG.
@@ -37,8 +54,44 @@ As novidades do Magnolia, em que o labiia_quali se baseia, estão em
   formato do IRaMuTeQ.
 - **Leitura:** marcar documentos como lidos, ver quantos faltam e abrir um não
   lido ao acaso.
+- **Resolver divergências:** na concordância entre codificadores, a pessoa
+  decide caso a caso o que fica e grava o resultado no projeto. Há também uma
+  aba de concordância sobre **atributos**.
+- **A IA como codificador:** uma análise de conteúdo feita com o livro de
+  códigos do projeto pode ser comparada com a codificação da equipe.
+- **Histórico em linha do tempo:** o antigo Histórico dos códigos passa a
+  reunir as mudanças do projeto, com busca, filtros, justificativas e
+  exportação.
+- **Pontos de restauração:** cópias do projeto inteiro, criadas pela pessoa ou
+  pelo programa antes de mudanças grandes, para voltar atrás.
+- **Códigos novos por documento:** quantos códigos aparecem pela primeira vez a
+  cada documento. A figura descreve o andamento da codificação e não prova
+  saturação.
+- **Código sensível e mascaramento:** trechos sensíveis e termos de uma lista
+  (nomes, lugares, organizações) são ocultados no que vai à IA e, à escolha,
+  no que é exportado. O arquivo do projeto e os pontos de restauração guardam
+  o texto inteiro. Um projeto com código sensível abre só para leitura nas
+  versões 0.4.0 a 0.5.0.
+- **Relatório de transparência:** uma página com os trechos ligados aos
+  códigos, e anotações em JSON-LD, para outra pessoa conferir a análise.
+- **Ver o que será enviado** nas análises com IA, com a estimativa de chamadas,
+  tokens e, com o preço informado, custo.
+- **Preencher com IA** atributos e fichas. Tudo chega como proposta, com a
+  citação, para aprovar.
+- **Aplicativos de IA conectados** passam a ler casos, atributos e fichas e a
+  propor valores e fichas.
+- **Editar texto** importado em documentos de texto e Markdown, com a
+  codificação acompanhando e um aviso do que a mudança apaga.
+- **Reconhecer texto** em PDFs digitalizados e imagens, neste computador, com
+  conferência página a página. Os dados de cada idioma são baixados na primeira
+  vez.
+- **Termos parecidos:** sugestões de sinônimos e termos relacionados para a
+  busca, de dicionários que acompanham o programa. Nada entra sem ser marcado.
 
 ### Correções
+- **Histórico dos códigos e Preparar corpus:** em projetos cujo arquivo não diz
+  quem o criou nem quando, como alguns vindos de outros programas, salvar
+  apagava os dois. Agora são mantidos.
 - **Codificar tudo** passa a ser desfeito com um único Ctrl+Z.
 - **Anonimização na análise de conteúdo com IA:** os exemplos do livro de
   códigos passam pela mesma troca de nomes dos documentos antes do envio.

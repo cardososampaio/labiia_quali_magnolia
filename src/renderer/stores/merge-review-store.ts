@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { diffProjects, type MergeDiff } from '../utils/project-diff'
 import { codingsOfSameDocuments, dedupeIdenticalSources, type ReadMineBinaryFn } from '../utils/project-diff-apply'
+import { withoutRecordEvidence } from '../labiia/merge/codings' // labiia_quali
 import { useDocumentStore } from './document-store'
 import { useProjectStore } from './project-store'
 import { useCodeStore } from './code-store'
@@ -171,6 +172,7 @@ export const useMergeReviewStore = create<MergeReviewState>((set) => ({
       // offer those as for any document the two have in common.
       diff.labiia?.samePairs.push(...samePairs) // labiia_quali
       diff.codings.push(...codingsOfSameDocuments(samePairs, mine.sources, project.sources, project.users ?? []))
+      diff.codings = withoutRecordEvidence(diff.codings, mine.codes, project.codes) // labiia_quali
       if (request !== compareRequest) return
       set({
         comparisonFilePath: filePath,

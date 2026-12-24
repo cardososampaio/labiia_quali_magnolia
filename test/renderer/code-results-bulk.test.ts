@@ -38,11 +38,11 @@ beforeEach(() => {
 })
 
 describe('codeAllResults with thousands of results', () => {
-  it('codes them in under a second, as one step', () => {
+  it('codes them in under a second, as one step', async () => {
     let changes = 0
     const stop = useDocumentStore.subscribe(() => changes++)
     const start = performance.now()
-    codeAllResults('code')
+    await codeAllResults('code')
     const took = performance.now() - start
     stop()
     expect(took).toBeLessThan(1000)
@@ -58,26 +58,26 @@ describe('codeAllResults with thousands of results', () => {
     expect(passages()).toBe(DOCS * PER_DOC)
   })
 
-  it('does not duplicate passages when run again', () => {
-    codeAllResults('code')
-    codeAllResults('code')
+  it('does not duplicate passages when run again', async () => {
+    await codeAllResults('code')
+    await codeAllResults('code')
     expect(passages()).toBe(DOCS * PER_DOC)
     expect(useLabiiaState.getState().events).toHaveLength(1)
-    codeAllResults('other')
+    await codeAllResults('other')
     expect(passages()).toBe(DOCS * PER_DOC)
     expect(sources()[0].selections[0].codings.map((c) => c.codeGuid)).toEqual(['code', 'other'])
   })
 
-  it('turns sentences and other results without a passage into passages', () => {
+  it('turns sentences and other results without a passage into passages', async () => {
     useQueryStore.setState({ results: [{ ...results[0], selectionGuid: 'sentence-d0-0:6' }] })
-    codeAllResults('code')
+    await codeAllResults('code')
     expect(passages()).toBe(1)
   })
 
-  it('changes nothing in a project that is in use by someone else', () => {
+  it('changes nothing in a project that is in use by someone else', async () => {
     const prompt = vi.fn()
     useProjectStore.setState({ checkoutMarker: { userName: 'other' } as never, promptCheckoutConflict: prompt })
-    codeAllResults('code')
+    await codeAllResults('code')
     expect(passages()).toBe(0)
     expect(prompt).toHaveBeenCalled()
   })

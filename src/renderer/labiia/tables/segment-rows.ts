@@ -48,6 +48,10 @@ export interface SegmentRow {
   memo?: string
   matchedPattern?: string
   matchedForm?: string
+  /** The texts as the positions count them, kept when `text` and the context
+   *  show them without their formatting: an export that hides passages cuts
+   *  these (labiia/redaction/table.ts). */
+  raw?: { type: string; text: string; before: string; after: string }
 }
 
 export interface TableContext {
@@ -294,6 +298,9 @@ export function rowsFromQueryResults(results: QueryResult[], ctx: TableContext):
       codes,
       cases: [],
       attributes: {}
+    }
+    if (row.text !== r.matchedText || row.contextBefore !== r.contextBefore || row.contextAfter !== r.contextAfter) {
+      row.raw = { type, text: r.matchedText, before: r.contextBefore, after: r.contextAfter }
     }
 
     // ── Where ──

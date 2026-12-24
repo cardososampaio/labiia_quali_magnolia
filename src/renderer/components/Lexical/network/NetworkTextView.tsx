@@ -30,6 +30,7 @@ import { applyEdits, louvainGraph, partitionModularity, recompute } from './netw
 import { StylePanel, type CommunitySummary } from './StylePanel'
 import { networkSvg, nodesCsv, toBase64 } from './network-export'
 import { CanvasNetwork } from './CanvasNetwork'
+import { useResultSave } from '../../../labiia/redaction/result-save' // labiia_quali
 
 export interface NetworkData {
   version: 1
@@ -132,6 +133,7 @@ function fa2Settings(l: NetworkStyle['layout']) {
 
 /** The view keeps its own copy of the network: later props are its own saved changes coming back. */
 export function NetworkTextView({ data: initial, onChange }: { data: NetworkData; onChange?: (next: NetworkData) => void }) {
+  const saveFile = useResultSave() // labiia_quali
   const [data] = useState(initial)
   const box = useRef<HTMLDivElement>(null)
   const sigmaRef = useRef<NetworkRenderer | null>(null)
@@ -428,7 +430,7 @@ export function NetworkTextView({ data: initial, onChange }: { data: NetworkData
     const renderer = sigmaRef.current
     if (!renderer) return
     if (renderer instanceof CanvasNetwork) {
-      void window.api.lexical.saveFile({ name: 'rede_textual.png', mime: 'image/png', data: renderer.png(background) })
+      void saveFile({ name: 'rede_textual.png', mime: 'image/png', data: renderer.png(background) })
       return
     }
     const w = renderer.getContainer().clientWidth, h = renderer.getContainer().clientHeight
@@ -436,10 +438,10 @@ export function NetworkTextView({ data: initial, onChange }: { data: NetworkData
     const buf = new Uint8Array(await blob.arrayBuffer())
     let bin = ''
     for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000))
-    void window.api.lexical.saveFile({ name: 'rede_textual.png', mime: 'image/png', data: btoa(bin) })
+    void saveFile({ name: 'rede_textual.png', mime: 'image/png', data: btoa(bin) })
   }
   const exportSvg = (): void => {
-    void window.api.lexical.saveFile({ name: 'rede_textual.svg', mime: 'image/svg+xml', data: toBase64(networkSvg(graph as unknown as Graph, background, isShown)) })
+    void saveFile({ name: 'rede_textual.svg', mime: 'image/svg+xml', data: toBase64(networkSvg(graph as unknown as Graph, background, isShown)) })
   }
   const exportGexf = (): void => {
     const gexf = toGexf(data, {
@@ -448,10 +450,10 @@ export function NetworkTextView({ data: initial, onChange }: { data: NetworkData
       names: style.communityNames,
       position: (id) => ({ x: graph.getNodeAttribute(id, 'x'), y: graph.getNodeAttribute(id, 'y') })
     })
-    void window.api.lexical.saveFile({ name: 'rede_textual.gexf', mime: 'application/gexf+xml', data: toBase64(gexf) })
+    void saveFile({ name: 'rede_textual.gexf', mime: 'application/gexf+xml', data: toBase64(gexf) })
   }
   const exportCsv = (): void => {
-    void window.api.lexical.saveFile({ name: 'rede_textual_palavras.csv', mime: 'text/csv', data: toBase64(nodesCsv(data.nodes, (id) => comm.get(id)!, style.communityNames)) })
+    void saveFile({ name: 'rede_textual_palavras.csv', mime: 'text/csv', data: toBase64(nodesCsv(data.nodes, (id) => comm.get(id)!, style.communityNames)) })
   }
 
   const metricRange = (key: FilterMetric): [number, number] => {

@@ -104,6 +104,8 @@ interface Props extends IntercoderResultsData {
   onThreshold: (t: number) => void
   onToggleExpanded: (codeKey: string) => void
   onDrill: (d: Drill | null) => void
+  /** labiia_quali: decide the passages the coders differ on. */
+  onReconcile?: () => void
 }
 
 export function IntercoderResults(p: Props) {
@@ -249,6 +251,10 @@ export function IntercoderResults(p: Props) {
       )}
       <HowCalculated />
       <div style={{ flex: 1 }} />
+      {/* labiia_quali: reconciling needs the coders' projects, so not the saved results. */}
+      {p.onReconcile && snapshot && !showingSaved && (
+        <button className="secondary" style={btnStyle} onClick={p.onReconcile} title={t('labiia.agreement.resolveTitle')}>{t('labiia.agreement.resolve')}</button>
+      )}
       {/* Pop the results out into a window of their own (to put them
           on a bigger screen, say). The window has Pop back in in its
           header, as the other pop-outs do. */}
@@ -268,6 +274,8 @@ export function IntercoderResults(p: Props) {
     {showingSaved && (
       <div style={noteStyle}>{t('intercoder.showingSaved')}</div>
     )}
+    {/* labiia_quali: what must be known about a coder, said with the figures. */}
+    {snapshot?.coders.map((c, i) => c.notice && <div key={i} style={noteStyle}>{c.label}: {c.notice}</div>)}
     {snapshot && snapshot.results.skippedDocs.length > 0 && (
       <div style={noteStyle}>
         {t('intercoder.skippedNote', { names: snapshot.results.skippedDocs.map((s) => docNameOf(s.key)).join(', ') })}
@@ -442,7 +450,8 @@ function cellBackground(tint: string | undefined, base: string | undefined): str
   return tint ? `linear-gradient(${tint}, ${tint}), ${base}` : base
 }
 
-function strengthTint(raw: number, scale: 'segments' | 'kappa' | 'alpha'): string | undefined {
+export function strengthTint( // labiia_quali: exported
+  raw: number, scale: 'segments' | 'kappa' | 'alpha'): string | undefined {
   // Judge the value as shown (0.1% / two decimals), so a 0.7996 shown as
   // 0.80 is shaded as 0.80. Segment agreement: 80% good, 70% workable;
   // kappa and alpha: 0.80 strong, 0.60 moderate.
@@ -532,7 +541,7 @@ function DrillDown({ coders, docs, code, pair, measure, threshold, onClose }: {
 
 const pageNumber = (line: string): number => Number(line.slice(1)) || 1
 
-function PassageView({ coder, doc, passage, segs, colour }: {
+export function PassageView({ coder, doc, passage, segs, colour }: { // labiia_quali: exported
   coder: CoderProject
   doc: MatchedDoc
   passage: Passage

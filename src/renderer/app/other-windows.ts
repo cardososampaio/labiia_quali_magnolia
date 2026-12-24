@@ -13,6 +13,7 @@ import { useRelationshipMapStore } from '../stores/relationship-map-store'
 import { memoPlacer, type MemoPlace } from '../utils/memo-places'
 import type { Memo, MemoEditInitData, MemosWindowData } from '../models/types'
 import { analyticCodes } from '../labiia/system-codes' // labiia_quali
+import { codeMemos } from '../labiia/code-tools/code-memo-lookup' // labiia_quali
 
 /** Send the Codebook window the current codes and their coded-segment
  *  counts (counted as the Codes pane counts them), opening it if it
@@ -27,6 +28,7 @@ export function sendCodebookData(renameGuid?: string): void {
   const initData: CodebookInitData = {
     codes: analyticCodes(useCodeStore.getState().codes), // labiia_quali
     codeCounts,
+    codeMemos: Object.fromEntries([...codeMemos(useMemoStore.getState().memos)].map(([guid, list]) => [guid, list.map((m) => ({ title: m.title, content: m.content }))])), // labiia_quali
     renameGuid,
     theme: document.documentElement.getAttribute('data-theme') || ''
   }
@@ -49,7 +51,8 @@ export function memosWindowData(): MemosWindowData {
     sources: useDocumentStore.getState().sources,
     contents: useDocumentStore.getState().sourceContents,
     savedQueries: useQueryStore.getState().savedQueries,
-    savedAnalyses: useProjectStore.getState().savedAnalyses ?? []
+    savedAnalyses: useProjectStore.getState().savedAnalyses ?? [],
+    codes: useCodeStore.getState().codes // labiia_quali
   })
   const places: Record<string, MemoPlace> = {}
   for (const m of memos) places[m.guid] = place(m)

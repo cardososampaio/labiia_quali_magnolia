@@ -104,7 +104,7 @@ function prepare(language) {
   const sheetPath = path.join(work, file)
   fs.writeFileSync(sheetPath, text)
   const script = path.join(work, 'shots.js')
-  const words = { ...screenWords(language), firstInterview: names.firstInterview, firstCode: names.firstCode, folder: names.user.toLowerCase(), search: names.search, group: names.group, sheetPath, only: only ?? null }
+  const words = { ...screenWords(language), firstInterview: names.firstInterview, firstCode: names.firstCode, folder: names.user.toLowerCase(), search: names.search, group: names.group, tools: names.tools, sheetPath, only: only ?? null }
   fs.writeFileSync(script, `window.__manualWords = ${JSON.stringify(words)}\n${fs.readFileSync(path.join(import.meta.dirname, 'shots.js'), 'utf8')}`)
   return { data, out, project, script }
 }

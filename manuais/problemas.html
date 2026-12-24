@@ -11,7 +11,7 @@
   <nav class="lateral" aria-label="Páginas do manual">
     <div class="marca">
       <strong>labiia_quali — Manual</strong>
-      <span>Versão 0.5.0 · Windows e Mac</span>
+      <span>Versão 0.5.1 · Windows e Mac</span>
     </div>
     <ul>
       <li><a href="index.html">Início</a></li>
@@ -21,10 +21,13 @@
       <li><a href="fontes.html">Documentos e fontes</a></li>
       <li><a href="codificacao.html">Codificação</a></li>
       <li><a href="casos.html">Casos e falantes</a></li>
+      <li><a href="fichas.html">Fichas</a></li>
       <li><a href="livro-de-codigos.html">Livro de códigos</a></li>
       <li><a href="analises.html">Consultas, análises e relatórios</a></li>
       <li><a href="analises-lexicas.html">Análises léxicas</a></li>
       <li><a href="analises-ia.html">Análises com IA</a></li>
+      <li><a href="equipe.html">Equipe e processo</a></li>
+      <li><a href="protecao.html">Proteção de dados e transparência</a></li>
       <li><a href="problemas.html" class="atual" aria-current="page">Problemas comuns</a></li>
       <li><a href="glossario.html">Glossário</a></li>
       <li><a href="sobre.html">Sobre e créditos</a></li>
@@ -179,9 +182,14 @@
         </details>
 
         <details>
-          <summary>Encontrei um erro de digitação num texto importado e não consigo corrigi-lo no programa.</summary>
-          <p><strong>Causa.</strong> Textos importados (TXT, Markdown, PDF, Word e questionários) não podem ser editados dentro do programa. Só as notas e as transcrições de áudio e vídeo podem ser editadas.</p>
-          <p><strong>Solução.</strong> Corrija o arquivo original, salve e importe de novo. Se o documento já tiver codificações, confira depois se elas continuam nos lugares certos.</p>
+          <summary>Encontrei um erro de digitação num texto importado. Como corrijo?</summary>
+          <p><strong>Solução.</strong> Em documentos de texto e Markdown, use <a href="fontes.html#editar-texto">Editar texto</a>. PDFs, arquivos do Word convertidos, questionários e transcrições não têm essa opção: corrija o arquivo original e importe de novo, ou, na transcrição, corrija na própria tela da transcrição.</p>
+        </details>
+
+        <details>
+          <summary>Não consigo selecionar nem buscar o texto de um PDF.</summary>
+          <p><strong>Causa.</strong> O PDF é uma imagem, em geral feita por scanner.</p>
+          <p><strong>Solução.</strong> Use <a href="fontes.html#reconhecer-texto">Reconhecer texto…</a>, que cria um documento de texto para você conferir.</p>
         </details>
 
         <details>
@@ -234,7 +242,7 @@
         <details>
           <summary>Mesclei dois códigos e quero voltar atrás.</summary>
           <p><strong>Solução.</strong> Pressione <kbd>Ctrl</kbd> + <kbd>Z</kbd>. Os dois códigos voltam, com os trechos e os subcódigos que tinham. Se você já fez outras mudanças, elas são desfeitas antes, uma de cada vez.</p>
-          <p>Ao mesclar, a caixa pergunta o que fazer com os subcódigos do código que sai. Um trecho que tinha os dois códigos fica com o código que permanece uma vez só. A descrição do código que sai não passa para o outro. Ela continua no <a href="codificacao.html#historico-dos-codigos">Histórico dos códigos</a>.</p>
+          <p>Ao mesclar, a caixa pergunta o que fazer com os subcódigos do código que sai. Um trecho que tinha os dois códigos fica com o código que permanece uma vez só. A descrição do código que sai não passa para o outro. Ela continua no <a href="codificacao.html#historico-dos-codigos">histórico dos códigos</a>.</p>
         </details>
 
         <details>
@@ -390,12 +398,23 @@
           <p><strong>Causa.</strong> Não houve perda. Os projetos são arquivos <code>.qdpx</code> que você salvou em alguma pasta. Desinstalar o programa não apaga os dados dele.</p>
           <p><strong>Solução.</strong> Nada a fazer. Basta abrir o arquivo <code>.qdpx</code> numa nova instalação.</p>
         </details>
+
+        <details>
+          <summary>Exportei um arquivo e um nome que eu queria esconder apareceu.</summary>
+          <p><strong>Causa.</strong> Em várias saídas, como tabelas, a caixa de mascarar vem desmarcada; além disso, só é reconhecido o que está na lista, e o arquivo <code>.qdpx</code> nunca é mascarado.</p>
+          <p><strong>Solução.</strong> Confira a caixa antes de exportar, acrescente à lista as outras formas do nome e exporte de novo. Veja <a href="protecao.html#o-que-sai">O que sai mascarado</a>. Se o arquivo já foi enviado, peça que o apaguem.</p>
+        </details>
+
+        <details>
+          <summary>Mudei muita coisa e quero voltar a como estava.</summary>
+          <p><strong>Solução.</strong> Primeiro, <kbd>Ctrl</kbd> + <kbd>Z</kbd>. Se não bastar, abra <strong>Iniciar &gt; Pontos de restauração</strong> e restaure o ponto de antes da mudança. Veja <a href="equipe.html#pontos-de-restauracao">Pontos de restauração</a>.</p>
+        </details>
       </div>
 
       <nav class="navegacao-rodape" aria-label="Navegação entre páginas">
-        <a href="analises-ia.html" rel="prev">
+        <a href="protecao.html" rel="prev">
           <small>Anterior</small>
-          <span>Análises com IA</span>
+          <span>Proteção de dados e transparência</span>
         </a>
         <a href="glossario.html" rel="next">
           <small>Próxima</small>

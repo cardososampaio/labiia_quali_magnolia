@@ -34,7 +34,8 @@ import {
   AArrowUp,
   AArrowDown,
   History,
-  Network
+  Network,
+  EyeOff
 } from 'lucide-react'
 
 export const faPen = Pencil
@@ -78,3 +79,4 @@ export const faAArrowDown = AArrowDown
 
 // History of the codes.
 export const faHistory = History
+export const faEyeOff = EyeOff

@@ -95,6 +95,27 @@ export interface WordForms {
   forms: string[]
 }
 
+export type SimilarGroup = 'synonyms' | 'narrower' | 'broader' | 'related' | 'antonyms'
+
+/** One sense of a typed word, as the wordnet has it (helper/similar-terms.ts). */
+export interface SimilarSense extends Record<SimilarGroup, string[]> {
+  /** The typed word it is a sense of. */
+  of: string
+  /** Noun, verb, adjective or adverb. */
+  pos: 'n' | 'v' | 'a' | 'r'
+  /** In the language searched; Portuguese has none. */
+  definition?: string
+}
+
+export interface SimilarTerms {
+  language: WordForms['language']
+  /** `parts`: the words of an expression the wordnet doesn't have. */
+  words: { word: string; known: boolean; parts?: string[] }[]
+  senses: SimilarSense[]
+  /** The inflections of every term above. */
+  forms: Record<string, string[]>
+}
+
 export interface LexicalRunRequest {
   runId: string
   testId: LexicalTestId
@@ -193,6 +214,8 @@ export interface LexicalRunResult {
 export interface LexicalApi {
   /** Every inflection of a word, from the dictionaries (no R needed). */
   forms: (language: WordForms['language'], word: string) => Promise<WordForms>
+  /** Dictionary suggestions of terms close to those typed (no R needed). */
+  similarTerms: (language: WordForms['language'], terms: string[]) => Promise<SimilarTerms>
   run: (req: LexicalRunRequest) => Promise<LexicalRunResult>
   cancelRun: (runId: string) => Promise<void>
   onRunProgress: (callback: (p: LexicalRunProgress) => void) => () => void

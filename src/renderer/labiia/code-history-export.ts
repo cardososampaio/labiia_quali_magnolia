@@ -66,8 +66,9 @@ export function originLabel(e: HistoryEntry): string {
  *  start or on resuming, the passages of a merge or deletion. */
 export function entryDetails(e: HistoryEntry): string {
   if (e.codes) return t('labiia.codeHistory.codesAtThatMoment', { count: e.codes.length })
-  if (e.passages !== undefined) return t('labiia.codeHistory.passages', { count: e.passages })
-  return ''
+  const passages = e.passages !== undefined ? t('labiia.codeHistory.passages', { count: e.passages }) : ''
+  if (e.splitFromName !== undefined) return [t('labiia.codeHistory.splitFrom', { name: e.splitFromName }), passages].filter(Boolean).join(' · ')
+  return passages
 }
 
 /** Spreadsheet programs read a cell starting with = + @ as a formula. */

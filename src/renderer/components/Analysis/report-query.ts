@@ -12,6 +12,7 @@ import { t } from '../../i18n'
 import { useDocumentStore } from '../../stores/document-store'
 import { buildResultsMapData, type ResultsMapData } from '../Geo/results-map-data'
 import type { DocAsset } from './report-export'
+import { reportMask } from '../../labiia/redaction/report' // labiia_quali
 
 export const REPORT_QUERY_CSS = `
   .report-query .report-query-meta { font-size: 10px; color: #666; margin: 0 0 8px 0; }
@@ -84,6 +85,8 @@ export function renderQueryItemHtml(refGuid: string, anchor: string, prefix = ''
   let results
   try {
     results = runQueryLive(sq.query).results
+    const mask = reportMask() // labiia_quali: each passage cut at its place
+    if (mask) results = results.map(mask.result)
   } catch {
     return `<div class="report-block" id="${anchor}"><div class="report-item-head">${prefix}${escHtml(t('reports.headWith', { kind: t('reports.query'), name: sq.name }))}</div><div class="empty">${escHtml(t('reports.couldNotRunQuery'))}</div></div>`
   }

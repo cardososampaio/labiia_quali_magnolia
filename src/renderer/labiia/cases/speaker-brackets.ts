@@ -8,7 +8,6 @@
  */
 import { create } from 'zustand'
 import type { Code, PlainTextSelection } from '../../models/types'
-import { generateGuid } from '../../utils/guid'
 import { systemCodes, systemFamilies } from '../system-codes'
 
 const byTree = new WeakMap<object, Map<string, Code>>()
@@ -93,23 +92,6 @@ export function speakerLines(turns: readonly SpeakerTurn[], lineStarts: readonly
     for (let line = first, last = lineOf(turn.end - 1); line <= last; line++) along[line] = turn
   }
   return { starts, along }
-}
-
-/** A passage that is a speech and also the researcher's becomes two at the
- *  same place, so that moving or resizing what the researcher coded leaves
- *  the speech where it was. The researcher's keeps the guid, which memos of
- *  records and whoever is resizing it hold. */
-export function separateSpeech(selections: PlainTextSelection[], selectionGuid: string, codes: Code[]): PlainTextSelection[] {
-  const cases = caseCodes(codes)
-  const at = selections.findIndex((s) => s.guid === selectionGuid)
-  if (cases.size === 0 || at < 0) return selections
-  const selection = selections[at]
-  const speech = selection.codings.filter((c) => cases.has(c.codeGuid))
-  if (speech.length === 0 || speech.length === selection.codings.length) return selections
-  const out = [...selections]
-  out[at] = { ...selection, codings: selection.codings.filter((c) => !cases.has(c.codeGuid)) }
-  out.push({ ...selection, guid: generateGuid(), codings: speech })
-  return out
 }
 
 // ── The person's choice ───────────────────────────────────────────────

@@ -6,8 +6,12 @@
  * the case it is about and the passages that support it; a coding of a case
  * brings the case. Otherwise the project would point at things it doesn't
  * have, and a case's passages would count as the researcher's codings.
+ *
+ * Taking their version of something both have adds to what is here and
+ * replaces only where the two disagree: nothing filled in on this copy
+ * alone is lost.
  */
-import type { Code } from '../../models/types'
+import type { Code, PlainTextSelection, TextSource } from '../../models/types'
 import type { ApplyPlan } from '../../utils/project-diff-apply'
 import { anchorKey } from '../../utils/project-diff'
 import { useCodeStore } from '../../stores/code-store'
@@ -17,7 +21,12 @@ import { SYSTEM_ROOT_GUID, systemFamilies, type SystemFamily } from '../system-c
 import { ensureRoot } from '../system-codes/roots'
 import { editLabiia, recordEvent } from '../state/edit'
 import { labiiaData } from '../state/store'
-import { linkKey, type CaseInfo, type EvidenceRef, type ExtractionRecord, type Link, type LinkEnd, type RecordType, type SubjectRef } from '../state/model'
+import type { CaseInfo, EvidenceRef, ExtractionRecord, Link, LinkEnd, RecordType, SubjectRef } from '../state/model'
+import { markPassages, passageText, placeOf, unmarkUnused } from '../records/evidence'
+import { useProjectStore } from '../../stores/project-store'
+import { generateGuid } from '../../utils/guid'
+import { codepointLength } from '../../utils/unicode'
+import { fieldMap, linkIdentity, mergedRecord, mergedType, renameFields, renameValues } from './align'
 import { codesDeleted } from '../attributes/code-references'
 import { subjectKeyPointedAt } from '../attributes/subjects'
 import { addCodes, codeGuidsOf, moveCodes, removeCodes } from './code-tree'
@@ -27,23 +36,46 @@ export interface StatePlan {
   comparison: StateComparison
   /** The approved items. */
   items: StateDiffItem[]
-  /** Cases of theirs to keep apart from the one here with the same name. */
+  /** What the researcher keeps as it is here: cases and record types of
+   *  theirs not to be joined with the one of the same name (their guid), and
+   *  parts of a record both have (`recordGuid\0part`). */
   apart: ReadonlySet<string>
 }
 
-/** The case here that takes the place of each case of theirs joined with it. */
-function joinedCases({ comparison, apart }: StatePlan): Map<string, string> {
-  return new Map(comparison.items.flatMap((i) => (i.sameNameAs && !apart.has(i.guid) ? [[i.guid, i.sameNameAs.guid] as const] : [])))
+/** Items of a part that are joined with one here, by guid: theirs → mine. */
+function joinedOf({ comparison, apart }: StatePlan, part: StateDiffItem['part']): Map<string, string> {
+  return new Map(comparison.items.flatMap((i) => (i.part === part && i.sameNameAs && !apart.has(i.guid) ? [[i.guid, i.sameNameAs.guid] as const] : [])))
+}
+
+/** Their record types that become one of this copy's. One being removed here
+ *  takes nobody in. */
+function joinedTypes(state: StatePlan): Map<string, string> {
+  const removed = new Set(state.items.filter((i) => i.part === 'recordTypes' && i.bucket === 'onlyMine').map((i) => i.guid))
+  return new Map([...joinedOf(state, 'recordTypes')].filter(([, mine]) => !removed.has(mine)))
+}
+
+/** The code here that takes the place of each code of theirs: of the cases
+ *  and of the record types that are joined. */
+function joinedCodes(state: StatePlan): Map<string, string> {
+  const out = joinedOf(state, 'cases')
+  const theirTypes = new Map(state.comparison.theirs.data.recordTypes.map((t) => [t.guid, t.codeGuid]))
+  const myTypes = new Map(state.comparison.mine.data.recordTypes.map((t) => [t.guid, t.codeGuid]))
+  for (const [theirs, mine] of joinedTypes(state)) {
+    const from = theirTypes.get(theirs)
+    const to = myTypes.get(mine)
+    if (from && to) out.set(from, to)
+  }
+  return out
 }
 
 /** The plan as it applies to this copy: codings and characteristics of a
- *  joined case are the case's here, and the evidence of approved records is
+ *  joined case or record type are those of the one here, and the evidence of approved records is
  *  among the codings to add. */
 export function prepareStateMerge(plan: ApplyPlan): ApplyPlan {
   const state = plan.labiia
   if (!state) return plan
   const { comparison } = state
-  const joined = joinedCases(state)
+  const joined = joinedCodes(state)
   const mineOf = new Map(comparison.samePairs.map(([mine, theirs]) => [theirs, mine]))
 
   const codingsAdd = [...plan.codingsAdd]
@@ -86,7 +118,9 @@ export function finishStateMerge(plan: ApplyPlan): void {
   if (!state) return
   const { comparison } = state
   const { theirs } = comparison
-  const joined = joinedCases(state)
+  const joined = joinedOf(state, 'cases')
+  const recoded = joinedCodes(state)
+  const typeJoin = joinedTypes(state)
   const mineOf = new Map(comparison.samePairs.map(([mine, their]) => [their, mine]))
   const source = (guid: string): string => mineOf.get(guid) ?? guid
   const of = (part: StateDiffItem['part']): StateDiffItem[] => state.items.filter((i) => i.part === part)
@@ -102,33 +136,60 @@ export function finishStateMerge(plan: ApplyPlan): void {
     codesDeleted(goneCodes, was)
   }
 
+  // Records removed here take the marks of their evidence with them.
+  const goneRecords = new Set(of('records').filter((i) => !bringing(i)).map((i) => i.guid))
+  const removed = labiiaData().records.filter((r) => goneRecords.has(r.guid))
+  const codeOfType = new Map(labiiaData().recordTypes.map((t) => [t.guid, t.codeGuid]))
+
   // Records and relations, pointing at what this copy has.
   const subject = (about: SubjectRef): SubjectRef =>
     about.kind === 'case' ? { kind: 'case', codeGuid: joined.get(about.codeGuid) ?? about.codeGuid } : { ...about, sourceGuid: source(about.sourceGuid) }
-  const broughtRecords = of('records').filter(bringing).map((i): ExtractionRecord => {
+  // Their records, under this copy's types and fields.
+  const ownTypes = new Map(labiiaData().recordTypes.map((t) => [t.guid, t]))
+  const theirTypes = new Map(theirs.data.recordTypes.map((t) => [t.guid, t]))
+  const renamed = new Map<string, Map<string, string>>()
+  for (const [their, mine] of typeJoin) {
+    const t = theirTypes.get(their)
+    const own = ownTypes.get(mine)
+    if (t && own) renamed.set(their, fieldMap(own, t))
+  }
+  const theirRecords = of('records').filter(bringing).map((i) => {
     const r = i.theirs as ExtractionRecord
-    return { ...r, ...(r.about ? { about: subject(r.about) } : {}), evidence: r.evidence.map((e) => evidenceHere(e, comparison, source)) }
+    const record = renameValues(r, renamed.get(r.typeGuid) ?? new Map())
+    return { original: r, record: { ...record, typeGuid: typeJoin.get(r.typeGuid) ?? r.typeGuid, ...(r.about ? { about: subject(r.about) } : {}) } }
   })
   const end = (e: LinkEnd): LinkEnd => (e.kind === 'case' ? { ...e, guid: joined.get(e.guid) ?? e.guid } : e)
+  const placeLink = evidencePlacer(comparison, source)
   const broughtLinks = of('links').filter(bringing).map((i): Link => {
     const l = i.theirs as Link
-    return { ...l, from: end(l.from), to: end(l.to), ...(l.evidence ? { evidence: evidenceHere(l.evidence, comparison, source) } : {}) }
+    return { ...l, from: end(l.from), to: end(l.to), ...(l.evidence ? { evidence: placeLink(l.evidence).evidence } : {}) }
   })
 
-  // The types: approved, or used by an approved record.
-  const usedTypes = new Set(broughtRecords.map((r) => r.typeGuid))
-  const ownTypes = new Set(labiiaData().recordTypes.map((t) => t.guid))
+  // The types: approved, or used by an approved record. One that is here
+  // already takes in what comes; the others are added.
+  const usedTypes = new Set(theirRecords.map((r) => r.record.typeGuid))
   const approvedTypes = new Set(of('recordTypes').filter(bringing).map((i) => i.guid))
   const used = usedCodes()
   const broughtTypes = theirs.data.recordTypes.filter((t) =>
-    approvedTypes.has(t.guid) || (!ownTypes.has(t.guid) && (usedTypes.has(t.guid) || used.has(t.codeGuid))))
+    !ownTypes.has(t.guid) && !typeJoin.has(t.guid) && (approvedTypes.has(t.guid) || usedTypes.has(t.guid) || used.has(t.codeGuid)))
+  const changedTypes = new Map<string, RecordType>()
+  for (const t of theirs.data.recordTypes) {
+    const target = typeJoin.get(t.guid) ?? t.guid
+    const own = ownTypes.get(target)
+    if (!own || goneTypes.has(target)) continue
+    const approved = approvedTypes.has(t.guid)
+    const theirVersion = renameFields(t, renamed.get(t.guid) ?? new Map())
+    const mode = typeJoin.has(t.guid) ? (approved ? 'all' : 'used') : (approved ? 'theirs' : 'used')
+    const merged = mergedType(own, theirVersion, mode, theirRecords.filter((r) => r.record.typeGuid === target).map((r) => r.record))
+    if (JSON.stringify(merged) !== JSON.stringify(own)) changedTypes.set(target, merged)
+  }
 
   // The cases: approved, coded in what came, or that something approved is about.
   const caseItems = new Map(of('cases').filter(bringing).map((i) => [i.guid, i]))
   const theirCases = familyEntries('cases', theirs.codes)
   const needed = new Set([
     ...caseItems.keys(), ...used,
-    ...broughtRecords.flatMap((r) => (r.about?.kind === 'case' ? [r.about.codeGuid] : [])),
+    ...theirRecords.flatMap(({ record: r }) => (r.about?.kind === 'case' ? [r.about.codeGuid] : [])),
     ...broughtLinks.flatMap((l) => [l.from, l.to].flatMap((e) => (e.kind === 'case' ? [e.guid] : [])))
   ])
   const before = codeGuidsOf(useCodeStore.getState().codes)
@@ -147,11 +208,15 @@ export function finishStateMerge(plan: ApplyPlan): void {
     patches.set(item.guid, { name: code.name, color: code.color, description: code.description })
     if (item.changedFields?.includes('parent')) moves.push({ guid: item.guid, to: parentGuid })
   }
-  for (const t of broughtTypes) patches.set(t.codeGuid, { name: t.name })
+  for (const t of [...broughtTypes, ...changedTypes.values()]) patches.set(t.codeGuid, { name: t.name })
   if (patches.size > 0) {
     const patched = (list: Code[]): Code[] => list.map((c) => ({ ...c, ...patches.get(c.guid), children: patched(c.children) }))
     useCodeStore.setState((s) => ({ codes: moveCodes(patched(s.codes), moves) }))
   }
+
+  // Now that the types' codes are here, their evidence can be found and marked.
+  const typeCodes = new Map([...labiiaData().recordTypes, ...broughtTypes].map((t) => [t.guid, t.codeGuid]))
+  const broughtRecords = placeEvidence(theirRecords, comparison, source, typeCodes)
 
   const codes = codeGuidsOf(useCodeStore.getState().codes)
   const sources = new Set(useDocumentStore.getState().sources.map((s) => s.guid))
@@ -192,33 +257,45 @@ export function finishStateMerge(plan: ApplyPlan): void {
     }
 
     // What came is as sensitive here as it was there.
-    const came = new Set([...plan.codes.filter(bringing).map((i) => i.guid), ...newCases.map(([g]) => g), ...broughtTypes.map((t) => t.codeGuid)])
-    const sensitive = theirs.data.redaction.sensitiveCodeGuids.filter((g) => came.has(g) && codes.has(g))
+    const came = new Set([
+      ...plan.codes.filter(bringing).map((i) => i.guid), ...newCases.map(([g]) => g), ...broughtTypes.map((t) => t.codeGuid),
+      ...broughtRecords.map((r) => typeCodes.get(r.typeGuid) ?? '')
+    ])
+    const sensitive = theirs.data.redaction.sensitiveCodeGuids.map((g) => recoded.get(g) ?? g).filter((g) => came.has(g) && codes.has(g))
 
     const tables = { ...d.tables }
     for (const item of plan.sources) {
       if (item.bucket === 'onlyTheirs' && theirs.data.tables[item.guid]) tables[item.guid] = theirs.data.tables[item.guid]
     }
 
-    const goneRecords = new Set(of('records').filter((i) => !bringing(i)).map((i) => i.guid))
-    const records = spliced(d.records.filter((r) => !goneRecords.has(r.guid) && !goneTypes.has(r.typeGuid)), broughtRecords)
+    const mine = new Map(d.records.map((r) => [r.guid, r]))
+    const types = new Map([...d.recordTypes, ...broughtTypes, ...changedTypes.values()].map((t) => [t.guid, t]))
+    const together = broughtRecords.map((r) => {
+      const own = mine.get(r.guid)
+      return own ? mergedRecord(own, r, types.get(r.typeGuid), (part) => state.apart.has(`${r.guid}\u0000${part}`)) : r
+    })
+    const records = spliced(d.records.filter((r) => !goneRecords.has(r.guid) && !goneTypes.has(r.typeGuid)), together)
 
     const exists = (e: LinkEnd): boolean => (e.kind === 'category' ? categories : codes).has(e.guid)
     const goneLinks = new Set(of('links').filter((i) => !bringing(i)).map((i) => i.guid))
+    const kinds = { linkTypes: [...d.linkTypes, ...theirs.data.linkTypes] }
     const seen = new Set<string>()
     const links = spliced(d.links.filter((l) => !goneLinks.has(l.guid)), broughtLinks.filter((l) => exists(l.from) && exists(l.to)))
-      .filter((l) => { const k = linkKey(l); if (seen.has(k)) return false; seen.add(k); return true })
+      .filter((l) => { const k = linkIdentity(l, kinds); if (seen.has(k)) return false; seen.add(k); return true })
     const linkTypes = [...d.linkTypes, ...theirs.data.linkTypes.filter((t) =>
       links.some((l) => l.typeGuid === t.guid) && !d.linkTypes.some((x) => x.guid === t.guid))]
 
     const next = {
       cases, attributeMeta, tables, records, links, linkTypes,
-      recordTypes: spliced<RecordType>(d.recordTypes.filter((t) => !goneTypes.has(t.guid)), broughtTypes),
+      recordTypes: spliced<RecordType>(d.recordTypes.filter((t) => !goneTypes.has(t.guid)), [...broughtTypes, ...changedTypes.values()]),
       redaction: { ...d.redaction, sensitiveCodeGuids: union(d.redaction.sensitiveCodeGuids, sensitive) }
     }
     // Only the parts that changed, so a merge without any leaves the project as it was.
     return Object.fromEntries(Object.entries(next).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(d[k as keyof typeof next])))
   })
+
+  unmarkUnused(removed.flatMap((r) => r.evidence.map((evidence) => ({ evidence, codeGuid: codeOfType.get(r.typeGuid) ?? '' }))), labiiaData().records, codeOfType)
+  repointReports(typeJoin)
 
   const { labiia: _own, ...rest } = plan
   recordEvent({
@@ -248,16 +325,165 @@ function addFamilyCodes(family: SystemFamily, entries: { code: Code; parentGuid:
   useCodeStore.setState((s) => ({ codes: addCodes(s.codes, entries, SYSTEM_ROOT_GUID[family]) }))
 }
 
-/** Their evidence, pointing at the passage here: the same one, or the one at
- *  the same place. When there is neither it keeps the words, which is what
- *  the record rests on. */
-function evidenceHere(e: EvidenceRef, comparison: StateComparison, source: (guid: string) => string): EvidenceRef {
-  const sourceGuid = source(e.sourceGuid)
-  const selections = useDocumentStore.getState().sources.find((s) => s.guid === sourceGuid)?.selections ?? []
-  if (selections.some((s) => s.guid === e.selectionGuid)) return { ...e, sourceGuid }
-  const theirs = comparison.theirs.sources.find((s) => s.guid === e.sourceGuid)?.selections.find((s) => s.guid === e.selectionGuid)
-  const at = theirs ? anchorKey(theirs)
-    : e.start !== undefined && e.end !== undefined ? anchorKey({ guid: '', startPosition: e.start, endPosition: e.end, surveyCell: e.surveyCell, codings: [] }) : null
-  const here = comparison.differentText.has(e.sourceGuid) || !at ? undefined : selections.find((s) => anchorKey(s) === at)
-  return { ...e, sourceGuid, selectionGuid: here?.guid ?? e.selectionGuid }
+interface Placed {
+  evidence: EvidenceRef
+  /** The passage, or its words, are in the document here. */
+  found: boolean
+  /** The passage here, when there is one. */
+  selection?: PlainTextSelection
+}
+
+interface SourceIndex {
+  source: TextSource
+  byGuid: Map<string, PlainTextSelection>
+  byPlace: Map<string, PlainTextSelection>
+  /** The text, or an answer, split into code points once. */
+  texts: Map<string, { whole: string; points: string[] }>
+}
+
+/** Finds their evidence here: the same passage, the one at the same place, or
+ *  wherever the words are now. When they are nowhere it keeps only the words,
+ *  which are what the record rests on: a place that says something else would
+ *  be a false quotation. Documents are indexed once, however much evidence. */
+function evidencePlacer(comparison: StateComparison, source: (guid: string) => string): (e: EvidenceRef) => Placed {
+  const sources = new Map(useDocumentStore.getState().sources.map((s) => [s.guid, s]))
+  const theirSources = new Map(comparison.theirs.sources.map((s) => [s.guid, s]))
+  const theirSelections = new Map<string, Map<string, PlainTextSelection>>()
+  const indexes = new Map<string, SourceIndex>()
+
+  const indexOf = (guid: string): SourceIndex | undefined => {
+    let index = indexes.get(guid)
+    const found = sources.get(guid)
+    if (index || !found) return index
+    index = {
+      source: found,
+      byGuid: new Map(found.selections.map((s) => [s.guid, s])),
+      byPlace: new Map(found.selections.map((s) => [anchorKey(s), s])),
+      texts: new Map()
+    }
+    indexes.set(guid, index)
+    return index
+  }
+  const textOf = (index: SourceIndex, cell: EvidenceRef['surveyCell']): { whole: string; points: string[] } => {
+    const key = cell ? `${cell.respondentId}\u0000${cell.questionId}` : ''
+    let text = index.texts.get(key)
+    if (!text) {
+      const whole = passageText(index.source, { startPosition: 0, endPosition: Number.MAX_SAFE_INTEGER, surveyCell: cell })
+      index.texts.set(key, (text = { whole, points: [...whole] }))
+    }
+    return text
+  }
+
+  return (e) => {
+    const sourceGuid = source(e.sourceGuid)
+    const here = indexOf(sourceGuid)
+    if (!here) return { evidence: { ...e, sourceGuid }, found: false }
+    let own = theirSelections.get(e.sourceGuid)
+    if (!own) theirSelections.set(e.sourceGuid, (own = new Map(theirSources.get(e.sourceGuid)?.selections.map((s) => [s.guid, s]))))
+    const theirs = own.get(e.selectionGuid)
+    const at = theirs ? anchorKey(theirs)
+      : e.start !== undefined && e.end !== undefined ? anchorKey({ guid: '', startPosition: e.start, endPosition: e.end, surveyCell: e.surveyCell, codings: [] }) : null
+    const says = (s: PlainTextSelection): boolean =>
+      !e.text || !!s.pdfRegion || textOf(here, s.surveyCell).points.slice(s.startPosition, s.endPosition).join('') === e.text
+    const differs = comparison.differentText.has(e.sourceGuid)
+    const sameGuid = here.byGuid.get(e.selectionGuid)
+    const samePlace = differs || !at ? undefined : here.byPlace.get(at)
+    const candidate = sameGuid && says(sameGuid) ? sameGuid : samePlace && says(samePlace) ? samePlace : undefined
+    const onto = (s: PlainTextSelection): Placed => ({
+      evidence: { ...e, sourceGuid, selectionGuid: s.guid, ...(s.pdfRegion ? {} : { start: s.startPosition, end: s.endPosition }) }, found: true, selection: s
+    })
+    if (candidate) return onto(candidate)
+    // An area of a page or a stretch of a recording has no words to look for.
+    if (!e.text || e.start === undefined) return { evidence: { ...e, sourceGuid }, found: !differs }
+
+    const length = codepointLength(e.text)
+    const text = textOf(here, e.surveyCell)
+    const start = text.points.slice(e.start, e.start + length).join('') === e.text ? e.start : nearest(text.whole, e.text, e.start)
+    const { start: _start, end: _end, selectionGuid, ...kept } = e
+    if (start === null) {
+      // Not the passage that now has their identifier, if any.
+      return { evidence: { ...kept, sourceGuid, selectionGuid: sameGuid ? generateGuid() : selectionGuid }, found: false }
+    }
+    const known = here.byPlace.get(anchorKey({ guid: '', startPosition: start, endPosition: start + length, surveyCell: e.surveyCell, codings: [] }))
+    return { evidence: { ...kept, sourceGuid, selectionGuid: known?.guid ?? selectionGuid, start, end: start + length }, found: true, selection: known }
+  }
+}
+
+/** The code point at which the occurrence of `text` closest to `at` starts. */
+function nearest(whole: string, text: string, at: number): number | null {
+  let best: number | null = null
+  let points = 0
+  let counted = 0
+  for (let i = whole.indexOf(text); i >= 0; i = whole.indexOf(text, i + 1)) {
+    points += codepointLength(whole.slice(counted, i))
+    counted = i
+    if (best !== null && Math.abs(points - at) >= Math.abs(best - at)) break
+    best = points
+  }
+  return best
+}
+
+/** Their records with the evidence where it is here. What supported them
+ *  there is marked here too, when the codings of the two copies could not
+ *  simply be added (a document whose text is not the same). */
+function placeEvidence(
+  theirs: { original: ExtractionRecord; record: ExtractionRecord }[], comparison: StateComparison,
+  source: (guid: string) => string, typeCodes: ReadonlyMap<string, string>
+): ExtractionRecord[] {
+  const theirCodes = new Map(comparison.theirs.data.recordTypes.map((t) => [t.guid, t.codeGuid]))
+  const marked = new Map<string, Set<string>>()
+  for (const s of comparison.theirs.sources) {
+    for (const sel of s.selections) for (const c of sel.codings) {
+      let own = marked.get(c.codeGuid)
+      if (!own) marked.set(c.codeGuid, (own = new Set()))
+      own.add(sel.guid)
+    }
+  }
+  const place = evidencePlacer(comparison, source)
+  const toMark = new Map<string, EvidenceRef[]>()
+  const records = theirs.map(({ original, record }) => {
+    const code = typeCodes.get(record.typeGuid)
+    const evidence = record.evidence.map((e) => {
+      const placed = place(e)
+      // Only what was marked there: a mark they removed stays removed.
+      if (code && placed.found && marked.get(theirCodes.get(original.typeGuid) ?? '')?.has(e.selectionGuid)) {
+        if (!placed.selection?.codings.some((c) => c.codeGuid === code)) {
+          const list = toMark.get(code)
+          if (list) list.push(placed.evidence)
+          else toMark.set(code, [placed.evidence])
+        }
+      }
+      return placed.evidence
+    })
+    return { ...record, evidence }
+  })
+  if (toMark.size === 0) return records
+
+  for (const [code, passages] of toMark) markPassages(passages, code)
+  const now = new Map(useDocumentStore.getState().sources.map((s) => [s.guid, s]))
+  const unmarked = new Set([...toMark.values()].flat())
+  return records.map((r) => ({
+    ...r,
+    evidence: r.evidence.map((e) => {
+      if (!unmarked.has(e)) return e
+      const here = now.get(e.sourceGuid)
+      const selection = here && placeOf(e, [here])?.selection
+      return selection ? { ...e, selectionGuid: selection.guid } : e
+    })
+  }))
+}
+
+/** Reports that came with the other copy keep showing the records of a type
+ *  that was joined with one here. */
+function repointReports(typeJoin: ReadonlyMap<string, string>): void {
+  if (typeJoin.size === 0) return
+  const saved = useProjectStore.getState().savedAnalyses ?? []
+  let changed = false
+  const next = saved.map((a) => {
+    const items = (a.config as { items?: unknown } | undefined)?.items
+    if (!Array.isArray(items) || !items.some((i) => i?.kind === 'record-table' && typeJoin.has(i.typeGuid))) return a
+    changed = true
+    return { ...a, config: { ...a.config, items: items.map((i) => (i?.kind === 'record-table' ? { ...i, typeGuid: typeJoin.get(i.typeGuid) ?? i.typeGuid } : i)) } }
+  })
+  if (changed) useProjectStore.getState().setSavedAnalyses(next as typeof saved)
 }

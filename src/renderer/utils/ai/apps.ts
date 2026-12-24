@@ -13,7 +13,9 @@ import { useDocumentStore } from '../../stores/document-store'
 import { AI_REVIEW_TAB_ID } from '../tab-ids'
 import { useProjectStore } from '../../stores/project-store'
 import { runTool } from './tools'
+import { projectAiMask, projectMasker } from '../../labiia/redaction' // labiia_quali
 import { generateGuid } from '../guid'
+import { installAiCoders } from '../../labiia/ai/virtual-coder'
 
 interface AppCall {
   callId: string
@@ -55,7 +57,7 @@ export function answerAppCall(call: AppCall): void {
   if (!ai.appsAllowed) {
     ai.setAppRequest(name)
     showViewer()
-    return answer(call.callId, `The user hasn't yet let AI apps use this project ("${project.name}"). labiia_quali is asking them now, in its AI Assistance Viewer: ask them to allow it there, then try again.`, true)
+    return answer(call.callId, `The user hasn't yet let AI apps use this project ("${projectAiMask().free(project.name)}"). labiia_quali is asking them now, in its AI Assistance Viewer: ask them to allow it there, then try again.`, true)
   }
   // The session (one per connection), for grouping its proposals; the
   // references (D3, P12…) are the project's.
@@ -87,13 +89,16 @@ export function answerAppCall(call: AppCall): void {
 let installed = false
 /** Listen for AI apps' requests (once, in the main window). */
 export function installAppListener(): void {
+  installAiCoders() // labiia_quali: AI analyses as coders of the agreement tool
   if (installed || typeof window === 'undefined' || !window.api?.onMcpCall) return
   installed = true
   window.api.onMcpCall((call) => {
     try {
       answerAppCall(call)
     } catch (err) {
-      answer(call.callId, `labiia_quali couldn't do that: ${err instanceof Error ? err.message : String(err)}`, true)
+      // labiia_quali: an error's own words may quote the project.
+      const why = projectMasker().active ? '' : `: ${err instanceof Error ? err.message : String(err)}`
+      answer(call.callId, `labiia_quali couldn't do that${why}`, true)
     }
   })
 }

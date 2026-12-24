@@ -9,6 +9,8 @@ import { Icon, faCheck, faChevronDown } from '../../components/Icon'
 import { t } from '../../i18n'
 import { reportExportFailure } from '../../utils/report-export-failure'
 import type { ColumnDef } from './columns'
+import { askMask, type MaskChoice } from '../redaction/ask'
+import { maskTable } from '../redaction/table'
 import { defaultCsvDelimiter, exportTable, type CsvDelimiter, type TableFormat } from './export'
 
 export interface ExportableTable<R> {
@@ -20,7 +22,9 @@ export interface ExportableTable<R> {
 }
 
 export interface ExportTableButtonProps<R> {
-  getTable: () => ExportableTable<R>
+  /** With a mask, what only the caller can cut at its place is cut by it; the
+   *  button masks the passages' rows and every text of the table itself. */
+  getTable: (mask: MaskChoice) => ExportableTable<R>
   disabled?: boolean
   /** The button's class; "secondary" like the other toolbar buttons by default. */
   className?: string
@@ -86,11 +90,15 @@ export function ExportTableButton<R>({ getTable, disabled, className = 'secondar
 
   const run = async (format: TableFormat): Promise<void> => {
     close(true)
+    // A working file: whole unless the person asks otherwise.
+    const mask = await askMask(false)
+    if (mask === undefined) return
     setBusy(true)
     try {
       // Lets "Exporting…" paint before a large table is put together.
       await new Promise((resolve) => setTimeout(resolve, 0))
-      const { rows, columns, title, fileName } = getTable()
+      const table = getTable(mask)
+      const { rows, columns, title, fileName } = mask ? maskTable(mask, table) : table
       const saved = await exportTable(rows, columns, format, { title, fileName, csvDelimiter: delimiter })
       if (saved?.warnings.length) await window.api.showMessage(saved.warnings.join('\n\n'), 'warning')
     } catch (err) {
@@ -114,9 +122,12 @@ export function ExportTableButton<R>({ getTable, disabled, className = 'secondar
         className={className}
         aria-haspopup="menu"
         aria-expanded={open}
+        // While it exports it keeps the keyboard (a disabled button would drop
+        // it to the page, behind whatever window it is in) and ignores clicks.
         aria-busy={busy}
-        disabled={disabled || busy}
-        onClick={toggle}
+        aria-disabled={busy || undefined}
+        disabled={disabled}
+        onClick={busy ? undefined : toggle}
       >
         {busy ? t('labiia.tables.exporting') : t('common.export')}{' '}
         <Icon icon={faChevronDown} style={{ fontSize: 10 }} />

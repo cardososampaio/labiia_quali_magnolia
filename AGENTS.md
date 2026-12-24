@@ -72,6 +72,17 @@ npm run build               # instalador em <pasta de compilação>/release/bund
 | Grade de atributos e atualização por planilha; marcar como lido | `src/renderer/labiia/attributes/attribute-*`, `AttributeGrid.tsx`, `src/renderer/labiia/reading/` |
 | Agrupamento por codificação | `crates/labiia-analysis/`, `src-tauri/src/labiia/clustering.rs`, `src/renderer/labiia/clustering/`, `src/renderer/labiia/coding-units/` |
 | Casos e falantes: reconhecer quem fala, diálogo, painel, nomes no leitor, a regra de quem fala onde, filtro e colunas de casos | `src/renderer/labiia/cases/` |
+| Memo do código, dividir em subcódigos e repetir codificação | `src/renderer/labiia/code-tools/`, `split-code/`, `repeat-coding/`; o `<NoteRef>` dos memos no `.qdpx` em `crates/magnolia-core/src/qdpx/labiia_code_memos.rs` |
+| Relações entre códigos, casos e atributos, e o mapa que as mostra | `src/renderer/labiia/links/`; `<Link>` no `.qdpx` em `crates/magnolia-core/src/qdpx/labiia_links.rs` |
+| Fichas: tipos, formulário, evidências, painel, tabela, cópia para característica e item do relatório | `src/renderer/labiia/records/`, `components/Analysis/report-records.ts`, `AddRecordTable.tsx` |
+| Resolver divergências, concordância sobre atributos e codificadores montados em memória (IA como codificador) | `src/renderer/labiia/agreement/`, `ai/virtual-coder.ts` |
+| Histórico em linha do tempo e pontos de restauração | `src/renderer/labiia/history/`, `snapshots/`, `src-tauri/src/labiia/snapshots.rs` |
+| Códigos novos por documento | `src/renderer/labiia/new-codes/` |
+| Código sensível, mascaramento do que sai e relatório de transparência | `src/renderer/labiia/redaction/`, `transparency/` |
+| IA: o que vai no envio, "Ver o que será enviado" e Preencher com IA | `src/renderer/labiia/ai/outgoing.ts`, `send-preview.ts`, `fill-run.ts`, `fill-prompts.ts` |
+| Editar texto importado | `src/renderer/labiia/text-edit/` |
+| Reconhecer texto (OCR) | `src/renderer/labiia/ocr/`, `src-tauri/src/labiia/ocr.rs` |
+| Termos parecidos (dicionários de sinônimos) | `src/renderer/labiia/similar-terms/`, `src/helper/similar-terms.ts`, `resources/lexical/synonyms/`, `scripts/build-synonyms.mjs` |
 | Diagnóstico do programa (registro de erros, causa de fechamento, verificações, relatório) | `src-tauri/src/labiia/diagnostics.rs`, `src/helper/diagnostics.ts`, `src/renderer/labiia/Diagnostics.tsx`, `diagnostics-report.ts` |
 | Versão para Mac: configuração, ícones, Node do ajudante | `src-tauri/tauri.macos.conf.json`, `src-tauri/icons/*.icns`, `scripts/helper-node.json` |
 | Testes nos Macs do GitHub: corpus de teste, teste na tela, comparação Mac × Windows | `.github/workflows/mac.yml`, `scripts/mac-check/` |
@@ -130,6 +141,11 @@ npm run build               # instalador em <pasta de compilação>/release/bund
 - **Expressão regular** usa sempre `re2js`, que não trava com expressões ruins, e nunca `RegExp` sobre o texto do projeto com o que a pessoa digitou.
 - **Muitas linhas:** quem grava em lote usa `assignMany` ou `setManyValues` (uma mudança, um Ctrl+Z). Lista ou tabela que pode ter milhares de linhas desenha só as que estão à vista.
 - **Unidade de texto nas análises léxicas:** a escolha feita na importação fica em `tables` do estado do projeto. Planilha sem escolha continua como um texto só, para não mudar resultados já publicados.
+
+### O que sai do programa e o histórico
+- Toda saída nova (exportação, envio à IA ou a aplicativo conectado, área de transferência) passa pelo mascaramento de `labiia/redaction`; nunca lê o texto do projeto por fora dele.
+- O histórico guarda nomes e contagens, nunca o texto dos documentos nem os termos mascarados: ele pode ser mostrado a quem não deve conhecê-los.
+- O que a IA propõe entra só como proposta, aprovada no Visualizador.
 
 ### Licença e créditos
 - Licença do programa: EUPL-1.2.

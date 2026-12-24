@@ -34,6 +34,13 @@ import { useDocumentStore } from '../../../stores/document-store'
 import { useCodeStore } from '../../../stores/code-store'
 import { usePreferencesStore } from '../../../stores/preferences-store'
 import { useProjectStore } from '../../../stores/project-store'
+// labiia_quali: reconciliation, attributes and coders made in memory.
+import { useTagStore } from '../../../stores/tag-store'
+import { useLabiiaState } from '../../../labiia/state/store'
+import { SegmentedControl } from '../SegmentedControl'
+import { AttributeAgreementTab } from '../../../labiia/agreement/AttributeAgreementTab'
+import { ReconcileDialog, type ReconcileProps } from '../../../labiia/agreement/ReconcileDialog'
+import { alignCoders, isVirtualCoderPath, loadOffered, offeredCoders, useVirtualCodersVersion } from '../../../labiia/agreement/virtual-coders'
 import {
   IntercoderResults,
   docIcon,
@@ -206,13 +213,37 @@ export function IntercoderAgreement({ savedConfig, inTab }: Props) {
   const storeCodes = useCodeStore((s) => s.codes)
   const userName = usePreferencesStore((s) => s.userName)
   const projectPath = useProjectStore((s) => s.filePath)
+  const openTags = useTagStore((s) => s.tags) // labiia_quali
+  const openCategories = useTagStore((s) => s.categories) // labiia_quali
+  const openState = useLabiiaState((s) => s.data) // labiia_quali
   // openProjectCoder reads the stores itself; these say when it must again.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const openCoder = useMemo(() => openProjectCoder(), [docSources, docContents, storeCodes, userName, projectPath])
+  const openCoder = useMemo(() => openProjectCoder(), [docSources, docContents, storeCodes, userName, projectPath, openTags, openCategories, openState])
+
+  // labiia_quali: coders made in memory (an AI analysis, say), offered beside
+  // the files and made again when the open project changes.
+  const virtualVersion = useVirtualCodersVersion()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const offered = useMemo(() => offeredCoders(), [openCoder, paths, virtualVersion])
+  const made = useMemo(() => {
+    const coders: Record<string, CoderProject> = {}
+    const errors: Record<string, string> = {}
+    for (const p of paths.filter(isVirtualCoderPath)) {
+      const found = offered.find((c) => c.path === p)
+      try {
+        if (found) coders[p] = loadOffered(found)
+        else errors[p] = t('labiia.agreement.coderGone')
+      } catch (err) {
+        errors[p] = loadErrorMessage(found!.label, err)
+      }
+    }
+    return { coders, errors }
+  }, [paths, offered, t])
+  const errors = useMemo(() => ({ ...loadErrors, ...made.errors }), [loadErrors, made])
 
   useEffect(() => {
     for (const p of paths) {
-      if (p === OPEN_PROJECT_ID || fileCoders[p] || loadErrors[p] || loading.includes(p)) continue
+      if (p === OPEN_PROJECT_ID || isVirtualCoderPath(p) || fileCoders[p] || loadErrors[p] || loading.includes(p)) continue // labiia_quali
       setLoading((prev) => [...prev, p])
       fileCoder(p)
         .then((c) => setFileCoders((prev) => ({ ...prev, [p]: c })))
@@ -222,10 +253,12 @@ export function IntercoderAgreement({ savedConfig, inTab }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [paths])
 
-  const coders = useMemo(
-    () => paths.map((p) => (p === OPEN_PROJECT_ID ? openCoder : fileCoders[p])).filter((c): c is CoderProject => !!c),
-    [paths, openCoder, fileCoders]
+  const asCoded = useMemo(
+    () => paths.map((p) => (p === OPEN_PROJECT_ID ? openCoder : made.coders[p] ?? fileCoders[p])).filter((c): c is CoderProject => !!c), // labiia_quali: made
+    [paths, openCoder, fileCoders, made]
   )
+  // labiia_quali: with a coder that judges by unit, everyone is compared by unit.
+  const coders = useMemo(() => alignCoders(asCoded, offered), [asCoded, offered])
   const allLoaded = coders.length === paths.length
 
   const addPaths = useCallback((fresh: string[]) => {
@@ -330,12 +363,16 @@ export function IntercoderAgreement({ savedConfig, inTab }: Props) {
     return {
       computedAt: new Date().toISOString(),
       measure,
-      coders: coders.map((c) => ({ label: c.label, fileName: c.fileName })),
+      coders: coders.map((c) => {
+        // labiia_quali: a coder made in memory can carry a notice.
+        const notice = offered.find((o) => o.path === c.id)?.notice
+        return { label: c.label, fileName: c.fileName, ...(notice ? { notice } : {}) }
+      }),
       codes: selCodes.map((c) => ({ key: c.key, name: c.name, path: c.path, color: c.color })),
       docs: selDocs.map((d) => ({ key: d.key, name: d.name, sourceType: d.sourceType })),
       results
     }
-  }, [coders, selDocs, selCodes, extents, threshold, measure])
+  }, [coders, selDocs, selCodes, extents, threshold, measure, offered])
 
   // While any file is missing, show the saved results rather than a
   // comparison of whoever did load.
@@ -349,6 +386,18 @@ export function IntercoderAgreement({ savedConfig, inTab }: Props) {
   const [drill, setDrill] = useState<Drill | null>(null)
   useEffect(() => { setDrill(null) }, [paths, measure, view])
   const [scroller, setScroller] = useState<HTMLDivElement | null>(null)
+
+  // labiia_quali: codes or attributes; and the reconciliation, over the
+  // coders, documents and codes of the results on screen.
+  const [tab, setTab] = useState<'codes' | 'attributes'>('codes')
+  const [reconciling, setReconciling] = useState<Omit<ReconcileProps, 'onClose'> | null>(null)
+  const startReconcile = useRef(() => {})
+  startReconcile.current = () => {
+    if (!liveSnapshot || showingSaved) return
+    const compared = new Set(liveSnapshot.results.docKeys)
+    setReconciling({ coders: asCoded, docs: selDocs.filter((d) => compared.has(d.key)), codes: selCodes, measure, threshold }) // labiia_quali: passages as marked, not by unit
+  }
+  const attributeDocs = selDocs.length > 0 ? selDocs : docs
 
   // ── Persistence ───────────────────────────────────────────────────
   const [analysisGuid] = useState(savedConfig?.guid ?? generateGuid())
@@ -475,6 +524,7 @@ export function IntercoderAgreement({ savedConfig, inTab }: Props) {
       else if (action === 'threshold') setThreshold(payload)
       else if (action === 'toggle-expanded') toggleExpanded(payload)
       else if (action === 'drill') setDrill(payload)
+      else if (action === 'reconcile') { window.api.focusMainWindow(); startReconcile.current() } // labiia_quali
     })
     // Closed (or popped back in) from the window itself.
     const stopClosed = window.api.onIntercoderResultsClosed(() => setPoppedOut(false))
@@ -496,7 +546,7 @@ export function IntercoderAgreement({ savedConfig, inTab }: Props) {
         <div style={{ flex: 1 }} />
         <button className="secondary" style={btnStyle} onClick={() => (inTab ? inTab.onClose() : window.close())}>{t('common.close')}</button>
         {isExisting && dirty && <button className="secondary" style={btnStyle} onClick={handleDiscard}>{t('common.discardChanges')}</button>}
-        <button className="secondary" style={btnStyle} onClick={handleExportCsv} disabled={!snapshot}>{t('analysis.exportCsv')}</button>
+        <button className="secondary" style={btnStyle} onClick={handleExportCsv} disabled={!snapshot || tab !== 'codes' /* labiia_quali: the attributes tab has its own export */}>{t('analysis.exportCsv')}</button>
         {savedRef.current ? (
           <button style={btnStyle} disabled={!dirty} onClick={() => handleSave(nameRef.current.trim() || t('common.untitled'))}>
             {dirty ? t('analysis.update') : t('analysis.saved')}
@@ -538,7 +588,7 @@ export function IntercoderAgreement({ savedConfig, inTab }: Props) {
       {(() => {
         // Coders' projects that couldn't be opened, said at the top so
         // it isn't missed: the results are then the saved ones.
-        const missing = paths.filter((p) => loadErrors[p])
+        const missing = paths.filter((p) => errors[p] && !isVirtualCoderPath(p)) // labiia_quali
         if (missing.length === 0) return null
         return (
           <div role="alert" style={{
@@ -566,8 +616,8 @@ export function IntercoderAgreement({ savedConfig, inTab }: Props) {
                 it could only be read from a temporary copy that a saved
                 analysis could never find again. */}
             {paths.map((p, i) => {
-              const c = p === OPEN_PROJECT_ID ? openCoder : fileCoders[p]
-              const err = loadErrors[p]
+              const c = p === OPEN_PROJECT_ID ? openCoder : made.coders[p] ?? fileCoders[p] // labiia_quali: made
+              const err = errors[p]
               const has = focusMembers ? !!c && !!focusMembers[c.id] : null
               return (
                 <div
@@ -596,7 +646,7 @@ export function IntercoderAgreement({ savedConfig, inTab }: Props) {
                     </div>
 
                   </div>
-                  {err && (
+                  {err && !isVirtualCoderPath(p) && (
                     <button className="secondary" style={{ ...smallBtn, flexShrink: 0 }} title={t('intercoder.locateTitle')} onClick={() => void relocate(p)}>
                       {t('intercoder.locate')}
                     </button>
@@ -605,6 +655,18 @@ export function IntercoderAgreement({ savedConfig, inTab }: Props) {
                 </div>
               )
             })}
+            {/* labiia_quali: coders that aren't files. */}
+            {offered.filter((v) => !paths.includes(v.path)).map((v) => (
+              <div key={v.path} style={{ ...rowStyle, alignItems: 'flex-start' }}>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={ellipsis} title={v.label}>{v.label}</div>
+                  <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>{v.description}</div>
+                </div>
+                <button className="secondary" style={{ ...smallBtn, flexShrink: 0 }} aria-label={t('labiia.agreement.addCoderNamed', { name: v.label })} onClick={() => addPaths([v.path])}>
+                  {t('labiia.agreement.addCoder')}
+                </button>
+              </div>
+            ))}
             <div style={{ padding: '8px 10px', fontSize: 10, color: 'var(--text-muted)' }}>
               {paths.length < 2 ? t('intercoder.needTwo') : t('intercoder.dropHint')}
             </div>
@@ -677,7 +739,24 @@ export function IntercoderAgreement({ savedConfig, inTab }: Props) {
           </Pane>
         </div>
 
-        {poppedOut ? (
+        {/* labiia_quali: agreement on codes, or on attributes. */}
+        <div style={{ display: 'flex', marginTop: 14 }}>
+          <SegmentedControl
+            label={t('labiia.agreement.whatToCompare')}
+            value={tab}
+            onChange={setTab}
+            options={[
+              { value: 'codes', label: t('labiia.agreement.tabCodes') },
+              { value: 'attributes', label: t('labiia.agreement.tabAttributes') }
+            ]}
+          />
+        </div>
+
+        {tab === 'attributes' ? (
+          allLoaded && coders.length >= 2
+            ? <AttributeAgreementTab coders={coders} docs={attributeDocs} chosenDocs={selDocs.length > 0} />
+            : <div style={{ ...emptyPane, padding: 30 }}>{loading.length > 0 ? t('intercoder.loading') : t('intercoder.needTwo')}</div>
+        ) : poppedOut ? (
           <div style={{ ...emptyPane, marginTop: 14, padding: '30px 20px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, background: 'var(--bg-panel)', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-md)' }}>
             {t('intercoder.resultsPoppedOut')}
             <button className="secondary" style={btnStyle} onClick={togglePopOut}>{t('panel.popIn')}</button>
@@ -693,8 +772,10 @@ export function IntercoderAgreement({ savedConfig, inTab }: Props) {
             onThreshold={setThreshold}
             onToggleExpanded={toggleExpanded}
             onDrill={setDrill}
+            onReconcile={() => startReconcile.current()} // labiia_quali
           />
         )}
+        {reconciling && <ReconcileDialog {...reconciling} onClose={() => setReconciling(null)} />}
       </div>
     </div>
   )

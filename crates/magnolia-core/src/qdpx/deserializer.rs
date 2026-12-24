@@ -520,6 +520,24 @@ fn scan_note_refs(src: Node, anchors: &mut Map<String, Value>) {
     }
 }
 
+/// labiia_quali: the codes each `<Note>` is on, from `<NoteRef>`s in the
+/// codebook's `<Code>`s.
+fn scan_code_note_refs(proj: Node) -> Map<String, Value> {
+    let mut out = Map::new();
+    for code in child(proj, "CodeBook").into_iter().flat_map(|b| b.descendants()) {
+        if code.tag_name().name() != "Code" {
+            continue;
+        }
+        for nr in children(code, "NoteRef") {
+            let codes = out.entry(guid_attr(nr, "targetGUID")).or_insert_with(|| json!([]));
+            if let Some(list) = codes.as_array_mut() {
+                list.push(guid_attr(code, "guid").into());
+            }
+        }
+    }
+    out
+}
+
 const SOURCES: [&str; 5] = ["TextSource", "PDFSource", "PictureSource", "AudioSource", "VideoSource"];
 
 /// What a file holds that Magnolia can't keep, by kind: how many of each.
@@ -546,6 +564,16 @@ pub fn not_kept_detail(proj: Node) -> (Map<String, Value>, Map<String, Value>) {
         .filter(|n| n.is_element() && n.tag_name().name() == "Edge")
         .filter_map(|e| attr(e, "representedGUID").map(|g| guid_of(Some(&g))))
         .collect();
+    // labiia_quali: a link between two codes is kept, as a relation.
+    let code_guids: std::collections::HashSet<String> = proj
+        .descendants()
+        .filter(|n| n.is_element() && n.tag_name().name() == "Code")
+        .map(|c| guid_of(attr(c, "guid").as_deref()))
+        .collect();
+    let joins_codes = |n: Node| {
+        let end = |name: &str| attr(n, name).map(|g| guid_of(Some(&g))).filter(|g| code_guids.contains(g));
+        matches!((end("originGUID"), end("targetGUID")), (Some(a), Some(b)) if a != b)
+    };
     let note_names: std::collections::HashMap<String, String> = proj
         .descendants()
         .filter(|n| n.is_element() && n.tag_name().name() == "Note")
@@ -566,8 +594,9 @@ pub fn not_kept_detail(proj: Node) -> (Map<String, Value>, Map<String, Value>) {
     let mut names: std::collections::BTreeMap<&str, Vec<String>> = Default::default();
     for n in proj.descendants().filter(Node::is_element) {
         let kind = match n.tag_name().name() {
-            // Links between items, except those a map's arrows stand for.
-            "Link" if !attr(n, "guid").is_some_and(|g| edge_links.contains(&guid_of(Some(&g)))) => Some("links"),
+            // Links between items, except those a map's arrows stand for and
+            // those between two codes.
+            "Link" if !attr(n, "guid").is_some_and(|g| edge_links.contains(&guid_of(Some(&g)))) && !joins_codes(n) => Some("links"),
             // A coding of a whole recording with no transcript to put it on
             // (a whole document's is kept as a passage covering all of it).
             "Coding"
@@ -589,8 +618,8 @@ pub fn not_kept_detail(proj: Node) -> (Map<String, Value>, Map<String, Value>) {
             {
                 Some("attachedTexts")
             }
-            // A memo attached where Magnolia can't attach one: to a code, a
-            // coding, a link, a memo or a stretch of a recording. (On a
+            // A memo attached where Magnolia can't attach one: to a coding, a
+            // link, a memo or a stretch of a recording. (On a code, a
             // document, a passage of its text or transcript, or an area of a
             // PDF or picture, it is kept.)
             "NoteRef" => {
@@ -604,7 +633,8 @@ pub fn not_kept_detail(proj: Node) -> (Map<String, Value>, Map<String, Value>) {
                         t == "TextSource" || (t == "Representation" && d.parent_element().is_some_and(|x| name(x) == "PDFSource"))
                     });
                 let on_project = p == "Project";
-                (!on_document && !on_passage && !on_project && !within(n, "Note")).then_some("memoAttachments")
+                let on_code = p == "Code"; // labiia_quali: a code memo
+                (!on_document && !on_passage && !on_project && !on_code && !within(n, "Note")).then_some("memoAttachments")
             }
             // Descriptions of transcripts, memos and variables (Magnolia's
             // own variables excepted: its survey variables, and the three a
@@ -807,6 +837,10 @@ pub fn deserialize_project(xml: &str) -> Result<Value, String> {
     transient(&mut o, "_refiNotes", refi_notes);
     if !anchors.is_empty() {
         o.insert("_refiNoteAnchors".into(), Value::Object(anchors));
+    }
+    let code_notes = scan_code_note_refs(proj); // labiia_quali
+    if !code_notes.is_empty() {
+        o.insert("_refiCodeNotes".into(), Value::Object(code_notes));
     }
     transient(&mut o, "_refiGraphs", refi_graphs);
     transient(&mut o, "_refiLinks", refi_links);

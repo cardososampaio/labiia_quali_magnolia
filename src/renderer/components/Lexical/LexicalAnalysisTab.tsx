@@ -58,6 +58,10 @@ import type { LexicalRunProgress, PreparationTable } from '../../models/lexical-
 import { CorpusPreparationDialog } from './CorpusPreparationDialog'
 import { preparationActive, setCorpusPreparation, useCorpusPreparation } from '../../labiia/corpus-prep-store'
 import { DiagnosticsButton } from '../../labiia/Diagnostics'
+// labiia_quali: an analysis (and its corpus) with the sensitive passages and terms left out.
+import { askMask, localSnapshot, withDecision } from '../../labiia/redaction/ask'
+import { OutputMask } from '../../labiia/redaction/output'
+import { useHasMarks } from '../../labiia/redaction/SensitiveCode'
 import './Lexical.css'
 
 export interface LexicalSavedConfig {
@@ -178,8 +182,21 @@ export function LexicalAnalysisTab({ test, data: propData, savedConfig, inTab }:
   }, [baseline])
 
   const filteredSourceGuids = useMemo(() => filteredSourcesOf(data, docFilter), [data, docFilter])
+  // labiia_quali: the person may run the analysis with what is marked left out.
+  const marked = useHasMarks()
+  const redaction = useLabiiaState((s) => s.data.redaction)
+  const [maskRun, setMaskRun] = useState(!!savedConfig?.result?.read?.masked)
+  const [runMask, setRunMask] = useState<OutputMask | null>(null)
+  useEffect(() => {
+    let current = true
+    setRunMask(null)
+    if (maskRun && marked) void localSnapshot().then((snapshot) => { if (current && snapshot) setRunMask(new OutputMask(snapshot)) })
+    return () => { current = false }
+  }, [maskRun, marked, redaction, data])
+  const masking = maskRun && marked
   // A characteristic of respondents (or questions) keeps only their answers, not the whole survey.
-  const scoped = useMemo(() => applySurveyCellScope(data, docFilter), [data, docFilter])
+  const unmasked = useMemo(() => applySurveyCellScope(data, docFilter), [data, docFilter])
+  const scoped = useMemo(() => (runMask ? runMask.data(unmasked, 'empty') : unmasked), [unmasked, runMask])
   const unit = lexicalUnitOf(source, savedUnit)
 
   // The spreadsheets among the chosen documents, and what each is here.
@@ -242,7 +259,7 @@ export function LexicalAnalysisTab({ test, data: propData, savedConfig, inTab }:
   const rStatus = useLexicalRStore((s) => s.status)
   const rPackages = useLexicalRStore((s) => s.packages)
   const rReady = test.engine !== 'r' || (rStatus?.found === true && test.rPackages.every((p) => rPackages[p] === true))
-  const canRun = connected && !running && units.length > 0 && rReady
+  const canRun = connected && !running && units.length > 0 && rReady && (!masking || !!runMask) // labiia_quali
 
   useEffect(() => window.api.lexical.onRunProgress((p) => {
     if (p.runId === runIdRef.current) setProgress(p)
@@ -269,8 +286,8 @@ export function LexicalAnalysisTab({ test, data: propData, savedConfig, inTab }:
       })
       if (runIdRef.current !== runId) return
       if (res.ok && res.files) {
-        const read = { ...(participantsOnly ? { participantsOnly } : {}), ...(ignoreLabels ? { ignoreLabels } : {}) }
-        setResult({ files: res.files, summary: res.summary, corpus: res.corpus, ranWith: runSignature, ranAt: new Date().toISOString(), ...(participantsOnly || ignoreLabels ? { read } : {}) })
+        const read = { ...(participantsOnly ? { participantsOnly } : {}), ...(ignoreLabels ? { ignoreLabels } : {}), ...(masking ? { masked: true } : {}) }
+        setResult({ files: res.files, summary: res.summary, corpus: res.corpus, ranWith: runSignature, ranAt: new Date().toISOString(), ...(participantsOnly || ignoreLabels || masking ? { read } : {}) })
         scrollToResult.current = true
       } else if (res.error !== 'cancelled') {
         setRunError({
@@ -289,7 +306,7 @@ export function LexicalAnalysisTab({ test, data: propData, savedConfig, inTab }:
         setProgress(null)
       }
     }
-  }, [test, language, params, units, runSignature, prepApplies, preparation, participantsOnly, ignoreLabels])
+  }, [test, language, params, units, runSignature, prepApplies, preparation, participantsOnly, ignoreLabels, masking])
 
   // A fresh result sits below the settings: bring it into view once it is drawn.
   useEffect(() => {
@@ -328,8 +345,12 @@ export function LexicalAnalysisTab({ test, data: propData, savedConfig, inTab }:
 
   const handleExportCorpus = async (): Promise<void> => {
     try {
-      const built = buildUnits(scoped, lexicalUnitOptions(unit, filteredSourceGuids, { rowSources, codeGuids, includeSubcodes, ...reading }))
-      const path = await window.api.labiiaExportCorpus(toIramuteq(scoped, built.units), `${analysisName || 'corpus'}.txt`)
+      const mask = await askMask(maskRun) // labiia_quali: the corpus keeps the mark where something was cut
+      if (mask === undefined) return
+      const corpus = mask ? mask.data(unmasked, 'cut') : unmasked
+      const built = buildUnits(corpus, lexicalUnitOptions(unit, filteredSourceGuids, { rowSources, codeGuids, includeSubcodes, ...reading }))
+      const name = `${analysisName || 'corpus'}.txt`
+      const path = await withDecision(mask, () => window.api.labiiaExportCorpus(toIramuteq(corpus, built.units), mask ? mask.fileName(name) : name))
       setExported(path ? { units, path } : null)
     } catch (err) {
       setExported({ units, error: String(err) })
@@ -640,6 +661,13 @@ export function LexicalAnalysisTab({ test, data: propData, savedConfig, inTab }:
         )}
 
         {test.engine === 'r' && <RStatusPanel packages={test.rPackages} />}
+
+        {marked && ( // labiia_quali
+          <label className="lex-field-check" title={t('labiia.redaction.lexical.help')}>
+            <input type="checkbox" checked={maskRun} onChange={(e) => setMaskRun(e.target.checked)} />
+            <span>{t('labiia.redaction.lexical.run')}</span>
+          </label>
+        )}
 
         <div className="lex-run-row">
           <button className="lex-run" disabled={!canRun} onClick={() => void handleRun()}>

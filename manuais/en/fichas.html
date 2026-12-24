@@ -1,0 +1,186 @@
+<!-- pagina: Records -->
+      <h1>Records</h1>
+      <p class="lead">A record holds what you pull out of the material, field by field, together with the passages that support each answer. Use it, for example, to register each difficulty someone describes, each policy mentioned, or the profile of each participant.</p>
+
+      <h2 id="quando-usar">Code, attribute, or record?</h2>
+      <p>All three organize the material, but they answer different questions.</p>
+      <div class="tabela">
+        <table>
+          <caption>When to use each one</caption>
+          <thead>
+            <tr>
+              <th scope="col">Feature</th>
+              <th scope="col">What it answers</th>
+              <th scope="col">Example</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Code</strong></td>
+              <td>What is this passage about?</td>
+              <td>The passage “I almost dropped out because of the rent” gets the code <em>Money and work</em>.</td>
+            </tr>
+            <tr>
+              <td><strong>Attribute</strong> and <strong>characteristic</strong></td>
+              <td>What is the whole document, respondent, or <a href="casos.html">case</a> like?</td>
+              <td><em>Degree program:</em> Education.</td>
+            </tr>
+            <tr>
+              <td><strong>Record</strong></td>
+              <td>What is known about one thing that appears in the material?</td>
+              <td>A reported difficulty: what happened, when it started, what the person did.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Choose a record when several answers need to stay together, or when the same person can have more than one: Ana may have three difficulty records, but only one degree program.</p>
+
+      <h2 id="tipo">Creating a record type</h2>
+      <p>The <strong>record type</strong> is the blank form: it says which fields every record of that type will have.</p>
+      <ol class="passos">
+        <li>
+          <strong>Open the type window</strong>
+          <p>On the Home tab, in the Coding group, click <span class="botao-ui f-codificacao">Records</span>. If the project has no types yet, the <strong>New record type</strong> window opens. After the first one, use the <strong>+</strong> in the Records panel and choose <strong>New record type</strong>.</p>
+        </li>
+        <li>
+          <strong>Give it a name</strong>
+          <p>For example, <em>Reported difficulty</em>. The description is optional, and the color helps you recognize the type.</p>
+        </li>
+        <li>
+          <strong>Set up the fields</strong>
+          <p>Under <strong>Fields</strong>, type the name of each one and choose its kind. If another record type already has similar fields, use <strong>Copy fields from</strong>.</p>
+        </li>
+        <li>
+          <strong>Click Create</strong>
+          <p>The <strong>Records</strong> panel appears in the left column, below the Cases panel.</p>
+        </li>
+      </ol>
+
+      <div class="tabela">
+        <table>
+          <caption>Kinds of field</caption>
+          <thead>
+            <tr>
+              <th scope="col">Kind</th>
+              <th scope="col">What for</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Text</strong></td><td>A short answer.</td></tr>
+            <tr><td><strong>Long text</strong></td><td>A summary of several lines.</td></tr>
+            <tr><td><strong>Date</strong></td><td>A day, written in your computer’s format.</td></tr>
+            <tr><td><strong>Number</strong></td><td>A quantity, such as age or semester.</td></tr>
+            <tr><td><strong>List</strong></td><td>One answer among options you define, one per line.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Check <strong>Accepts several values</strong> when the field can have more than one answer. Under <strong>How to fill it in</strong>, write the rule for that field: it shows on the form while you fill it in.</p>
+      <p>To change a type, right-click it in the Records panel and choose <strong>Edit type…</strong>. If you remove a field that already has answers, the program says how many records will lose them before you save. If you change the kind of a field, answers that don’t fit stay as they are until you correct them.</p>
+
+      <h2 id="preencher">Filling in a record</h2>
+      <p>There are three ways:</p>
+      <ul>
+        <li><strong>From a passage.</strong> Select the passage in the document, right-click, and choose <strong>New record</strong>, followed by the type name. With several types, the item is <strong>New record of…</strong>. To add the passage to a record that already exists, use <strong>Add passage to a record…</strong>.</li>
+        <li><strong>From the Records panel</strong>, with the <strong>+</strong>.</li>
+        <li><strong>From the table</strong>, with the <strong>New record</strong> button.</li>
+      </ul>
+
+      <figure class="tela">
+        <img src="imagens/ficha-formulario.png" alt="A record form open beside a document, with the fields filled in and the list of evidence." loading="lazy">
+        <figcaption>The form sits beside the document. You keep reading and add passages to the record.</figcaption>
+      </figure>
+
+      <p>The form floats over the screen and can be dragged aside so you can keep reading. Select another passage and click <strong>Add selected passage</strong>.</p>
+      <p>A new record only exists once you click <strong>Create record</strong> (<kbd>Ctrl</kbd> + <kbd>Enter</kbd>). In a record that already exists, each field is saved when you leave it, and <kbd>Ctrl</kbd> + <kbd>Z</kbd> undoes one field at a time.</p>
+
+      <h3 id="sobre-quem">Who the record is about</h3>
+      <p>Under <strong>About</strong>, the record is linked to the document of its first passage. Click <strong>Change</strong> to choose a document, a case, or a survey respondent, or <strong>Nobody</strong>. This link is what later lets you copy a field to the characteristics.</p>
+
+      <h3 id="sem-resposta">When there is no answer</h3>
+      <p>An empty field and a field the material has no answer for are not the same. That is why each field has two buttons:</p>
+      <ul>
+        <li><strong>Not stated:</strong> you looked, and the material doesn’t say.</li>
+        <li><strong>Not applicable:</strong> the question makes no sense for this record.</li>
+      </ul>
+      <p>A field left empty stays <strong>Not filled in</strong>: it still needs a look.</p>
+
+      <h2 id="evidencias">The passages that support a record</h2>
+      <p>Each record keeps its <strong>evidence</strong>: the passages the answers came from. They don’t appear among your research codes or in code counts, and they follow the text when the document is edited.</p>
+      <ul>
+        <li>At the top of a document with evidence, the <strong>Show records</strong> button marks those passages beside the text. Click a mark to see the records of that passage, open one, or use <strong>Take out of the record</strong>.</li>
+        <li>On the form, <strong>Open</strong> takes you to the passage, and the <strong>×</strong> removes it from the record.</li>
+        <li>The record also keeps the words of the passage. If the mark ceases to exist, the text stays in the record, with a note that the passage is no longer marked.</li>
+      </ul>
+
+      <h2 id="painel">The Records panel</h2>
+      <p>The panel shows the types and, under each one, the records, with whom they are about, a summary, and the number of evidence passages. Double-click a record to open it. Use the search to find a record by what is written in it, and <strong>Only this document</strong> to see those of the open document. To show or hide the panel, use the View tab.</p>
+
+      <h2 id="tabela">The records table</h2>
+      <p>The table shows one record type at a time, with one record per row and one field per column. Open it with the <span class="botao-ui f-codificacao">Records</span> button on the Home tab, or with <strong>View as table</strong> in the panel.</p>
+
+      <figure class="tela">
+        <img src="imagens/tabela-de-fichas.png" alt="Records table with one record per row, the fields in columns, and the fill buttons below." loading="lazy">
+        <figcaption>The table is for filling in many records and comparing them side by side.</figcaption>
+      </figure>
+
+      <ul>
+        <li><strong>Fill in:</strong> click a cell, or paste a block copied from a spreadsheet.</li>
+        <li><strong>Several at once:</strong> select the rows, choose the field and the value, and click <strong>Fill selected</strong>. There are also <strong>Not stated</strong>, <strong>Not applicable</strong>, and <strong>Clear</strong>.</li>
+        <li><strong>Back to the text:</strong> select a row and use <strong>Go to evidence</strong>.</li>
+        <li><strong>More columns:</strong> under <strong>Columns</strong>, turn on <strong>Evidence</strong> (the text of the passages) and the attributes of whom the record is about.</li>
+        <li><strong>Export:</strong> CSV, Excel, or Word, as the table is on screen, with its filters, order, and visible columns.</li>
+      </ul>
+
+      <h2 id="preencher-com-ia">Fill with AI</h2>
+      <p>With an <a href="analises-ia.html#conexoes">AI service connected</a> and the project saved, the AI can read the text and propose the values. The <strong>Fill with AI…</strong> button is on the Records panel, on the table of records and on the <a href="fontes.html#grade-de-atributos">attribute grid</a>.</p>
+      <ol class="passos">
+        <li>
+          <strong>Say what to fill</strong>
+          <p>Choose the record type and the documents (on the grid, the attributes). <strong>Only what is empty</strong> is ticked; untick it and the proposal also shows the value it would replace.</p>
+        </li>
+        <li>
+          <strong>Check before sending</strong>
+          <p>The window says how many calls to the service will be made and what is left out. <strong>See what will be sent</strong> shows the material with the <a href="protecao.html">sensitive passages and terms</a> hidden. Then click <strong>Fill</strong>. If you cancel partway, what already had a complete answer becomes proposals.</p>
+        </li>
+        <li>
+          <strong>Approve one by one or all together</strong>
+          <p>The proposals go to the AI Assistance Viewer, each with the quote it rests on. When the text doesn’t say, the proposal is <strong>Not stated in the text</strong>. Those marked <strong>Has a problem</strong> (value not on the list, invalid date or number, quote that isn’t in the text, hidden stretch) are left out of <strong>Approve All</strong>.</p>
+        </li>
+      </ol>
+      <p>The AI does better with instructions: fill in <strong>How to fill it in</strong> for each field of the record, or <strong>Description (how to fill it in)</strong> for the attribute. Without them it goes by the name only, and the program says so. A proposal is not data: read the quote before approving.</p>
+
+      <h2 id="caracteristica">Copying a field to the characteristics</h2>
+      <p>Sometimes what you pulled into a record describes the person or the document. In a <em>Profile</em> record, for example, the <em>Semester</em> field can become an attribute, so you can compare groups in the analyses.</p>
+      <ol class="passos">
+        <li>
+          <strong>Choose Copy field to characteristic…</strong>
+          <p>It is in the right-click menu of the type or the record, in the panel, and at the foot of the form.</p>
+        </li>
+        <li>
+          <strong>Choose the field and the attribute</strong>
+          <p>It can be an existing attribute or a new one. Say whether it is only the chosen record or all records of that type.</p>
+        </li>
+        <li>
+          <strong>Read the summary and click Copy</strong>
+          <p>Before doing it, the program says how many will receive the characteristic, how many already have another value (which will be replaced), and how many are left out, for example because their records say different things.</p>
+        </li>
+      </ol>
+      <p>It is a copy made at that moment: if you change the record later, copy the field again. Yes/no attributes don’t take record fields.</p>
+
+      <h2 id="relatorio">In the report and on the map</h2>
+      <ul>
+        <li>In the <a href="analises.html#relatorios">report</a>, choose <strong>Add records table…</strong>, or drag a type from the Records panel. With <strong>Include the evidence</strong>, the passages appear below the table.</li>
+        <li>On the <a href="analises.html#mapa-de-relacoes">relationship map</a>, drag a record from the panel onto the screen. Double-click it to open it.</li>
+      </ul>
+
+      <h2 id="fundir">Merging and deleting</h2>
+      <p>To combine duplicate records, select two or more of the same type (<kbd>Ctrl</kbd> + click) and choose <strong>Merge</strong>. You decide which one stays and, in the fields where they disagree, which answer counts. The record that stays receives the evidence and notes of the others.</p>
+      <p>Deleting a record erases its answers and the evidence marks no other record uses. Deleting a type erases the type and all of its records. In both cases the program asks you to confirm, documents and research codes stay, and <kbd>Ctrl</kbd> + <kbd>Z</kbd> brings everything back.</p>
+      <p>Deleting a case does not delete the records about it: they are left with no subject.</p>
+
+      <h2 id="compatibilidade">Opening in other versions and programs</h2>
+      <div class="cuidado">
+        <strong>A project with records opens as read-only in earlier versions</strong>
+        <p>In labiia_quali versions 0.4.0 to 0.5.0 and in Magnolia 2.3, it opens as <strong>Read-only</strong>, so the records are not lost. Versions 0.3.x and earlier don’t have this protection: don’t save a project with records in them.</p>
+      </div>
+      <p>In other programs that read the REFI-QDA format, only the evidence passages arrive, as codes inside a code called <strong>Records</strong>. Fields and answers don’t carry over. To take them along, export the table.</p>

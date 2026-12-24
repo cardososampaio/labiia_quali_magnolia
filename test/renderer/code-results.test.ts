@@ -28,8 +28,8 @@ describe('codeAllResults', () => {
     })
   })
 
-  it('codes a survey text match in its answer, and the others where they are', () => {
-    codeAllResults('code-1')
+  it('codes a survey text match in its answer, and the others where they are', async () => {
+    await codeAllResults('code-1')
     const sel = (guid: string) => useDocumentStore.getState().sources.find((s) => s.guid === guid)!.selections
     const [inSurvey] = sel('survey')
     expect(inSurvey).toMatchObject({ startPosition: 5, endPosition: 9, surveyCell: { respondentId: 'r2', questionId: 'q1' } })

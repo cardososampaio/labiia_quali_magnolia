@@ -27,6 +27,7 @@ import {
   applyGridState, canEdit, cellText, displayValue, moveColumn, nextSort, parseTsv, planPaste, toTsv, visibleColumns,
   type GridCellValue
 } from './grid-model'
+import { copyRows, mayCopyMarked } from '../redaction/clipboard'
 import './tables.css'
 
 export { displayValue }
@@ -253,6 +254,15 @@ export function GridView<R>(props: GridViewProps<R>) {
     return toTsv(b.rows.map((r) => b.columns.map((c) => displayValue(shown[c].get(view[r]), shown[c].kind))))
   }
 
+  /** Several rows copied at once are an export: when the project marks
+   *  something, it is asked about like the files are. */
+  const askedCopy = (): boolean => {
+    const b = block()
+    if (b.rows.length < 2 || !mayCopyMarked()) return false
+    void copyRows(b.rows.map((r) => view[r]), b.columns.map((c) => shown[c]), clipboardText())
+    return true
+  }
+
   const paste = (text: string): void => {
     if (!onPasteCells || at.row < 0) return
     const b = block()
@@ -263,15 +273,15 @@ export function GridView<R>(props: GridViewProps<R>) {
   }
 
   // Ctrl+C and Ctrl+V reach the document, not an element that holds no text.
-  const clipboard = useRef({ clipboardText, paste })
-  clipboard.current = { clipboardText, paste }
+  const clipboard = useRef({ clipboardText, paste, askedCopy })
+  clipboard.current = { clipboardText, paste, askedCopy }
   useEffect(() => {
     const mine = (): boolean => !!scroller.current && document.activeElement === scroller.current
     const onCopy = (e: ClipboardEvent): void => {
       if (!mine() || !e.clipboardData) return
-      const text = clipboard.current.clipboardText()
       e.preventDefault()
-      e.clipboardData.setData('text/plain', text)
+      if (clipboard.current.askedCopy()) return
+      e.clipboardData.setData('text/plain', clipboard.current.clipboardText())
     }
     const onPaste = (e: ClipboardEvent): void => {
       if (!mine() || !e.clipboardData) return

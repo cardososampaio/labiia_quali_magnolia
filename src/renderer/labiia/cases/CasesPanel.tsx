@@ -15,6 +15,7 @@ import { useTagStore } from '../../stores/tag-store'
 import { useClampedMenuPosition } from '../../utils/use-clamped-menu-position'
 import { Icon, faMagnifyingGlass, faPlus, faXmark } from '../../components/Icon'
 import { openAttributeGridAtCase } from '../attributes/attribute-grid-store'
+import { openCodeTool } from '../code-tools/store'
 import { gridLabels } from '../attributes/attribute-grid-columns'
 import type { CaseRole } from '../state/model'
 import { editRefused } from '../state/edit'
@@ -474,6 +475,7 @@ export function CasesPanel({ onClose }: { onClose?: () => void }) {
             whole: () => setDialog({ kind: 'whole', guid: menu.guids[0] }),
             aliases: () => setDialog({ kind: 'aliases', guid: menu.guids[0] }),
             characteristics: () => openAttributeGridAtCase(menu.guids[0]),
+            relations: () => openCodeTool('relations', menu.guids[0]),
             merge: () => askMerge(menu.guids.length > 1 ? menu.guids : sameName.get(menu.guids[0]) ?? [], menu.guids.length > 1 ? undefined : menu.guids[0]),
             remove: () => setDialog({ kind: 'delete', guids: menu.guids })
           }}
@@ -620,6 +622,7 @@ interface MenuActions {
   whole: () => void
   aliases: () => void
   characteristics: () => void
+  relations: () => void
   merge: () => void
   remove: () => void
 }
@@ -674,6 +677,7 @@ function CaseMenu({ at, readOnly, canMark, homonym, actions, onClose }: {
           {item(t('labiia.cases.panel.wholeDocuments'), actions.whole, { disabled: readOnly })}
           {item(t('labiia.cases.panel.aliases'), actions.aliases, { disabled: readOnly })}
           {item(t('labiia.cases.panel.characteristics'), actions.characteristics)}
+          {item(t('labiia.codeTools.relations'), actions.relations)}
         </>
       )}
       <div className="context-menu-separator" />

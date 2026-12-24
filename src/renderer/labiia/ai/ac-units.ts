@@ -40,6 +40,8 @@ export interface Paragraph {
   surveyCell?: { respondentId: string; questionId: string }
   /** A PDF without blank lines, taken whole (it goes alone in its call). */
   whole?: true
+  /** Where the text sent hides what is sensitive: [from, to) in code points of the unit. */
+  hidden?: [number, number][]
 }
 
 type Source = AnalysisInitData['sources'][number]

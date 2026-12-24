@@ -281,6 +281,28 @@
         <li><strong>Expresión regular:</strong> la búsqueda va párrafo por párrafo (<code>^</code> y <code>$</code> son su comienzo y su final), y <code>\w</code> incluye las letras acentuadas. <code>\b</code> solo funciona al comienzo o al final de la expresión. No se aceptan condiciones sobre lo que viene antes o después ni referencias a un grupo anterior. Si la expresión tiene un error, el programa dice cuál es y no hace la búsqueda.</li>
       </ul>
 
+      <h4 id="termos-parecidos">Términos parecidos</h4>
+      <p>Quien habla de dinero no siempre dice «dinero». El botón <strong>Términos parecidos…</strong>, junto a las opciones de búsqueda (en la Consulta y en Buscar), propone otras palabras para buscar, a partir de un diccionario de sinónimos en portugués, español o inglés que viene con el programa. No se descarga ni se envía nada.</p>
+      <ol class="passos">
+        <li>
+          <strong>Escribe las palabras</strong>
+          <p>Sepáralas con comas, revisa el idioma y haz clic en <strong>Buscar términos</strong>. Tus palabras ya vienen marcadas.</p>
+        </li>
+        <li>
+          <strong>Elige, sentido por sentido</strong>
+          <p>Las sugerencias aparecen agrupadas por sentido, en <strong>Sinónimos</strong>, <strong>Más específicos</strong>, <strong>Más generales</strong>, <strong>Derivados y relacionados</strong> y <strong>Sentido contrario</strong>, con el número de apariciones y de documentos de cada una. <strong>Ver ejemplo</strong> muestra la palabra en el texto.</p>
+        </li>
+        <li>
+          <strong>Busca</strong>
+          <p>Haz clic en <strong>Buscar estos</strong>. La búsqueda encuentra todas las flexiones de los términos marcados.</p>
+        </li>
+      </ol>
+      <figure class="tela">
+        <img src="imagens/termos-parecidos.png" alt="Ventana Términos parecidos, con las sugerencias agrupadas por sentido y el número de apariciones de cada palabra." loading="lazy">
+        <figcaption>No se busca nada sin que lo marques.</figcaption>
+      </figure>
+      <p>El diccionario no entiende el contexto y puede no tener las palabras que usa el grupo estudiado, como la jerga y los términos del trabajo. Usa las sugerencias como punto de partida y lee los fragmentos.</p>
+
       <h3>Resultados en el panel Consultas</h3>
 
       <p>Los resultados aparecen agrupados por documento. Cada elemento muestra los códigos asociados (con su color), el fragmento con el término resaltado y el contexto antes y después. En audio y video ves el intervalo de tiempo. En PDF e imagen con área, la miniatura del área. En encuestas, la pregunta y la persona encuestada.</p>
@@ -501,6 +523,22 @@
         <figcaption>Agrupamiento por codificación de las entrevistas: el dendrograma acerca las que recibieron códigos parecidos.</figcaption>
       </figure>
 
+      <h4 id="codigos-novos">Códigos nuevos por documento</h4>
+      <p>Muestra cuántos códigos aparecen por primera vez en cada documento, en el orden en que se codificaron los documentos.</p>
+      <ul>
+        <li><strong>Pregunta que responde:</strong> ¿en qué momento de la codificación fueron surgiendo los códigos?</li>
+        <li><strong>Cómo hacerlo:</strong> elige los documentos, si quieres limitar. La figura y la tabla salen juntas, y un clic en un documento de la figura lo muestra en la tabla. La tabla trae <strong>Orden</strong>, <strong>Documento</strong>, <strong>Primera codificación</strong>, <strong>Códigos nuevos en el documento</strong>, <strong>Total acumulado</strong> y los nombres de los códigos nuevos.</li>
+        <li><strong>Cómo se cuenta:</strong> un código es nuevo en el primer documento en que se aplicó. Los subcódigos cuentan por separado, y un código que solo organiza otros no entra. Los documentos sin codificación quedan fuera, con aviso. Las codificaciones sin fecha (venidas de otros programas) van al final, marcadas como <em>sin fecha</em>.</li>
+      </ul>
+      <figure class="tela">
+        <img src="imagens/codigos-novos.png" alt="Códigos nuevos por documento: un gráfico con los códigos nuevos de cada entrevista y el total acumulado, y la tabla debajo." loading="lazy">
+        <figcaption>Cada documento, en el orden en que se codificó.</figcaption>
+      </figure>
+      <div class="cuidado">
+        <strong>Esto no demuestra saturación</strong>
+        <p>El gráfico muestra el orden del trabajo. Una curva que se aplana puede deberse al orden de las entrevistas, a un libro de códigos ya cerrado o a quien codificó. La saturación es un juicio sobre el material y la pregunta, y hay que argumentarla. Puedes exportar la figura en SVG y la tabla, y guardar el análisis.</p>
+      </div>
+
       <h3>Grupo Resultados y palabras</h3>
 
       <h4>Resultados en documentos</h4>
@@ -537,7 +575,7 @@
         <li><strong>Cómo leerlas:</strong> haz clic en una frase o en una palabra para abrir la consulta con ella y comprobarla en el texto. Una asociación alta indica que las palabras aparecen juntas, no por qué.</li>
       </ul>
 
-      <h4>Relaciones (mapa de relaciones)</h4>
+      <h4 id="mapa-de-relacoes">Relaciones (mapa de relaciones)</h4>
       <p>Un mapa que dibujas tú, uniendo elementos del proyecto con líneas. Se abre en una pestaña llamada <strong>Mapa de relaciones</strong>, en el visor de documentos, y se puede llevar a su propia ventana.</p>
       <ul>
         <li><strong>Pregunta que responde:</strong> ¿cómo se conectan las partes de la investigación, a tu manera?</li>
@@ -545,6 +583,7 @@
         <li>La barra de texto del mapa sirve para leyendas y títulos, con negrita, cursiva, color y tamaño.</li>
         <li>El panel lateral muestra los elementos del proyecto, se puede ocultar y tiene un campo <em>Filtrar…</em>. Usa <span class="botao-ui f-analises">Centrar</span> para encontrar el contenido si se sale de la pantalla.</li>
         <li>Guarda con <span class="botao-ui f-analises">Guardar análisis</span>. Para obtener una figura, usa <span class="botao-ui f-analises">Exportar SVG</span>.</li>
+        <li>Los casos y las <a href="fichas.html">fichas</a> también se pueden arrastrar desde sus paneles. Para vínculos que valen en todo el proyecto, y no solo en el mapa, consulta <a href="codificacao.html#relacoes">Relaciones entre códigos</a>.</li>
       </ul>
 
       <h3 id="concordancia">Grupo Equipo: Acuerdo entre codificadores</h3>
@@ -568,6 +607,8 @@
         </li>
       </ol>
       <p>El análisis se puede guardar, exportar en CSV o llevar a un informe. Si el archivo de un colega cambia de lugar, el programa avisa y el botón <strong>Localizar…</strong> lo vuelve a encontrar.</p>
+
+      <p>El resultado tiene además la pestaña <strong>Atributos</strong> y el botón <strong>Resolver discrepancias</strong>, y un análisis con IA puede entrar como un codificador más. Consulta <a href="equipe.html#resolver">Equipo y proceso</a>.</p>
 
       <h3 id="resultados-mudaram">Resultados que cambiaron en la versión 0.3.0</h3>
       <div class="atencao">
@@ -601,7 +642,7 @@
         </li>
         <li>
           <strong>Arrastra el material</strong>
-          <p>Arrastra a la pantalla documentos, consultas guardadas, análisis guardados, citas, memos y elementos de encuesta (preguntas, encuestados y celdas).</p>
+          <p>Arrastra a la pantalla documentos, consultas guardadas, análisis guardados, citas, memos y elementos de encuesta (preguntas, encuestados y celdas). Para una <a href="fichas.html#relatorio">tabla de fichas</a>, elige <span class="botao-ui f-analises">Agregar tabla de fichas…</span> o arrastra un tipo desde el panel Fichas.</p>
         </li>
         <li>
           <strong>Ajusta las opciones de cada análisis</strong>
@@ -649,6 +690,8 @@
       </figure>
       <p>Las codificaciones aprobadas llevan tu nombre y una marca de que vinieron de la IA. La responsabilidad del análisis sigue siendo de quien investiga: lee cada fragmento antes de aprobarlo.</p>
       <p>Lo que la aplicación de IA lee del proyecto va al servicio de IA que usa esa aplicación, en las condiciones de ese servicio. Las claves y el inicio de sesión que guardaste en labiia_quali para los Análisis con IA no pasan por la aplicación ni hacen falta para esta conexión.</p>
+      <p>Además de documentos y códigos, la aplicación conectada puede consultar los <a href="casos.html">casos</a>, los atributos y las <a href="fichas.html">fichas</a>, y proponer valores de atributos y fichas nuevas. Como con las codificaciones, son propuestas: nada cambia antes de que lo apruebes. Lo marcado como sensible le llega como <code>█</code>, y los términos de tu lista se ocultan también en los nombres de documentos, encuestados, códigos y atributos. Consulta <a href="protecao.html#o-que-vai-a-ia">Protección de datos</a>.</p>
+
       <p><strong>Para desconectar una aplicación</strong>, haz clic en <span class="botao-ui">Quitar</span> junto a ella. Para bloquearlas todas de una vez, desmarca el permiso general en el mismo cuadro. Cuando todo está listo, los cuadros se pliegan en una línea; <span class="botao-ui">Gestionar</span> los vuelve a abrir.</p>
       <p><strong>Si la aplicación no logra conectarse con labiia_quali</strong>, abre <strong>Detalles de la conexión</strong>, en el cuadro de las aplicaciones. La lista muestra cada etapa: el servicio local, la dirección que lee el conector y la respuesta del programa. Si una aplicación apunta a un labiia_quali que ya no existe (por ejemplo, una instalación que quitaste), haz clic en <span class="botao-ui">Corregir</span> junto a ella y vuelve a abrirla. La última etapa solo se confirma cuando la aplicación hace una solicitud real. ChatGPT en la web no puede usar esta conexión, que solo funciona con aplicaciones instaladas en la misma computadora.</p>
       <p>Los análisis con IA del propio labiia_quali (Análisis temático y Análisis de contenido) también mandan sus propuestas a este visor. Consulta <a href="analises-ia.html">Análisis con IA</a>.</p>
@@ -664,6 +707,8 @@
       </ul>
 
       <h2>Exportar</h2>
+
+      <p>Cuando hay códigos o términos marcados como sensibles, el programa pregunta, antes de exportar, si debe enmascararlos. Consulta <a href="protecao.html#o-que-sai">Qué sale enmascarado</a>.</p>
 
       <p>Cada análisis se exporta en su propio formato. La tabla muestra qué sale en cada uno.</p>
 

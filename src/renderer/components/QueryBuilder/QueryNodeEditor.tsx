@@ -1571,7 +1571,7 @@ export function QueryNodeEditor({ onChange, onGraphChange, initialCondition, ini
                       const val = e.target.value
                       setNodes((p) =>
                         p.map((nd) =>
-                          nd.id === node.id ? { ...nd, searchText: val, forms: undefined } : nd // labiia_quali: forms of the old word
+                          nd.id === node.id ? { ...nd, searchText: val, forms: undefined, terms: undefined } : nd // labiia_quali: forms of the old word
                         )
                       )
                     }}
@@ -2059,6 +2059,7 @@ export function QueryNodeEditor({ onChange, onGraphChange, initialCondition, ini
                 searchText={n.searchText ?? ''}
                 value={n}
                 onChange={(patch) => setNodes((p) => p.map((nd) => (nd.id === n.id ? { ...nd, ...patch } : nd)))}
+                onTerms={(searchText, fields) => setNodes((p) => p.map((nd) => (nd.id === n.id ? { ...nd, ...fields, searchText } : nd)))}
               />
             </fieldset>
           ))}

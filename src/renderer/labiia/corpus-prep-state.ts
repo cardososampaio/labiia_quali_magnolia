@@ -15,6 +15,7 @@
  */
 import { create } from 'zustand'
 import type { CorpusPreparation } from '../models/lexical-api'
+import { savedProject, type SaveLike } from './saved-project'
 
 export const PREPARATION_FIELD = 'labiiaCorpusPreparation'
 
@@ -91,9 +92,19 @@ export function rememberOpenedPreparation(project: any): void {
 }
 
 /** The project about to be saved, with its choices (only when it has some). */
-export function withPreparation<T extends { project?: any }>(data: T): T {
+export function withPreparation<T extends SaveLike>(data: T): T {
   if (!data?.project || typeof data.project !== 'object') return data
-  const p = preparationFor(data.project)
+  const p = preparationFor(savedProject(data))
   if (JSON.stringify(p) === JSON.stringify(EMPTY_PREPARATION)) return data
   return { ...data, project: { ...data.project, [PREPARATION_FIELD]: p } }
+}
+
+/** After a save: a project found by its path keeps its choices under the new
+ *  one (Save As, a copy). Returns the save's result unchanged. */
+export function preparationAfterSave<T extends SaveLike, R>(data: T, result: R): R {
+  if (typeof result !== 'string' || !data?.project || typeof data.project !== 'object') return result
+  if (usePrepState.getState().owner === projectKey(savedProject(data))) {
+    usePrepState.setState({ owner: projectKey({ ...data.project, filePath: result }) })
+  }
+  return result
 }

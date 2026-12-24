@@ -1,0 +1,81 @@
+pt.syn.br: índice de sentidos e sinônimos do português.
+
+Feito a partir de OpenWN-PT (Valeria de Paiva e Alexandre Rademaker), no pacote
+omw-pt 2.0 da Open Multilingual Wordnet (https://github.com/omwn/omw-data), com
+as relações entre sentidos da Princeton WordNet 3.0.
+
+Este arquivo de dados é distribuído sob a licença Creative Commons
+Atribuição-CompartilhaIgual 3.0 (CC BY-SA 3.0),
+https://creativecommons.org/licenses/by-sa/3.0/legalcode
+
+Mudanças: convertido para um formato compacto (scripts/build-synonyms.mjs), com
+os lemas em minúsculas, as relações copiadas da WordNet inglesa e os grupos muito
+grandes cortados.
+
+Citar: de Paiva, V.; Rademaker, A. (2012). Revisiting a Brazilian WordNet. In
+Proceedings of the 6th Global WordNet Conference, Matsue.
+
+---- Licença do OpenWN-PT ----
+
+
+The OpenWN-PT is distributed in the openWordnet-PT.rdf file and licensed
+under:
+
+This work is licensed under the Creative Commons
+Attribution-ShareAlike 3.0 Unported License. To view a copy of this
+license, visit http://creativecommons.org/licenses/by-sa/3.0/.
+
+The OpenWN-PT is constructed to be used with the Princeton WordNet 3.0
+distributed here in the RDF format in the file wordnet-en.rdf. The
+Princeton WordNet 3.0 is distributed under the license
+http://wordnet.princeton.edu/wordnet/license/.
+
+OpenWN-PT also includes data from http://wiktionary.org/ provided by
+Francis Bond as part of the project Open Multilanguage Wordnet
+(http://www.casta-net.jp/~kuribayashi/multi/).  Original text of
+Wiktionary entries are dual-licensed to the public under both the
+Creative Commons Attribution-ShareAlike 3.0 Unported License, as well
+as GNU Free Documentation License (GFDL). The full text of both
+licenses can be found at Wiktionary:Text of Creative Commons
+Attribution-ShareAlike 3.0 Unported License, as well as
+Wiktionary:Text of the GNU Free Documentation License. Permission is
+granted to copy, distribute and/or modify the text of all Wiktionary
+entries under the terms of the Creative Commons Attribution-ShareAlike
+3.0 Unported License, and the GNU Free Documentation License, Version
+1.1 or any later version published by the Free Software Foundation;
+with no Invariant Sections, with no Front-Cover Texts, and with no
+Back-Cover Texts.
+
+---- Princeton WordNet 3.0 ----
+
+WordNet Release 3.0
+
+This software and database is being provided to you, the LICENSEE, by  
+Princeton University under the following license.  By obtaining, using  
+and/or copying this software and database, you agree that you have  
+read, understood, and will comply with these terms and conditions.:  
+  
+Permission to use, copy, modify and distribute this software and  
+database and its documentation for any purpose and without fee or  
+royalty is hereby granted, provided that you agree to comply with  
+the following copyright notice and statements, including the disclaimer,  
+and that the same appear on ALL copies of the software, database and  
+documentation, including modifications that you make for internal  
+use or for distribution.  
+  
+WordNet 3.0 Copyright 2006 by Princeton University.  All rights reserved.  
+  
+THIS SOFTWARE AND DATABASE IS PROVIDED "AS IS" AND PRINCETON  
+UNIVERSITY MAKES NO REPRESENTATIONS OR WARRANTIES, EXPRESS OR  
+IMPLIED.  BY WAY OF EXAMPLE, BUT NOT LIMITATION, PRINCETON  
+UNIVERSITY MAKES NO REPRESENTATIONS OR WARRANTIES OF MERCHANT-  
+ABILITY OR FITNESS FOR ANY PARTICULAR PURPOSE OR THAT THE USE  
+OF THE LICENSED SOFTWARE, DATABASE OR DOCUMENTATION WILL NOT  
+INFRINGE ANY THIRD PARTY PATENTS, COPYRIGHTS, TRADEMARKS OR  
+OTHER RIGHTS.  
+  
+The name of Princeton University or Princeton may not be used in  
+advertising or publicity pertaining to distribution of the software  
+and/or database.  Title to copyright in this software, database and  
+any associated documentation shall at all times remain with  
+Princeton University and LICENSEE agrees to preserve same.  

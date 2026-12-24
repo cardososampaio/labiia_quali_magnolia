@@ -10,13 +10,15 @@ import { FigureView } from './FigureView'
 import { ZoomFrame } from './ZoomFrame'
 import type { LexicalFigure } from '../../models/lexical-figures'
 import { NetworkTextView, type NetworkData } from './network/NetworkTextView'
+import { MaskedResult, saveResultFile } from '../../labiia/redaction/result-save' // labiia_quali
 
 export interface StoredLexicalResult {
   files: LexicalFile[]
   summary?: Record<string, number | string>
   corpus?: LexicalCorpusStats
   /** What of each text was read, when not everything as written. */
-  read?: { participantsOnly?: boolean; ignoreLabels?: boolean }
+  /** `masked`: the sensitive passages and terms were left out before the run. */
+  read?: { participantsOnly?: boolean; ignoreLabels?: boolean; masked?: boolean }
   /** Settings the result was produced with, to tell when it is out of date. */
   ranWith: string
   ranAt: string
@@ -191,9 +193,11 @@ export function LexicalResultView({ result, stale, title, onChangeFile }: { resu
     if (!networkFile?.data) return null
     try { return JSON.parse(decodeText(networkFile.data)) as NetworkData } catch { return null }
   }, [networkFile?.data])
-  const save = (f: LexicalFile): void => { void window.api.lexical.saveFile({ name: f.name, mime: f.mime, data: f.data! }) }
+  const masked = !!result.read?.masked // labiia_quali
+  const save = (f: LexicalFile): void => { void saveResultFile(masked, { name: f.name, mime: f.mime, data: f.data! }) }
 
   return (
+    <MaskedResult.Provider value={masked}>
     <div className="analysis-section lex-section lex-result">
       <div className="lex-result-head">
         <span className="lex-section-title">{t('labiia.lexical.result')}</span>
@@ -203,7 +207,7 @@ export function LexicalResultView({ result, stale, title, onChangeFile }: { resu
       {result.corpus && <CorpusFigures corpus={result.corpus} />}
       {result.read && (
         <div className="lex-note">
-          {[result.read.participantsOnly && t('labiia.lexical.unit.participantsOnly'), result.read.ignoreLabels && t('labiia.lexical.unit.ignoreLabels')].filter(Boolean).join(' · ')}
+          {[result.read.participantsOnly && t('labiia.lexical.unit.participantsOnly'), result.read.ignoreLabels && t('labiia.lexical.unit.ignoreLabels'), result.read.masked && t('labiia.redaction.lexical.masked')].filter(Boolean).join(' · ')}
         </div>
       )}
       {Number(result.summary?.textsWithoutTerms) > 0 && <div className="lex-note">{t('labiia.lexical.unit.textsWithoutTerms', { count: Number(result.summary!.textsWithoutTerms) })}</div>}
@@ -229,6 +233,7 @@ export function LexicalResultView({ result, stale, title, onChangeFile }: { resu
         </div>
       ))}
     </div>
+    </MaskedResult.Provider>
   )
 }
 

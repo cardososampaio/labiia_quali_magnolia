@@ -20,6 +20,7 @@ import { moveCaret, type Caret } from '../../utils/text-caret'
 import { analyticSelections } from '../../labiia/system-codes' // labiia_quali
 import { speakerLines, speakerTurns, useShowSpeakers } from '../../labiia/cases/speaker-brackets' // labiia_quali
 import { SpeakerCell, speakerColumnWidth } from '../../labiia/cases/speaker-brackets-view' // labiia_quali
+import { RECORD_COLUMN, RecordCell, useRecordColumn } from '../../labiia/records/reader-marks-view' // labiia_quali
 
 interface Props {
   text: string
@@ -31,6 +32,8 @@ interface Props {
   externalHighlightRange?: { startCp: number; endCp: number } | null
   onTextSelected: (startCp: number, endCp: number, selectedText: string) => void
   onMemoClick?: (memoGuid: string) => void
+  /** labiia_quali: the document whose evidence of records is marked beside the lines. */
+  recordSource?: string
   onCodingRightClick: (
     e: React.MouseEvent,
     context: CodingRightClickContext
@@ -245,6 +248,7 @@ function CodedTextViewImpl({
   text,
   sourceType,
   selections: marked, // labiia_quali: with the speech of cases, which is no code
+  recordSource, // labiia_quali
   codes,
   contentMemos,
   quotes: quotesProp,
@@ -481,7 +485,8 @@ function CodedTextViewImpl({
     if (turns.length === 0) return null
     return { ...speakerLines(turns, lineStarts), width: speakerColumnWidth(turns), first: turns[0].selectionGuid }
   }, [showSpeakers, marked, codes, lineStarts])
-  const speakerRoom = speakers ? speakers.width + 16 : 0
+  const recordColumn = useRecordColumn(recordSource, marked, codes, lineStarts) // labiia_quali: evidence of records
+  const speakerRoom = (speakers ? speakers.width + 16 : 0) + (recordColumn ? RECORD_COLUMN + 10 : 0) // labiia_quali: both columns
 
   // Format-aware annotations per line (block class + inline styles)
   const formatAnnotations = useMemo((): LineAnnotation[] | null => {
@@ -2030,6 +2035,9 @@ function CodedTextViewImpl({
             )}
             {speakers && ( // labiia_quali
               <SpeakerCell width={speakers.width} starts={speakers.starts.get(lineIdx)} along={speakers.along[lineIdx]} first={speakers.first} />
+            )}
+            {recordColumn && ( // labiia_quali
+              <RecordCell starts={recordColumn.starts.get(lineIdx)} along={recordColumn.along[lineIdx]} first={recordColumn.first} sourceGuid={recordColumn.sourceGuid} onHover={setHoveredRange} />
             )}
             {/* Line content */}
             <span

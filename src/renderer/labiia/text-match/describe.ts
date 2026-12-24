@@ -12,11 +12,21 @@ interface Described extends MatchFields {
   sentences?: boolean
 }
 
+/** Terms named in a search for several; beyond these, how many more. */
+const TERMS_NAMED = 12
+
+function describeTerms(terms: string[]): string {
+  const named = terms.slice(0, TERMS_NAMED).map((term) => `"${term}"`).join(', ')
+  const more = terms.length - TERMS_NAMED
+  return t('labiia.search.desc.terms', { terms: more > 0 ? t('labiia.search.desc.more', { terms: named, n: more }) : named })
+}
+
 export function describeText(cond: Described): string {
   const text = cond.searchText ?? ''
   const mode = cond.mode && cond.mode !== 'literal' ? cond.mode : undefined
   if (!mode && !cond.foldAccents) return cond.sentences ? t('queryDesc.sentencesWith', { text }) : `"${text}"`
   let base = mode ? t(`labiia.search.desc.${mode}`, { text }) : `"${text}"`
+  if (mode === 'lemma' && cond.terms?.length) base = describeTerms(cond.terms)
   if (cond.foldAccents) base = t('labiia.search.desc.noAccents', { base })
   return cond.sentences ? t('labiia.search.desc.sentences', { base }) : base
 }

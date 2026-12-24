@@ -369,6 +369,8 @@
         </table>
       </div>
 
+      <p>El clic derecho en un código también da acceso a <a href="#memo-do-codigo">Nuevo memo del código</a>, <a href="#relacoes">Relaciones…</a>, <a href="#dividir">Dividir en subcódigos…</a> y <a href="#repetir">Repetir codificación…</a>.</p>
+
       <h3>Combinar dos códigos</h3>
       <p>Al combinar, todas las codificaciones de un código pasan a otro. Úsalo cuando, por ejemplo, creaste <em>Salario</em> y <em>Sueldo mensual</em> para la misma idea. <strong>Queda el código sobre el que sueltas el otro</strong>; el que arrastraste sale de la lista, y sus fragmentos pasan al que queda.</p>
       <ol class="passos">
@@ -422,13 +424,129 @@
       <p>Ejemplo con <em>Padre › Hijo › Nieto</em>: con el Padre y el Hijo en <em>Sumar el nivel inmediatamente inferior</em>, el número del Hijo incluye los fragmentos del Nieto, y el número del Padre incluye los del Hijo, pero no los del Nieto. Con el Padre en <em>Sumar todos los niveles</em>, todo llega al Padre.</p>
       <p>Solo cambia el conteo: los códigos siguen separados y ningún fragmento se recodifica. Un fragmento marcado con el código y con un subcódigo cuenta una vez. La columna Docs. sigue la misma regla, y el doble clic en el código muestra exactamente los fragmentos que cuenta el número.</p>
 
+      <h2 id="sensivel">Código sensible</h2>
+      <p>Si un código reúne lo que no puede circular, haz clic en él con el botón derecho y elige <strong>Código sensible</strong>. Los subcódigos heredan la marca, y el panel muestra un ojo tachado. En la pantalla nada cambia: la marca vale para lo que se exporta y para lo que va a la IA. Consulta <a href="protecao.html#codigo-sensivel">Protección de datos y transparencia</a>.</p>
+
+      <h2 id="dividir">Dividir un código en subcódigos</h2>
+      <p>Cuando un código queda demasiado amplio, puedes repartir sus fragmentos en subcódigos sin abrirlos uno por uno. <em>Dinero y trabajo</em>, por ejemplo, puede convertirse en <em>Alquiler y cuentas</em>, <em>Jornada laboral</em> y <em>Beca</em>.</p>
+      <ol class="passos">
+        <li>
+          <strong>Haz clic derecho en el código</strong>
+          <p>Elige <strong>Dividir en subcódigos…</strong>. La ventana muestra todos los fragmentos del código, uno por fila.</p>
+        </li>
+        <li>
+          <strong>Pon nombre a los subcódigos</strong>
+          <p>La ventana empieza con dos columnas. Usa <strong>+ Nuevo subcódigo</strong> para abrir otras, o <strong>Usar uno que ya existe…</strong> para mandar fragmentos a un subcódigo que el código ya tiene.</p>
+        </li>
+        <li>
+          <strong>Marca cada fragmento</strong>
+          <p>Haz clic en la casilla de la columna correcta. Con el teclado, las flechas recorren la lista, <kbd>1</kbd> a <kbd>9</kbd> marcan la columna y <kbd>0</kbd> limpia el fragmento. El panel de la derecha muestra el fragmento en su contexto.</p>
+        </li>
+        <li>
+          <strong>Decide qué hacer con los fragmentos sin marca</strong>
+          <p>En <strong>Fragmentos sin marca</strong>, van a un subcódigo para lo que sobre (llamado <em>General</em>, si no cambias el nombre) o siguen en el código.</p>
+        </li>
+        <li>
+          <strong>Haz clic en Dividir</strong>
+          <p>Si quieres, escribe antes el motivo de la división: queda en el <a href="#historico-dos-codigos">historial de códigos</a>.</p>
+        </li>
+      </ol>
+
+      <figure class="tela">
+        <img src="imagens/dividir-codigo.png" alt="Ventana para dividir un código, con los fragmentos en filas y una columna de casillas por cada subcódigo." loading="lazy">
+        <figcaption>Cada columna es un subcódigo. El panel de la derecha muestra el fragmento en el texto original.</figcaption>
+      </figure>
+
+      <ul>
+        <li><strong>Cada fragmento en un solo subcódigo</strong> viene activado: al marcar, ya se selecciona la fila siguiente. Desactívalo para poner un fragmento en más de un subcódigo.</li>
+        <li>El fragmento conserva su lugar, autor, fecha y los otros códigos que ya tenía.</li>
+        <li>Solo entran los fragmentos codificados en el propio código, no los de sus subcódigos.</li>
+        <li>Un <kbd>Ctrl</kbd> + <kbd>Z</kbd> deshace la división completa.</li>
+      </ul>
+
+      <h2 id="repetir">Repetir la codificación</h2>
+      <p>El programa busca, en el resto del material, los mismos textos de los fragmentos que ya codificaste, palabra por palabra. Sirve para expresiones que se repiten, como el nombre de un programa, de una institución o una frase que vuelve en varias entrevistas. No busca ideas parecidas dichas con otras palabras.</p>
+      <ol class="passos">
+        <li>
+          <strong>Haz clic derecho en el código</strong>
+          <p>Elige <strong>Repetir codificación…</strong>. La búsqueda empieza sola, en los textos, las transcripciones y las respuestas abiertas de encuestas.</p>
+        </li>
+        <li>
+          <strong>Ajusta la búsqueda, si hace falta</strong>
+          <p>Están <strong>Distinguir mayúsculas</strong>, <strong>Ignorar acentos</strong> y el tamaño mínimo del fragmento buscado (al principio, una palabra y cuatro caracteres).</p>
+        </li>
+        <li>
+          <strong>Marca lo que se debe codificar</strong>
+          <p>Cada coincidencia trae el texto de alrededor. <strong>Ir al documento</strong> muestra el lugar sin perder lo que ya marcaste.</p>
+        </li>
+        <li>
+          <strong>Haz clic en Codificar</strong>
+          <p>Nada se marca ni se codifica solo.</p>
+        </li>
+      </ol>
+      <p>Los lugares que ya tienen el código quedan fuera. Un <kbd>Ctrl</kbd> + <kbd>Z</kbd> deshace todo lo que se codificó de una vez.</p>
+
+      <h2 id="relacoes">Relaciones entre códigos</h2>
+      <p>Una relación registra un vínculo que ves entre dos cosas del proyecto, con un nombre: <em>Falta de dinero</em> <strong>es causa de</strong> <em>Abandono</em>. Vale entre códigos, <a href="casos.html">casos</a> y atributos.</p>
+      <div class="tabela">
+        <table>
+          <caption>Tipos de relación que ya vienen listos</caption>
+          <thead>
+            <tr>
+              <th scope="col">Tipo</th>
+              <th scope="col">¿Tiene dirección?</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>está asociado con</td><td>No</td></tr>
+            <tr><td>es parte de</td><td>Sí</td></tr>
+            <tr><td>es causa de</td><td>Sí</td></tr>
+            <tr><td>contradice</td><td>No</td></tr>
+            <tr><td>es un tipo de</td><td>Sí</td></tr>
+            <tr><td>es propiedad de</td><td>Sí</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ol class="passos">
+        <li>
+          <strong>Abre las relaciones</strong>
+          <p>Haz clic derecho en el código y elige <strong>Relaciones…</strong>. Los casos tienen la misma opción en el panel Casos.</p>
+        </li>
+        <li>
+          <strong>Agrega una relación</strong>
+          <p>Elige el <strong>Tipo</strong> (o <strong>Nuevo tipo…</strong>, para ponerle tu nombre) y, en <strong>Con qué</strong>, el código, caso o atributo.</p>
+        </li>
+        <li>
+          <strong>Revisa el sentido y añade</strong>
+          <p>En los tipos con dirección, la frase aparece lista para leer; <strong>Invertir el sentido</strong> cambia el orden. El comentario es opcional.</p>
+        </li>
+      </ol>
+
+      <figure class="tela">
+        <img src="imagens/relacoes-do-codigo.png" alt="Ventana de relaciones de un código, con las relaciones agrupadas por tipo." loading="lazy">
+        <figcaption>Las relaciones de un código, agrupadas por tipo.</figcaption>
+      </figure>
+
+      <p><strong>Todas las relaciones del proyecto…</strong> abre una tabla que puedes filtrar, ordenar y exportar. Eliminar una relación no pide confirmación, pero <kbd>Ctrl</kbd> + <kbd>Z</kbd> la recupera. Si eliminas un código, sus relaciones salen con él; si combinas dos códigos, pasan al que quedó.</p>
+
+      <h3 id="relacoes-no-mapa">Relaciones en el mapa</h3>
+      <p>En el <a href="analises.html#mapa-de-relacoes">mapa de relaciones</a> el dibujo es libre: una línea con una etiqueta vale solo para ese mapa. Las relaciones registradas aquí valen para todo el proyecto, y el mapa puede mostrarlas.</p>
+      <ul>
+        <li><strong>Traer relaciones…</strong>, en la barra del mapa, inserta relaciones ya registradas.</li>
+        <li>Haz clic en la etiqueta de una línea entre códigos, casos o atributos para elegir entre una <strong>Etiqueta libre</strong> y una <strong>Relación del proyecto</strong>.</li>
+        <li>La línea vinculada a una relación recibe su nombre y sus flechas. Si la relación cambia, todos los mapas la siguen.</li>
+        <li><strong>Desvincular del proyecto</strong> deja la etiqueta en la línea, solo en ese mapa.</li>
+      </ul>
+      <p>Un proyecto con relaciones se abre solo para lectura en labiia_quali 0.4.0 a 0.5.0 y en Magnolia 2.3; las versiones 0.3.x y anteriores no tienen esa protección. En otros programas REFI-QDA, las relaciones entre códigos y casos llegan como enlaces; las que incluyen atributos no pasan.</p>
+
       <h2 id="historico-dos-codigos">Historial de códigos</h2>
       <p>El proyecto guarda la trayectoria de cada código: cuándo se creó, cambió de nombre, se combinó, se movió, se eliminó o se importó, y cuándo cambió su definición. Cada cambio queda con el nombre de quien lo hizo (el que está en las Preferencias), la fecha y la hora, y el valor de antes y de después. El historial se guarda dentro del archivo del proyecto y lo acompaña cuando el archivo se copia o se envía a otra persona. Así, el proceso de codificación se puede describir, revisar y replicar.</p>
+      <p>La ventana se llama <strong>Historial</strong>. Además de los cambios en los códigos, muestra las otras operaciones del proyecto, en una línea de tiempo, y los puntos de restauración. Consulta <a href="equipe.html#historico">Equipo y proceso</a>. Aquí se explica lo que vale para los códigos.</p>
 
       <h3>Abrir el historial</h3>
       <ul>
-        <li>En la pestaña <strong>Análisis</strong>, grupo Informes, botón <span class="botao-ui f-analises">Historial de códigos</span>.</li>
-        <li>En el encabezado del panel Códigos, en el botón de opciones de visualización (el ícono de controles deslizantes), opción <strong>Historial de códigos…</strong>.</li>
+        <li>En la pestaña <strong>Análisis</strong>, grupo Informes, botón <span class="botao-ui f-analises">Historial</span>.</li>
+        <li>En el encabezado del panel Códigos, en el botón de opciones de visualización (el ícono de controles deslizantes), opción <strong>Historial…</strong>.</li>
         <li>Botón derecho en un código → <strong>Historial de este código</strong>. La ventana se abre mostrando solo lo que pasó con ese código, contado desde su punto de vista: sus propios cambios, <em>Ya existía</em> (cuando empezó el registro), <em>Recibió otro código</em>, <em>Subcódigo incluido</em>, <em>Subcódigo retirado</em>, <em>Subcódigo creado</em> y <em>Subcódigo eliminado</em>. La lista con todos los códigos del inicio del registro aparece solo en el historial general. La casilla <strong>Incluir subcódigos</strong> añade los cambios de todos los subcódigos actuales. Haz clic en la <strong>×</strong> junto al nombre para ver el historial completo.</li>
       </ul>
 
@@ -451,6 +569,7 @@
             <tr><td>Combinado</td><td>El código que salió, el código que recibió los fragmentos y cuántos fragmentos se recodificaron.</td></tr>
             <tr><td>Eliminado</td><td>El código eliminado y cuántos fragmentos codificados tenía en ese momento. Los subcódigos eliminados con él aparecen en líneas propias.</td></tr>
             <tr><td>Importado</td><td>Cada código que entró al importar un libro de códigos.</td></tr>
+            <tr><td>Dividido</td><td>De qué código salió cada subcódigo creado al <a href="#dividir">dividir un código</a>, con el motivo.</td></tr>
           </tbody>
         </table>
       </div>
@@ -463,12 +582,13 @@
       <p>Cada línea tiene un campo <strong>Justificación</strong>. Ahí puedes escribir, en cualquier momento, por qué se hizo el cambio, por ejemplo: <em>Combinado porque los entrevistados usan los dos términos como sinónimos</em>. El texto se conserva cuando sales del campo y se guarda con el proyecto.</p>
 
       <h3>Buscar y filtrar</h3>
-      <p>El cuadro de búsqueda revisa el nombre y la ruta del código, la persona y la justificación. La lista de al lado muestra un solo tipo de cambio, y puedes ordenar por los más recientes o los más antiguos primero. Haz clic en el nombre de un código en una línea para ver solo su historial.</p>
+      <p>El cuadro de búsqueda revisa el nombre, la persona y la justificación. Puedes filtrar por tema (<strong>Sobre qué</strong>), por tipo de cambio, por persona y por período, y elegir el orden: los más recientes o los más antiguos primero. Haz clic en el nombre de un código en una línea para ver solo su historial.</p>
 
       <h3>Exportar el historial</h3>
       <ul>
-        <li><span class="botao-ui">Exportar tabla (CSV)</span>: una línea por cambio, con fecha, persona, cambio, origen, código, ruta, antes, después, detalles y justificación. Se abre en Excel con los acentos correctos.</li>
-        <li><span class="botao-ui">Exportar informe (Markdown)</span>: un registro de auditoría para el anexo metodológico. Con él, quien no participó en el análisis puede ver con qué códigos empezó y terminó, rehacer cada decisión en orden y saber de dónde vino cada código final. El informe se lee bien abierto como texto simple (Bloc de notas), convertido a Word o en Obsidian. Contiene:
+        <li><strong>Exportar la tabla:</strong> guarda la lista tal como está filtrada, en CSV, Excel o Word.</li>
+        <li><span class="botao-ui">Solo los códigos (CSV)</span>: una línea por cambio, con fecha, persona, cambio, origen, código, ruta, antes, después, detalles y justificación. Se abre en Excel con los acentos correctos.</li>
+        <li><span class="botao-ui">Informe de los códigos (Markdown)</span>: un registro de auditoría para el anexo metodológico. Con él, quien no participó en el análisis puede ver con qué códigos empezó y terminó, rehacer cada decisión en orden y saber de dónde vino cada código final. El informe se lee bien abierto como texto simple (Bloc de notas), convertido a Word o en Obsidian. Contiene:
           <ol>
             <li><strong>Ficha del registro:</strong> proyecto, período, personas, códigos al inicio y ahora, número de decisiones por tipo, decisiones deshechas y cuántas quedaron sin justificación.</li>
             <li><strong>Embudo:</strong> un dibujo desde el inicio hasta ahora, con cuántos códigos se crearon, se combinaron, se movieron, cambiaron de nombre y se eliminaron.</li>
@@ -477,11 +597,11 @@
             <li><strong>Árbol de códigos ahora</strong>, con los fragmentos codificados de cada código en el momento de la exportación.</li>
             <li><strong>Códigos que salieron:</strong> los eliminados y los combinados, con la etapa.</li>
           </ol>
-          Al final están el árbol de los códigos al inicio del registro (Apéndice A) y la leyenda de los símbolos (Apéndice B). Todo el informe cita las etapas por su número. La tabla completa, línea por línea, está en el archivo CSV.</li>
+          Al final están el árbol de los códigos al inicio del registro (Apéndice A) y la leyenda de los símbolos (Apéndice B). Todo el informe cita las etapas por su número. La tabla completa de los códigos, línea por línea, está en el CSV.</li>
       </ul>
 
       <h3>Pausar el registro</h3>
-      <p>El historial viene activado en todos los proyectos. La casilla <strong>Registrar el historial en este proyecto</strong>, en la parte superior de la ventana, pausa el registro solo en ese proyecto, después de pedir confirmación. La pausa queda registrada. Cuando lo reactivas, se añade la línea <em>Registro reanudado</em> con la lista de códigos de ese momento, para que se vea qué cambió durante la pausa.</p>
+      <p>El historial viene activado en todos los proyectos. La casilla <strong>Registrar el historial de los códigos en este proyecto</strong>, en la parte superior de la ventana, pausa el registro de los códigos solo en ese proyecto, después de pedir confirmación. La pausa queda registrada. Cuando lo reactivas, se añade la línea <em>Registro reanudado</em> con la lista de códigos de ese momento, para que se vea qué cambió durante la pausa.</p>
       <div class="cuidado">
         <strong>Cuidado</strong>
         <p>Solo labiia_quali guarda el historial. Si abres y guardas el proyecto en el Magnolia original o en otro programa REFI-QDA, el historial no se conserva. Guarda una copia del archivo antes de llevarlo a otro programa.</p>
@@ -608,6 +728,11 @@
               <td>Selecciona un fragmento, haz clic con el botón derecho y elige Añadir memo de la selección.</td>
               <td>Al fragmento seleccionado.</td>
             </tr>
+            <tr>
+              <td>Memo del código</td>
+              <td>Clic derecho en el código → Nuevo memo del código.</td>
+              <td>Al código.</td>
+            </tr>
           </tbody>
         </table>
       </div>
@@ -621,6 +746,14 @@
         <strong>Atención</strong>
         <p>Ctrl + Z no deshace los cambios en los memos. Si eliminas un memo, no se puede recuperar.</p>
       </div>
+
+      <h3 id="memo-do-codigo">Memo del código</h3>
+      <p>Cada código puede tener un memo, para anotar qué está recogiendo, qué todavía no encaja y cómo cambió la idea. La descripción del código dice cómo aplicarlo; el memo registra lo que piensas sobre él.</p>
+      <ul>
+        <li>Haz clic derecho en el código y elige <strong>Nuevo memo del código</strong>. Una vez creado, la opción pasa a ser <strong>Abrir memo del código</strong>, y el código muestra un pequeño ícono en el panel.</li>
+        <li>En el panel Memos guardados queda en el grupo <strong>Códigos</strong>. En el <a href="livro-de-codigos.html">libro de códigos</a> aparece debajo de la descripción, en la ventana y en el PDF.</li>
+        <li>Si el código se elimina o se combina con otro, el memo no se pierde: aparece como de un código que ya no está en el proyecto, y el clic derecho permite <strong>Convertir en memo del proyecto</strong>.</li>
+      </ul>
 
       <h2>Citas</h2>
       <p>Una cita es un fragmento que quieres destacar, por ejemplo una frase contundente o ejemplar de un entrevistado. Selecciona el fragmento, haz clic con el botón derecho y elige <strong>Añadir como cita</strong>. Aparece en el margen con su propio ícono. Las citas no son códigos: para clasificar el fragmento por tema, aplícale también un código.</p>
@@ -654,7 +787,7 @@
       <p>Ctrl + Z deshace el último cambio y Ctrl + Mayús + Z lo rehace. Los mismos comandos están en los botones Deshacer y Rehacer de la barra de título.</p>
       <ul>
         <li>El programa guarda hasta 50 pasos. Los cambios seguidos, hechos en menos de medio segundo, cuentan como un solo paso.</li>
-        <li><strong>Deshace:</strong> documentos y sus fragmentos, codificaciones, códigos (crear, cambiar el nombre, mover, combinar y eliminar), atributos y características, consultas y citas.</li>
+        <li><strong>Deshace:</strong> documentos y sus fragmentos, codificaciones, códigos (crear, cambiar el nombre, mover, combinar y eliminar), atributos y características, consultas, citas, <a href="#relacoes">relaciones</a> y <a href="fichas.html">fichas</a>.</li>
         <li><strong>No deshace:</strong> los cambios en los memos ni en la bitácora.</li>
         <li>Dentro de un campo de texto, como el nombre de un código o la descripción, Ctrl + Z actúa sobre el propio campo, como de costumbre.</li>
       </ul>

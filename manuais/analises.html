@@ -11,7 +11,7 @@
   <nav class="lateral" aria-label="Páginas do manual">
     <div class="marca">
       <strong>labiia_quali — Manual</strong>
-      <span>Versão 0.5.0 · Windows e Mac</span>
+      <span>Versão 0.5.1 · Windows e Mac</span>
     </div>
     <ul>
       <li><a href="index.html">Início</a></li>
@@ -21,10 +21,13 @@
       <li><a href="fontes.html">Documentos e fontes</a></li>
       <li><a href="codificacao.html">Codificação</a></li>
       <li><a href="casos.html">Casos e falantes</a></li>
+      <li><a href="fichas.html">Fichas</a></li>
       <li><a href="livro-de-codigos.html">Livro de códigos</a></li>
       <li><a href="analises.html" class="atual" aria-current="page">Consultas, análises e relatórios</a></li>
       <li><a href="analises-lexicas.html">Análises léxicas</a></li>
       <li><a href="analises-ia.html">Análises com IA</a></li>
+      <li><a href="equipe.html">Equipe e processo</a></li>
+      <li><a href="protecao.html">Proteção de dados e transparência</a></li>
       <li><a href="problemas.html">Problemas comuns</a></li>
       <li><a href="glossario.html">Glossário</a></li>
       <li><a href="sobre.html">Sobre e créditos</a></li>
@@ -316,6 +319,28 @@
         <li><strong>Expressão regular:</strong> a busca é feita parágrafo por parágrafo (<code>^</code> e <code>$</code> são o começo e o fim dele), e <code>\w</code> inclui letras acentuadas. <code>\b</code> só funciona no começo ou no fim da expressão. Condições sobre o que vem antes ou depois e referências a um grupo anterior não são aceitas. Se a expressão tiver um erro, o programa diz qual é e não faz a busca.</li>
       </ul>
 
+      <h4 id="termos-parecidos">Termos parecidos</h4>
+      <p>Quem fala de dinheiro nem sempre diz "dinheiro". O botão <strong>Termos parecidos…</strong>, junto das opções de busca (na Consulta e no Localizar), sugere outras palavras para procurar, a partir de um dicionário de sinônimos em português, espanhol ou inglês que acompanha o programa. Nada é baixado nem enviado.</p>
+      <ol class="passos">
+        <li>
+          <strong>Escreva as palavras</strong>
+          <p>Separe por vírgula, confira o idioma e clique em <strong>Procurar termos</strong>. Suas palavras já vêm marcadas.</p>
+        </li>
+        <li>
+          <strong>Escolha, sentido por sentido</strong>
+          <p>As sugestões aparecem agrupadas por sentido, em <strong>Sinônimos</strong>, <strong>Mais específicos</strong>, <strong>Mais gerais</strong>, <strong>Derivados e relacionados</strong> e <strong>Sentido contrário</strong>, com o número de ocorrências e de documentos de cada uma. <strong>Ver exemplo</strong> mostra a palavra no texto.</p>
+        </li>
+        <li>
+          <strong>Busque</strong>
+          <p>Clique em <strong>Buscar por estes</strong>. A busca procura todas as flexões dos termos marcados.</p>
+        </li>
+      </ol>
+      <figure class="tela">
+        <img src="imagens/termos-parecidos.png" alt="Janela Termos parecidos, com as sugestões agrupadas por sentido e o número de ocorrências de cada palavra." loading="lazy">
+        <figcaption>Nada é buscado sem você marcar.</figcaption>
+      </figure>
+      <p>O dicionário não entende o contexto e pode não ter as palavras que o grupo pesquisado usa, como gírias e termos do trabalho. Use as sugestões como ponto de partida e leia os trechos.</p>
+
       <h3>Resultados no painel Consultas</h3>
 
       <p>Os resultados aparecem agrupados por documento. Cada item mostra os códigos associados (com a cor), o trecho com o termo em destaque e o contexto antes e depois. Em áudio e vídeo, você vê o intervalo de tempo. Em PDF e imagem com área, você vê a miniatura da área. Em questionários, você vê a pergunta e o respondente.</p>
@@ -536,6 +561,22 @@
         <figcaption>Agrupamento por codificação das entrevistas: o dendrograma aproxima as que receberam códigos parecidos.</figcaption>
       </figure>
 
+      <h4 id="codigos-novos">Códigos novos por documento</h4>
+      <p>Mostra quantos códigos aparecem pela primeira vez em cada documento, na ordem em que os documentos foram codificados.</p>
+      <ul>
+        <li><strong>Pergunta que responde:</strong> em que momento da codificação os códigos foram surgindo?</li>
+        <li><strong>Como fazer:</strong> escolha os documentos, se quiser limitar. A figura e a tabela saem juntas, e um clique num documento da figura o mostra na tabela. A tabela traz <strong>Ordem</strong>, <strong>Documento</strong>, <strong>Primeira codificação</strong>, <strong>Códigos novos no documento</strong>, <strong>Total acumulado</strong> e os nomes dos códigos novos.</li>
+        <li><strong>Como é contado:</strong> um código é novo no primeiro documento em que foi aplicado. Os subcódigos contam separadamente, e um código que só organiza outros não entra. Documentos sem codificação ficam de fora, com aviso. Codificações sem data (vindas de outros programas) vão para o fim, marcadas como <em>sem data</em>.</li>
+      </ul>
+      <figure class="tela">
+        <img src="imagens/codigos-novos.png" alt="Códigos novos por documento: um gráfico com os códigos novos de cada entrevista e o total acumulado, e a tabela embaixo." loading="lazy">
+        <figcaption>Cada documento, na ordem em que foi codificado.</figcaption>
+      </figure>
+      <div class="cuidado">
+        <strong>Isto não prova saturação</strong>
+        <p>O gráfico mostra a ordem do trabalho. Uma curva que achata pode vir da ordem das entrevistas, de um livro de códigos já fechado ou de quem codificou. Saturação é um juízo sobre o material e a pergunta, e precisa ser argumentado. Você pode exportar a figura em SVG e a tabela, e salvar a análise.</p>
+      </div>
+
       <h3>Grupo Resultados e palavras</h3>
 
       <h4>Resultados nos documentos</h4>
@@ -572,7 +613,7 @@
         <li><strong>Como ler:</strong> clique numa frase ou numa palavra para abrir a consulta com ela e conferir no texto. Uma associação alta diz que as palavras se encontram, não por quê.</li>
       </ul>
 
-      <h4>Relações (mapa de relações)</h4>
+      <h4 id="mapa-de-relacoes">Relações (mapa de relações)</h4>
       <p>Um mapa desenhado à mão, em que você liga elementos do projeto por linhas. Ele abre numa aba chamada <strong>Mapa de relações</strong>, no visualizador de documentos, e pode ser levado para uma janela própria.</p>
       <ul>
         <li><strong>Pergunta que responde:</strong> como as partes da pesquisa se conectam, do seu jeito?</li>
@@ -580,6 +621,7 @@
         <li>A barra de texto do mapa serve para legendas e títulos, com negrito, itálico, cor e tamanho.</li>
         <li>O painel lateral lista os itens do projeto, pode ser escondido e tem um campo <em>Filtrar&hellip;</em>. Use <span class="botao-ui f-analises">Centralizar de novo</span> para encontrar o conteúdo se ele sair da tela.</li>
         <li>Salve com <span class="botao-ui f-analises">Salvar análise</span>. Para uma figura, use <span class="botao-ui f-analises">Exportar SVG</span>.</li>
+        <li>Casos e <a href="fichas.html">fichas</a> também podem ser arrastados dos painéis deles. Para ligações que valem no projeto todo, e não só no mapa, veja <a href="codificacao.html#relacoes">Relações entre códigos</a>.</li>
       </ul>
 
       <h3 id="concordancia">Grupo Equipe: Concordância entre codificadores</h3>
@@ -603,6 +645,8 @@
         </li>
       </ol>
       <p>A análise pode ser salva, exportada em CSV ou levada para um relatório. Se o arquivo de um colega mudar de lugar, o programa avisa e o botão <strong>Localizar…</strong> encontra o arquivo de novo.</p>
+
+      <p>O resultado tem também a aba <strong>Atributos</strong> e o botão <strong>Resolver divergências</strong>, e uma análise com IA pode entrar como mais um codificador. Veja <a href="equipe.html#resolver">Equipe e processo</a>.</p>
 
       <h3 id="resultados-mudaram">Resultados que mudaram na versão 0.3.0</h3>
       <div class="atencao">
@@ -636,7 +680,7 @@
         </li>
         <li>
           <strong>Arraste o material</strong>
-          <p>Arraste para a tela documentos, consultas salvas, análises salvas, citações, memos e itens de questionário (perguntas, respondentes e células).</p>
+          <p>Arraste para a tela documentos, consultas salvas, análises salvas, citações, memos e itens de questionário (perguntas, respondentes e células). Para uma <a href="fichas.html#relatorio">tabela de fichas</a>, escolha <span class="botao-ui f-analises">Adicionar tabela de fichas…</span> ou arraste um tipo do painel Fichas.</p>
         </li>
         <li>
           <strong>Ajuste as opções de cada análise</strong>
@@ -684,6 +728,8 @@
       </figure>
       <p>As codificações aprovadas levam o seu nome e uma marca de que vieram da IA. A responsabilidade pela análise continua sendo de quem pesquisa: leia cada trecho antes de aprovar.</p>
       <p>O que o aplicativo de IA lê do projeto segue para o serviço de IA que esse aplicativo usa, nas condições desse serviço. As chaves e o login guardados no labiia_quali para as Análises com IA não passam pelo aplicativo nem são necessários para esta conexão.</p>
+      <p>Além de documentos e códigos, o aplicativo conectado pode consultar os <a href="casos.html">casos</a>, os atributos e as <a href="fichas.html">fichas</a>, e propor valores de atributos e fichas novas. Como nas codificações, são propostas: nada muda antes de você aprovar. O que está marcado como sensível chega a ele como <code>█</code>, e os termos da sua lista são ocultados também nos nomes de documentos, respondentes, códigos e atributos. Veja <a href="protecao.html#o-que-vai-a-ia">Proteção de dados</a>.</p>
+
       <p><strong>Para desconectar um aplicativo</strong>, clique em <span class="botao-ui">Remover</span> ao lado dele. Para bloquear todos de uma vez, desmarque a permissão geral no mesmo quadro. Quando tudo está pronto, os quadros se recolhem numa linha; <span class="botao-ui">Gerenciar</span> abre de novo.</p>
       <p><strong>Se o aplicativo não conseguir chegar ao labiia_quali</strong>, abra <strong>Detalhes da conexão</strong>, no quadro dos aplicativos. A lista mostra cada etapa: o serviço local, o endereço que o conector lê e a resposta do programa. Se um aplicativo apontar para um labiia_quali que não existe mais (por exemplo, uma instalação removida), clique em <span class="botao-ui">Corrigir</span> ao lado dele e reabra o aplicativo. A última etapa só se confirma quando o aplicativo faz um pedido de verdade. O ChatGPT na web não consegue usar esta conexão, que só funciona com aplicativos instalados no mesmo computador.</p>
       <p>As análises com IA do próprio labiia_quali (Análise temática e Análise de conteúdo) também mandam as propostas delas para este Visualizador. Veja <a href="analises-ia.html">Análises com IA</a>.</p>
@@ -699,6 +745,8 @@
       </ul>
 
       <h2>Exportar</h2>
+
+      <p>Quando há códigos ou termos marcados como sensíveis, o programa pergunta, antes de exportar, se deve mascará-los. Veja <a href="protecao.html#o-que-sai">O que sai mascarado</a>.</p>
 
       <p>Cada análise exporta em um formato próprio. A tabela abaixo mostra o que sai em cada um.</p>
 

@@ -48,6 +48,16 @@ export function recordEvent(
   return full
 }
 
+/** recordEvent for the many operations done in one step: one change to the history. */
+export function recordEvents(events: readonly Omit<ProjectEvent, 'id' | 'at' | 'user' | 'origin'>[]): void {
+  if (events.length === 0) return
+  const at = new Date().toISOString()
+  const user = usePreferencesStore.getState().userName.trim()
+  const full = events.map((e): ProjectEvent => ({ origin: 'edit', ...e, id: crypto.randomUUID(), at, user }))
+  useLabiiaState.setState((s) => ({ events: s.events.concat(full), inEffect: s.inEffect.concat(full) }))
+  useProjectStore.getState().markDirty()
+}
+
 /** The researcher's reason for an operation, written at any time. */
 export function justifyEvent(id: string, text: string): void {
   const value = text.trim()

@@ -23,15 +23,20 @@ import { emptyDocumentFilter } from '../../DocumentSelector/DocumentSelector'
 import { SegmentedControl } from '../../Analysis/SegmentedControl'
 import { ManualSelectButton } from '../../ItemPicker/ManualSelectButton'
 import { useCodeStore } from '../../../stores/code-store'
-import { codebookFromProject } from '../../../labiia/ai/ac-codebook'
+import { acSystem, codebookFromProject } from '../../../labiia/ai/ac-codebook'
+import { analysisLanguage } from '../../../labiia/ai/analysis-language'
+import { acOutgoing } from '../../../labiia/ai/outgoing'
+import { acDocuments, acSize, roughTokens } from '../../../labiia/ai/send-preview'
+import { projectMasker } from '../../../labiia/redaction'
+import { SendPreviewDialog } from './SendPreviewDialog'
 import { draftDefinition } from '../../../labiia/ai/ac-draft'
 import type { AcSpec } from '../../../labiia/ai/ac-run'
-import { estimateAc, paragraphUnits } from '../../../labiia/ai/ac-units'
+import { estimateAc } from '../../../labiia/ai/ac-units'
 import { acExtraCalls, runBlockers, startRun } from '../../../labiia/ai/start-run'
 import type { ModelConfig } from '../../../labiia/ai/types'
 import { ModelPicker } from './ModelPicker'
 import { RunWarningDialog } from './RunWarningDialog'
-import { AnonymizeBox, CodeChips, CorpusPicker, QuestionField, RunBar, SpecFrame, filteredAnswers, filteredDocuments, useRunFlow, useSpecContext, type CorpusChoice, type StartFn } from './spec-common'
+import { AnonymizeBox, CodeChips, CorpusPicker, QuestionField, RunBar, SpecFrame, filteredAnswers, filteredDocuments, useRunFlow, useSpecContext, useWithheld, type CorpusChoice, type StartFn } from './spec-common'
 
 interface Props {
   onClose: () => void
@@ -71,12 +76,16 @@ export function AcSpecDialog({ onClose, data: dataProp, onStart, initial }: Prop
   const documents = useMemo(() => filteredDocuments(data, corpus.docFilter), [data, corpus.docFilter])
   const scoped = useMemo(() => filteredAnswers(data, corpus.docFilter), [data, corpus.docFilter])
   const corpusCodes = corpus.source === 'codes' ? corpus.codes : []
-  const { units, wholeSources } = useMemo(
-    () => paragraphUnits(scoped, corpus.source, documents, corpusCodes, corpus.includeSubcodes),
+  // The paragraphs that will be sent: one hidden whole is not among them.
+  const { units, hidden, excluded } = useMemo(
+    () => acOutgoing(scoped, { question: '', mode: 'ai', source: corpus.source, documents, codes: corpusCodes, includeSubcodes: corpus.includeSubcodes, categoryCodes: [] } as unknown as AcSpec, projectMasker()),
     // `corpusCodes` is derived from these.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [scoped, corpus.source, documents, corpus.codes, corpus.includeSubcodes]
   )
+  const wholeSources = useMemo(() => [...new Set(units.filter((u) => u.whole).map((u) => u.sourceGuid))], [units])
+  const withheld = useWithheld({ hidden, excluded })
+  const [preview, setPreview] = useState(false)
   const codebook = useMemo(
     () => (mode === 'project' ? codebookFromProject(scoped, categoryCodes) : { categories: [], missingDefinition: [] }),
     [mode, scoped, categoryCodes]
@@ -247,7 +256,28 @@ export function AcSpecDialog({ onClose, data: dataProp, onStart, initial }: Prop
         <ModelPicker value={main} onChange={setMain} />
       </section>
       <AnonymizeBox checked={anonymize} onChange={setAnonymize} />
-      <RunBar blockers={blockers} error={flow.error} starting={flow.stage === 'starting'} onCancel={onClose} onRun={() => spec && flow.begin(spec)} />
+      {withheld.map((line) => (
+        <p key={line} className="labiia-ai-note" data-testid="withheld">{line}</p>
+      ))}
+      <RunBar blockers={blockers} error={flow.error} starting={flow.stage === 'starting'} onCancel={onClose} onRun={() => spec && flow.begin(spec)} onPreview={() => setPreview(true)} />
+      {preview && (() => {
+        const language = analysisLanguage()
+        const draft = { question, mode, source: corpus.source, documents, codes: corpusCodes, includeSubcodes: corpus.includeSubcodes, categoryCodes: mode === 'project' ? codebook.categories.flatMap((c) => (c.codeGuid ? [c.codeGuid] : [])) : [], multilabel, anonymize } as unknown as AcSpec
+        const out = acOutgoing(scoped, draft, projectMasker())
+        const sent = acDocuments(out)
+        const system = acSystem(out.categories, multilabel, out.spec.question, language)
+        return (
+          <SendPreviewDialog
+            instructions={[{ title: t('labiia.ai.preview.system'), text: system }]}
+            instructionsNote={t(mode === 'project' ? 'labiia.ai.preview.acNote' : 'labiia.ai.preview.acNoteAi')}
+            documents={sent}
+            size={acSize({ material: sent.reduce((n, d) => n + roughTokens(d.text), 0), instructions: roughTokens(system), paragraphs: out.units.length, extra: acExtraCalls({ ...draft, main: main as ModelConfig }, out.units, out.categories) })}
+            anonymize={anonymize}
+            withheld={withheld}
+            onClose={() => setPreview(false)}
+          />
+        )
+      })()}
       {flow.stage === 'warning' && main && spec && (
         <RunWarningDialog
           words={estimate.words}

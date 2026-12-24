@@ -7,6 +7,7 @@
  *   on one line and cut to `DRAFT_PASSAGE_MAX` characters).
  * - The draft is only a suggestion: the researcher approves, edits or
  *   refuses it, and only an approved draft becomes the code's description.
+ * - What is sensitive is hidden in the name, the question and the passages.
  */
 import systemText from './prompts/ac-definicao.md?raw'
 import systemEn from './prompts/ac-definicao.en.md?raw'
@@ -15,6 +16,8 @@ import { analysisLanguage, type AnalysisLanguage } from './analysis-language'
 import type { AnalysisInitData } from '../../models/types'
 import { codepointSlice } from '../../utils/unicode'
 import type { ModelConfig } from './types'
+import { projectAiMask, projectMasker } from '../redaction'
+import { maskAnalysisData, onlyHidden } from '../redaction/ai'
 
 export const DRAFT_PASSAGES = 5
 const DRAFT_PASSAGE_MAX = 600
@@ -46,7 +49,7 @@ export function draftPassages(data: AnalysisInitData, codeGuid: string): string[
         text = cell?.text ?? ''
       }
       const passage = codepointSlice(text, sel.startPosition, sel.endPosition).replace(/\s+/g, ' ').trim()
-      if (!passage || seen.has(passage)) continue
+      if (!passage || onlyHidden(passage) || seen.has(passage)) continue
       seen.add(passage)
       out.push([...passage].length > DRAFT_PASSAGE_MAX ? codepointSlice(passage, 0, DRAFT_PASSAGE_MAX) : passage)
       if (out.length >= DRAFT_PASSAGES) return out
@@ -67,9 +70,11 @@ export function draftMessage(name: string, question: string, passages: string[],
 
 /** Asks the model for a draft definition of one code. */
 export async function draftDefinition(model: ModelConfig, data: AnalysisInitData, codeGuid: string, question: string): Promise<string> {
-  const code = data.codes.find((c) => c.guid === codeGuid)
+  const sent = maskAnalysisData(data, projectMasker()).data
+  const code = sent.codes.find((c) => c.guid === codeGuid)
   if (!code) throw new Error('unknown-code')
   const language = analysisLanguage()
-  const text = await window.api.ai.complete(model, draftSystem(language), draftMessage(code.name, question, draftPassages(data, codeGuid), language))
+  const message = draftMessage(code.name, projectAiMask().free(question), draftPassages(sent, codeGuid), language)
+  const text = await window.api.ai.complete(model, draftSystem(language), message)
   return text.trim()
 }

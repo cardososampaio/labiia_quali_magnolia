@@ -16,7 +16,8 @@
  *   in the project, a place that is not a non-empty range of its text, a
  *   place whose text changed since the analysis started: its fingerprint in
  *   `programa/unidades.jsonl` no longer matches; a unit saved without one is
- *   taken as it is).
+ *   taken as it is). The fingerprint is of the text as it was sent: the
+ *   stretches hidden then (`hidden`) are hidden again before comparing.
  * - With anonymisation on, the justifications (and, in AI mode, the
  *   categories the model wrote) carry the substitutes: the names go back
  *   before anything is shown.
@@ -29,6 +30,7 @@ import type { AcCategory } from './ac-codebook'
 import { alreadyCoded, unitHash, type Paragraph } from './ac-units'
 import { AC_CODEBOOK_FILE, AC_INDUCED_CODEBOOK_FILE, AC_UNITS_FILE } from './ac-run'
 import { unanonymizeAll } from './ai-bridge'
+import { blockStretches } from '../redaction/ai'
 import { newCodeAllocator, parseJsonl, sourceTexts, textKey, type NewCodeRefs, type ProposalItem } from './atr-to-project'
 
 /** One line of `classificacoes.jsonl` (src/helper/ai/ac.ts `UnitResult`). */
@@ -133,7 +135,7 @@ export function acToProposals(rows: UnitResult[], units: DeliveredUnit[], catego
       continue
     }
     const exact = codepointSlice(text, unit.start, unit.end)
-    if (unit.hash !== undefined && unit.hash !== unitHash(exact)) {
+    if (unit.hash !== undefined && unit.hash !== unitHash(blockStretches(exact, unit.hidden ?? []))) {
       skipped.invalid++
       continue
     }
@@ -196,7 +198,10 @@ function unitsFrom(lines: unknown[], data: AnalysisInitData): DeliveredUnit[] {
       end: u.end,
       text: codepointSlice(text, u.start, u.end),
       ...(surveyCell ? { surveyCell } : {}),
-      ...(typeof u.hash === 'string' ? { hash: u.hash } : {})
+      ...(typeof u.hash === 'string' ? { hash: u.hash } : {}),
+      ...(Array.isArray(u.hidden)
+        ? { hidden: u.hidden.filter((r): r is [number, number] => Array.isArray(r) && Number.isInteger(r[0]) && Number.isInteger(r[1])) }
+        : {})
     })
   }
   return out

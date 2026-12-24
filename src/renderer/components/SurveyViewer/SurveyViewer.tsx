@@ -75,11 +75,15 @@ import { Icon, faCheck } from '../Icon'
 import { MemoFab } from '../Memos/MemoFab'
 import { cleanCellText, buildCellText } from '../../utils/survey/cell-text'
 import { exportPdfWithHeader, buildPdfDocument, escHtml } from '../../utils/pdf-export'
+import { askMask } from '../../labiia/redaction/ask' // labiia_quali
 import { STANDARD_CODE_COLOURS } from '../../utils/code-colours'
 import { ExportMenuButton, usePdfExportItems } from '../DocumentViewer/DocumentToolbar'
 import { TurnIntoAttributeItem } from '../../labiia/tabular-import/TurnIntoAttributeItem' // labiia_quali
 import { SelectionMenuButton, textSelectionAnchor } from '../DocumentViewer/SelectionMenuButton'
 import { ApplyCodeMenuList } from '../DocumentViewer/ApplyCodeMenuList'
+import { RecordMenuItems } from '../../labiia/records/reader-menu' // labiia_quali
+import { RecordToggle } from '../../labiia/records/reader-marks-view' // labiia_quali
+import { toolbarButtonStyle } from '../DocumentViewer/DocumentToolbar' // labiia_quali
 import { useTranslation } from 'react-i18next'
 import { t, formatDateTime, formatPercent, formatNumber, compareText } from '../../i18n'
 import { digitKey } from '../../utils/keys'
@@ -1094,6 +1098,7 @@ function SurveyCell({
       style={{ marginBottom: 14 }}
     >
       <CodedTextView
+        recordSource={source.guid} // labiia_quali
         text={text}
         selections={selections}
         codes={codes}
@@ -1147,6 +1152,7 @@ function RespondentView({
               <div style={subtleMetaStyle}>{t('survey.respondentId', { id: respondent.rawRespondentId })}</div>
             )}
           </div>
+          <RecordToggle sourceGuid={rest.source.guid} style={toolbarButtonStyle} />{/* labiia_quali */}
           <MemoFab
             variant="inline"
             kind="survey-respondent"
@@ -1461,6 +1467,7 @@ function QuestionHeader({
           <span style={{ flexShrink: 0 }}>{questionNumber}.</span>
           <span style={{ flex: 1, minWidth: 0 }}>{clean(question.text)}</span>
         </h1>
+        <RecordToggle sourceGuid={sourceGuid} style={toolbarButtonStyle} />{/* labiia_quali */}
         <MemoFab
           variant="inline"
           kind="survey-question"
@@ -1965,13 +1972,15 @@ function SummaryView({
   const source = useDocumentStore((s) => s.sources.find((src) => src.guid === sourceGuid))
 
   const handleExportPdf = useCallback(async () => {
-    const html = buildSurveySummaryHtml(survey, displayName)
+    const mask = await askMask(true) // labiia_quali
+    if (mask === undefined) return
+    const html = buildSurveySummaryHtml(mask ? mask.survey(sourceGuid, survey) : survey, mask ? mask.free(displayName) : displayName)
     // Strip filesystem-hostile chars from the survey name so the
     // save dialog's default filename is always safe to accept as-is.
     const fallback = t('survey.summaryDefaultName')
     const safeName = (displayName || fallback).replace(/[^\p{L}\p{N} _-]/gu, '').trim() || fallback
-    await exportPdfWithHeader(html, safeName, t('survey.exportSummaryDialog'))
-  }, [survey, displayName, t])
+    await exportPdfWithHeader(mask ? mask.markup(html) : html, mask ? mask.fileName(safeName) : safeName, t('survey.exportSummaryDialog'))
+  }, [sourceGuid, survey, displayName, t])
   // Without codes, the export is the summary, which already includes
   // each respondent's open answers.
   const pdfExport = usePdfExportItems(source, '', {
@@ -2995,6 +3004,9 @@ export function SurveyViewer({ source }: Props) {
               <div style={menuSectionLabelStyle}>{t('viewer.applyCode')}</div>
               <ApplyCodeMenuList codes={flatCodes} onApply={handleApplyHotkeyCode} />
             </>
+          )}
+          {showApply && ( // labiia_quali
+            <RecordMenuItems selection={{ kind: 'survey-cell', sourceGuid: source.guid, cells: targetCells() }} onDone={closeMenu} />
           )}
 
           {showApply && showRemove && <div className="context-menu-separator" />}

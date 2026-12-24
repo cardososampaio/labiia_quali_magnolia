@@ -281,6 +281,28 @@
         <li><strong>Regular expression:</strong> the search runs paragraph by paragraph (<code>^</code> and <code>$</code> are its start and end), and <code>\w</code> includes accented letters. <code>\b</code> only works at the start or end of the expression. Conditions on what comes before or after, and references to an earlier group, are not accepted. If the expression has an error, the program says what it is and does not search.</li>
       </ul>
 
+      <h4 id="termos-parecidos">Similar terms</h4>
+      <p>People talking about money don’t always say “money”. The <strong>Similar terms…</strong> button, beside the search options (in Query and in Find), suggests other words to search for, from a synonym dictionary in Portuguese, Spanish or English that comes with the program. Nothing is downloaded or sent.</p>
+      <ol class="passos">
+        <li>
+          <strong>Type the words</strong>
+          <p>Separate them with commas, check the language and click <strong>Find terms</strong>. Your own words come ticked.</p>
+        </li>
+        <li>
+          <strong>Choose, sense by sense</strong>
+          <p>Suggestions are grouped by sense, under <strong>Synonyms</strong>, <strong>Narrower</strong>, <strong>Broader</strong>, <strong>Derived and related</strong> and <strong>Opposite meaning</strong>, with the number of occurrences and documents for each. <strong>Show example</strong> shows the word in the text.</p>
+        </li>
+        <li>
+          <strong>Search</strong>
+          <p>Click <strong>Search for these</strong>. The search looks for all inflections of the ticked terms.</p>
+        </li>
+      </ol>
+      <figure class="tela">
+        <img src="imagens/termos-parecidos.png" alt="Similar terms window, with suggestions grouped by sense and the number of occurrences of each word." loading="lazy">
+        <figcaption>Nothing is searched for unless you tick it.</figcaption>
+      </figure>
+      <p>The dictionary doesn’t understand context and may lack the words your participants use, such as slang and job terms. Treat the suggestions as a starting point and read the passages.</p>
+
       <h3>Results in the Query panel</h3>
 
       <p>Results are grouped by document. Each item shows its codes (with their colors), the passage with the search term highlighted, and the context before and after. For audio and video, you see the time range. For areas of a PDF or image, you see a thumbnail of the area. For surveys, you see the question and the respondent.</p>
@@ -501,6 +523,22 @@
         <figcaption>Coding clusters of the interviews: the dendrogram brings together the ones given similar codes.</figcaption>
       </figure>
 
+      <h4 id="codigos-novos">New codes per document</h4>
+      <p>Shows how many codes appear for the first time in each document, in the order the documents were coded.</p>
+      <ul>
+        <li><strong>Question it answers:</strong> at what point of the coding did the codes appear?</li>
+        <li><strong>How to do it:</strong> choose the documents, if you want to narrow them. The figure and the table come together, and clicking a document in the figure shows it in the table. The table has <strong>Order</strong>, <strong>Document</strong>, <strong>First coded on</strong>, <strong>New codes in the document</strong>, <strong>Total so far</strong> and the names of the new codes.</li>
+        <li><strong>How it is counted:</strong> a code is new in the first document it was applied to. Subcodes count separately, and a code that only groups others doesn’t count. Documents with no coding are left out, with a notice. Codings with no date (from other programs) go to the end, marked <em>no date</em>.</li>
+      </ul>
+      <figure class="tela">
+        <img src="imagens/codigos-novos.png" alt="New codes per document: a chart with each interview’s new codes and the running total, and the table below." loading="lazy">
+        <figcaption>Each document, in the order it was coded.</figcaption>
+      </figure>
+      <div class="cuidado">
+        <strong>This does not prove saturation</strong>
+        <p>The chart shows the order of the work. A curve that flattens may come from the order of the interviews, from a codebook already closed or from who did the coding. Saturation is a judgement about the material and the question, and has to be argued. You can export the figure as SVG and the table, and save the analysis.</p>
+      </div>
+
       <h3>Results and words group</h3>
 
       <h4>Results in Documents</h4>
@@ -537,7 +575,7 @@
         <li><strong>How to read it:</strong> click a phrase or a word to open a query for it and check the text. A strong association means that the words tend to appear together. It does not explain why.</li>
       </ul>
 
-      <h4>Relationships (relationship map)</h4>
+      <h4 id="mapa-de-relacoes">Relationships (relationship map)</h4>
       <p>A map you draw by hand, linking items from the project with lines. It opens in a tab called <strong>Relationship Map</strong>, in the document viewer, and can be moved to a window of its own.</p>
       <ul>
         <li><strong>Question it answers:</strong> how do the parts of the study connect, as you see it?</li>
@@ -545,6 +583,7 @@
         <li>The map’s text toolbar is for captions and titles, with bold, italics, color, and size.</li>
         <li>The side panel lists the items in the project, can be hidden, and has a field <em>Filter…</em>. Use <span class="botao-ui f-analises">Re-centre</span> to find the content if it goes off the screen.</li>
         <li>Save with <span class="botao-ui f-analises">Save Analysis</span>. For a figure, use <span class="botao-ui f-analises">Export SVG</span>.</li>
+        <li>Cases and <a href="fichas.html">records</a> can also be dragged from their panels. For links that hold for the whole project, not only on the map, see <a href="codificacao.html#relacoes">Relations between codes</a>.</li>
       </ul>
 
       <h3 id="concordancia">Team group: Inter-coder Agreement</h3>
@@ -568,6 +607,8 @@
         </li>
       </ol>
       <p>The analysis can be saved, exported as CSV, or added to a report. If a colleague’s file is moved, the program tells you, and the <strong>Locate…</strong> button finds the file again.</p>
+
+      <p>The result also has the <strong>Attributes</strong> tab and the <strong>Resolve differences</strong> button, and an AI analysis can join as one more coder. See <a href="equipe.html#resolver">Team and process</a>.</p>
 
       <h3 id="resultados-mudaram">Results that changed in version 0.3.0</h3>
       <div class="atencao">
@@ -601,7 +642,7 @@
         </li>
         <li>
           <strong>Drag in the material</strong>
-          <p>Drag documents, saved queries, saved analyses, quotes, memos, and survey items (questions, respondents, and cells) onto the canvas.</p>
+          <p>Drag documents, saved queries, saved analyses, quotes, memos, and survey items (questions, respondents, and cells) onto the canvas. For a <a href="fichas.html#relatorio">records table</a>, choose <span class="botao-ui f-analises">Add records table…</span> or drag a type from the Records panel.</p>
         </li>
         <li>
           <strong>Set the options for each analysis</strong>
@@ -649,6 +690,8 @@
       </figure>
       <p>Approved codings carry your name and a mark showing that they came from AI. Responsibility for the analysis remains with the researcher: read each passage before approving.</p>
       <p>What the AI app reads from the project goes on to the AI service that app uses, under that service’s terms. The keys and sign-ins stored in labiia_quali for the AI analyses do not pass through the app and are not needed for this connection.</p>
+      <p>Besides documents and codes, the connected app can read the <a href="casos.html">cases</a>, the attributes and the <a href="fichas.html">records</a>, and propose attribute values and new records. As with codings, these are proposals: nothing changes until you approve. What is marked as sensitive reaches it as <code>█</code>, and the terms on your list are hidden in the names of documents, respondents, codes and attributes too. See <a href="protecao.html#o-que-vai-a-ia">Data protection</a>.</p>
+
       <p><strong>To disconnect an app</strong>, click <span class="botao-ui">Remove</span> next to it. To block all of them at once, uncheck the general permission in the same box. When everything is ready, the boxes collapse into one line; <span class="botao-ui">Manage</span> opens them again.</p>
       <p><strong>If the app cannot reach labiia_quali</strong>, open <strong>Connection details</strong> in the box for the apps. The list shows each step: the local service, the address the connector reads, and the program’s answer. If an app points to a labiia_quali that no longer exists (an installation you removed, for example), click <span class="botao-ui">Repair</span> next to it and reopen the app. The last step is confirmed only when the app makes a real request. ChatGPT on the web cannot use this connection, which works only with apps installed on the same computer.</p>
       <p>labiia_quali’s own AI analyses (Thematic analysis and Content analysis) also send their proposals to this viewer. See <a href="analises-ia.html">AI analyses</a>.</p>
@@ -664,6 +707,8 @@
       </ul>
 
       <h2>Exporting</h2>
+
+      <p>When codes or terms are marked as sensitive, the program asks before exporting whether to mask them. See <a href="protecao.html#o-que-sai">What goes out masked</a>.</p>
 
       <p>Each analysis exports in its own format. The table below shows what each format contains.</p>
 

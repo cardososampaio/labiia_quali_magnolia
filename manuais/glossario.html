@@ -11,7 +11,7 @@
   <nav class="lateral" aria-label="Páginas do manual">
     <div class="marca">
       <strong>labiia_quali — Manual</strong>
-      <span>Versão 0.5.0 · Windows e Mac</span>
+      <span>Versão 0.5.1 · Windows e Mac</span>
     </div>
     <ul>
       <li><a href="index.html">Início</a></li>
@@ -21,10 +21,13 @@
       <li><a href="fontes.html">Documentos e fontes</a></li>
       <li><a href="codificacao.html">Codificação</a></li>
       <li><a href="casos.html">Casos e falantes</a></li>
+      <li><a href="fichas.html">Fichas</a></li>
       <li><a href="livro-de-codigos.html">Livro de códigos</a></li>
       <li><a href="analises.html">Consultas, análises e relatórios</a></li>
       <li><a href="analises-lexicas.html">Análises léxicas</a></li>
       <li><a href="analises-ia.html">Análises com IA</a></li>
+      <li><a href="equipe.html">Equipe e processo</a></li>
+      <li><a href="protecao.html">Proteção de dados e transparência</a></li>
       <li><a href="problemas.html">Problemas comuns</a></li>
       <li><a href="glossario.html" class="atual" aria-current="page">Glossário</a></li>
       <li><a href="sobre.html">Sobre e créditos</a></li>
@@ -116,6 +119,12 @@
           <p>Veja em <a href="codificacao.html">Codificação</a>.</p>
         </dd>
 
+        <dt>Código sensível</dt>
+        <dd>
+          <p>Código cujos trechos não podem circular. Os subcódigos herdam a marca, e os trechos são ocultados no que vai à IA e, quando você escolhe mascarar, no que é exportado.</p>
+          <p>Veja em <a href="protecao.html#codigo-sensivel">Proteção de dados e transparência</a>.</p>
+        </dd>
+
         <dt>Concordância (KWIC)</dt>
         <dd>
           <p>Lista das ocorrências de uma busca, com o termo no meio e o texto antes e depois. Não confunda com a concordância entre codificadores.</p>
@@ -164,6 +173,12 @@
           <p>Veja em <a href="casos.html">Casos e falantes</a>.</p>
         </dd>
 
+        <dt>Ficha</dt>
+        <dd>
+          <p>Conjunto de campos sobre uma coisa que aparece no material, junto com os trechos que sustentam as respostas. O tipo de ficha diz quais são os campos.</p>
+          <p>Veja em <a href="fichas.html">Fichas</a>.</p>
+        </dd>
+
         <dt>LDA (tópicos)</dt>
         <dd>
           <p>Método que procura temas, chamados tópicos, em um conjunto de textos. Cada tópico é uma lista de palavras, e cada documento é uma mistura de tópicos. Quem escolhe o número de tópicos é você.</p>
@@ -198,6 +213,12 @@
         <dd>
           <p>Análise que agrupa expressões em temas e mostra, num diagrama, o quanto cada tema é central e o quanto é coeso por dentro.</p>
           <p>Veja em <a href="analises-lexicas.html">Análises léxicas</a>.</p>
+        </dd>
+
+        <dt>Mascaramento</dt>
+        <dd>
+          <p>O que o programa esconde quando algo sai dele: os trechos dos códigos sensíveis e os termos de uma lista, como nomes de pessoas. O arquivo do projeto continua com o texto inteiro.</p>
+          <p>Veja em <a href="protecao.html#o-que-sai">Proteção de dados e transparência</a>.</p>
         </dd>
 
         <dt>Matriz de estrutura</dt>
@@ -254,6 +275,12 @@
           <p>Veja em <a href="analises-lexicas.html">Análises léxicas</a>.</p>
         </dd>
 
+        <dt>Ponto de restauração</dt>
+        <dd>
+          <p>Cópia do projeto inteiro num momento, para poder voltar a ele. É criada por você ou pelo programa, antes de mudanças grandes.</p>
+          <p>Veja em <a href="equipe.html#pontos-de-restauracao">Equipe e processo</a>.</p>
+        </dd>
+
         <dt>.qdc</dt>
         <dd>
           <p>Extensão do arquivo de livro de códigos, no padrão REFI-QDA. Serve para levar a lista de códigos de um projeto para outro.</p>
@@ -278,16 +305,34 @@
           <p>Veja em <a href="analises-lexicas.html">Análises léxicas</a>.</p>
         </dd>
 
+        <dt>Reconhecimento de texto (OCR)</dt>
+        <dd>
+          <p>Leitura do texto que está numa imagem ou num PDF feito por scanner. O resultado pode ter erros e trechos faltando: confira com a imagem.</p>
+          <p>Veja em <a href="fontes.html#reconhecer-texto">Documentos e fontes</a>.</p>
+        </dd>
+
         <dt>REFI-QDA</dt>
         <dd>
           <p>Padrão aberto para trocar projetos de análise qualitativa entre programas. O labiia_quali lê e grava os arquivos <code>.qdpx</code> e <code>.qdc</code> nesse padrão.</p>
           <p>Veja em <a href="projetos.html">Projetos</a>.</p>
         </dd>
 
+        <dt>Relação</dt>
+        <dd>
+          <p>Ligação com nome entre dois códigos, casos ou atributos, como <em>é causa de</em>. Vale para o projeto todo, e não só para um mapa.</p>
+          <p>Veja em <a href="codificacao.html#relacoes">Codificação</a>.</p>
+        </dd>
+
         <dt>Relatório</dt>
         <dd>
           <p>Documento PDF que reúne, na ordem que você escolher, seções de texto, tabelas de análises, consultas, memos e citações.</p>
           <p>Veja em <a href="analises.html">Consultas, análises e relatórios</a>.</p>
+        </dd>
+
+        <dt>Relatório de transparência</dt>
+        <dd>
+          <p>Uma página que abre em qualquer navegador, com os trechos codificados ligados aos códigos, para que outra pessoa veja como o material foi analisado.</p>
+          <p>Veja em <a href="protecao.html#relatorio-de-transparencia">Proteção de dados e transparência</a>.</p>
         </dd>
 
         <dt>Segmento de texto</dt>

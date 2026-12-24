@@ -31,6 +31,10 @@ export interface AnalysisIndex {
   proposalsDelivered: boolean
   /** What the delivery sent and left out (numbers only), kept with the project. */
   delivery?: DeliveryCounts
+  /** The print of what was hidden when the analysis's corpus was written ('' for nothing). */
+  mask?: string
+  /** The language it was asked for in (analysis-language.ts). */
+  language?: 'pt' | 'es' | 'en'
 }
 
 /** Counts of one delivery to the AI Assistance Viewer; never any text. */
@@ -95,6 +99,8 @@ export function normalizeAi(v: unknown): LabiiaAi | null {
     const delivery = normalizeDelivery(x.delivery)
     analyses.push({
       ...(delivery ? { delivery } : {}),
+      ...(typeof x.mask === 'string' ? { mask: x.mask } : {}),
+      ...(x.language === 'pt' || x.language === 'es' || x.language === 'en' ? { language: x.language } : {}),
       id: x.id,
       kind: x.kind as AnalysisKind,
       createdAt: text('createdAt'),

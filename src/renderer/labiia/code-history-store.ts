@@ -130,6 +130,8 @@ interface DialogState {
   codeGuid?: string
 }
 
+/** The History window: every operation on the project and its restore points. */
+
 export const useCodeHistoryDialog = create<DialogState>(() => ({ open: false }))
 
 export function openCodeHistory(codeGuid?: string): void {

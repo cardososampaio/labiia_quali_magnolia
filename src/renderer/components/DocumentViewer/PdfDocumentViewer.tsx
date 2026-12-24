@@ -26,6 +26,8 @@ import { useRememberedScroll } from '../../utils/use-remembered-scroll'
 import { paneScrollKey, type SplitPane } from '../../utils/split-view'
 import { SelectionMenuButton, boxSelectionAnchor, textSelectionAnchor } from './SelectionMenuButton'
 import { ApplyCodeMenuList } from './ApplyCodeMenuList'
+import { RecordMenuItems } from '../../labiia/records/reader-menu' // labiia_quali
+import { OcrToolbarButton } from '../../labiia/ocr/entry-points' // labiia_quali
 import { roundRegionToWholePixels } from '../../utils/region-rounding'
 import { useTranslation } from 'react-i18next'
 import { digitKey } from '../../utils/keys'
@@ -37,6 +39,7 @@ import { moveCaret, type Caret } from '../../utils/text-caret'
 import { areaKey, describeArea, revealArea } from '../../utils/area-keys'
 import { analyticCodes, analyticSelections } from '../../labiia/system-codes' // labiia_quali
 import { PdfSpeakerColumn, usePdfSpeakers } from '../../labiia/cases/speaker-brackets-view' // labiia_quali
+import { PageRecordColumn, useRecordMarks } from '../../labiia/records/reader-marks-view' // labiia_quali
 
 function buildCodeMap(codes: Code[]): Map<string, Code> {
   const m = new Map<string, Code>()
@@ -148,6 +151,12 @@ export function PdfDocumentViewer({ source, content, pane = 'primary', active = 
   // labiia_quali: the speech of cases is no code: it is named beside the pages.
   const viewSelections = useMemo(() => analyticSelections(drawnSelections, codes), [drawnSelections, codes])
   const speakers = usePdfSpeakers(drawnSelections, codes)
+  // labiia_quali: evidence of records, at the positions of the text as drawn.
+  const recordMarks = useRecordMarks(source.guid, source.selections, codes)
+  const drawnRecordMarks = useMemo(
+    () => recordMarks.map((m) => (m.region ? m : { ...m, start: textMap.toView(m.start, 'start'), end: textMap.toView(m.end, 'end') })),
+    [recordMarks, textMap]
+  )
   const speakerRoom = speakers.width ? speakers.width + 8 : 0
   const viewMemos = useMemo(
     () => contentMemos.map((m) => (m.pdfRegion || m.startPosition === undefined || m.endPosition === undefined ? m : {
@@ -655,7 +664,7 @@ export function PdfDocumentViewer({ source, content, pane = 'primary', active = 
       const regionContains = (r: { page: number; x: number; y: number; width: number; height: number }): boolean =>
         r.page === boxHitPage && boxHitX >= r.x && boxHitX <= r.x + r.width && boxHitY >= r.y && boxHitY <= r.y + r.height
       // Collect all box-coded selections whose region contains the click, sorted smallest-first.
-      const boxCandidates = source.selections
+      const boxCandidates = viewSelections // labiia_quali: without what only marks cases or records
         .filter((s) => s.pdfRegion && regionContains(s.pdfRegion))
         .sort((a, b) => (a.pdfRegion!.width * a.pdfRegion!.height) - (b.pdfRegion!.width * b.pdfRegion!.height))
       // If no explicit selection is pending, treat the smallest hit box as the
@@ -778,7 +787,7 @@ export function PdfDocumentViewer({ source, content, pane = 'primary', active = 
           r.page === pageNum && x >= r.x && x <= r.x + r.width && y >= r.y && y <= r.y + r.height
 
         // (a) existing coded region?
-        const codedCandidates = source.selections
+        const codedCandidates = analyticSelections(source.selections, codes) // labiia_quali
           .filter((s) => s.pdfRegion && containsPoint(s.pdfRegion))
           .sort((a, b) => (a.pdfRegion!.width * a.pdfRegion!.height) - (b.pdfRegion!.width * b.pdfRegion!.height))
         if (codedCandidates.length > 0) {
@@ -801,7 +810,7 @@ export function PdfDocumentViewer({ source, content, pane = 'primary', active = 
         }
       }
     }
-  }, [pendingSelection, pendingBoxSelection, applyCodingToRange, applyCodingToRegion, textOf, source, addCodingToSelection, clientToPdfCoords, contentMemos])
+  }, [pendingSelection, pendingBoxSelection, applyCodingToRange, applyCodingToRegion, textOf, source, addCodingToSelection, clientToPdfCoords, contentMemos, codes])
 
   // Cmd/Ctrl + wheel zoom. Native addEventListener with passive:false so
   // preventDefault() actually stops the page-level scroll. Mirrors
@@ -895,6 +904,7 @@ export function PdfDocumentViewer({ source, content, pane = 'primary', active = 
     >
       {pendingSelection && <SelectionMenuButton containerRef={containerRef} anchor={textSelectionAnchor} />}
       {pendingBoxSelection && <SelectionMenuButton containerRef={containerRef} anchor={boxSelectionAnchor} />}
+      {active && <OcrToolbarButton sourceGuid={source.guid} />}{/* labiia_quali: text recognition */}
       {/* Zoom and selection mode, in the document bar. In a split, the
           bar shows the tools of the active half. */}
       {active && (
@@ -1025,6 +1035,16 @@ export function PdfDocumentViewer({ source, content, pane = 'primary', active = 
           {speakers.width > 0 && ( // labiia_quali
             <PdfSpeakerColumn contentRef={pagesContentRef} turns={speakers.turns} width={speakers.width} ready={allPagesRendered} />
           )}
+          <PageRecordColumn // labiia_quali
+            sourceGuid={source.guid}
+            contentRef={pagesContentRef}
+            marks={drawnRecordMarks}
+            ready={allPagesRendered}
+            onHover={(mark) => {
+              setHoveredRange(mark && !mark.region ? { startCp: mark.start, endCp: mark.end } : null)
+              setHoveredRegion(mark?.region ?? null)
+            }}
+          />
           {/* PDF pages — takes available space */}
           <div ref={pagesContentRef} style={{ flexShrink: 0 }}>
             {!pdfDocument && (
@@ -1142,6 +1162,18 @@ export function PdfDocumentViewer({ source, content, pane = 'primary', active = 
               <div style={{ padding: '4px 14px', fontSize: 11, color: 'var(--text-muted)', fontWeight: 600, userSelect: 'none' }}>{t('viewer.applyCode')}</div>
               <ApplyCodeMenuList codes={flatCodes} onApply={handleApplyCode} />
             </>
+          )}
+          {contextMenu.context.pendingSelection && ( // labiia_quali
+            <RecordMenuItems
+              selection={contextMenu.context.pendingSelection.pdfRegion
+                ? { kind: 'region', sourceGuid: source.guid, pdfRegion: contextMenu.context.pendingSelection.pdfRegion }
+                : (() => {
+                    const { startCp, endCp, selectedText } = contextMenu.context.pendingSelection
+                    const { start, end } = toText(startCp, endCp)
+                    return { kind: 'text' as const, sourceGuid: source.guid, startCp: start, endCp: end, selectedText }
+                  })()}
+              onDone={() => { setContextMenu(null); setMenuHighlight(null); setPendingBoxSelection(null) }}
+            />
           )}
           {contextMenu.context.pendingSelection && contextMenu.context.existingCodings.length > 0 && <div className="context-menu-separator" />}
           {contextMenu.context.existingCodings.length > 0 && (

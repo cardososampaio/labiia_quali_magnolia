@@ -14,6 +14,7 @@ import { checkPackages, installPackages, cancelInstall } from './lexical/r-packa
 import { cancelLexicalRun, lexicalResourcesDir } from './lexical/engine'
 import { runLexical } from './lda-rows'
 import { wordForms } from './word-forms'
+import { similarTerms } from './similar-terms'
 import type { LexicalRunRequest, WordForms } from '../renderer/models/lexical-api'
 
 let installing = false
@@ -59,6 +60,12 @@ export function registerLexicalMethods(): void {
   register('lexical.forms', (p) => {
     const { language, word } = (p ?? {}) as { language?: WordForms['language']; word?: unknown }
     return wordForms(language ?? 'pt', typeof word === 'string' ? word : '', join(lexicalResourcesDir(), 'dictionaries'))
+  })
+
+  // The search's "similar terms": reads the wordnet index and the dictionaries.
+  register('lexical.similarTerms', (p) => {
+    const { language, terms } = (p ?? {}) as { language?: WordForms['language']; terms?: unknown }
+    return similarTerms(language ?? 'pt', asList(terms), lexicalResourcesDir())
   })
 
   register('lexical.run', (p) =>

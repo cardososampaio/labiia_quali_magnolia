@@ -207,6 +207,7 @@ fn build(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         ("documents", "menu.panelDocuments"),
         ("codes", "menu.panelCodes"),
         ("cases", "labiia.panelCases"), // labiia_quali
+        ("records", "labiia.panelRecords"), // labiia_quali
         ("queries", "menu.panelQueries"),
         ("memos", "menu.panelMemos"),
         ("quotes", "menu.panelQuotes"),

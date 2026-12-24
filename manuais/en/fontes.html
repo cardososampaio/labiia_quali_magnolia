@@ -248,10 +248,18 @@
 
       <h3>Text and Markdown</h3>
       <p>The text appears for you to read. To mark a passage, select it with the mouse. A blue arrow appears at the end of the selection and opens a menu where you can apply a code, keep a quote, or write a memo. Right-clicking the selection opens the same menu.</p>
-      <div class="cuidado">
-        <strong>You can’t edit imported text</strong>
-        <p>The text of an imported source is read-only. If you need to correct it, make the correction in the original file, remove the source, and import the corrected version. Notes, which you write in the program, can be edited as usual.</p>
-      </div>
+
+      <h3 id="editar-texto">Correcting the text</h3>
+      <p>To correct a mistake in a plain text or Markdown document, click <strong>Edit text</strong>, on the document bar, make the change and click <strong>Done</strong> (or <kbd>Ctrl</kbd> + <kbd>S</kbd>, which finishes and saves). While you edit, coding is suspended, and what is already coded moves with the changes.</p>
+      <p>When the correction touches something you have marked, the program first shows what will be removed or changed (passages by code, speech of cases, records, relations, quotes and memos) and offers <strong>Keep editing</strong>, <strong>Cancel editing</strong> or <strong>Finish anyway</strong>. You can note the reason for the change, which is kept in the <a href="equipe.html#historico">history</a>. One <kbd>Ctrl</kbd> + <kbd>Z</kbd> undoes the whole edit, and if coded passages are going to be lost the program makes a <a href="equipe.html#pontos-de-restauracao">restore point</a> first.</p>
+      <figure class="tela">
+        <img src="imagens/editar-texto.png" alt="Document being edited, with the Done and Cancel buttons and the notice that coding is suspended." loading="lazy">
+        <figcaption>While editing, you can type in the text.</figcaption>
+      </figure>
+      <ul>
+        <li>PDFs and files converted to PDF (Word, RTF, ODT), images, audio, video, transcripts and surveys can’t be edited here. Correct the original file and import it again. Notes, which you write in the program, are edited as usual.</li>
+        <li>Only one document is edited at a time. You can’t edit while an AI analysis is running.</li>
+      </ul>
 
       <h3>PDF, Word, RTF, and OpenDocument</h3>
       <p>You see the pages of the document and scroll through them. Word, RTF, and OpenDocument files open the same way, because the program turned them into PDFs. The bar at the top has two ways to select:</p>
@@ -272,6 +280,27 @@
         <li>A volume control and a <strong>mute</strong> button.</li>
       </ul>
       <p>Video has the same controls, with the picture above the transcript area. If a <code>.mov</code> or <code>.avi</code> video won’t play, convert it to <code>.mp4</code> and import it again.</p>
+
+      <h2 id="reconhecer-texto">Recognizing text in scanned pages</h2>
+      <p>A scanned PDF and a photo of a document are pictures: the text can’t be selected or searched. <strong>Recognize text…</strong> reads the pages and creates a text document. The command is on the right-click menu of the PDF or image, on a button above them, and on the notice beside PDFs with little or no legible text.</p>
+      <ol class="passos">
+        <li>
+          <strong>Say what to read</strong>
+          <p>Choose up to two languages (Portuguese, Spanish or English) and what to read: the whole image, all pages, only the pages without text, a range such as <em>1-3, 5</em> or an area drawn on the page. For small letters, tick <strong>Small print (300 dpi, slower)</strong>.</p>
+        </li>
+        <li>
+          <strong>Download the data the first time</strong>
+          <p>Each language needs a data file (2 to 4 MB), downloaded from GitHub the first time you use it; the button says <strong>Download and recognize</strong>. The reading happens on this computer: <strong>no page is sent to anyone</strong>.</p>
+        </li>
+        <li>
+          <strong>Check against the image</strong>
+          <p>The page image and the text appear side by side, and you can correct it. <strong>Next doubtful word</strong> takes you to the places where recognition was unsure. Tick <strong>I checked this page against the image</strong> on each page you go over. Text can be missing even when everything looks right.</p>
+        </li>
+        <li>
+          <strong>Create the document</strong>
+          <p><strong>Create text document</strong> makes a new document, with <em>(recognized text)</em> in its name, in the same folder. Each page begins with <em>[Page N]</em>, and unchecked pages are labelled. The original doesn’t change, and its <a href="protecao.html#codigo-sensivel">sensitive-content marks</a> don’t carry over.</p>
+        </li>
+      </ol>
 
       <h2 id="transcricao">Transcribing audio and video</h2>
 
@@ -513,6 +542,7 @@
         <li><strong>What does not fit the type</strong> is not saved, and the program says which cell it was. In a closed list, a new value only goes in if you confirm with <strong>Add to the list and apply</strong>.</li>
         <li><strong>Not stated</strong> and <strong>Not applicable</strong> can be typed into any attribute, so they are not mistaken for a cell still to be filled in.</li>
         <li><strong>Exporting:</strong> the <strong>Export</strong> button saves the grid as Excel, Word, or CSV.</li>
+        <li><strong>Fill with AI…:</strong> the AI reads the text and proposes values for the chosen rows (or for those shown). Nothing changes until you approve. See <a href="fichas.html#preencher-com-ia">Fill with AI</a>.</li>
       </ul>
       <p>Each change, even to several cells, is undone with one <kbd>Ctrl</kbd> + <kbd>Z</kbd>.</p>
 

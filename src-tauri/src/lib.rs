@@ -234,6 +234,7 @@ pub fn run() {
             labiia::close::labiia_since_save,
             labiia::close::labiia_closing_without_saving,
             labiia::last_saved::labiia_back_to_last_saved,
+            labiia::snapshots::labiia_snapshot_create, labiia::snapshots::labiia_snapshot_list, labiia::snapshots::labiia_snapshot_delete, labiia::snapshots::labiia_snapshot_restore, labiia::snapshots::labiia_snapshot_open_folder, // labiia_quali: restore points
             labiia::codebook::labiia_import_codebook,
             labiia::lexical::lexical_r_status,
             labiia::lexical::lexical_r_set_path,
@@ -245,9 +246,12 @@ pub fn run() {
             labiia::lexical::lexical_cancel_run,
             labiia::lexical::lexical_save_file,
             labiia::lexical::lexical_forms,
+            labiia::lexical::lexical_similar_terms,
             labiia::clustering::cluster_coding_profiles,
+            labiia::ocr::labiia_ocr_status, labiia::ocr::labiia_ocr_download, labiia::ocr::labiia_ocr_cancel_download, labiia::ocr::labiia_ocr_recognize, labiia::ocr::labiia_ocr_cancel, labiia::ocr::labiia_ocr_release, // labiia_quali: text recognition
             labiia::tables::labiia_export_table,
             labiia::corpus_export::labiia_export_corpus, // labiia_quali
+            labiia::corpus_export::labiia_export_document, // labiia_quali: transparency report
             labiia::sheets::labiia_sheet_read, labiia::sheets::labiia_sheet_release, // labiia_quali: spreadsheets for the tabular import
             labiia::corpus_prep::corpus_prep_suggest,
             labiia::corpus_prep::corpus_prep_build,

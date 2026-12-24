@@ -44,7 +44,7 @@ export function FindDialog({ open, sourceGuid, sourceName, onClose }: Props) {
   useEffect(() => {
     if (open) {
       setSearchText('')
-      setHow((h) => ({ ...h, forms: undefined })) // labiia_quali
+      setHow((h) => ({ ...h, forms: undefined, terms: undefined })) // labiia_quali
       requestAnimationFrame(() => inputRef.current?.focus())
     }
   }, [open])
@@ -94,7 +94,7 @@ export function FindDialog({ open, sourceGuid, sourceName, onClose }: Props) {
             value={searchText}
             onChange={(e) => {
               setSearchText(e.target.value)
-              setHow((h) => ({ ...h, forms: undefined })) // labiia_quali
+              setHow((h) => ({ ...h, forms: undefined, terms: undefined })) // labiia_quali
             }}
             onKeyDown={(e) => {
               if (e.key === 'Enter') { e.preventDefault(); runFind() }
@@ -106,7 +106,16 @@ export function FindDialog({ open, sourceGuid, sourceName, onClose }: Props) {
         </div>
         {/* labiia_quali */}
         <div style={{ marginBottom: 10, maxWidth: 460 }}>
-          <SearchOptions searchText={searchText} value={how} onChange={(patch) => setHow((h) => ({ ...h, ...patch }))} />
+          <SearchOptions
+            searchText={searchText}
+            value={how}
+            onChange={(patch) => setHow((h) => ({ ...h, ...patch }))}
+            sourceGuids={[sourceGuid]}
+            onTerms={(text, fields) => {
+              setSearchText(text)
+              setHow((h) => ({ ...h, ...fields }))
+            }}
+          />
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 16, fontSize: 'var(--font-size-sm)' }}>
           {!lemma && (

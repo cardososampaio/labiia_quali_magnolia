@@ -2,12 +2,14 @@
  * "How to search": the choices of a text search beyond exact text, shown by
  * the Query Builder and by Find. The inflections of a word are looked up
  * here and kept in the search itself (`forms`), where they can be trimmed.
- * Whoever changes the word clears `forms`, and they are looked up again.
+ * Whoever changes the word clears `forms` (and `terms`), and they are looked
+ * up again. "Similar terms" may replace the word by several (`terms`).
  */
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLabiiaState } from '../state/store'
 import { patternProblem } from './describe'
+import { SimilarTermsDialog } from '../similar-terms/SimilarTermsDialog'
 import type { MatchFields, MatchMode, SearchLanguage } from './spec'
 
 const MODES: MatchMode[] = ['literal', 'wildcard', 'lemma', 'regex']
@@ -22,15 +24,21 @@ interface Props {
   value: MatchFields
   /** A change to some of the fields; a field set to undefined is cleared. */
   onChange: (patch: MatchFields) => void
+  /** The search for the terms chosen among the similar ones; without it they aren't offered. */
+  onTerms?: (searchText: string, fields: MatchFields) => void
+  /** The documents searched, when not the whole project. */
+  sourceGuids?: string[]
 }
 
-export function SearchOptions({ searchText, value, onChange }: Props) {
+export function SearchOptions({ searchText, value, onChange, onTerms, sourceGuids }: Props) {
   const { t, i18n } = useTranslation()
   const projectLanguage = useLabiiaState((s) => s.data.defaults.corpusLanguage)
   const mode = value.mode ?? 'literal'
   const language = value.language ?? projectLanguage ?? uiLanguage(i18n.language)
   const word = searchText.trim()
-  const severalWords = /\s/.test(word)
+  const severalWords = /\s/.test(word) && !value.forms
+  const terms = mode === 'lemma' ? value.terms : undefined
+  const [suggesting, setSuggesting] = useState(false)
   const needsForms = mode === 'lemma' && !value.forms && !!word && !severalWords
 
   /** The last word the dictionary didn't know, or couldn't be read for. */
@@ -71,7 +79,7 @@ export function SearchOptions({ searchText, value, onChange }: Props) {
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
         <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           {t('labiia.search.howLabel')}
-          <select value={mode} onChange={(e) => onChange({ mode: e.target.value as MatchMode, forms: undefined })}>
+          <select value={mode} onChange={(e) => onChange({ mode: e.target.value as MatchMode, forms: undefined, terms: undefined })}>
             {MODES.map((m) => (
               <option key={m} value={m}>{t(`labiia.search.mode.${m}`)}</option>
             ))}
@@ -81,7 +89,12 @@ export function SearchOptions({ searchText, value, onChange }: Props) {
           <input type="checkbox" checked={!!value.foldAccents} onChange={(e) => onChange({ foldAccents: e.target.checked })} />
           {t('labiia.search.foldAccents')}
         </label>
-        {mode === 'lemma' && (
+        {onTerms && (
+          <button type="button" className="secondary" style={{ fontSize: 11, padding: '1px 8px' }} onClick={() => setSuggesting(true)}>
+            {t('labiia.similar.open')}
+          </button>
+        )}
+        {mode === 'lemma' && !terms && (
           <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             {t('labiia.search.language')}
             <select value={language} onChange={(e) => onChange({ language: e.target.value as SearchLanguage, forms: undefined })}>
@@ -107,9 +120,11 @@ export function SearchOptions({ searchText, value, onChange }: Props) {
               {missed?.key === key && <div style={note}>{t(`labiia.search.forms.${missed.why}`)}</div>}
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, ...note }}>
                 <span>{t('labiia.search.forms.title', { n: forms.length })}</span>
-                <button type="button" className="secondary" style={{ fontSize: 11, padding: '0 6px' }} onClick={() => onChange({ forms: undefined })}>
-                  {t('labiia.search.forms.restore')}
-                </button>
+                {!terms && (
+                  <button type="button" className="secondary" style={{ fontSize: 11, padding: '0 6px' }} onClick={() => onChange({ forms: undefined })}>
+                    {t('labiia.search.forms.restore')}
+                  </button>
+                )}
               </div>
               <ul style={{ display: 'flex', flexWrap: 'wrap', gap: 4, margin: '4px 0 0', padding: 0, listStyle: 'none', maxHeight: 92, overflowY: 'auto' }}>
                 {forms.map((form) => (
@@ -126,7 +141,7 @@ export function SearchOptions({ searchText, value, onChange }: Props) {
                       disabled={forms.length === 1}
                       aria-label={t('labiia.search.forms.remove', { form })}
                       title={t('labiia.search.forms.remove', { form })}
-                      onClick={() => onChange({ forms: forms.filter((f) => f !== form) })}
+                      onClick={() => onChange({ forms: forms.filter((f) => f !== form), ...(terms ? { terms: terms.filter((term) => term !== form) } : {}) })}
                     >
                       ×
                     </button>
@@ -136,6 +151,16 @@ export function SearchOptions({ searchText, value, onChange }: Props) {
             </>
           )}
         </div>
+      )}
+
+      {suggesting && onTerms && (
+        <SimilarTermsDialog
+          initial={searchText}
+          language={language}
+          sourceGuids={sourceGuids}
+          onSearch={onTerms}
+          onClose={() => setSuggesting(false)}
+        />
       )}
     </div>
   )

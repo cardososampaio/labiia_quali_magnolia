@@ -1,0 +1,52 @@
+/* The list of places found, each with what comes before and after it. */
+.labiia-repeat-check { flex: 0 0 34px; display: flex; align-items: center; justify-content: center; }
+.labiia-repeat-side { flex: 1 1 0; min-width: 0; display: flex; align-items: center; overflow: hidden; color: var(--text-muted); }
+.labiia-repeat-side > span { flex-shrink: 0; white-space: pre; }
+.labiia-repeat-side.before { justify-content: flex-end; }
+.labiia-repeat-found {
+  flex: 0 1 auto;
+  max-width: 40%;
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  padding: 0 2px;
+}
+.labiia-repeat-where {
+  flex: 0 0 200px;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 0 8px;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+.labiia-repeat-open { flex: 0 0 auto; display: flex; align-items: center; padding-inline-end: 6px; }
+.labiia-repeat-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 0 10px;
+  background: var(--bg-secondary);
+}
+.labiia-repeat-group strong { min-width: 0; }
+.labiia-repeat-group.current { background: color-mix(in srgb, var(--accent) 12%, var(--bg-secondary)); }
+
+/* While a place is looked at in its document, the window stands aside. */
+.labiia-repeat-peek {
+  position: fixed;
+  inset-inline-end: 16px;
+  bottom: 40px;
+  z-index: 950;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-md);
+  background: var(--bg-secondary);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08), 0 12px 24px rgba(0, 0, 0, 0.12);
+  font-size: var(--font-size-sm);
+}

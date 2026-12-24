@@ -23,10 +23,13 @@ import { recogniseTranscriptSpeakers } from '../../labiia/cases/speakers-actions
 import type { Code, MemoEditInitData, PlainTextSelection } from '../../models/types'
 import { useNewCodeTriggerStore } from '../../stores/new-code-trigger-store'
 import { exportPdfWithHeader, buildPdfDocument, escHtml } from '../../utils/pdf-export'
+import { askMask } from '../../labiia/redaction/ask' // labiia_quali
+import type { OutputMask } from '../../labiia/redaction/output' // labiia_quali
 import { DocumentToolbarPortal, ExportMenuButton, toolbarButtonStyle, usePdfExportItems } from './DocumentToolbar'
 import { useRememberedScroll } from '../../utils/use-remembered-scroll'
 import { SelectionMenuButton, textSelectionAnchor } from './SelectionMenuButton'
 import { ApplyCodeMenuList } from './ApplyCodeMenuList'
+import { RecordMenuItems } from '../../labiia/records/reader-menu' // labiia_quali
 import { useTranslation } from 'react-i18next'
 import { t, formatDateTime } from '../../i18n'
 import { digitKey } from '../../utils/keys'
@@ -110,23 +113,35 @@ export function TranscriptEditor({
 }: Props) {
   const { t } = useTranslation()
   const transcriptSource = useDocumentStore((s) => s.sources.find((src) => src.guid === sourceGuid))
-  const download = (type: string, extension: string) => {
-    const blob = new Blob([content], { type })
+  // labiia_quali: a transcript leaves with what is marked hidden, when asked to.
+  const outgoing = (mask: OutputMask | null) => ({
+    name: mask ? mask.fileName(sourceName) : sourceName,
+    text: mask ? mask.text({ sourceGuid }, content) : content
+  })
+  const download = async (type: string, extension: string) => {
+    const mask = await askMask(false)
+    if (mask === undefined) return
+    const { name, text } = outgoing(mask)
+    const blob = new Blob([text], { type })
     const url = URL.createObjectURL(blob)
-    const a = document.createElement('a'); a.href = url; a.download = sourceName.replace(/\.[^.]+$/, '') + `-${t('transcript.fileSuffix')}.${extension}`; a.click()
+    const a = document.createElement('a'); a.href = url; a.download = name.replace(/\.[^.]+$/, '') + `-${t('transcript.fileSuffix')}.${extension}`; a.click()
     URL.revokeObjectURL(url)
   }
   // The plain PDF is the transcript's own layout, with its timestamps.
   const pdfExport = usePdfExportItems(transcriptSource, content, {
     plain: () => {
-      const html = buildTranscriptHtml(sourceName, content, lineTimes)
-      void exportPdfWithHeader(html, t('transcript.pdfTitle', { name: sourceName.replace(/\.[^.]+$/, '') }))
+      void askMask(true).then((mask) => { // labiia_quali
+        if (mask === undefined) return
+        const { name, text } = outgoing(mask)
+        const html = buildTranscriptHtml(name, text, lineTimes)
+        void exportPdfWithHeader(html, t('transcript.pdfTitle', { name: name.replace(/\.[^.]+$/, '') }))
+      })
     }
   })
   const exportItems = [
     ...pdfExport.items,
-    { label: t('transcript.exportTxt'), run: () => download('text/plain', 'txt') },
-    { label: t('transcript.exportMarkdown'), run: () => download('text/markdown', 'md') }
+    { label: t('transcript.exportTxt'), run: () => void download('text/plain', 'txt') },
+    { label: t('transcript.exportMarkdown'), run: () => void download('text/markdown', 'md') }
   ]
   const [isTranscribing, setIsTranscribing] = useState(false)
   const updateSourceContent = useDocumentStore((s) => s.updateSourceContent)
@@ -490,6 +505,7 @@ export function TranscriptEditor({
           {pendingSelection && <SelectionMenuButton containerRef={codingAreaRef} anchor={textSelectionAnchor} />}
           {content ? (
             <CodedTextView
+              recordSource={sourceGuid} // labiia_quali
               text={content}
               sourceType="text"
               selections={selections}
@@ -547,6 +563,9 @@ export function TranscriptEditor({
               <div style={{ padding: '4px 14px', fontSize: 11, color: 'var(--text-muted)', fontWeight: 600, userSelect: 'none' }}>{t('viewer.applyCode')}</div>
               <ApplyCodeMenuList codes={flatCodes} onApply={handleApplyCode} />
             </>
+          )}
+          {contextMenu.context.pendingSelection && ( // labiia_quali
+            <RecordMenuItems selection={{ kind: 'text', sourceGuid, ...contextMenu.context.pendingSelection }} onDone={() => { setContextMenu(null); setMenuHighlight(null) }} />
           )}
           {contextMenu.context.pendingSelection && contextMenu.context.existingCodings.length > 0 && <div className="context-menu-separator" />}
           {contextMenu.context.existingCodings.length > 0 && (

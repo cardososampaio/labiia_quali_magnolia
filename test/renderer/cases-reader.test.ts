@@ -4,7 +4,8 @@ import { createElement, act } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { Code, PlainTextSelection, TextSource } from '../../src/renderer/models/types'
 import { SYSTEM_ROOT_GUID } from '../../src/renderer/labiia/system-codes'
-import { speakerLines, speakerTurns, separateSpeech, useShowSpeakers } from '../../src/renderer/labiia/cases/speaker-brackets'
+import { speakerLines, speakerTurns, useShowSpeakers } from '../../src/renderer/labiia/cases/speaker-brackets'
+import { separateSystem } from '../../src/renderer/labiia/system-codes/separate'
 import { SpeakerCard, SpeakerToggle, WholeDocumentLine, useSpeakerCard } from '../../src/renderer/labiia/cases/speaker-brackets-view'
 import { changeSpeech } from '../../src/renderer/labiia/cases/edit'
 import { loadLabiiaState, useLabiiaState } from '../../src/renderer/labiia/state/store'
@@ -300,7 +301,7 @@ describe('a video\'s time line', () => {
     const speech = inStore().find((x) => x.codings.some((c) => c.codeGuid === 'ANA'))!
     expect([speech.guid === 'both', speech.startPosition, speech.endPosition, speech.timeRange]).toEqual([false, 5, 25, { startTime: 0, endTime: 4 }])
     // Already apart: nothing more to separate.
-    expect(separateSpeech(inStore(), 'both', CODES)).toBe(inStore())
+    expect(separateSystem(inStore(), 'both', CODES)).toBe(inStore())
   })
 
   it('draws no bracket for a speech, and removing the coded passage keeps it', () => {
@@ -312,7 +313,7 @@ describe('a video\'s time line', () => {
     expect(brackets).toHaveLength(1)
     act(() => { brackets[0].dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })) })
     const items = [...v.host.querySelectorAll('.context-menu-item')]
-    expect(items.map((x) => x.textContent)).toEqual(['Escola', 'Remove Selection'])
+    expect(items.map((x) => x.textContent)).toEqual(['Escola', 'Remove Selection', 'New record…'])
     click(items[1])
     expect(codingsOf('both')).toEqual(['ANA'])
     v.close()

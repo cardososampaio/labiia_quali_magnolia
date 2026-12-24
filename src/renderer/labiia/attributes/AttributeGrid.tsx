@@ -18,6 +18,7 @@ import { GridView } from '../tables/GridView'
 import type { ColumnDef, GridState } from '../tables/columns'
 import { applyGridState, chooseColumns, resolveColumnIds, visibleColumns, type ColumnChoice, type GridCellValue } from '../tables/grid-model'
 import { canEditProject } from '../tabular-import/attributes'
+import { FillDialog, type FillRequest } from '../../components/AI/FillDialog'
 import { AttributeDialog } from './AttributeDialog'
 import { SheetUpdateDialog } from './SheetUpdateDialog'
 import { applyEdits, type CellEdit, type EditAction } from './attribute-grid-actions'
@@ -84,6 +85,7 @@ function AttributeGridWindow() {
   const [pending, setPending] = useState<Pending | null>(null)
   const [properties, setProperties] = useState<{ guid?: string } | null>(null)
   const [updating, setUpdating] = useState(false)
+  const [aiFill, setAiFill] = useState<FillRequest | null>(null)
   const [fillGuid, setFillGuid] = useState('')
   const [fillValue, setFillValue] = useState('')
   const dialog = useRef<HTMLDivElement>(null)
@@ -126,7 +128,7 @@ function AttributeGridWindow() {
   }
 
   // Back to the grid also when a dialog over it closes, or the keyboard is lost.
-  const covered = !!properties || updating
+  const covered = !!properties || updating || !!aiFill
   useEffect(() => {
     if (!covered) dialog.current?.querySelector<HTMLElement>('[role="grid"]')?.focus()
   }, [kind, survey?.guid, covered])
@@ -237,6 +239,12 @@ function AttributeGridWindow() {
     setProperties({ guid: column.id.slice(ATTRIBUTE.length) })
   }
 
+  // The selected rows, or all those in view, and the attributes on show for them.
+  const askFill = (): void => {
+    const rows = viewRows()
+    const chosen = rows.filter((r) => selected.has(r.key))
+    setAiFill({ kind: 'attributes', subjects: (chosen.length ? chosen : rows).map((r) => r.ref), categoryGuids: attributes.map((a) => a.guid) })
+  }
   const exported = () => ({ rows: viewRows(), columns: exportColumns(columns, columnIds), title: tt('exportTitle') })
 
   const onKeyDown = (e: KeyboardEvent): void => {
@@ -297,6 +305,9 @@ function AttributeGridWindow() {
             <ExportTableButton getTable={exported} disabled={subjects.length === 0} />
             <button type="button" className="secondary" disabled={readOnly || subjects.length === 0} onClick={() => setUpdating(true)}>
               {tt('update')}
+            </button>
+            <button type="button" className="secondary" disabled={readOnly || subjects.length === 0 || attributes.length === 0} onClick={askFill}>
+              {t('labiia.ai.fill.open')}
             </button>
           </div>
 
@@ -371,6 +382,7 @@ function AttributeGridWindow() {
           onClose={() => setProperties(null)}
         />
       )}
+      {aiFill && <FillDialog request={aiFill} onClose={(toViewer) => { setAiFill(null); if (toViewer) closeAttributeGrid() }} />}
       {updating && (
         <SheetUpdateDialog
           kind={kind}

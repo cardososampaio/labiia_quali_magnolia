@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback, useEffect, useMemo } from 'react'
+import { useState, useRef, useCallback, useEffect, useMemo, Suspense, lazy } from 'react'
 import type { MapElement as MapElementType, MapConnection as MapConnectionType, FreeTextElement } from './types'
 import { clampPan, computeRoundedPortPosition, computeOutwardNormal, bezPathFromPorts } from './bezier-utils'
 import { cornerRadiusFor } from './MapConnection'
@@ -11,6 +11,30 @@ import { isLetterKey } from '../../../utils/keys'
 import { ManualSelectButton } from '../../ItemPicker/ManualSelectButton'
 import { addsToSelection } from '../../../utils/platform'
 import { dropZone } from '../../../utils/key-activate'
+
+// labiia_quali: relations of the project on the map, and cases and records dropped on it.
+import { useCodeStore } from '../../../stores/code-store'
+import { useLabiiaState } from '../../../labiia/state/store'
+import type { Link } from '../../../labiia/state/model'
+import { drawnConnections, elementsById, endOfElement, linkShown } from '../../../labiia/links/map-links'
+import { LinkLabelMenu } from '../../../labiia/links/LinkLabelMenu'
+import { LINK_DRAG_TYPE, MapRelationsPanel } from '../../../labiia/links/MapRelationsPanel'
+import { recordLabel } from '../../../labiia/links/map-record-card'
+import { familyOf } from '../../../labiia/system-codes'
+
+const ProjectRelations = lazy(() => import('../../../labiia/links/ProjectRelations').then((m) => ({ default: m.ProjectRelations })))
+
+/** labiia_quali: what the Cases and Records panels put on a drag. */
+const CASES_DRAG_TYPE = 'application/x-labiia-cases'
+const RECORDS_DRAG_TYPE = 'application/x-labiia-records'
+
+function dragged(data: DataTransfer, type: string): any {
+  try {
+    return JSON.parse(data.getData(type) || 'null')
+  } catch {
+    return null
+  }
+}
 
 /** A free text's name: its first line, without markdown. */
 function freeTextName(ft: FreeTextElement): string {
@@ -39,6 +63,10 @@ interface Props {
   onCreateConnection: (fromId: string, toId: string) => void
   onToggleArrow: (connId: string, end: 'from' | 'to') => void
   onUpdateConnectionLabel: (connId: string, label: string) => void
+  /** labiia_quali: a connection given or taken off a relation. */
+  onReplaceConnection: (connection: MapConnectionType) => void
+  /** labiia_quali: draw relations of the project, with the boxes they need, around `at`. */
+  onBringLinks: (links: Link[], at: { x: number; y: number }) => void
   onDropElement: (kind: string, data: any, x: number, y: number) => void
   onCreateFreeText: (x: number, y: number) => void
   onUpdateFreeText: (id: string, content: any) => void
@@ -92,6 +120,8 @@ export function MapCanvas({
   onCreateConnection,
   onToggleArrow,
   onUpdateConnectionLabel,
+  onReplaceConnection,
+  onBringLinks,
   onDropElement,
   onCreateFreeText,
   onUpdateFreeText,
@@ -170,6 +200,28 @@ export function MapCanvas({
   }
 
   dragRef.current = drag
+
+  // labiia_quali: a connection with a relation says what the relation says now.
+  const labiia = useLabiiaState((s) => s.data)
+  const drawn = drawnConnections(connections, elements, labiia)
+  const byId = elementsById(elements)
+  const [linkMenu, setLinkMenu] = useState<{ id: string; at: { x: number; y: number } } | null>(null)
+  const [bringOpen, setBringOpen] = useState(false)
+  const [allOpen, setAllOpen] = useState(false)
+  const menuConnection = linkMenu ? drawn.find((c) => c.id === linkMenu.id) : undefined
+  const relatable = (c: MapConnectionType): boolean =>
+    !!linkShown(c, byId, labiia) || (!!endOfElement(byId.get(c.fromId)) && !!endOfElement(byId.get(c.toId)))
+  const openLinkMenu = (id: string, at: { x: number; y: number }): boolean => {
+    const conn = connections.find((c) => c.id === id)
+    if (!conn || !relatable(conn)) return false
+    setLinkMenu({ id, at })
+    return true
+  }
+  /** The middle of what is on screen, in canvas coordinates. */
+  const viewCentre = (): { x: number; y: number } => ({
+    x: ((containerRef.current?.clientWidth ?? 0) / 2 - pan.x) / zoom - 200,
+    y: ((containerRef.current?.clientHeight ?? 0) / 2 - pan.y) / zoom
+  })
 
   // All nodes for pan clamping
   const allNodes = useMemo(() => [
@@ -504,6 +556,25 @@ export function MapCanvas({
   const handleDrop = useCallback(
     (e: React.DragEvent) => {
       e.preventDefault()
+      // labiia_quali: relations, cases and records, which carry their own data.
+      const relation = dragged(e.dataTransfer, LINK_DRAG_TYPE)
+      const cases = dragged(e.dataTransfer, CASES_DRAG_TYPE)
+      const records = dragged(e.dataTransfer, RECORDS_DRAG_TYPE)
+      if (relation || cases || records) {
+        const pos = cpos(e as unknown as React.MouseEvent)
+        const link = relation && useLabiiaState.getState().data.links.find((l) => l.guid === relation.guid)
+        if (link) onBringLinks([link], pos)
+        const codes = useCodeStore.getState()
+        for (const [i, c] of (Array.isArray(cases) ? cases : []).entries()) {
+          if (familyOf(c?.guid, codes.codes) !== 'cases') continue
+          onDropElement('code', { entityGuid: c.guid, label: c.name, codeColor: codes.findCode(c.guid)?.color }, pos.x + i * 18, pos.y + i * 18)
+        }
+        for (const [i, guid] of (Array.isArray(records) ? records : []).entries()) {
+          const label = recordLabel(guid)
+          if (label) onDropElement('record', { entityGuid: guid, label }, pos.x + i * 18, pos.y + i * 18)
+        }
+        return
+      }
       const json = e.dataTransfer.getData('application/json')
       if (!json) return
       try {
@@ -522,7 +593,7 @@ export function MapCanvas({
         }
       } catch {}
     },
-    [cpos, onDropElement]
+    [cpos, onDropElement, onBringLinks]
   )
 
   const handleRecentre = useCallback(() => {
@@ -618,7 +689,7 @@ export function MapCanvas({
   }, [contextMenu])
 
   return (
-    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', position: 'relative' }}>
       {/* Viewer toolbar — matches PDF/image viewers. Connected zoom strip
           on the left, map meta label on the right. */}
       <div className="viewer-toolbar">
@@ -650,6 +721,10 @@ export function MapCanvas({
           spread
           style={{ marginInlineStart: 8 }}
         />
+        {/* labiia_quali: relations of the project. */}
+        <button type="button" aria-expanded={bringOpen} style={{ marginInlineStart: 8 }} onClick={() => setBringOpen(!bringOpen)}>
+          {t('labiia.links.bringButton')}
+        </button>
         <span className="viewer-spacer" />
         <span className="viewer-meta">{t('map.map')}</span>
       </div>
@@ -700,13 +775,13 @@ export function MapCanvas({
           }}
         >
           <g>
-            {connections.map((conn) => (
+            {drawn.map((conn) => (
               <MapConnectionComponent
                 key={`line-${conn.id}`}
                 connection={conn}
                 elements={elements}
                 freeTexts={freeTexts}
-                allConnections={connections}
+                allConnections={drawn}
                 selected={selectedConnectionIds.has(conn.id)}
                 layer="lines"
                 focusState={
@@ -833,13 +908,13 @@ export function MapCanvas({
           }}
         >
           <g style={{ pointerEvents: 'auto' }}>
-            {connections.map((conn) => (
+            {drawn.map((conn) => (
               <MapConnectionComponent
                 key={`overlay-${conn.id}`}
                 connection={conn}
                 elements={elements}
                 freeTexts={freeTexts}
-                allConnections={connections}
+                allConnections={drawn}
                 selected={selectedConnectionIds.has(conn.id)}
                 layer="overlay"
                 focusState={
@@ -858,6 +933,8 @@ export function MapCanvas({
                 onHoverChange={handleConnectionHover}
                 onToggleArrow={onToggleArrow}
                 onUpdateLabel={onUpdateConnectionLabel}
+                onLabelClick={openLinkMenu}
+                fixedArrows={!!linkShown(conn, byId, labiia)}
               />
             ))}
           </g>
@@ -920,6 +997,12 @@ export function MapCanvas({
                     ))}
                   </>
                 )}
+                {/* labiia_quali: the relation of each connection, from the keyboard too. */}
+                {linked.filter(relatable).map((c) => (
+                  <div key={'rel-' + c.id} className="context-menu-item" onClick={() => { openLinkMenu(c.id, contextMenu.screenPos); setContextMenu(null) }}>
+                    {t('labiia.links.relationWith', { name: nameOf(c.fromId === id ? c.toId : c.fromId) })}
+                  </div>
+                ))}
                 {linked.length > 0 && <div className="context-menu-separator" />}
                 {linked.map((c) => (
                   <div key={'off-' + c.id} className="context-menu-item" onClick={() => { deleteOnly({ conn: c.id }); setContextMenu(null) }}>
@@ -937,6 +1020,20 @@ export function MapCanvas({
       )}
 
     </div>
+      {/* labiia_quali: outside the canvas, so that using them never moves or deletes its boxes. */}
+      {bringOpen && (
+        <MapRelationsPanel
+          elements={elements}
+          connections={connections}
+          onBring={(links) => onBringLinks(links, viewCentre())}
+          onShowAll={() => setAllOpen(true)}
+          onClose={() => setBringOpen(false)}
+        />
+      )}
+      {linkMenu && menuConnection && (
+        <LinkLabelMenu key={linkMenu.id} at={linkMenu.at} connection={menuConnection} elements={elements} onChange={onReplaceConnection} onClose={() => setLinkMenu(null)} />
+      )}
+      {allOpen && <Suspense fallback={null}><ProjectRelations onClose={() => setAllOpen(false)} /></Suspense>}
     </div>
   )
 }

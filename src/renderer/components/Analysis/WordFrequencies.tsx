@@ -37,6 +37,7 @@ import {
 import { CaseGroupByButton } from '../../labiia/cases/CaseGroupBy' // labiia_quali
 import { totalOfCaseColumns } from '../../labiia/cases/group-choices' // labiia_quali
 import { useLiveAnalysisData } from './use-live-analysis-data'
+import { useMaskedExport } from '../../labiia/redaction/analysis' // labiia_quali
 import { EditableTitleSuffix } from '../EditableTitleSuffix'
 import { renameSavedAnalysis } from '../../utils/rename-saved-analysis'
 import { useThemeSvgColors, SVG_FONT_FAMILY } from '../../utils/use-theme-svg-colors'
@@ -385,6 +386,8 @@ export function WordFrequencies({ data: propData, savedConfig, inTab }: Props) {
     if (!chartRef.current) return
     window.api.exportSvg(chartRef.current.outerHTML, `word-frequencies-${vizMode}.svg`).catch(reportExportFailure)
   }, [vizMode])
+  const exportCsvMasked = useMaskedExport(handleExportCsv) // labiia_quali
+  const exportChartMasked = useMaskedExport(handleExportChart) // labiia_quali
 
   // Search for a word: in a series' documents and passages when given,
   // otherwise across everything the tool counted.
@@ -676,7 +679,7 @@ export function WordFrequencies({ data: propData, savedConfig, inTab }: Props) {
               <span style={{ fontSize: 'var(--font-size-lg)', fontWeight: 600, color: 'var(--text-secondary)' }}>
                 {t('analysis.results')} <span style={{ fontSize: 11, fontWeight: 400, color: 'var(--text-muted)' }}>{t('words.wordsCount', { count: wordFreqs.length })}</span>
               </span>
-              <button className="secondary" style={{ fontSize: 10, padding: '3px 8px' }} onClick={handleExportCsv}>{t('analysis.exportCsv')}</button>
+              <button className="secondary" style={{ fontSize: 10, padding: '3px 8px' }} onClick={exportCsvMasked}>{t('analysis.exportCsv')}</button>
             </div>
             {totalOver && <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 6 }}>{t('labiia.cases.groupBy.totalHint')}</div>}
             <div style={{ maxHeight: 350, overflowY: 'auto' }}>
@@ -717,7 +720,7 @@ export function WordFrequencies({ data: propData, savedConfig, inTab }: Props) {
                     style={{ width: 50, marginInlineStart: 4 }}
                   />
                 </label>
-                <button className="secondary" style={{ fontSize: 10, padding: '3px 8px' }} onClick={handleExportChart}>{t('analysis.exportSvg')}</button>
+                <button className="secondary" style={{ fontSize: 10, padding: '3px 8px' }} onClick={exportChartMasked}>{t('analysis.exportSvg')}</button>
               </div>
             </div>
 

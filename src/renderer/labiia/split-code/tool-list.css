@@ -1,0 +1,119 @@
+/* The windows of the tools of a code that go through its passages one by one:
+   dividing it and repeating its coding. Colours are the theme's. */
+.modal.labiia-tool {
+  width: min(1200px, 96vw);
+  max-width: 96vw;
+  height: 90vh;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: hidden;
+  font-size: var(--font-size-sm);
+}
+.modal.labiia-tool h2 { margin: 0; }
+.labiia-tool p { margin: 0; }
+.labiia-tool-note { color: var(--text-muted); }
+.labiia-tool-problem { color: var(--menu-fg-danger, #b42318); }
+.labiia-tool-options { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
+.labiia-tool-options label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.labiia-tool-options input[type='number'] { width: 56px; }
+.labiia-tool-status { margin-inline-start: auto; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.labiia-tool button.labiia-tool-small { font-size: 11px; padding: 2px 8px; }
+
+.labiia-tool-body { flex: 1; min-height: 120px; display: flex; gap: 8px; }
+.labiia-tool-list {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: var(--bg-panel);
+  user-select: none;
+}
+.labiia-tool-list:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.labiia-tool-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: stretch;
+  min-width: max-content;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color);
+  font-weight: 600;
+}
+.labiia-tool-rows { position: relative; min-width: 100%; }
+.labiia-tool-row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: stretch;
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--border-color);
+  cursor: default;
+}
+.labiia-tool-row.current { background: color-mix(in srgb, var(--accent) 12%, var(--bg-panel)); }
+.labiia-tool-box {
+  flex: 0 0 var(--labiia-box, 76px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  border-inline-end: 1px solid var(--border-color);
+}
+.labiia-tool-head .labiia-tool-box { flex-direction: column; padding: 2px 4px; box-sizing: border-box; }
+.labiia-tool-row.current .labiia-tool-box.focus { box-shadow: inset 0 0 0 2px var(--accent); }
+.labiia-tool-cut { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.labiia-tool-passage {
+  flex: 1;
+  min-width: 260px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+  padding: 0 8px;
+  color: var(--text-primary);
+}
+.labiia-tool-passage > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.labiia-tool-meta { font-size: 11px; color: var(--text-muted); }
+.labiia-tool-empty { padding: 20px; text-align: center; color: var(--text-muted); }
+
+.labiia-tool-context {
+  flex: 0 0 300px;
+  overflow: auto;
+  padding: 8px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: var(--bg-panel);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--text-muted);
+}
+.labiia-tool-context mark { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--text-primary); }
+.labiia-tool-context h3 { margin: 0 0 6px; font-size: var(--font-size-sm); color: var(--text-primary); }
+.labiia-tool .modal-actions { margin-top: 0; align-items: center; }
+.labiia-tool .modal-actions .labiia-tool-note { margin-inline-end: auto; }
+
+@media (max-width: 900px) {
+  .labiia-tool-context { display: none; }
+}
+
+/* Dividing a code */
+.labiia-split-columns { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; max-height: 112px; overflow: auto; }
+.labiia-split-column {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+}
+.labiia-split-column b { min-width: 14px; text-align: center; color: var(--text-muted); }
+.labiia-split-column input[type='color'] { width: 22px; height: 22px; padding: 0; border: none; background: transparent; }
+.labiia-split-column input[type='text'] { width: 150px; }
+.labiia-split-rest { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; border: none; padding: 0; margin: 0; }
+.labiia-split-rest legend { float: inline-start; margin-inline-end: 10px; font-weight: 600; padding: 0; }
+.labiia-split-rest label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.labiia-split-why { width: 100%; box-sizing: border-box; }

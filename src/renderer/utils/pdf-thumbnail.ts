@@ -137,7 +137,9 @@ export async function renderPdfRegionThumbnail(opts: ThumbnailOptions): Promise<
  * same cached PDFDocumentProxy as the region thumbnailer.
  */
 export async function renderPdfPagesToImages(
-  opts: { filePath?: string; pdfBase64?: string; docKey?: string; scale?: number }
+  opts: { filePath?: string; pdfBase64?: string; docKey?: string; scale?: number
+    /** labiia_quali: paints over each page once drawn (see labiia/redaction). */
+    over?: (doc: any, page: any, scale: number, ctx: CanvasRenderingContext2D) => Promise<void> }
 ): Promise<string[]> {
   const scale = opts.scale ?? 2
   const doc = await loadPdfDoc(opts as ThumbnailOptions)
@@ -153,7 +155,8 @@ export async function renderPdfPagesToImages(
     // White backing so transparent PDFs don't render black in the PNG.
     ctx.fillStyle = '#fff'
     ctx.fillRect(0, 0, canvas.width, canvas.height)
-    await page.render({ canvasContext: ctx, viewport }).promise
+    await page.render({ canvasContext: ctx, viewport, ...(opts.over ? { annotationMode: 0 } : {}) }).promise
+    await opts.over?.(doc, page, scale, ctx) // labiia_quali
     out.push(canvas.toDataURL('image/png'))
   }
   return out

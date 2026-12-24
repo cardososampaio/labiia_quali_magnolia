@@ -7,6 +7,10 @@ import type { StateDiffItem, StatePart } from './state-diff'
 
 const PARTS: Record<OwnSection, StatePart[]> = { cases: ['cases'], records: ['recordTypes', 'records'], links: ['links'] }
 
+/** A case is a person; a record type is not. */
+const sameName = (part: StatePart, apart: boolean): string =>
+  part === 'cases' ? (apart ? 'labiia.merge.apart' : 'labiia.merge.joined') : (apart ? 'labiia.merge.apartType' : 'labiia.merge.joinedType')
+
 export type OwnSection = 'cases' | 'records' | 'links'
 export const OWN_SECTIONS: OwnSection[] = ['cases', 'records', 'links']
 
@@ -19,8 +23,8 @@ export function ownSection(diff: MergeDiff, id: OwnSection): MergeDiff {
   return diff.labiia ? { ...diff, labiia: { ...diff.labiia, items: diff.labiia.items.filter((i) => PARTS[id].includes(i.part)) } } : diff
 }
 
-/** What the item is. A case of theirs named like one here says that the two
- *  will become one, which the researcher can refuse. */
+/** What the item is. A case or record type of theirs named like one here says
+ *  that the two will become one, which the researcher can refuse. */
 export function StateItemLabel({ item }: { item: StateDiffItem }): JSX.Element {
   const { t } = useTranslation()
   const apart = useMergeReviewStore((s) => s.casesApart.has(item.guid))
@@ -32,7 +36,7 @@ export function StateItemLabel({ item }: { item: StateDiffItem }): JSX.Element {
       {item.name}
       {same && (
         <>
-          <span style={{ color: 'var(--text-secondary)' }}>({t(apart ? 'labiia.merge.apart' : 'labiia.merge.joined', { name: same.name })})</span>
+          <span style={{ color: 'var(--text-secondary)' }}>({t(sameName(item.part, apart), { name: same.name })})</span>
           <button type="button" className="secondary" style={{ padding: '1px 8px', fontSize: 11.5 }} onClick={() => toggleApart(item.guid)}>
             {t(apart ? 'labiia.merge.join' : 'labiia.merge.keepApart')}
           </button>

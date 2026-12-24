@@ -310,6 +310,58 @@ Moderator: Thank you all for the conversation.`,
   }
 }
 
+/** What the walk makes up for the screens of the code tools and of the
+ *  records, in each language. `split` names two subcodes of the code with the
+ *  money and work passages; `relations` are comments and a type of the
+ *  researcher's own; `rows` are the records about each interview, in order,
+ *  one value for each field (null: not stated; '': left empty). `team` has the
+ *  second coder, the words looked up in the similar terms, the label of the
+ *  restore point and the terms to mask, all found in the interviews. */
+const TOOLS = {
+  pt: {
+    team: { coder: 'Marina', about: 'Segunda codificadora da equipe.', similar: 'turma, trabalho', restoreLabel: 'Antes de revisar os códigos',
+      masked: [['biblioteca', '[lugar]'], ['centro acadêmico', '[entidade]'], ['laboratório', '[lugar]']] },
+    split: { names: ['Jornada de trabalho', 'Bolsa e renda'], why: 'Falta de tempo e falta de dinheiro pedem respostas diferentes.' },
+    relations: { comment: 'Quem aumentou as horas de trabalho conta que a leitura ficou para a noite.', custom: 'dificulta' },
+    record: { type: 'Dificuldade relatada', description: 'Uma ficha para cada dificuldade que alguém conta.',
+      fields: ['O que acontece', 'Área', 'Desde quando', 'O que fez'], options: ['Trabalho', 'Dinheiro', 'Transporte'],
+      rows: [
+        ['Trabalha duas noites por semana, além das aulas.', 'Trabalho', null, 'Divide as leituras com o grupo de estudos.'],
+        ['Precisou passar para meio período por causa do emprego.', 'Trabalho', 'Este ano', 'Reorganizou as disciplinas.'],
+        ['O estágio não é remunerado e o dinheiro é curto.', 'Dinheiro', 'Começo do estágio', ''],
+        ['A bolsa paga o transporte, mas às vezes atrasa.', 'Transporte', '', null]
+      ] }
+  },
+  es: {
+    team: { coder: 'Marina', about: 'Segunda codificadora del equipo.', similar: 'grupo, trabajo', restoreLabel: 'Antes de revisar los códigos',
+      masked: [['biblioteca', '[lugar]'], ['centro de estudiantes', '[entidad]'], ['laboratorio', '[lugar]']] },
+    split: { names: ['Jornada laboral', 'Beca e ingresos'], why: 'La falta de tiempo y la falta de dinero piden respuestas distintas.' },
+    relations: { comment: 'Quien aumentó sus horas de trabajo cuenta que la lectura quedó para la noche.', custom: 'dificulta' },
+    record: { type: 'Dificultad relatada', description: 'Una ficha por cada dificultad que alguien cuenta.',
+      fields: ['Qué pasa', 'Área', 'Desde cuándo', 'Qué hizo'], options: ['Trabajo', 'Dinero', 'Transporte'],
+      rows: [
+        ['Trabaja dos noches por semana, además de las clases.', 'Trabajo', null, 'Reparte las lecturas con su grupo de estudio.'],
+        ['Tuvo que pasar a medio tiempo por el empleo.', 'Trabajo', 'Este año', 'Reorganizó sus materias.'],
+        ['Las prácticas no son pagadas y el dinero no alcanza.', 'Dinero', 'Inicio de las prácticas', ''],
+        ['La beca paga el transporte, pero a veces se atrasa.', 'Transporte', '', null]
+      ] }
+  },
+  en: {
+    team: { coder: 'Marina', about: 'Second coder of the team.', similar: 'class, work', restoreLabel: 'Before revising the codes',
+      masked: [['library', '[place]'], ['student union', '[organisation]'], ['lab', '[place]']] },
+    split: { names: ['Working hours', 'Grants and income'], why: 'Lack of time and lack of money call for different answers.' },
+    relations: { comment: 'Those who took on more work say the reading was left for the night.', custom: 'gets in the way of' },
+    record: { type: 'Reported difficulty', description: 'One record for each difficulty someone describes.',
+      fields: ['What happens', 'Area', 'Since when', 'What they did'], options: ['Work', 'Money', 'Transportation'],
+      rows: [
+        ['Works two nights a week on top of classes.', 'Work', null, 'Splits the readings with a study group.'],
+        ['Had to switch to part-time because of a job.', 'Work', 'This year', 'Rearranged their courses.'],
+        ['The internship is unpaid and money is short.', 'Money', 'Start of the internship', ''],
+        ['The grant pays for transportation, but is sometimes late.', 'Transportation', '', null]
+      ] }
+  }
+}
+
 const CONTENTS = { pt: portuguese, es: spanish, en: english }
 
 /** The project in one of the manual's languages, and the names in it the
@@ -336,7 +388,7 @@ const project = { name: words.project, origin: 'labiia_quali', description: word
 
 return {
   data: { project, sourceContents: Object.fromEntries(sources.map((s) => [s.guid, s.text])) },
-  names: { project: words.project, user: words.user, firstInterview: names[0], firstCode: CODES[0].children[0].name, search: words.search, group: GROUPS[language] }
+  names: { project: words.project, user: words.user, firstInterview: names[0], firstCode: CODES[0].children[0].name, search: words.search, group: GROUPS[language], tools: TOOLS[language] }
 }
 }
 

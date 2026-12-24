@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Equipe e processo — Manual do labiia_quali</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+  <nav class="lateral" aria-label="Páginas do manual">
+    <div class="marca">
+      <strong>labiia_quali — Manual</strong>
+      <span>Versão 0.5.1 · Windows e Mac</span>
+    </div>
+    <ul>
+      <li><a href="index.html">Início</a></li>
+      <li><a href="instalacao.html">Instalação e R</a></li>
+      <li><a href="interface.html">Conhecendo a tela</a></li>
+      <li><a href="projetos.html">Projetos</a></li>
+      <li><a href="fontes.html">Documentos e fontes</a></li>
+      <li><a href="codificacao.html">Codificação</a></li>
+      <li><a href="casos.html">Casos e falantes</a></li>
+      <li><a href="fichas.html">Fichas</a></li>
+      <li><a href="livro-de-codigos.html">Livro de códigos</a></li>
+      <li><a href="analises.html">Consultas, análises e relatórios</a></li>
+      <li><a href="analises-lexicas.html">Análises léxicas</a></li>
+      <li><a href="analises-ia.html">Análises com IA</a></li>
+      <li><a href="equipe.html" class="atual" aria-current="page">Equipe e processo</a></li>
+      <li><a href="protecao.html">Proteção de dados e transparência</a></li>
+      <li><a href="problemas.html">Problemas comuns</a></li>
+      <li><a href="glossario.html">Glossário</a></li>
+      <li><a href="sobre.html">Sobre e créditos</a></li>
+    </ul>
+  </nav>
+
+  <main class="conteudo">
+    <div class="artigo">
+
+      <h1>Equipe e processo</h1>
+      <p class="lead">Como dividir a codificação entre várias pessoas, conferir se todas aplicam os códigos do mesmo jeito, decidir o que saiu diferente e deixar registrado o caminho da análise.</p>
+
+      <h2 id="copias">Trabalhar em cópias do projeto</h2>
+      <p>Cada pessoa trabalha na sua cópia do projeto (<strong>Salvar como…</strong>) e informa o próprio nome em <strong>Preferências</strong>. O nome acompanha cada codificação. Depois, as cópias podem ser comparadas, para medir a concordância, e mescladas, para juntar o trabalho. Sobre abrir um mesmo arquivo em pasta compartilhada, veja <a href="projetos.html#equipe">Trabalho em equipe</a>.</p>
+      <p><a href="projetos.html#mesclar">Mesclar projetos</a> também compara <a href="casos.html">casos</a>, <a href="fichas.html">fichas</a> e <a href="codificacao.html#relacoes">relações</a>. Um caso com o mesmo nome dos dois lados é tratado como a mesma pessoa, e um tipo de ficha com o mesmo nome, como o mesmo tipo. Se não for o caso, marque <strong>Manter separados</strong>. Numa ficha preenchida de um jeito diferente em cada cópia, você vê os dois valores (<strong>Neste projeto</strong> e <strong>Na outra cópia</strong>) e escolhe.</p>
+
+      <h2 id="conferir">Conferir a concordância</h2>
+      <p>A ferramenta <strong>Concordância entre codificadores</strong>, na aba Análises, compara o projeto aberto com os arquivos dos colegas. Como montar a comparação e o que cada número quer dizer estão em <a href="analises.html#concordancia">Consultas, análises e relatórios</a>. O resultado tem duas abas: <strong>Códigos</strong> e <strong>Atributos</strong>.</p>
+
+      <h2 id="resolver">Resolver divergências</h2>
+      <p>Medir a concordância mostra onde a equipe diverge. O botão <strong>Resolver divergências</strong>, no resultado, serve para decidir, trecho a trecho, o que fica codificado no projeto aberto. Ele aparece nos resultados calculados a partir dos projetos, e não nos números guardados de uma análise salva cujos arquivos não puderam ser abertos.</p>
+      <figure class="tela">
+        <img src="imagens/resolver-divergencias.png" alt="Janela de resolver divergências, com uma linha por trecho, a codificação de cada pessoa e a coluna de decisão." loading="lazy">
+        <figcaption>Cada linha é um trecho em que as codificações não coincidem.</figcaption>
+      </figure>
+      <ol class="passos">
+        <li>
+          <strong>Leia a linha</strong>
+          <p>A tabela traz o documento, o código, o trecho, uma coluna para cada pessoa, o que está <strong>Neste projeto</strong>, a <strong>Decisão</strong>, a <strong>Justificativa</strong> e a <strong>Situação</strong>. Selecione uma linha para ver o trecho de cada pessoa no texto.</p>
+        </li>
+        <li>
+          <strong>Decida</strong>
+          <p>Escolha <strong>Como</strong> uma das pessoas, <strong>Remover o código</strong> e, em textos, também <strong>Juntar os trechos (união)</strong>, <strong>Só a parte em comum (interseção)</strong> ou <strong>Limites ajustados</strong>, movendo <strong>Início</strong> e <strong>Fim</strong> palavra por palavra. Em imagens e gravações, dá para ficar com o trecho de uma pessoa ou remover o código. Para decidir várias linhas de uma vez, selecione-as, escolha a decisão e clique em <strong>Definir</strong>; a justificativa é aplicada do mesmo jeito.</p>
+        </li>
+        <li>
+          <strong>Grave no projeto</strong>
+          <p>Nada muda até você clicar em <strong>Gravar no projeto</strong>. Em cada trecho decidido, as codificações daquele código são substituídas pela decisão. Um <kbd>Ctrl</kbd> + <kbd>Z</kbd> desfaz tudo o que foi gravado.</p>
+        </li>
+      </ol>
+      <ul>
+        <li>Um código que não existe no seu projeto é criado se você marcar <strong>Criar os códigos que faltam</strong>.</li>
+        <li>Só dá para gravar quando o documento está no projeto aberto e tem o mesmo texto. A coluna <strong>Situação</strong> diz o que impede.</li>
+        <li>Cada decisão fica no <a href="#historico">histórico</a>, com a justificativa. Antes de gravar mais de uma decisão, o programa cria um <a href="#pontos-de-restauracao">ponto de restauração</a>.</li>
+        <li>Os trechos aparecem como cada pessoa os marcou. Ao fechar com decisões ainda não gravadas, o programa pergunta se pode descartá-las.</li>
+      </ul>
+
+      <h2 id="concordancia-atributos">Concordância sobre os atributos</h2>
+      <p>A aba <strong>Atributos</strong> mostra se as pessoas deram o mesmo valor a cada item: documento, respondente ou <a href="casos.html">caso</a>. Entram só os atributos que aceitam um valor por item. Para cada um, aparecem quantos itens foram <strong>Comparados</strong>, quantos estão <strong>Incompletos</strong>, a porcentagem de concordância, o kappa de cada par e, com três ou mais pessoas, o alfa. Um traço quer dizer que o índice não pode ser calculado com aqueles dados. Embaixo, a lista <strong>Divergências</strong> diz item a item o que cada pessoa marcou, e tudo pode ser exportado.</p>
+      <ul>
+        <li>Uma célula vazia fica fora dos índices. <strong>Não informado</strong> e <strong>Não se aplica</strong> contam como respostas.</li>
+        <li>Pelo menos duas das cópias comparadas precisam ter atributos. Quem não tem fica de fora dessa aba.</li>
+        <li>Quando uma pessoa participa só de alguns documentos, os casos ficam fora da comparação, e o programa avisa.</li>
+      </ul>
+
+      <h2 id="ia-codificadora">A IA como mais um codificador</h2>
+      <p>Uma <a href="analises-ia.html#conteudo">análise de conteúdo</a> concluída com o livro de códigos do projeto aparece na concordância como mais um codificador, com o nome <strong>IA:</strong> seguido da pergunta da análise. Embaixo do nome vêm o modelo, o número de unidades e a data. Clique em <strong>Adicionar</strong>.</p>
+      <ul>
+        <li>A comparação é por unidade (o parágrafo ou a resposta que a IA classificou). A codificação das pessoas conta se marcar qualquer parte da unidade.</li>
+        <li>Só entram os documentos que a IA classificou. Unidades cujo texto mudou depois, ou sem classificação, ficam de fora, e o programa diz quantas.</li>
+        <li>Vale o que a IA respondeu, e não o que você aprovou no Visualizador.</li>
+        <li>Se a IA recebeu exemplos já codificados, o resultado tende a ser otimista, e o programa avisa. O mesmo aviso aparece quando ela leu o texto anonimizado ou com trechos ocultados.</li>
+        <li>A análise precisa estar neste computador.</li>
+      </ul>
+      <div class="cuidado">
+        <strong>Concordar com a IA não valida o código</strong>
+        <p>Um índice alto diz que a IA marcou parecido com a equipe nesses documentos. Ele não diz que as categorias são boas nem que a IA acertaria em outro material. Leia as divergências.</p>
+      </div>
+
+      <h2 id="historico">Histórico em linha do tempo</h2>
+      <p>O <strong>Histórico</strong> reúne as mudanças nos códigos e as demais operações do projeto, com quem fez e quando. Abra pela aba Análises, grupo Relatórios, botão <span class="botao-ui f-analises">Histórico</span>. A primeira aba é a <strong>Linha do tempo</strong>.</p>
+      <figure class="tela">
+        <img src="imagens/historico-linha-do-tempo.png" alt="Histórico aberto na linha do tempo, com as operações agrupadas por dia e um campo de justificativa em cada linha." loading="lazy">
+        <figcaption>A linha do tempo, com um campo <strong>Justificativa</strong> em cada linha.</figcaption>
+      </figure>
+      <p>Além das mudanças nos códigos, entram: documentos excluídos, atributos, casos, fichas, relações, codificação em lote, edição de texto, importações, exportações, reconciliações, pontos de restauração, aprovações de propostas da IA e marcações de conteúdo sensível. As linhas guardam nomes e contagens, nunca o texto dos documentos.</p>
+      <ul>
+        <li><strong>Justificar:</strong> escreva no campo <strong>Justificativa</strong> de qualquer linha, a qualquer momento. O texto é guardado quando você sai do campo.</li>
+        <li><strong>Filtrar:</strong> por nome, pessoa ou justificativa; por assunto (<strong>Sobre o quê</strong>); por pessoa; e por período.</li>
+        <li><strong>Exportar:</strong> a tabela sai em CSV, Excel ou Word, do jeito que está filtrada. Só a parte dos códigos sai também como <strong>Só os códigos (CSV)</strong> ou <strong>Relatório dos códigos (Markdown)</strong>. Veja <a href="codificacao.html#historico-dos-codigos">Histórico dos códigos</a>.</li>
+      </ul>
+      <p>Nada é apagado: desfazer acrescenta uma linha nova. A caixa <strong>Registrar o histórico dos códigos neste projeto</strong> pausa só o registro dos códigos. O histórico é gravado no arquivo do projeto pelo labiia_quali; outros programas não o mantêm.</p>
+
+      <h2 id="pontos-de-restauracao">Pontos de restauração</h2>
+      <p>Um ponto de restauração é uma cópia do projeto inteiro como ele está agora. Restaurar leva o projeto de volta a essa cópia. Abra pelo menu <strong>Iniciar &gt; Pontos de restauração</strong> ou pela segunda aba do Histórico.</p>
+      <figure class="tela">
+        <img src="imagens/pontos-de-restauracao.png" alt="Lista de pontos de restauração, com a data, o rótulo, o tipo e o tamanho de cada um." loading="lazy">
+        <figcaption>Os pontos criados por você e os que o programa criou sozinho.</figcaption>
+      </figure>
+      <ul>
+        <li><strong>Criar:</strong> escreva um rótulo, se quiser, e clique em <strong>Criar ponto</strong>. O projeto precisa estar salvo num arquivo, e criar o ponto também o salva.</li>
+        <li><strong>Pontos automáticos:</strong> antes de mudar muitas coisas de uma vez (excluir documentos, códigos, atributos ou casos; mesclar; atualizar por planilha; dividir um código; resolver divergências; aprovar todas as propostas da IA; codificar tudo; editar um texto de um jeito que apaga trechos codificados), o programa cria um ponto. No máximo um a cada dez minutos, e ficam os cinco últimos. Os que você cria, só você apaga.</li>
+        <li><strong>Restaurar:</strong> documentos, códigos e todo o resto voltam a ser como eram. O histórico do que foi feito depois é mantido, e antes é criado um ponto com o projeto como está agora. O <strong>Desfazer</strong> não reverte uma restauração: use esse ponto.</li>
+        <li><strong>Onde ficam:</strong> numa pasta ao lado do projeto, com o nome dele seguido de <code>.restauracao</code>. Se o antivírus ou o Windows não deixarem gravar ali, o programa usa a própria pasta de dados e avisa. O botão <strong>Abrir a pasta</strong> mostra onde estão.</li>
+      </ul>
+      <div class="cuidado">
+        <strong>As cópias têm tudo</strong>
+        <p>Um ponto de restauração contém todo o material da pesquisa, sem mascaramento. Ao enviar ou apagar um projeto, lembre-se da pasta <code>.restauracao</code>.</p>
+      </div>
+
+      <h2 id="codigos-novos">Códigos novos por documento</h2>
+      <p>Para acompanhar quando os códigos foram aparecendo ao longo da codificação, use <a href="analises.html#codigos-novos">Códigos novos por documento</a>, na aba Análises. O gráfico descreve a ordem do trabalho. Ele não prova saturação.</p>
+
+      <nav class="navegacao-rodape" aria-label="Navegação entre páginas">
+        <a href="analises-ia.html" rel="prev">
+          <small>Anterior</small>
+          <span>Análises com IA</span>
+        </a>
+        <a href="protecao.html" rel="next">
+          <small>Próxima</small>
+          <span>Proteção de dados e transparência</span>
+        </a>
+      </nav>
+
+    </div>
+  </main>
+
+</body>
+</html>

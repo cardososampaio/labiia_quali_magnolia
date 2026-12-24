@@ -24,15 +24,21 @@ import {
   faCircleNodes,
   SURVEY_RESPONDENT_ICON,
   SURVEY_QUESTION_ICON,
-  SURVEY_ICON
+  SURVEY_ICON,
+  faClipboardList // labiia_quali
 } from '../../Icon'
 import { useRef, useEffect } from 'react'
 import type { IconComponent } from '../../Icon'
 import { useTranslation } from 'react-i18next'
 import { t } from '../../../i18n'
+// labiia_quali: records as boxes, and cases with their own icon.
+import { useCodeStore } from '../../../stores/code-store'
+import { familyOf } from '../../../labiia/system-codes'
+import { useLabiiaState } from '../../../labiia/state/store'
+import { recordCard } from '../../../labiia/links/map-record-card'
 
 /** An element's kind badge (map.kind.<kind>), e.g. DOC, CODE. */
-export const kindBadge = (kind: MapElementKind): string => t(`map.kind.${kind}`)
+export const kindBadge = (kind: MapElementKind): string => t(kind === 'record' ? 'labiia.links.map.recordBadge' : `map.kind.${kind}`)
 
 const KIND_ICONS: Record<MapElementKind, IconComponent | null> = {
   document: faFile,
@@ -51,7 +57,8 @@ const KIND_ICONS: Record<MapElementKind, IconComponent | null> = {
   // only read for the tiny header kind-glyph next to the kind label.
   // Use the SURVEY_ICON there so the card visibly ties back to its
   // parent survey source.
-  'survey-cell': SURVEY_ICON
+  'survey-cell': SURVEY_ICON,
+  record: faClipboardList // labiia_quali
 }
 
 function getElementColor(element: MapElementType): string {
@@ -128,8 +135,12 @@ export function MapElement({ element, selected, onHeaderMouseDown, onBodyMouseDo
   const { t } = useTranslation()
   const divRef = useRef<HTMLDivElement>(null)
   const pdfFilePaths = useContext(PdfFilePathsContext)
-  const color = getElementColor(element)
-  const icon = getElementIcon(element)
+  // labiia_quali: a record's card and a case's icon follow the project.
+  const data = useLabiiaState((s) => (element.kind === 'record' ? s.data : null))
+  const isCase = useCodeStore((s) => element.kind === 'code' && !!element.entityGuid && familyOf(element.entityGuid, s.codes) === 'cases')
+  const record = data && element.entityGuid ? recordCard(element.entityGuid, data) : null
+  const color = record?.color ?? getElementColor(element)
+  const icon = isCase ? SURVEY_RESPONDENT_ICON : getElementIcon(element)
   const isChip = CHIP_KINDS.has(element.kind)
   const isMemo = element.kind === 'memo'
   const isQuote = element.kind === 'quote'
@@ -245,7 +256,7 @@ export function MapElement({ element, selected, onHeaderMouseDown, onBodyMouseDo
           {icon ? (
             <Icon
               icon={icon}
-              style={{ fontSize: 11, color }}
+              style={{ fontSize: 11, color: isCase ? codeDotBg : color }} // labiia_quali
             />
           ) : (
             <span
@@ -289,7 +300,7 @@ export function MapElement({ element, selected, onHeaderMouseDown, onBodyMouseDo
   // snippet area draws a connection wire.
   const title = isMemo
     ? element.label || t('map.untitledMemo')
-    : element.label /* source name for quote/result */
+    : record?.type ?? element.label /* source name for quote/result */
 
   return (
     <div
@@ -408,6 +419,19 @@ export function MapElement({ element, selected, onHeaderMouseDown, onBodyMouseDo
           >
             {element.snippet ? stripFormatting(element.snippet, 'markdown') : ''}
           </div>
+        ) : element.kind === 'record' ? ( // labiia_quali
+          record ? (
+            <>
+              {record.about && <div style={{ fontStyle: 'italic', color: 'var(--text-muted, #8e8e93)', marginBottom: 2 }}>{record.about}</div>}
+              {record.lines.map((line, i) => (
+                <div key={i} style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={`${line.name}: ${line.value}`}>
+                  <span style={{ color: 'var(--text-muted, #8e8e93)' }}>{line.name}: </span>{line.value}
+                </div>
+              ))}
+            </>
+          ) : (
+            <div style={{ color: 'var(--text-muted, #8e8e93)' }}>{t('labiia.links.map.recordGone')}</div>
+          )
         ) : isSurveyCell ? (
           <>
             {/* Question text — italic, muted, sits above the answer

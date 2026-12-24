@@ -122,3 +122,78 @@ export function wordForms(language: Language, word: string, dictionaryDir: strin
   }
   return { language, word: wanted, found: true, forms: [...forms].sort((a, b) => a.localeCompare(b, language)) }
 }
+
+/** The lemmas the dictionary and the irregular forms give a word. */
+export function lemmasOf(language: Language, word: string, dictionaryDir: string): string[] {
+  const out = new Set<string>()
+  const start = `\n${word}\t`
+  const text = dictionary(dictionaryDir, language)
+  for (let at = text.indexOf(start); at !== -1; at = text.indexOf(start, at + 1)) {
+    const end = text.indexOf('\n', at + 1)
+    const [, lemmas] = text.slice(at + 1, end === -1 ? undefined : end).split('\t')
+    for (const l of (lemmas || word).split('|')) out.add(l)
+  }
+  for (const [lemma, forms] of IRREGULAR_FORMS[language]) if (forms.includes(word)) out.add(lemma)
+  return [...out]
+}
+
+/** The class of a sense (noun, verb, adjective, adverb) and the dictionary's. */
+export type WordClass = 'n' | 'v' | 'a' | 'r'
+const DICTIONARY_CLASS: Record<WordClass, RegExp> = { n: /^nom/, v: /^(ver|aux)/, a: /^adj/, r: /^adv/ }
+
+/**
+ * The inflections of many words at once, each word being a lemma of the given
+ * classes, in one pass over the dictionary. Narrower than `wordForms` on
+ * purpose: a noun or an adjective doesn't bring the verb it may also be a form
+ * of. A word the dictionary only knows as a form of another lemma ("cansado",
+ * of "cansar") gets its gender and number.
+ */
+export function formsOfLemmas(language: Language, words: Map<string, Set<WordClass>>, dictionaryDir: string): Map<string, string[]> {
+  const same = new Map<string, Set<string>>()
+  const other = new Map<string, Set<string>>()
+  const variants = new Map<string, string>() // candidate form -> word
+  for (const word of words.keys()) {
+    if (/\s/.test(word)) continue
+    const candidates = word.endsWith('o') ? ['a', 'os', 'as'].map((e) => word.slice(0, -1) + e) : [word + 's', word + 'es']
+    for (const c of candidates) variants.set(c, word)
+  }
+  const present = new Set<string>()
+  const loose = new Set<string>()
+  const add = (map: Map<string, Set<string>>, key: string, value: string): void => {
+    let set = map.get(key)
+    if (!set) map.set(key, (set = new Set()))
+    set.add(value)
+  }
+  for (const e of entries(dictionary(dictionaryDir, language))) {
+    if (e.gram === UNLEMMATISED) loose.add(e.form)
+    if (variants.has(e.form)) present.add(e.form)
+    for (const lemma of e.lemmas) {
+      const classes = words.get(lemma)
+      if (!classes) continue
+      // The English dictionary's classes are unreliable ("tired" is a noun).
+      const fits = language === 'en' || [...classes].some((c) => DICTIONARY_CLASS[c].test(e.gram))
+      add(fits ? same : other, lemma, e.form)
+    }
+  }
+
+  const out = new Map<string, string[]>()
+  for (const [word, classes] of words) {
+    const forms = new Set<string>([word])
+    const found = same.get(word) ?? other.get(word)
+    if (found) for (const f of found) forms.add(f)
+    if (language === 'en') {
+      if ((classes.has('n') || classes.has('v')) && !/\s/.test(word)) {
+        const { plain, doubled } = englishRegular(word)
+        const twice = doubled.filter((f) => loose.has(f))
+        const single = twice.length ? plain.filter((f) => !/(ed|ing)$/.test(f)) : plain
+        for (const f of [...twice, ...single]) if (loose.has(f)) forms.add(f)
+      }
+    } else if (!found && (classes.has('a') || classes.has('n'))) {
+      for (const [candidate, of] of variants) if (of === word && present.has(candidate)) forms.add(candidate)
+    }
+    // Irregular verbs and plurals.
+    if (classes.has('v') || (language === 'en' && classes.has('n'))) for (const f of IRREGULAR_FORMS[language].get(word) ?? []) forms.add(f)
+    out.set(word, [...forms])
+  }
+  return out
+}

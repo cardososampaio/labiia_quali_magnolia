@@ -369,6 +369,8 @@
         </table>
       </div>
 
+      <p>The right-click menu of a code also gives you <a href="#memo-do-codigo">New code memo</a>, <a href="#relacoes">Relations…</a>, <a href="#dividir">Split into subcodes…</a>, and <a href="#repetir">Repeat coding…</a>.</p>
+
       <h3>Merging two codes</h3>
       <p>Merging moves all the codings of one code to another. Use it when, for example, you have created both <em>Pay</em> and <em>Monthly salary</em> for the same idea. <strong>The code you drop onto stays</strong>; the code you dragged leaves the list, and its passages go to the one that stays.</p>
       <ol class="passos">
@@ -422,13 +424,129 @@
       <p>An example with <em>Parent › Child › Grandchild</em>: if Parent and Child are both set to <em>Add the level right below</em>, Child’s number includes Grandchild’s passages, and Parent’s number includes Child’s passages but not Grandchild’s. If Parent is set to <em>Add every level</em>, it counts everything.</p>
       <p>Only the count changes: the codes stay separate, and no passage is recoded. A passage marked with both the code and one of its subcodes counts once. The Docs column, which shows how many documents contain the code, follows the same rule, and double-clicking the code lists exactly the passages included in the number.</p>
 
+      <h2 id="sensivel">Sensitive code</h2>
+      <p>If a code gathers what must not circulate, right-click it and choose <strong>Sensitive code</strong>. Subcodes inherit the mark, and the panel shows a crossed-out eye. Nothing changes on screen: the mark applies to what is exported and to what goes to the AI. See <a href="protecao.html#codigo-sensivel">Data protection and transparency</a>.</p>
+
+      <h2 id="dividir">Splitting a code into subcodes</h2>
+      <p>When a code gets too broad, you can sort its passages into subcodes without opening them one by one. <em>Money and work</em>, for example, can become <em>Rent and bills</em>, <em>Working hours</em>, and <em>Scholarship</em>.</p>
+      <ol class="passos">
+        <li>
+          <strong>Right-click the code</strong>
+          <p>Choose <strong>Split into subcodes…</strong>. The window shows all of the code’s passages, one per row.</p>
+        </li>
+        <li>
+          <strong>Name the subcodes</strong>
+          <p>The window starts with two columns. Use <strong>+ New subcode</strong> to open more, or <strong>Use an existing one…</strong> to send passages to a subcode the code already has.</p>
+        </li>
+        <li>
+          <strong>Tick each passage</strong>
+          <p>Click the box in the right column. With the keyboard, the arrows move through the list, <kbd>1</kbd> to <kbd>9</kbd> tick a column, and <kbd>0</kbd> clears the passage. The panel on the right shows the passage in context.</p>
+        </li>
+        <li>
+          <strong>Decide what to do with unticked passages</strong>
+          <p>Under <strong>Passages left unticked</strong>, they either go to a subcode for the rest (called <em>General</em> unless you rename it) or stay in the code.</p>
+        </li>
+        <li>
+          <strong>Click Split</strong>
+          <p>If you like, write the reason for the split first: it is kept in the <a href="#historico-dos-codigos">code history</a>.</p>
+        </li>
+      </ol>
+
+      <figure class="tela">
+        <img src="imagens/dividir-codigo.png" alt="Window for splitting a code, with passages in rows and a column of boxes for each subcode." loading="lazy">
+        <figcaption>Each column is a subcode. The panel on the right shows the passage in the original text.</figcaption>
+      </figure>
+
+      <ul>
+        <li><strong>Each passage in one subcode only</strong> starts on: ticking a box moves you to the next row. Turn it off to put a passage in more than one subcode.</li>
+        <li>The passage keeps its place, author, date, and the other codes it already had.</li>
+        <li>Only passages coded with the code itself are included, not those of its subcodes.</li>
+        <li>One <kbd>Ctrl</kbd> + <kbd>Z</kbd> undoes the whole split.</li>
+      </ul>
+
+      <h2 id="repetir">Repeating a coding</h2>
+      <p>The program searches the rest of the material for the same words as the passages you have already coded, word for word. It is useful for recurring expressions, such as the name of a program or an institution, or a phrase that comes back in several interviews. It does not look for similar ideas said in other words.</p>
+      <ol class="passos">
+        <li>
+          <strong>Right-click the code</strong>
+          <p>Choose <strong>Repeat coding…</strong>. The search starts by itself, in texts, transcripts, and open survey answers.</p>
+        </li>
+        <li>
+          <strong>Adjust the search if needed</strong>
+          <p>There are <strong>Match case</strong>, <strong>Ignore accents</strong>, and the minimum size of the passage searched for (at first, one word and four characters).</p>
+        </li>
+        <li>
+          <strong>Tick what should be coded</strong>
+          <p>Each place comes with the surrounding text. <strong>See in document</strong> shows it without losing your ticks.</p>
+        </li>
+        <li>
+          <strong>Click Code</strong>
+          <p>Nothing is ticked or coded on its own.</p>
+        </li>
+      </ol>
+      <p>Places that already have the code are left out. One <kbd>Ctrl</kbd> + <kbd>Z</kbd> undoes everything coded at once.</p>
+
+      <h2 id="relacoes">Relations between codes</h2>
+      <p>A relation records a link you see between two things in the project, with a name: <em>Lack of money</em> <strong>is a cause of</strong> <em>Dropping out</em>. It works between codes, <a href="casos.html">cases</a>, and attributes.</p>
+      <div class="tabela">
+        <table>
+          <caption>Ready-made relation types</caption>
+          <thead>
+            <tr>
+              <th scope="col">Type</th>
+              <th scope="col">Has a direction?</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>is associated with</td><td>No</td></tr>
+            <tr><td>is part of</td><td>Yes</td></tr>
+            <tr><td>is a cause of</td><td>Yes</td></tr>
+            <tr><td>contradicts</td><td>No</td></tr>
+            <tr><td>is a kind of</td><td>Yes</td></tr>
+            <tr><td>is a property of</td><td>Yes</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ol class="passos">
+        <li>
+          <strong>Open the relations</strong>
+          <p>Right-click the code and choose <strong>Relations…</strong>. Cases have the same item in the Cases panel.</p>
+        </li>
+        <li>
+          <strong>Add a relation</strong>
+          <p>Choose the <strong>Type</strong> (or <strong>New type…</strong>, to give it your own name) and, under <strong>With what</strong>, the code, case, or attribute.</p>
+        </li>
+        <li>
+          <strong>Check the direction and add</strong>
+          <p>For types with a direction, the sentence appears ready to read; <strong>Reverse direction</strong> swaps the order. The comment is optional.</p>
+        </li>
+      </ol>
+
+      <figure class="tela">
+        <img src="imagens/relacoes-do-codigo.png" alt="Relations window of a code, with the relations grouped by type." loading="lazy">
+        <figcaption>The relations of a code, grouped by type.</figcaption>
+      </figure>
+
+      <p><strong>All the project’s relations…</strong> opens a table you can filter, sort, and export. Deleting a relation does not ask you to confirm, but <kbd>Ctrl</kbd> + <kbd>Z</kbd> brings it back. If you delete a code, its relations go with it; if you merge two codes, they move to the one that stays.</p>
+
+      <h3 id="relacoes-no-mapa">Relations on the map</h3>
+      <p>On the <a href="analises.html#mapa-de-relacoes">relationship map</a> the drawing is free: a line with a label holds only for that map. Relations recorded here hold for the whole project, and the map can show them.</p>
+      <ul>
+        <li><strong>Bring relations…</strong>, on the map’s toolbar, inserts relations already recorded.</li>
+        <li>Click the label of a line between codes, cases, or attributes to choose between a <strong>Free label</strong> and a <strong>Project relation</strong>.</li>
+        <li>A line linked to a relation takes its name and arrows. If the relation changes, every map follows.</li>
+        <li><strong>Unlink from the project</strong> leaves the label on the line, on that map only.</li>
+      </ul>
+      <p>A project with relations opens as read-only in labiia_quali 0.4.0 to 0.5.0 and in Magnolia 2.3; versions 0.3.x and earlier don’t have this protection. In other REFI-QDA programs, relations between codes and cases arrive as links; those involving attributes don’t carry over.</p>
+
       <h2 id="historico-dos-codigos">Code history</h2>
       <p>The project keeps a record of what happened to each code: when it was created, renamed, merged, moved, deleted, or imported, and when its definition changed. Each change is recorded with the name of the person who made it (the name set in Preferences), the date and time, and the values before and after. The history is saved inside the project file and goes with it when you copy the file or send it to someone. This makes it possible to describe, review, and replicate your coding process.</p>
+      <p>The window is called <strong>History</strong>. Besides the changes to codes, it shows the project’s other operations on a timeline, and the restore points. See <a href="equipe.html#historico">Team and process</a>. This section covers what applies to codes.</p>
 
       <h3>Opening the history</h3>
       <ul>
-        <li>On the <strong>Analyses</strong> tab, Reports group, click <span class="botao-ui f-analises">Code history</span>.</li>
-        <li>In the header of the Codes panel, click the display options button (the sliders icon) and choose <strong>History of the codes…</strong>.</li>
+        <li>On the <strong>Analyses</strong> tab, Reports group, click <span class="botao-ui f-analises">History</span>.</li>
+        <li>In the header of the Codes panel, click the display options button (the sliders icon) and choose <strong>History…</strong>.</li>
         <li>Right-click a code &gt; <strong>History of this code</strong>. The window opens showing only what happened to that code: its own changes, <em>Already existed</em> (when the record began), <em>Received a merge</em>, <em>Subcode added</em>, <em>Subcode moved out</em>, <em>Subcode created</em>, and <em>Subcode deleted</em>. The list of all the codes at the start of the record appears only in the full history. The <strong>Include subcodes</strong> box adds the changes to all the current subcodes. Click the <strong>×</strong> next to the name to see the whole history.</li>
       </ul>
 
@@ -451,6 +569,7 @@
             <tr><td>Merged</td><td>The code that went away, the code that received its passages, and how many passages were recoded.</td></tr>
             <tr><td>Deleted</td><td>The deleted code and how many coded passages it had at that moment. Subcodes deleted along with it have their own lines.</td></tr>
             <tr><td>Imported</td><td>Each code that came in when you imported a codebook.</td></tr>
+            <tr><td>Split</td><td>Which code each subcode came from when you <a href="#dividir">split a code</a>, with the reason.</td></tr>
           </tbody>
         </table>
       </div>
@@ -463,12 +582,13 @@
       <p>Each line has a <strong>Justification</strong> field. At any time, you can write there why the change was made, for example: <em>Merged because interviewees use the two terms as synonyms</em>. The text is kept when you leave the field and is saved with the project.</p>
 
       <h3>Searching and filtering</h3>
-      <p>The search box looks at the code’s name and path, the person, and the justification. The list beside it shows only one kind of change, and you can put either the newest or the oldest changes first. Click a code’s name in a line to see only that code’s history.</p>
+      <p>The search box looks at the name, the person, and the justification. You can filter by subject (<strong>What it concerns</strong>), kind of change, person and period, and put either the newest or the oldest changes first. Click a code’s name in a line to see only that code’s history.</p>
 
       <h3>Exporting the history</h3>
       <ul>
-        <li><span class="botao-ui">Export spreadsheet (CSV)</span>: one line per change, with the date, person, change, origin, code, path, before, after, details, and justification. It opens in Excel with accented characters intact.</li>
-        <li><span class="botao-ui">Export report (Markdown)</span>: an audit trail for your methods appendix. It lets someone who wasn’t part of the analysis see which codes it started and ended with, retrace each decision in order, and see where each final code came from. You can read the report as plain text (in Notepad), convert it to Word, or open it in Obsidian. It contains:
+        <li><strong>Export the table:</strong> saves the list as filtered, as CSV, Excel or Word.</li>
+        <li><span class="botao-ui">Codes only (CSV)</span>: one line per change, with the date, person, change, origin, code, path, before, after, details, and justification. It opens in Excel with accented characters intact.</li>
+        <li><span class="botao-ui">Codes report (Markdown)</span>: an audit trail for your methods appendix. It lets someone who wasn’t part of the analysis see which codes it started and ended with, retrace each decision in order, and see where each final code came from. You can read the report as plain text (in Notepad), convert it to Word, or open it in Obsidian. It contains:
           <ol>
             <li><strong>Record sheet:</strong> the project, period, people, codes at the start and now, number of decisions of each kind, decisions undone, and how many have no justification.</li>
             <li><strong>Funnel:</strong> a diagram that goes from the start of the record to now and shows how many codes were created, merged, moved, renamed, and deleted.</li>
@@ -477,11 +597,11 @@
             <li><strong>Tree of the codes now</strong>, with the number of coded passages for each code at the time of export.</li>
             <li><strong>Codes that left:</strong> the ones that were deleted or merged, with the step.</li>
           </ol>
-          At the end come the tree of codes at the start of the record (Appendix A) and the key to the symbols (Appendix B). Steps are cited by number throughout the report. The complete table, line by line, is in the CSV spreadsheet.</li>
+          At the end come the tree of codes at the start of the record (Appendix A) and the key to the symbols (Appendix B). Steps are cited by number throughout the report. The complete table of codes, line by line, is in the CSV file.</li>
       </ul>
 
       <h3>Pausing the record</h3>
-      <p>The history is on in every project. The <strong>Record the history in this project</strong> box, at the top of the window, pauses it for that project only, after asking you to confirm. The pause itself is recorded. When you turn it back on, a <em>Recording resumed</em> line is added with the list of codes at that moment, so that anyone can see what changed during the pause.</p>
+      <p>The history is on in every project. The <strong>Record the history of the codes in this project</strong> box, at the top of the window, pauses the record of codes for that project only, after asking you to confirm. The pause itself is recorded. When you turn it back on, a <em>Recording resumed</em> line is added with the list of codes at that moment, so that anyone can see what changed during the pause.</p>
       <div class="cuidado">
         <strong>Caution</strong>
         <p>The history is kept by labiia_quali. If the project is opened and saved in the original Magnolia or in another REFI-QDA program, the history is lost. Keep a copy of the file before you take it to another program.</p>
@@ -608,6 +728,11 @@
               <td>Select a passage, right-click it, and choose Add Selection Memo.</td>
               <td>The selected passage.</td>
             </tr>
+            <tr>
+              <td>Code memo</td>
+              <td>Right-click the code &gt; New code memo.</td>
+              <td>The code.</td>
+            </tr>
           </tbody>
         </table>
       </div>
@@ -621,6 +746,14 @@
         <strong>Warning</strong>
         <p>Ctrl + Z does not undo changes to memos. Deleting a memo is permanent.</p>
       </div>
+
+      <h3 id="memo-do-codigo">Code memo</h3>
+      <p>Each code can have a memo, where you note what it is catching, what still doesn’t fit, and how the idea has changed. The code’s description says how to apply it; the memo records what you think about it.</p>
+      <ul>
+        <li>Right-click the code and choose <strong>New code memo</strong>. Once created, the item becomes <strong>Open code memo</strong>, and the code shows a small icon in the panel.</li>
+        <li>In the Saved Memos panel it sits in the <strong>Codes</strong> group. In the <a href="livro-de-codigos.html">codebook</a> it appears below the description, in the window and in the PDF.</li>
+        <li>If the code is deleted or merged into another, the memo is not lost: it shows as belonging to a code no longer in the project, and the right-click menu lets you choose <strong>Make it a project memo</strong>.</li>
+      </ul>
 
       <h2>Quotes</h2>
       <p>A quote is a passage you want to set aside, for example a striking or typical statement. Select the passage, right-click it, and choose <strong>Add as Quote</strong>. It appears in the margin with its own icon. Quotes are not codes: to classify the passage by theme, apply a code as well.</p>
@@ -654,7 +787,7 @@
       <p>Ctrl + Z undoes the last change, and Ctrl + Shift + Z redoes it. The Undo and Redo buttons in the title bar do the same.</p>
       <ul>
         <li>The program remembers up to 50 steps. Changes made less than half a second apart count as one step.</li>
-        <li><strong>What it undoes:</strong> documents and their passages, codings, codes (creating, renaming, moving, merging, and deleting), attributes and characteristics, queries, and quotes.</li>
+        <li><strong>What it undoes:</strong> documents and their passages, codings, codes (creating, renaming, moving, merging, and deleting), attributes and characteristics, queries, quotes, <a href="#relacoes">relations</a>, and <a href="fichas.html">records</a>.</li>
         <li><strong>What it doesn’t undo:</strong> memos and the logbook.</li>
         <li>Inside a text field, such as a code’s name or description, Ctrl + Z acts on the field itself, as usual.</li>
       </ul>

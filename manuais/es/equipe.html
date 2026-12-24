@@ -1,0 +1,93 @@
+<!-- pagina: Equipo y proceso -->
+      <h1>Equipo y proceso</h1>
+      <p class="lead">Cómo repartir la codificación entre varias personas, revisar si todas aplican los códigos de la misma manera, decidir lo que quedó distinto y dejar registrado el camino del análisis.</p>
+
+      <h2 id="copias">Trabajar en copias del proyecto</h2>
+      <p>Cada persona trabaja en su copia del proyecto (<strong>Guardar como…</strong>) e indica su nombre en <strong>Preferencias</strong>. El nombre acompaña cada codificación. Después, las copias se pueden comparar, para medir el acuerdo, y combinar, para juntar el trabajo. Para saber qué pasa al abrir el mismo archivo en una carpeta compartida, consulta <a href="projetos.html#equipe">Trabajo en equipo</a>.</p>
+      <p><a href="projetos.html#mesclar">Combinar proyectos</a> también compara <a href="casos.html">casos</a>, <a href="fichas.html">fichas</a> y <a href="codificacao.html#relacoes">relaciones</a>. Un caso con el mismo nombre en los dos lados se trata como la misma persona, y un tipo de ficha con el mismo nombre, como el mismo tipo. Si no es así, elige <strong>Mantener separados</strong>. Cuando una ficha está completada de otra manera en cada copia, ves los dos valores (<strong>En este proyecto</strong> y <strong>En la otra copia</strong>) y eliges.</p>
+
+      <h2 id="conferir">Revisar el acuerdo</h2>
+      <p>La herramienta <strong>Acuerdo entre codificadores</strong>, en la pestaña Análisis, compara el proyecto abierto con los archivos de tus colegas. Cómo armar la comparación y qué significa cada número se explica en <a href="analises.html#concordancia">Consultas, análisis e informes</a>. El resultado tiene dos pestañas: <strong>Códigos</strong> y <strong>Atributos</strong>.</p>
+
+      <h2 id="resolver">Resolver discrepancias</h2>
+      <p>Medir el acuerdo muestra dónde difiere el equipo. El botón <strong>Resolver discrepancias</strong>, en el resultado, sirve para decidir, fragmento por fragmento, qué queda codificado en el proyecto abierto. Aparece en los resultados calculados a partir de los proyectos, y no en los números guardados de un análisis cuyos archivos no se pudieron abrir.</p>
+      <figure class="tela">
+        <img src="imagens/resolver-divergencias.png" alt="Ventana para resolver discrepancias, con una línea por fragmento, la codificación de cada persona y la columna de decisión." loading="lazy">
+        <figcaption>Cada línea es un fragmento en el que las codificaciones no coinciden.</figcaption>
+      </figure>
+      <ol class="passos">
+        <li>
+          <strong>Lee la línea</strong>
+          <p>La tabla trae el documento, el código, el fragmento, una columna para cada persona, lo que está <strong>En este proyecto</strong>, la <strong>Decisión</strong>, la <strong>Justificación</strong> y el <strong>Estado</strong>. Selecciona una línea para ver en el texto el fragmento de cada persona.</p>
+        </li>
+        <li>
+          <strong>Decide</strong>
+          <p>Elige <strong>Como</strong> una de las personas, <strong>Quitar el código</strong> y, en textos, también <strong>Unir los fragmentos (unión)</strong>, <strong>Solo la parte común (intersección)</strong> o <strong>Límites ajustados</strong>, moviendo <strong>Inicio</strong> y <strong>Fin</strong> palabra por palabra. En imágenes y grabaciones, puedes quedarte con el fragmento de una persona o quitar el código. Para decidir varias líneas a la vez, selecciónalas, elige la decisión y haz clic en <strong>Definir</strong>; la justificación se aplica de la misma manera.</p>
+        </li>
+        <li>
+          <strong>Guarda en el proyecto</strong>
+          <p>Nada cambia hasta que haces clic en <strong>Guardar en el proyecto</strong>. En cada fragmento decidido, las codificaciones de ese código se sustituyen por la decisión. Un <kbd>Ctrl</kbd> + <kbd>Z</kbd> deshace todo lo guardado.</p>
+        </li>
+      </ol>
+      <ul>
+        <li>Un código que no existe en tu proyecto se crea si marcas <strong>Crear los códigos que faltan</strong>.</li>
+        <li>Solo se puede guardar cuando el documento está en el proyecto abierto y tiene el mismo texto. La columna <strong>Estado</strong> indica qué lo impide.</li>
+        <li>Cada decisión queda en el <a href="#historico">historial</a>, con la justificación. Antes de guardar más de una decisión, el programa crea un <a href="#pontos-de-restauracao">punto de restauración</a>.</li>
+        <li>Los fragmentos aparecen como cada persona los marcó. Si cierras con decisiones sin guardar, el programa pregunta si puede descartarlas.</li>
+      </ul>
+
+      <h2 id="concordancia-atributos">Acuerdo sobre los atributos</h2>
+      <p>La pestaña <strong>Atributos</strong> muestra si las personas dieron el mismo valor a cada elemento: documento, encuestado o <a href="casos.html">caso</a>. Solo entran los atributos que admiten un valor por elemento. Para cada uno aparecen cuántos elementos fueron <strong>Comparados</strong>, cuántos están <strong>Incompletos</strong>, el porcentaje de acuerdo, el kappa de cada par y, con tres o más personas, el alfa. Un guion indica que el índice no se puede calcular con esos datos. Abajo, la lista <strong>Discrepancias</strong> muestra elemento por elemento lo que marcó cada persona, y todo se puede exportar.</p>
+      <ul>
+        <li>Una celda vacía queda fuera de los índices. <strong>No informado</strong> y <strong>No aplica</strong> cuentan como respuestas.</li>
+        <li>Al menos dos de las copias comparadas necesitan tener atributos. Quien no los tiene queda fuera de esta pestaña.</li>
+        <li>Cuando una persona participa solo en algunos documentos, los casos quedan fuera de la comparación, y el programa lo avisa.</li>
+      </ul>
+
+      <h2 id="ia-codificadora">La IA como un codificador más</h2>
+      <p>Un <a href="analises-ia.html#conteudo">análisis de contenido</a> terminado con el libro de códigos del proyecto aparece en el acuerdo como un codificador más, con el nombre <strong>IA:</strong> seguido de la pregunta del análisis. Debajo del nombre van el modelo, el número de unidades y la fecha. Haz clic en <strong>Agregar</strong>.</p>
+      <ul>
+        <li>La comparación es por unidad (el párrafo o la respuesta que la IA clasificó). La codificación de las personas cuenta si marca cualquier parte de la unidad.</li>
+        <li>Solo entran los documentos que la IA clasificó. Las unidades cuyo texto cambió después, o sin clasificación, quedan fuera, y el programa dice cuántas.</li>
+        <li>Vale lo que respondió la IA, y no lo que aprobaste en el Visor.</li>
+        <li>Si la IA recibió ejemplos ya codificados, el resultado tiende a ser optimista, y el programa lo avisa. El mismo aviso aparece cuando leyó el texto anonimizado o con fragmentos ocultados.</li>
+        <li>El análisis tiene que estar en esta computadora.</li>
+      </ul>
+      <div class="cuidado">
+        <strong>Coincidir con la IA no valida el código</strong>
+        <p>Un índice alto dice que la IA marcó de forma parecida al equipo en esos documentos. No dice que las categorías sean buenas ni que la IA acertaría en otro material. Lee las discrepancias.</p>
+      </div>
+
+      <h2 id="historico">Historial en línea de tiempo</h2>
+      <p>El <strong>Historial</strong> reúne los cambios en los códigos y las demás operaciones del proyecto, con quién las hizo y cuándo. Ábrelo en la pestaña Análisis, grupo Informes, botón <span class="botao-ui f-analises">Historial</span>. La primera pestaña es la <strong>Línea de tiempo</strong>.</p>
+      <figure class="tela">
+        <img src="imagens/historico-linha-do-tempo.png" alt="Historial abierto en la línea de tiempo, con las operaciones agrupadas por día y un campo de justificación en cada línea." loading="lazy">
+        <figcaption>La línea de tiempo, con un campo <strong>Justificación</strong> en cada línea.</figcaption>
+      </figure>
+      <p>Además de los cambios en los códigos, entran: documentos eliminados, atributos, casos, fichas, relaciones, codificación por lotes, edición de texto, importaciones, exportaciones, reconciliaciones, puntos de restauración, aprobaciones de propuestas de la IA y marcas de contenido sensible. Las líneas guardan nombres y conteos, nunca el texto de los documentos.</p>
+      <ul>
+        <li><strong>Justificar:</strong> escribe en el campo <strong>Justificación</strong> de cualquier línea, en cualquier momento. El texto se guarda al salir del campo.</li>
+        <li><strong>Filtrar:</strong> por nombre, persona o justificación; por tema (<strong>Sobre qué</strong>); por persona; y por período.</li>
+        <li><strong>Exportar:</strong> la tabla sale en CSV, Excel o Word, tal como está filtrada. La parte de los códigos sale además como <strong>Solo los códigos (CSV)</strong> o <strong>Informe de los códigos (Markdown)</strong>. Consulta <a href="codificacao.html#historico-dos-codigos">Historial de códigos</a>.</li>
+      </ul>
+      <p>No se borra nada: deshacer añade una línea nueva. La casilla <strong>Registrar el historial de los códigos en este proyecto</strong> pausa solo el registro de los códigos. labiia_quali guarda el historial dentro del archivo del proyecto; otros programas no lo conservan.</p>
+
+      <h2 id="pontos-de-restauracao">Puntos de restauración</h2>
+      <p>Un punto de restauración es una copia del proyecto entero tal como está ahora. Restaurar lleva el proyecto de vuelta a esa copia. Ábrelo en el menú <strong>Iniciar &gt; Puntos de restauración</strong> o en la segunda pestaña del Historial.</p>
+      <figure class="tela">
+        <img src="imagens/pontos-de-restauracao.png" alt="Lista de puntos de restauración, con la fecha, la etiqueta, el tipo y el tamaño de cada uno." loading="lazy">
+        <figcaption>Los puntos que creaste y los que el programa creó solo.</figcaption>
+      </figure>
+      <ul>
+        <li><strong>Crear:</strong> escribe una etiqueta, si quieres, y haz clic en <strong>Crear punto</strong>. El proyecto tiene que estar guardado en un archivo, y crear el punto también lo guarda.</li>
+        <li><strong>Puntos automáticos:</strong> antes de cambiar muchas cosas de una vez (eliminar documentos, códigos, atributos o casos; combinar; actualizar con una hoja de cálculo; dividir un código; resolver discrepancias; aprobar todas las propuestas de la IA; codificar todo; editar un texto de una forma que borra fragmentos codificados), el programa crea un punto. Como máximo uno cada diez minutos, y quedan los cinco últimos. Los que tú creas solo los borras tú.</li>
+        <li><strong>Restaurar:</strong> documentos, códigos y todo lo demás vuelven a ser como eran. Se conserva el historial de lo que se hizo después, y antes se crea un punto con el proyecto como está ahora. <strong>Deshacer</strong> no revierte una restauración: usa ese punto.</li>
+        <li><strong>Dónde quedan:</strong> en una carpeta junto al proyecto, con su nombre seguido de <code>.restauracao</code>. Si el antivirus o Windows no permiten guardar ahí, el programa usa su propia carpeta de datos y avisa. El botón <strong>Abrir la carpeta</strong> muestra dónde están.</li>
+      </ul>
+      <div class="cuidado">
+        <strong>Las copias lo tienen todo</strong>
+        <p>Un punto de restauración contiene todo el material de la investigación, sin enmascarar. Al enviar o borrar un proyecto, acuérdate de la carpeta <code>.restauracao</code>.</p>
+      </div>
+
+      <h2 id="codigos-novos">Códigos nuevos por documento</h2>
+      <p>Para seguir cuándo fueron apareciendo los códigos a lo largo de la codificación, usa <a href="analises.html#codigos-novos">Códigos nuevos por documento</a>, en la pestaña Análisis. El gráfico describe el orden del trabajo. No demuestra saturación.</p>

@@ -1,0 +1,96 @@
+<!-- pagina: Protección de datos y transparencia -->
+      <h1>Protección de datos y transparencia</h1>
+      <p class="lead">Cómo ocultar nombres y fragmentos delicados en lo que sale del programa, qué sigue entero, y cómo compartir el análisis para que otra persona lo revise.</p>
+
+      <div class="atencao">
+        <strong>El archivo del proyecto lo lleva todo</strong>
+        <p>El enmascaramiento vale para lo que se exporta, para los informes y para lo que va a la IA. En la pantalla, en el archivo <code>.qdpx</code> y en los <a href="equipe.html#pontos-de-restauracao">puntos de restauración</a>, el texto sigue entero. Quien recibe el <code>.qdpx</code> recibe todo.</p>
+      </div>
+
+      <h2 id="o-que-marcar">Qué puedes marcar</h2>
+      <p>Son dos listas, en la pantalla <strong>Enmascaramiento</strong>, que se abre en el menú <strong>Iniciar &gt; Enmascaramiento</strong>.</p>
+      <figure class="tela">
+        <img src="imagens/mascaramento.png" alt="Pantalla Enmascaramiento, con un código marcado como sensible y la lista de términos con el sustituto y el número de apariciones de cada uno." loading="lazy">
+        <figcaption>Un código sensible y tres términos, con lo que aparece en lugar de cada uno.</figcaption>
+      </figure>
+
+      <h3 id="codigo-sensivel">Códigos sensibles</h3>
+      <p>Marca como sensible el código que reúne lo que no puede circular, como un relato sobre salud. Haz clic con el botón derecho en el código y elige <strong>Código sensible</strong>, o usa <strong>Marcar como sensible</strong> en la pantalla Enmascaramiento. Los subcódigos heredan la marca (<strong>Código sensible (heredado)</strong>); para cambiarla, modifica el código superior. El panel Códigos muestra un ojo tachado junto a ellos. Todos los fragmentos codificados con esos códigos se tratan como sensibles.</p>
+
+      <h3 id="termos">Términos</h3>
+      <p>Los nombres de personas, lugares y organizaciones van en la lista <strong>Términos</strong>, cada uno con un <strong>Sustituto</strong> (por ejemplo, <em>Marina</em> → <em>Participante 1</em>). El sustituto no puede contener el propio término. La columna <strong>Apariciones</strong> ayuda a revisar si el término está escrito como aparece en el material.</p>
+      <ul>
+        <li><strong>Pegar varios:</strong> uno por línea, con el formato <code>término;sustituto</code> (o separados por tabulación, como salen de una hoja de cálculo).</li>
+        <li><strong>Traer nombres de la anonimización de la IA:</strong> aprovecha los nombres que encontró un análisis con IA anonimizado. Solo entran los que marques.</li>
+        <li>La búsqueda no distingue mayúsculas ni acentos, encuentra el término como palabra completa y también cuando está partido en dos líneas.</li>
+      </ul>
+
+      <h2 id="o-que-sai">Qué sale enmascarado</h2>
+      <p>Cuando hay algo marcado, al exportar el programa pregunta si debe <strong>Enmascarar fragmentos sensibles y términos</strong>. La casilla viene marcada en unas salidas y desmarcada en otras. Revísala antes de hacer clic en <strong>Exportar</strong>. El botón <strong>Qué se enmascara…</strong> abre la pantalla Enmascaramiento.</p>
+      <div class="tabela">
+        <table>
+          <caption>Cómo trata el programa cada salida</caption>
+          <thead>
+            <tr>
+              <th scope="col">Salida</th>
+              <th scope="col">Enmascaramiento</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Informes en PDF o Word, libro de códigos (PDF y QDC), transcripción en PDF, bitácora, memos, resultados de consulta, resumen de la encuesta en PDF y PDF codificado</td><td>Pregunta, con la casilla <strong>marcada</strong></td></tr>
+            <tr><td>Tablas en CSV, Excel o Word, copia de dos o más filas de una tabla, CSV y SVG de los análisis, archivos de los análisis léxicos, transcripción en TXT o Markdown, frecuencias y combinaciones de palabras, mapa de relaciones y corpus de IRaMuTeQ</td><td>Pregunta, con la casilla <strong>desmarcada</strong></td></tr>
+            <tr><td><a href="analises-ia.html">Análisis con IA</a>, <a href="fichas.html#preencher-com-ia">Completar con IA</a> y conexión con <a href="analises.html#assistencia-de-ia">aplicaciones de IA</a></td><td><strong>Siempre</strong> enmascara, sin preguntar</td></tr>
+            <tr><td><a href="#relatorio-de-transparencia">Informe de transparencia</a></td><td>Viene <strong>activado</strong>; desactivarlo pide confirmación</td></tr>
+            <tr><td>Archivo <code>.qdpx</code>, Guardar como…, puntos de restauración, la pantalla del programa y la copia de un solo fragmento o cita</td><td>Nunca enmascara</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>En las salidas para personas, un fragmento sensible se convierte en <code>█████</code>, siempre del mismo tamaño, y un término, en su sustituto (o <code>█████</code>). Para la IA, cada carácter se convierte en un <code>█</code>. En las páginas de PDF exportadas, las áreas y los fragmentos marcados reciben una franja negra, y la página sale como imagen.</p>
+      <p>En los análisis léxicos está la casilla <strong>Enmascarar fragmentos sensibles y términos en este análisis</strong>: los fragmentos marcados salen antes del cálculo, y guardar el resultado no vuelve a preguntar. Una figura PNG hecha sin la casilla no se puede enmascarar después: ejecuta el análisis otra vez.</p>
+
+      <h2 id="o-que-vai-a-ia">Qué va a la IA</h2>
+      <p>Los fragmentos sensibles y los términos se ocultan antes del envío, también en la pregunta de investigación, en el contexto y en el archivo adjunto. Un documento con marca sensible en un área de página de PDF, en una imagen o en una grabación, y sin texto que se pueda ocultar, <strong>no se envía</strong>. Los términos de la lista se ocultan también en los nombres de documentos, encuestados, códigos y atributos que van a la IA. Antes de enviar, usa <a href="analises-ia.html#o-que-sera-enviado">Ver lo que se enviará</a>.</p>
+
+      <h2 id="limites-do-mascaramento">Hasta dónde llega el enmascaramiento</h2>
+      <p>Reduce el riesgo de que se escape un nombre o un relato. No garantiza que nadie sea reconocido.</p>
+      <ul>
+        <li>Un nombre que no está en la lista no se reconoce. Apodos, diminutivos, errores de escritura y otras formas del mismo nombre hay que agregarlos uno por uno.</li>
+        <li>En imágenes y grabaciones, solo se cubren las áreas y los tiempos marcados. Una voz, una cara o un nombre escrito en una foto siguen ahí.</li>
+        <li>Un fragmento sensible repetido en otro lugar (en un memo, por ejemplo) solo se oculta si tiene al menos 12 letras o números.</li>
+        <li>La profesión, la ciudad, la edad y otras pistas combinadas pueden identificar a alguien sin ningún nombre.</li>
+        <li>El documento creado con <a href="fontes.html#reconhecer-texto">Reconocer texto</a> no trae las marcas del original: márcalo de nuevo.</li>
+      </ul>
+
+      <h2 id="relatorio-de-transparencia">Informe de transparencia</h2>
+      <p>Es una sola página, que se abre en cualquier navegador y sin internet, con los fragmentos codificados vinculados a sus códigos. Sirve para que quien dirige la tesis, el jurado, quienes revisan u otros equipos vean cómo se analizó el material. Ábrelo en la pestaña Análisis, grupo Informes, botón <span class="botao-ui f-analises">Transparencia</span>.</p>
+      <figure class="tela">
+        <img src="imagens/relatorio-de-transparencia.png" alt="Ventana Informe de transparencia, con la elección de documentos y códigos, qué incluir y las opciones de privacidad." loading="lazy">
+        <figcaption>Eliges qué entra y qué queda oculto antes de guardar el archivo.</figcaption>
+      </figure>
+      <ol class="passos">
+        <li>
+          <strong>Elige el material</strong>
+          <p><strong>Documentos</strong> y <strong>Códigos</strong> (todos, por defecto), y si entran los <strong>Documentos completos</strong> o <strong>Solo los fragmentos codificados con los códigos elegidos</strong>.</p>
+        </li>
+        <li>
+          <strong>Elige qué lo acompaña</strong>
+          <p>En <strong>Incluir también</strong>: <strong>Memos</strong> (activado), <strong>Casos</strong> (desactivado), <strong>Uso de IA</strong> (activado) e <strong>Historial del proceso</strong> (desactivado).</p>
+        </li>
+        <li>
+          <strong>Revisa la privacidad</strong>
+          <p><strong>Ocultar fragmentos y términos sensibles</strong> viene activado. <strong>Ocultar autoría</strong> cambia los nombres por <em>Codificador(a) 1</em>, <em>Codificador(a) 2</em>…</p>
+        </li>
+        <li>
+          <strong>Guarda</strong>
+          <p><strong>Guardar página (HTML)…</strong> crea el informe. <strong>Guardar anotaciones (JSON-LD)…</strong> guarda las codificaciones con el estándar de anotaciones web (W3C), para que otros programas las lean.</p>
+        </li>
+      </ol>
+      <ul>
+        <li>Las imágenes, las áreas de páginas de PDF y las grabaciones no van en el archivo: solo se mencionan. Los PDF aparecen como texto, sin las páginas.</li>
+        <li>Los nombres de los códigos aparecen tal como están. En los memos y las descripciones solo se ocultan los términos.</li>
+        <li>La exportación queda registrada en el <a href="equipe.html#historico">historial</a>.</li>
+      </ul>
+      <div class="cuidado">
+        <strong>Lee el archivo antes de enviarlo</strong>
+        <p>Los nombres, los lugares y todo lo que identifique a alguien y no esté marcado aparecen. La ética de la investigación y el consentimiento de las personas participantes son tu responsabilidad.</p>
+      </div>

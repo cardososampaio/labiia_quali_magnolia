@@ -18,6 +18,7 @@ import systemEs from './prompts/ac-sistema.es.md?raw'
 import type { AnalysisLanguage } from './analysis-language'
 import type { AnalysisInitData } from '../../models/types'
 import { codepointSlice } from '../../utils/unicode'
+import { onlyHidden } from '../redaction/ai'
 
 export interface AcCategory {
   ref: string
@@ -69,7 +70,8 @@ function passagesOf(data: AnalysisInitData, codeGuids: Set<string>): string[] {
 function examples(passages: string[], max: number): string[] {
   const clean = [...new Set(passages.map((p) => p.replace(/\s+/g, ' ').trim()))]
     .map((p) => ({ p, n: [...p].length }))
-    .filter((x) => x.n > EXAMPLE_MIN)
+    // A passage hidden whole shows nothing of the category.
+    .filter((x) => x.n > EXAMPLE_MIN && !onlyHidden(x.p))
     .sort((a, b) => a.n - b.n)
   return clean.slice(0, max).map((x) => (x.n > EXAMPLE_MAX ? codepointSlice(x.p, 0, EXAMPLE_MAX) : x.p))
 }

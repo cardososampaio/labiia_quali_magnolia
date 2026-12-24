@@ -33,6 +33,19 @@
   }
   const leaf = (text) => [...document.querySelectorAll('*')].find((x) => x.children.length === 0 && x.textContent.trim() === text && visible(x) && !x.closest('[data-margin-label]'))
   const button = (text, root = document) => [...root.querySelectorAll('button')].filter((b) => visible(b) && b.textContent.trim().includes(text)).pop()
+  // The manual is public: folder paths show a generic user name, not the name
+  // of whoever took the pictures.
+  function hidePaths(root) {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      n.nodeValue = n.nodeValue
+        .replace(/\\Packages\\Claude_[^\\]+\\LocalCache\\Local/g, '')
+        // A development build runs from the sources: show where an installed one is.
+        .replace(/([A-Z]:\\Users\\[^\\]+)\\.+\\src-tauri\\\.\.\\/g, '$1\\AppData\\Local\\labiia_quali\\')
+        .replace(/([A-Z]:\\Users\\)[^\\]+/g, '$1' + W.folder)
+        .replace(/\\Temp\\labiia-manual-[^\\]+/g, '\\Temp\\labiia')
+    }
+  }
   async function ribbonTab(name) {
     press(await waitFor(() => [...document.querySelectorAll('.ribbon-tab')].find((t) => t.textContent.trim() === name), 'the ribbon tab ' + name))
     await sleep(500)
@@ -190,15 +203,7 @@
     await sleep(500)
     press(await waitFor(() => [...document.querySelectorAll('.start-menu-action')].find((b) => b.textContent.includes(W.diagnostics)), 'Program diagnostics'))
     await waitFor(() => document.querySelector('.labiia-diag-list'), 'the diagnostics list', 6 * 60 * 1000)
-    // The manual is public: folder paths show a generic user name, not the
-    // name of whoever took the pictures.
-    const walker = document.createTreeWalker(document.querySelector('.labiia-diag'), NodeFilter.SHOW_TEXT)
-    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-      n.nodeValue = n.nodeValue
-        .replace(/\\Packages\\Claude_[^\\]+\\LocalCache\\Local/g, '')
-        .replace(/([A-Z]:\\Users\\)[^\\]+/g, '$1' + W.folder)
-        .replace(/\\Temp\\labiia-manual-[^\\]+/g, '\\Temp\\labiia')
-    }
+    hidePaths(document.querySelector('.labiia-diag'))
     await shot('diagnostico')
     press(button(W.close, document.querySelector('.labiia-diag')))
     await sleep(500)
@@ -285,6 +290,248 @@
     press(await waitFor(() => [...document.querySelectorAll('[role="menuitem"]')].find((b) => visible(b) && b.textContent.includes(G.attribute)), 'the characteristic of the cases'))
     await sleep(1500)
     await shot('casos-agrupar')
+  })
+  // The code tools and the records, after the cases: they add relations and
+  // records, which would otherwise show in the other pictures.
+  const T = W.tools
+  // The project's codes by their place in the made-up project, which is the
+  // same in every language.
+  async function projectCodes() {
+    const codes = (await appModule('stores/code-store.ts')).useCodeStore.getState().codes
+    return { money: codes[2], career: codes[3], reading: codes[0].children[0], routine: codes[0].children[2] }
+  }
+  // A value typed into a field, as the program hears it.
+  function type(input, text) {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, text)
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+  }
+  await step('split code', async () => {
+    const tool = await appModule('labiia/code-tools/store.ts')
+    tool.openCodeTool('split', (await projectCodes()).money.guid)
+    const dialog = await waitFor(() => document.querySelector('[aria-labelledby="labiia-split-title"]'), 'the split dialog')
+    const columns = await waitFor(() => { const all = [...dialog.querySelectorAll('.labiia-split-column input[type="text"]')]; return all.length === 2 && all }, 'the two subcodes')
+    for (let i = 0; i < 2; i++) { type(columns[i], T.split.names[i]); await sleep(300) }
+    const rows = await waitFor(() => { const all = [...dialog.querySelectorAll('.labiia-tool-row')]; return all.length >= 4 && all }, 'the passages')
+    // The last passage is left for the subcode of the rest.
+    for (let i = 0; i < rows.length - 1; i++) {
+      press([...dialog.querySelectorAll('.labiia-tool-row')][i].querySelectorAll('input[type="checkbox"]')[i < 2 ? 0 : 1])
+      await sleep(300)
+    }
+    type(dialog.querySelector('.labiia-split-why'), T.split.why)
+    await shot('dividir-codigo')
+    // Without applying: the other pictures keep the code whole.
+    tool.closeCodeTool()
+  })
+  await step('code relations', async () => {
+    const tool = await appModule('labiia/code-tools/store.ts')
+    const links = await appModule('labiia/links/edit.ts')
+    const tags = (await appModule('stores/tag-store.ts')).useTagStore
+    const { money, career, reading, routine } = await projectCodes()
+    const code = (c) => ({ kind: 'code', guid: c.guid })
+    const ready = (key) => links.READY_LINK_TYPES.find((x) => x.key === key).guid
+    links.createLink({ typeGuid: ready('causes'), from: code(money), to: code(reading), comment: T.relations.comment })
+    links.createLink({ typeGuid: ready('associated'), from: code(money), to: code(career) })
+    // The attribute the project came with (the cases add theirs after it).
+    links.createLink({ typeGuid: ready('associated'), from: code(money), to: { kind: 'category', guid: tags.getState().categories[0].guid } })
+    links.createLink({ typeGuid: links.createLinkType(T.relations.custom, 'directed'), from: code(money), to: code(routine) })
+    tool.openCodeTool('relations', money.guid)
+    await waitFor(() => document.querySelector('.labiia-links-dialog'), 'the relations of the code')
+    await shot('relacoes-do-codigo')
+    tool.closeCodeTool()
+  })
+  // One type of record and one record for each interview, resting on the
+  // passage about money and work that interview has.
+  let records = null
+  async function makeRecords() {
+    if (records) return records
+    const edit = await appModule('labiia/records/edit.ts')
+    const docs = (await appModule('stores/document-store.ts')).useDocumentStore
+    const { money } = await projectCodes()
+    const R = T.record
+    const fields = R.fields.map((name, i) => ({ guid: crypto.randomUUID().toUpperCase(), name, type: i === 0 ? 'longtext' : i === 1 ? 'list' : 'text', cardinality: 'one', ...(i === 1 ? { listOptions: R.options } : {}) }))
+    const typeGuid = edit.createRecordType({ name: R.type, description: R.description, fields })
+    const found = docs.getState().sources
+      .filter((s) => s.name !== G?.name)
+      .flatMap((s) => s.selections.filter((x) => x.codings.some((c) => c.codeGuid === money.guid)).map((x) => ({ source: s, selection: x })))
+      .sort((a, b) => a.source.name.localeCompare(b.source.name))
+    const made = R.rows.map((row, i) => {
+      const { source, selection } = found[i]
+      const values = Object.fromEntries(row.flatMap((v, at) => v === '' ? [] : [[fields[at].guid, v === null ? { state: 'missing' } : { state: 'filled', values: [v] }]]))
+      const text = docs.getState().sourceContents[source.guid].slice(selection.startPosition, selection.endPosition)
+      return edit.createRecord({
+        typeGuid, values, about: { kind: 'document', sourceGuid: source.guid },
+        passages: [{ sourceGuid: source.guid, selectionGuid: selection.guid, start: selection.startPosition, end: selection.endPosition, text }]
+      })
+    })
+    records = { docs, typeGuid, made, firstDocument: found[0].source.guid }
+    return records
+  }
+  await step('records form', async () => {
+    const { docs, made, firstDocument } = await makeRecords()
+    const store = await appModule('labiia/records/records-store.ts')
+    docs.getState().viewDocument(firstDocument)
+    const show = await waitFor(() => [...document.querySelectorAll('[data-record-toggle]')].find(visible), 'the button that shows records')
+    if (show.getAttribute('aria-pressed') !== 'true') press(show)
+    store.openRecord(made[0])
+    await waitFor(() => document.querySelector('.labiia-record-form'), 'the form of the record')
+    await shot('ficha-formulario')
+    store.closeRecordForm()
+  })
+  await step('records table', async () => {
+    const { typeGuid } = await makeRecords()
+    const store = await appModule('labiia/records/records-store.ts')
+    store.openRecordsTable(typeGuid)
+    await waitFor(() => document.querySelector('[aria-labelledby="labiia-records-table-title"]'), 'the table of records')
+    await shot('tabela-de-fichas')
+    store.closeRecordsTable()
+  })
+  // Data protection, the team's screens and the history. None of them writes
+  // over a document; masking and the history come late because they add to
+  // what the earlier pictures would otherwise show.
+  const words = async () => (await appModule('i18n/index.ts')).t
+  const dialogOf = (selector, what) => waitFor(() => document.querySelector(selector), what)
+  const ribbonButton = async (tab, id) => {
+    await ribbonTab(tab)
+    press(await waitFor(() => { const b = document.querySelector(`.ribbon-btn[data-ribbon-id="${id}"]`); return visible(b) && b }, id))
+  }
+  const openInterview = async () => {
+    press(await waitFor(() => leaf(W.firstInterview), 'the first interview'), true)
+    await sleep(1500)
+  }
+  await step('text edit', async () => {
+    const t = await words()
+    await openInterview()
+    press(await waitFor(() => button(t('labiia.textEdit.button')), 'Edit text'))
+    await waitFor(() => document.querySelector('.labiia-text-edit-field'), 'the text field')
+    await shot('editar-texto')
+    // Nothing was typed, so cancelling asks nothing.
+    press(button(t('common.cancel'), document.querySelector('.labiia-text-edit-bar')))
+    await sleep(500)
+  })
+  await step('similar terms', async () => {
+    const t = await words()
+    await openInterview()
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'f', code: 'KeyF', ctrlKey: true, bubbles: true, cancelable: true }))
+    const field = await waitFor(() => document.querySelector(`input[placeholder="${t('find.placeholder')}"]`), 'Find')
+    const find = field.closest('.modal-overlay')
+    type(field, T.team.similar)
+    await sleep(300)
+    press(await waitFor(() => button(t('labiia.similar.open'), find), 'Similar terms'))
+    const dialog = await waitFor(() => document.querySelector('.similar-terms'), 'the similar terms')
+    await waitFor(() => dialog.querySelector('.similar-sense'), 'the suggestions', 2 * 60 * 1000)
+    await shot('termos-parecidos')
+    press(button(t('common.cancel'), dialog))
+    await sleep(300)
+    // A click on the dimmed window closes Find.
+    find.click()
+    await sleep(500)
+  })
+  await step('new codes', async () => {
+    await ribbonButton(W.analyses, 'new-codes')
+    await waitFor(() => [...document.querySelectorAll('.labiia-newcodes-chart')].find(visible), 'the figure of new codes')
+    await shot('codigos-novos')
+  })
+  await step('reconcile', async () => {
+    const t = await words()
+    const virtual = await appModule('labiia/agreement/virtual-coders.ts')
+    const load = await appModule('components/Analysis/intercoder/load-coders.ts')
+    const docs = (await appModule('stores/document-store.ts')).useDocumentStore
+    const { money, reading, routine } = await projectCodes()
+    const all = (await appModule('stores/code-store.ts')).useCodeStore.getState().codes
+    const [teachers, friends] = all[1].children
+    // A second coder made up in memory: the project's own codings, some left
+    // out, some under another code and some shorter.
+    virtual.registerVirtualCoders(() => [{
+      id: 'manual', label: T.team.coder, description: T.team.about,
+      load: () => {
+        const base = load.openProjectCoder()
+        let n = 0
+        const change = (s) => {
+          n++
+          if (n % 5 === 1) return { ...s, codings: [] }
+          if (n % 5 === 2) return { ...s, codings: s.codings.map((c) => ({ ...c, codeGuid: friends.guid })) }
+          if (n % 5 === 3) return { ...s, endPosition: s.startPosition + Math.ceil((s.endPosition - s.startPosition) / 2) }
+          return s
+        }
+        return { ...base, id: 'virtual:manual', label: T.team.coder, filePath: null, sources: base.sources.map((s) => ({ ...s, selections: s.selections.map(change) })) }
+      }
+    }])
+    await ribbonButton(W.analyses, 'intercoder-agreement')
+    press(await waitFor(() => [...document.querySelectorAll(`button[aria-label="${t('labiia.agreement.addCoderNamed', { name: T.team.coder })}"]`)].find(visible), 'the second coder'))
+    // The pane by its number too: the window behind has a "Documents" title.
+    const drop = async (pane, number, mime, value) => {
+      const title = await waitFor(() => [...document.querySelectorAll('span')].find((x) => visible(x) && x.textContent.trim() === t(pane) && x.previousElementSibling?.textContent === number), pane)
+      const dataTransfer = new DataTransfer()
+      dataTransfer.setData(mime, JSON.stringify(value))
+      for (const name of ['dragover', 'drop']) title.dispatchEvent(new DragEvent(name, { bubbles: true, cancelable: true, dataTransfer }))
+      await sleep(500)
+    }
+    const interviews = docs.getState().sources.filter((s) => s.selections.length && s.name !== G?.name).map((s) => s.guid)
+    await drop('intercoder.paneDocuments', '2', 'application/x-magnolia-docs', interviews)
+    await drop('intercoder.paneCodes', '3', 'application/x-magnolia-codes', [reading, routine, teachers, friends, money].map((c) => ({ guid: c.guid })))
+    press(await waitFor(() => button(t('labiia.agreement.resolve')), 'Resolve differences', 60 * 1000))
+    const dialog = await dialogOf('[aria-labelledby="labiia-reconcile-title"]', 'the differences')
+    await shot('resolver-divergencias')
+    press(button(t('common.close'), dialog))
+    await sleep(500)
+  })
+  await step('masking', async () => {
+    const redaction = await appModule('labiia/redaction/index.ts')
+    const screen = await appModule('labiia/redaction/MaskingDialog.tsx')
+    const t = await words()
+    redaction.setSensitive([(await projectCodes()).money.guid], true)
+    redaction.setTerms(T.team.masked.map(([text, replacement]) => ({ text, replacement })))
+    screen.openMasking()
+    const dialog = await dialogOf('.labiia-masking', 'the masking window')
+    await shot('mascaramento')
+    press(button(t('labiia.redaction.screen.close'), dialog))
+    await sleep(500)
+  })
+  await step('ai preview', async () => {
+    const t = await words()
+    await ribbonButton(W.ai, 'ai-thematic')
+    const open = await waitFor(() => button(t('labiia.ai.preview.open')), 'See what will be sent')
+    const spec = open.closest('.modal-overlay') ?? document
+    press(open)
+    const dialog = await dialogOf(`[aria-label="${t('labiia.ai.preview.title')}"]`, 'what will be sent')
+    await sleep(1500)
+    await shot('o-que-sera-enviado')
+    press(button(t('labiia.ai.preview.close'), dialog))
+    await sleep(500)
+    press(button(t('labiia.ai.spec.cancel'), spec))
+    await sleep(500)
+  })
+  await step('transparency', async () => {
+    const t = await words()
+    await ribbonButton(W.analyses, 'transparency')
+    const dialog = await dialogOf('.labiia-transparency', 'the transparency report')
+    await shot('relatorio-de-transparencia')
+    press(button(t('common.close'), dialog))
+    await sleep(500)
+  })
+  await step('history', async () => {
+    await ribbonButton(W.analyses, 'code-history')
+    const dialog = await dialogOf('.labiia-history', 'the history')
+    await waitFor(() => dialog.querySelectorAll('.labiia-timeline-row').length > 1, 'the entries of the history')
+    await shot('historico-linha-do-tempo')
+    dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    await sleep(500)
+  })
+  await step('restore points', async () => {
+    const t = await words()
+    const points = await appModule('labiia/snapshots/RestorePointsDialog.tsx')
+    points.openRestorePoints()
+    const dialog = await dialogOf('.labiia-history', 'the restore points')
+    const label = await waitFor(() => dialog.querySelector(`input[aria-label="${t('labiia.snapshots.labelField')}"]`), 'the label field')
+    type(label, T.team.restoreLabel)
+    await sleep(300)
+    press(button(t('labiia.snapshots.create'), dialog))
+    await waitFor(() => dialog.querySelector('.labiia-history-table tbody tr'), 'the new point', 60 * 1000)
+    await sleep(1000)
+    hidePaths(dialog)
+    await shot('pontos-de-restauracao')
+    press(button(t('common.close'), dialog))
+    await sleep(500)
   })
   await log('DONE')
   await call('automation_quit')

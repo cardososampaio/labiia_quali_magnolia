@@ -20,6 +20,7 @@ import { useRef, useEffect, useState, useCallback, useMemo, type ReactNode } fro
 import { useDocumentStore } from '../../stores/document-store'
 import { useCodeStore } from '../../stores/code-store'
 import { analyticSelections } from '../../labiia/system-codes' // labiia_quali
+import { RecordMenuItems } from '../../labiia/records/reader-menu' // labiia_quali
 import { ViewerZoomToolbar } from './ViewerZoomToolbar'
 import type { Code, PlainTextSelection } from '../../models/types'
 import {
@@ -633,6 +634,9 @@ export function CodeTrack({
             >
               {t('viewer.removeSelection')}
             </div>
+            {sel.timeRange && ( // labiia_quali
+              <RecordMenuItems selection={{ kind: 'time', sourceGuid, ...sel.timeRange }} onDone={() => setCtxMenu(null)} />
+            )}
           </div>
         )
       })()}

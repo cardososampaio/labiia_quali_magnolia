@@ -33,12 +33,15 @@ import { getViewSetting, setViewSetting } from '../../stores/view-position-store
 import { useRememberedScroll } from '../../utils/use-remembered-scroll'
 import { SelectionMenuButton, boxSelectionAnchor } from './SelectionMenuButton'
 import { ApplyCodeMenuList } from './ApplyCodeMenuList'
+import { RecordMenuItems } from '../../labiia/records/reader-menu' // labiia_quali
+import { OcrToolbarButton } from '../../labiia/ocr/entry-points' // labiia_quali
 import { useTranslation } from 'react-i18next'
 import { digitKey } from '../../utils/keys'
 import { areaKey, describeArea, revealArea } from '../../utils/area-keys'
 import { flattenCodesWithDepth } from '../../utils/code-tree'
 import { draggedCodeGuids } from '../../utils/code-drag'
-import { analyticCodes } from '../../labiia/system-codes' // labiia_quali
+import { analyticCodes, analyticSelections } from '../../labiia/system-codes' // labiia_quali
+import { PageRecordColumn, useRecordMarks } from '../../labiia/records/reader-marks-view' // labiia_quali
 
 // Horizontal space the right-hand RichMarginColumn + its 8-px gap actually
 // occupy in the flex row. The margin column has flex-basis 260 plus an 8-px
@@ -261,6 +264,9 @@ export function ImageDocumentViewer({ source }: Props) {
   }, [])
 
   const codeMap = useMemo(() => buildCodeMap(codes), [codes])
+  // labiia_quali: what only marks cases or records is drawn as no code; the evidence gets its own icon.
+  const shownSelections = useMemo(() => analyticSelections(source.selections, codes), [source.selections, codes])
+  const recordMarks = useRecordMarks(source.guid, source.selections, codes)
   const flatCodes = useMemo(() => flattenCodesWithDepth(analyticCodes(codes)), [codes]) // labiia_quali
   const hotkeyMap = useMemo(() => {
     const map = new Map<number, Code>()
@@ -331,7 +337,7 @@ export function ImageDocumentViewer({ source }: Props) {
       const regionContains = (r: { page: number; x: number; y: number; width: number; height: number }): boolean =>
         r.page === 1 && hitX >= r.x && hitX <= r.x + r.width && hitY >= r.y && hitY <= r.y + r.height
 
-      const boxCandidates = source.selections
+      const boxCandidates = analyticSelections(source.selections, codes) // labiia_quali
         .filter((s) => s.pdfRegion && regionContains(s.pdfRegion))
         .sort((a, b) => (a.pdfRegion!.width * a.pdfRegion!.height) - (b.pdfRegion!.width * b.pdfRegion!.height))
       // If no explicit selection is pending, treat the smallest hit box as the
@@ -369,7 +375,7 @@ export function ImageDocumentViewer({ source }: Props) {
     if (ps || existingCodings.length > 0 || overlappingMemos.length > 0 || source) {
       setContextMenu({ x: e.clientX, y: e.clientY, context: { existingCodings, pendingSelection: ps, pdfPoint, overlappingMemos } })
     }
-  }, [pendingBoxSelection, findPageEl, source, t, clientToImageCoords, contentMemos])
+  }, [pendingBoxSelection, findPageEl, source, t, clientToImageCoords, contentMemos, codes])
 
   const handleApplyCode = useCallback((codeGuid: string) => {
     if (!contextMenu?.context.pendingSelection) return
@@ -412,7 +418,7 @@ export function ImageDocumentViewer({ source }: Props) {
         const containsPoint = (r: { page: number; x: number; y: number; width: number; height: number }): boolean =>
           r.page === 1 && x >= r.x && x <= r.x + r.width && y >= r.y && y <= r.y + r.height
 
-        const codedCandidates = source.selections
+        const codedCandidates = analyticSelections(source.selections, codes) // labiia_quali
           .filter((s) => s.pdfRegion && containsPoint(s.pdfRegion))
           .sort((a, b) => (a.pdfRegion!.width * a.pdfRegion!.height) - (b.pdfRegion!.width * b.pdfRegion!.height))
         if (codedCandidates.length > 0) {
@@ -434,7 +440,7 @@ export function ImageDocumentViewer({ source }: Props) {
         }
       }
     }
-  }, [pendingBoxSelection, applyCodingToRegion, source, addCodingToSelection, clientToImageCoords, contentMemos])
+  }, [pendingBoxSelection, applyCodingToRegion, source, addCodingToSelection, clientToImageCoords, contentMemos, codes])
 
   // Hotkeys + ESC handling
   useEffect(() => {
@@ -480,6 +486,7 @@ export function ImageDocumentViewer({ source }: Props) {
       }}
     >
       {pendingBoxSelection && <SelectionMenuButton containerRef={containerRef} anchor={boxSelectionAnchor} />}
+      <OcrToolbarButton sourceGuid={source.guid} />{/* labiia_quali: text recognition */}
       {/* Zoom, in the document bar. */}
       <DocumentToolbarPortal slot="start">
         <div className="zoom-strip">
@@ -586,6 +593,7 @@ export function ImageDocumentViewer({ source }: Props) {
             appear above the coded regions. */}
         <div ref={flexRowRef} style={{ minWidth: '100%', minHeight: '100%', display: 'flex', alignItems: 'center' }}>
           <div style={{ flexGrow: 1, flexShrink: 0, flexBasis: 'auto', display: 'flex', justifyContent: 'center', alignItems: 'center', minWidth: 0 }}>
+          <PageRecordColumn sourceGuid={source.guid} contentRef={pagesContentRef} marks={recordMarks} ready={imageLoaded} onHover={(mark) => setHoveredRegion(mark?.region ?? null)} />{/* labiia_quali */}
           <div ref={pagesContentRef} style={{ flexShrink: 0 }}>
             {!imageUrl && (
               <div style={{ padding: 40, textAlign: 'center', color: 'var(--text-muted)' }}>{t('viewer.loadingImage')}</div>
@@ -594,7 +602,7 @@ export function ImageDocumentViewer({ source }: Props) {
               <ImagePageRenderer
                 imageUrl={imageUrl}
                 scale={zoom}
-                selections={source.selections}
+                selections={shownSelections} // labiia_quali
                 codeMap={codeMap}
                 contentMemos={contentMemos}
                 hoveredSelGuid={hoveredSelGuid}
@@ -623,7 +631,7 @@ export function ImageDocumentViewer({ source }: Props) {
             <RichMarginColumn
               contentRef={pagesContentRef}
               containerRef={flexRowRef}
-              selections={source.selections}
+              selections={shownSelections} // labiia_quali
               codes={codes}
               contentMemos={contentMemos}
               quotes={quoteRanges}
@@ -688,6 +696,12 @@ export function ImageDocumentViewer({ source }: Props) {
               <div style={{ padding: '4px 14px', fontSize: 11, color: 'var(--text-muted)', fontWeight: 600, userSelect: 'none' }}>{t('viewer.applyCode')}</div>
               <ApplyCodeMenuList codes={flatCodes} onApply={handleApplyCode} />
             </>
+          )}
+          {contextMenu.context.pendingSelection?.pdfRegion && ( // labiia_quali
+            <RecordMenuItems
+              selection={{ kind: 'region', sourceGuid: source.guid, pdfRegion: contextMenu.context.pendingSelection.pdfRegion }}
+              onDone={() => { setContextMenu(null); setPendingBoxSelection(null) }}
+            />
           )}
           {contextMenu.context.pendingSelection && contextMenu.context.existingCodings.length > 0 && <div className="context-menu-separator" />}
           {contextMenu.context.existingCodings.length > 0 && (

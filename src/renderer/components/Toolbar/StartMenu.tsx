@@ -12,6 +12,10 @@ import {
 } from '../Icon'
 import { t } from '../../i18n'
 import { openDiagnostics } from '../../labiia/Diagnostics'
+import { openRestorePoints } from '../../labiia/snapshots/RestorePointsDialog' // labiia_quali
+import { faHistory } from '../Icon' // labiia_quali
+import { faEyeOff } from '../Icon' // labiia_quali
+import { openMasking } from '../../labiia/redaction/MaskingDialog' // labiia_quali
 
 interface Props {
   iconUrl: string
@@ -78,6 +82,8 @@ export function StartMenu(props: Props): JSX.Element {
 
   const choose = (run: () => void): void => {
     setOpen(false)
+    // So that what opens gives the keyboard back here when it closes.
+    buttonRef.current?.focus()
     run()
   }
 
@@ -85,9 +91,11 @@ export function StartMenu(props: Props): JSX.Element {
     { id: 'new', label: t('labiia.start.newProject'), hint: t('labiia.start.startAnEmptyProject'), icon: faFilePlus, family: 'neutral', run: props.onNewProject },
     { id: 'open', label: t('labiia.start.openProject'), hint: t('labiia.start.openAQdpxFile'), icon: faFolderOpen, family: 'neutral', run: props.onOpenProject },
     { id: 'save-as', label: t('labiia.start.saveAs'), hint: t('labiia.start.saveACopyUnderAnother'), icon: faSaveAll, family: 'neutral', run: props.onSaveProjectAs },
+    { id: 'restore-points', label: t('labiia.snapshots.title'), hint: t('labiia.snapshots.startHint'), icon: faHistory, family: 'neutral', run: openRestorePoints }, // labiia_quali
     { id: 'import', label: t('labiia.start.importSources'), hint: props.importLockedReason ?? t('labiia.start.textsPdfsImagesAudioVideo'), icon: faSquareArrowRightEnter, family: 'sources', run: props.onImportSources },
     // git-merge flipped both ways: projects merge toward the open project.
     { id: 'merge', label: t('labiia.start.mergeProjects'), hint: t('labiia.start.bringAnotherCopySWork'), icon: faGitMerge, family: 'query', run: props.onMergeProject, iconStyle: { transform: 'scale(-1, -1)' } },
+    { id: 'masking', label: t('labiia.redaction.screen.title'), hint: t('labiia.redaction.screen.startHint'), icon: faEyeOff, family: 'neutral', run: openMasking }, // labiia_quali
     { id: 'diagnostics', label: t('labiia.diagnostics.title'), hint: t('labiia.diagnostics.startHint'), icon: faCircleInfo, family: 'neutral', run: openDiagnostics }
   ]
 

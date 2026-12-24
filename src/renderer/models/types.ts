@@ -878,6 +878,8 @@ export interface MagnoliaAPI {
   labiiaExportTable: (request: import('../labiia/tables/export').TableExportRequest) => Promise<import('../labiia/tables/export').ExportedTable | null>
   /** labiia_quali: a corpus in IRaMuTeQ's format saved as .txt; the path, or null when cancelled. */
   labiiaExportCorpus: (content: string, defaultName: string) => Promise<string | null>
+  /** labiia_quali: saves a transparency report; null when the person cancels. */
+  labiiaExportDocument: (content: string, defaultName: string, format: 'html' | 'jsonld') => Promise<string | null>
   focusWindow: () => void
   /** Quit, as File → Quit does: the project is saved and memo windows are
    *  asked about first. Needed because Windows never delivers the menu's
@@ -1009,6 +1011,8 @@ export interface CodebookInitData {
   codes: Code[]
   /** Coded segments per code guid, for the counts in the code list. */
   codeCounts?: Record<string, number>
+  /** labiia_quali: the memos of each code that has any, by code guid. */
+  codeMemos?: Record<string, { title: string; content: string }[]>
   /** A code for the Codebook to start renaming (one just added). */
   renameGuid?: string
   theme: string
@@ -1035,6 +1039,8 @@ export type MemoType =
    *  from a 'content' memo so the right-click span memos on the same
    *  cell don't light up the cell's FAB. */
   | 'survey-cell'
+  /** labiia_quali: on a code; one for each code. */
+  | 'code'
 
 export interface Memo {
   guid: string
@@ -1056,6 +1062,8 @@ export interface Memo {
   /** For analysis memos (relationship-map elements) and saved-analysis
    *  memos (one per saved analysis): the analysis guid they're tied to. */
   analysisGuid?: string
+  /** labiia_quali, for code memos: the code's guid. */
+  codeGuid?: string
   /** For saved-query memos: the saved query guid they're tied to. One
    *  memo per saved query. */
   queryGuid?: string
@@ -1186,6 +1194,7 @@ export type AnalysisToolType =
   | 'results-in-documents'
   | 'code-frequencies'
   | 'coding-clusters' // labiia_quali
+  | 'new-codes' // labiia_quali
   | 'code-orders'
   | 'word-frequencies'
   | 'word-combinations'

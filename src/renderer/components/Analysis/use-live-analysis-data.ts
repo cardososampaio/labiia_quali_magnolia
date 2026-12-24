@@ -42,6 +42,7 @@ import { analyticCodes, analyticSelections } from '../../labiia/system-codes'
 import { labiiaAnalysisData } from '../../labiia/system-codes/analysis-data'
 import { useLabiiaState } from '../../labiia/state/store'
 import type { LabiiaData } from '../../labiia/state/model'
+import { useExportMask } from '../../labiia/redaction/analysis' // labiia_quali
 
 function flattenCodesWithParent(
   codes: Code[],
@@ -168,7 +169,7 @@ export function useLiveAnalysisData(): LiveAnalysisData {
   // Memoised so the object keeps its identity until a store actually
   // changes: tools spread it into a memoised `data`, and a fresh object on
   // every render rebuilt their columns, grids and totals on any re-render.
-  return useMemo(
+  const live = useMemo(
     () => ({
       codes,
       tags: slimTags,
@@ -190,4 +191,7 @@ export function useLiveAnalysisData(): LiveAnalysisData {
       sourceFolder, sources, sourceContents, sourceSelections, surveyCodableCells, surveyEntityLabels, labiia
     ]
   )
+  // labiia_quali: while a masked export is made, the showing tool reads masked texts.
+  const mask = useExportMask((s) => (showing ? s.mask : null))
+  return useMemo(() => (mask ? mask.data(live, 'empty') : live), [mask, live])
 }

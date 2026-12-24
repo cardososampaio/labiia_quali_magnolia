@@ -27,6 +27,9 @@ import { APPROVE_KEY, REJECT_KEY, reviewInDocument, useReviewKeyCaps } from './A
 import { announce } from '../../utils/keyboard-access'
 import { PALETTE_ICON_CLASS } from '../../utils/icon-tint'
 import { highlightStyle } from '../../utils/code-highlight'
+import { FillDetails, useFill } from './FillDetails' // labiia_quali: values of attributes and records
+import { beforeBulkChange } from '../../labiia/snapshots/auto' // labiia_quali: a restore point before approving many
+import { problemsOf, type FillQuote } from '../../utils/ai/fill' // labiia_quali
 
 type Filter = 'pending' | 'approved' | 'denied'
 type ReviewView = 'focused' | 'list'
@@ -64,6 +67,19 @@ export function AiReviewTab({ onClose }: { onClose: () => void }) {
     if (!ids.length) return
     const { applied, failed } = approve(ids)
     announce(failed ? t('ai.review.appliedSome', { count: applied, failed }) : t('ai.review.applied', { count: applied }))
+  }
+  // labiia_quali: a proposal with a problem is decided on its own; several
+  // at once get a restore point first, and no second click meanwhile.
+  const [approving, setApproving] = useState(false)
+  const approveAll = async () => {
+    const flagged = pendingShown.filter((p) => problemsOf(p.change).length)
+    const skip = new Set(flagged.map((p) => p.id))
+    const ids = pendingShown.filter((p) => !skip.has(p.id)).map((p) => p.id)
+    setApproving(true)
+    if (ids.length > 1) await beforeBulkChange(t('labiia.snapshots.reason.approveAll'))
+    setApproving(false)
+    doApprove(ids)
+    if (flagged.length) announce(t('labiia.ai.fill.approveAllSkipped', { count: flagged.length }))
   }
   const doReject = (ids: string[]) => {
     if (!ids.length) return
@@ -105,7 +121,7 @@ export function AiReviewTab({ onClose }: { onClose: () => void }) {
             {filter === 'pending' && pendingShown.length > 0 && (
               <>
                 <button className="secondary" onClick={() => doReject(pendingShown.map((p) => p.id))}>{t('ai.review.denyAll')}</button>
-                <button onClick={() => doApprove(pendingShown.map((p) => p.id))}>{t('ai.review.approveAll')}</button>
+                <button onClick={() => void approveAll()} disabled={approving} title={t('labiia.ai.fill.approveAllNote')}>{t('ai.review.approveAll')}</button>
               </>
             )}
           </div>
@@ -162,6 +178,9 @@ function Context({ sourceGuid, start, end, cell, color }: { sourceGuid: string; 
     </blockquote>
   )
 }
+
+/** labiia_quali: the words a proposed value rests on, in their text. */
+const quoteInContext = (q: FillQuote) => <Context sourceGuid={q.sourceGuid} start={q.start} end={q.end} cell={q.surveyCell} />
 
 /** Where a code is in the tree: its parents, then it (the last part bold). */
 function CodePath({ parts, color }: { parts: string[]; color?: string }) {
@@ -737,6 +756,7 @@ function PendingLine({ p, leaving, active, open, onToggle, onApprove, onReject }
           {c.type === 'addCoding' && <Context sourceGuid={c.sourceGuid} start={c.start} end={c.end} cell={c.surveyCell} color={s.color} />}
           {c.type === 'removeCoding' && sel && <Context sourceGuid={c.sourceGuid} start={sel.startPosition} end={sel.endPosition} cell={sel.surveyCell} color={s.color} />}
           {(c.type === 'newCode' || c.type === 'editCode') && s.text && <p style={{ margin: '8px 0 0', fontSize: 12.5, lineHeight: 1.55 }}>{s.text}</p>}
+          {(c.type === 'setAttribute' || c.type === 'fillRecord') && <FillDetails change={c} renderQuote={quoteInContext} />}
           {p.reason && <p style={{ margin: '8px 0 0', fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.5 }}>{t('ai.review.reason', { reason: p.reason })}</p>}
           {c.type === 'addCoding' && (
             <button type="button" onClick={() => reviewInDocument(p)} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, marginTop: 6, padding: 0, border: 'none', background: 'none', color: 'var(--accent)', cursor: 'pointer', fontSize: 11.5 }}>{t('ai.review.showInDocument')}<kbd style={{ fontFamily: 'inherit', fontSize: 10, lineHeight: '14px', padding: '0 4px', borderRadius: 4, border: '1px solid currentColor' }}>→</kbd></button>
@@ -775,6 +795,7 @@ function useSummary(p: AiProposal) {
   const { t } = useTranslation()
   const { path, colour } = useCodeInfo()
   const sources = useDocumentStore((s) => s.sources)
+  const fill = useFill() // labiia_quali
   const c = p.change
   const docName = (guid: string) => (sources.find((s) => s.guid === guid)?.name ?? t('ai.review.missingDocument')).replace(/\.[a-z0-9]{2,4}$/i, '')
   if (c.type === 'newCode') {
@@ -788,6 +809,9 @@ function useSummary(p: AiProposal) {
     ].filter(Boolean).join(' · ')
     return { kind: t('ai.review.kind.editCode'), isNew: false, parts: path(c.codeGuid), color: colour(c.codeGuid), text: what, doc: '' }
   }
+  if (c.type === 'setAttribute' || c.type === 'fillRecord') return { ...fill.summary(c), isNew: false, color: undefined } // labiia_quali
+  // labiia_quali: a kind this version doesn't know says only that.
+  if (c.type !== 'addCoding' && c.type !== 'removeCoding') return { kind: t('labiia.ai.fill.fail.unknownType'), isNew: false, parts: [''], color: undefined, text: '', doc: '' }
   const codeRef = c.type === 'addCoding' ? c.codeRef : undefined
   return {
     kind: c.type === 'addCoding' ? t('ai.review.kind.coding') : t('ai.review.kind.removal'),
@@ -856,6 +880,7 @@ function BarrelItem({ p, current, position, onClick }: { p: AiProposal; current:
       {c.type === 'addCoding' && <Context sourceGuid={c.sourceGuid} start={c.start} end={c.end} cell={c.surveyCell} color={s.color} />}
       {c.type === 'removeCoding' && sel && <Context sourceGuid={c.sourceGuid} start={sel.startPosition} end={sel.endPosition} cell={sel.surveyCell} color={s.color} />}
       {(c.type === 'newCode' || c.type === 'editCode') && s.text && <p style={{ margin: '10px 0 0', fontSize: 13, lineHeight: 1.55, color: 'var(--text-primary)' }}>{s.text}</p>}
+      {(c.type === 'setAttribute' || c.type === 'fillRecord') && <FillDetails change={c} renderQuote={quoteInContext} />}
       {p.reason && <p style={{ margin: '10px 0 0', fontSize: 12.5, color: 'var(--text-secondary)', lineHeight: 1.5 }}>{t('ai.review.reason', { reason: p.reason })}</p>}
       {p.status === 'failed' && (
         <p style={{ display: 'flex', alignItems: 'center', gap: 6, margin: '6px 0 0', fontSize: 12, color: 'var(--text-secondary)' }}>

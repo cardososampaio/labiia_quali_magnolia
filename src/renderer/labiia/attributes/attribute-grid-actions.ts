@@ -52,14 +52,20 @@ function markAbsent(edits: readonly CellEdit[]): void {
   })
 }
 
-/** False when nothing was changed: no edits, or a project open for reading. */
-export function applyEdits(edits: readonly CellEdit[], action: EditAction): boolean {
-  if (edits.length === 0 || !canEditProject()) return false
+/** The values and the absent marks, in one change and without a history
+ *  entry: for whoever records its own. */
+export function writeValues(edits: readonly CellEdit[]): void {
   setManyValues(edits.map((e) => ({
     ref: e.ref, categoryGuid: e.categoryGuid, values: e.change.kind === 'set' ? e.change.values : []
   })))
   markAbsent(edits)
   useProjectStore.getState().markDirty()
+}
+
+/** False when nothing was changed: no edits, or a project open for reading. */
+export function applyEdits(edits: readonly CellEdit[], action: EditAction): boolean {
+  if (edits.length === 0 || !canEditProject()) return false
+  writeValues(edits)
   const attributes = new Set(edits.map((e) => e.categoryGuid))
   const only = attributes.size === 1 ? useTagStore.getState().categories.find((c) => c.guid === edits[0].categoryGuid) : undefined
   recordEvent({

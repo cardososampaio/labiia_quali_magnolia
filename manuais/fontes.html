@@ -11,7 +11,7 @@
   <nav class="lateral" aria-label="Páginas do manual">
     <div class="marca">
       <strong>labiia_quali — Manual</strong>
-      <span>Versão 0.5.0 · Windows e Mac</span>
+      <span>Versão 0.5.1 · Windows e Mac</span>
     </div>
     <ul>
       <li><a href="index.html">Início</a></li>
@@ -21,10 +21,13 @@
       <li><a href="fontes.html" class="atual" aria-current="page">Documentos e fontes</a></li>
       <li><a href="codificacao.html">Codificação</a></li>
       <li><a href="casos.html">Casos e falantes</a></li>
+      <li><a href="fichas.html">Fichas</a></li>
       <li><a href="livro-de-codigos.html">Livro de códigos</a></li>
       <li><a href="analises.html">Consultas, análises e relatórios</a></li>
       <li><a href="analises-lexicas.html">Análises léxicas</a></li>
       <li><a href="analises-ia.html">Análises com IA</a></li>
+      <li><a href="equipe.html">Equipe e processo</a></li>
+      <li><a href="protecao.html">Proteção de dados e transparência</a></li>
       <li><a href="problemas.html">Problemas comuns</a></li>
       <li><a href="glossario.html">Glossário</a></li>
       <li><a href="sobre.html">Sobre e créditos</a></li>
@@ -283,10 +286,18 @@
 
       <h3>Texto e Markdown</h3>
       <p>O texto aparece para leitura. Para marcar um trecho, selecione-o com o mouse. No fim da seleção aparece uma seta azul: ela abre o menu para aplicar um código, guardar uma citação ou escrever um memo. Clicar com o botão direito na seleção abre o mesmo menu.</p>
-      <div class="cuidado">
-        <strong>O texto importado não se edita</strong>
-        <p>O texto de uma fonte importada é só para leitura. Se precisar corrigir o arquivo, faça a correção no arquivo original, remova a fonte e importe a versão corrigida. As notas, que você escreve no programa, podem ser editadas normalmente.</p>
-      </div>
+
+      <h3 id="editar-texto">Corrigir o texto</h3>
+      <p>Para corrigir um erro num documento de texto ou Markdown, clique em <strong>Editar texto</strong>, na barra do documento, faça a correção e clique em <strong>Concluir</strong> (ou <kbd>Ctrl</kbd> + <kbd>S</kbd>, que conclui e salva). Enquanto você edita, a codificação fica suspensa, e o que já está codificado acompanha as mudanças.</p>
+      <p>Quando a correção mexe em algo que você já marcou, o programa mostra antes o que será apagado ou alterado (trechos por código, falas de casos, fichas, relações, citações e memos) e oferece <strong>Voltar a editar</strong>, <strong>Cancelar edição</strong> ou <strong>Concluir assim</strong>. Você pode anotar o motivo da mudança, que fica no <a href="equipe.html#historico">histórico</a>. Um <kbd>Ctrl</kbd> + <kbd>Z</kbd> desfaz a edição inteira, e, se trechos codificados forem apagados, o programa cria antes um <a href="equipe.html#pontos-de-restauracao">ponto de restauração</a>.</p>
+      <figure class="tela">
+        <img src="imagens/editar-texto.png" alt="Documento em edição, com os botões Concluir e Cancelar e o aviso de que a codificação está suspensa." loading="lazy">
+        <figcaption>Durante a edição, o texto aceita digitação.</figcaption>
+      </figure>
+      <ul>
+        <li>PDFs e arquivos convertidos para PDF (Word, RTF, ODT), imagens, áudio, vídeo, transcrições e questionários não se editam aqui. Corrija o arquivo original e importe de novo. As notas, que você escreve no programa, editam-se como sempre.</li>
+        <li>Só um documento é editado por vez. Não dá para editar enquanto uma análise com IA está rodando.</li>
+      </ul>
 
       <h3>PDF, Word, RTF e OpenDocument</h3>
       <p>As páginas do documento aparecem com rolagem. Arquivos de Word, RTF e OpenDocument abrem do mesmo jeito, porque o programa os converte para PDF ao importar. Na barra no topo, há dois modos de seleção:</p>
@@ -307,6 +318,27 @@
         <li>Controle de volume e botão <strong>Silenciar</strong>.</li>
       </ul>
       <p>O vídeo tem os mesmos controles, com a imagem acima da área de texto da transcrição. Se um vídeo <code>.mov</code> ou <code>.avi</code> não tocar, converta-o para <code>.mp4</code> e importe de novo.</p>
+
+      <h2 id="reconhecer-texto">Reconhecer texto em páginas digitalizadas</h2>
+      <p>Um PDF feito por scanner e uma foto de um documento são imagens: não dá para selecionar nem buscar o texto. <strong>Reconhecer texto…</strong> lê as páginas e cria um documento de texto. O comando fica no botão direito do PDF ou da imagem, num botão acima deles, e no aviso ao lado dos PDFs com pouco ou nenhum texto legível.</p>
+      <ol class="passos">
+        <li>
+          <strong>Diga o que ler</strong>
+          <p>Escolha até dois idiomas (português, espanhol ou inglês) e o que ler: a imagem inteira, todas as páginas, só as páginas sem texto, um intervalo como <em>1-3, 5</em> ou uma área desenhada na página. Para letra pequena, marque <strong>Letra miúda (300 dpi, mais lento)</strong>.</p>
+        </li>
+        <li>
+          <strong>Baixe os dados na primeira vez</strong>
+          <p>Cada idioma precisa de um arquivo de dados (de 2 a 4 MB), baixado do GitHub na primeira vez que você o usa; o botão diz <strong>Baixar e reconhecer</strong>. A leitura é feita neste computador: <strong>nenhuma página é enviada a ninguém</strong>.</p>
+        </li>
+        <li>
+          <strong>Confira com a imagem</strong>
+          <p>A imagem da página e o texto aparecem lado a lado, e você pode corrigir. <strong>Próxima palavra duvidosa</strong> leva aos pontos em que o reconhecimento teve pouca certeza. Marque <strong>Conferi esta página com a imagem</strong> em cada página revista. Podem faltar trechos mesmo quando tudo parece certo.</p>
+        </li>
+        <li>
+          <strong>Crie o documento</strong>
+          <p><strong>Criar documento de texto</strong> faz um documento novo, com <em>(texto reconhecido)</em> no nome, na mesma pasta. Cada página começa com <em>[Página N]</em>, e as não conferidas são identificadas. O original não muda, e as <a href="protecao.html#codigo-sensivel">marcas de conteúdo sensível</a> dele não passam para o novo.</p>
+        </li>
+      </ol>
 
       <h2 id="transcricao">Transcrever áudio e vídeo</h2>
 
@@ -548,6 +580,7 @@
         <li><strong>O que não couber no tipo</strong> não entra, e o programa diz qual célula foi. Numa lista fechada, um valor novo só entra se você confirmar em <strong>Adicionar à lista e aplicar</strong>.</li>
         <li><strong>Não informado</strong> e <strong>Não se aplica</strong> podem ser escritos em qualquer atributo, para não confundir com uma célula que falta preencher.</li>
         <li><strong>Exportar:</strong> o botão <strong>Exportar</strong> grava a grade em Excel, Word ou CSV.</li>
+        <li><strong>Preencher com IA…:</strong> a IA lê o texto e propõe valores para as linhas escolhidas (ou para as que estão à mostra). Nada muda antes de você aprovar. Veja <a href="fichas.html#preencher-com-ia">Preencher com IA</a>.</li>
       </ul>
       <p>Cada preenchimento, mesmo de várias células, se desfaz com um <kbd>Ctrl</kbd> + <kbd>Z</kbd>.</p>
 

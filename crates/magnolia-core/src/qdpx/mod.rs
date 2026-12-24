@@ -10,6 +10,8 @@ pub mod format;
 pub mod geo_variables;
 pub mod graph_refi;
 pub mod labiia_code_history; // labiia_quali
+mod labiia_code_memos; // labiia_quali
+mod labiia_links; // labiia_quali
 mod labiia_decimal; // labiia_quali: decimal commas
 pub(crate) mod labiia_guids; // labiia_quali: large files
 pub mod labiia_state; // labiia_quali

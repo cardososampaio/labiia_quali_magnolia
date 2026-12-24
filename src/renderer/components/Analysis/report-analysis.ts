@@ -30,6 +30,7 @@ import { columnForQuery, readWhole, totalOfCaseColumns } from '../../labiia/case
 import { buildSurveyAwareColumns, type AnalysisColumn } from './survey-grouping'
 import { buildDisplayRows, fullLabel, summaryKey } from './framework-matrix-model'
 import { buildExportSvg } from './RelationshipMap/svg-export'
+import { maskMapElements, reportMask } from '../../labiia/redaction/report' // labiia_quali
 import {
   metricColumns,
   metricValue,
@@ -50,6 +51,7 @@ import { buildPhraseNetwork, layoutPhraseNetwork, phraseNetworkSvg } from './phr
 import { documentFilterFromConfig } from './documents-filter'
 import { runResultsQueries } from './ResultsInDocuments'
 import { codingClustersReportHtml } from '../../labiia/clustering/report-html' // labiia_quali
+import { newCodesReportHtml } from '../../labiia/new-codes/report-html' // labiia_quali
 import { escHtml } from '../../utils/pdf-export'
 import { visualBoxHex } from '../../utils/code-colours'
 import { TOOL_REGISTRY } from '../../utils/tool-registry'
@@ -253,7 +255,11 @@ function scopedData(toolType: AnalysisInitData['toolType'], config: any): { data
   // from a separate Questions box after 1.9). Word tools counting query
   // results ignore it: each query carries its own documents.
   const docFilter = documentFilterFromConfig(config)
-  const data = applySurveyCellScope(buildAnalysisInitData(toolType), config?.textSource === 'query' ? {} : docFilter)
+  // labiia_quali: what counts words reads texts with what is marked left out.
+  const mask = reportMask()
+  const built = buildAnalysisInitData(toolType)
+  const words = toolType === 'word-frequencies' || toolType === 'word-combinations'
+  const data = applySurveyCellScope(mask && words ? mask.data(built, 'empty') : built, config?.textSource === 'query' ? {} : docFilter)
   return { data, docFilter }
 }
 
@@ -819,7 +825,9 @@ function intercoderHtml(config: any): string {
 /** Render a saved Relationship Map to an inline SVG scaled to the page
  *  width, via the same headless exporter as the tool's "Export SVG". */
 function relationshipMapHtml(config: any): string {
-  const svg = buildExportSvg(config?.elements ?? [], config?.connections ?? [], config?.freeTexts ?? [])
+  const mask = reportMask() // labiia_quali
+  const elements = config?.elements ?? []
+  const svg = buildExportSvg(mask ? maskMapElements(mask, elements) : elements, config?.connections ?? [], config?.freeTexts ?? [], mask?.free)
   return `<div class="report-map">${svg}</div>`
 }
 
@@ -848,6 +856,9 @@ export function renderAnalysisItemHtml(
         break
       case 'code-frequencies':
         inner = codeFrequenciesHtml(sa.config, item.options)
+        break
+      case 'new-codes': // labiia_quali
+        inner = newCodesReportHtml(sa.config)
         break
       case 'coding-clusters': // labiia_quali
         inner = codingClustersReportHtml(sa.config)

@@ -50,7 +50,9 @@ Read with list_documents and list_codes first, then read_document, search_text a
 References (D1 for a document, C1 a code, P1 a passage, N1 a proposed code) belong to the project and mean the same thing in every call. \
 You cannot change the project: propose_new_code, propose_code_change, propose_coding and propose_remove_coding only make suggestions, which the researcher approves or denies in labiia_quali's AI Assistance Viewer; say so, and never claim a change has been made. \
 Quote passages exactly as they are in the document when proposing codings, with a short reason for each, and prefer the project's existing codes. \
-Ground claims in quoted passages; don't invent quotes or numbers. The researcher decides what the data means.";
+Ground claims in quoted passages; don't invent quotes or numbers. The researcher decides what the data means. \
+Cases, attributes and records have their own tools: list_cases, list_attributes and list_records (references K1 for a case, A1 an attribute, T1 a record type, F1 a field, R1 a record), then propose_attribute_value and propose_record, which are suggestions too. Follow each attribute's or field's instruction, give the quote a value rests on, and say not_stated instead of guessing. \
+█ characters stand for material the researcher keeps from AI: don't guess what they hide or try to find it out; quote around them.";
 
 // ─── The listener, in Magnolia ───────────────────────────────────────
 
@@ -450,7 +452,7 @@ mod tests {
         let list = handle(&json!({ "jsonrpc": "2.0", "id": 2, "method": "tools/list" }), "s", &mut client).unwrap();
         let tools = list["result"]["tools"].as_array().unwrap();
         assert!(tools.iter().any(|t| t["name"] == "propose_coding" && t["inputSchema"]["required"].is_array()));
-        assert_eq!(tools.len(), 9);
+        assert_eq!(tools.len(), 14);
         let unknown = handle(&json!({ "jsonrpc": "2.0", "id": 3, "method": "resources/list" }), "s", &mut client).unwrap();
         assert_eq!(unknown["error"]["code"], -32601);
     }

@@ -1,6 +1,7 @@
-/* The history of the codes window (CodeHistoryDialog.tsx). */
+/* The History window (CodeHistoryDialog.tsx); the restore points use its table. */
 .modal.labiia-history {
-  width: min(1100px, 94vw);
+  width: min(1180px, 94vw);
+  height: 88vh;
   max-height: 88vh;
   display: flex;
   flex-direction: column;
@@ -37,3 +38,25 @@
 .labiia-history-why { width: 100%; min-width: 180px; resize: vertical; font: inherit; padding: 3px 6px; }
 .labiia-history-empty { padding: 24px; text-align: center; color: var(--text-muted); }
 .labiia-history-sub { display: inline-flex; align-items: center; gap: 6px; font-size: var(--font-size-sm); cursor: pointer; }
+
+.labiia-history-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border-color); margin-bottom: 10px; }
+.labiia-history-tabs button {
+  border: none; border-bottom: 2px solid transparent; border-radius: 0; background: transparent;
+  color: var(--text-secondary); padding: 4px 10px; cursor: pointer;
+}
+.labiia-history-tabs button[aria-selected='true'] { color: var(--text-primary); border-bottom-color: var(--accent); font-weight: 600; }
+.labiia-history-panel { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.labiia-history-date { display: inline-flex; align-items: center; gap: 4px; font-size: var(--font-size-sm); }
+.labiia-timeline { font-size: var(--font-size-sm); color: var(--text-primary); min-width: 860px; }
+.labiia-timeline-row {
+  display: grid; grid-template-columns: 56px minmax(80px, 1fr) minmax(130px, 1.6fr) minmax(130px, 1.6fr) minmax(140px, 2fr) minmax(180px, 2fr);
+  border-bottom: 1px solid var(--border-color);
+}
+.labiia-timeline-row > [role='cell'], .labiia-timeline-row > [role='columnheader'] { padding: 6px 8px; min-width: 0; overflow-wrap: anywhere; }
+.labiia-timeline-row > [role='cell'] > .labiia-history-muted { display: block; }
+.labiia-timeline-head { position: sticky; top: 0; z-index: 1; background: var(--bg-secondary); font-weight: 600; }
+.labiia-timeline-day { padding: 8px 8px 4px; font-weight: 600; background: var(--bg-tertiary, var(--bg-input)); border-bottom: 1px solid var(--border-color); }
+.labiia-timeline-undo { background: color-mix(in srgb, var(--text-muted) 8%, transparent); }
+.labiia-timeline .labiia-history-action { white-space: normal; }
+.labiia-timeline .labiia-history-change { max-width: none; }
+.labiia-timeline .labiia-history-why { min-width: 0; }

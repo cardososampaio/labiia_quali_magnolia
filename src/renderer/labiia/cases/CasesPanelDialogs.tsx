@@ -11,6 +11,7 @@ import type { CaseRole } from '../state/model'
 import { WindowedList } from '../windowed-list'
 import { lostWith, wholeDocumentsOf, type CaseIndex } from './cases-panel-model'
 import { createCase, deleteCases, mergeCases, nameKey, recolorCase, setCaseAliases, setWholeDocuments, type ProjectCase } from './edit'
+import { beforeBulkChange } from '../snapshots/auto'
 
 export type CasesDialogState =
   | { kind: 'new' }
@@ -193,7 +194,8 @@ function Delete({ chosen, index, onClose }: { chosen: ProjectCase[]; index: Case
         onClose={() => onClose()}
         label={t('common.delete')}
         danger
-        onConfirm={() => {
+        onConfirm={async () => {
+          if (guids.length > 1) await beforeBulkChange(t('labiia.snapshots.reason.deleteCases')) // several at once
           deleteCases(guids)
           onClose()
         }}

@@ -35,6 +35,9 @@ export interface MatchFields {
   /** The inflections to look for, resolved when the query was built, so a
    *  saved query finds the same everywhere without the dictionaries. */
   forms?: string[]
+  /** In 'lemma': the terms chosen among the similar ones, when the search is
+   *  for several of them; `forms` then has all their inflections. */
+  terms?: string[]
 }
 
 export type TextCondition = Extract<CodeCondition, { type: 'text' }>
@@ -46,7 +49,7 @@ export function matchFields(from: MatchFields): MatchFields {
   return {
     ...(mode ? { mode } : {}),
     ...(from.foldAccents ? { foldAccents: true } : {}),
-    ...(mode === 'lemma' ? { language: from.language, ...(from.forms?.length ? { forms: from.forms } : {}) } : {})
+    ...(mode === 'lemma' ? { language: from.language, ...(from.forms?.length ? { forms: from.forms } : {}), ...(from.terms?.length ? { terms: from.terms } : {}) } : {})
   }
 }
 

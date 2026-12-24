@@ -23,10 +23,12 @@ import { useTagsPanel } from '../../labiia/tags-panel' // labiia_quali
 import { openAttributeGrid } from '../../labiia/attributes/attribute-grid-store' // labiia_quali
 import { queueTabularImport } from '../../labiia/tabular-import/TabularImportQueue' // labiia_quali
 import { TurnIntoAttributeItem } from '../../labiia/tabular-import/TurnIntoAttributeItem' // labiia_quali
+import { OcrBadge, OcrMenuItem } from '../../labiia/ocr/entry-points' // labiia_quali
 import { ReadingMenuButton, ReadingMenuItems } from '../../labiia/reading/ReadingMenu' // labiia_quali
 import { SpeakerMenuItems } from '../../labiia/cases/speakers-menu' // labiia_quali
 import { WindowedList } from '../../labiia/windowed-list' // labiia_quali: thousands of rows
 import { tagIndex } from '../../labiia/tag-index' // labiia_quali
+import { beforeBulkChange } from '../../labiia/snapshots/auto' // labiia_quali
 import { useTreeKeyboard } from '../../utils/use-tree-keyboard'
 import { keyActivate } from '../../utils/key-activate'
 
@@ -662,6 +664,7 @@ function DocItem({
           />
         )}
       </div>
+      <OcrBadge source={source} />{/* labiia_quali: a PDF with next to no text */}
     </div>
   )
 }
@@ -3302,6 +3305,7 @@ export function DocumentBrowser({ onImport, showManageDocTags, onCloseManageDocT
           </div>
           <ReadingMenuItems sourceGuid={contextMenu.sourceGuid} onDone={closeContextMenu} />{/* labiia_quali */}
           <SpeakerMenuItems sourceGuid={contextMenu.sourceGuid} onDone={closeContextMenu} />{/* labiia_quali */}
+          <OcrMenuItem sourceGuid={contextMenu.sourceGuid} onDone={closeContextMenu} />{/* labiia_quali */}
           {sources.find((s) => s.guid === contextMenu.sourceGuid)?.sourceType !== 'survey' && (
             <div
               className="context-menu-item"
@@ -3380,7 +3384,10 @@ export function DocumentBrowser({ onImport, showManageDocTags, onCloseManageDocT
                 onClick={() => {
                   closeContextMenu()
                   if (lockedBy) { promptCheckoutLocked(); return }
-                  for (const g of guidsToRemove) removeSource(g)
+                  const removeAll = (): void => { for (const g of guidsToRemove) removeSource(g) }
+                  // labiia_quali: a restore point before removing several documents.
+                  if (guidsToRemove.length > 1) void beforeBulkChange(t('labiia.snapshots.reason.deleteDocuments')).then(removeAll)
+                  else removeAll()
                 }}
               >
                 {guidsToRemove.length > 1
@@ -3512,6 +3519,7 @@ export function DocumentBrowser({ onImport, showManageDocTags, onCloseManageDocT
               if (menuNotebook) {
                 const count = sources.filter((s) => sourceFolder[s.guid] === folderGuid).length
                 if (count > 0 && !(await window.api.askConfirm(t('documents.deleteNotebookConfirm', { name: menuFolder!.name, count }), t('common.delete')))) return
+                if (count > 1) await beforeBulkChange(t('labiia.snapshots.reason.deleteDocuments')) // labiia_quali
               }
               removeFolder(folderGuid)
             }}

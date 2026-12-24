@@ -78,6 +78,8 @@ export interface MemosWindowMessages {
   show: [memoGuid: string]
   new: []
   delete: [memoGuids: string[]]
+  /** labiia_quali: a code memo whose code is gone, kept as a project memo. */
+  'to-project': [memoGuids: string[]]
 }
 
 /** The analysis tools (in tabs or popped out) → the main window. A
@@ -144,4 +146,5 @@ export interface IntercoderResultsMessages {
   threshold: [threshold: number]
   'toggle-expanded': [codeKey: string]
   drill: [drill: Drill | null]
+  reconcile: [] // labiia_quali
 }

@@ -11,6 +11,7 @@ import type { CellValue, ColumnDef, GridState } from '../tables/columns'
 import { toGrid } from '../tabular-import/model'
 import { readTable, releaseTable, type ReadTable } from '../tabular-import/reader'
 import { applySheet } from './attribute-grid-actions'
+import { beforeBulkChange } from '../snapshots/auto'
 import type { GridAttribute, GridKind, GridLabels, GridSubject } from './attribute-grid-model'
 import { guessMatch, planSheet, sheetColumns, type MatchBy, type SheetDiff } from './attribute-sheet'
 
@@ -231,7 +232,11 @@ export function SheetUpdateDialog({ kind, subjects, attributes, labels, onClose 
           <button
             type="button"
             disabled={!plan?.diffs.length}
-            onClick={() => { if (plan && applySheet(plan.diffs)) onClose(plan.diffs.length) }}
+            onClick={async () => {
+              if (!plan) return
+              await beforeBulkChange(t('labiia.snapshots.reason.spreadsheet'))
+              if (applySheet(plan.diffs)) onClose(plan.diffs.length)
+            }}
           >
             {tt('apply', { count: plan?.diffs.length ?? 0 })}
           </button>

@@ -24,6 +24,7 @@ import { noteWindowProject, sendMemosWindowAction } from '../to-main-window'
 import type { MemosWindowMessages } from '../../models/window-messages'
 import { groupMemos, memoMatches, type MemoPlace } from '../../utils/memo-places'
 import { exportPdfWithHeader, buildPdfDocument, escHtml } from '../../utils/pdf-export'
+import { askMask } from '../../labiia/redaction/ask' // labiia_quali
 import { useClampedMenuPosition } from '../../utils/use-clamped-menu-position'
 import { useTranslation } from 'react-i18next'
 import { keyActivate } from '../../utils/key-activate'
@@ -58,11 +59,12 @@ function MemoRow({ memo, place, selected, onClick, onDoubleClick, onContextMenu 
   )
 }
 
-function MemoDetail({ memo, place, onEdit, onShow }: {
+function MemoDetail({ memo, place, onEdit, onShow, onToProject }: {
   memo: Memo | null
   place: MemoPlace | undefined
   onEdit: () => void
   onShow: () => void
+  onToProject: () => void
 }) {
   const { t } = useTranslation()
   if (!memo) {
@@ -76,6 +78,8 @@ function MemoDetail({ memo, place, onEdit, onShow }: {
     <div style={{ padding: 12 }}>
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, marginBottom: 4 }}>
         <div className="user-text" style={{ flex: 1, fontWeight: 600, fontSize: 'var(--font-size-lg)' }}>{memo.title || t('memos.untitled')}</div>
+        {/* labiia_quali */}
+        {place?.codeGone && <button className="secondary" style={{ fontSize: 11, padding: '2px 10px' }} onClick={onToProject}>{t('labiia.codeMemo.toProject')}</button>}
         {place?.canShow && <button className="secondary" style={{ fontSize: 11, padding: '2px 10px' }} onClick={onShow} title={t('memos.showTitle')}>{t('common.show')}</button>}
         {/* A transparent border, so it matches Show's 1px border. */}
         <button style={{ fontSize: 11, padding: '2px 10px', border: '1px solid transparent' }} onClick={onEdit}>{t('common.edit')}</button>
@@ -172,6 +176,8 @@ export function MemosWindow() {
   const shown = selectedMemos.length === 1 ? selectedMemos[0] : null
 
   const handleExportPdf = useCallback(async () => {
+    const mask = await askMask(true) // labiia_quali
+    if (mask === undefined) return
     const { markdownToHtml } = await import('../Markdown')
     const body = groupMemos(data.memos, data.places).map((g) => `
       <h2 class="group">${escHtml(g.label)}</h2>
@@ -201,7 +207,7 @@ export function MemosWindow() {
       body,
       extraCss
     })
-    await exportPdfWithHeader(html, t('memos.windowTitle'))
+    await exportPdfWithHeader(mask ? mask.markup(html) : html, t('memos.windowTitle')) // labiia_quali
   }, [data.memos, data.places, t])
 
   const toggleGroup = (key: string) => setCollapsed((prev) => {
@@ -317,6 +323,7 @@ export function MemosWindow() {
                   place={shown ? data.places[shown.guid] : undefined}
                   onEdit={() => shown && send('edit', shown.guid)}
                   onShow={() => shown && send('show', shown.guid)}
+                  onToProject={() => shown && send('to-project', [shown.guid])}
                 />
               )}
             </div>
@@ -328,6 +335,10 @@ export function MemosWindow() {
         <>
           <div style={{ position: 'fixed', inset: 0, zIndex: 99 }} onMouseDown={() => setMenu(null)} />
           <div ref={menuPos.ref} className="context-menu" style={{ position: 'fixed', left: menuPos.x, top: menuPos.y, zIndex: 100 }}>
+            {/* labiia_quali: memos of codes that are gone can stay as project memos. */}
+            {selectedMemos.every((m) => data.places[m.guid]?.codeGone) && (
+              <div className="context-menu-item" onClick={() => { setMenu(null); send('to-project', selectedMemos.map((m) => m.guid)) }}>{t('labiia.codeMemo.toProject')}</div>
+            )}
             {selectedMemos.length === 1 && (
               <>
                 <div className="context-menu-item" onClick={() => { setMenu(null); send('edit', selectedMemos[0].guid) }}>{t('memos.edit')}</div>

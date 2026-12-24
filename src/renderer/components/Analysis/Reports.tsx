@@ -26,7 +26,8 @@ import {
   faFileAlt,
   faMessageSquare,
   SURVEY_QUESTION_ICON,
-  SURVEY_RESPONDENT_ICON
+  SURVEY_RESPONDENT_ICON,
+  faClipboardList // labiia_quali:
 } from '../Icon'
 import { TOOL_REGISTRY } from '../../utils/tool-registry'
 import { PALETTE_ICON_CLASS } from '../../utils/icon-tint'
@@ -55,6 +56,11 @@ import { ManualSelectButton } from '../ItemPicker/ManualSelectButton'
 import { keyActivate, dropZone } from '../../utils/key-activate'
 import { Panel, PanelGroup, PanelResizeHandle } from 'react-resizable-panels'
 import { ReportPreview } from './ReportPreview'
+// labiia_quali: tables of records.
+import { AddRecordTable } from './AddRecordTable'
+import { recordTypeDrop } from './report-records'
+import { RECORD_TYPE_DRAG_TYPE } from '../../labiia/records/records-panel-model'
+import { useLabiiaState } from '../../labiia/state/store'
 
 interface Props {
   data: AnalysisInitData
@@ -79,6 +85,7 @@ const ANALYSIS_CAPS: Record<string, { totalsOnly?: boolean; binary?: boolean; vi
   'code-cooccurrences': { totalsOnly: true, binary: true, visual: true },
   'code-frequencies': {},
   'coding-clusters': {}, // labiia_quali
+  'new-codes': {}, // labiia_quali
   'code-orders': {},
   'word-frequencies': { barChart: true, wordCloud: true },
   'word-combinations': {},
@@ -106,6 +113,8 @@ function itemIcon(item: ReportItem) {
       return SURVEY_RESPONDENT_ICON
     case 'survey-cell':
       return faMessageSquare
+    case 'record-table':
+      return faClipboardList // labiia_quali:
     case 'analysis':
       return TOOL_REGISTRY[item.toolType]?.icon ?? faNotebookTabs
   }
@@ -142,6 +151,9 @@ function parseDrop(e: React.DragEvent): ReportItem[] {
       return arr.filter((q) => q?.guid).map((q) => ({ id: generateGuid(), kind: 'query', refGuid: q.guid }))
     } catch { /* ignore */ }
   }
+  // labiia_quali: a record type dragged from the Records panel.
+  const typeRaw = e.dataTransfer.getData(RECORD_TYPE_DRAG_TYPE)
+  if (typeRaw) return recordTypeDrop(typeRaw)
   const jsonRaw = e.dataTransfer.getData('application/json')
   if (jsonRaw) {
     try {
@@ -182,6 +194,7 @@ function isAcceptedDrag(e: React.DragEvent): boolean {
     t.includes(REORDER_MIME) ||
     t.includes('application/x-magnolia-docs') ||
     t.includes('application/x-magnolia-query') ||
+    t.includes(RECORD_TYPE_DRAG_TYPE) || // labiia_quali:
     t.includes('application/json')
   )
 }
@@ -238,6 +251,7 @@ export function Reports({ savedConfig, inTab }: Props) {
   const sources = useDocumentStore((s) => s.sources)
   // Subscribe so labels recompute when the referenced entities change.
   void savedQueries; void savedAnalyses; void quotes; void memos; void sources
+  useLabiiaState((s) => s.data.recordTypes) // labiia_quali: labels of record tables
 
   const currentConfig = useMemo(() => ({ items }), [items])
   const [initialBaseline] = useState(() => ({ items: savedConfig?.items ?? [] }))
@@ -482,8 +496,9 @@ export function Reports({ savedConfig, inTab }: Props) {
       <Panel id="builder" order={1} defaultSize={showPreview ? 50 : 100} minSize={25}>
       <div style={{ height: '100%', display: 'flex', flexDirection: 'column', minWidth: 0 }}>
       {/* Tool toolbar: draggable Section / Text blocks. */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '0 20px', height: 'var(--report-bar-height)', boxSizing: 'border-box', borderBottom: '1px solid var(--border-color)', background: 'var(--bg-panel)', flexShrink: 0 }}>
-        <span style={{ fontSize: 11, color: 'var(--text-muted)', marginInlineEnd: 4 }}>{t('reports.dragToAdd')}</span>
+      {/* labiia_quali: with the preview open the bar is narrow: what doesn't fit goes to a second line */}
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, padding: '4px 20px', minHeight: 'var(--report-bar-height)', flexShrink: 0, boxSizing: 'border-box', borderBottom: '1px solid var(--border-color)', background: 'var(--bg-panel)' }}>
+        <span style={{ fontSize: 11, color: 'var(--text-muted)', marginInlineEnd: 4, whiteSpace: 'nowrap' }}>{t('reports.dragToAdd')}</span>
         <PaletteChip block="section" icon={faHeading1} label={t('reports.section')} />
         <PaletteChip block="text" icon={faFont} label={t('reports.text')} />
         <span style={{ flex: 1 }} />
@@ -493,6 +508,8 @@ export function Reports({ savedConfig, inTab }: Props) {
           kinds={['document', 'query', 'analysis', 'quote', 'memo']}
           target={(button) => button.parentElement?.parentElement?.querySelector('[data-report-drop]')}
         />
+        {/* labiia_quali: */}
+        <AddRecordTable onAdd={(item) => insertItemsAt(Number.MAX_SAFE_INTEGER, [item])} />
       </div>
 
       {/* The report list */}
@@ -683,6 +700,13 @@ function ReportRow({
       {item.kind === 'query' && (
         <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginTop: 8, paddingInlineStart: 28, flexWrap: 'wrap' }}>
           <OptionToggle label={t('reports.includeMap')} checked={!!item.map} onChange={(v) => onUpdate({ map: v })} />
+        </div>
+      )}
+
+      {/* labiia_quali: the passages under the table of records. */}
+      {item.kind === 'record-table' && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginTop: 8, paddingInlineStart: 28, flexWrap: 'wrap' }}>
+          <OptionToggle label={t('labiia.records.report.evidence')} checked={!!item.evidence} onChange={(v) => onUpdate({ evidence: v })} />
         </div>
       )}
 

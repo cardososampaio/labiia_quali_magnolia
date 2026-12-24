@@ -22,6 +22,7 @@ import { useQuoteStore } from '../../stores/quote-store'
 import { useQueryStore } from '../../stores/query-store'
 import { useTagStore } from '../../stores/tag-store'
 import { useProjectStore } from '../../stores/project-store'
+import { useLabiiaState } from '../../labiia/state/store'
 
 /** The page's margin around its content, in CSS pixels (half an inch). */
 const MARGIN = 48
@@ -77,7 +78,8 @@ export function ReportPreview({ title, items }: { title: string; items: ReportIt
       watch(useQuoteStore, ['quotes']),
       watch(useQueryStore, ['savedQueries']),
       watch(useTagStore, ['tags', 'categories']),
-      watch(useProjectStore, ['savedAnalyses'])
+      watch(useProjectStore, ['savedAnalyses']),
+      watch(useLabiiaState, ['data']) // labiia_quali: tables of records
     ]
     return () => unsubs.forEach((u) => u())
   }, [])

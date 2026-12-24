@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fichas — Manual do labiia_quali</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+  <nav class="lateral" aria-label="Páginas do manual">
+    <div class="marca">
+      <strong>labiia_quali — Manual</strong>
+      <span>Versão 0.5.1 · Windows e Mac</span>
+    </div>
+    <ul>
+      <li><a href="index.html">Início</a></li>
+      <li><a href="instalacao.html">Instalação e R</a></li>
+      <li><a href="interface.html">Conhecendo a tela</a></li>
+      <li><a href="projetos.html">Projetos</a></li>
+      <li><a href="fontes.html">Documentos e fontes</a></li>
+      <li><a href="codificacao.html">Codificação</a></li>
+      <li><a href="casos.html">Casos e falantes</a></li>
+      <li><a href="fichas.html" class="atual" aria-current="page">Fichas</a></li>
+      <li><a href="livro-de-codigos.html">Livro de códigos</a></li>
+      <li><a href="analises.html">Consultas, análises e relatórios</a></li>
+      <li><a href="analises-lexicas.html">Análises léxicas</a></li>
+      <li><a href="analises-ia.html">Análises com IA</a></li>
+      <li><a href="equipe.html">Equipe e processo</a></li>
+      <li><a href="protecao.html">Proteção de dados e transparência</a></li>
+      <li><a href="problemas.html">Problemas comuns</a></li>
+      <li><a href="glossario.html">Glossário</a></li>
+      <li><a href="sobre.html">Sobre e créditos</a></li>
+    </ul>
+  </nav>
+
+  <main class="conteudo">
+    <div class="artigo">
+
+      <h1>Fichas</h1>
+      <p class="lead">Uma ficha guarda o que você extrai do material, campo por campo, junto com os trechos que sustentam cada resposta. Serve, por exemplo, para registrar cada dificuldade que alguém conta, cada política citada ou o perfil de cada participante.</p>
+
+      <h2 id="quando-usar">Código, atributo ou ficha?</h2>
+      <p>Os três organizam o material, mas respondem a perguntas diferentes.</p>
+      <div class="tabela">
+        <table>
+          <caption>Quando usar cada um</caption>
+          <thead>
+            <tr>
+              <th scope="col">Recurso</th>
+              <th scope="col">O que responde</th>
+              <th scope="col">Exemplo</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Código</strong></td>
+              <td>Do que este trecho fala?</td>
+              <td>O trecho “quase tranquei por causa do aluguel” recebe o código <em>Dinheiro e trabalho</em>.</td>
+            </tr>
+            <tr>
+              <td><strong>Atributo</strong> e <strong>característica</strong></td>
+              <td>Como é o documento, o respondente ou o <a href="casos.html">caso</a> inteiro?</td>
+              <td><em>Curso:</em> Pedagogia.</td>
+            </tr>
+            <tr>
+              <td><strong>Ficha</strong></td>
+              <td>O que se sabe sobre uma coisa que aparece no material?</td>
+              <td>Uma dificuldade relatada: o que aconteceu, quando começou, o que a pessoa fez.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>A ficha é a escolha quando há várias respostas que precisam ficar juntas, ou quando a mesma pessoa pode ter mais de uma: Ana pode ter três fichas de dificuldade, mas tem um só curso.</p>
+
+      <h2 id="tipo">Criar um tipo de ficha</h2>
+      <p>O <strong>tipo de ficha</strong> é o formulário em branco: diz quais campos toda ficha daquele tipo vai ter.</p>
+      <ol class="passos">
+        <li>
+          <strong>Abra a janela do tipo</strong>
+          <p>Na aba Início, no grupo Codificação, clique em <span class="botao-ui f-codificacao">Fichas</span>. Se o projeto ainda não tem tipos, a janela <strong>Novo tipo de ficha</strong> se abre. Depois do primeiro, use o <strong>+</strong> do painel Fichas e escolha <strong>Novo tipo de ficha</strong>.</p>
+        </li>
+        <li>
+          <strong>Dê um nome</strong>
+          <p>Por exemplo, <em>Dificuldade relatada</em>. A descrição é opcional, e a cor ajuda a reconhecer o tipo.</p>
+        </li>
+        <li>
+          <strong>Monte os campos</strong>
+          <p>Em <strong>Campos</strong>, escreva o nome de cada um e escolha o tipo. Se outro tipo de ficha já tem campos parecidos, use <strong>Copiar campos de</strong>.</p>
+        </li>
+        <li>
+          <strong>Clique em Criar</strong>
+          <p>O painel <strong>Fichas</strong> aparece na coluna da esquerda, abaixo do painel Casos.</p>
+        </li>
+      </ol>
+
+      <div class="tabela">
+        <table>
+          <caption>Tipos de campo</caption>
+          <thead>
+            <tr>
+              <th scope="col">Tipo</th>
+              <th scope="col">Para quê</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Texto</strong></td><td>Uma resposta curta.</td></tr>
+            <tr><td><strong>Texto longo</strong></td><td>Um resumo de várias linhas.</td></tr>
+            <tr><td><strong>Data</strong></td><td>Um dia, escrito no formato do seu computador.</td></tr>
+            <tr><td><strong>Número</strong></td><td>Uma quantidade, como idade ou semestre.</td></tr>
+            <tr><td><strong>Lista</strong></td><td>Uma resposta entre opções que você define, uma por linha.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Marque <strong>Aceita vários valores</strong> quando o campo puder ter mais de uma resposta. Em <strong>Como preencher</strong>, escreva a regra que vale para aquele campo: ela aparece no formulário, na hora de preencher.</p>
+      <p>Para mudar um tipo, clique com o botão direito nele, no painel Fichas, e escolha <strong>Editar tipo…</strong>. Se você tirar um campo que já tem respostas, o programa diz quantas fichas vão perdê-las, antes de salvar. Se mudar o tipo de um campo, as respostas que não cabem no novo tipo ficam como estão até você corrigir.</p>
+
+      <h2 id="preencher">Preencher uma ficha</h2>
+      <p>Há três caminhos:</p>
+      <ul>
+        <li><strong>A partir de um trecho.</strong> Selecione o trecho no documento, clique com o botão direito e escolha <strong>Nova ficha</strong>, seguido do nome do tipo. Com vários tipos, o item é <strong>Nova ficha de…</strong>. Para juntar o trecho a uma ficha que já existe, use <strong>Acrescentar trecho à ficha…</strong>.</li>
+        <li><strong>Pelo painel Fichas</strong>, no <strong>+</strong>.</li>
+        <li><strong>Pela tabela</strong>, no botão <strong>Nova ficha</strong>.</li>
+      </ul>
+
+      <figure class="tela">
+        <img src="imagens/ficha-formulario.png" alt="Formulário de uma ficha aberto ao lado de um documento, com os campos preenchidos e a lista de evidências." loading="lazy">
+        <figcaption>O formulário fica ao lado do documento. Você continua lendo e acrescenta trechos à ficha.</figcaption>
+      </figure>
+
+      <p>O formulário fica por cima da tela e pode ser arrastado, para você continuar lendo. Selecione outro trecho e clique em <strong>Acrescentar trecho selecionado</strong>.</p>
+      <p>Uma ficha nova só passa a existir quando você clica em <strong>Criar ficha</strong> (<kbd>Ctrl</kbd> + <kbd>Enter</kbd>). Numa ficha que já existe, cada campo é gravado quando você sai dele, e <kbd>Ctrl</kbd> + <kbd>Z</kbd> desfaz um campo de cada vez.</p>
+
+      <h3 id="sobre-quem">Sobre quem é a ficha</h3>
+      <p>Em <strong>Sobre</strong>, a ficha vem ligada ao documento do primeiro trecho. Clique em <strong>Trocar</strong> para escolher um documento, um caso ou um respondente de questionário, ou <strong>Ninguém</strong>. É essa ligação que permite, depois, levar um campo para as características.</p>
+
+      <h3 id="sem-resposta">Quando não há resposta</h3>
+      <p>Um campo vazio e um campo sem resposta no material não são a mesma coisa. Por isso, cada campo tem dois botões:</p>
+      <ul>
+        <li><strong>Não consta:</strong> você procurou, e o material não diz.</li>
+        <li><strong>Não se aplica:</strong> a pergunta não faz sentido para esta ficha.</li>
+      </ul>
+      <p>Um campo que ficou vazio continua como <strong>Não preenchido</strong>: ainda falta olhar.</p>
+
+      <h2 id="evidencias">Os trechos que sustentam a ficha</h2>
+      <p>Cada ficha guarda as suas <strong>evidências</strong>: os trechos de onde saíram as respostas. Eles não aparecem entre os códigos da pesquisa nem entram nas contagens de códigos, e acompanham o texto quando o documento é editado.</p>
+      <ul>
+        <li>No alto de um documento com evidências, o botão <strong>Mostrar fichas</strong> marca esses trechos ao lado do texto. Clique na marca para ver as fichas daquele trecho, abrir uma delas ou usar <strong>Tirar da ficha</strong>.</li>
+        <li>No formulário, <strong>Abrir</strong> leva ao trecho, e o <strong>×</strong> o tira da ficha.</li>
+        <li>A ficha também guarda as palavras do trecho. Se a marcação deixar de existir, o texto continua na ficha, com o aviso de que o trecho não está mais marcado.</li>
+      </ul>
+
+      <h2 id="painel">O painel Fichas</h2>
+      <p>O painel mostra os tipos e, dentro de cada um, as fichas, com o nome de quem falam, um resumo e o número de evidências. Dê duplo clique numa ficha para abri-la. Use a busca para achar uma ficha pelo que está escrito nela, e <strong>Só este documento</strong> para ver as do documento aberto. Para ligar e desligar o painel, use a aba Exibir.</p>
+
+      <h2 id="tabela">A tabela de fichas</h2>
+      <p>A tabela mostra um tipo de ficha por vez, com uma ficha por linha e um campo por coluna. Abra pelo botão <span class="botao-ui f-codificacao">Fichas</span> da aba Início, ou por <strong>Ver em tabela</strong>, no painel.</p>
+
+      <figure class="tela">
+        <img src="imagens/tabela-de-fichas.png" alt="Tabela de fichas com uma ficha por linha, os campos nas colunas e os botões de preenchimento embaixo." loading="lazy">
+        <figcaption>A tabela serve para preencher em série e para comparar as fichas lado a lado.</figcaption>
+      </figure>
+
+      <ul>
+        <li><strong>Preencher:</strong> clique numa célula, ou cole um bloco copiado de uma planilha.</li>
+        <li><strong>Várias de uma vez:</strong> selecione as linhas, escolha o campo e o valor e clique em <strong>Preencher selecionadas</strong>. Também há <strong>Não consta</strong>, <strong>Não se aplica</strong> e <strong>Esvaziar</strong>.</li>
+        <li><strong>Voltar ao texto:</strong> selecione uma linha e use <strong>Ir à evidência</strong>.</li>
+        <li><strong>Mais colunas:</strong> em <strong>Colunas</strong>, ligue <strong>Evidências</strong> (o texto dos trechos) e os atributos de quem a ficha fala.</li>
+        <li><strong>Exportar:</strong> CSV, Excel ou Word, do jeito que a tabela está na tela, com os filtros, a ordem e as colunas à mostra.</li>
+      </ul>
+
+      <h2 id="preencher-com-ia">Preencher com IA</h2>
+      <p>Com um <a href="analises-ia.html#conexoes">serviço de IA conectado</a> e o projeto salvo, a IA pode ler o texto e propor o preenchimento. O botão <strong>Preencher com IA…</strong> fica no painel Fichas, na tabela de fichas e na <a href="fontes.html#grade-de-atributos">grade de atributos</a>.</p>
+      <ol class="passos">
+        <li>
+          <strong>Diga o que preencher</strong>
+          <p>Escolha o tipo de ficha e os documentos (na grade, os atributos). <strong>Só o que está vazio</strong> vem marcado; desmarcada, a proposta mostra também o valor que seria trocado.</p>
+        </li>
+        <li>
+          <strong>Confira antes de enviar</strong>
+          <p>A janela diz quantas chamadas ao serviço serão feitas e o que fica de fora. <strong>Ver o que será enviado</strong> mostra o material com os <a href="protecao.html">trechos sensíveis e termos</a> ocultos. Depois, clique em <strong>Preencher</strong>. Se cancelar no meio, o que já tinha resposta completa vira proposta.</p>
+        </li>
+        <li>
+          <strong>Aprove uma a uma ou em bloco</strong>
+          <p>As propostas vão para o Visualizador da Assistência de IA, cada uma com a citação em que se apoia. Quando o texto não diz, a proposta é <strong>Não consta no texto</strong>. As que vêm <strong>Com problema</strong> (valor fora da lista, data ou número inválido, citação que não está no texto, trecho oculto) ficam fora do <strong>Aprovar todas</strong>.</p>
+        </li>
+      </ol>
+      <p>A IA trabalha melhor com instruções: escreva o campo <strong>Como preencher</strong> de cada campo da ficha, ou a <strong>Descrição (como preencher)</strong> do atributo. Sem isso, ela se guia só pelo nome, e o programa avisa. Proposta não é dado: leia a citação antes de aprovar.</p>
+
+      <h2 id="caracteristica">Levar um campo para as características</h2>
+      <p>Às vezes o que você extraiu numa ficha descreve a pessoa ou o documento. Numa ficha de <em>Perfil</em>, por exemplo, o campo <em>Semestre</em> pode virar um atributo, para você comparar grupos nas análises.</p>
+      <ol class="passos">
+        <li>
+          <strong>Escolha Levar campo para característica…</strong>
+          <p>Está no botão direito do tipo ou da ficha, no painel, e no rodapé do formulário.</p>
+        </li>
+        <li>
+          <strong>Escolha o campo e o atributo</strong>
+          <p>Pode ser um atributo que já existe ou um novo. Indique se é só a ficha escolhida ou todas as fichas daquele tipo.</p>
+        </li>
+        <li>
+          <strong>Leia o resumo e clique em Levar</strong>
+          <p>Antes de fazer, o programa diz quantos vão receber a característica, quantos já têm outro valor (que será trocado) e quantos ficam de fora, por exemplo porque as fichas deles dizem coisas diferentes.</p>
+        </li>
+      </ol>
+      <p>É uma cópia feita naquele momento: se depois você mudar a ficha, leve o campo de novo. Atributos de sim ou não não recebem campos de ficha.</p>
+
+      <h2 id="relatorio">No relatório e no mapa</h2>
+      <ul>
+        <li>No <a href="analises.html#relatorios">relatório</a>, escolha <strong>Adicionar tabela de fichas…</strong>, ou arraste um tipo do painel Fichas. Com <strong>Incluir as evidências</strong>, os trechos saem abaixo da tabela.</li>
+        <li>No <a href="analises.html#mapa-de-relacoes">mapa de relações</a>, arraste uma ficha do painel para a tela. Dê duplo clique nela para abri-la.</li>
+      </ul>
+
+      <h2 id="fundir">Fundir e excluir</h2>
+      <p>Para juntar fichas repetidas, selecione duas ou mais do mesmo tipo (<kbd>Ctrl</kbd> + clique) e escolha <strong>Fundir</strong>. Você decide qual fica e, nos campos em que elas divergem, qual resposta vale. A ficha que fica recebe as evidências e as observações das outras.</p>
+      <p>Excluir uma ficha apaga as respostas dela e as marcas de evidência que nenhuma outra ficha usa. Excluir um tipo apaga o tipo e todas as fichas dele. Nos dois casos, o programa pede confirmação, os documentos e os códigos da pesquisa ficam, e <kbd>Ctrl</kbd> + <kbd>Z</kbd> traz tudo de volta.</p>
+      <p>Excluir um caso não apaga as fichas sobre ele: elas ficam sem sujeito.</p>
+
+      <h2 id="compatibilidade">Abrir em outras versões e programas</h2>
+      <div class="cuidado">
+        <strong>Um projeto com fichas abre só para leitura em versões anteriores</strong>
+        <p>Nas versões 0.4.0 a 0.5.0 do labiia_quali e no Magnolia 2.3, ele abre como <strong>Somente leitura</strong>, para que as fichas não se percam. As versões 0.3.x e anteriores não têm essa proteção: não salve nelas um projeto com fichas.</p>
+      </div>
+      <p>Em outros programas que leem o formato REFI-QDA, só chegam os trechos de evidência, como códigos dentro de um código chamado <strong>Fichas</strong>. Os campos e as respostas não passam. Para levá-los, exporte a tabela.</p>
+
+      <nav class="navegacao-rodape" aria-label="Navegação entre páginas">
+        <a href="casos.html" rel="prev">
+          <small>Anterior</small>
+          <span>Casos e falantes</span>
+        </a>
+        <a href="livro-de-codigos.html" rel="next">
+          <small>Próxima</small>
+          <span>Livro de códigos</span>
+        </a>
+      </nav>
+
+    </div>
+  </main>
+
+</body>
+</html>

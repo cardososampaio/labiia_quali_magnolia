@@ -90,7 +90,7 @@
         </li>
         <li>
           <strong>Da contexto (opcional)</strong>
-          <p>En <strong>Contexto e instrumento de recolección</strong>, cuenta quiénes son los participantes y cómo se recolectó el material, o adjunta un archivo, como la guía de la entrevista: Word (<code>.docx</code>), PDF, <code>.odt</code>, <code>.rtf</code>, <code>.txt</code> o <code>.md</code>. De Word y de PDF va solo el texto, de hasta 200 KB; un PDF escaneado sin texto debe pasar antes por un reconocimiento de texto (OCR), y un archivo en el formato antiguo de Word (<code>.doc</code>) se debe guardar como <code>.docx</code>. <strong>Este texto y el adjunto van al servicio tal como están, sin anonimizar</strong>, aunque esté marcada la opción <strong>Anonimizar la salida</strong>: no escribas ahí nombres que no puedan salir de tu computadora.</p>
+          <p>En <strong>Contexto e instrumento de recolección</strong>, cuenta quiénes son los participantes y cómo se recolectó el material, o adjunta un archivo, como la guía de la entrevista: Word (<code>.docx</code>), PDF, <code>.odt</code>, <code>.rtf</code>, <code>.txt</code> o <code>.md</code>. De Word y de PDF va solo el texto, de hasta 200 KB; un PDF escaneado sin texto debe pasar antes por un reconocimiento de texto (OCR), y un archivo en el formato antiguo de Word (<code>.doc</code>) se debe guardar como <code>.docx</code>. <strong>Este texto y el adjunto no pasan por la anonimización</strong>, aunque esté marcada la opción <strong>Anonimizar la salida</strong>. En ellos solo se ocultan los términos de la lista de <a href="protecao.html#termos">enmascaramiento</a>.</p>
         </li>
         <li>
           <strong>Elige la profundidad y el modelo</strong>
@@ -135,6 +135,19 @@
       </ul>
       <p>En <strong>Categorías por párrafo</strong>, elige <strong>Una (excluyentes)</strong> o <strong>Varias (múltiples)</strong>. Con varias, queda cada categoría que aparece en al menos dos de las tres rondas. Escribe la pregunta, elige el servicio y el modelo, decide sobre la anonimización y haz clic en <span class="botao-ui">Ejecutar</span>.</p>
       <p>Al terminar, el análisis crea <code>classificacoes.csv</code>, el libro de categorías y un informe que dice en qué se diferencia el programa de acR. Las propuestas pasan automáticamente a la Asistencia de IA (consulta <a href="#propostas">Propuestas para el proyecto</a>).</p>
+
+      <h2 id="o-que-sera-enviado">Ver lo que se enviará</h2>
+      <p>Al pie de las pantallas del Análisis temático y del Análisis de contenido, el botón <strong>Ver lo que se enviará</strong> muestra el material y las instrucciones tal como van a salir de la computadora, ya con los <a href="protecao.html">fragmentos sensibles y los términos</a> ocultos. Abrir esta pantalla no envía nada y funciona incluso sin un servicio conectado.</p>
+      <figure class="tela">
+        <img src="imagens/o-que-sera-enviado.png" alt="Ventana Lo que se enviará, con el material por documento, los fragmentos ocultos y la estimación de llamadas y de tokens." loading="lazy">
+        <figcaption>El material tal como se enviará, con la estimación debajo.</figcaption>
+      </figure>
+      <ul>
+        <li><strong>Material</strong> e <strong>Instrucciones</strong> están en pestañas, con búsqueda. La pantalla avisa lo que quedó fuera: documentos no enviados y fragmentos ocultos por completo.</li>
+        <li>Las estimaciones de llamadas al modelo y de tokens son aproximadas (alrededor de un token cada cuatro caracteres). Para tener un <strong>costo estimado</strong>, escribe el precio por millón de tokens enviados y recibidos que cobra el servicio; el valor sale en la moneda que usaste. En los planes de suscripción no hay precio por token.</li>
+        <li>Con <strong>Anonimizar la salida</strong>, los nombres se reemplazan después del envío: el material que se muestra va una vez al servicio, para que encuentre los nombres. Lo que el servicio no puede recibir de ninguna manera tiene que estar en el enmascaramiento.</li>
+      </ul>
+      <p>Si lo marcado como sensible cambia en medio de un análisis, el programa avisa antes de reanudarlo.</p>
 
       <h2 id="resultados">Resultados de IA</h2>
       <p>Haz clic en <span class="botao-ui">Resultados de IA</span> para ver los análisis del proyecto abierto. Elige un archivo para leerlo: los textos aparecen con formato, y las tablas, en páginas de 200 filas. Si hay un archivo de avisos, aparece destacado arriba.</p>
@@ -234,11 +247,13 @@
 
       <h3>Propuestas del Análisis de contenido</h3>
       <p>Las propuestas del análisis de contenido pasan <strong>automáticamente</strong> a la Asistencia de IA cuando el análisis termina, si está abierto el proyecto en que empezó; si no, la próxima vez que lo abras. Cada párrafo clasificado se convierte en una propuesta de codificación, con la justificación del modelo y la confianza (la parte de las tres rondas que coincidió). La pantalla de Resultados cuenta lo que quedó fuera: párrafos que ya tenían el código, unidades sin mayoría y unidades con respuesta no válida.</p>
+      <p>El análisis hecho con el libro de códigos del proyecto también se puede comparar con la codificación del equipo. Consulta <a href="equipe.html#ia-codificadora">La IA como un codificador más</a>.</p>
 
       <h2 id="privacidade">Privacidad</h2>
       <div class="atencao">
-        <strong>El texto original va al servicio elegido</strong>
+        <strong>El texto va al servicio elegido</strong>
         <p>Para analizar, el programa envía al servicio de IA el texto de los documentos o fragmentos que elegiste. Lo que el servicio hace con ese texto depende de sus condiciones y de tu cuenta. Antes de usar entrevistas o documentos sensibles, comprueba que el consentimiento de los participantes y tu comité de ética permitan ese envío.</p>
+        <p>Lo que marcaste en <a href="protecao.html">Enmascaramiento</a> se oculta antes del envío. El resto va como está.</p>
       </div>
       <p>La casilla <strong>Anonimizar la salida</strong> hace lo siguiente:</p>
       <ul>
@@ -251,9 +266,8 @@
       <p>Lo que la casilla <strong>no</strong> hace:</p>
       <ul>
         <li><strong>No impide que el texto original llegue al servicio.</strong> Para encontrar los nombres, la IA necesita leer el texto original, que se envía en esa etapa.</li>
-        <li><strong>En el Análisis de contenido con el libro de códigos del proyecto</strong>, los ejemplos de cada categoría (fragmentos ya codificados en tus documentos) van al servicio tal como están, sin anonimizar.</li>
-        <li><strong>Redactar definiciones con la IA</strong> envía al servicio hasta 5 fragmentos codificados con cada código, tal como están escritos, sin anonimizar.</li>
-        <li>En el Análisis temático, el texto de <strong>Contexto e instrumento de recolección</strong> y el archivo adjunto van al servicio tal como están, sin anonimizar.</li>
+        <li><strong>Redactar definiciones con la IA</strong> envía al servicio hasta 5 fragmentos codificados con cada código, sin el reemplazo de nombres de la anonimización (el enmascaramiento sí se aplica).</li>
+        <li>En el Análisis temático, el texto de <strong>Contexto e instrumento de recolección</strong> y el archivo adjunto no pasan por la anonimización (los términos del enmascaramiento se ocultan).</li>
         <li>El reemplazo depende de que la IA señale todos los nombres. Un nombre que pase por alto sigue en el texto. Revisa los documentos generados antes de difundirlos.</li>
       </ul>
       <p>Ninguna clave, inicio de sesión ni texto del corpus queda en los registros del programa ni en el informe del Diagnóstico del programa.</p>

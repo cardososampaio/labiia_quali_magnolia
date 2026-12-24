@@ -232,6 +232,9 @@ export function useMemoWindowMessages(saveProjectRef: MutableRefObject<() => unk
       } else if (action === 'delete') {
         for (const guid of args[0]) deleteMemoEverywhere(guid)
         setTimeout(() => { saveProjectRef.current() }, 0)
+      } else if (action === 'to-project') { // labiia_quali: a memo whose code is gone
+        for (const guid of args[0]) useMemoStore.getState().changeMemoType(guid, 'project')
+        setTimeout(() => { saveProjectRef.current() }, 0)
       }
     })
     return unsub
@@ -249,6 +252,7 @@ export function useMemoWindowMessages(saveProjectRef: MutableRefObject<() => unk
       store.subscribe((s, p) => { if (pick(s) !== pick(p)) push() })
     const unsubs = [
       watch(useMemoStore, (s) => s.memos),
+      watch(useCodeStore, (s) => s.codes), // labiia_quali: code memos are listed under their code's name
       watch(useDocumentStore, (s) => s.sources),
       watch(useDocumentStore, (s) => s.sourceContents),
       watch(useQueryStore, (s) => s.savedQueries),
@@ -403,7 +407,7 @@ export function useQueryResultsWindowMessages(handlers: QueryResultsWindowHandle
           break
         case 'code-all-existing-code':
           // As from the pane: every result gets the code.
-          codeAllResults(payload.guid)
+          void codeAllResults(payload.guid)
           break
         case 'results-view': // labiia_quali: list or table in the popped-out window.
           onQueryWindowView(payload ?? {})

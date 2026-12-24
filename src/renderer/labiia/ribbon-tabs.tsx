@@ -48,9 +48,11 @@ import { manualUrl } from './config'
 import { isMac } from '../utils/platform'
 import { openAiConnections } from './ai/ai-connections-store'
 import { openAttributeGrid } from './attributes/attribute-grid-store'
+import { openRecordsTable } from './records/records-store'
+import { openTransparencyReport } from './transparency/TransparencyReport'
 import type { ThemeId } from '../utils/theme-id'
 
-export type LabiiaPanel = 'documents' | 'codes' | 'cases' | 'tags' | 'queries' | 'memos' | 'quotes' | 'analyses'
+export type LabiiaPanel = 'documents' | 'codes' | 'cases' | 'records' | 'tags' | 'queries' | 'memos' | 'quotes' | 'analyses'
 
 export interface RibbonActions {
   newProject: () => void
@@ -157,11 +159,11 @@ export function labiiaRibbonTabs(a: RibbonActions): RibbonTabDef[] {
   const panelButton = (id: LabiiaPanel): RibbonButtonDef => {
     const visible = a.panelVisible(id)
     // The Características panel takes the name it shows in its own header.
-    const name = id === 'tags' ? t('tags.heading') : id === 'cases' ? t('labiia.cases.title') : t(`panes.${id}`)
+    const name = id === 'tags' ? t('tags.heading') : id === 'cases' ? t('labiia.cases.title') : id === 'records' ? t('labiia.records.title') : t(`panes.${id}`)
     return {
       id: `panel-${id}`,
       label: name,
-      icon: id === 'cases' ? faUsers : faPanelsTopLeft,
+      icon: id === 'cases' ? faUsers : id === 'records' ? faClipboardList : faPanelsTopLeft,
       family: 'neutral',
       pressed: visible,
       title: visible ? t('toolbar.hidePane', { pane: name }) : t('toolbar.showPane', { pane: name }),
@@ -216,6 +218,7 @@ export function labiiaRibbonTabs(a: RibbonActions): RibbonTabDef[] {
             { id: 'codebook', label: t('toolbar.codebook'), icon: faBook, family: 'coding', onClick: a.openCodebook },
             { id: 'tags', label: t('toolbar.tags'), title: t('toolbar.tagsTitle'), icon: faTags, family: 'coding', onClick: a.manageTags },
             { id: 'attribute-grid', label: t('labiia.attributes.title'), title: t('labiia.attributes.ribbonHint'), icon: faTable, family: 'coding', onClick: openAttributeGrid },
+            { id: 'records', label: t('labiia.records.title'), title: t('labiia.records.ribbonHint'), icon: faClipboardList, family: 'coding', onClick: () => openRecordsTable() },
             { id: 'logbook', label: t('toolbar.logbook'), icon: faNotebookPen, family: 'coding', onClick: a.openLogbook },
             { id: 'memos', label: t('toolbar.memos'), title: t('toolbar.memosTitle'), icon: a.memosIcon ?? faNotebookPen, family: 'coding', onClick: a.openMemos }
           ]
@@ -232,13 +235,14 @@ export function labiiaRibbonTabs(a: RibbonActions): RibbonTabDef[] {
       id: 'analyses',
       label: t('labiia.ribbon.tabAnalyses'),
       groups: [
-        { label: t('toolbar.groupCodes'), buttons: (['codes-in-documents', 'framework-matrix', 'code-cooccurrences', 'code-orders', 'code-frequencies', 'coding-clusters'] as AnalysisToolType[]).map(analysisButton('codes')) },
+        { label: t('toolbar.groupCodes'), buttons: (['codes-in-documents', 'framework-matrix', 'code-cooccurrences', 'code-orders', 'code-frequencies', 'coding-clusters', 'new-codes'] as AnalysisToolType[]).map(analysisButton('codes')) },
         { label: t('labiia.ribbon.groupResultsWords'), buttons: (['results-in-documents', 'word-frequencies', 'word-combinations', 'relationship-map'] as AnalysisToolType[]).map(analysisButton('results')) },
         { label: t('toolbar.groupTeam'), buttons: (['intercoder-agreement'] as AnalysisToolType[]).map(analysisButton('codes')) },
         {
           label: t('labiia.ribbon.groupReports'),
           buttons: [
             ...(['reports'] as AnalysisToolType[]).map(analysisButton('reports')),
+            { id: 'transparency', label: t('labiia.transparency.ribbon'), title: t('labiia.transparency.ribbonTitle'), icon: faFileAlt, family: 'reports', onClick: openTransparencyReport },
             { id: 'code-history', label: t('labiia.codeHistory.ribbon'), title: t('labiia.codeHistory.ribbonTitle'), icon: faHistory, family: 'reports', onClick: a.openCodeHistory }
           ]
         },
@@ -283,7 +287,7 @@ export function labiiaRibbonTabs(a: RibbonActions): RibbonTabDef[] {
       groups: [
         {
           label: t('toolbar.groupPanes'),
-          buttons: (['documents', 'codes', 'cases', 'tags', 'queries', 'memos', 'quotes', 'analyses'] as LabiiaPanel[]).map(panelButton)
+          buttons: (['documents', 'codes', 'cases', 'records', 'tags', 'queries', 'memos', 'quotes', 'analyses'] as LabiiaPanel[]).map(panelButton)
         },
         {
           label: t('labiia.ribbon.groupAppearance'),

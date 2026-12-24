@@ -15,6 +15,8 @@ import { QueryResultsBody, groupByDocument } from './QueryResultsBody'
 import { useStackedHeader } from './use-stacked-header'
 import { QueryLoadingBar } from './QueryLoadingBar'
 import { exportPdfWithHeader, buildPdfDocument, escHtml } from '../../utils/pdf-export'
+import { askMask } from '../../labiia/redaction/ask' // labiia_quali
+import { MASK } from '../../labiia/redaction/mask' // labiia_quali
 import { useTranslation } from 'react-i18next'
 import { draggedCodeGuids } from '../../utils/code-drag'
 import { useResultsMapStore, useQueryResultsReveal } from '../../app/results-map'
@@ -182,6 +184,8 @@ export function QueryResultViewer({ onSaveQuery, onEditQuery, queryName, onCodeA
 
   const handleExportPdf = useCallback(async () => {
     if (groups.length === 0) return
+    const mask = await askMask(true) // labiia_quali
+    if (mask === undefined) return
     const title = queryName || t('results.title')
     const now = formatDateTime(new Date())
 
@@ -190,6 +194,7 @@ export function QueryResultViewer({ onSaveQuery, onEditQuery, queryName, onCodeA
     const { renderPdfRegionThumbnail } = await import('../../utils/pdf-thumbnail')
     const { renderImageRegionThumbnail } = await import('../../utils/image-thumbnail')
     const thumbDataUrls = new Map<string, string>()
+    const omitted = new Set<string>() // labiia_quali
     for (const group of groups) {
       for (const r of group.results) {
         const selection = sourceSelectionsMap.get(r.sourceGuid)?.find((s) => s.guid === r.selectionGuid)
@@ -200,6 +205,7 @@ export function QueryResultViewer({ onSaveQuery, onEditQuery, queryName, onCodeA
         const filePath = isImage
           ? source?.formatData?.imageFilePath
           : source?.formatData?.pdfFilePath
+        if (mask && mask.hidesPicture(r.sourceGuid, !isImage)) { omitted.add(r.selectionGuid); continue } // labiia_quali
         if (!filePath) continue
         try {
           const url = isImage
@@ -227,9 +233,12 @@ export function QueryResultViewer({ onSaveQuery, onEditQuery, queryName, onCodeA
 
     let body = ''
     for (const group of groups) {
+      const say = (s: string): string => (mask ? mask.free(s) : s) // labiia_quali
       body += `<div class="doc-group">`
-      body += `<h2>${escHtml(group.sourceName)} <span class="count">(${escHtml(t('results.matchCount', { count: group.results.length }))})</span></h2>`
-      for (const r of group.results) {
+      body += `<h2>${escHtml(say(group.sourceName))} <span class="count">(${escHtml(t('results.matchCount', { count: group.results.length }))})</span></h2>`
+      for (const found of group.results) {
+        // labiia_quali: cut at its place; a clipping left out shows the mark.
+        const r = mask ? { ...mask.result(found), ...(omitted.has(found.selectionGuid) ? { matchedText: MASK } : {}) } : found
         const codes = r.matchedCodes.map((c) =>
           `<span class="code-badge" style="border-inline-start:3px solid ${c.color || '#888'}">${escHtml(c.name)}</span>`
         ).join(' ')
@@ -287,7 +296,7 @@ export function QueryResultViewer({ onSaveQuery, onEditQuery, queryName, onCodeA
     })
 
     const safeName = (queryName || t('results.title')).replace(/[^\p{L}\p{N} _-]/gu, '').trim()
-    await exportPdfWithHeader(html, safeName)
+    await exportPdfWithHeader(mask ? mask.markup(html) : html, mask ? mask.fileName(safeName) : safeName) // labiia_quali
   }, [groups, queryName, t, results.length, sourceSelectionsMap, sources])
 
   // labiia_quali: the list and the table open a result the same way.

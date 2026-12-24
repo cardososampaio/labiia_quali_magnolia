@@ -17,10 +17,15 @@ import { ZoteroImportDialog } from './components/ZoteroImportDialog'
 import { importZoteroItems, type ZoteroImport } from './utils/zotero-import'
 import { sourceTypeFromExtension } from './utils/format-registry'
 import { TabularImportQueue, queueTabularImport } from './labiia/tabular-import/TabularImportQueue' // labiia_quali
+import { OcrHost } from './labiia/ocr/entry-points' // labiia_quali
 import { AttributeGridDialog } from './labiia/attributes/AttributeGrid' // labiia_quali
 import { SpeakersHost } from './labiia/cases/SpeakersDialog' // labiia_quali
+import { CodeToolDialogs } from './labiia/code-tools/CodeToolDialogs' // labiia_quali
 import { CasesPanel } from './labiia/cases/CasesPanel' // labiia_quali
 import { closeCasesPanel, toggleCasesPanel, useCasesPanelShown } from './labiia/cases/cases-panel-store' // labiia_quali
+import { RecordsPanel } from './labiia/records/RecordsPanel' // labiia_quali
+import { RecordsHost } from './labiia/records/RecordsHost' // labiia_quali
+import { closeRecordsPanel, toggleRecordsPanel, useRecordsPanelShown } from './labiia/records/records-store' // labiia_quali
 import type { SurveyData, SurveyFormatData } from './models/types'
 import type { QueryResultsInitData } from './models/types'
 
@@ -51,6 +56,9 @@ import { requestPreferencesCategory } from './components/Preferences/Preferences
 import type { PersistedTabState, MissingBinary, CheckoutMarker, ImportState, SaveOutcome, OpenedProject } from './models/types'
 import { MissingBinariesBanner } from './components/MissingBinariesBanner'
 import { LabiiaDiagnostics } from './labiia/Diagnostics' // labiia_quali
+import { RestorePointsHost } from './labiia/snapshots/RestorePointsDialog' // labiia_quali
+import { TransparencyReportHost } from './labiia/transparency/TransparencyReport' // labiia_quali
+import { MaskingHost } from './labiia/redaction/MaskingDialog' // labiia_quali
 import { SaveFailedAlert } from './components/SaveFailedAlert'
 import { AlertPill } from './components/AlertDialog'
 import { NewerFormatAlert } from './components/NewerFormatAlert'
@@ -82,6 +90,8 @@ import { useCodebookImport } from './components/Codebook/CodebookOutlineDialog'
 import { labiiaRibbonTabs } from './labiia/ribbon-tabs'
 import { useTagsPanel, tagsPanelShown, toggleTagsPanelFromView } from './labiia/tags-panel' // labiia_quali
 import { CodeHistoryDialog } from './labiia/CodeHistoryDialog' // labiia_quali
+import { confirmDiscardingDecisions } from './labiia/agreement/pending' // labiia_quali
+import { cancelEdit as confirmLeavingTextEdit, concludeThenSave } from './labiia/text-edit/session' // labiia_quali
 import { AiConnectionsDialog } from './labiia/ai/AiConnectionsDialog' // labiia_quali
 import { AiSpecDialogs, openAiSpec } from './components/AI/Auto/AiSpecDialogs' // labiia_quali
 import { AiResultsWatcher } from './components/AI/Auto/AiResultsTab' // labiia_quali
@@ -89,6 +99,7 @@ import { aiProjectOpened, aiProjectOpenFailed } from './labiia/ai/ai-runs-store'
 import { openAiResults } from './labiia/ai/ai-runs-store' // labiia_quali
 import { checkAiSaveSkipped } from './labiia/ai/ai-save-notice' // labiia_quali
 import { openCodeHistory } from './labiia/code-history-store' // labiia_quali
+import { asOneImport } from './labiia/history/record' // labiia_quali
 import { backToLastSaved, closingWithoutSaving, projectOpenedAsSaved, savedByThePerson } from './labiia/last-saved' // labiia_quali
 import { StartMenu } from './components/Toolbar/StartMenu'
 import { StatusBar } from './components/StatusBar'
@@ -329,7 +340,8 @@ function App() {
     setPanelVisibility((prev) => ({ ...prev, [id]: !prev[id] }))
   }, [])
   const casesShown = useCasesPanelShown() // labiia_quali: the Cases panel, under Codes
-  const leftHasVisiblePanels = panelVisibility.documents || panelVisibility.codes || casesShown // labiia_quali
+  const recordsShown = useRecordsPanelShown() // labiia_quali: the Records panel, under Cases
+  const leftHasVisiblePanels = panelVisibility.documents || panelVisibility.codes || casesShown || recordsShown // labiia_quali
   const rightHasVisiblePanels = panelVisibility.memos || panelVisibility.quotes || panelVisibility.analyses
   // Which pane last took a mousedown — read only by the keyboard handler
   // below, never during render. A ref, not state: as state, every click
@@ -1004,6 +1016,8 @@ function App() {
     // asks to save them (into this project, saved below) or keeps it open
     // and stays here. Left open, they'd belong to a project that's gone,
     // and their Save was refused there.
+    if (!(await confirmDiscardingDecisions())) return false // labiia_quali
+    if (!(await confirmLeavingTextEdit())) return false // labiia_quali
     if (!(await window.api.closeMemoWindows())) return false
     // A Save sent from a closing window reaches this one as an event, a
     // moment before the windows are known to have gone: let it land.
@@ -1417,7 +1431,7 @@ function App() {
     setShowZoteroImport(false)
     if (checkoutLockedBy) { setCheckoutConflict(); return }
     try {
-      flushImportSave(await importZoteroItems((path) => window.api.zoteroGet(path), job))
+      flushImportSave(await asOneImport(() => importZoteroItems((path) => window.api.zoteroGet(path), job))) // labiia_quali: one entry in the history
     } catch (err) {
       // Say so: before, a failed import only reached the console.
       console.error('[zotero-import] failed:', err)
@@ -1599,7 +1613,7 @@ function App() {
     // If this was triggered from "Code All > New Code", apply to all results
     if (pendingCodeAllNewCode && guid) {
       setPendingCodeAllNewCode(false)
-      codeAllResults(guid)
+      void codeAllResults(guid)
       return
     }
 
@@ -1724,6 +1738,7 @@ function App() {
           void handleOpenProject()
           break
         case 'save-project':
+          if (concludeThenSave(() => void handleSaveProject({ byThePerson: true }))) break // labiia_quali: a text being edited is concluded first
           void handleSaveProject({ byThePerson: true })
           break
         case 'save-project-as':
@@ -1798,6 +1813,7 @@ function App() {
         case 'toggle-panel-documents': togglePanel('documents'); break
         case 'toggle-panel-codes': togglePanel('codes'); break
         case 'toggle-panel-cases': toggleCasesPanel(); break // labiia_quali
+        case 'toggle-panel-records': toggleRecordsPanel(); break // labiia_quali
         case 'toggle-panel-queries': setQueryResultsClosed((prev) => !prev); break
         case 'toggle-panel-memos': togglePanel('memos'); break
         case 'toggle-panel-quotes': togglePanel('quotes'); break
@@ -1883,6 +1899,9 @@ function App() {
       // first interval tick (which is a full second away).
       window.api.sendFlushHeartbeat()
       try {
+        // labiia_quali: reconciliation decisions not yet written would be lost.
+        if (!(await confirmDiscardingDecisions())) { window.api.cancelFlush(); return }
+        if (!(await confirmLeavingTextEdit())) { window.api.cancelFlush(); return } // labiia_quali: a text being edited would be lost
         // Mid-load, the stores hold part of one project and part of the
         // other: never written. Nothing is lost by not writing: the project
         // before was saved as the load began, and nothing in the new one
@@ -2056,9 +2075,10 @@ function App() {
     openLicence: () => setShowLicenceDialog(true),
     lockedReason,
     // labiia_quali: Características lives inside the Documents panel (labiia/tags-panel.ts).
-    panelVisible: (id) => (id === 'queries' ? !queryResultsClosed : id === 'cases' ? casesShown : id === 'tags' ? tagsPanelShown(tagsPanelVisible, panelVisibility.documents) : panelVisibility[id]),
+    panelVisible: (id) => (id === 'queries' ? !queryResultsClosed : id === 'cases' ? casesShown : id === 'records' ? recordsShown : id === 'tags' ? tagsPanelShown(tagsPanelVisible, panelVisibility.documents) : panelVisibility[id]),
     togglePanel: (id) => (id === 'queries' ? setQueryResultsClosed((prev) => !prev)
       : id === 'cases' ? toggleCasesPanel() // labiia_quali
+      : id === 'records' ? toggleRecordsPanel() // labiia_quali
       : id === 'tags' ? toggleTagsPanelFromView(panelVisibility.documents, () => setPanelVisibility((prev) => ({ ...prev, documents: true })))
       : togglePanel(id)),
     memosIcon: PANE_ICONS.memos
@@ -2077,10 +2097,11 @@ function App() {
     window.api.updatePanelVisibility({
       ...panelVisibility,
       cases: casesShown, // labiia_quali
+      records: recordsShown, // labiia_quali
       queries: !queryResultsClosed,
       ribbon: !ribbon.collapsed
     })
-  }, [panelVisibility, queryResultsClosed, ribbon.collapsed, casesShown]) // labiia_quali
+  }, [panelVisibility, queryResultsClosed, ribbon.collapsed, casesShown, recordsShown]) // labiia_quali
 
   return (
     <div
@@ -2225,7 +2246,7 @@ function App() {
                   const leftKey = `left-${panelVisibility.documents}-${panelVisibility.codes}`
                   const rh = { height: 1, background: 'var(--border-color)', cursor: 'row-resize' as const }
                   const panels: React.ReactNode[] = []
-                  const shares = equalShares([panelVisibility.documents, panelVisibility.codes, casesShown].filter(Boolean).length) // labiia_quali
+                  const shares = equalShares([panelVisibility.documents, panelVisibility.codes, casesShown, recordsShown].filter(Boolean).length) // labiia_quali
                   let at = 0
                   if (panelVisibility.documents) {
                     if (panels.length > 0) panels.push(<PanelResizeHandle key="rh-d" style={rh} />)
@@ -2261,6 +2282,17 @@ function App() {
                       <Panel key="cases" id="cases" order={3} defaultSize={shares[at++]} minSize={15}>
                         <div {...inertIf(mergeActive)} style={{ height: '100%', opacity: mergeActive ? 0.62 : 1, pointerEvents: mergeActive ? 'none' : undefined, transition: 'opacity 0.15s' }} title={mergeActive ? t('app.mergeBlocks') : undefined} onMouseDown={() => setActivePanel('viewer')}>
                           <CasesPanel onClose={closeCasesPanel} />
+                        </div>
+                      </Panel>
+                    )
+                  }
+                  // labiia_quali: the Records panel, under Cases, the same way.
+                  if (recordsShown) {
+                    if (panels.length > 0) panels.push(<PanelResizeHandle key="rh-r" style={rh} />)
+                    panels.push(
+                      <Panel key="records" id="records" order={4} defaultSize={shares[at++]} minSize={15}>
+                        <div {...inertIf(mergeActive)} style={{ height: '100%', opacity: mergeActive ? 0.62 : 1, pointerEvents: mergeActive ? 'none' : undefined, transition: 'opacity 0.15s' }} title={mergeActive ? t('app.mergeBlocks') : undefined} onMouseDown={() => setActivePanel('viewer')}>
+                          <RecordsPanel onClose={closeRecordsPanel} />
                         </div>
                       </Panel>
                     )
@@ -2413,7 +2445,7 @@ function App() {
               setPendingCodeAllNewCode(true)
               setShowNewCodeDialog(true)
             }}
-            onApplyCodeToResults={codeAllResults}
+            onApplyCodeToResults={(guid) => void codeAllResults(guid)}
           />
           </div>
         </Panel>
@@ -2649,12 +2681,18 @@ function App() {
       <StatusBar />
       {/* labiia_quali: Help → Program diagnostics, and the notice when a part did not start. */}
       <LabiiaDiagnostics />
+      <RestorePointsHost save={handleSaveProject} reopen={loadProjectFrom} />{/* labiia_quali: restore points */}
       <CodeHistoryDialog />{/* labiia_quali: history of the codes */}
       <AiSpecDialogs />{/* labiia_quali: settings of the automatic AI analyses */}
       <AiResultsWatcher />{/* labiia_quali: AI Results opens when an analysis starts; statuses follow the runs */}
       <AiConnectionsDialog />{/* labiia_quali: AI connections */}
       <AttributeGridDialog />{/* labiia_quali: the attribute grid */}
       <SpeakersHost />{/* labiia_quali: who speaks in a text, and whose whole documents are */}
+      <CodeToolDialogs />{/* labiia_quali: dividing a code, repeating its coding, its relations */}
+      <RecordsHost />{/* labiia_quali: the form of a record, the record types and the table */}
+      <TransparencyReportHost />{/* labiia_quali: the transparency report */}
+      <OcrHost />{/* labiia_quali: text recognition */}
+      <MaskingHost />{/* labiia_quali: what is hidden in what leaves the program */}
       {codebookImportDialog}
     </div>
   )

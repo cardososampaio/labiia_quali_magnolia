@@ -31,6 +31,8 @@ import { buildCellText } from '../survey/cell-text'
 import { documentText } from './tools'
 import { onUndoRestore } from '../../stores/undo-store'
 import { formatDate, formatDateTime } from '../../i18n'
+import { recordAiApproval } from '../../labiia/history/record' // labiia_quali
+import { applyFills, describeFill, fillInProject } from './apply-fill' // labiia_quali: values of attributes and records
 
 const t = (key: string, vars?: Record<string, unknown>) => i18n.t(key, vars) as string
 
@@ -130,6 +132,9 @@ function textAt(source: TextSource, start: number, end: number, cell?: { respond
   return Array.from(container).slice(start, end).join('')
 }
 
+/** labiia_quali: the changes that write values of attributes and records. */
+const isFill = (p: AiProposal): boolean => p.change.type === 'setAttribute' || p.change.type === 'fillRecord'
+
 /** A line for the Logbook about one change. */
 function describe(p: AiProposal, codeName: (guid?: string, ref?: string) => string): string {
   const c = p.change
@@ -140,6 +145,7 @@ function describe(p: AiProposal, codeName: (guid?: string, ref?: string) => stri
     case 'editCode': return t('ai.log.editCode', { name: codeName(c.codeGuid) })
     case 'addCoding': return t('ai.log.addCoding', { code: codeName(c.codeGuid, c.codeRef), document: doc(c.sourceGuid), quote: quote(c.text) })
     case 'removeCoding': return t('ai.log.removeCoding', { code: codeName(c.codeGuid), document: doc(c.sourceGuid), quote: quote(c.text) })
+    default: return describeFill(c) // labiia_quali
   }
 }
 
@@ -164,6 +170,11 @@ export function approve(ids: string[]): { applied: number; failed: number } {
     placed.add((next.change as { ref: string }).ref)
   }
   order.push(...chosen.filter((p) => p.change.type === 'editCode'), ...chosen.filter((p) => p.change.type === 'addCoding'), ...chosen.filter((p) => p.change.type === 'removeCoding'))
+  // labiia_quali: then the values, and last whatever this version doesn't know, to be said.
+  const ordered = new Set(order)
+  order.push(...chosen.filter(isFill), ...chosen.filter((p) => !ordered.has(p) && !isFill(p)))
+  const fills = applyFills(order.filter(isFill))
+  const madeRecords = new Map<string, string>()
 
   const codes = useCodeStore.getState()
   const docs = useDocumentStore.getState()
@@ -214,13 +225,20 @@ export function approve(ids: string[]): { applied: number; failed: number } {
       const selectionGuid = same?.guid ?? docs.addSelection(c.sourceGuid, c.start, c.end, codepointSlice(c.text, 0, 80), undefined, c.surveyCell, coder)
       useDocumentStore.getState().addCodingToSelection(c.sourceGuid, selectionGuid, codeGuid, coder)
       ok()
-    } else {
+    } else if (c.type === 'removeCoding') {
       const source = useDocumentStore.getState().sources.find((s) => s.guid === c.sourceGuid)
       const sel = source?.selections.find((s) => s.guid === c.selectionGuid)
       if (!sel?.codings.some((x) => x.guid === c.codingGuid)) { failed(t('ai.fail.codingGone')); continue }
       // The passage goes with its last code, as when the user removes it.
       if (sel.codings.length === 1) useDocumentStore.getState().removeSelection(c.sourceGuid, c.selectionGuid)
       else useDocumentStore.getState().removeCoding(c.sourceGuid, c.selectionGuid, c.codingGuid)
+      ok()
+    } else {
+      // labiia_quali: a change of a kind this version doesn't know is never guessed at.
+      const made = fills.get(p.id)
+      if (!made) { failed(i18n.t('labiia.ai.fill.fail.unknownType')); continue }
+      if (made.status === 'failed') { failed(made.failure); continue }
+      if (made.made) madeRecords.set(p.id, made.made)
       ok()
     }
   }
@@ -229,10 +247,13 @@ export function approve(ids: string[]): { applied: number; failed: number } {
   for (const [key, guid] of Object.entries(created)) if (ai.createdCodes[key] !== guid) useAiStore.getState().setCreatedCode(key, guid)
   useAiStore.getState().setProposals((ps) => ps.map((p) => {
     const r = results.get(p.id)
-    return r ? { ...p, status: r.status, failure: r.failure, decidedAt: now, undone: undefined } : p
+    const made = madeRecords.get(p.id) // labiia_quali
+    const change = made && p.change.type === 'fillRecord' ? { ...p.change, made } : p.change
+    return r ? { ...p, change, status: r.status, failure: r.failure, decidedAt: now, undone: undefined } : p
   }))
 
   const applied = order.filter((p) => results.get(p.id)?.status === 'approved')
+  recordAiApproval(applied) // labiia_quali: the project's history
   if (applied.length) {
     const lines = applied.map((p) => `- ${describe(p, codeName)}${p.reason ? ` — ${p.reason}` : ''}`)
     const models = [...new Set(applied.map((p) => p.model))].join(', ')
@@ -246,7 +267,7 @@ export function approve(ids: string[]): { applied: number; failed: number } {
 }
 
 /** Whether an approved change is in the project as it now is. */
-function inProject(p: AiProposal, created: Record<string, string>): boolean {
+function inProject(p: AiProposal, created: Record<string, string>, filled: ReturnType<typeof fillInProject>): boolean {
   const c = p.change
   const codes = useCodeStore.getState()
   const sources = useDocumentStore.getState().sources
@@ -272,6 +293,11 @@ function inProject(p: AiProposal, created: Record<string, string>): boolean {
     }
     case 'removeCoding':
       return !sources.find((s) => s.guid === c.sourceGuid)?.selections.find((s) => s.guid === c.selectionGuid)?.codings.some((x) => x.guid === c.codingGuid)
+    case 'setAttribute':
+    case 'fillRecord':
+      return filled(c) // labiia_quali
+    default:
+      return true
   }
 }
 
@@ -280,13 +306,14 @@ function inProject(p: AiProposal, created: Record<string, string>): boolean {
  *  approved again. */
 export function reconcileWithProject(): void {
   const ai = useAiStore.getState()
+  const filled = fillInProject() // labiia_quali
   let changed = false
   const next = ai.proposals.map((p) => {
-    if (p.status === 'approved' && !inProject(p, ai.createdCodes)) {
+    if (p.status === 'approved' && !inProject(p, ai.createdCodes, filled)) {
       changed = true
       return { ...p, status: 'pending' as const, decidedAt: undefined, undone: true }
     }
-    if (p.status === 'pending' && p.undone && inProject(p, ai.createdCodes)) {
+    if (p.status === 'pending' && p.undone && inProject(p, ai.createdCodes, filled)) {
       changed = true
       return { ...p, status: 'approved' as const, undone: undefined, decidedAt: new Date().toISOString() }
     }

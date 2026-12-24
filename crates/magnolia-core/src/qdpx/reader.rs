@@ -498,6 +498,7 @@ pub fn read_qdpx(path: &Path, progress: Option<Progress>) -> Result<Value, Strin
     for k in [
         "_refiNotes",
         "_refiNoteAnchors",
+        "_refiCodeNotes",
         "_refiGraphs",
         "_refiLinks",
     ] {
@@ -835,6 +836,8 @@ fn restore_side_tables(
                 }
             }
         }
+        // labiia_quali: the notes codes refer to are code memos.
+        let code_refs = project.get("_refiCodeNotes").cloned().unwrap_or(json!({}));
         let mut built = Vec::new();
         for n in &notes {
             let guid = get_str(n, "guid").unwrap_or("");
@@ -881,7 +884,7 @@ fn restore_side_tables(
                     m.insert("sourceGuids".into(), json!([sg]));
                 }
             }
-            built.push(Value::Object(m));
+            super::labiia_code_memos::push_memo(&mut built, m, get_arr(&code_refs, guid)); // labiia_quali
         }
         if !built.is_empty() {
             project["memos"] = built.into();
@@ -910,6 +913,8 @@ fn restore_side_tables(
     super::labiia_code_history::read_code_history(project, zip);
     // labiia_quali: cases, records, relations and the rest of `labiia-projeto/`.
     super::labiia_state::read_state(project, zip);
+    // labiia_quali: another program's links between codes become relations.
+    super::labiia_links::read_links(project);
     // labiia_quali: the index of the AI analyses (their files stay in the file).
     if let Some(ai) = super::labiia_ai::unpack(zip) {
         project[super::labiia_ai::FIELD] = ai;
