@@ -52,6 +52,17 @@ pub async fn lexical_r_cancel_install(app: AppHandle) -> CmdResult<Value> {
     request(&app, "lexical.cancelInstall", Value::Null).await
 }
 
+/// A word's inflections, for the search's "all inflections".
+#[tauri::command]
+pub async fn lexical_forms(app: AppHandle, language: String, word: String) -> CmdResult<Value> {
+    request(&app, "lexical.forms", json!({ "language": language, "word": word })).await
+}
+
+#[tauri::command]
+pub async fn lexical_similar_terms(app: AppHandle, language: String, terms: Vec<String>) -> CmdResult<Value> {
+    request(&app, "lexical.similarTerms", json!({ "language": language, "terms": terms })).await
+}
+
 /// Runs one test on the texts the interface sends. Progress arrives as
 /// `lexical-run-progress` events; the result carries its files in base64.
 #[tauri::command]

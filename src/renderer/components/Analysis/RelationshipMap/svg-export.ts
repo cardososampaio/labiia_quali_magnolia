@@ -3,6 +3,11 @@ import { ELEMENT_COLORS, ANALYSIS_TOOL_COLORS } from './types'
 import { parseBezPath, bezierPoint } from './bezier-utils'
 import { computeConnectionPath } from './MapConnection'
 import { t } from '../../../i18n'
+// labiia_quali: relations say what they say now; records and cases are drawn as such.
+import { drawnConnections } from '../../../labiia/links/map-links'
+import { recordCard } from '../../../labiia/links/map-record-card'
+import { familyOf } from '../../../labiia/system-codes'
+import { useCodeStore } from '../../../stores/code-store'
 
 function escapeXml(str: string): string {
   return str
@@ -16,6 +21,7 @@ function getColor(el: MapElement): string {
   if (el.kind === 'analysis' && el.analysisToolType) {
     return ANALYSIS_TOOL_COLORS[el.analysisToolType] || ELEMENT_COLORS.analysis
   }
+  if (el.kind === 'record' && el.entityGuid) return recordCard(el.entityGuid)?.color ?? ELEMENT_COLORS.record // labiia_quali
   return ELEMENT_COLORS[el.kind]
 }
 
@@ -61,6 +67,7 @@ const KIND_ICON_MAP: Record<MapElementKind, string | null> = {
   'survey-respondent': 'user',
   'survey-question': 'message-circle-question-mark',
   'survey-cell': null,
+  record: null, // labiia_quali
 }
 
 const ANALYSIS_ICON_MAP: Record<string, string> = {
@@ -71,6 +78,7 @@ const ANALYSIS_ICON_MAP: Record<string, string> = {
   'code-frequencies': 'chart-column',
   'code-orders': 'list-ordered',
   'coding-clusters': 'network', // labiia_quali
+  'new-codes': 'chart-column', // labiia_quali
   'word-frequencies': 'type',
   'word-combinations': 'whole-word',
   'relationship-map': 'share-2',
@@ -80,6 +88,7 @@ function getIconKey(el: MapElement): string | null {
   if (el.kind === 'analysis' && el.analysisToolType) {
     return ANALYSIS_ICON_MAP[el.analysisToolType] || 'share-2'
   }
+  if (el.kind === 'code' && el.entityGuid && familyOf(el.entityGuid, useCodeStore.getState().codes) === 'cases') return 'user' // labiia_quali
   return KIND_ICON_MAP[el.kind]
 }
 
@@ -156,13 +165,16 @@ function connectionSvg(
   return { lines, overlay: overlayParts.join('\n') }
 }
 
-function elementSvg(el: MapElement): string {
+function elementSvg(el: MapElement, clean: (text: string) => string): string { // labiia_quali: + clean
   const color = getColor(el)
   const headerH = 18
   const isDoc = el.kind === 'document'
-  const label = el.label
+  const card = el.kind === 'record' && el.entityGuid ? recordCard(el.entityGuid) : null // labiia_quali
+  const label = clean(card?.type ?? el.label) // labiia_quali: cleaned before it is cut short
+  // labiia_quali: whom the record is about and its first fields, under its type.
+  const details = card ? [card.about, ...card.lines.map((l) => `${l.name}: ${l.value}`)].filter(Boolean).map(clean) : []
   const charsPerLine = Math.floor((el.width - 16) / 7)
-  const lines = isDoc ? Math.ceil(label.length / Math.max(charsPerLine, 1)) : 1
+  const lines = isDoc ? Math.ceil(label.length / Math.max(charsPerLine, 1)) : 1 + details.length
   const totalH = Math.max(el.height, headerH + lines * 16 + 6)
 
   const parts = [
@@ -203,7 +215,8 @@ function elementSvg(el: MapElement): string {
   }
 
   // Kind label text
-  parts.push(`<text x="${hx}" y="${hy + 3.5}" font-size="9" font-weight="700" fill="#fff" letter-spacing="0.5">${escapeXml(t(`map.kind.${el.kind}`))}</text>`)
+  const badge = el.kind === 'record' ? t('labiia.links.map.recordBadge') : t(`map.kind.${el.kind}`) // labiia_quali
+  parts.push(`<text x="${hx}" y="${hy + 3.5}" font-size="9" font-weight="700" fill="#fff" letter-spacing="0.5">${escapeXml(badge)}</text>`)
 
   // Body label text
   if (isDoc) {
@@ -219,6 +232,11 @@ function elementSvg(el: MapElement): string {
     const displayLabel = label.length > 18 ? label.slice(0, 18) + '...' : label
     parts.push(`<text x="${el.x + 8}" y="${el.y + headerH + 14}" font-size="12" font-weight="500" fill="#1d1d1f">${escapeXml(displayLabel)}</text>`)
   }
+  const room = Math.max(8, Math.floor((el.width - 16) / 6))
+  details.forEach((line, i) => { // labiia_quali
+    const shown = line.length > room ? line.slice(0, room - 1) + '…' : line
+    parts.push(`<text x="${el.x + 8}" y="${el.y + headerH + 30 + i * 16}" font-size="11" fill="#1d1d1f">${escapeXml(shown)}</text>`)
+  })
 
   return parts.join('\n')
 }
@@ -247,7 +265,8 @@ function freeTextSvg(ft: FreeTextElement): string {
 export function buildExportSvg(
   elements: MapElement[],
   connections: MapConnection[],
-  freeTexts: FreeTextElement[]
+  freeTexts: FreeTextElement[],
+  clean: (text: string) => string = (text) => text // labiia_quali: what leaves may hide names
 ): string {
   const allItems = [
     ...elements.map((e) => ({ x: e.x, y: e.y, w: e.width, h: e.height })),
@@ -275,10 +294,11 @@ export function buildExportSvg(
   // 2. Element boxes
   // 3. Free text
   // 4. Connection overlays — arrowheads and labels (in front of boxes)
-  const connResults = connections.map((c) => connectionSvg(c, elements, freeTexts, connections))
+  const drawn = drawnConnections(connections, elements) // labiia_quali
+  const connResults = drawn.map((c) => connectionSvg(c, elements, freeTexts, drawn))
   const linesSvg = connResults.map((r) => r.lines).join('\n')
   const overlaysSvg = connResults.map((r) => r.overlay).join('\n')
-  const elementsSvg = elements.map(elementSvg).join('\n')
+  const elementsSvg = elements.map((el) => elementSvg(el, clean)).join('\n')
   const freeTextsSvg = freeTexts.map(freeTextSvg).join('\n')
 
   return [

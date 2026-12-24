@@ -25,9 +25,12 @@ import {
   resultsInColumn,
   resultRowTotal
 } from './analysis-helpers'
+import { anyCodeRow } from '../../labiia/any-code-frequency' // labiia_quali
+import { columnForQuery, readWhole, totalOfCaseColumns } from '../../labiia/cases/group-choices' // labiia_quali
 import { buildSurveyAwareColumns, type AnalysisColumn } from './survey-grouping'
 import { buildDisplayRows, fullLabel, summaryKey } from './framework-matrix-model'
 import { buildExportSvg } from './RelationshipMap/svg-export'
+import { maskMapElements, reportMask } from '../../labiia/redaction/report' // labiia_quali
 import {
   metricColumns,
   metricValue,
@@ -48,6 +51,7 @@ import { buildPhraseNetwork, layoutPhraseNetwork, phraseNetworkSvg } from './phr
 import { documentFilterFromConfig } from './documents-filter'
 import { runResultsQueries } from './ResultsInDocuments'
 import { codingClustersReportHtml } from '../../labiia/clustering/report-html' // labiia_quali
+import { newCodesReportHtml } from '../../labiia/new-codes/report-html' // labiia_quali
 import { escHtml } from '../../utils/pdf-export'
 import { visualBoxHex } from '../../utils/code-colours'
 import { TOOL_REGISTRY } from '../../utils/tool-registry'
@@ -251,7 +255,11 @@ function scopedData(toolType: AnalysisInitData['toolType'], config: any): { data
   // from a separate Questions box after 1.9). Word tools counting query
   // results ignore it: each query carries its own documents.
   const docFilter = documentFilterFromConfig(config)
-  const data = applySurveyCellScope(buildAnalysisInitData(toolType), config?.textSource === 'query' ? {} : docFilter)
+  // labiia_quali: what counts words reads texts with what is marked left out.
+  const mask = reportMask()
+  const built = buildAnalysisInitData(toolType)
+  const words = toolType === 'word-frequencies' || toolType === 'word-combinations'
+  const data = applySurveyCellScope(mask && words ? mask.data(built, 'empty') : built, config?.textSource === 'query' ? {} : docFilter)
   return { data, docFilter }
 }
 
@@ -282,6 +290,11 @@ function codeIndent(depth?: number): string {
   return depth ? `<span style="display:inline-block;width:${depth * 14}px"></span>` : ''
 }
 
+/** labiia_quali: what a table with columns or rows of cases counts. */
+function caseNote(columns: { caseScope?: unknown }[], note: string): string {
+  return columns.some((c) => c.caseScope) ? `<p class="report-note">${escHtml(note)}</p>` : ''
+}
+
 // ── Codes in Documents ─────────────────────────────────────────────
 
 function codesInDocumentsHtml(config: any, options: AnalysisItemOptions): string {
@@ -304,6 +317,7 @@ function codesInDocumentsHtml(config: any, options: AnalysisItemOptions): string
   const depths = codeRowDepths(codeGuids, codeMap)
   const totals = codeGuids.map((cg) => codeRowTotal(columns, colData, data, cg))
   return renderGridTableHtml(t('analysis.code'), names, columns, headerGroups, grid, { binary: !!options.binary, visual: !!options.visual, totalsOnly: !!options.totalsOnly }, depths, totals)
+    + caseNote(columns, t('labiia.cases.groupBy.totalHint')) // labiia_quali
 }
 
 // ── Results in Documents ───────────────────────────────────────────
@@ -320,7 +334,7 @@ function resultsInDocumentsHtml(config: any, options: AnalysisItemOptions): stri
 
   // Run as the tool and the Query Results pane run them; questions an
   // older analysis chose narrow the survey results.
-  const { queryResults } = runResultsQueries(queryGuids, queryMap, config?.questionScope ?? [])
+  const { queryResults, queryScopes } = runResultsQueries(queryGuids, queryMap, config?.questionScope ?? [])
 
   const resultSourceGuids = new Set<string>()
   for (const results of queryResults.values()) for (const r of results) resultSourceGuids.add(r.sourceGuid)
@@ -329,12 +343,13 @@ function resultsInDocumentsHtml(config: any, options: AnalysisItemOptions): stri
 
   let grid = queryGuids.map((qGuid) => {
     const results = queryResults.get(qGuid) || []
-    return columns.map((col) => resultsInColumn(results, col, data).length)
+    return columns.map((col) => resultsInColumn(results, columnForQuery(col, queryScopes.get(qGuid)), data).length)
   })
   if (options.binary) grid = binarizeGrid(grid)
   const names = queryGuids.map((g) => queryMap.get(g)?.name ?? t('analysis.query'))
-  const totals = queryGuids.map((g) => resultRowTotal(queryResults.get(g) || [], columns, data))
+  const totals = queryGuids.map((g) => resultRowTotal(queryResults.get(g) || [], columns.map((col) => columnForQuery(col, queryScopes.get(g))), data))
   return renderGridTableHtml(t('analysis.query'), names, columns, headerGroups, grid, { binary: !!options.binary, visual: !!options.visual, totalsOnly: !!options.totalsOnly }, undefined, totals)
+    + caseNote(columns, t('labiia.cases.groupBy.totalHint')) // labiia_quali
 }
 
 // ── Code Frequencies (percentage grid, no totals/subtotals) ─────────
@@ -370,9 +385,12 @@ function codeFrequenciesHtml(config: any, _options: AnalysisItemOptions): string
       return `<tr><td class="rowhead">${codeIndent(depths[i])}${escHtml(codeMap.get(cg)?.name ?? t('analysis.code'))}</td>${cells}</tr>`
     })
     .join('')
-  const estimated = filtered.filter((g) => sizeEstimated(data, g)).map((g) => sourceMap.get(g) ?? '')
+  // labiia_quali: how much is coded with any code, overlaps once.
+  const anyCode = `<tr><td class="rowhead">${escHtml(t('labiia.tables.anyCode'))}</td>${anyCodeRow(columns, data, colData).map((v) => `<td class="${v === 0 ? 'zero' : ''}">${formatPercent(v)}</td>`).join('')}</tr>`
+  const estimated = filtered.filter((g) => sizeEstimated(data, g) && readWhole(data, columns, g)).map((g) => sourceMap.get(g) ?? '')
   const note = estimated.length ? `<p class="report-note">${escHtml(t('codeFreq.estimatedNote', { names: estimated.join(', ') }))}</p>` : ''
-  return wrapTable(`<thead>${thead}</thead><tbody>${body}</tbody>`, columns.length) + note
+  return wrapTable(`<thead>${thead}</thead><tbody>${body}${anyCode}</tbody>`, columns.length) + note
+    + caseNote(columns, t('labiia.cases.groupBy.percentOfSpeech')) // labiia_quali
 }
 
 // ── Code Co-Occurrences ────────────────────────────────────────────
@@ -484,15 +502,12 @@ function codeOrdersHtml(config: any, _options: AnalysisItemOptions): string {
   if (rows.length === 0) return `<div class="empty">${escHtml(t('reports.noDocuments'))}</div>`
   const body = rows
     .map((row) => {
-      const rd = row.respondentRef
-        ? applySurveyCellScope(data, { respondentScope: [row.respondentRef] })
-        : row.tagScopeGuids
-          ? applySurveyCellScope(data, { tagGuids: row.tagScopeGuids })
-          : data
+      const rd = columnData(row, data) // labiia_quali: a case row holds only what the case says
       return `<tr><td class="rowhead">${escHtml(row.label)}</td><td class="co-seq">${orderedCodeChips(rd, row.sourceGuids, codeGuids, codeMap)}</td></tr>`
     })
     .join('')
   return `<div class="report-wide"><table class="report-table report-co"><thead><tr><th class="rowhead">${escHtml(t('reports.document'))}</th><th class="rowhead">${escHtml(t('reports.codeOrder'))}</th></tr></thead><tbody>${body}</tbody></table></div>`
+    + caseNote(rows, t('labiia.cases.groupBy.positionInSpeech')) // labiia_quali
 }
 
 // ── Word Frequencies visualisations (bar chart + word cloud) ───────
@@ -653,7 +668,9 @@ function wordFrequenciesHtml(config: any, options: AnalysisItemOptions): string 
         : buildSurveyAwareColumns(groupBy, data, filtered, sourceMap, { includeSubtotals: true }).columns
     // Counted once over the filtered sources, as on screen: summing the
     // series would count subtotals and multiply-tagged documents twice.
-    total = countWords(filtered.flatMap((g) => sourceTexts(data, g)), filter)
+    const over = totalOfCaseColumns(series) // labiia_quali: beside series of cases, their speech
+    const counted = over ? columnData(over, data) : data
+    total = countWords((over?.sourceGuids ?? filtered).flatMap((g) => sourceTexts(counted, g)), filter)
   }
   const seriesFreqs = series.map((s) => {
     if (s.codeGuid) return countWords(codedPassageTexts(data, s.sourceGuids, codeSets.get(s.codeGuid)!).passages.map((p) => p.text), filter)
@@ -683,7 +700,7 @@ function wordFrequenciesHtml(config: any, options: AnalysisItemOptions): string 
   let viz = ''
   if (options.barChart) viz += `<div class="report-wf-viz">${wordBarChartSvg(ranked, series, seriesFreqs, maxFreq)}</div>`
   if (options.wordCloud) viz += `<div class="report-wf-viz">${wordCloudSvg(ranked, maxFreq)}</div>`
-  return table + viz
+  return table + caseNote(series, t('labiia.cases.groupBy.totalHint')) + viz // labiia_quali
 }
 
 // ── Word Combinations (phrases, associations or word tree) ────────────────────
@@ -808,7 +825,9 @@ function intercoderHtml(config: any): string {
 /** Render a saved Relationship Map to an inline SVG scaled to the page
  *  width, via the same headless exporter as the tool's "Export SVG". */
 function relationshipMapHtml(config: any): string {
-  const svg = buildExportSvg(config?.elements ?? [], config?.connections ?? [], config?.freeTexts ?? [])
+  const mask = reportMask() // labiia_quali
+  const elements = config?.elements ?? []
+  const svg = buildExportSvg(mask ? maskMapElements(mask, elements) : elements, config?.connections ?? [], config?.freeTexts ?? [], mask?.free)
   return `<div class="report-map">${svg}</div>`
 }
 
@@ -837,6 +856,9 @@ export function renderAnalysisItemHtml(
         break
       case 'code-frequencies':
         inner = codeFrequenciesHtml(sa.config, item.options)
+        break
+      case 'new-codes': // labiia_quali
+        inner = newCodesReportHtml(sa.config)
         break
       case 'coding-clusters': // labiia_quali
         inner = codingClustersReportHtml(sa.config)

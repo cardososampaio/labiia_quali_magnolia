@@ -1,4 +1,5 @@
 import type { DConn, DNode } from '../utils/document-graph'
+import type { MatchFields } from '../labiia/text-match/spec' // labiia_quali
 import type { Preferences } from '../stores/preferences-store'
 import type { IntercoderWindowData } from '../components/Analysis/intercoder/IntercoderResults'
 import type { ResultsMapData } from '../components/Geo/results-map-data'
@@ -478,7 +479,8 @@ export type CodeCondition =
   | { type: 'any' }
   /** `sentences`: each result is the whole sentence the text occurs in,
    *  not the occurrence itself. */
-  | { type: 'text'; searchText: string; caseSensitive?: boolean; wholeWord?: boolean; sentences?: boolean }
+  // labiia_quali: MatchFields, the ways of searching beyond exact text.
+  | ({ type: 'text'; searchText: string; caseSensitive?: boolean; wholeWord?: boolean; sentences?: boolean } & MatchFields)
   | { type: 'and'; conditions: CodeCondition[] }
   | { type: 'or'; conditions: CodeCondition[] }
   | { type: 'xor'; conditions: CodeCondition[] }
@@ -509,6 +511,8 @@ export interface Query {
     /** Survey respondent scope: restrict the listed surveys to these
      *  respondents (same cell-level semantics as questionScope). */
     respondentScope?: SurveyEntityRef[]
+    /** labiia_quali: documents limited to what some cases say in them. */
+    caseScope?: import('../labiia/cases/reach').CaseScope
     /** The Document Selector node graph the user authored. This — not the
      *  flat arrays above — is the source of truth: the arrays are merely
      *  the graph's *resolved output*. Persisting it lets a reopened query
@@ -535,6 +539,8 @@ export interface SurveyCellScopeArgs {
   questionScope?: SurveyEntityRef[]
   respondentScope?: SurveyEntityRef[]
   tagGuids?: string[]
+  /** labiia_quali */
+  caseScope?: import('../labiia/cases/reach').CaseScope
 }
 
 export interface SavedQuery {
@@ -564,6 +570,9 @@ export interface QueryResult {
    *  the (respondent, question) so consumers (e.g. the Select Documents
    *  button) can map a result back to its respondent. */
   surveyCell?: { respondentId: string; questionId: string }
+  /** labiia_quali: for a text match, what was searched and the text found. */
+  matchedPattern?: string
+  matchedForm?: string
 }
 
 // Data sent to the query builder window
@@ -581,6 +590,8 @@ export interface QueryBuilderInitData {
   respondentTagMembers?: Record<string, SurveyEntityRef[]>
   questionTagMembers?: Record<string, SurveyEntityRef[]>
   surveyEntityLabels?: Record<string, { respondents: Record<string, string>; questions: Record<string, string> }>
+  /** labiia_quali: cases, for the Case boxes of the Document Selector. */
+  labiia?: import('../labiia/system-codes/analysis-data').LabiiaAnalysisData
   // When editing an existing saved query:
   editSavedQueryGuid?: string
   editQuery?: Query
@@ -863,6 +874,12 @@ export interface MagnoliaAPI {
   onAnalysisAction: (callback: (message: ArgsMessage<AnalysisMessages>) => void) => () => void
   exportCsv: (content: string, defaultName: string) => Promise<string | null>
   exportSvg: (content: string, defaultName: string) => Promise<string | null>
+  /** labiia_quali: a table saved as Excel, Word or CSV (labiia/tables/export.ts). */
+  labiiaExportTable: (request: import('../labiia/tables/export').TableExportRequest) => Promise<import('../labiia/tables/export').ExportedTable | null>
+  /** labiia_quali: a corpus in IRaMuTeQ's format saved as .txt; the path, or null when cancelled. */
+  labiiaExportCorpus: (content: string, defaultName: string) => Promise<string | null>
+  /** labiia_quali: saves a transparency report; null when the person cancels. */
+  labiiaExportDocument: (content: string, defaultName: string, format: 'html' | 'jsonld') => Promise<string | null>
   focusWindow: () => void
   /** Quit, as File → Quit does: the project is saved and memo windows are
    *  asked about first. Needed because Windows never delivers the menu's
@@ -994,6 +1011,8 @@ export interface CodebookInitData {
   codes: Code[]
   /** Coded segments per code guid, for the counts in the code list. */
   codeCounts?: Record<string, number>
+  /** labiia_quali: the memos of each code that has any, by code guid. */
+  codeMemos?: Record<string, { title: string; content: string }[]>
   /** A code for the Codebook to start renaming (one just added). */
   renameGuid?: string
   theme: string
@@ -1020,6 +1039,8 @@ export type MemoType =
    *  from a 'content' memo so the right-click span memos on the same
    *  cell don't light up the cell's FAB. */
   | 'survey-cell'
+  /** labiia_quali: on a code; one for each code. */
+  | 'code'
 
 export interface Memo {
   guid: string
@@ -1041,6 +1062,8 @@ export interface Memo {
   /** For analysis memos (relationship-map elements) and saved-analysis
    *  memos (one per saved analysis): the analysis guid they're tied to. */
   analysisGuid?: string
+  /** labiia_quali, for code memos: the code's guid. */
+  codeGuid?: string
   /** For saved-query memos: the saved query guid they're tied to. One
    *  memo per saved query. */
   queryGuid?: string
@@ -1152,6 +1175,8 @@ export interface QueryResultsInitData {
   videoMimeTypes?: Record<string, string>
   /** Flat code list for lookup */
   codes?: { guid: string; name: string; color?: string }[]
+  /** labiia_quali: the results as rows of the table, when the window shows or exports it. */
+  table?: import('../labiia/tables/segment-columns').QueryTableData
   /** Saved queries for the embedded Saved Queries sidebar inside the
    *  popped-out Queries window. Synced on each update of the popped
    *  window's data so the sidebar stays in sync with the main app. */
@@ -1169,6 +1194,7 @@ export type AnalysisToolType =
   | 'results-in-documents'
   | 'code-frequencies'
   | 'coding-clusters' // labiia_quali
+  | 'new-codes' // labiia_quali
   | 'code-orders'
   | 'word-frequencies'
   | 'word-combinations'
@@ -1209,6 +1235,9 @@ export interface AnalysisInitData {
   tagMembers: Record<string, string[]>
   /** labiia_quali: cases, and characteristics given to them. */
   labiia?: import('../labiia/system-codes/analysis-data').LabiiaAnalysisData
+  /** labiia_quali: the documents already cut to what some cases say (labiia/cases/scope.ts), and how they are whole. */
+  caseLimits?: import('../labiia/cases/reach').CaseScope
+  caseCuts?: Record<string, import('../labiia/cases/scope').CaseCut>
   /** PDFs and images whose page sizes have been read (source guid →
    *  page key 'p1'… → width / height in points or pixels), for measuring
    *  box codings by area. A document missing here has its size estimated
@@ -1318,7 +1347,7 @@ export type SaveOutcome = { ok: true; error?: undefined; lockedBy?: undefined } 
  *  extension, and for media the details the source keeps as formatData),
  *  or why it couldn't be read. */
 export type ImportedFile =
-  | { name: string; content: string; extension: string; formatting?: TextSource['formatData']; error?: undefined }
+  | { name: string; content: string; extension: string; formatting?: TextSource['formatData']; error?: undefined; /* labiia_quali: a spreadsheet, for the tabular import */ sheetToken?: string }
   | { name: string; error: string; content?: undefined; extension?: undefined; formatting?: undefined }
 
 // ── Query Builder graph ──
@@ -1329,7 +1358,7 @@ export type QueryGraphNodeKind = 'code' | 'any' | 'text' | 'logical' | 'overlap'
 export type QueryGraphLogicalOp = 'and' | 'or' | 'not' | 'xor'
 
 /** A node in the Query Builder's graph (saved with the query, so it reopens as drawn). */
-export interface QueryGraphNode {
+export interface QueryGraphNode extends MatchFields { // labiia_quali
   id: string
   kind: QueryGraphNodeKind
   x: number

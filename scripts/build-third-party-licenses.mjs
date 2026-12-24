@@ -66,6 +66,9 @@ out.push(
   ''
 )
 
+// labiia_quali: what is compiled into the text recognition's WebAssembly, which no package lists.
+out.push('─'.repeat(72), readFileSync(join(import.meta.dirname, '..', 'src', 'helper', 'ocr', 'LICENSES.txt'), 'utf8').trim(), '')
+
 for (const [pkgName, info] of Object.entries(packages).sort()) {
   out.push('─'.repeat(72))
   out.push(pkgName)

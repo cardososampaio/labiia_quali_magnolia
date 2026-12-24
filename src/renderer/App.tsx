@@ -16,10 +16,16 @@ import { ImportProgressDialog } from './components/ImportProgressDialog'
 import { ZoteroImportDialog } from './components/ZoteroImportDialog'
 import { importZoteroItems, type ZoteroImport } from './utils/zotero-import'
 import { sourceTypeFromExtension } from './utils/format-registry'
-import { parseSurveyGrid, type SurveyFormat } from './utils/survey/survey-parser'
-import { parseCsv } from './utils/survey/csv-parser'
-import { detectSurveyFormat } from './utils/survey/format-detect'
-import { SurveyImportDialog } from './components/SurveyImportDialog'
+import { TabularImportQueue, queueTabularImport } from './labiia/tabular-import/TabularImportQueue' // labiia_quali
+import { OcrHost } from './labiia/ocr/entry-points' // labiia_quali
+import { AttributeGridDialog } from './labiia/attributes/AttributeGrid' // labiia_quali
+import { SpeakersHost } from './labiia/cases/SpeakersDialog' // labiia_quali
+import { CodeToolDialogs } from './labiia/code-tools/CodeToolDialogs' // labiia_quali
+import { CasesPanel } from './labiia/cases/CasesPanel' // labiia_quali
+import { closeCasesPanel, toggleCasesPanel, useCasesPanelShown } from './labiia/cases/cases-panel-store' // labiia_quali
+import { RecordsPanel } from './labiia/records/RecordsPanel' // labiia_quali
+import { RecordsHost } from './labiia/records/RecordsHost' // labiia_quali
+import { closeRecordsPanel, toggleRecordsPanel, useRecordsPanelShown } from './labiia/records/records-store' // labiia_quali
 import type { SurveyData, SurveyFormatData } from './models/types'
 import type { QueryResultsInitData } from './models/types'
 
@@ -50,6 +56,9 @@ import { requestPreferencesCategory } from './components/Preferences/Preferences
 import type { PersistedTabState, MissingBinary, CheckoutMarker, ImportState, SaveOutcome, OpenedProject } from './models/types'
 import { MissingBinariesBanner } from './components/MissingBinariesBanner'
 import { LabiiaDiagnostics } from './labiia/Diagnostics' // labiia_quali
+import { RestorePointsHost } from './labiia/snapshots/RestorePointsDialog' // labiia_quali
+import { TransparencyReportHost } from './labiia/transparency/TransparencyReport' // labiia_quali
+import { MaskingHost } from './labiia/redaction/MaskingDialog' // labiia_quali
 import { SaveFailedAlert } from './components/SaveFailedAlert'
 import { AlertPill } from './components/AlertDialog'
 import { NewerFormatAlert } from './components/NewerFormatAlert'
@@ -81,6 +90,8 @@ import { useCodebookImport } from './components/Codebook/CodebookOutlineDialog'
 import { labiiaRibbonTabs } from './labiia/ribbon-tabs'
 import { useTagsPanel, tagsPanelShown, toggleTagsPanelFromView } from './labiia/tags-panel' // labiia_quali
 import { CodeHistoryDialog } from './labiia/CodeHistoryDialog' // labiia_quali
+import { confirmDiscardingDecisions } from './labiia/agreement/pending' // labiia_quali
+import { cancelEdit as confirmLeavingTextEdit, concludeThenSave } from './labiia/text-edit/session' // labiia_quali
 import { AiConnectionsDialog } from './labiia/ai/AiConnectionsDialog' // labiia_quali
 import { AiSpecDialogs, openAiSpec } from './components/AI/Auto/AiSpecDialogs' // labiia_quali
 import { AiResultsWatcher } from './components/AI/Auto/AiResultsTab' // labiia_quali
@@ -88,6 +99,7 @@ import { aiProjectOpened, aiProjectOpenFailed } from './labiia/ai/ai-runs-store'
 import { openAiResults } from './labiia/ai/ai-runs-store' // labiia_quali
 import { checkAiSaveSkipped } from './labiia/ai/ai-save-notice' // labiia_quali
 import { openCodeHistory } from './labiia/code-history-store' // labiia_quali
+import { asOneImport } from './labiia/history/record' // labiia_quali
 import { backToLastSaved, closingWithoutSaving, projectOpenedAsSaved, savedByThePerson } from './labiia/last-saved' // labiia_quali
 import { StartMenu } from './components/Toolbar/StartMenu'
 import { StatusBar } from './components/StatusBar'
@@ -110,6 +122,7 @@ import { reportExportFailure } from './utils/report-export-failure'
 import type { QueryBuilderTabConfig, PlainTextSelection, ToolConfig } from './models/types'
 import type { RelationshipMapConfig } from './components/Analysis/RelationshipMap/types'
 import { analyticCodes, analyticSelections } from './labiia/system-codes' // labiia_quali
+import { queryWindowTable } from './labiia/tables/query-table-data' // labiia_quali
 import { flattenCodes } from './utils/code-tree' // labiia_quali
 
 // AI apps on this computer (Claude Desktop…) reach the open project
@@ -185,57 +198,6 @@ function App() {
   const [showNewCodeDialog, setShowNewCodeDialog] = useState(false)
   const [pendingCodeAllNewCode, setPendingCodeAllNewCode] = useState(false)
   const [showManageDocTags, setShowManageDocTags] = useState(false)
-  // Surveys imported via CSV are queued here so the user can preview /
-  // adjust column types one at a time. The queue lets a multi-file
-  // import (e.g. dropping three CSVs) walk through each survey
-  // sequentially without losing the others. `folderGuid` carries the
-  // drop target so the survey lands in the right folder on confirm.
-  const [surveyImportQueue, setSurveyImportQueue] = useState<
-    {
-      id: number
-      csv: string
-      suggestedName: string
-      parsed: SurveyData
-      detectedFormat: SurveyFormat
-      detectionConfident: boolean
-      folderGuid?: string
-    }[]
-  >([])
-
-  /** Parse a CSV into a SurveyData and append to the preview queue.
-   *  Auto-detects SurveyMonkey vs Microsoft Forms vs generic; the
-   *  detected format and confidence flag travel with the queue entry
-   *  so the dialog can show "Detected as …" and let the user override
-   *  if the detection was a guess. Errors surface as an alert; the
-   *  file is skipped on failure. */
-  // Keys the preview dialog per queue entry: it seeds its state from props
-  // once, so without a fresh key the next survey would show (and import)
-  // the previous one's parse.
-  const surveyImportSeq = useRef(0)
-  const queueSurveyImport = useCallback(
-    (csv: string, suggestedName: string, folderGuid?: string) => {
-      try {
-        const grid = parseCsv(csv)
-        const { format, confident } = detectSurveyFormat(grid)
-        const parsed = parseSurveyGrid(grid, suggestedName, format)
-        setSurveyImportQueue((prev) => [
-          ...prev,
-          {
-            id: ++surveyImportSeq.current,
-            csv,
-            suggestedName,
-            parsed,
-            detectedFormat: format,
-            detectionConfident: confident,
-            folderGuid
-          }
-        ])
-      } catch (err) {
-        void window.api.showMessage(t('app.parseFailed', { name: suggestedName, error: errorMessage(err) }), 'error')
-      }
-    },
-    [t]
-  )
   const [showProjectDetails, setShowProjectDetails] = useState(false)
   const [showZoteroImport, setShowZoteroImport] = useState(false)
   const [showLicenceDialog, setShowLicenceDialog] = useState(false)
@@ -377,7 +339,9 @@ function App() {
   const togglePanel = useCallback((id: PanelId) => {
     setPanelVisibility((prev) => ({ ...prev, [id]: !prev[id] }))
   }, [])
-  const leftHasVisiblePanels = panelVisibility.documents || panelVisibility.codes
+  const casesShown = useCasesPanelShown() // labiia_quali: the Cases panel, under Codes
+  const recordsShown = useRecordsPanelShown() // labiia_quali: the Records panel, under Cases
+  const leftHasVisiblePanels = panelVisibility.documents || panelVisibility.codes || casesShown || recordsShown // labiia_quali
   const rightHasVisiblePanels = panelVisibility.memos || panelVisibility.quotes || panelVisibility.analyses
   // Which pane last took a mousedown — read only by the keyboard handler
   // below, never during render. A ref, not state: as state, every click
@@ -573,6 +537,7 @@ function App() {
       videoFilePaths,
       videoMimeTypes,
       codes,
+      table: queryWindowTable(qs.results), // labiia_quali
       savedQueries: qs.savedQueries,
       currentQuery: qs.currentQuery ?? undefined
     }
@@ -1051,6 +1016,8 @@ function App() {
     // asks to save them (into this project, saved below) or keeps it open
     // and stays here. Left open, they'd belong to a project that's gone,
     // and their Save was refused there.
+    if (!(await confirmDiscardingDecisions())) return false // labiia_quali
+    if (!(await confirmLeavingTextEdit())) return false // labiia_quali
     if (!(await window.api.closeMemoWindows())) return false
     // A Save sent from a closing window reaches this one as an event, a
     // moment before the windows are known to have gone: let it land.
@@ -1427,9 +1394,9 @@ function App() {
   // Browser keeps its own drop handlers (which call stopPropagation),
   // so folder-targeted drops still land in the right folder; this is
   // the fallback for drops on any other pane / the canvas. Mirrors
-  // DocumentBrowser.tsx's handleFileDrop so both paths route csv/xlsx
-  // through the survey-import preview dialog and all other formats
-  // through documentStore.addSource.
+  // DocumentBrowser.tsx's handleFileDrop so both paths route spreadsheets
+  // through the tabular import and all other formats through
+  // documentStore.addSource.
   const handleOSFileDrop = useCallback(async (filePaths: string[]) => {
     if (checkoutLockedBy) { setCheckoutConflict(); return }
     const files = await window.api.readTextFiles(filePaths)
@@ -1439,18 +1406,14 @@ function App() {
       // Files that couldn't be read are listed in the import dialog.
       if (f.error !== undefined) continue
       const ext = f.extension || f.name.split('.').pop()?.toLowerCase() || ''
-      if (ext === 'csv' || ext === 'xlsx') {
-        const suggestedName = f.name.replace(/\.(csv|xlsx)$/i, '')
-        queueSurveyImport(f.content, suggestedName)
-        continue
-      }
+      if (queueTabularImport(f)) continue // labiia_quali
       const sourceType = sourceTypeFromExtension(ext)
       const formatting = f.formatting
       documentStore.addSource(f.name, f.content, sourceType !== 'text' ? sourceType : undefined, formatting)
       addedDirect = true
     }
     flushImportSave(addedDirect)
-  }, [documentStore, queueSurveyImport, flushImportSave, checkoutLockedBy, setCheckoutConflict])
+  }, [documentStore, flushImportSave, checkoutLockedBy, setCheckoutConflict])
 
   const handleMergeProject = useCallback(async () => {
     const filePath = await window.api.pickProjectFile()
@@ -1468,7 +1431,7 @@ function App() {
     setShowZoteroImport(false)
     if (checkoutLockedBy) { setCheckoutConflict(); return }
     try {
-      flushImportSave(await importZoteroItems((path) => window.api.zoteroGet(path), job))
+      flushImportSave(await asOneImport(() => importZoteroItems((path) => window.api.zoteroGet(path), job))) // labiia_quali: one entry in the history
     } catch (err) {
       // Say so: before, a failed import only reached the console.
       console.error('[zotero-import] failed:', err)
@@ -1491,22 +1454,14 @@ function App() {
       // Files that couldn't be read are listed in the import dialog.
       if (file.error !== undefined) continue
       const ext = file.extension || file.name.split('.').pop()?.toLowerCase() || ''
-      // CSV / XLSX → defer to the survey-import preview dialog
-      // (queueSurveyImport handles parse errors itself). XLSX files
-      // are converted to CSV text in the main process so the same
-      // pipeline handles both. All other formats land directly.
-      if (ext === 'csv' || ext === 'xlsx') {
-        const suggestedName = file.name.replace(/\.(csv|xlsx)$/i, '')
-        queueSurveyImport(file.content, suggestedName)
-        continue
-      }
+      if (queueTabularImport(file)) continue // labiia_quali: spreadsheets and corpora
       const sourceType = sourceTypeFromExtension(ext)
       const formatting = file.formatting
       documentStore.addSource(file.name, file.content, sourceType !== 'text' ? sourceType : undefined, formatting)
       addedDirect = true
     }
     flushImportSave(addedDirect)
-  }, [documentStore, queueSurveyImport, flushImportSave, checkoutLockedBy, setCheckoutConflict])
+  }, [documentStore, flushImportSave, checkoutLockedBy, setCheckoutConflict])
 
   const openQueryBuilder = useCallback((editSavedQueryGuid?: string, editCurrentQuery?: boolean) => {
     // Editing a saved query enforces one tab per saved query (and
@@ -1658,7 +1613,7 @@ function App() {
     // If this was triggered from "Code All > New Code", apply to all results
     if (pendingCodeAllNewCode && guid) {
       setPendingCodeAllNewCode(false)
-      codeAllResults(guid)
+      void codeAllResults(guid)
       return
     }
 
@@ -1783,6 +1738,7 @@ function App() {
           void handleOpenProject()
           break
         case 'save-project':
+          if (concludeThenSave(() => void handleSaveProject({ byThePerson: true }))) break // labiia_quali: a text being edited is concluded first
           void handleSaveProject({ byThePerson: true })
           break
         case 'save-project-as':
@@ -1856,6 +1812,8 @@ function App() {
           break
         case 'toggle-panel-documents': togglePanel('documents'); break
         case 'toggle-panel-codes': togglePanel('codes'); break
+        case 'toggle-panel-cases': toggleCasesPanel(); break // labiia_quali
+        case 'toggle-panel-records': toggleRecordsPanel(); break // labiia_quali
         case 'toggle-panel-queries': setQueryResultsClosed((prev) => !prev); break
         case 'toggle-panel-memos': togglePanel('memos'); break
         case 'toggle-panel-quotes': togglePanel('quotes'); break
@@ -1941,6 +1899,9 @@ function App() {
       // first interval tick (which is a full second away).
       window.api.sendFlushHeartbeat()
       try {
+        // labiia_quali: reconciliation decisions not yet written would be lost.
+        if (!(await confirmDiscardingDecisions())) { window.api.cancelFlush(); return }
+        if (!(await confirmLeavingTextEdit())) { window.api.cancelFlush(); return } // labiia_quali: a text being edited would be lost
         // Mid-load, the stores hold part of one project and part of the
         // other: never written. Nothing is lost by not writing: the project
         // before was saved as the load began, and nothing in the new one
@@ -2114,8 +2075,10 @@ function App() {
     openLicence: () => setShowLicenceDialog(true),
     lockedReason,
     // labiia_quali: Características lives inside the Documents panel (labiia/tags-panel.ts).
-    panelVisible: (id) => (id === 'queries' ? !queryResultsClosed : id === 'tags' ? tagsPanelShown(tagsPanelVisible, panelVisibility.documents) : panelVisibility[id]),
+    panelVisible: (id) => (id === 'queries' ? !queryResultsClosed : id === 'cases' ? casesShown : id === 'records' ? recordsShown : id === 'tags' ? tagsPanelShown(tagsPanelVisible, panelVisibility.documents) : panelVisibility[id]),
     togglePanel: (id) => (id === 'queries' ? setQueryResultsClosed((prev) => !prev)
+      : id === 'cases' ? toggleCasesPanel() // labiia_quali
+      : id === 'records' ? toggleRecordsPanel() // labiia_quali
       : id === 'tags' ? toggleTagsPanelFromView(panelVisibility.documents, () => setPanelVisibility((prev) => ({ ...prev, documents: true })))
       : togglePanel(id)),
     memosIcon: PANE_ICONS.memos
@@ -2133,10 +2096,12 @@ function App() {
   useEffect(() => {
     window.api.updatePanelVisibility({
       ...panelVisibility,
+      cases: casesShown, // labiia_quali
+      records: recordsShown, // labiia_quali
       queries: !queryResultsClosed,
       ribbon: !ribbon.collapsed
     })
-  }, [panelVisibility, queryResultsClosed, ribbon.collapsed])
+  }, [panelVisibility, queryResultsClosed, ribbon.collapsed, casesShown, recordsShown]) // labiia_quali
 
   return (
     <div
@@ -2281,16 +2246,15 @@ function App() {
                   const leftKey = `left-${panelVisibility.documents}-${panelVisibility.codes}`
                   const rh = { height: 1, background: 'var(--border-color)', cursor: 'row-resize' as const }
                   const panels: React.ReactNode[] = []
-                  const shares = equalShares([panelVisibility.documents, panelVisibility.codes].filter(Boolean).length)
+                  const shares = equalShares([panelVisibility.documents, panelVisibility.codes, casesShown, recordsShown].filter(Boolean).length) // labiia_quali
                   let at = 0
                   if (panelVisibility.documents) {
                     if (panels.length > 0) panels.push(<PanelResizeHandle key="rh-d" style={rh} />)
                     panels.push(
-                      <Panel key="documents" defaultSize={shares[at++]} minSize={15}>
+                      <Panel key="documents" id="documents" order={1} defaultSize={shares[at++]} minSize={15}>
                         <div {...inertIf(mergeActive)} style={{ height: '100%', opacity: mergeActive ? 0.62 : 1, pointerEvents: mergeActive ? 'none' : undefined, transition: 'opacity 0.15s' }} title={mergeActive ? t('app.mergeBlocks') : undefined} onMouseDown={() => setActivePanel('documents')}>
                           <DocumentBrowser
                             onImport={handleImportDocument}
-                            onSurveyImport={queueSurveyImport}
                             showManageDocTags={showManageDocTags}
                             onCloseManageDocTags={() => setShowManageDocTags(false)}
 
@@ -2303,9 +2267,32 @@ function App() {
                   if (panelVisibility.codes) {
                     if (panels.length > 0) panels.push(<PanelResizeHandle key="rh-c" style={rh} />)
                     panels.push(
-                      <Panel key="codes" defaultSize={shares[at++]} minSize={15}>
+                      <Panel key="codes" id="codes" order={2} defaultSize={shares[at++]} minSize={15}>
                         <div {...inertIf(reportsToolActive || mergeActive)} style={{ height: '100%', opacity: (reportsToolActive || mergeActive) ? 0.62 : 1, pointerEvents: (reportsToolActive || mergeActive) ? 'none' : undefined, transition: 'opacity 0.15s' }} title={mergeActive ? t('app.mergeBlocks') : reportsToolActive ? t('app.noCodesInReport') : undefined} onMouseDown={() => setActivePanel('codes')}>
                           <CodeBrowser onNewCode={handleNewCode} onClose={() => closePanel('codes')} />
+                        </div>
+                      </Panel>
+                    )
+                  }
+                  // labiia_quali: the Cases panel. The ids and orders above let it
+                  // appear by itself without rebuilding the other two panels.
+                  if (casesShown) {
+                    if (panels.length > 0) panels.push(<PanelResizeHandle key="rh-k" style={rh} />)
+                    panels.push(
+                      <Panel key="cases" id="cases" order={3} defaultSize={shares[at++]} minSize={15}>
+                        <div {...inertIf(mergeActive)} style={{ height: '100%', opacity: mergeActive ? 0.62 : 1, pointerEvents: mergeActive ? 'none' : undefined, transition: 'opacity 0.15s' }} title={mergeActive ? t('app.mergeBlocks') : undefined} onMouseDown={() => setActivePanel('viewer')}>
+                          <CasesPanel onClose={closeCasesPanel} />
+                        </div>
+                      </Panel>
+                    )
+                  }
+                  // labiia_quali: the Records panel, under Cases, the same way.
+                  if (recordsShown) {
+                    if (panels.length > 0) panels.push(<PanelResizeHandle key="rh-r" style={rh} />)
+                    panels.push(
+                      <Panel key="records" id="records" order={4} defaultSize={shares[at++]} minSize={15}>
+                        <div {...inertIf(mergeActive)} style={{ height: '100%', opacity: mergeActive ? 0.62 : 1, pointerEvents: mergeActive ? 'none' : undefined, transition: 'opacity 0.15s' }} title={mergeActive ? t('app.mergeBlocks') : undefined} onMouseDown={() => setActivePanel('viewer')}>
+                          <RecordsPanel onClose={closeRecordsPanel} />
                         </div>
                       </Panel>
                     )
@@ -2458,7 +2445,7 @@ function App() {
               setPendingCodeAllNewCode(true)
               setShowNewCodeDialog(true)
             }}
-            onApplyCodeToResults={codeAllResults}
+            onApplyCodeToResults={(guid) => void codeAllResults(guid)}
           />
           </div>
         </Panel>
@@ -2688,35 +2675,24 @@ function App() {
         </div>
       )}
 
-      {surveyImportQueue.length > 0 && (
-        <SurveyImportDialog
-          key={surveyImportQueue[0].id}
-          initial={surveyImportQueue[0].parsed}
-          suggestedName={surveyImportQueue[0].suggestedName}
-          rawCsv={surveyImportQueue[0].csv}
-          detectedFormat={surveyImportQueue[0].detectedFormat}
-          detectionConfident={surveyImportQueue[0].detectionConfident}
-          onCancel={() => setSurveyImportQueue((prev) => prev.slice(1))}
-          onConfirm={(survey) => {
-            const head = surveyImportQueue[0]
-            const formatData: SurveyFormatData = { survey, rawCsv: head.csv }
-            const guid = documentStore.addSource(survey.name, head.csv, 'survey', formatData)
-            if (head.folderGuid) {
-              documentStore.moveSourceToFolder(guid, head.folderGuid)
-            }
-            setSurveyImportQueue((prev) => prev.slice(1))
-          }}
-        />
-      )}
+      <TabularImportQueue onImported={() => flushImportSave(true)} />{/* labiia_quali: spreadsheets and corpora */}
       {/* labiia_quali: coding without dragging, then the save state along the bottom. */}
       <QuickCoding />
       <StatusBar />
       {/* labiia_quali: Help → Program diagnostics, and the notice when a part did not start. */}
       <LabiiaDiagnostics />
+      <RestorePointsHost save={handleSaveProject} reopen={loadProjectFrom} />{/* labiia_quali: restore points */}
       <CodeHistoryDialog />{/* labiia_quali: history of the codes */}
       <AiSpecDialogs />{/* labiia_quali: settings of the automatic AI analyses */}
       <AiResultsWatcher />{/* labiia_quali: AI Results opens when an analysis starts; statuses follow the runs */}
       <AiConnectionsDialog />{/* labiia_quali: AI connections */}
+      <AttributeGridDialog />{/* labiia_quali: the attribute grid */}
+      <SpeakersHost />{/* labiia_quali: who speaks in a text, and whose whole documents are */}
+      <CodeToolDialogs />{/* labiia_quali: dividing a code, repeating its coding, its relations */}
+      <RecordsHost />{/* labiia_quali: the form of a record, the record types and the table */}
+      <TransparencyReportHost />{/* labiia_quali: the transparency report */}
+      <OcrHost />{/* labiia_quali: text recognition */}
+      <MaskingHost />{/* labiia_quali: what is hidden in what leaves the program */}
       {codebookImportDialog}
     </div>
   )

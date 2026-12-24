@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Casos e falantes — Manual do labiia_quali</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+  <nav class="lateral" aria-label="Páginas do manual">
+    <div class="marca">
+      <strong>labiia_quali — Manual</strong>
+      <span>Versão 0.5.1 · Windows e Mac</span>
+    </div>
+    <ul>
+      <li><a href="index.html">Início</a></li>
+      <li><a href="instalacao.html">Instalação e R</a></li>
+      <li><a href="interface.html">Conhecendo a tela</a></li>
+      <li><a href="projetos.html">Projetos</a></li>
+      <li><a href="fontes.html">Documentos e fontes</a></li>
+      <li><a href="codificacao.html">Codificação</a></li>
+      <li><a href="casos.html" class="atual" aria-current="page">Casos e falantes</a></li>
+      <li><a href="fichas.html">Fichas</a></li>
+      <li><a href="livro-de-codigos.html">Livro de códigos</a></li>
+      <li><a href="analises.html">Consultas, análises e relatórios</a></li>
+      <li><a href="analises-lexicas.html">Análises léxicas</a></li>
+      <li><a href="analises-ia.html">Análises com IA</a></li>
+      <li><a href="equipe.html">Equipe e processo</a></li>
+      <li><a href="protecao.html">Proteção de dados e transparência</a></li>
+      <li><a href="problemas.html">Problemas comuns</a></li>
+      <li><a href="glossario.html">Glossário</a></li>
+      <li><a href="sobre.html">Sobre e créditos</a></li>
+    </ul>
+  </nav>
+
+  <main class="conteudo">
+    <div class="artigo">
+
+      <h1>Casos e falantes</h1>
+      <p class="lead">Num grupo focal ou numa entrevista, mais de uma pessoa fala no mesmo documento. Os casos guardam quem disse o quê, para você analisar as falas de cada pessoa ou de cada grupo de pessoas.</p>
+
+      <h2>O que é um caso</h2>
+      <p>Um <strong>caso</strong> é uma pessoa ou um grupo que fala no material. Ele reúne o que foi dito, em um ou vários documentos, e as características de quem falou, como gênero, idade ou curso.</p>
+      <p>Um caso não é um código. O código diz <em>do que</em> se fala; o caso diz <em>quem</em> falou. Os casos não aparecem no painel Códigos nem nas contagens de códigos: eles têm o próprio painel, <strong>Casos</strong>.</p>
+      <p>Cada caso tem um papel, <strong>Participante</strong> ou <strong>Moderador(a)</strong>. Assim você pode deixar as perguntas de quem conduz fora de uma análise.</p>
+
+      <h2 id="reconhecer">Reconhecer os falantes</h2>
+      <p>O programa lê os nomes que já estão no texto da conversa. Há quatro momentos para isso:</p>
+      <ul>
+        <li><strong>Ao importar um documento</strong> que é uma conversa, a janela <strong>Quem fala neste texto</strong> se abre sozinha.</li>
+        <li><strong>Ao importar vários documentos</strong>, um aviso no canto diz em quantos os falantes foram reconhecidos. Clique em <strong>Ver falantes</strong> para conferir um por um, ou em <strong>Agora não</strong>.</li>
+        <li><strong>Pelo menu do documento:</strong> no painel Documentos, clique com o botão direito e escolha <strong>Reconhecer falantes…</strong>. Funciona com vários documentos selecionados.</li>
+        <li><strong>Ao importar uma transcrição</strong> num áudio ou vídeo, a mesma janela se abre.</li>
+      </ul>
+
+      <h3 id="formatos">Que formatos são reconhecidos</h3>
+      <p>O nome vem no começo da linha, seguido de dois-pontos. O horário é opcional.</p>
+      <div class="tabela">
+        <table>
+          <caption>Formas de escrever o nome de quem fala</caption>
+          <thead>
+            <tr>
+              <th scope="col">Como está no texto</th>
+              <th scope="col">O que é</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>Ana: Bom dia.</code></td><td>Nome e dois-pontos.</td></tr>
+            <tr><td><code>[00:01:23] Ana: Bom dia.</code></td><td>Horário entre colchetes antes do nome.</td></tr>
+            <tr><td><code>00:01:23 Ana: Bom dia.</code></td><td>Horário antes do nome, sem colchetes.</td></tr>
+            <tr><td><code>Ana (00:01:23): Bom dia.</code></td><td>Horário depois do nome.</td></tr>
+            <tr><td><code>Ana:</code> sozinho na linha</td><td>A fala vem nas linhas de baixo.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Negrito ou itálico no nome não atrapalha. Numa transcrição do noScribe ou WebVTT, valem os nomes de falante que o arquivo traz.</p>
+      <ul>
+        <li>A <strong>fala vai até o próximo nome</strong>, mesmo que tenha vários parágrafos.</li>
+        <li>O <strong>nome e o horário ficam fora da fala</strong>: eles não entram no que o caso disse.</li>
+        <li>O texto precisa parecer uma conversa: pelo menos duas pessoas, cada uma com mais de uma fala, ao longo do documento todo. Quem fala uma vez só também entra, quando o nome está escrito como os outros.</li>
+      </ul>
+
+      <div class="cuidado">
+        <strong>O que não é reconhecido</strong>
+        <ul>
+          <li>Nome seguido de travessão ou hífen, como <code>Ana - Bom dia.</code></li>
+          <li>Nome seguido de horário sem dois-pontos, como <code>Ana 00:01:23</code>.</li>
+          <li>Campos de um formulário, como <code>Data:</code>, <code>Nome:</code> ou <code>Obs:</code>.</li>
+          <li>Um diálogo pequeno dentro de um texto longo.</li>
+        </ul>
+        <p>Planilhas e imagens não passam pelo reconhecimento. Se o seu texto usa outra forma, ajuste o arquivo antes de importar ou <a href="#a-mao">marque as falas à mão</a>.</p>
+      </div>
+
+      <h3 id="janela">A janela Quem fala neste texto</h3>
+      <ol class="passos">
+        <li>
+          <strong>Confira os nomes e os papéis</strong>
+          <p>Há uma linha para cada falante, com o número de falas. O <strong>Papel</strong> vem sugerido pelo nome (por exemplo, <em>Moderadora</em> ou <em>Entrevistador</em>); corrija se precisar.</p>
+        </li>
+        <li>
+          <strong>Diga de quem são as falas</strong>
+          <p>Em <strong>De quem são as falas</strong>, escolha <strong>Caso novo</strong> (você pode mudar o nome), um caso que já existe ou <strong>Ignorar</strong>. Dois falantes com o mesmo nome de caso vão para um caso só.</p>
+        </li>
+        <li>
+          <strong>Ouça, se for áudio ou vídeo</strong>
+          <p>Quando a transcrição separa os falantes e o arquivo de mídia está no projeto, o botão de tocar ao lado de cada um toca uma amostra da voz. É útil quando os nomes são genéricos, como <em>S00</em>.</p>
+        </li>
+        <li>
+          <strong>Confirme</strong>
+          <p>O botão diz o que vai acontecer, como <em>Criar 5 casos e marcar 24 falas</em>. Numa sequência de documentos, <strong>Pular</strong> passa ao próximo sem marcar nada.</p>
+        </li>
+      </ol>
+      <figure class="tela">
+        <img src="imagens/casos-falantes.png" alt="Janela Quem fala neste texto, com uma linha por falante do grupo focal, o papel e o caso de cada um." loading="lazy">
+        <figcaption>A janela <strong>Quem fala neste texto</strong> depois da importação de um grupo focal.</figcaption>
+      </figure>
+      <p>Um <kbd>Ctrl</kbd> + <kbd>Z</kbd> desfaz tudo o que a janela fez. Se algo saiu errado, você também pode reconhecer de novo: em cada fala, o caso escolhido agora substitui o anterior.</p>
+
+      <h2 id="mesma-pessoa">A mesma pessoa em vários documentos</h2>
+      <p>Quando o nome lido é o de um caso que já existe, o programa o sugere. Maiúsculas e acentos não contam: <em>ANA</em> é reconhecida como <em>Ana</em>. Se a pessoa aparece com outro nome num documento (por exemplo, <em>P1</em>), escolha o caso dela na janela.</p>
+      <p>Para o programa lembrar desse outro nome, clique com o botão direito no caso e escolha <strong>Outros nomes reconhecidos…</strong>. Se você acabou com dois casos para a mesma pessoa, <a href="#fundir">funda-os</a>.</p>
+
+      <h2 id="documento-inteiro">Um documento inteiro de uma pessoa</h2>
+      <p>Uma entrevista individual, um diário ou uma carta são de uma pessoa só. Em vez de marcar fala por fala:</p>
+      <ol class="passos">
+        <li>
+          <strong>Clique com o botão direito no documento</strong>
+          <p>No painel Documentos, escolha <strong>Este documento inteiro é de…</strong>. Com vários selecionados, a opção é <strong>Estes N documentos inteiros são de…</strong>.</p>
+        </li>
+        <li>
+          <strong>Escolha o caso</strong>
+          <p>Um caso que já existe, <strong>Novo caso…</strong> ou <strong>Nenhum caso</strong> (para desfazer a escolha). Clique em <strong>Aplicar</strong>.</p>
+        </li>
+      </ol>
+      <p>O que já estiver marcado como fala de outro caso (a moderação, por exemplo) continua sendo dele. Também dá para começar pelo caso: <strong>Documentos inteiros deste caso…</strong>, no menu do botão direito do painel Casos.</p>
+
+      <h2 id="painel">O painel Casos</h2>
+      <p>O painel aparece sozinho, abaixo do painel Códigos, quando o projeto ganha o primeiro caso. Para fechá-lo ou abri-lo, use o botão <strong>Casos</strong> na aba <strong>Exibir</strong>. Para criar um caso sem reconhecer falantes, clique em <strong>Novo caso</strong>, no alto do painel.</p>
+      <p>Cada linha mostra o nome, o papel e um resumo das características. A coluna <strong>Trechos</strong> conta as falas marcadas, e a coluna <strong>Docs</strong>, os documentos em que o caso fala. Em cima, há a busca por nome, o botão <strong>Novo caso</strong>, o filtro por papel e a ordem (<strong>Por nome</strong>, <strong>Por trechos</strong> ou <strong>Por documentos</strong>).</p>
+      <figure class="tela">
+        <img src="imagens/casos-painel.png" alt="Grupo focal aberto, com o nome de cada falante ao lado do texto e o painel Casos à esquerda." loading="lazy">
+        <figcaption>O grupo focal com os falantes ao lado do texto e o painel <strong>Casos</strong>.</figcaption>
+      </figure>
+
+      <div class="tabela">
+        <table>
+          <caption>O que fazer com um caso</caption>
+          <thead>
+            <tr>
+              <th scope="col">Ação</th>
+              <th scope="col">O que acontece</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Ver falas</strong> (ou duplo clique)</td><td>Mostra os trechos do caso no painel Consultas. Se ele tem documentos inteiros, ou ainda não tem falas, abre uma janela que diz isso e leva aos documentos.</td></tr>
+            <tr><td><strong>Marcar fala</strong></td><td>Atribui ao caso o trecho selecionado no documento.</td></tr>
+            <tr><td><strong>Renomear</strong> e <strong>Cor…</strong></td><td>Mudam o nome e a cor do caso.</td></tr>
+            <tr><td><strong>Marcar como participante</strong> ou <strong>como moderador(a)</strong></td><td>Muda o papel. Vale para vários casos selecionados.</td></tr>
+            <tr><td><strong>Fundir</strong></td><td>Junta dois ou mais casos num só.</td></tr>
+            <tr><td><strong>Excluir</strong></td><td>Apaga o caso. O texto e os códigos ficam.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>As demais ações estão no botão <strong>Mais…</strong> e no menu do botão direito.</p>
+
+      <h3 id="a-mao">Marcar uma fala à mão</h3>
+      <p>Selecione o trecho no documento e, no painel Casos, escolha o caso e clique em <strong>Marcar fala</strong>. Você também pode arrastar o caso para cima do trecho selecionado. Serve para textos que o programa não reconheceu e para corrigir uma fala.</p>
+
+      <h3 id="fundir">Fundir e excluir</h3>
+      <p>Para fundir, selecione os casos (<kbd>Ctrl</kbd> + clique) e clique em <strong>Fundir</strong>, ou arraste um caso para cima do outro. O programa pergunta <strong>Qual nome fica?</strong>. Os trechos, os documentos e as características passam para o caso escolhido, e os outros nomes continuam sendo reconhecidos. Se um atributo aceita um só valor e os casos têm valores diferentes, fica o do caso escolhido.</p>
+      <p>Ao excluir, os trechos e documentos deixam de ter caso, e as características dadas ao caso saem com ele. O texto e os códigos não mudam. Um <kbd>Ctrl</kbd> + <kbd>Z</kbd> desfaz a fusão ou a exclusão.</p>
+
+      <h3 id="caracteristicas">Características dos casos</h3>
+      <p>Os casos usam os mesmos <a href="fontes.html#grade-de-atributos">atributos e características</a> dos documentos. Há três caminhos:</p>
+      <ul>
+        <li>Clique com o botão direito no caso e escolha <strong>Características</strong>: a <strong>Grade de atributos</strong> abre na linha dele.</li>
+        <li>Abra a <strong>Grade de atributos</strong> pela aba Início e, em <strong>Mostrar</strong>, escolha <strong>Casos</strong>, para preencher vários.</li>
+        <li>Na grade, use <strong>Atualizar com uma planilha…</strong> se os dados dos participantes já estão numa planilha.</li>
+      </ul>
+
+      <h2 id="mostrar-falantes">Ver quem fala no documento</h2>
+      <p>Nos documentos com falas identificadas, o botão <strong>Mostrar falantes</strong>, no alto do documento, liga e desliga os nomes ao lado do texto. Ele começa ligado. Num documento que é inteiro de um caso, aparece a linha <strong>Documento inteiro:</strong> com o nome.</p>
+      <p>Clique num nome para ver o papel e as características da pessoa. Nessa caixa você também pode:</p>
+      <ul>
+        <li><strong>Trocar de quem é a fala:</strong> escolha outro caso em <strong>Mudar para…</strong> e clique em <strong>Mudar</strong>.</li>
+        <li><strong>Tirar desta fala:</strong> a fala deixa de ter caso.</li>
+        <li><strong>Tirar do documento:</strong> na linha do documento inteiro, desfaz a marcação.</li>
+      </ul>
+
+      <h2 id="analisar">Analisar por quem falou</h2>
+
+      <h3 id="filtro-caso">A caixa Caso na seleção de documentos</h3>
+      <p>Na Consulta, na aba Análises e nas análises léxicas, a parte <strong>Selecionar documentos</strong> ganha a caixa <strong>Caso</strong> quando o projeto tem casos. Ela recorta o material para o que certas pessoas dizem. Você escolhe como:</p>
+      <ul>
+        <li><strong>Casos escolhidos:</strong> pelo nome. Você também pode arrastar casos do painel.</li>
+        <li><strong>Participantes</strong> ou <strong>Moderação:</strong> pelo papel.</li>
+        <li><strong>Por característica:</strong> as pessoas que têm um valor, como <em>Gênero = F</em>.</li>
+      </ul>
+      <p>A caixa só vale quando está ligada ao <strong>Resultado</strong>. As operações (união, interseção, subtração) também valem para as falas: as falas das mulheres e, ao mesmo tempo, dos grupos de 2024; ou todos os documentos sem as falas da moderação.</p>
+
+      <div class="dica">
+        <strong>Exemplo: o código X, só nas falas de pessoas com Gênero = F</strong>
+        <ol>
+          <li>Abra a <strong>Consulta</strong>.</li>
+          <li>Em <strong>Selecionar documentos</strong>, adicione a caixa <strong>Caso</strong>, escolha <strong>Por característica</strong>, o atributo <em>Gênero</em> e o valor <em>F</em>.</li>
+          <li>Ligue a caixa ao <strong>Resultado</strong>.</li>
+          <li>Em <strong>Selecionar conteúdo da consulta</strong>, coloque o código X.</li>
+        </ol>
+        <p>Um trecho entra quando alguma parte dele é fala dessas pessoas, e aparece inteiro.</p>
+      </div>
+
+      <h3 id="agrupar">Agrupar por casos</h3>
+      <p>Ao lado da caixa <strong>Agrupado por</strong>, o botão <strong>Casos</strong> aparece em <strong>Códigos nos documentos</strong>, <strong>Frequências de códigos</strong>, <strong>Ordem dos códigos</strong>, <strong>Resultados nos documentos</strong> e <strong>Frequências de palavras</strong>. Escolha:</p>
+      <ul>
+        <li><strong>Casos:</strong> uma coluna por caso.</li>
+        <li><strong>Uma característica dos casos</strong>, como <em>Gênero</em>: uma coluna por valor.</li>
+      </ul>
+      <p>Também dá para arrastar casos do painel, ou um atributo que os casos tenham, para <strong>Agrupado por</strong>. Cada coluna conta só a fala dos casos dela. Duas regras mudam a leitura:</p>
+      <ul>
+        <li><strong>Percentual:</strong> nas colunas de caso, ele é sobre a fala do caso, não sobre o documento inteiro.</li>
+        <li><strong>Total:</strong> conta o que as colunas mostram, sem repetir. Um trecho com a fala de duas pessoas entra nas duas colunas e uma vez no total.</li>
+      </ul>
+      <p>Na <strong>Ordem dos códigos</strong>, as posições são contadas dentro da fala do caso. Na <strong>Matriz de estrutura</strong>, os casos viram uma linha por documento, com o documento inteiro.</p>
+      <figure class="tela">
+        <img src="imagens/casos-agrupar.png" alt="Códigos nos documentos agrupado por Gênero dos casos: uma coluna para cada valor." loading="lazy">
+        <figcaption><strong>Códigos nos documentos</strong> agrupado pelo <em>Gênero</em> dos casos: cada coluna conta só a fala daquele grupo.</figcaption>
+      </figure>
+
+      <h3 id="outras-analises">Nas outras análises</h3>
+      <ul>
+        <li><strong>Análises léxicas:</strong> a <a href="analises-lexicas.html#unidade-de-texto">Unidade de texto</a> pode ser o <strong>Caso</strong> ou o <strong>Caso em cada documento</strong>. Você pode ler <strong>Só falas de participantes</strong> e <strong>Ignorar rótulos de falante e marcas de tempo</strong>.</li>
+        <li><strong>Agrupamento por codificação:</strong> compare os <strong>Casos</strong> entre si, ou compare códigos pelos casos em que aparecem. Veja <a href="analises.html#agrupamento">Agrupamento por codificação</a>.</li>
+        <li><strong>Tabela de resultados:</strong> ganha a coluna <strong>Casos</strong>, a coluna <strong>Papel</strong> e as colunas das características dos casos. Veja <a href="analises.html#tabela">Resultados em tabela</a>.</li>
+        <li><strong>Análises com IA:</strong> ainda leem o documento inteiro, sem filtro por caso.</li>
+      </ul>
+
+      <h2 id="compatibilidade">Abrir em outras versões e programas</h2>
+      <div class="cuidado">
+        <strong>Um projeto com casos abre só para leitura em versões anteriores</strong>
+        <p>Nas versões 0.4.0 a 0.5.0 do labiia_quali e no Magnolia 2.3, ele abre como <strong>Somente leitura</strong>, para que os casos não se percam. As versões 0.3.x e anteriores não têm essa proteção: não salve nelas um projeto com casos.</p>
+      </div>
+      <p>Em outros programas que leem o formato REFI-QDA, os casos aparecem como códigos, dentro de um código chamado <strong>Casos</strong>. O papel, os outros nomes e os documentos inteiros não passam. Guarde uma cópia do projeto antes de levá-lo a outro programa.</p>
+
+      <nav class="navegacao-rodape" aria-label="Navegação entre páginas">
+        <a href="codificacao.html" rel="prev">
+          <small>Anterior</small>
+          <span>Codificação</span>
+        </a>
+        <a href="fichas.html" rel="next">
+          <small>Próxima</small>
+          <span>Fichas</span>
+        </a>
+      </nav>
+
+    </div>
+  </main>
+
+</body>
+</html>

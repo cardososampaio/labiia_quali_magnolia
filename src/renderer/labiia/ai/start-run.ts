@@ -15,6 +15,8 @@
  *   clear message, instead of stopping the run later.
  * - One analysis runs at a time: the screens disable Run while one is
  *   running, and the helper refuses a second start anyway.
+ * - The files and the settings handed over are what may be sent (outgoing.ts):
+ *   nothing sensitive is in the analysis folder, which the model reads.
  */
 import { create } from 'zustand'
 import { t } from '../../i18n'
@@ -26,9 +28,10 @@ import { packChunks } from '../../../helper/ai/anonymize-text'
 import { anonymizeBudget } from '../../../helper/ai/budget'
 import { analysisLanguage } from './analysis-language'
 import { acRunFiles, acRunSpec, exampleUnits, examplesAreAnonymized, sentText, type AcSpec } from './ac-run'
-import { AC_BATCH, estimateAc, paragraphUnits, type Paragraph } from './ac-units'
-import { atrBlocks, blocksFile } from './atr-blocks'
-import { buildAtrCorpus, corpusFiles, runFiles } from './atr-corpus'
+import { AC_BATCH, estimateAc, type Paragraph } from './ac-units'
+import { corpusFiles, runFiles } from './atr-corpus'
+import { acOutgoing, atrOutgoing } from './outgoing'
+import { projectMaskFingerprint, projectMasker } from '../redaction'
 import { atrRunSpec, estimateAtr, type AtrSpec } from './atr-run'
 import { ensureProjectId, updateAiAnalyses } from './ai-project'
 import { aiFor, projectKey } from './ai-project-state'
@@ -213,11 +216,8 @@ export function analysisData(): AnalysisInitData {
 function prepare(kind: 'atr' | 'ac', spec: AnalysisSpec, data: AnalysisInitData, id: string) {
   const language = analysisLanguage()
   if (kind === 'atr') {
-    const atr = spec as AtrSpec
-    const built = buildAtrCorpus(data, atr, language)
-    if (corpusFiles(built.files).length === 0) throw new StartRunError(BLOCKER_KEYS.emptyCorpus)
-    // The blocks the analyst reads and closes one at a time (`atr-blocks.ts`).
-    const corpus = { ...built, files: [...built.files, blocksFile(atrBlocks(built.files, built.manifest))] }
+    const { spec: atr, corpus } = atrOutgoing(data, spec as AtrSpec, language, projectMasker())
+    if (corpusFiles(corpus.files).length === 0) throw new StartRunError(BLOCKER_KEYS.emptyCorpus)
     const estimate = estimateAtr(atr, corpus)
     return {
       // The estimate sizes the helper's ceiling on the run's model calls.
@@ -234,20 +234,18 @@ function prepare(kind: 'atr' | 'ac', spec: AnalysisSpec, data: AnalysisInitData,
       files: runFiles(corpus.files)
     }
   }
-  const ac = spec as AcSpec
-  let categories: ReturnType<typeof codebookFromProject>['categories'] = []
-  if (ac.mode === 'project') {
-    const codebook = codebookFromProject(data, ac.categoryCodes)
+  const chosen = spec as AcSpec
+  if (chosen.mode === 'project') {
+    // Checked on the project itself, to name the codes as the person wrote them.
+    const codebook = codebookFromProject(data, chosen.categoryCodes)
     if (codebook.missingDefinition.length) {
       const names = codebook.missingDefinition.map((g) => data.codes.find((c) => c.guid === g)?.name ?? g)
       throw new StartRunError('labiia.ai.spec.missingDefinition', { names: names.join(', ') })
     }
     if (codebook.categories.length === 0) throw new StartRunError(BLOCKER_KEYS.noCategories)
-    categories = codebook.categories
   }
-  const { units } = paragraphUnits(data, ac.source, ac.documents, ac.codes, ac.includeSubcodes)
+  const { spec: ac, units, categories, names } = acOutgoing(data, chosen, projectMasker())
   if (units.length === 0) throw new StartRunError(BLOCKER_KEYS.emptyCorpus)
-  const names = Object.fromEntries(data.sources.map((s) => [s.guid, s.name]))
   const built = acRunFiles(ac, units, categories, names)
   const extra = acExtraCalls(ac, units, categories)
   const estimatedCalls = estimateAc(units).calls + extra.pilot + extra.anonymize + (extra.induction ? AC_INDUCTION_CALLS : 0)
@@ -262,6 +260,7 @@ function prepare(kind: 'atr' | 'ac', spec: AnalysisSpec, data: AnalysisInitData,
  */
 export async function startRun(kind: 'atr' | 'ac', spec: AnalysisSpec, data: AnalysisInitData = analysisData()): Promise<string> {
   const id = newRunId(kind)
+  const mask = projectMaskFingerprint()
   const { runSpec, manifest, files } = prepare(kind, spec, data, id)
   const projectId = ensureProjectId()
   const owner = projectKey(useProjectStore.getState())
@@ -283,7 +282,9 @@ export async function startRun(kind: 'atr' | 'ac', spec: AnalysisSpec, data: Ana
       question: spec.question.trim(),
       status: 'running',
       anonymize: spec.anonymize,
-      proposalsDelivered: false
+      proposalsDelivered: false,
+      mask,
+      language: analysisLanguage()
     }
   ])
   requestAiResults(id)

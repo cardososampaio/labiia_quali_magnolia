@@ -10,8 +10,8 @@
  * Import this module first in every entry point so `window.api` exists
  * before any component touches it.
  */
-import { rememberOpenedPreparation, withPreparation } from '../labiia/corpus-prep-state' // labiia_quali
-import { rememberOpenedHistory, withHistory } from '../labiia/code-history-model' // labiia_quali
+import { preparationAfterSave, rememberOpenedPreparation, withPreparation } from '../labiia/corpus-prep-state' // labiia_quali
+import { historyAfterSave, rememberOpenedHistory, withHistory } from '../labiia/code-history-model' // labiia_quali
 import { aiAfterSave, rememberOpenedAi, restoreOpenedAi, withAi } from '../labiia/ai/ai-project-state' // labiia_quali
 import { convertFileSrc, invoke } from '@tauri-apps/api/core'
 import { emit, emitTo } from '@tauri-apps/api/event'
@@ -25,6 +25,7 @@ import { withDocumentLanguage } from '../utils/document-language'
 import { guardComposition } from '../utils/keys'
 import { lexicalApi } from '../labiia/lexical-bridge'
 import { aiApi } from '../labiia/ai/ai-bridge' // labiia_quali: automatic AI analyses
+import { choiceFor, gated, gatedFile } from '../labiia/redaction/ask' // labiia_quali: what leaves hides what is marked
 import { buildPdfTextMap, forgetDrawnText, setDrawnText } from '../utils/pdf-text-map'
 
 const current = getCurrentWebviewWindow()
@@ -421,6 +422,26 @@ const toMain = (event: string, payload?: unknown): void => {
   void emitTo(MAIN, event, payload)
 }
 
+// labiia_quali: every file saved out of the program, from any window, goes into
+// the project's history (labiia/history/record.ts). A cancelled dialog answers
+// with nothing and records nothing.
+function exported<T>(done: Promise<T>, action: string, format?: string, counts?: Record<string, number>): Promise<T> {
+  return done.then((saved) => {
+    if (saved) toMain('labiia-exported', { action, format, counts })
+    return saved
+  })
+}
+
+/** What a file saved by the lexical analyses or a report is, by its extension. */
+function kindOfFile(name: string): [string, string] {
+  const extension = name.slice(name.lastIndexOf('.') + 1).toLowerCase()
+  const action = ['png', 'svg'].includes(extension) ? 'figure'
+    : ['md', 'html'].includes(extension) ? 'report'
+      : ['csv', 'xlsx', 'docx'].includes(extension) ? 'table'
+        : extension === 'gexf' ? 'network' : 'file'
+  return [action, extension.toUpperCase()]
+}
+
 // ── Which project a window is for ─────────────────────────────────────
 // The Codebook, Logbook, Memos and memo edit windows stay open when the
 // main window opens another project, and what they then sent landed in
@@ -454,8 +475,12 @@ function onFrom<T extends object>(event: string, callback: (body: T, from: Windo
 }
 
 const api: MagnoliaAPI = {
-  lexical: lexicalApi,
-  ai: aiApi, // labiia_quali: automatic AI analyses
+  lexical: { ...lexicalApi, saveFile: (file) => gatedFile(file, (f) => exported(lexicalApi.saveFile(f), ...kindOfFile(f.name))).then((saved) => saved ?? false) }, // labiia_quali: masked and recorded as exports
+  ai: { // labiia_quali: automatic AI analyses
+    ...aiApi,
+    exportFile: (id, path, format) => exported(aiApi.exportFile(id, path, format), 'ai-files', format.toUpperCase()),
+    exportAll: (id, format) => exported(aiApi.exportAll(id, format), 'ai-files', format.toUpperCase())
+  },
   platform,
   getFileSize: (filePath) => invoke('get_file_size', { filePath }),
   readPdfFile: async (filePath) => new Uint8Array(await readMedia(filePath)),
@@ -492,15 +517,15 @@ const api: MagnoliaAPI = {
     const buf = await invoke<ArrayBuffer>('read_compare_binary', { comparisonFilePath, handle })
     return buf.byteLength ? new Uint8Array(buf) : null
   },
-  saveProject: async (data) => aiAfterSave(data, await invoke<Awaited<ReturnType<MagnoliaAPI['saveProject']>>>('save_project', { data: withAi(withHistory(withPreparation(data))) })), // labiia_quali: + corpus preparation, code history, AI analyses (which follow a new path)
-  saveProjectAs: async (data) => aiAfterSave(data, await invoke<Awaited<ReturnType<MagnoliaAPI['saveProjectAs']>>>('save_project_as', { data: withAi(withHistory(withPreparation(data))) })), // labiia_quali: + corpus preparation, code history, AI analyses (which follow a new path)
+  saveProject: async (data) => historyAfterSave(data, preparationAfterSave(data, aiAfterSave(data, await invoke<Awaited<ReturnType<MagnoliaAPI['saveProject']>>>('save_project', { data: withAi(withHistory(withPreparation(data))) })))), // labiia_quali: + corpus preparation, code history, AI analyses (which follow a new path)
+  saveProjectAs: async (data) => historyAfterSave(data, preparationAfterSave(data, aiAfterSave(data, await invoke<Awaited<ReturnType<MagnoliaAPI['saveProjectAs']>>>('save_project_as', { data: withAi(withHistory(withPreparation(data))) })))), // labiia_quali: + corpus preparation, code history, AI analyses (which follow a new path)
   showMessage: (message, kind) => invoke('show_message', { message, kind: kind ?? null }),
   diagnosticsInfo: (filePath) => invoke('diagnostics_info', { filePath }),
   askConfirm: (message, okLabel) =>
     invoke<boolean>('ask_confirm', { message, okLabel: okLabel ?? t('common.ok'), cancelLabel: t('common.cancel') }),
   confirmLosingChanges: (name, why) =>
     invoke<boolean>('confirm_losing_changes', { name, error: why.error ?? null, lockedBy: why.lockedBy ?? null, closing: !!why.closing }),
-  createProjectCopy: async (data) => aiAfterSave(data, await invoke<Awaited<ReturnType<MagnoliaAPI['createProjectCopy']>>>('create_project_copy', { data: withAi(withHistory(withPreparation(data))) })), // labiia_quali: + corpus preparation, code history, AI analyses (which follow a new path)
+  createProjectCopy: async (data) => historyAfterSave(data, preparationAfterSave(data, aiAfterSave(data, await invoke<Awaited<ReturnType<MagnoliaAPI['createProjectCopy']>>>('create_project_copy', { data: withAi(withHistory(withPreparation(data))) })))), // labiia_quali: + corpus preparation, code history, AI analyses (which follow a new path)
   createNewProjectFile: () => invoke('create_new_project_file'),
   importTextFile: async () => {
     const paths = await invoke<string[] | null>('pick_import_files')
@@ -536,8 +561,12 @@ const api: MagnoliaAPI = {
   importTranscript: () => invoke('import_transcript'),
   // Every PDF export: in the interface's language and direction.
   exportPdf: (html, defaultName, dialogTitle, headerTemplate, footerTemplate, script) =>
-    invoke('export_pdf', { html: withDocumentLanguage(html), defaultName, dialogTitle, headerTemplate, footerTemplate, script: script ?? null }),
-  exportCodebook: (codes) => invoke('export_codebook', { codes }),
+    exported(invoke('export_pdf', { html: withDocumentLanguage(html), defaultName, dialogTitle, headerTemplate, footerTemplate, script: script ?? null }),
+      dialogTitle === t('reports.exportDialog') ? 'report' : dialogTitle === t('codedPdf.dialogTitle') ? 'coded-pdf' : 'pdf'), // labiia_quali
+  exportCodebook: async (codes) => { // labiia_quali: masked and recorded
+    const mask = await choiceFor(true)
+    return mask === undefined ? null : exported(invoke('export_codebook', { codes: mask ? mask.codes(codes) : codes }), 'codebook', 'QDC')
+  },
   importCodebook: () => invoke('labiia_import_codebook'),
   showNewQueryDialog: () => {},
 
@@ -636,8 +665,11 @@ const api: MagnoliaAPI = {
   onAnalysisAction: (callback) => on('analysis-action', callback),
 
   clusterCodingProfiles: (request) => invoke('cluster_coding_profiles', { request }), // labiia_quali
-  exportCsv: (content, defaultName) => invoke('export_csv', { content, defaultName }),
-  exportSvg: (content, defaultName) => invoke('export_svg', { content, defaultName }),
+  exportCsv: (content, name) => gated(content, 'csv', (content, defaultName = name) => exported(invoke('export_csv', { content, defaultName }), 'table', 'CSV'), name), // labiia_quali: masked and recorded
+  exportSvg: (content, name) => gated(content, 'markup', (content, defaultName = name) => exported(invoke('export_svg', { content, defaultName }), 'figure', 'SVG'), name), // labiia_quali: masked and recorded
+  labiiaExportTable: ({ format, table, csv, defaultName }) => exported(invoke('labiia_export_table', { format, table, csv, defaultName }), 'table', format.toUpperCase(), table ? { rows: table.rows.length } : undefined), // labiia_quali
+  labiiaExportCorpus: (content, defaultName) => exported(invoke('labiia_export_corpus', { content, defaultName }), 'corpus', 'TXT'), // labiia_quali
+  labiiaExportDocument: (content, defaultName, format) => invoke('labiia_export_document', { content, defaultName, format }), // labiia_quali: transparency report (which records itself)
   focusWindow: () => void invoke('raise_other_windows'),
   quitApp: () => void invoke('quit_app'),
 

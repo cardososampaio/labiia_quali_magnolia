@@ -11,9 +11,13 @@ import { QueryResultsBody, groupByDocument } from './QueryResultsBody'
 import { QueryLoadingBar } from './QueryLoadingBar'
 import { useStackedHeader } from './use-stacked-header'
 import { exportPdfWithHeader, buildPdfDocument, escHtml } from '../../utils/pdf-export'
+import { askMask } from '../../labiia/redaction/ask' // labiia_quali
+import { MASK } from '../../labiia/redaction/mask' // labiia_quali
 import { EditableTitleSuffix } from '../EditableTitleSuffix'
 import { useTranslation } from 'react-i18next'
 import { draggedCodeGuids } from '../../utils/code-drag'
+import { QueryResultsTable, QueryViewControls } from '../../labiia/tables/QueryResultsTable' // labiia_quali
+import { useQueryTableState } from '../../labiia/tables/query-table-state' // labiia_quali
 
 // Fallbacks that are the same value every render, so hooks that depend on
 // them don't rerun for nothing.
@@ -32,6 +36,7 @@ export function QueryResultsWindow() {
   const actionsRef = useRef<HTMLDivElement>(null)
   const stackedHeader = useStackedHeader(headerRef, actionsRef, !!data?.isActive)
   useEffect(() => window.api.onQueryResultsReveal((guid) => setReveal((r) => ({ guid, seq: (r?.seq ?? 0) + 1 }))), [])
+  const resultsMode = useQueryTableState((s) => s.mode) // labiia_quali
 
   useEffect(() => {
     void window.api.getQueryResultsData().then((initData) => {
@@ -181,6 +186,8 @@ export function QueryResultsWindow() {
 
   const handleExportPdf = useCallback(async () => {
     if (!data || groups.length === 0) return
+    const mask = await askMask(true) // labiia_quali
+    if (mask === undefined) return
     const title = data.queryName || t('results.title')
     const now = formatDateTime(new Date())
 
@@ -191,6 +198,7 @@ export function QueryResultsWindow() {
     const { renderPdfRegionThumbnail } = await import('../../utils/pdf-thumbnail')
     const { renderImageRegionThumbnail } = await import('../../utils/image-thumbnail')
     const thumbDataUrls = new Map<string, string>()
+    const omitted = new Set<string>() // labiia_quali
     const regionByGuid = new Map<string, { page: number; x: number; y: number; width: number; height: number }>()
     for (const group of groups) {
       for (const r of group.results) {
@@ -200,6 +208,7 @@ export function QueryResultsWindow() {
         if (!region || !filePath) continue
         regionByGuid.set(r.selectionGuid, region)
         const isImage = sourceTypeFromFilename(r.sourceName) === 'image'
+        if (mask?.hidesPicture(r.sourceGuid, !isImage)) { omitted.add(r.selectionGuid); continue } // labiia_quali
         try {
           const url = isImage
             ? await renderImageRegionThumbnail({
@@ -226,9 +235,12 @@ export function QueryResultsWindow() {
 
     let body = ''
     for (const group of groups) {
+      const say = (s: string): string => (mask ? mask.free(s) : s) // labiia_quali
       body += `<div class="doc-group">`
-      body += `<h2>${escHtml(group.sourceName)} <span class="count">(${escHtml(t('results.matchCount', { count: group.results.length }))})</span></h2>`
-      for (const r of group.results) {
+      body += `<h2>${escHtml(say(group.sourceName))} <span class="count">(${escHtml(t('results.matchCount', { count: group.results.length }))})</span></h2>`
+      for (const found of group.results) {
+        // labiia_quali: cut at its place; a clipping left out shows the mark.
+        const r = mask ? { ...mask.result(found), ...(omitted.has(found.selectionGuid) ? { matchedText: MASK } : {}) } : found
         const codes = r.matchedCodes.map((c) =>
           `<span class="code-badge" style="border-inline-start:3px solid ${c.color || '#888'}">${escHtml(c.name)}</span>`
         ).join(' ')
@@ -283,7 +295,7 @@ export function QueryResultsWindow() {
     })
 
     const safeName = (data.queryName || t('results.title')).replace(/[^\p{L}\p{N} _-]/gu, '').trim()
-    await exportPdfWithHeader(html, safeName)
+    await exportPdfWithHeader(mask ? mask.markup(html) : html, mask ? mask.fileName(safeName) : safeName) // labiia_quali
   }, [data, groups, pdfFilePaths, sourceSelections, t])
 
   // sourceSelections is plain Record<sourceGuid, selections> in the IPC
@@ -472,6 +484,15 @@ export function QueryResultsWindow() {
           >
             {t('queries.edit')}
           </button>
+          {data.results.length > 0 && ( // labiia_quali: list or table, and Excel, Word, CSV. The main window makes the rows.
+            <QueryViewControls
+              disabled={data.isLoading}
+              title={data.queryName || t('results.title')}
+              getData={() => { if (!data.table) throw new Error(t('results.loading')); return data.table }}
+              onModeChange={(mode) => window.api.sendQueryResultsAction('results-view', { mode })}
+              onExportIntent={() => { if (!data.table) window.api.sendQueryResultsAction('results-view', { needsTable: true }) }}
+            />
+          )}
           <button
             style={{ fontSize: 11, padding: '2px 8px', marginInlineEnd: 4 }}
             className="secondary"
@@ -568,6 +589,14 @@ export function QueryResultsWindow() {
             {header}
             <QueryLoadingBar active={!!data.isLoading} />
             <div className="panel-content" aria-busy={!!data.isLoading} style={data.isLoading ? { opacity: 0.5, pointerEvents: 'none' } : undefined}>
+              {resultsMode === 'table' && data.isActive && data.results.length > 0 ? ( // labiia_quali
+                <QueryResultsTable
+                  data={data.table}
+                  queryKey={JSON.stringify(data.currentQuery)}
+                  reveal={reveal}
+                  onOpen={(i) => handleOpenResult(data.results[i])}
+                />
+              ) : (
               <QueryResultsBody
                 reveal={reveal}
                 results={data.results}
@@ -583,6 +612,7 @@ export function QueryResultsWindow() {
                 pdfPageOffsetsForGuid={(guid) => data.pdfPageOffsets?.[guid]}
                 surveyForGuid={(guid) => data.surveysByGuid?.[guid]}
               />
+              )}
             </div>
           </div>
         </Panel>

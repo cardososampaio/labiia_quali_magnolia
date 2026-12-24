@@ -7,6 +7,7 @@ import { useQuoteStore } from './quote-store'
 import { useAiStore, type AiProposal } from './ai-store'
 import { useProjectStore } from './project-store'
 import { restoreLabiia, snapshotLabiia, useLabiiaState, type LabiiaSnapshot } from '../labiia/state/store' // labiia_quali
+import { restoreTextEdits, useTextEdits, type TextPatch } from '../labiia/text-edit/undo' // labiia_quali
 
 type StateOf<S extends { getState: () => unknown }> = ReturnType<S['getState']>
 
@@ -27,6 +28,8 @@ interface Snapshot {
   ai: { decisions: string; proposals: AiProposal[]; createdCodes: Record<string, string> }
   /** labiia_quali: cases, records and the rest of its state, without the history. */
   labiia: LabiiaSnapshot
+  /** labiia_quali: edits of documents' text, with the places of memos and cards they moved. */
+  textEdits: TextPatch[]
 }
 
 /** What's been decided, as a value that changes only when a decision does. */
@@ -89,7 +92,8 @@ function takeSnapshot(): Snapshot {
       const ai = useAiStore.getState()
       return { decisions: decisionsOf(ai.proposals), proposals: ai.proposals, createdCodes: ai.createdCodes }
     })(),
-    labiia: snapshotLabiia() // labiia_quali
+    labiia: snapshotLabiia(), // labiia_quali
+    textEdits: useTextEdits.getState().applied // labiia_quali
   }
 }
 
@@ -100,6 +104,7 @@ function restoreSnapshot(snapshot: Snapshot): void {
   useQueryStore.setState(snapshot.query)
   if (snapshot.quote) useQuoteStore.setState(snapshot.quote)
   if (snapshot.labiia) restoreLabiia(snapshot.labiia, useUndoStore.getState()._labiiaRestoring) // labiia_quali
+  if (snapshot.textEdits) restoreTextEdits(snapshot.textEdits) // labiia_quali
   // The decisions as they were; proposals that have arrived since stay.
   if (snapshot.ai) {
     const was = new Map(snapshot.ai.proposals.map((p) => [p.id, p]))
@@ -205,6 +210,10 @@ function flushPendingStep(): void {
   pendingPreviousSnapshot = null
 }
 
+/** labiia_quali: what was just done is a step of its own, not joined with what
+ *  comes within the next moment. */
+export const closeUndoStep = (): void => flushPendingStep()
+
 /**
  * A project has been opened or created: Undo starts from it. Without this
  * the history began before the project loaded, so enough Undos stepped
@@ -228,7 +237,8 @@ function snapshotValues(s: Snapshot): unknown[] {
     s.query.savedQueries, s.query.currentQuery, s.query.isActive,
     s.quote.quotes,
     s.ai.decisions, s.ai.createdCodes,
-    s.labiia.data, s.labiia.inEffect // labiia_quali
+    s.labiia.data, s.labiia.inEffect, // labiia_quali
+    s.textEdits // labiia_quali
   ]
 }
 
@@ -272,3 +282,4 @@ useQueryStore.subscribe(onStoreChange)
 useQuoteStore.subscribe(onStoreChange)
 useAiStore.subscribe(onStoreChange)
 useLabiiaState.subscribe(onStoreChange) // labiia_quali
+useTextEdits.subscribe(onStoreChange) // labiia_quali

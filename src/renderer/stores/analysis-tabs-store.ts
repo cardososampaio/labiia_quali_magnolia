@@ -37,6 +37,7 @@ export const TOOL_KINDS = [
   'results-in-documents',
   'code-frequencies',
   'coding-clusters', // labiia_quali
+  'new-codes', // labiia_quali
   'code-orders',
   'word-frequencies',
   'word-combinations',

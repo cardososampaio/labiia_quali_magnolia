@@ -20,12 +20,15 @@
  *   with one `[código: …]` per code on its header line.
  * - The researcher's context attachment goes to `contexto/`, outside the
  *   corpus the skill inventories.
+ * - The data given is already what may be sent (labiia/redaction): a document,
+ *   an answer or a passage hidden whole is left out, and counted in `hidden`.
  */
 import type { AnalysisInitData } from '../../models/types'
 import type { LexicalSource } from '../../components/Lexical/lexical-units'
 import { expandCodes } from '../../components/Lexical/lexical-units'
 import { sourceTypeFromFilename } from '../../utils/format-registry'
 import { codepointLength, codepointSlice } from '../../utils/unicode'
+import { onlyHidden } from '../redaction/ai'
 import type { AnalysisLanguage } from './analysis-language'
 import type { ModelConfig, RunFile } from './types'
 
@@ -87,9 +90,15 @@ class FileWriter {
   private parts: string[] = []
   private nextLine = 1
   readonly blocks: AtrBlock[] = []
+  /** Blocks left out for showing nothing. */
+  hidden = 0
 
   /** Adds a block (after a blank line when not the first), with its header line if any. */
   add(header: string | null, original: string, start: number, end: number, surveyCell?: AtrBlock['surveyCell']): void {
+    if (onlyHidden(original)) {
+      this.hidden++
+      return
+    }
     if (this.parts.length) this.push('')
     if (header !== null) this.push(header)
     const text = normalizeLines(original)
@@ -221,7 +230,11 @@ export function contextFileName(name: string): string {
   return `${safe}.txt`
 }
 
-export function buildAtrCorpus(data: AnalysisInitData, spec: AtrSpec, language: AnalysisLanguage = 'pt'): { files: AtrFile[]; manifest: AtrManifest } {
+export function buildAtrCorpus(
+  data: AnalysisInitData,
+  spec: AtrSpec,
+  language: AnalysisLanguage = 'pt'
+): { files: AtrFile[]; manifest: AtrManifest; hidden?: number } {
   const byGuid = new Map(data.sources.map((s) => [s.guid, s]))
   const codeByGuid = new Map((data.codes ?? []).map((c) => [c.guid, c]))
   const chosen = [...new Set(spec.codes)].flatMap((guid) => {
@@ -230,12 +243,14 @@ export function buildAtrCorpus(data: AnalysisInitData, spec: AtrSpec, language: 
   })
   const files: AtrFile[] = []
   const manifest: AtrManifest = { sources: [] }
+  let hidden = 0
   for (const guid of [...new Set(spec.documents)]) {
     const src = byGuid.get(guid)
     if (!src) continue
     const kind = kindOf(src)
     if (!kind) continue
     const file = spec.source === 'codes' ? codesFile(data, src, chosen, language) : documentFile(data, src, kind, language)
+    hidden += file.hidden
     if (file.blocks.length === 0) continue
     const path = `${CORPUS_DIR}D${String(files.length + 1).padStart(3, '0')}.txt`
     files.push({ path, text: file.text() })
@@ -244,7 +259,7 @@ export function buildAtrCorpus(data: AnalysisInitData, spec: AtrSpec, language: 
   if (spec.contextFile && spec.contextFile.text.trim()) {
     files.push({ path: CONTEXT_DIR + contextFileName(spec.contextFile.name), text: normalizeLines(spec.contextFile.text) })
   }
-  return { files, manifest }
+  return { files, manifest, ...(hidden ? { hidden } : {}) }
 }
 
 /** The corpus files only (what the skill analyses). */

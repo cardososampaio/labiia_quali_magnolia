@@ -15,10 +15,15 @@ import { QueryResultsBody, groupByDocument } from './QueryResultsBody'
 import { useStackedHeader } from './use-stacked-header'
 import { QueryLoadingBar } from './QueryLoadingBar'
 import { exportPdfWithHeader, buildPdfDocument, escHtml } from '../../utils/pdf-export'
+import { askMask } from '../../labiia/redaction/ask' // labiia_quali
+import { MASK } from '../../labiia/redaction/mask' // labiia_quali
 import { useTranslation } from 'react-i18next'
 import { draggedCodeGuids } from '../../utils/code-drag'
 import { useResultsMapStore, useQueryResultsReveal } from '../../app/results-map'
 import { isSystemCode } from '../../labiia/system-codes' // labiia_quali
+import { QueryResultsTable, QueryViewControls } from '../../labiia/tables/QueryResultsTable' // labiia_quali
+import { queryTableData, useQueryTableData } from '../../labiia/tables/query-table-data' // labiia_quali
+import type { QueryResult } from '../../models/types' // labiia_quali
 
 interface Props {
   onSaveQuery?: () => void
@@ -179,6 +184,8 @@ export function QueryResultViewer({ onSaveQuery, onEditQuery, queryName, onCodeA
 
   const handleExportPdf = useCallback(async () => {
     if (groups.length === 0) return
+    const mask = await askMask(true) // labiia_quali
+    if (mask === undefined) return
     const title = queryName || t('results.title')
     const now = formatDateTime(new Date())
 
@@ -187,6 +194,7 @@ export function QueryResultViewer({ onSaveQuery, onEditQuery, queryName, onCodeA
     const { renderPdfRegionThumbnail } = await import('../../utils/pdf-thumbnail')
     const { renderImageRegionThumbnail } = await import('../../utils/image-thumbnail')
     const thumbDataUrls = new Map<string, string>()
+    const omitted = new Set<string>() // labiia_quali
     for (const group of groups) {
       for (const r of group.results) {
         const selection = sourceSelectionsMap.get(r.sourceGuid)?.find((s) => s.guid === r.selectionGuid)
@@ -197,6 +205,7 @@ export function QueryResultViewer({ onSaveQuery, onEditQuery, queryName, onCodeA
         const filePath = isImage
           ? source?.formatData?.imageFilePath
           : source?.formatData?.pdfFilePath
+        if (mask && mask.hidesPicture(r.sourceGuid, !isImage)) { omitted.add(r.selectionGuid); continue } // labiia_quali
         if (!filePath) continue
         try {
           const url = isImage
@@ -224,9 +233,12 @@ export function QueryResultViewer({ onSaveQuery, onEditQuery, queryName, onCodeA
 
     let body = ''
     for (const group of groups) {
+      const say = (s: string): string => (mask ? mask.free(s) : s) // labiia_quali
       body += `<div class="doc-group">`
-      body += `<h2>${escHtml(group.sourceName)} <span class="count">(${escHtml(t('results.matchCount', { count: group.results.length }))})</span></h2>`
-      for (const r of group.results) {
+      body += `<h2>${escHtml(say(group.sourceName))} <span class="count">(${escHtml(t('results.matchCount', { count: group.results.length }))})</span></h2>`
+      for (const found of group.results) {
+        // labiia_quali: cut at its place; a clipping left out shows the mark.
+        const r = mask ? { ...mask.result(found), ...(omitted.has(found.selectionGuid) ? { matchedText: MASK } : {}) } : found
         const codes = r.matchedCodes.map((c) =>
           `<span class="code-badge" style="border-inline-start:3px solid ${c.color || '#888'}">${escHtml(c.name)}</span>`
         ).join(' ')
@@ -284,8 +296,37 @@ export function QueryResultViewer({ onSaveQuery, onEditQuery, queryName, onCodeA
     })
 
     const safeName = (queryName || t('results.title')).replace(/[^\p{L}\p{N} _-]/gu, '').trim()
-    await exportPdfWithHeader(html, safeName)
+    await exportPdfWithHeader(mask ? mask.markup(html) : html, mask ? mask.fileName(safeName) : safeName) // labiia_quali
   }, [groups, queryName, t, results.length, sourceSelectionsMap, sources])
+
+  // labiia_quali: the list and the table open a result the same way.
+  const openResult = (result: QueryResult, selection?: PlainTextSelection) => {
+    // Survey-cell results: also flip the survey viewer to
+    // the matching respondent and tell it which cell to
+    // scroll into view. The cell-relative startPosition
+    // wouldn't navigate to anything in the raw CSV view,
+    // and the SurveyViewer ignores the doc-store
+    // scrollTarget — it has its own.
+    const surveyCell = result.surveyCell ?? selection?.surveyCell
+    if (surveyCell) {
+      const svs = useSurveyViewStore.getState()
+      svs.setView(result.sourceGuid, 'respondent', surveyCell.respondentId)
+      svs.setScrollTarget({
+        surveyGuid: result.sourceGuid,
+        respondentId: surveyCell.respondentId,
+        questionId: surveyCell.questionId
+      })
+    }
+    viewDocumentAt(
+      result.sourceGuid,
+      result.startPosition,
+      result.endPosition,
+      selection?.pdfRegion,
+      result.timeRange
+    )
+  }
+  const table = useQueryTableData(results) // labiia_quali
+  const asTable = table.mode === 'table' && isActive && results.length > 0 // labiia_quali
 
   const toggleExpand = (key: string) => {
     setExpandedKeys((prev) => {
@@ -453,6 +494,9 @@ export function QueryResultViewer({ onSaveQuery, onEditQuery, queryName, onCodeA
                 {t('queries.edit')}
               </button>
             )}
+            {results.length > 0 && ( // labiia_quali: list or table, and Excel, Word, CSV.
+              <QueryViewControls disabled={isLoading} title={queryName || t('results.title')} getData={() => queryTableData(results)} />
+            )}
             <button
               style={{ fontSize: 11, padding: '2px 8px', marginInlineEnd: 4 }}
               className="secondary"
@@ -506,6 +550,15 @@ export function QueryResultViewer({ onSaveQuery, onEditQuery, queryName, onCodeA
               dimmed and inert, so a click or a dropped code can't act on
               rows that are about to be replaced. */}
           <div className="panel-content" aria-busy={isLoading} style={isLoading ? { opacity: 0.5, pointerEvents: 'none' } : undefined}>
+            {asTable ? ( // labiia_quali
+              <QueryResultsTable
+                data={table.data}
+                queryKey={JSON.stringify(currentQuery)}
+                reveal={reveal}
+                missingDocuments={missingDocuments.length}
+                onOpen={(i) => openResult(results[i], sourceSelectionsMap.get(results[i].sourceGuid)?.find((s) => s.guid === results[i].selectionGuid))}
+              />
+            ) : (
             <QueryResultsBody
               reveal={reveal}
               results={results}
@@ -516,31 +569,7 @@ export function QueryResultViewer({ onSaveQuery, onEditQuery, queryName, onCodeA
               toggleGroup={toggleGroup}
               sourceSelectionsByGuid={sourceSelectionsMap}
               findCode={findCodeInfo}
-              onOpenResult={(result, selection) => {
-                // Survey-cell results: also flip the survey viewer to
-                // the matching respondent and tell it which cell to
-                // scroll into view. The cell-relative startPosition
-                // wouldn't navigate to anything in the raw CSV view,
-                // and the SurveyViewer ignores the doc-store
-                // scrollTarget — it has its own.
-                const surveyCell = result.surveyCell ?? selection?.surveyCell
-                if (surveyCell) {
-                  const svs = useSurveyViewStore.getState()
-                  svs.setView(result.sourceGuid, 'respondent', surveyCell.respondentId)
-                  svs.setScrollTarget({
-                    surveyGuid: result.sourceGuid,
-                    respondentId: surveyCell.respondentId,
-                    questionId: surveyCell.questionId
-                  })
-                }
-                viewDocumentAt(
-                  result.sourceGuid,
-                  result.startPosition,
-                  result.endPosition,
-                  selection?.pdfRegion,
-                  result.timeRange
-                )
-              }}
+              onOpenResult={openResult}
               onOpenSource={viewDocument}
               sourceTypeForGuid={(guid) => {
                 const src = sources.find((s) => s.guid === guid)
@@ -554,6 +583,7 @@ export function QueryResultViewer({ onSaveQuery, onEditQuery, queryName, onCodeA
               }}
               missingDocuments={missingDocuments}
             />
+            )}
           </div>
           </>
         )

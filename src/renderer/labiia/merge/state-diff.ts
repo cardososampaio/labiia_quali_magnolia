@@ -10,7 +10,10 @@
 import type { Code, Project, TextSource } from '../../models/types'
 import type { DiffItem, MergeDiff } from '../../utils/project-diff'
 import { SYSTEM_ROOT_GUID, systemCodes, type SystemFamily } from '../system-codes'
-import { linkKey, normalizeState, type CaseInfo, type ExtractionRecord, type LabiiaData, type Link, type RecordType, type SubjectRef } from '../state/model'
+import { normalizeState, type CaseInfo, type ExtractionRecord, type LabiiaData, type Link, type RecordType } from '../state/model'
+import { linkTypeName, linkTypeOf } from '../links/edit'
+import { subjectNames } from '../records/records-table-model'
+import { alignTheirs, linkIdentity, nameKey } from './align'
 
 export type StatePart = 'cases' | 'recordTypes' | 'records' | 'links'
 
@@ -24,14 +27,18 @@ export interface StateDiffItem extends DiffItem<unknown> {
   part: StatePart
   name: string
   color?: string
-  /** Theirs: a case here with the same name or label, under another guid.
-   *  The two copies probably made the same person separately. */
+  /** Theirs: a case (or record type) here with the same name or label, under
+   *  another guid. The two copies probably made it separately. */
   sameNameAs?: { guid: string; name: string }
 }
 
 export interface StateComparison {
   items: StateDiffItem[]
+  mine: { codes: Code[]; sources: TextSource[]; data: LabiiaData }
+  /** Their data, with this copy's identifiers where both made the same thing. */
   theirs: { codes: Code[]; sources: TextSource[]; data: LabiiaData }
+  /** Guids of the documents, codes and attributes this copy has. */
+  here: ReadonlySet<string>
   /** Documents whose text is not the same in both: a place in one is not a place in the other. */
   differentText: ReadonlySet<string>
   /** Documents each copy imported by itself: this one's guid, theirs. */
@@ -41,8 +48,6 @@ export interface StateComparison {
 export function stateOf(project: Pick<Project, 'labiiaState'>): LabiiaData {
   return normalizeState(project.labiiaState).data
 }
-
-const nameKey = (name: string): string => name.normalize('NFC').trim().toLocaleLowerCase()
 
 export const NO_INFO = (codeGuid: string): CaseInfo => ({ codeGuid, role: 'participant', aliases: [], wholeSourceGuids: [] })
 
@@ -87,12 +92,12 @@ function nameLookup(project: Project): (guid: string) => string {
   return (guid) => names.get(guid) ?? ''
 }
 
-const subjectGuid = (about: SubjectRef): string => (about.kind === 'case' ? about.codeGuid : about.sourceGuid)
-
 export function compareState(mine: Project, theirs: Project, codings: MergeDiff['codings']): StateComparison {
   const own = stateOf(mine)
-  const other = stateOf(theirs)
+  const other = alignTheirs(own, stateOf(theirs))
   const lookup = { mine: nameLookup(mine), theirs: nameLookup(theirs) }
+  const about = { mine: subjectNames(mine.sources, mine.codes), theirs: subjectNames(theirs.sources, theirs.codes) }
+  const data = { mine: own, theirs: other }
 
   const myCases = casesOf(mine.codes, own)
   const theirCases = casesOf(theirs.codes, other)
@@ -124,29 +129,46 @@ export function compareState(mine: Project, theirs: Project, codings: MergeDiff[
   const evidence = (r: ExtractionRecord): unknown =>
     r.evidence.map((e) => (e.start === undefined ? e : { sourceGuid: e.sourceGuid, start: e.start, end: e.end, cell: e.surveyCell }))
 
-  const myLinks = new Set(own.links.map(linkKey))
-  const theirLinks = new Set(other.links.map(linkKey))
+  const types = compare<RecordType>('recordTypes', byGuid(own.recordTypes), byGuid(other.recordTypes), {
+    name: (t) => t.name, description: (t) => t.description, fields: (t) => t.fields
+  }, (t) => t.name)
+  // A record type that this copy may have made by itself.
+  const theirTypes = new Set(other.recordTypes.map((t) => t.guid))
+  const knownTypes = new Map(own.recordTypes.filter((t) => !theirTypes.has(t.guid)).map((t) => [nameKey(t.name), t]))
+  for (const item of types) {
+    if (item.bucket !== 'onlyTheirs') continue
+    const match = knownTypes.get(nameKey(item.name))
+    if (match) item.sameNameAs = { guid: match.guid, name: match.name }
+  }
+
+  const kinds = { linkTypes: [...own.linkTypes, ...other.linkTypes] }
+  const identity = (l: Link): string => linkIdentity(l, kinds)
+  const myLinks = new Set(own.links.map(identity))
+  const theirLinks = new Set(other.links.map(identity))
   const myLinkGuids = new Set(own.links.map((l) => l.guid))
   const theirLinkGuids = new Set(other.links.map((l) => l.guid))
 
   const items = [
     ...cases,
-    ...compare<RecordType>('recordTypes', byGuid(own.recordTypes), byGuid(other.recordTypes), {
-      name: (t) => t.name, description: (t) => t.description, fields: (t) => t.fields
-    }, (t) => t.name),
+    ...types,
     ...compare<ExtractionRecord>('records', byGuid(own.records), byGuid(other.records), {
       type: (r) => r.typeGuid, about: (r) => r.about, values: (r) => Object.entries(r.values).sort(([a], [b]) => (a < b ? -1 : 1)), note: (r) => r.note, evidence
-    }, (r, side) => [typeNames[side].get(r.typeGuid)?.name, r.about && lookup[side](subjectGuid(r.about))].filter(Boolean).join(': ')),
+    }, (r, side) => [typeNames[side].get(r.typeGuid)?.name, r.about && about[side](r.about)].filter(Boolean).join(': ')),
     // The same relation made in both copies is one relation.
     ...compare<Link>('links',
-      byGuid(own.links.filter((l) => theirLinkGuids.has(l.guid) || !theirLinks.has(linkKey(l)))),
-      byGuid(other.links.filter((l) => myLinkGuids.has(l.guid) || !myLinks.has(linkKey(l)))),
-      { ends: linkKey, comment: (l) => l.comment },
-      (l, side) => `${lookup[side](l.from.guid)} → ${lookup[side](l.to.guid)}`)
+      byGuid(own.links.filter((l) => theirLinkGuids.has(l.guid) || !theirLinks.has(identity(l)))),
+      byGuid(other.links.filter((l) => myLinkGuids.has(l.guid) || !myLinks.has(identity(l)))),
+      { ends: identity, comment: (l) => l.comment },
+      (l, side) => `${lookup[side](l.from.guid)} · ${linkTypeName(linkTypeOf(l.typeGuid, data[side]))} · ${lookup[side](l.to.guid)}`)
   ]
+  const here = new Set([...mine.sources.map((s) => s.guid), ...(mine.tagCategories ?? []).map((c) => c.guid)])
+  const walk = (list: Code[]): void => { for (const c of list) { here.add(c.guid); walk(c.children) } }
+  walk(mine.codes)
   return {
     items,
+    mine: { codes: mine.codes, sources: mine.sources, data: own },
     theirs: { codes: theirs.codes, sources: theirs.sources, data: other },
+    here,
     differentText: new Set(codings.filter((c) => c.coarse).map((c) => c.sourceGuid)),
     samePairs: []
   }

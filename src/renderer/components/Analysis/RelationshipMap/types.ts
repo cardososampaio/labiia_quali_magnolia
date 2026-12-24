@@ -12,6 +12,7 @@ export type MapElementKind =
   | 'survey-respondent'
   | 'survey-question'
   | 'survey-cell'
+  | 'record' // labiia_quali: an extraction record
 
 export interface MapElement {
   id: string
@@ -84,6 +85,9 @@ export interface MapConnection {
   arrowFrom: boolean
   arrowTo: boolean
   label: string
+  /** labiia_quali: the relation of the project the connection shows. `label` and
+   *  the arrows are then the last ones drawn (labiia/links/map-links). */
+  linkGuid?: string
 }
 
 export interface RelationshipMapConfig {
@@ -113,7 +117,8 @@ export const ELEMENT_DIMS: Record<MapElementKind, { w: number; h: number }> = {
   // Cells render as edge-accent cards: respondent name as the title,
   // question text as an italic subtitle, answer text as the body —
   // a touch taller than quotes to accommodate the extra subtitle row.
-  'survey-cell': { w: 220, h: 96 }
+  'survey-cell': { w: 220, h: 96 },
+  record: { w: 220, h: 96 } // labiia_quali
 }
 
 /** Element header colors — grey for codes/documents, tool colors for the rest */
@@ -133,7 +138,8 @@ export const ELEMENT_COLORS: Record<MapElementKind, string> = {
   // "survey" group when several land on the canvas together.
   'survey-respondent': '#0E8A8A',
   'survey-question': '#1E6FA0',
-  'survey-cell': '#0E8A8A'
+  'survey-cell': '#0E8A8A',
+  record: '#7a5195' // labiia_quali
 }
 
 /** Map analysis tool type to its colour from the main toolbar */
@@ -145,6 +151,7 @@ export const ANALYSIS_TOOL_COLORS: Record<string, string> = {
   'code-frequencies': '#10A8A0',
   'code-orders': '#1880D8',
   'coding-clusters': '#4659A6', // labiia_quali
+  'new-codes': '#8A7A20', // labiia_quali
   'word-frequencies': '#6848E0',
   'word-combinations': '#C83C3C',
   'relationship-map': '#A830D0'

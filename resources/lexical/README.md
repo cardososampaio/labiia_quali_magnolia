@@ -13,6 +13,9 @@ porque o R precisa lê-los diretamente.
 | `lexicons/oplexicon.csv` | Léxico de polaridade do português (OpLexicon), usado no Sentimento | OpLexicon, de Souza, Vieira e colaboradores (PUCRS), na cópia distribuída com o labiia_lex |
 | `lexicons/elhpolar_es.lex` | Léxico de polaridade do espanhol (ElhPolar 1.0), usado no Sentimento em espanhol, sem nenhuma alteração | ElhPolar, de Xabier Saralegi e Iñaki San Vicente (Fundação Elhuyar), sob a LGPLLR; o texto da licença está em `lexicons/LGPLLR.txt`. Citar: Saralegi X., San Vicente I. (2013), "Elhuyar at TASS 2013", XXIX Congreso de la SEPLN, p. 143-150 |
 | `yake/` | Palavras vazias do YAKE (pt, en, es) | Biblioteca yake 0.7.3 (LGPL-3.0) |
+| `synonyms/pt.syn.br` | Sentidos, sinônimos e termos próximos do português, para os "Termos parecidos" da busca (feito por `scripts/build-synonyms.mjs`) | OpenWN-PT, de Valeria de Paiva e Alexandre Rademaker (**CC BY-SA 3.0**; o arquivo de dados segue a mesma licença), com as relações da Princeton WordNet 3.0; ver `synonyms/LICENSE-pt.txt` |
+| `synonyms/es.syn.br` | O mesmo, em espanhol | Multilingual Central Repository 3.0, de Gonzalez-Agirre, Laparra e Rigau (CC BY 3.0), com as relações da Princeton WordNet 3.0; ver `synonyms/LICENSE-es.txt` |
+| `synonyms/en.syn.br` | O mesmo, em inglês | Princeton WordNet 3.0 (licença WordNet 3.0); ver `synonyms/LICENSE-en.txt` |
 | `R/` | Scripts R dos testes | Adaptados do labiia_lex e do IRaMuTeQ |
 | `R/iramuteq/` | `CHD.R`, `chdtxt.R`, `anacor.R`, `Rgraph.R`, `chdfunct.R`: a classificação hierárquica descendente (método Reinert) e seus gráficos. Uma correção em `chdtxt.R` (`getfille`): o 0 que marca classe sem filhas não é mais lido como classe, o que fazia a classificação dupla parar com erro | IRaMuTeQ, de Pierre Ratinaud (GPL), nas versões usadas pelo labiia_lex |
 

@@ -142,6 +142,7 @@ export const useMemoStore = create<MemoState>((set, get) => ({
           delete updated.startPosition
           delete updated.endPosition
           delete updated.analysisGuid
+          delete updated.codeGuid // labiia_quali
         }
         return updated
       })

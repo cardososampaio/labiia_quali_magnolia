@@ -21,6 +21,7 @@
  */
 import { create } from 'zustand'
 import type { Code } from '../models/types'
+import { savedProject, type SaveLike } from './saved-project'
 import { analyticCodes } from './system-codes'
 
 export const HISTORY_FIELD = 'labiiaCodeHistory'
@@ -72,8 +73,13 @@ export interface HistoryEntry {
   /** Merges: the code that received the passages. */
   targetGuid?: string
   targetName?: string
-  /** Merges and deletions: coded passages the code had at that moment. */
+  /** Merges and deletions: coded passages the code had at that moment.
+   *  Created by dividing a code: those it received from it. */
   passages?: number
+  /** Created by dividing a code: which one. Recorded as a creation, so that
+   *  versions that don't know of divisions keep the entry. */
+  splitFromGuid?: string
+  splitFromName?: string
   /** Start and resume: every code that existed at that moment. */
   codes?: CodeSnapshot[]
   /** The researcher's reason for the change, written at any time. */
@@ -236,10 +242,10 @@ export function startEntry(codes: Code[], user: string, at: string, action: 'sta
  * history on and nothing recorded yet starts it here, with the codes it has,
  * so the history of an older project begins from what it already had.
  */
-export function withHistory<T extends { project?: any; userName?: string }>(data: T): T {
+export function withHistory<T extends SaveLike & { userName?: string }>(data: T): T {
   if (!data?.project || typeof data.project !== 'object') return data
-  const key = projectKey(data.project)
-  let history = historyFor(data.project)
+  const key = projectKey(savedProject(data))
+  let history = historyFor(savedProject(data))
   if (history.enabled && history.entries.length === 0) {
     const codes: Code[] = Array.isArray(data.project.codes) ? data.project.codes : []
     history = { ...history, entries: [startEntry(analyticCodes(codes), (data.userName ?? '').trim(), new Date().toISOString())] }
@@ -248,6 +254,16 @@ export function withHistory<T extends { project?: any; userName?: string }>(data
   const { later, ...saved } = history
   if (later) saved.entries = [...saved.entries, ...later].sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0))
   return { ...data, project: { ...data.project, [HISTORY_FIELD]: saved } }
+}
+
+/** After a save: a project found by its path keeps its history under the new
+ *  one (Save As, a copy). Returns the save's result unchanged. */
+export function historyAfterSave<T extends SaveLike, R>(data: T, result: R): R {
+  if (typeof result !== 'string' || !data?.project || typeof data.project !== 'object') return result
+  if (useHistoryState.getState().owner === projectKey(savedProject(data))) {
+    useHistoryState.setState({ owner: projectKey({ ...data.project, filePath: result }) })
+  }
+  return result
 }
 
 // ── Why the next change to the codes happens ──────────────────────────
@@ -260,6 +276,8 @@ export type CodeIntent =
   /** Importing codes: from a codebook (the default) or from Zotero's highlight comments. */
   | { kind: 'import'; from?: 'codebook' | 'zotero' }
   | { kind: 'projectMerge' }
+  /** Dividing a code into new subcodes: `passages` is how many each received. */
+  | { kind: 'split'; fromGuid: string; fromName: string; justification?: string; passages: ReadonlyMap<string, number> }
   | { kind: 'merge'; sourceGuid: string; targetGuid: string; targetName: string; mode: 'move' | 'merge'; mergedGuids: string[]; passages: number }
 
 const intents: CodeIntent[] = []
@@ -318,6 +336,7 @@ export function changesToEntries(
   const importIntent = ctx.intents.find((i): i is Extract<CodeIntent, { kind: 'import' }> => i.kind === 'import')
   const importing = !!importIntent
   const projectMerge = ctx.intents.some((i) => i.kind === 'projectMerge')
+  const split = ctx.intents.find((i): i is Extract<CodeIntent, { kind: 'split' }> => i.kind === 'split')
   const baseOrigin: HistoryOrigin = ctx.undoing ?? (projectMerge ? 'projectMerge' : merge ? 'merge' : importing ? (importIntent?.from === 'zotero' ? 'zotero' : 'import') : 'edit')
   return changes.map((c): HistoryEntry => {
     const entry: HistoryEntry = {
@@ -342,6 +361,11 @@ export function changesToEntries(
       entry.passages = ctx.passagesOf(c.codeGuid)
     } else if (c.action === 'created' && importing && !ctx.undoing) {
       entry.action = 'imported'
+    } else if (c.action === 'created' && split && !ctx.undoing) {
+      entry.splitFromGuid = split.fromGuid
+      entry.splitFromName = split.fromName
+      entry.passages = split.passages.get(c.codeGuid) ?? 0
+      if (split.justification) entry.justification = split.justification
     }
     return entry
   })

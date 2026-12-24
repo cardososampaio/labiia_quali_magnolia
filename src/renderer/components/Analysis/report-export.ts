@@ -26,7 +26,15 @@ import { renderAnalysisItemHtml, REPORT_TABLE_CSS } from './report-analysis'
 import { queryMapData, queryMapKey, QUERY_MAP_ASPECT, renderQueryItemHtml, REPORT_QUERY_CSS } from './report-query'
 import { snapshotResultsMap } from '../Geo/map-snapshot'
 import { surveyCellCitation } from './report-survey-cite'
+// labiia_quali: tables of records.
+import { recordTableLabel, renderRecordTableHtml, REPORT_RECORDS_CSS } from './report-records'
 import { renderPdfPagesToImages } from '../../utils/pdf-thumbnail'
+// labiia_quali: what is marked as sensitive is cut from the report's texts and painted over its pictures.
+// labiia_quali: what is marked as sensitive, hidden in the report.
+import { askMask, type MaskChoice } from '../../labiia/redaction/ask'
+import { pageMarker } from '../../labiia/redaction/pdf-tarja'
+import { reportMask, underMask } from '../../labiia/redaction/report'
+import { paint, regionBox } from '../../labiia/redaction/tarja'
 import {
   buildSurveySummaryBody,
   buildSurveyQuestionBody,
@@ -72,6 +80,8 @@ export type ReportItem =
       toolType: AnalysisToolType
       options: AnalysisItemOptions
     }
+  /** labiia_quali: the records of a type; `evidence`: with the passages. */
+  | { id: string; kind: 'record-table'; typeGuid: string; evidence?: boolean }
 
 export interface ReportConfig {
   title: string
@@ -130,6 +140,8 @@ export function resolveItemLabel(item: ReportItem): string {
       if (!r || !q) return t('reports.deletedAnswer')
       return `${r.displayName} — ${q.text}`
     }
+    case 'record-table':
+      return recordTableLabel(item.typeGuid) // labiia_quali:
   }
 }
 
@@ -192,6 +204,8 @@ export function reportItemTypeLabel(item: ReportItem): string {
       return t('reports.answer')
     case 'analysis':
       return TOOL_REGISTRY[item.toolType]?.label ?? t('reports.analysis')
+    case 'record-table':
+      return t('labiia.records.report.kind') // labiia_quali:
   }
 }
 
@@ -199,14 +213,16 @@ export function reportItemTypeLabel(item: ReportItem): string {
  *  edited document doesn't leave a stale snippet in the report. Survey-
  *  cell quotes (cell-relative offsets) fall back to the stored text. */
 function freshQuoteText(q: Quote): string {
+  const mask = reportMask() // labiia_quali: cut at its place
+  const shown = (text: string): string => (mask ? mask.text({ sourceGuid: q.sourceGuid, cell: q.surveyCell }, text, q.startPosition) : text)
   if (!q.surveyCell) {
     const content = useDocumentStore.getState().sourceContents[q.sourceGuid]
     if (content) {
       const sliced = Array.from(content).slice(q.startPosition, q.endPosition).join('')
-      if (sliced.trim()) return sliced
+      if (sliced.trim()) return shown(sliced)
     }
   }
-  return q.text
+  return shown(q.text)
 }
 
 /** For a survey-cell quote, the shared survey citation (respondent +
@@ -268,7 +284,7 @@ const EXPORT_CSS = `
   /* Wide analysis tables that overflow the page get rotated + scaled in
      a later phase; this wrapper is the hook for that. */
   .report-wide { overflow: hidden; }
-` + REPORT_TABLE_CSS + REPORT_QUERY_CSS + SURVEY_SUMMARY_CSS
+` + REPORT_TABLE_CSS + REPORT_QUERY_CSS + SURVEY_SUMMARY_CSS + REPORT_RECORDS_CSS // labiia_quali:
 
 // Paper dimensions (inches, portrait) for the supported export sizes.
 const PAPER_INCHES: Record<string, [number, number]> = {
@@ -454,6 +470,8 @@ function renderItem(item: ReportItem, assets: Map<string, DocAsset>, num: string
       return renderSurveyCell(item.surveyGuid, item.respondentId, item.questionId, anchor, prefix)
     case 'analysis':
       return renderAnalysisItemHtml(item, anchor, prefix)
+    case 'record-table':
+      return renderRecordTableHtml(item.typeGuid, !!item.evidence, anchor, prefix) // labiia_quali:
   }
 }
 
@@ -463,7 +481,7 @@ function renderItem(item: ReportItem, assets: Map<string, DocAsset>, num: string
  *  applies, matching how survey documents embed their summary. */
 function renderSurveyQuestion(surveyGuid: string, questionId: string, anchor: string, prefix = ''): string {
   const src = useDocumentStore.getState().sources.find((s) => s.guid === surveyGuid)
-  const survey = (src?.formatData as SurveyFormatData | undefined)?.survey
+  const survey = shownSurvey(src)
   if (!survey) {
     return `<div class="report-block report-survey-inline" id="${anchor}"><div class="report-item-head">${prefix}${escHtml(t('reports.surveyQuestion'))}</div><div class="empty">${escHtml(t('reports.surveyUnavailable'))}</div></div>`
   }
@@ -480,7 +498,7 @@ function renderSurveyQuestion(surveyGuid: string, questionId: string, anchor: st
  *  the way the on-screen Respondent view shows them. */
 function renderSurveyRespondent(surveyGuid: string, respondentId: string, anchor: string, prefix = ''): string {
   const src = useDocumentStore.getState().sources.find((s) => s.guid === surveyGuid)
-  const survey = (src?.formatData as SurveyFormatData | undefined)?.survey
+  const survey = shownSurvey(src)
   const respondent = survey?.respondents.find((r) => r.id === respondentId)
   if (!survey || !respondent) {
     return `<div class="report-block report-document" id="${anchor}"><div class="report-item-head">${prefix}${escHtml(t('reports.respondent'))}</div><div class="empty">${escHtml(t('reports.respondentUnavailable'))}</div></div>`
@@ -499,7 +517,7 @@ function renderSurveyRespondent(surveyGuid: string, respondentId: string, anchor
  *  rendered the same way that cell appears in the Respondent view. */
 function renderSurveyCell(surveyGuid: string, respondentId: string, questionId: string, anchor: string, prefix = ''): string {
   const src = useDocumentStore.getState().sources.find((s) => s.guid === surveyGuid)
-  const survey = (src?.formatData as SurveyFormatData | undefined)?.survey
+  const survey = shownSurvey(src)
   const respondent = survey?.respondents.find((r) => r.id === respondentId)
   if (!survey || !respondent) {
     return `<div class="report-block report-survey-inline" id="${anchor}"><div class="report-item-head">${prefix}${escHtml(t('reports.answer'))}</div><div class="empty">${escHtml(t('reports.answerUnavailable'))}</div></div>`
@@ -537,6 +555,18 @@ function renderMemo(guid: string, anchor: string, prefix = ''): string {
   )
 }
 
+// labiia_quali: a survey's answers and a document's text, as the report may show them.
+function shownSurvey(src: { guid: string; formatData?: unknown } | undefined) {
+  const survey = (src?.formatData as SurveyFormatData | undefined)?.survey
+  const mask = reportMask()
+  return survey && src && mask ? mask.survey(src.guid, survey) : survey
+}
+
+function shownContent(guid: string): string {
+  const content = useDocumentStore.getState().sourceContents[guid] || ''
+  return reportMask()?.text({ sourceGuid: guid }, content) ?? content
+}
+
 /** Wrap a document's rendered inner HTML in its report block. */
 function wrapDocument(anchor: string, inner: string): string {
   return `<div class="report-block report-document" id="${anchor}">${inner}</div>`
@@ -553,7 +583,7 @@ function renderDocument(guid: string, anchor: string, assets: Map<string, DocAss
   // Survey: embed the exact content the survey overview's "Export PDF"
   // produces (Contents / Questions / Respondents), under a survey heading.
   if (src.sourceType === 'survey') {
-    const survey = (src.formatData as SurveyFormatData | undefined)?.survey
+    const survey = shownSurvey(src)
     if (!survey) return wrapDocument(anchor, head + `<div class="empty">${escHtml(t('reports.surveyDataUnavailable'))}</div>`)
     const r = survey.respondents.length
     const q = survey.questions.length
@@ -587,7 +617,7 @@ function renderDocument(guid: string, anchor: string, assets: Map<string, DocAss
 
   // Video: the first frame plus any transcript text.
   if (src.sourceType === 'video') {
-    const transcript = (useDocumentStore.getState().sourceContents[guid] || '').trim()
+    const transcript = shownContent(guid).trim()
     const frameHtml =
       asset?.kind === 'video' && asset.frame
         ? `<div class="report-media"><img class="report-media-img" src="${asset.frame}" alt="${escHtml(t('reports.firstFrameAlt', { name: src.name }))}" /></div>`
@@ -598,7 +628,7 @@ function renderDocument(guid: string, anchor: string, assets: Map<string, DocAss
   }
 
   // Text / markdown / audio transcript / anything else: the text content.
-  const content = useDocumentStore.getState().sourceContents[guid] || ''
+  const content = shownContent(guid)
   const body = content.trim()
     ? `<div class="doc-content">${escHtml(content)}</div>`
     : `<div class="empty">${escHtml(t('reports.noText'))}</div>`
@@ -628,19 +658,23 @@ export async function exportReportPdf(
   title: string,
   items: ReportItem[]
 ): Promise<string | null> {
+  const mask = await askMask(true) // labiia_quali
+  if (mask === undefined) return null
   // Resolve media (images, video first frames, rasterised PDF pages) up
   // front — it's async (file reads + canvas work) and must be baked into
   // the HTML as data URLs before the string is handed to the main process,
   // whose isolated print window can't reach the renderer's blob URLs.
-  const assets = await resolveDocAssets(items)
+  const assets = await resolveDocAssets(items, mask)
   await resolveQueryMaps(items, assets)
   // Code Frequencies measures box codings by the image's or page's area.
   if (items.some((it) => it.kind === 'analysis' && it.toolType === 'code-frequencies')) {
     await loadAllPageSizes(useDocumentStore.getState().sources)
   }
   const exportedAt = formatDateTime(new Date())
-  const html = buildReportHtml(title, items, exportedAt, assets)
-  const safeName = (title.trim() || t('reports.report')).replace(/[^\p{L}\p{N} _-]/gu, '').slice(0, 80) || t('reports.report')
+  // labiia_quali: put together under the mask, and read over once more.
+  const built = underMask(mask, () => buildReportHtml(title, items, exportedAt, assets))
+  const html = mask ? mask.markup(built) : built
+  const safeName = (mask ? mask.fileName(title.trim()) : title.trim() || t('reports.report')).replace(/[^\p{L}\p{N} _-]/gu, '').slice(0, 80) || t('reports.report')
   const { h, w } = pageMetrics()
   return exportPdfWithHeader(html, safeName, t('reports.exportDialog'), undefined, undefined, buildExportScript(h, w))
 }
@@ -682,7 +716,7 @@ export type DocAsset =
 /** Resolve the media for every document item, deduped by source guid. A
  *  source that fails to load is simply omitted; renderDocument then shows
  *  an "(… unavailable)" placeholder rather than failing the whole export. */
-async function resolveDocAssets(items: ReportItem[]): Promise<Map<string, DocAsset>> {
+async function resolveDocAssets(items: ReportItem[], mask: MaskChoice = null): Promise<Map<string, DocAsset>> {
   const assets = new Map<string, DocAsset>()
   const store = useDocumentStore.getState()
   const guids = new Set<string>()
@@ -702,11 +736,15 @@ async function resolveDocAssets(items: ReportItem[]): Promise<Map<string, DocAss
       try {
         if (src.sourceType === 'image' && fd.imageFilePath) {
           const buf = await window.api.readImageFile(fd.imageFilePath)
-          assets.set(guid, { kind: 'image', dataUrl: bytesToDataUrl(buf, fd.mimeType || 'image/png') })
+          const marks = mask?.marks(guid).flatMap((m) => (m.pdfRegion ? [m.pdfRegion] : [])) ?? [] // labiia_quali
+          assets.set(guid, { kind: 'image', dataUrl: marks.length
+            ? await paintedImage(buf, fd.mimeType || 'image/png', marks)
+            : bytesToDataUrl(buf, fd.mimeType || 'image/png') })
         } else if (src.sourceType === 'pdf' && (fd.pdfFilePath || fd.pdfBase64)) {
-          const pages = await renderPdfPagesToImages({ filePath: fd.pdfFilePath, pdfBase64: fd.pdfBase64, docKey: guid, scale: 2 })
+          const over = mask ? await pageMarker(mask, src) : undefined // labiia_quali
+          const pages = await renderPdfPagesToImages({ filePath: fd.pdfFilePath, pdfBase64: fd.pdfBase64, docKey: guid, scale: 2, over })
           assets.set(guid, { kind: 'pdf', pages })
-        } else if (src.sourceType === 'video' && fd.videoFilePath) {
+        } else if (src.sourceType === 'video' && fd.videoFilePath && !mask?.marks(guid).length) { // labiia_quali: no picture of a marked recording
           const frame = await captureVideoFirstFrame(fd.videoFilePath, fd.mimeType)
           assets.set(guid, { kind: 'video', frame })
         }
@@ -732,6 +770,19 @@ async function resolveQueryMaps(items: ReportItem[], assets: Map<string, DocAsse
     if (had?.kind === 'map' && had.dataUrl) continue
     assets.set(key, { kind: 'map', dataUrl: await snapshotResultsMap(data, Math.round(w), Math.round(w * QUERY_MAP_ASPECT)) })
   }
+}
+
+/** labiia_quali: a picture with its marked areas painted over. */
+async function paintedImage(buf: ArrayBuffer, mime: string, marks: { x: number; y: number; width: number; height: number }[]): Promise<string> {
+  const bitmap = await createImageBitmap(new Blob([buf], { type: mime }))
+  const canvas = document.createElement('canvas')
+  canvas.width = bitmap.width
+  canvas.height = bitmap.height
+  const ctx = canvas.getContext('2d')!
+  ctx.drawImage(bitmap, 0, 0)
+  bitmap.close()
+  paint(ctx, marks.map((r) => regionBox(r, 1)))
+  return canvas.toDataURL('image/png')
 }
 
 /** ArrayBuffer → `data:<mime>;base64,…`, chunked so large files don't blow

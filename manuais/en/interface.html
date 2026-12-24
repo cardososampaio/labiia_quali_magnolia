@@ -108,12 +108,20 @@
               <td>Saves a copy of the project under another name. From then on, you are working in the copy.</td>
             </tr>
             <tr>
+              <td><span class="botao-ui">Restore points</span></td>
+              <td>Copies of the project to go back to. See <a href="equipe.html#pontos-de-restauracao">Restore points</a>.</td>
+            </tr>
+            <tr>
               <td><span class="botao-ui f-fontes">Import sources…</span></td>
               <td>Lets you choose files to import as documents. Unavailable while someone else has the project.</td>
             </tr>
             <tr>
               <td><span class="botao-ui f-fontes">Merge projects…</span></td>
               <td>Brings the work from another copy of the same project into yours. The <strong>Merge</strong> button on the Home tab does the same; see <a href="projetos.html#mesclar">Projects</a>.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui">Masking</span></td>
+              <td>What to hide in exports and reports. See <a href="protecao.html">Data protection and transparency</a>.</td>
             </tr>
             <tr>
               <td><span class="botao-ui">Program diagnostics</span></td>
@@ -193,13 +201,21 @@
               <td>Creates a folder in the list of documents, named <em>New Folder</em> to begin with, to help you organize them.</td>
             </tr>
             <tr>
-              <td rowspan="4"><strong>Coding</strong></td>
+              <td rowspan="5"><strong>Coding</strong></td>
               <td><span class="botao-ui f-codificacao">Codebook</span></td>
               <td>Opens the list of codes (see <a href="livro-de-codigos.html">Codebook</a>).</td>
             </tr>
             <tr>
               <td><span class="botao-ui f-codificacao">Characteristics</span></td>
               <td>Opens the <em>Manage Document Characteristics</em> window, where you create attributes and characteristics for your documents.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-codificacao">Attribute grid</span></td>
+              <td>Opens the table for <a href="fontes.html#grade-de-atributos">filling in the attributes</a> of documents and respondents.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-codificacao">Records</span></td>
+              <td>Opens the <a href="fichas.html#tabela">records table</a>.</td>
             </tr>
             <tr>
               <td><span class="botao-ui f-codificacao">Logbook</span></td>
@@ -219,7 +235,7 @@
       </div>
 
       <h3>Analyses tab</h3>
-      <p>Every analysis on this tab opens its result in a tab in the main area. To keep the result, click <em>Save Analysis</em> in that tab.</p>
+      <p>Analyses on this tab open their result in a tab in the main area; <em>Transparency</em> and <em>History</em> open windows. To keep the result, click <em>Save Analysis</em> in that tab.</p>
       <div class="tabela">
         <table>
           <caption>Buttons on the Analyses tab</caption>
@@ -232,7 +248,7 @@
           </thead>
           <tbody>
             <tr>
-              <td rowspan="5"><strong>Codes</strong></td>
+              <td rowspan="7"><strong>Codes</strong></td>
               <td><span class="botao-ui f-analises">Codes in Documents</span></td>
               <td>Which documents have which codes.</td>
             </tr>
@@ -251,6 +267,14 @@
             <tr>
               <td><span class="botao-ui f-analises">Code Frequencies</span></td>
               <td>How much of each document each code covers.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-analises">Coding clusters</span></td>
+              <td>Which documents or codes were coded in a similar way. See <a href="analises.html#agrupamento">Coding clusters</a>.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-analises">New codes per document</span></td>
+              <td>How many new codes appear with each document, in the order of coding. See <a href="analises.html#codigos-novos">New codes per document</a>.</td>
             </tr>
             <tr>
               <td rowspan="4"><strong>Results and words</strong></td>
@@ -275,13 +299,17 @@
               <td>Compares how two or more people coded. See <a href="analises.html#concordancia">Inter-coder agreement</a>.</td>
             </tr>
             <tr>
-              <td rowspan="2"><strong>Reports</strong></td>
+              <td rowspan="3"><strong>Reports</strong></td>
               <td><span class="botao-ui f-analises">Reports</span></td>
               <td>Puts results together in a report that you export as a PDF.</td>
             </tr>
             <tr>
-              <td><span class="botao-ui f-analises">Code history</span></td>
-              <td>Every change made to the project’s codes, with who made it, when, and why. See <a href="codificacao.html#historico-dos-codigos">Code history</a>.</td>
+              <td><span class="botao-ui f-analises">Transparency</span></td>
+              <td>One page with the passages and codes, to share the analysis. See <a href="protecao.html#relatorio-de-transparencia">Transparency report</a>.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-analises">History</span></td>
+              <td>The changes to codes and the project’s other operations, with who made them, when and why; also the restore points. See <a href="equipe.html#historico">History as a timeline</a>.</td>
             </tr>
           </tbody>
         </table>
@@ -401,7 +429,7 @@
       </div>
 
       <h3>View tab</h3>
-      <p>This tab controls what appears on the screen. The buttons in the <strong>Panes</strong> group (Documents, Codes, Characteristics, Queries, Saved Memos, Saved Quotes, and Saved Analyses) show and hide each panel. A button stays highlighted while its panel is visible.</p>
+      <p>This tab controls what appears on the screen. The buttons in the <strong>Panes</strong> group (Documents, Codes, Cases, Records, Characteristics, Queries, Saved Memos, Saved Quotes, and Saved Analyses) show and hide each panel. A button stays highlighted while its panel is visible.</p>
       <p>The <strong>Characteristics</strong> panel sits inside the Documents column. If the Documents panel is closed, turning on Characteristics opens it again.</p>
       <ul>
         <li><strong>Dark mode</strong> / <strong>Light mode</strong>: switches between the light and dark themes of the same family, for example Windows and Windows Dark.</li>
@@ -454,7 +482,7 @@
               <td><strong>Documents</strong></td>
               <td>Left column, top</td>
               <td>Visible</td>
-              <td>The project’s documents and folders. This is where you import and organize them.</td>
+              <td>The project’s documents and folders. This is where you import and organize them. The <strong>Reading</strong> button in the header helps you <a href="fontes.html#leitura">keep track of what you have read</a>.</td>
             </tr>
             <tr>
               <td><strong>Characteristics</strong></td>
@@ -467,6 +495,18 @@
               <td>Left column, bottom</td>
               <td>Visible</td>
               <td>The codes in your codebook. This is where you create and apply them.</td>
+            </tr>
+            <tr>
+              <td><strong>Cases</strong></td>
+              <td>Left column, below Codes</td>
+              <td>Appears when the project has cases</td>
+              <td>The people and groups who speak in the material. See <a href="casos.html">Cases and speakers</a>.</td>
+            </tr>
+            <tr>
+              <td><strong>Records</strong></td>
+              <td>Left column, below Cases</td>
+              <td>Appears when the project has record types</td>
+              <td>The record types and the records. See <a href="fichas.html">Records</a>.</td>
             </tr>
             <tr>
               <td><strong>Queries</strong></td>

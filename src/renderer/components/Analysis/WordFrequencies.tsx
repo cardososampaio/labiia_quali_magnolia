@@ -34,7 +34,10 @@ import {
   type AnalysisColumn,
   type QuestionScopeRef
 } from './survey-grouping'
+import { CaseGroupByButton } from '../../labiia/cases/CaseGroupBy' // labiia_quali
+import { totalOfCaseColumns } from '../../labiia/cases/group-choices' // labiia_quali
 import { useLiveAnalysisData } from './use-live-analysis-data'
+import { useMaskedExport } from '../../labiia/redaction/analysis' // labiia_quali
 import { EditableTitleSuffix } from '../EditableTitleSuffix'
 import { renameSavedAnalysis } from '../../utils/rename-saved-analysis'
 import { useThemeSvgColors, SVG_FONT_FAMILY } from '../../utils/use-theme-svg-colors'
@@ -238,8 +241,8 @@ export function WordFrequencies({ data: propData, savedConfig, inTab }: Props) {
   // respondent / tagged series, that series'
   // narrowing.
   const surveyScope = useCallback(
-    (col?: { respondentRef?: SurveyEntityRef; tagScopeGuids?: string[] }): CellScope | undefined => cellScopeOf(docFilter, col),
-    [docFilter]
+    (col?: { respondentRef?: SurveyEntityRef; tagScopeGuids?: string[]; caseScope?: AnalysisColumn['caseScope'] }): CellScope | undefined => cellScopeOf(docFilter, col, data), // labiia_quali
+    [docFilter, data]
   )
 
   // Auto-add a Group-by chip for each survey and notebook in scope.
@@ -248,9 +251,9 @@ export function WordFrequencies({ data: propData, savedConfig, inTab }: Props) {
   const handleTagDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault()
     setTagDropOver(false)
-    const fresh = parseGroupByDrop(e)
+    const fresh = parseGroupByDrop(e, data) // labiia_quali
     if (fresh.length > 0) setGroupBy((p) => mergeGroupBy(p, fresh))
-  }, [])
+  }, [data])
 
   const handleRemoveGroupBy = useCallback((entry: GroupByEntry) => {
     dismissAutoGroup(entry)
@@ -335,6 +338,9 @@ export function WordFrequencies({ data: propData, savedConfig, inTab }: Props) {
     })
   }, [series, data, codeSets, queryRuns, filter])
 
+  // labiia_quali: beside series of cases, the overall count is of their speech.
+  const totalOver = useMemo(() => totalOfCaseColumns(series), [series])
+
   // Every passage coded with any chosen code, or every result of the
   // chosen queries, overlaps merged.
   const allCodedPassages = useMemo(() => {
@@ -352,9 +358,9 @@ export function WordFrequencies({ data: propData, savedConfig, inTab }: Props) {
   const wordFreqs = useMemo(() => {
     const freq = allCodedPassages
       ? countWords(allCodedPassages.passages.map((p) => p.text), filter)
-      : countWords(filteredSourceGuids.flatMap((g) => sourceTexts(data, g)), filter)
+      : countWords((totalOver?.sourceGuids ?? filteredSourceGuids).flatMap((g) => sourceTexts(totalOver ? columnData(totalOver, data) : data, g)), filter) // labiia_quali
     return Array.from(freq.entries()).sort((a, b) => b[1] - a[1])
-  }, [allCodedPassages, data, filteredSourceGuids, filter])
+  }, [allCodedPassages, data, filteredSourceGuids, totalOver, filter])
 
   const displayWords = useMemo(() => wordFreqs.slice(0, wordCount), [wordFreqs, wordCount])
   const maxFreq = useMemo(() => {
@@ -380,6 +386,8 @@ export function WordFrequencies({ data: propData, savedConfig, inTab }: Props) {
     if (!chartRef.current) return
     window.api.exportSvg(chartRef.current.outerHTML, `word-frequencies-${vizMode}.svg`).catch(reportExportFailure)
   }, [vizMode])
+  const exportCsvMasked = useMaskedExport(handleExportCsv) // labiia_quali
+  const exportChartMasked = useMaskedExport(handleExportChart) // labiia_quali
 
   // Search for a word: in a series' documents and passages when given,
   // otherwise across everything the tool counted.
@@ -393,12 +401,12 @@ export function WordFrequencies({ data: propData, savedConfig, inTab }: Props) {
       window.api.sendAnalysisAction('run-word-query', word, s.sourceGuids, surveyScope(), queryCodes([s.codeGuid]))
     } else if (coded) {
       window.api.sendAnalysisAction('run-word-query', word, filteredSourceGuids, surveyScope(), queryCodes([...codeSets.keys()]))
-    } else if (s && s.id !== '__all' && s.id !== '__other') {
+    } else if (s && s.id !== '__all' && (s.id !== '__other' || totalOver)) { // labiia_quali: "Other" beside cases is its own documents
       window.api.sendAnalysisAction('run-word-query', word, s.sourceGuids, surveyScope(s))
     } else {
-      window.api.sendAnalysisAction('run-word-query', word, filteredSourceGuids, surveyScope())
+      window.api.sendAnalysisAction('run-word-query', word, totalOver?.sourceGuids ?? filteredSourceGuids, surveyScope(totalOver))
     }
-  }, [coded, codeSets, includeSubcodes, byQuery, queryRuns, filteredSourceGuids, surveyScope])
+  }, [coded, codeSets, includeSubcodes, byQuery, queryRuns, filteredSourceGuids, surveyScope, totalOver])
 
   // Bar chart — fixed width, bars shrink to fit
   const barW = 600
@@ -616,6 +624,7 @@ export function WordFrequencies({ data: propData, savedConfig, inTab }: Props) {
                 {t('analysis.dragGroupHint')}
                 {/* labiia_quali: choose from a list instead of dragging. */}
                 <ManualSelectButton kinds={['tag', 'category', 'folder', 'respondents-group']} title={t('analysis.groupedBy')} />
+                <CaseGroupByButton data={data} onPick={(entry) => setGroupBy((p) => mergeGroupBy(p, [entry]))} />
               </span>
             </div>
             <div style={{ position: 'relative', zIndex: 1 }}>
@@ -670,8 +679,9 @@ export function WordFrequencies({ data: propData, savedConfig, inTab }: Props) {
               <span style={{ fontSize: 'var(--font-size-lg)', fontWeight: 600, color: 'var(--text-secondary)' }}>
                 {t('analysis.results')} <span style={{ fontSize: 11, fontWeight: 400, color: 'var(--text-muted)' }}>{t('words.wordsCount', { count: wordFreqs.length })}</span>
               </span>
-              <button className="secondary" style={{ fontSize: 10, padding: '3px 8px' }} onClick={handleExportCsv}>{t('analysis.exportCsv')}</button>
+              <button className="secondary" style={{ fontSize: 10, padding: '3px 8px' }} onClick={exportCsvMasked}>{t('analysis.exportCsv')}</button>
             </div>
+            {totalOver && <div style={{ fontSize: 11, color: 'var(--text-muted)', marginBottom: 6 }}>{t('labiia.cases.groupBy.totalHint')}</div>}
             <div style={{ maxHeight: 350, overflowY: 'auto' }}>
               <table {...tableKeys} style={{ borderCollapse: 'collapse', fontSize: 11, width: '100%' }}>
                 <thead>
@@ -710,7 +720,7 @@ export function WordFrequencies({ data: propData, savedConfig, inTab }: Props) {
                     style={{ width: 50, marginInlineStart: 4 }}
                   />
                 </label>
-                <button className="secondary" style={{ fontSize: 10, padding: '3px 8px' }} onClick={handleExportChart}>{t('analysis.exportSvg')}</button>
+                <button className="secondary" style={{ fontSize: 10, padding: '3px 8px' }} onClick={exportChartMasked}>{t('analysis.exportSvg')}</button>
               </div>
             </div>
 

@@ -1,0 +1,13 @@
+.labiia-masking { width: 760px; display: flex; flex-direction: column; gap: 10px; }
+.labiia-masking p { margin: 0; }
+.labiia-masking-note { color: var(--text-secondary); }
+.labiia-masking h3 { font-size: var(--font-size-sm); font-weight: 600; margin: 8px 0 0; }
+.labiia-masking-list { max-height: 30vh; overflow: auto; border: 1px solid var(--border-color); border-radius: var(--radius-sm); }
+.labiia-masking table { width: 100%; border-collapse: collapse; }
+.labiia-masking th { text-align: start; font-weight: 600; color: var(--text-secondary); padding: 4px 8px; position: sticky; top: 0; background: var(--bg-secondary); }
+.labiia-masking td { padding: 2px 8px; border-top: 1px solid var(--border-color); vertical-align: middle; }
+.labiia-masking td input[type='text'] { width: 100%; }
+.labiia-masking td.num { text-align: end; font-variant-numeric: tabular-nums; width: 90px; }
+.labiia-masking-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.labiia-masking-row input[type='text'], .labiia-masking-row select { flex: 1; min-width: 140px; }
+.labiia-masking textarea { width: 100%; min-height: 90px; resize: vertical; }

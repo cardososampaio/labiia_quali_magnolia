@@ -537,3 +537,38 @@ describe('startRun', () => {
     expect(startErrorText(new Error('io-error: C:/x'))).toBe(t('labiia.ai.spec.startFailed'))
   })
 })
+
+describe('AI analysis settings: what will be sent', () => {
+  const field = (label: string) =>
+    [...document.querySelectorAll('.labiia-ai-preview label')].find((l) => l.textContent === label)!.querySelector('input')!
+  const write = (input: HTMLInputElement, value: string) => {
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!
+    act(() => {
+      setter.call(input, value)
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+  }
+
+  beforeEach(() => localStorage.clear())
+
+  it('shows the material and the instructions, finds a word and sends nothing; money only with a typed price', async () => {
+    await render(createElement(AcSpecDialog, { onClose: () => {}, data: projectData(), initial: acInitial }))
+    await click(button(t('labiia.ai.preview.open'))!)
+    const dialog = document.querySelector('.labiia-ai-preview')!
+    expect(dialog.textContent).toContain(SAUDE)
+    expect(dialog.textContent).toContain('Entrevista 1.txt')
+    write(dialog.querySelector<HTMLInputElement>('input[type="search"]')!, 'saude')
+    expect(dialog.querySelector('mark')!.textContent).toBe('saúde')
+    expect(dialog.querySelector('[data-testid="preview-matches"]')!.textContent).toBe(t('labiia.ai.preview.matchOf', { at: '1', total: '1' }))
+    expect(dialog.querySelector('[data-testid="preview-cost"]')).toBeNull()
+    write(field(t('labiia.ai.preview.priceIn')), '2,5')
+    write(field(t('labiia.ai.preview.priceOut')), '10')
+    expect(dialog.querySelector('[data-testid="preview-cost"]')).not.toBeNull()
+    await click(button(t('labiia.ai.preview.instructions'))!)
+    expect(dialog.textContent).toContain('Falas sobre saúde.')
+    expect(ai.runStart).not.toHaveBeenCalled()
+    expect(ai.complete).not.toHaveBeenCalled()
+    await click(button(t('labiia.ai.preview.close'))!)
+    expect(document.querySelector('.labiia-ai-preview')).toBeNull()
+  })
+})

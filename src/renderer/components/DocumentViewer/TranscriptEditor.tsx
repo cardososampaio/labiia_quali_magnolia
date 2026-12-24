@@ -18,15 +18,18 @@ import { useMemoStore } from '../../stores/memo-store'
 import { useQuoteStore } from '../../stores/quote-store'
 import { Icon, faPenLine } from '../Icon'
 import { detectAndConvertTimestamps, migrateInlineTimestamps, formatTimestamp, parseSubtitleTranscript, parseNoScribeHtmlTranscript } from '../../utils/timestamp-parser'
-import { detectSpeakers, type DetectedSpeaker } from '../../utils/transcript-speakers'
-import { SpeakerCodingDialog, type SpeakerAssignment } from './SpeakerCodingDialog'
+import { detectSpeakers } from '../../utils/transcript-speakers'
+import { recogniseTranscriptSpeakers } from '../../labiia/cases/speakers-actions' // labiia_quali: the speakers' dialog of the project's cases
 import type { Code, MemoEditInitData, PlainTextSelection } from '../../models/types'
 import { useNewCodeTriggerStore } from '../../stores/new-code-trigger-store'
 import { exportPdfWithHeader, buildPdfDocument, escHtml } from '../../utils/pdf-export'
+import { askMask } from '../../labiia/redaction/ask' // labiia_quali
+import type { OutputMask } from '../../labiia/redaction/output' // labiia_quali
 import { DocumentToolbarPortal, ExportMenuButton, toolbarButtonStyle, usePdfExportItems } from './DocumentToolbar'
 import { useRememberedScroll } from '../../utils/use-remembered-scroll'
 import { SelectionMenuButton, textSelectionAnchor } from './SelectionMenuButton'
 import { ApplyCodeMenuList } from './ApplyCodeMenuList'
+import { RecordMenuItems } from '../../labiia/records/reader-menu' // labiia_quali
 import { useTranslation } from 'react-i18next'
 import { t, formatDateTime } from '../../i18n'
 import { digitKey } from '../../utils/keys'
@@ -110,26 +113,37 @@ export function TranscriptEditor({
 }: Props) {
   const { t } = useTranslation()
   const transcriptSource = useDocumentStore((s) => s.sources.find((src) => src.guid === sourceGuid))
-  const download = (type: string, extension: string) => {
-    const blob = new Blob([content], { type })
+  // labiia_quali: a transcript leaves with what is marked hidden, when asked to.
+  const outgoing = (mask: OutputMask | null) => ({
+    name: mask ? mask.fileName(sourceName) : sourceName,
+    text: mask ? mask.text({ sourceGuid }, content) : content
+  })
+  const download = async (type: string, extension: string) => {
+    const mask = await askMask(false)
+    if (mask === undefined) return
+    const { name, text } = outgoing(mask)
+    const blob = new Blob([text], { type })
     const url = URL.createObjectURL(blob)
-    const a = document.createElement('a'); a.href = url; a.download = sourceName.replace(/\.[^.]+$/, '') + `-${t('transcript.fileSuffix')}.${extension}`; a.click()
+    const a = document.createElement('a'); a.href = url; a.download = name.replace(/\.[^.]+$/, '') + `-${t('transcript.fileSuffix')}.${extension}`; a.click()
     URL.revokeObjectURL(url)
   }
   // The plain PDF is the transcript's own layout, with its timestamps.
   const pdfExport = usePdfExportItems(transcriptSource, content, {
     plain: () => {
-      const html = buildTranscriptHtml(sourceName, content, lineTimes)
-      void exportPdfWithHeader(html, t('transcript.pdfTitle', { name: sourceName.replace(/\.[^.]+$/, '') }))
+      void askMask(true).then((mask) => { // labiia_quali
+        if (mask === undefined) return
+        const { name, text } = outgoing(mask)
+        const html = buildTranscriptHtml(name, text, lineTimes)
+        void exportPdfWithHeader(html, t('transcript.pdfTitle', { name: name.replace(/\.[^.]+$/, '') }))
+      })
     }
   })
   const exportItems = [
     ...pdfExport.items,
-    { label: t('transcript.exportTxt'), run: () => download('text/plain', 'txt') },
-    { label: t('transcript.exportMarkdown'), run: () => download('text/markdown', 'md') }
+    { label: t('transcript.exportTxt'), run: () => void download('text/plain', 'txt') },
+    { label: t('transcript.exportMarkdown'), run: () => void download('text/markdown', 'md') }
   ]
   const [isTranscribing, setIsTranscribing] = useState(false)
-  const [speakerDialog, setSpeakerDialog] = useState<{ speakers: DetectedSpeaker[]; source: any } | null>(null)
   const updateSourceContent = useDocumentStore((s) => s.updateSourceContent)
   const applyTranscriptEdit = useDocumentStore((s) => s.applyTranscriptEdit)
   const updateLineTimes = useDocumentStore((s) => s.updateLineTimes)
@@ -184,7 +198,6 @@ export function TranscriptEditor({
   const removeSelection = useDocumentStore((s) => s.removeSelection)
   const codes = useCodeStore((s) => s.codes)
   const findCode = useCodeStore((s) => s.findCode)
-  const addCode = useCodeStore((s) => s.addCode)
   const addMemo = useMemoStore((s) => s.addMemo)
   const removeMemo = useMemoStore((s) => s.removeMemo)
   // Shallow-compared so an unchanged list keeps its identity: this editor
@@ -196,21 +209,6 @@ export function TranscriptEditor({
     sourceQuotes.map((q) => ({ guid: q.guid, startCp: q.startPosition, endCp: q.endPosition })),
     [sourceQuotes]
   )
-
-  // Apply the speaker-coding dialog: create any new codes, then code every one
-  // of each assigned speaker's lines with its code.
-  const handleSpeakerApply = useCallback((assignments: SpeakerAssignment[]) => {
-    for (const asn of assignments) {
-      const codeGuid = asn.codeGuid ?? (asn.newCode ? addCode(asn.newCode.name, asn.newCode.color) : null)
-      if (!codeGuid) continue
-      for (const r of asn.ranges) {
-        if (r.endChar <= r.startChar) continue
-        const selGuid = addSelection(sourceGuid, r.startChar, r.endChar, asn.newCode?.name ?? '')
-        addCodingToSelection(sourceGuid, selGuid, codeGuid)
-      }
-    }
-    setSpeakerDialog(null)
-  }, [addCode, addSelection, addCodingToSelection, sourceGuid])
 
   // Coding mode state
   const [pendingSelection, setPendingSelection] = useState<{ startCp: number; endCp: number; selectedText: string } | null>(null)
@@ -433,14 +431,10 @@ export function TranscriptEditor({
                   sourceGuids: [sourceGuid]
                 })
               }
-              // Offer to auto-code each detected speaker's lines.
-              const speakers = detectSpeakers(parsed)
-              if (speakers.length > 0) {
-                const src = useDocumentStore.getState().sources.find((s) => s.guid === sourceGuid)
-                setSpeakerDialog({ speakers, source: src })
-              }
+              recogniseTranscriptSpeakers(sourceGuid, detectSpeakers(parsed)) // labiia_quali: speakers become cases
             } else {
               updateSourceContent(sourceGuid, detectAndConvertTimestamps(result.content))
+              recogniseTranscriptSpeakers(sourceGuid, []) // labiia_quali
             }
           }}
           title={t('transcript.importTitle')}
@@ -511,6 +505,7 @@ export function TranscriptEditor({
           {pendingSelection && <SelectionMenuButton containerRef={codingAreaRef} anchor={textSelectionAnchor} />}
           {content ? (
             <CodedTextView
+              recordSource={sourceGuid} // labiia_quali
               text={content}
               sourceType="text"
               selections={selections}
@@ -569,6 +564,9 @@ export function TranscriptEditor({
               <ApplyCodeMenuList codes={flatCodes} onApply={handleApplyCode} />
             </>
           )}
+          {contextMenu.context.pendingSelection && ( // labiia_quali
+            <RecordMenuItems selection={{ kind: 'text', sourceGuid, ...contextMenu.context.pendingSelection }} onDone={() => { setContextMenu(null); setMenuHighlight(null) }} />
+          )}
           {contextMenu.context.pendingSelection && contextMenu.context.existingCodings.length > 0 && <div className="context-menu-separator" />}
           {contextMenu.context.existingCodings.length > 0 && (
             <>
@@ -622,16 +620,6 @@ export function TranscriptEditor({
             </>
           )}
         </div>
-      )}
-
-      {speakerDialog && (
-        <SpeakerCodingDialog
-          open
-          speakers={speakerDialog.speakers}
-          source={speakerDialog.source}
-          onApply={handleSpeakerApply}
-          onClose={() => setSpeakerDialog(null)}
-        />
       )}
     </div>
   )

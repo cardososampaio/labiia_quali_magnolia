@@ -144,15 +144,25 @@
         </details>
 
         <details>
-          <summary>Encontré un error de tipeo en un texto importado y no puedo corregirlo en el programa.</summary>
-          <p><strong>Causa.</strong> Los textos importados (TXT, Markdown, PDF, Word y encuestas) no se pueden editar dentro del programa. Solo se pueden editar las notas y las transcripciones de audio y video.</p>
-          <p><strong>Solución.</strong> Corrige el archivo original, guárdalo e impórtalo de nuevo. Si el documento ya tenía codificaciones, comprueba después si siguen en el lugar correcto.</p>
+          <summary>Encontré un error de tipeo en un texto importado. ¿Cómo lo corrijo?</summary>
+          <p><strong>Solución.</strong> En documentos de texto y Markdown, usa <a href="fontes.html#editar-texto">Editar texto</a>. Los PDF, los archivos de Word convertidos, las encuestas y las transcripciones no tienen esa opción: corrige el archivo original e impórtalo de nuevo o, en la transcripción, corrige en su propia pantalla.</p>
+        </details>
+
+        <details>
+          <summary>No puedo seleccionar ni buscar el texto de un PDF.</summary>
+          <p><strong>Causa.</strong> El PDF es una imagen, en general hecha con un escáner.</p>
+          <p><strong>Solución.</strong> Usa <a href="fontes.html#reconhecer-texto">Reconocer texto…</a>, que crea un documento de texto para que lo revises.</p>
         </details>
 
         <details>
           <summary>Quiero que el programa transcriba mi audio automáticamente.</summary>
           <p><strong>Causa.</strong> labiia_quali no tiene reconocimiento automático de voz. La transcripción la haces tú.</p>
           <p><strong>Solución.</strong> Abre el audio o el video, elige el <strong>Modo de transcripción</strong> y escribe. Cada línea nueva recibe automáticamente el momento en que está el reproductor. Si ya tienes una transcripción hecha en otro programa, usa el botón <strong>Importar</strong> dentro del modo de transcripción. Acepta archivos <code>.txt</code>, <code>.md</code>, <code>.srt</code>, <code>.vtt</code> y <code>.html</code> (formato de noScribe).</p>
+        </details>
+        <details>
+          <summary>Importé una entrevista y el programa no reconoció a los hablantes.</summary>
+          <p><strong>Causa.</strong> El programa lee nombres al comienzo de la línea, seguidos de dos puntos, como «Ana:» o «[00:01:23] Ana:». No se reconocen la raya, la hora sin dos puntos ni un texto en el que no haya al menos dos personas con más de una intervención.</p>
+          <p><strong>Solución.</strong> Ajusta el archivo original e impórtalo de nuevo, o abre el panel en <strong>Ver &gt; Casos</strong>, crea los casos y marca las intervenciones a mano. Si el documento es de una sola persona, usa <strong>Este documento entero es de…</strong>. Consulta <a href="casos.html#formatos">los formatos que se reconocen</a>.</p>
         </details>
       </div>
 
@@ -194,7 +204,7 @@
         <details>
           <summary>Combiné dos códigos y quiero volver atrás.</summary>
           <p><strong>Solución.</strong> Presiona <kbd>Ctrl</kbd> + <kbd>Z</kbd>. Los dos códigos vuelven, con los fragmentos y los subcódigos que tenían. Si ya hiciste otros cambios, esos se deshacen antes, uno por uno.</p>
-          <p>Al combinar, el programa pregunta qué hacer con los subcódigos del código que sale. Un fragmento que tenía los dos códigos conserva una sola vez el código que queda. La descripción del código que sale no pasa al otro, pero sigue en el <a href="codificacao.html#historico-dos-codigos">Historial de códigos</a>.</p>
+          <p>Al combinar, el programa pregunta qué hacer con los subcódigos del código que sale. Un fragmento que tenía los dos códigos conserva una sola vez el código que queda. La descripción del código que sale no pasa al otro, pero sigue en el <a href="codificacao.html#historico-dos-codigos">historial de códigos</a>.</p>
         </details>
 
         <details>
@@ -275,6 +285,11 @@
           <p><strong>Causa.</strong> Con esa combinación de clases, frecuencia mínima y corpus, el programa no puede dividir los segmentos de forma estable.</p>
           <p><strong>Solución.</strong> Reduce el número de clases o la frecuencia mínima, o agrega documentos.</p>
         </details>
+        <details>
+          <summary>El análisis léxico avisa que un documento sin hablantes identificados quedó fuera.</summary>
+          <p><strong>Causa.</strong> La opción <strong>Solo intervenciones de participantes</strong> está marcada, y ningún fragmento de ese documento es de un caso.</p>
+          <p><strong>Solución.</strong> Reconoce a sus hablantes (clic derecho, <strong>Reconocer hablantes…</strong>), indica de quién es con <strong>Este documento entero es de…</strong>, o quita la marca de la opción. Si el aviso habla de documentos sin intervenciones de participantes, revisa el rol de los casos en el panel <strong>Casos</strong>.</p>
+        </details>
       </div>
 
       <h2>Proyectos y archivos</h2>
@@ -326,7 +341,7 @@
         <details>
           <summary>Abrí un proyecto en MAXQDA o en ATLAS.ti y faltaban atributos, carpetas o consultas.</summary>
           <p><strong>Causa.</strong> Los atributos y sus valores, las carpetas, las consultas y los análisis guardados están en archivos propios de labiia_quali. Los otros programas no leen esos archivos.</p>
-          <p><strong>Solución.</strong> Usa labiia_quali para continuar el trabajo. Para llevar tablas a otro lugar, expórtalas en CSV; para llevar informes, expórtalos en PDF.</p>
+          <p><strong>Solución.</strong> Usa labiia_quali para continuar el trabajo. Para llevar tablas a otro lugar, exporta los resultados de consulta a Excel, Word o CSV, o los análisis a CSV. Para llevar informes, expórtalos en PDF.</p>
         </details>
 
         <details>
@@ -344,5 +359,16 @@
           <summary>Desinstalé labiia_quali y ahora temo haber perdido mis proyectos.</summary>
           <p><strong>Causa.</strong> No perdiste nada. Los proyectos son archivos <code>.qdpx</code> que guardaste en alguna carpeta. Al desinstalar el programa no se borran sus datos.</p>
           <p><strong>Solución.</strong> No tienes que hacer nada especial. Basta con abrir el archivo <code>.qdpx</code> cuando vuelvas a instalar el programa.</p>
+        </details>
+
+        <details>
+          <summary>Exporté un archivo y apareció un nombre que quería ocultar.</summary>
+          <p><strong>Causa.</strong> En varias salidas, como las tablas, la casilla de enmascarar viene desmarcada; además, solo se reconoce lo que está en la lista, y el archivo <code>.qdpx</code> nunca se enmascara.</p>
+          <p><strong>Solución.</strong> Revisa la casilla antes de exportar, agrega a la lista las otras formas del nombre y exporta de nuevo. Consulta <a href="protecao.html#o-que-sai">Qué sale enmascarado</a>. Si el archivo ya se envió, pide que lo borren.</p>
+        </details>
+
+        <details>
+          <summary>Cambié muchas cosas y quiero volver a como estaba.</summary>
+          <p><strong>Solución.</strong> Primero, <kbd>Ctrl</kbd> + <kbd>Z</kbd>. Si no alcanza, abre <strong>Iniciar &gt; Puntos de restauración</strong> y restaura el punto anterior al cambio. Consulta <a href="equipe.html#pontos-de-restauracao">Puntos de restauración</a>.</p>
         </details>
       </div>

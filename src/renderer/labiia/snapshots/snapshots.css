@@ -1,0 +1,6 @@
+/* Restore points (RestorePointsView.tsx); the table is the history's. */
+.labiia-snapshots { display: flex; flex-direction: column; min-height: 0; flex: 1; gap: 8px; }
+.labiia-snapshots p { margin: 0; }
+.labiia-snapshots code { word-break: break-all; }
+.labiia-snapshots .labiia-history-filters { margin: 0; }
+.labiia-snapshots input[type='text'] { flex: 1; min-width: 200px; }

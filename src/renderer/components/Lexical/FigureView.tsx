@@ -20,6 +20,7 @@ import { buildHeatmap } from './heatmap-figure'
 import { buildStrategic } from './strategic-figure'
 import { buildChdDendrogram } from './chd-dendrogram-figure'
 import { buildTimeline } from './timeline-figure'
+import { useResultSave } from '../../labiia/redaction/result-save' // labiia_quali
 
 const FONT = 'LexDejaVu'
 // matplotlib's default subplot box (figure fractions) and savefig pad.
@@ -243,15 +244,16 @@ function utf8Base64(text: string): string {
 
 export function FigureView({ figure, baseName }: { figure: LexicalFigure; baseName: string }) {
   const [ready, setReady] = useState(false)
+  const saveFile = useResultSave() // labiia_quali
   useEffect(() => { void loadFonts().then(() => setReady(true)) }, [])
   const built = useMemo(() => (ready ? build(figure) : null), [ready, figure])
   if (!built) return <div className="lex-muted">{t('labiia.lexical.drawing')}</div>
 
   const exportPng = async (): Promise<void> => {
-    await window.api.lexical.saveFile({ name: `${baseName}.png`, mime: 'image/png', data: await toPngBase64(built) })
+    await saveFile({ name: `${baseName}.png`, mime: 'image/png', data: await toPngBase64(built) })
   }
   const exportSvg = async (): Promise<void> => {
-    await window.api.lexical.saveFile({ name: `${baseName}.svg`, mime: 'image/svg+xml', data: utf8Base64(await standaloneSvg(built)) })
+    await saveFile({ name: `${baseName}.svg`, mime: 'image/svg+xml', data: utf8Base64(await standaloneSvg(built)) })
   }
 
   return (

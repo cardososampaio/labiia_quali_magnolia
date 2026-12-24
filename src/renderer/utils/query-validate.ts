@@ -6,11 +6,18 @@
 import type { CodeCondition } from '../models/types'
 import { t } from '../i18n'
 import { isAllTextCondition } from './query-engine'
+import { specOfCondition } from '../labiia/text-match' // labiia_quali
+import { patternProblem } from '../labiia/text-match/describe' // labiia_quali
 
 /** Validate a condition tree; returns an error message or null */
 export function validateCondition(cond: CodeCondition, nested = false): string | null {
   if (cond.type === 'sameSentence' && nested) {
     return t('queryValidate.sameSentence')
+  }
+  // labiia_quali: an expression that can't be used, or a word whose forms are still being looked up.
+  if (cond.type === 'text') {
+    if (cond.mode === 'lemma' && !cond.forms && /^\S+$/.test(cond.searchText.trim())) return t('labiia.search.forms.loading')
+    return patternProblem(specOfCondition(cond))
   }
   if (cond.type === 'and' || cond.type === 'xor') {
     if (cond.conditions.every((c) => isAllTextCondition(c))) {

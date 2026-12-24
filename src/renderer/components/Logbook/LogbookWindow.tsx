@@ -8,6 +8,7 @@ import type { LogbookEntry, LogbookInitData } from '../../models/types'
 import { noteWindowProject, sendLogbookUpdate } from '../to-main-window'
 import { generateGuid } from '../../utils/guid'
 import { exportPdfWithHeader, buildPdfDocument, escHtml } from '../../utils/pdf-export'
+import { askMask } from '../../labiia/redaction/ask' // labiia_quali
 import { useTranslation } from 'react-i18next'
 import { keyActivate } from '../../utils/key-activate'
 
@@ -239,7 +240,8 @@ export function LogbookWindow() {
       extraCss
     })
 
-    await exportPdfWithHeader(html, t('logbook.title'))
+    const mask = await askMask(true) // labiia_quali
+    if (mask !== undefined) await exportPdfWithHeader(mask ? mask.markup(html) : html, t('logbook.title'))
   }, [entries, t])
 
   const selectedEntry = selectedGuid ? entries.find((e) => e.guid === selectedGuid) ?? null : null

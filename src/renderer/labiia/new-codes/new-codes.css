@@ -1,0 +1,7 @@
+/* "New codes per document" (NewCodesTab.tsx); the frame is the grouping's. */
+.labiia-newcodes-chart { overflow-x: auto; max-width: 100%; }
+.labiia-newcodes-chart svg { display: block; }
+.labiia-newcodes-chart rect[data-row] { cursor: pointer; }
+.labiia-newcodes-chart rect[data-row]:hover { fill: color-mix(in srgb, var(--accent) 12%, transparent); }
+.labiia-newcodes-table { height: 360px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); overflow: hidden; }
+.labiia-newcodes-notice { font-size: var(--font-size-sm); color: var(--text-secondary); margin: 0 0 8px; }

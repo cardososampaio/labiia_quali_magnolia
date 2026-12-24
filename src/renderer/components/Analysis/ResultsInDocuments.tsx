@@ -1,11 +1,13 @@
 import { useState, useMemo, useCallback } from 'react'
 import type { AnalysisInitData, Query, QueryResult, SurveyEntityRef, SurveyCellScopeArgs } from '../../models/types'
 import { Icon, faFileSearchCorner, faXmark } from '../Icon'
-import { runQueryLive } from '../../stores/query-store'
+import { liveResolveFilter, runQueryOrTell } from '../../stores/query-store' // labiia_quali
 import { truncate, toCsv, pctOfTotal, csvPctOfTotal, binarizeGrid, resultsInColumn, resultRowTotal } from './analysis-helpers'
 import { generateGuid } from '../../utils/guid'
 import {
+  type GroupByEntry,
   parseGroupByDrop,
+  isGroupByDrag,
   mergeGroupBy,
   groupByKey,
   GroupByChips,
@@ -13,8 +15,12 @@ import {
 } from './group-by'
 import {
   buildSurveyAwareColumns,
-  type QuestionScopeRef
+  type QuestionScopeRef,
+  type AnalysisColumn
 } from './survey-grouping'
+import { CaseGroupByButton } from '../../labiia/cases/CaseGroupBy' // labiia_quali
+import { columnForQuery, totalOfCaseColumns } from '../../labiia/cases/group-choices' // labiia_quali
+import type { CaseScope } from '../../labiia/cases/scope' // labiia_quali
 import { useLiveAnalysisData } from './use-live-analysis-data'
 import { SankeyView } from './SankeyView'
 import { QueriesMap } from '../Geo/QueriesMap'
@@ -33,22 +39,6 @@ import { gridCell, useGridKeyboard } from '../../utils/use-grid-keyboard'
 import { keyActivate, dropZone } from '../../utils/key-activate'
 import { ZERO_CELL } from './zero-cell'
 import { reportExportFailure } from '../../utils/report-export-failure'
-
-/** Each "Group by" entry is one of:
- *   - a single tag → one row in the grid;
- *   - a category → one row per child tag, with a spanning category
- *     header and a subtotal row at the bottom of the band;
- *   - a folder → one row per descendant document, with a spanning
- *     folder header and a subtotal row.
- *  Sub-folders are flattened into the same band; if the user wants a
- *  per-sub-folder breakdown, they can drop those sub-folders separately. */
-type GroupByEntry =
-  | { kind: 'tag'; tagGuid: string }
-  | { kind: 'category'; categoryGuid: string }
-  | { kind: 'folder'; folderGuid: string }
-  // Per survey: present shows the survey as one total, absent as a
-  // band of its respondents (see buildSurveyAwareColumns).
-  | { kind: 'respondents'; surveyGuid?: string; name?: string }
 
 interface Props {
   data: AnalysisInitData
@@ -94,7 +84,7 @@ export function runResultsQueries(
   queryGuids: string[],
   queries: Map<string, { query?: Query }>,
   questionScope: SurveyEntityRef[]
-): { queryResults: Map<string, QueryResult[]>; missingDocCount: number } {
+): { queryResults: Map<string, QueryResult[]>; queryScopes: Map<string, CaseScope>; missingDocCount: number } {
   const scoped = new Map<string, Set<string>>()
   for (const q of questionScope) {
     if (!scoped.has(q.sourceGuid)) scoped.set(q.sourceGuid, new Set())
@@ -105,15 +95,18 @@ export function runResultsQueries(
     return !questions || questions.has(r.surveyCell!.questionId)
   }
   const queryResults = new Map<string, QueryResult[]>()
+  const queryScopes = new Map<string, CaseScope>() // labiia_quali: of queries that read only some cases
   let missingDocCount = 0
   for (const qGuid of queryGuids) {
     const query = queries.get(qGuid)?.query
     if (!query) continue
-    const { results, missingDocuments } = runQueryLive(query)
+    const { results, missingDocuments } = runQueryOrTell(query) // labiia_quali
     queryResults.set(qGuid, scoped.size > 0 ? results.filter(inScope) : results)
+    const caseScope = liveResolveFilter(query.documentFilter).documentFilter.caseScope // labiia_quali
+    if (caseScope) queryScopes.set(qGuid, caseScope)
     missingDocCount += missingDocuments.length
   }
-  return { queryResults, missingDocCount }
+  return { queryResults, queryScopes, missingDocCount }
 }
 
 export function ResultsInDocuments({ data: propData, savedConfig, inTab }: Props) {
@@ -190,7 +183,7 @@ export function ResultsInDocuments({ data: propData, savedConfig, inTab }: Props
 
   // Run each query exactly as the Query Results pane does. `data` is a
   // dependency so results refresh when the project changes.
-  const { queryResults, missingDocCount } = useMemo(
+  const { queryResults, queryScopes, missingDocCount } = useMemo(
     () => runResultsQueries(queryGuids, queryMap, questionScope),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [queryGuids, queryMap, questionScope, data]
@@ -205,12 +198,6 @@ export function ResultsInDocuments({ data: propData, savedConfig, inTab }: Props
     return Array.from(guids)
   }, [queryResults])
 
-  // Distinct documents with at least one result in any query — shown in
-  // the Total row. Counts documents, not rows: grouping by tags can list a
-  // document under several rows, and survey respondents share one source.
-  const resultDocCount = resultSourceGuids.length
-  const resultDocLabel = t('resultsInDocs.docCount', { count: resultDocCount })
-
   // Column build via the shared, survey-aware builder. Candidate sources
   // are the documents that appear in any query's results; surveys among
   // them expand into per-respondent bands when "Respondents" is active.
@@ -222,6 +209,24 @@ export function ResultsInDocuments({ data: propData, savedConfig, inTab }: Props
   // Auto-add a Group-by chip for each survey and notebook in scope.
   const dismissAutoGroup = useAutoGroupBy(resultSourceGuids, data, savedConfig, setGroupBy)
 
+  // labiia_quali: beside columns of cases, totals are of what they count.
+  const totalOver = useMemo(() => totalOfCaseColumns(columns), [columns])
+
+  // Distinct documents with at least one result in any query — shown in
+  // the Total row. Counts documents, not rows: grouping by tags can list a
+  // document under several rows, and survey respondents share one source.
+  const resultDocCount = useMemo(() => {
+    if (!totalOver) return resultSourceGuids.length
+    const found = new Set<string>()
+    for (const [qGuid, results] of queryResults) {
+      for (const col of columns) {
+        for (const r of resultsInColumn(results, columnForQuery(col, queryScopes.get(qGuid)), data)) found.add(r.sourceGuid)
+      }
+    }
+    return found.size
+  }, [totalOver, resultSourceGuids, queryResults, queryScopes, columns, data])
+  const resultDocLabel = t('resultsInDocs.docCount', { count: resultDocCount })
+
   // Grid: queryGuids.length rows × columns.length cols. A respondent
   // column counts only the results from that respondent's cells (query
   // results carry surveyCell.respondentId); other columns match by
@@ -230,16 +235,16 @@ export function ResultsInDocuments({ data: propData, savedConfig, inTab }: Props
     return queryGuids.map((qGuid) => {
       const results = queryResults.get(qGuid) || []
       // A tag column holds only the survey cells the tag covers.
-      return columns.map((col) => resultsInColumn(results, col, data).length)
+      return columns.map((col) => resultsInColumn(results, columnForQuery(col, queryScopes.get(qGuid)), data).length)
     })
-  }, [queryGuids, queryResults, columns, data])
+  }, [queryGuids, queryResults, queryScopes, columns, data])
 
   // Row totals count each result once: not the subtotal columns (which
   // repeat their parts), and not twice for a document in two of the
   // groups shown.
   const rowTotals = useMemo(
-    () => queryGuids.map((qGuid) => resultRowTotal(queryResults.get(qGuid) || [], columns, data)),
-    [queryGuids, queryResults, columns, data]
+    () => queryGuids.map((qGuid) => resultRowTotal(queryResults.get(qGuid) || [], columns.map((col) => columnForQuery(col, queryScopes.get(qGuid))), data)),
+    [queryGuids, queryResults, queryScopes, columns, data]
   )
   const colTotals = useMemo(() => {
     if (grid.length === 0) return columns.map(() => 0)
@@ -317,12 +322,13 @@ export function ResultsInDocuments({ data: propData, savedConfig, inTab }: Props
   // older analysis chose plus, for a respondent / tagged item column, that
   // column's narrowing. Items are the table's columns here (the layout
   // is transposed), so `col` is an item column.
-  const surveyScope = useCallback((col?: { respondentRef?: SurveyEntityRef; tagScopeGuids?: string[] }): SurveyCellScopeArgs | undefined => {
+  const surveyScope = useCallback((col?: { respondentRef?: SurveyEntityRef; tagScopeGuids?: string[]; caseScope?: AnalysisColumn['caseScope'] }): SurveyCellScopeArgs | undefined => {
     const s: SurveyCellScopeArgs = {}
     if (questionScope.length > 0) s.questionScope = questionScope.map((q) => ({ sourceGuid: q.sourceGuid, id: q.id }))
     if (col?.respondentRef) s.respondentScope = [col.respondentRef]
     if (col?.tagScopeGuids?.length) s.tagGuids = col.tagScopeGuids
-    return s.questionScope || s.respondentScope || s.tagGuids ? s : undefined
+    if (col?.caseScope) s.caseScope = col.caseScope // labiia_quali
+    return s.questionScope || s.respondentScope || s.tagGuids || s.caseScope ? s : undefined
   }, [questionScope])
 
   const handleCellClick = useCallback((rowIdx: number, colIdx: number) => {
@@ -438,14 +444,19 @@ export function ResultsInDocuments({ data: propData, savedConfig, inTab }: Props
     window.api.exportCsv(toCsv(rows), 'results-in-documents.csv').catch(reportExportFailure)
   }, [queryGuids, hasGroupedHeader, t, resultDocLabel, showRowTotals, showGrandTotal, queryMap, columns, rowLayout, showColTotals, showGrid])
 
+  // labiia_quali: a case's row says it holds only what the case says.
+  const itemLabel = (col: AnalysisColumn, max: number) => col.caseScope && !col.isSubtotal
+    ? <span title={t('labiia.cases.groupBy.columnHint', { name: col.label })}>{truncate(col.label, max)}</span>
+    : truncate(col.label, max)
+
   const handleTagDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault()
     setTagDropOver(false)
     // Shared parser + merge so all tools handle tag/category/folder/
     // respondents drops identically.
-    const fresh = parseGroupByDrop(e)
+    const fresh = parseGroupByDrop(e, data) // labiia_quali
     if (fresh.length > 0) setGroupBy((p) => mergeGroupBy(p, fresh))
-  }, [])
+  }, [data])
 
   const handleRemoveGroupBy = useCallback((entry: GroupByEntry) => {
     dismissAutoGroup(entry)
@@ -548,12 +559,7 @@ export function ResultsInDocuments({ data: propData, savedConfig, inTab }: Props
           className="analysis-section"
           style={{ marginBottom: 14, position: 'relative' }}
           onDragOver={(e) => {
-            const types = e.dataTransfer.types
-            if (
-              types.includes('application/x-magnolia-tag') ||
-              types.includes('application/x-magnolia-category') ||
-              types.includes('application/x-magnolia-folder')
-            ) {
+            if (isGroupByDrag(e)) { // labiia_quali: the same payloads as the other tools
               e.preventDefault()
               e.dataTransfer.dropEffect = 'copy'
               setTagDropOver(true)
@@ -569,6 +575,7 @@ export function ResultsInDocuments({ data: propData, savedConfig, inTab }: Props
               {t('analysis.dragGroupHint')}
               {/* labiia_quali: choose from a list instead of dragging. */}
               <ManualSelectButton kinds={['tag', 'category', 'folder', 'respondents-group']} title={t('analysis.groupedBy')} />
+              <CaseGroupByButton data={data} onPick={(entry) => setGroupBy((p) => mergeGroupBy(p, [entry]))} />
             </span>
           </div>
           {tagDropOver && (
@@ -766,7 +773,7 @@ export function ResultsInDocuments({ data: propData, savedConfig, inTab }: Props
                                   color: col.isSubtotal ? 'var(--text-secondary)' : undefined
                                 }}
                               >
-                                {truncate(col.label, 36)}
+                                {itemLabel(col, 36)}
                               </td>
                             ) : (
                               <>
@@ -797,7 +804,7 @@ export function ResultsInDocuments({ data: propData, savedConfig, inTab }: Props
                                   whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
                                   maxWidth: 140
                                 }}>
-                                  {truncate(col.label, 22)}
+                                  {itemLabel(col, 22)}
                                 </td>
                               </>
                             )
@@ -812,7 +819,7 @@ export function ResultsInDocuments({ data: propData, savedConfig, inTab }: Props
                               whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
                               maxWidth: 140
                             }}>
-                              {truncate(col.label, 22)}
+                              {itemLabel(col, 22)}
                             </td>
                           )
                         ) : (
@@ -823,7 +830,7 @@ export function ResultsInDocuments({ data: propData, savedConfig, inTab }: Props
                             whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
                             maxWidth: 200
                           }}>
-                            {truncate(col.label, 28)}
+                            {itemLabel(col, 28)}
                           </td>
                         )}
                         {/* One cell per query column */}
@@ -896,6 +903,7 @@ export function ResultsInDocuments({ data: propData, savedConfig, inTab }: Props
                   <tr>
                     <td
                       colSpan={hasGroupedHeader ? 2 : 1}
+                      title={totalOver ? t('labiia.cases.groupBy.totalHint') : undefined}
                       style={{ padding: '4px 6px', borderTop: '2px solid var(--border-color)', fontWeight: 700 }}
                     >
                       {t('analysis.total')}

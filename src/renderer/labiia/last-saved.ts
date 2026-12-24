@@ -49,6 +49,11 @@ function startFrom(at: Date | null): void {
   tell()
 }
 
+/** Whether closing now would ask about changes. */
+export function changedSinceSave(): boolean {
+  return changed
+}
+
 /** A project was opened or created: closing without saving returns to this. */
 export function projectOpenedAsSaved(): void {
   startFrom(null)

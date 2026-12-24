@@ -1,0 +1,205 @@
+<!-- pagina: Cases and speakers -->
+      <h1>Cases and speakers</h1>
+      <p class="lead">In a focus group or an interview, more than one person speaks in the same document. Cases keep track of who said what, so you can analyze what each person, or each group of people, says.</p>
+
+      <h2>What a case is</h2>
+      <p>A <strong>case</strong> is a person or a group who speaks in the material. It brings together what they said, in one or more documents, and their characteristics, such as gender, age, or degree program.</p>
+      <p>A case is not a code. A code says <em>what</em> is being talked about; a case says <em>who</em> said it. Cases don’t appear in the Codes panel or in code counts: they have their own panel, <strong>Cases</strong>.</p>
+      <p>Each case has a role, <strong>Participant</strong> or <strong>Moderator</strong>. That way you can leave the questions of whoever runs the session out of an analysis.</p>
+
+      <h2 id="reconhecer">Recognizing speakers</h2>
+      <p>The program reads the names that are already in the text of the conversation. It can do this at four moments:</p>
+      <ul>
+        <li><strong>When you import a document</strong> that is a conversation, the <strong>Who speaks in this text</strong> window opens by itself.</li>
+        <li><strong>When you import several documents</strong>, a notice in the corner says in how many of them speakers were recognized. Click <strong>See speakers</strong> to go through them one by one, or <strong>Not now</strong>.</li>
+        <li><strong>From the document’s menu:</strong> in the Documents panel, right-click and choose <strong>Recognise speakers…</strong>. It works with several documents selected.</li>
+        <li><strong>When you import a transcript</strong> into an audio or video file, the same window opens.</li>
+      </ul>
+
+      <h3 id="formatos">Which formats are recognized</h3>
+      <p>The name comes at the start of the line, followed by a colon. The time is optional.</p>
+      <div class="tabela">
+        <table>
+          <caption>Ways of writing the speaker’s name</caption>
+          <thead>
+            <tr>
+              <th scope="col">How it looks in the text</th>
+              <th scope="col">What it is</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>Ana: Good morning.</code></td><td>Name and colon.</td></tr>
+            <tr><td><code>[00:01:23] Ana: Good morning.</code></td><td>Time in square brackets before the name.</td></tr>
+            <tr><td><code>00:01:23 Ana: Good morning.</code></td><td>Time before the name, without brackets.</td></tr>
+            <tr><td><code>Ana (00:01:23): Good morning.</code></td><td>Time after the name.</td></tr>
+            <tr><td><code>Ana:</code> alone on its line</td><td>The speech is on the lines below.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Bold or italics on the name make no difference. In a noScribe or WebVTT transcript, the speaker names in the file are the ones used.</p>
+      <ul>
+        <li>A <strong>speech turn runs until the next name</strong>, even across several paragraphs.</li>
+        <li>The <strong>name and the time are left out of the turn</strong>: they are not part of what the case said.</li>
+        <li>The text has to look like a conversation: at least two people, each speaking more than once, throughout the document. Someone who speaks only once is also included, as long as the name is written like the others.</li>
+      </ul>
+
+      <div class="cuidado">
+        <strong>What isn’t recognized</strong>
+        <ul>
+          <li>A name followed by a dash or hyphen, such as <code>Ana - Good morning.</code></li>
+          <li>A name followed by a time with no colon, such as <code>Ana 00:01:23</code>.</li>
+          <li>Form fields, such as <code>Date:</code>, <code>Name:</code>, or <code>Notes:</code>.</li>
+          <li>A short dialogue inside a long text.</li>
+        </ul>
+        <p>Spreadsheets and images are not scanned for speakers. If your text is laid out some other way, adjust the file before importing it, or <a href="#a-mao">mark the speech by hand</a>.</p>
+      </div>
+
+      <h3 id="janela">The Who speaks in this text window</h3>
+      <ol class="passos">
+        <li>
+          <strong>Check the names and roles</strong>
+          <p>There is one row for each speaker, with the number of speech turns. The <strong>Role</strong> is guessed from the name (for example, <em>Moderator</em> or <em>Interviewer</em>); correct it if needed.</p>
+        </li>
+        <li>
+          <strong>Say whose speech it is</strong>
+          <p>Under <strong>Whose speech it is</strong>, choose <strong>New case</strong> (you can change the name), an existing case, or <strong>Ignore</strong>. Two speakers with the same case name go into one case.</p>
+        </li>
+        <li>
+          <strong>Listen, for audio or video</strong>
+          <p>When the transcript tells the speakers apart and the media file is in the project, the play button next to each one plays a sample of their voice. It helps when the names are generic, such as <em>S00</em>.</p>
+        </li>
+        <li>
+          <strong>Confirm</strong>
+          <p>The button says what will happen, for example <em>Create 5 cases and mark 24 speech turns</em>. When you are going through several documents, <strong>Skip</strong> moves to the next one without marking anything.</p>
+        </li>
+      </ol>
+      <figure class="tela">
+        <img src="imagens/casos-falantes.png" alt="The Who speaks in this text window, with one row for each speaker of the focus group, showing role and case." loading="lazy">
+        <figcaption>The <strong>Who speaks in this text</strong> window after importing a focus group.</figcaption>
+      </figure>
+      <p>One <kbd>Ctrl</kbd> + <kbd>Z</kbd> undoes everything the window did. If something went wrong, you can also recognize the speakers again: in each turn, the case you pick now replaces the previous one.</p>
+
+      <h2 id="mesma-pessoa">The same person in several documents</h2>
+      <p>When a name in the text matches an existing case, the program suggests that case. Capitals and accents don’t matter: <em>ANA</em> is recognized as <em>Ana</em>. If the person appears under a different name in one document (for example, <em>P1</em>), pick their case in the window.</p>
+      <p>To have the program remember that other name, right-click the case and choose <strong>Other recognised names…</strong>. If you ended up with two cases for the same person, <a href="#fundir">merge them</a>.</p>
+
+      <h2 id="documento-inteiro">A whole document from one person</h2>
+      <p>An individual interview, a diary, or a letter comes from a single person. Instead of marking it turn by turn:</p>
+      <ol class="passos">
+        <li>
+          <strong>Right-click the document</strong>
+          <p>In the Documents panel, choose <strong>This whole document belongs to…</strong>. With several selected, the option is <strong>These N whole documents belong to…</strong>.</p>
+        </li>
+        <li>
+          <strong>Choose the case</strong>
+          <p>An existing case, <strong>New case…</strong>, or <strong>No case</strong> (to undo the choice). Click <strong>Apply</strong>.</p>
+        </li>
+      </ol>
+      <p>Anything already marked as another case’s speech (the moderator’s, for example) stays theirs. You can also start from the case: <strong>Whole documents of this case…</strong>, in the right-click menu of the Cases panel.</p>
+
+      <h2 id="painel">The Cases panel</h2>
+      <p>The panel appears by itself, below the Codes panel, when the project gets its first case. To close or reopen it, use the <strong>Cases</strong> button on the <strong>View</strong> tab. To create a case without recognizing speakers, click <strong>New case</strong> at the top of the panel.</p>
+      <p>Each row shows the name, the role, and a summary of the characteristics. The <strong>Pass.</strong> column counts the passages marked as speech, and the <strong>Docs</strong> column, the documents the case speaks in. At the top are the name search, the <strong>New case</strong> button, the role filter, and the sort order (<strong>By name</strong>, <strong>By passages</strong>, or <strong>By documents</strong>).</p>
+      <figure class="tela">
+        <img src="imagens/casos-painel.png" alt="An open focus group, with each speaker’s name beside the text and the Cases panel on the left." loading="lazy">
+        <figcaption>The focus group with speaker names beside the text and the <strong>Cases</strong> panel.</figcaption>
+      </figure>
+
+      <div class="tabela">
+        <table>
+          <caption>What you can do with a case</caption>
+          <thead>
+            <tr>
+              <th scope="col">Action</th>
+              <th scope="col">What happens</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>View speech</strong> (or double-click)</td><td>Shows the case’s passages in the Queries panel. If the case has whole documents, or no speech yet, a window says so and takes you to the documents.</td></tr>
+            <tr><td><strong>Mark speech</strong></td><td>Gives the passage selected in the document to the case.</td></tr>
+            <tr><td><strong>Rename</strong> and <strong>Colour…</strong></td><td>Change the case’s name and color.</td></tr>
+            <tr><td><strong>Mark as participant</strong> or <strong>as moderator</strong></td><td>Changes the role. Works on several selected cases.</td></tr>
+            <tr><td><strong>Merge</strong></td><td>Joins two or more cases into one.</td></tr>
+            <tr><td><strong>Delete</strong></td><td>Removes the case. The text and the codes stay.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The other actions are under the <strong>More…</strong> button and in the right-click menu.</p>
+
+      <h3 id="a-mao">Marking speech by hand</h3>
+      <p>Select the passage in the document, then choose the case in the Cases panel and click <strong>Mark speech</strong>. You can also drag the case onto the selected passage. Use this for texts the program didn’t recognize, and to fix a turn.</p>
+
+      <h3 id="fundir">Merging and deleting</h3>
+      <p>To merge, select the cases (<kbd>Ctrl</kbd> + click) and click <strong>Merge</strong>, or drag one case onto another. The program asks <strong>Which name stays?</strong>. Passages, documents, and characteristics move to the case you choose, and the other names are still recognized. If an attribute takes only one value and the cases differ, the chosen case keeps its own.</p>
+      <p>When you delete a case, its passages and documents no longer have a case, and the characteristics given to it go with it. The text and the codes don’t change. One <kbd>Ctrl</kbd> + <kbd>Z</kbd> undoes a merge or a deletion.</p>
+
+      <h3 id="caracteristicas">Characteristics of cases</h3>
+      <p>Cases use the same <a href="fontes.html#grade-de-atributos">attributes and characteristics</a> as documents. There are three ways to fill them in:</p>
+      <ul>
+        <li>Right-click the case and choose <strong>Characteristics</strong>: the <strong>Attribute grid</strong> opens on its row.</li>
+        <li>Open the <strong>Attribute grid</strong> from the Home tab and, under <strong>Show</strong>, pick <strong>Cases</strong>, to fill in several.</li>
+        <li>In the grid, use <strong>Update with a spreadsheet…</strong> if the participants’ data is already in a spreadsheet.</li>
+      </ul>
+
+      <h2 id="mostrar-falantes">Seeing who speaks in a document</h2>
+      <p>On documents with identified speech, the <strong>Show speakers</strong> button at the top of the document turns the names beside the text on and off. It starts on. A document that belongs entirely to one case shows a <strong>Whole document:</strong> line with the name.</p>
+      <p>Click a name to see the person’s role and characteristics. From that box you can also:</p>
+      <ul>
+        <li><strong>Change whose speech it is:</strong> pick another case under <strong>Change to…</strong> and click <strong>Change</strong>.</li>
+        <li><strong>Remove from this speech:</strong> the turn no longer has a case.</li>
+        <li><strong>Remove from the document:</strong> on the whole-document line, undoes the assignment.</li>
+      </ul>
+
+      <h2 id="analisar">Analyzing by who spoke</h2>
+
+      <h3 id="filtro-caso">The Case box in the document selection</h3>
+      <p>In a query, on the Analyses tab, and in the lexical analyses, the <strong>Select documents</strong> area shows a <strong>Case</strong> box once the project has cases. It narrows the material to what certain people say. You choose how:</p>
+      <ul>
+        <li><strong>Chosen cases:</strong> by name. You can also drag cases from the panel.</li>
+        <li><strong>Participants</strong> or <strong>Moderators:</strong> by role.</li>
+        <li><strong>By characteristic:</strong> the people who have a given value, such as <em>Gender = F</em>.</li>
+      </ul>
+      <p>The box only counts when it is connected to <strong>Result</strong>. The operations (union, intersection, subtraction) work on speech too: what the women say within the 2024 groups, or every document without the moderator’s speech.</p>
+
+      <div class="dica">
+        <strong>Example: code X, only in what people with Gender = F say</strong>
+        <ol>
+          <li>Open a <strong>Query</strong>.</li>
+          <li>Under <strong>Select documents</strong>, add the <strong>Case</strong> box, choose <strong>By characteristic</strong>, the attribute <em>Gender</em>, and the value <em>F</em>.</li>
+          <li>Connect the box to <strong>Result</strong>.</li>
+          <li>Under <strong>Select query content</strong>, add code X.</li>
+        </ol>
+        <p>A passage is included when any part of it is those people’s speech, and it is shown whole.</p>
+      </div>
+
+      <h3 id="agrupar">Grouping by cases</h3>
+      <p>Next to the <strong>Grouped by</strong> box, a <strong>Cases</strong> button appears in <strong>Codes in Documents</strong>, <strong>Code Frequencies</strong>, <strong>Code Orders</strong>, <strong>Results in Documents</strong>, and <strong>Word Frequencies</strong>. Choose:</p>
+      <ul>
+        <li><strong>Cases:</strong> one column per case.</li>
+        <li><strong>A characteristic of the cases</strong>, such as <em>Gender</em>: one column per value.</li>
+      </ul>
+      <p>You can also drag cases from the panel, or an attribute the cases have, onto <strong>Grouped by</strong>. Each column counts only what its cases say. Two rules change how you read it:</p>
+      <ul>
+        <li><strong>Percentages:</strong> in case columns, they are of what the case says, not of the whole document.</li>
+        <li><strong>Total:</strong> counts what the columns show, each item once. A passage with two people’s speech appears in both columns and once in the total.</li>
+      </ul>
+      <p>In <strong>Code Orders</strong>, positions are counted within what the case says. In the <strong>Framework Matrix</strong>, cases become one row per document, with the whole document.</p>
+      <figure class="tela">
+        <img src="imagens/casos-agrupar.png" alt="Codes in Documents grouped by the cases’ Gender: one column for each value." loading="lazy">
+        <figcaption><strong>Codes in Documents</strong> grouped by the cases’ <em>Gender</em>: each column counts only what that group says.</figcaption>
+      </figure>
+
+      <h3 id="outras-analises">In the other analyses</h3>
+      <ul>
+        <li><strong>Lexical analyses:</strong> the <a href="analises-lexicas.html#unidade-de-texto">Text unit</a> can be <strong>Case</strong> or <strong>Case in each document</strong>. You can read <strong>Participants’ speech only</strong> and <strong>Ignore speaker labels and timestamps</strong>.</li>
+        <li><strong>Coding clusters:</strong> compare <strong>Cases</strong> with one another, or compare codes by the cases they appear in. See <a href="analises.html#agrupamento">Coding clusters</a>.</li>
+        <li><strong>Results table:</strong> adds a <strong>Cases</strong> column, a <strong>Role</strong> column, and columns for the cases’ characteristics. See <a href="analises.html#tabela">Results as a table</a>.</li>
+        <li><strong>AI analyses:</strong> they still read the whole document, with no filter by case.</li>
+      </ul>
+
+      <h2 id="compatibilidade">Opening in other versions and programs</h2>
+      <div class="cuidado">
+        <strong>A project with cases opens read-only in earlier versions</strong>
+        <p>In labiia_quali versions 0.4.0 to 0.5.0, and in Magnolia 2.3, it opens as <strong>Read-only</strong>, so that the cases aren’t lost. Versions 0.3.x and earlier don’t have this protection: don’t save a project with cases in them.</p>
+      </div>
+      <p>In other programs that read the REFI-QDA format, cases show up as codes, inside a code called <strong>Cases</strong>. Roles, other names, and whole documents don’t carry over. Keep a copy of the project before taking it to another program.</p>

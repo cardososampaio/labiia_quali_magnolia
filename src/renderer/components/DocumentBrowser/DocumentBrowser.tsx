@@ -2,7 +2,7 @@ import { useState, useCallback, useRef, useMemo, useEffect } from 'react'
 import { Panel, PanelGroup, PanelResizeHandle } from 'react-resizable-panels'
 import { useDocumentStore, surveyEntityKey, parseSurveyEntityKey, type DocumentFolder } from '../../stores/document-store'
 import { useTagStore } from '../../stores/tag-store'
-import { Icon, faFolder, faFolderPlus, faFile, faTag, faChevronDown, faChevronRight, faXmark, faUpRightFromSquare, faDownLeftAndUpRightToCenter, faHeadphones, faVideo, faImage, faPlus, faMagnifyingGlass, faNotebookPen, faStickyNote, faLocationDot, SURVEY_ICON, SURVEY_RESPONDENT_ICON, SURVEY_QUESTION_ICON } from '../Icon'
+import { Icon, faFolder, faFolderPlus, faFile, faTag, faChevronDown, faChevronRight, faXmark, faUpRightFromSquare, faDownLeftAndUpRightToCenter, faHeadphones, faVideo, faImage, faPlus, faMagnifyingGlass, faNotebookPen, faStickyNote, faLocationDot, faTable /* labiia_quali */, SURVEY_ICON, SURVEY_RESPONDENT_ICON, SURVEY_QUESTION_ICON } from '../Icon'
 import type { TextSource, TagCategory, TagCategoryType, SurveyFormatData, SurveyEntityRef, GeoLocation } from '../../models/types'
 import { EditLocationDialog } from '../Geo/EditLocationDialog'
 import { useEditLocationStore } from '../Geo/edit-location-store'
@@ -19,8 +19,16 @@ import { makeNotebookTabId } from '../../utils/tab-ids'
 import { useTranslation } from 'react-i18next'
 import { formatNumber } from '../../i18n'
 import { SourceTypeTile, sourceTileKind } from './SourceTypeTile'
-import { describeImportErrors } from '../../utils/import-errors'
 import { useTagsPanel } from '../../labiia/tags-panel' // labiia_quali
+import { openAttributeGrid } from '../../labiia/attributes/attribute-grid-store' // labiia_quali
+import { queueTabularImport } from '../../labiia/tabular-import/TabularImportQueue' // labiia_quali
+import { TurnIntoAttributeItem } from '../../labiia/tabular-import/TurnIntoAttributeItem' // labiia_quali
+import { OcrBadge, OcrMenuItem } from '../../labiia/ocr/entry-points' // labiia_quali
+import { ReadingMenuButton, ReadingMenuItems } from '../../labiia/reading/ReadingMenu' // labiia_quali
+import { SpeakerMenuItems } from '../../labiia/cases/speakers-menu' // labiia_quali
+import { WindowedList } from '../../labiia/windowed-list' // labiia_quali: thousands of rows
+import { tagIndex } from '../../labiia/tag-index' // labiia_quali
+import { beforeBulkChange } from '../../labiia/snapshots/auto' // labiia_quali
 import { useTreeKeyboard } from '../../utils/use-tree-keyboard'
 import { keyActivate } from '../../utils/key-activate'
 
@@ -46,12 +54,6 @@ function iconForSource(source: { name: string; sourceType?: string }) {
 interface Props {
   /** labiia_quali: the panel header's import button. */
   onImport: () => void
-  /** Called when the user drags a CSV onto the document browser. The
-   *  caller is responsible for parsing the CSV, queuing the survey-
-   *  preview dialog, and (on confirm) adding the source to the right
-   *  folder. We hand the raw bytes + suggested name + folder so the
-   *  preview UI can stay in App.tsx alongside the queue state. */
-  onSurveyImport?: (csv: string, suggestedName: string, folderGuid?: string) => void
   showManageDocTags?: boolean
   onCloseManageDocTags?: () => void
   onClose?: () => void
@@ -371,7 +373,8 @@ function FolderItem({
               onNewNote={onNewNote}
             />
           ))}
-          {childSources.map((source) =>
+          {/* labiia_quali: thousands of documents are drawn as they come into view */}
+          <WindowedList items={childSources} estimate={24} keyOf={(s) => s.guid} render={(source) =>
             source.sourceType === 'survey' ? (
               <SurveyItem
                 key={source.guid}
@@ -409,7 +412,7 @@ function FolderItem({
                 onReorder={onReorderDoc}
               />
             )
-          )}
+          } />
         </>
       )}
     </div>
@@ -661,6 +664,7 @@ function DocItem({
           />
         )}
       </div>
+      <OcrBadge source={source} />{/* labiia_quali: a PDF with next to no text */}
     </div>
   )
 }
@@ -892,14 +896,8 @@ function SurveyItem({
     onDragLeave: () => setTagDropTargetId((cur) => (cur === id ? null : cur)),
     onDrop: (e: React.DragEvent) => handleTagDropOnChild(e, kind, id)
   })
-  const tagsForRespondent = (id: string) =>
-    allTags.filter((t) =>
-      (t.memberSurveyRespondents ?? []).some((m) => m.sourceGuid === source.guid && m.id === id)
-    )
-  const tagsForQuestion = (id: string) =>
-    allTags.filter((t) =>
-      (t.memberSurveyQuestions ?? []).some((m) => m.sourceGuid === source.guid && m.id === id)
-    )
+  const tagsForRespondent = (id: string) => tagIndex(allTags).respondent(source.guid, id) // labiia_quali
+  const tagsForQuestion = (id: string) => tagIndex(allTags).question(source.guid, id) // labiia_quali
 
   const survey = (source.formatData as SurveyFormatData | undefined)?.survey
   const isSelected = selectedGuids.has(source.guid)
@@ -1068,7 +1066,7 @@ function SurveyItem({
               {formatNumber(survey.respondents.length)}
             </span>
           </div>
-          {respondentsOpen && survey.respondents.map((r) => {
+          {respondentsOpen && <WindowedList items={survey.respondents} estimate={24} keyOf={(r) => r.id} render={(r) => { /* labiia_quali */
             const active = isViewed && activeMode === 'respondent' && activeChildId === r.id
             const selected = selectedSurveyEntities.has(surveyEntityKey('resp', source.guid, r.id))
             const isExpanded = expandedRespondents.has(r.id)
@@ -1086,7 +1084,7 @@ function SurveyItem({
               })
               .filter((c): c is { q: typeof survey.questions[number]; qIdx: number; text: string } => c !== null)
             return (
-              <div key={r.id}>
+              <div>
                 <div
                   draggable
                   onDragStart={(e) => {
@@ -1204,7 +1202,7 @@ function SurveyItem({
                 })}
               </div>
             )
-          })}
+          }} />}
 
           {/* Questions category */}
           <div
@@ -2199,7 +2197,7 @@ function ManageDocumentTagsDialog({
   )
 }
 
-export function DocumentBrowser({ onImport, onSurveyImport, showManageDocTags, onCloseManageDocTags, onClose, onPopOut, isPoppedOut }: Props) {
+export function DocumentBrowser({ onImport, showManageDocTags, onCloseManageDocTags, onClose, onPopOut, isPoppedOut }: Props) {
   const { t } = useTranslation()
   const documentTree = useTreeKeyboard(t('panes.documents'))
   const tagTree = useTreeKeyboard(t('tags.heading'))
@@ -2238,8 +2236,8 @@ export function DocumentBrowser({ onImport, onSurveyImport, showManageDocTags, o
   const editLocationSource = editLocationGuid ? sources.find((s) => s.guid === editLocationGuid && s.sourceType !== 'survey') : undefined
   const addNote = useDocumentStore((s) => s.addNote)
   const updateNote = useDocumentStore((s) => s.updateNote)
-  const getTagsForDocument = useTagStore((s) => s.getTagsForDocument)
   const tags = useTagStore((s) => s.tags)
+  const getTagsForDocument = useCallback((guid: string) => tagIndex(tags).document(guid), [tags]) // labiia_quali: indexed once
   const categories = useTagStore((s) => s.categories)
   const createTag = useTagStore((s) => s.createTag)
   const assignTagToDocument = useTagStore((s) => s.assignTagToDocument)
@@ -2677,25 +2675,11 @@ export function DocumentBrowser({ onImport, onSurveyImport, showManageDocTags, o
   const handleFileDrop = useCallback(async (filePaths: string[], folderGuid?: string) => {
     const files = await window.api.readTextFiles(filePaths)
     if (!files) return
-    const errors: string[] = []
     for (const f of files) {
       // Files that couldn't be read are listed in the import dialog.
       if (f.error !== undefined) continue
       const ext = f.extension || f.name.split('.').pop()?.toLowerCase() || ''
-      // CSV / XLSX → defer to the survey-import preview dialog
-      // (handled in App.tsx). XLSX is converted to CSV text in the
-      // main process so the same pipeline handles both. Without this
-      // branch a dropped survey would silently become a plain-text
-      // source and bypass type detection.
-      if (ext === 'csv' || ext === 'xlsx') {
-        if (onSurveyImport) {
-          const suggestedName = f.name.replace(/\.(csv|xlsx)$/i, '')
-          onSurveyImport(f.content, suggestedName, folderGuid)
-        } else {
-          errors.push(t('documents.surveyImportUnavailable', { name: f.name }))
-        }
-        continue
-      }
+      if (queueTabularImport(f, folderGuid)) continue // labiia_quali: spreadsheets and corpora
       const st = sourceTypeFromExtension(ext)
       const formatting = f.formatting
       const guid = addSource(f.name, f.content, st !== 'text' ? st : undefined, formatting)
@@ -2703,10 +2687,7 @@ export function DocumentBrowser({ onImport, onSurveyImport, showManageDocTags, o
         useDocumentStore.getState().moveSourceToFolder(guid, folderGuid)
       }
     }
-    if (errors.length > 0) {
-      void window.api.showMessage(t('documents.importFailed', { count: errors.length, errors: describeImportErrors(errors) }), 'error') // labiia_quali: explains antivirus blocks
-    }
-  }, [addSource, onSurveyImport, t])
+  }, [addSource])
 
   // Top-level (root) folders and documents
   const rootFolders = visibleFolders.filter((f) => f.parentGuid === null)
@@ -2797,6 +2778,7 @@ export function DocumentBrowser({ onImport, onSurveyImport, showManageDocTags, o
         >
           <Icon icon={faNotebookPen} />
         </button>
+        {sources.length > 0 && <ReadingMenuButton /> /* labiia_quali */}
         {onPopOut && <button className="panel-header-popout" onClick={onPopOut} title={isPoppedOut ? t('panel.popIn') : t('panel.popOut')} aria-label={isPoppedOut ? t('panel.popInLabel') : t('panel.popOutLabel')}><Icon icon={isPoppedOut ? faDownLeftAndUpRightToCenter : faUpRightFromSquare} /></button>}
         {onClose && <button className="panel-header-close" onClick={onClose} title={t('panel.close')} aria-label={t('panel.close')}><Icon icon={faXmark} /></button>}
       </div>
@@ -2914,7 +2896,7 @@ export function DocumentBrowser({ onImport, onSurveyImport, showManageDocTags, o
             onNewNote={handleNewNote}
           />
         ))}
-        {rootSources.map((source) =>
+        <WindowedList items={rootSources} estimate={24} keyOf={(s) => s.guid} render={(source) => /* labiia_quali */
           source.sourceType === 'survey' ? (
             <SurveyItem
               key={source.guid}
@@ -2952,7 +2934,7 @@ export function DocumentBrowser({ onImport, onSurveyImport, showManageDocTags, o
               onReorder={handleReorderDoc}
             />
           )
-        )}
+        } />
       </div>
         </DocumentsTagsSection>
         {tagsPanelVisible && (<>{/* labiia_quali: only while the Características panel is open */}
@@ -3039,6 +3021,8 @@ export function DocumentBrowser({ onImport, onSurveyImport, showManageDocTags, o
               >
                 <Icon icon={faPlus} />
               </button>
+              {/* labiia_quali: the grid where attributes are filled in. */}
+              <button className="panel-header-add" onClick={openAttributeGrid} title={t('labiia.attributes.ribbonHint')} aria-label={t('labiia.attributes.title')}><Icon icon={faTable} /></button>
               {/* labiia_quali: close the Características panel; View brings it back. */}
               <button className="panel-header-close" onClick={() => useTagsPanel.getState().setVisible(false)} title={t('panel.close')} aria-label={t('panel.close')}><Icon icon={faXmark} /></button>
             </div>
@@ -3319,6 +3303,9 @@ export function DocumentBrowser({ onImport, onSurveyImport, showManageDocTags, o
           >
             {t('tags.editTagsEllipsis')}
           </div>
+          <ReadingMenuItems sourceGuid={contextMenu.sourceGuid} onDone={closeContextMenu} />{/* labiia_quali */}
+          <SpeakerMenuItems sourceGuid={contextMenu.sourceGuid} onDone={closeContextMenu} />{/* labiia_quali */}
+          <OcrMenuItem sourceGuid={contextMenu.sourceGuid} onDone={closeContextMenu} />{/* labiia_quali */}
           {sources.find((s) => s.guid === contextMenu.sourceGuid)?.sourceType !== 'survey' && (
             <div
               className="context-menu-item"
@@ -3397,7 +3384,10 @@ export function DocumentBrowser({ onImport, onSurveyImport, showManageDocTags, o
                 onClick={() => {
                   closeContextMenu()
                   if (lockedBy) { promptCheckoutLocked(); return }
-                  for (const g of guidsToRemove) removeSource(g)
+                  const removeAll = (): void => { for (const g of guidsToRemove) removeSource(g) }
+                  // labiia_quali: a restore point before removing several documents.
+                  if (guidsToRemove.length > 1) void beforeBulkChange(t('labiia.snapshots.reason.deleteDocuments')).then(removeAll)
+                  else removeAll()
                 }}
               >
                 {guidsToRemove.length > 1
@@ -3427,6 +3417,8 @@ export function DocumentBrowser({ onImport, onSurveyImport, showManageDocTags, o
           >
             {t('tags.editTagsEllipsis')}
           </div>
+          {/* labiia_quali: a closed question's answers as characteristics. */}
+          {contextMenu.surveyChild.kind === 'question' && <TurnIntoAttributeItem questionId={contextMenu.surveyChild.id} onDone={closeContextMenu} />}
         </div>
       )}
 
@@ -3527,6 +3519,7 @@ export function DocumentBrowser({ onImport, onSurveyImport, showManageDocTags, o
               if (menuNotebook) {
                 const count = sources.filter((s) => sourceFolder[s.guid] === folderGuid).length
                 if (count > 0 && !(await window.api.askConfirm(t('documents.deleteNotebookConfirm', { name: menuFolder!.name, count }), t('common.delete')))) return
+                if (count > 1) await beforeBulkChange(t('labiia.snapshots.reason.deleteDocuments')) // labiia_quali
               }
               removeFolder(folderGuid)
             }}

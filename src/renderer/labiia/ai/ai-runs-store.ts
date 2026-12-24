@@ -22,6 +22,7 @@ import { useMemo } from 'react'
 import { t } from '../../i18n'
 import { useDocumentStore } from '../../stores/document-store'
 import { useProjectStore } from '../../stores/project-store'
+import { projectMaskFingerprint } from '../redaction'
 import { AI_RESULTS_TAB_ID } from '../../utils/tab-ids'
 import type { RunProgress, RunSummary } from './ai-bridge'
 import { updateAiAnalyses, useAiProject } from './ai-project'
@@ -280,7 +281,8 @@ export function scheduleLimitResume(id: string, resetsAt: string): void {
     const handle = set(() => {
       if (Date.now() < target) return arm()
       timers.delete(id)
-      if (!stillLimited(id)) return
+      // What is hidden has changed: the person decides whether the old corpus goes.
+      if (!stillLimited(id) || corpusBeforeMask(id)) return
       fired.add(firedKey(id, resetsAt))
       void window.api.ai.runResume(id).catch(() => {})
     }, wait)
@@ -382,11 +384,23 @@ export function openAiResults(runId?: string): void {
 
 // ── Actions ───────────────────────────────────────────────────────────
 
+/**
+ * Whether what is hidden has changed since the analysis's corpus was written:
+ * resuming sends that corpus as it is, which may hold what now has to stay out.
+ */
+export function corpusBeforeMask(id: string): boolean {
+  const entry = aiFor(useProjectStore.getState())?.analyses.find((a) => a.id === id)
+  if (!entry) return false
+  const now = projectMaskFingerprint()
+  return now !== '' && entry.mask !== now
+}
+
 /** Runs one action on an analysis; a failure is told in the interface language, never in the backend's words. */
 export async function runAction(action: 'pause' | 'resume' | 'cancel', id: string): Promise<void> {
   const api = window.api.ai
   // A cancelled analysis can never be resumed, so Cancel asks first; Pause is the way to stop for now.
   if (action === 'cancel' && !(await window.api.askConfirm(t('labiia.ai.results.cancelConfirm'), t('labiia.ai.results.cancelConfirmOk')))) return
+  if (action === 'resume' && corpusBeforeMask(id) && !(await window.api.askConfirm(t('labiia.ai.results.maskResumeConfirm'), t('labiia.ai.results.maskResumeOk')))) return
   try {
     if (action === 'pause') await api.runPause(id)
     else if (action === 'resume') await api.runResume(id)

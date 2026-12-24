@@ -24,7 +24,7 @@ export interface IntercoderSnapshot {
   /** ISO time the results were computed. */
   computedAt: string
   measure: Measure
-  coders: { label: string; fileName: string }[]
+  coders: { label: string; fileName: string; notice?: string }[] // labiia_quali: notice
   codes: { key: string; name: string; path: string; color?: string }[]
   docs: { key: string; name: string; sourceType?: string }[]
   results: AgreementResults
@@ -308,10 +308,11 @@ export function settingsRows(snap: IntercoderSnapshot): string[][] {
     [t('intercoder.measure'), snap.measure === 'characters' ? t('intercoder.measureCharacters') : t('intercoder.measureSegments')]
   ]
   if (snap.measure === 'segments') rows.push([t('intercoder.threshold'), formatPercent(snap.results.threshold * 100, 0)])
-  snap.coders.forEach((c, i) => rows.push([t('intercoder.coderN', { n: i + 1 }), `${c.label} (${c.fileName})`]))
+  snap.coders.forEach((c, i) => rows.push([t('intercoder.coderN', { n: i + 1 }), `${c.label}${c.fileName ? ` (${c.fileName})` : ''}${c.notice ? `. ${c.notice}` : ''}`])) // labiia_quali
   rows.push([t('intercoder.documentsCompared'), formatNumber(snap.results.docKeys.length)])
   for (const s of snap.results.skippedDocs) {
-    rows.push([t('intercoder.skipped'), `${docName.get(s.key) ?? ''} — ${s.reason === 'textDiffers' ? t('intercoder.textDiffers') : t('intercoder.singleProject')}`])
+    const why = s.reason === 'textDiffers' ? t('intercoder.textDiffers') : s.reason === 'outsideScope' ? t('labiia.agreement.outsideScope') : t('intercoder.singleProject') // labiia_quali
+    rows.push([t('intercoder.skipped'), `${docName.get(s.key) ?? ''} — ${why}`])
   }
   const bp = brennanPredigerLine(snap)
   if (bp) rows.push([t('intercoder.metricKappa'), bp])

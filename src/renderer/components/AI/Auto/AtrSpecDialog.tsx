@@ -10,13 +10,18 @@ import { useTranslation } from 'react-i18next'
 import type { AnalysisInitData } from '../../../models/types'
 import { emptyDocumentFilter } from '../../DocumentSelector/DocumentSelector'
 import { SegmentedControl } from '../../Analysis/SegmentedControl'
-import { buildAtrCorpus, corpusFiles, type AtrSpec } from '../../../labiia/ai/atr-corpus'
+import { corpusFiles, type AtrSpec } from '../../../labiia/ai/atr-corpus'
 import { atrAnonymizeCalls, estimateAtr } from '../../../labiia/ai/atr-run'
+import { analysisLanguage } from '../../../labiia/ai/analysis-language'
+import { atrOutgoing } from '../../../labiia/ai/outgoing'
+import { atrDocuments, atrSize, roughTokens } from '../../../labiia/ai/send-preview'
+import { projectMasker } from '../../../labiia/redaction'
+import { SendPreviewDialog } from './SendPreviewDialog'
 import { runBlockers, startRun } from '../../../labiia/ai/start-run'
 import type { ModelConfig } from '../../../labiia/ai/types'
 import { ModelPicker } from './ModelPicker'
 import { RunWarningDialog } from './RunWarningDialog'
-import { AnonymizeBox, CorpusPicker, QuestionField, RunBar, SpecFrame, filteredAnswers, filteredDocuments, useRunFlow, useSpecContext, type CorpusChoice, type StartFn } from './spec-common'
+import { AnonymizeBox, CorpusPicker, QuestionField, RunBar, SpecFrame, filteredAnswers, filteredDocuments, useRunFlow, useSpecContext, useWithheld, type CorpusChoice, type StartFn } from './spec-common'
 
 import { CONTEXT_ACCEPT, readContextFile } from '../../../labiia/ai/context-attachment'
 
@@ -79,10 +84,19 @@ export function AtrSpecDialog({ onClose, data: dataProp, onStart, initial }: Pro
   const sizing = useMemo(() => {
     // The corpus and the estimate depend only on these fields of the settings.
     const probe = { source: corpus.source, documents, codes: corpus.codes, includeSubcodes: corpus.includeSubcodes, depth } as AtrSpec
-    const built = buildAtrCorpus(scoped, probe)
+    const out = atrOutgoing(scoped, probe, analysisLanguage(), projectMasker())
+    const built = out.corpus
     const files = corpusFiles(built.files)
-    return { files: files.length, built, ...estimateAtr({ depth, ...(main ? { main } : {}) }, built) }
+    return { files: files.length, built, hidden: out.hidden, excluded: out.excluded, ...estimateAtr({ depth, ...(main ? { main } : {}) }, built) }
   }, [scoped, corpus.source, documents, corpus.codes, corpus.includeSubcodes, depth, main])
+  const withheld = useWithheld(sizing)
+  const [preview, setPreview] = useState(false)
+  // Built only while open: the same material and settings a start would send.
+  const sending = (): { out: ReturnType<typeof atrOutgoing>; documents: ReturnType<typeof atrDocuments> } => {
+    const probe = { question, source: corpus.source, documents, codes: corpus.codes, includeSubcodes: corpus.includeSubcodes, depth, ...(context.trim() ? { context } : {}), ...(contextFile ? { contextFile } : {}) } as AtrSpec
+    const out = atrOutgoing(scoped, probe, analysisLanguage(), projectMasker())
+    return { out, documents: atrDocuments(out) }
+  }
 
   const flow = useRunFlow('atr', onStart ?? ((kind, s) => startRun(kind, s, scoped)), onClose)
   const blockers = runBlockers({
@@ -167,7 +181,31 @@ export function AtrSpecDialog({ onClose, data: dataProp, onStart, initial }: Pro
         {useSecondary && main?.model.trim() && <ModelPicker value={secondary} onChange={setSecondary} label={t('labiia.ai.spec.secondaryTitle')} />}
       </section>
       <AnonymizeBox checked={anonymize} onChange={setAnonymize} />
-      <RunBar blockers={blockers} error={flow.error} starting={flow.stage === 'starting'} onCancel={onClose} onRun={() => spec && flow.begin(spec)} />
+      {withheld.map((line) => (
+        <p key={line} className="labiia-ai-note" data-testid="withheld">{line}</p>
+      ))}
+      <RunBar blockers={blockers} error={flow.error} starting={flow.stage === 'starting'} onCancel={onClose} onRun={() => spec && flow.begin(spec)} onPreview={() => setPreview(true)} />
+      {preview && (() => {
+        const { out, documents: sent } = sending()
+        const sentSpec = out.spec
+        const researcher = [sentSpec.question, sentSpec.context ?? '', sentSpec.contextFile?.text ?? ''].join('\n')
+        const anonymizeCalls = anonymize && main ? atrAnonymizeCalls(sizing.built, main) : 0
+        return (
+          <SendPreviewDialog
+            instructions={[
+              { title: t('labiia.ai.spec.question'), text: sentSpec.question },
+              ...(sentSpec.context ? [{ title: t('labiia.ai.spec.context'), text: sentSpec.context }] : []),
+              ...(sentSpec.contextFile ? [{ title: t('labiia.ai.spec.attached', { name: sentSpec.contextFile.name }), text: sentSpec.contextFile.text }] : [])
+            ]}
+            instructionsNote={t('labiia.ai.preview.atrNote')}
+            documents={sent}
+            size={atrSize({ material: sent.reduce((n, d) => n + roughTokens(d.text), 0), researcher: roughTokens(researcher), depth, calls: sizing.calls, callsMax: sizing.callsMax, anonymize: anonymizeCalls })}
+            anonymize={anonymize}
+            withheld={withheld}
+            onClose={() => setPreview(false)}
+          />
+        )
+      })()}
       {flow.stage === 'warning' && main && (
         <RunWarningDialog thematic words={sizing.words} calls={sizing.calls} callsMax={sizing.callsMax} minutes={sizing.minutes} service={main.service} model={main.model} anonymizeCalls={anonymize ? atrAnonymizeCalls(sizing.built, main) : 0} onRun={flow.confirmWarning} onBack={flow.back} />
       )}

@@ -45,6 +45,7 @@ import {
 } from './word-sources'
 import { generateGuid } from '../../utils/guid'
 import { useLiveAnalysisData } from './use-live-analysis-data'
+import { useMaskedExport } from '../../labiia/redaction/analysis' // labiia_quali
 import { EditableTitleSuffix } from '../EditableTitleSuffix'
 import { renameSavedAnalysis } from '../../utils/rename-saved-analysis'
 import { useToolDirtyState } from '../../hooks/use-tool-dirty-state'
@@ -369,7 +370,7 @@ export function WordCombinations({ data: propData, savedConfig, inTab }: Props) 
   // counting coded passages) codes as the analysis, or inside the chosen
   // queries' results, which carry their own documents.
   // Counting within saved queries' results, those queries are the limit.
-  const surveyScope = useCallback((): CellScope | undefined => (byQuery ? undefined : cellScopeOf(docFilter)), [docFilter, byQuery])
+  const surveyScope = useCallback((): CellScope | undefined => (byQuery ? undefined : cellScopeOf(docFilter, undefined, data)), [docFilter, byQuery, data]) // labiia_quali
   const queryCodes = useCallback((): WordQueryCodes | undefined => (
     coded ? { codeGuids: [...codeSets.keys()], includeSubcodes } : undefined
   ), [coded, codeSets, includeSubcodes])
@@ -413,6 +414,8 @@ export function WordCombinations({ data: propData, savedConfig, inTab }: Props) 
     if (!treeRef.current) return
     window.api.exportSvg(treeRef.current.outerHTML, `word-tree-${focus}.svg`).catch(reportExportFailure)
   }, [focus, networkShown, phraseLength])
+  const exportCsvMasked = useMaskedExport(handleExportCsv) // labiia_quali
+  const exportSvgMasked = useMaskedExport(handleExportSvg) // labiia_quali
 
   const handleRename = useCallback((newName: string) => {
     setAnalysisName(newName)
@@ -622,9 +625,9 @@ export function WordCombinations({ data: propData, savedConfig, inTab }: Props) 
               )}
             </div>
             <div style={{ display: 'flex', gap: 6 }}>
-              <button className="secondary" style={{ fontSize: 10, padding: '3px 8px' }} onClick={handleExportCsv}>{t('analysis.exportCsv')}</button>
+              <button className="secondary" style={{ fontSize: 10, padding: '3px 8px' }} onClick={exportCsvMasked}>{t('analysis.exportCsv')}</button>
               {((view === 'tree' && treeLayout) || (networkShown && networkLayout)) && (
-                <button className="secondary" style={{ fontSize: 10, padding: '3px 8px' }} onClick={handleExportSvg}>{t('analysis.exportSvg')}</button>
+                <button className="secondary" style={{ fontSize: 10, padding: '3px 8px' }} onClick={exportSvgMasked}>{t('analysis.exportSvg')}</button>
               )}
             </div>
           </div>

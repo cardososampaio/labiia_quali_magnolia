@@ -11,6 +11,7 @@ import {
   faChartColumn,
   faBarsStaggered,
   faNetwork, // labiia_quali
+  faChartSimple, // labiia_quali
   faFont,
   faWholeWord,
   faCircleNodes,
@@ -66,6 +67,12 @@ export const TOOL_REGISTRY: Record<string, ToolDef> = {
     color: '#4659A6',
     get label() { return t('labiia.clustering.label') },
     get description() { return t('labiia.clustering.description') }
+  },
+  'new-codes': { // labiia_quali
+    icon: faChartSimple,
+    color: '#8A7A20',
+    get label() { return t('labiia.newCodes.label') },
+    get description() { return t('labiia.newCodes.description') }
   },
   // labiia_quali: one entry per lexical analysis, labels read when shown.
   ...Object.fromEntries(

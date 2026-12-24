@@ -58,7 +58,8 @@ export function publishTextSelection(
   // previous native range. Wait for a click so dragging a code still works.
   const onClick = (event: MouseEvent) => {
     if (!ownsSelection() || !(event.target instanceof Element)) return
-    if (inCodingBar(event.target) || event.target.closest('[data-new-code], [data-selection-menu-button], .context-menu')) return
+    // [data-keeps-selection]: a panel that acts on the selected passage.
+    if (inCodingBar(event.target) || event.target.closest('[data-new-code], [data-selection-menu-button], [data-keeps-selection], .context-menu')) return
     if (pane?.contains(event.target) && event.target.closest('.text-document, .textLayer')) return
     if (liveRange()) window.getSelection()?.removeAllRanges()
     clear()

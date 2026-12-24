@@ -29,6 +29,11 @@ import {
   type TextSegment
 } from './coded-html'
 import { analyticCodes } from '../../labiia/system-codes' // labiia_quali
+// labiia_quali: passages and terms marked as sensitive are cut from texts and painted over on pages.
+// labiia_quali: what is marked as sensitive, hidden in the PDF.
+import { askMask, type MaskChoice } from '../../labiia/redaction/ask'
+import { paint, regionBox } from '../../labiia/redaction/tarja'
+import { pageLetters, paintMarks } from '../../labiia/redaction/pdf-tarja'
 
 /** Longest side, in pixels, of a page image embedded in the PDF. */
 const MAX_IMAGE_SIDE = 1800
@@ -36,11 +41,11 @@ const MAX_IMAGE_SIDE = 1800
 const PDF_SCALE = 2
 const JPEG_QUALITY = 0.85
 
-function codeLookup(): Map<string, CodeRef> {
+function codeLookup(mask: MaskChoice): Map<string, CodeRef> { // labiia_quali: + mask
   const map = new Map<string, CodeRef>()
   const walk = (codes: Code[]) => {
     for (const c of codes) {
-      map.set(c.guid, { guid: c.guid, name: c.name, color: c.color || DEFAULT_CODE_COLOUR })
+      map.set(c.guid, { guid: c.guid, name: mask ? mask.free(c.name) : c.name, color: c.color || DEFAULT_CODE_COLOUR }) // labiia_quali
       walk(c.children)
     }
   }
@@ -120,7 +125,7 @@ async function loadPdfBytes(source: TextSource): Promise<Uint8Array> {
   throw new Error(t('codedPdf.noPdfData'))
 }
 
-async function pdfBody(source: TextSource, lookup: Map<string, CodeRef>, wide: boolean): Promise<string> {
+async function pdfBody(source: TextSource, lookup: Map<string, CodeRef>, wide: boolean, mask: MaskChoice): Promise<string> {
   const pdfjsLib = await loadPdfjs()
   const doc = await pdfjsLib.getDocument(pdfParams(await loadPdfBytes(source))).promise
 
@@ -152,7 +157,8 @@ async function pdfBody(source: TextSource, lookup: Map<string, CodeRef>, wide: b
       const ctx = canvas.getContext('2d')!
       ctx.fillStyle = '#fff'
       ctx.fillRect(0, 0, canvas.width, canvas.height)
-      await page.render({ canvasContext: ctx, viewport }).promise
+      // labiia_quali: with a mask, no annotations: their words can't be painted over at a known place.
+      await page.render({ canvasContext: ctx, viewport, ...(mask ? { annotationMode: 0 } : {}) }).promise
 
       // Each text item's codepoint span on this page, and its rectangle.
       const { text: pageText, items: placed } = joinPageText(await pageTextContent(doc, page))
@@ -205,6 +211,16 @@ async function pdfBody(source: TextSource, lookup: Map<string, CodeRef>, wide: b
       for (const g of regions) labels.push({ y: g.rect.y / canvas.height, codes: g.codes })
       drawCoding(ctx, highlights, regions.map((g) => ({ rect: g.rect, colors: g.codes.map((c) => c.color) })), Math.max(2, 1.5 * scale))
 
+      if (mask) { // labiia_quali: painted on the picture of the page, so nothing is left under the paint
+        paintMarks(ctx, mask, source.guid, {
+          number: p, scale, start: pageStart, text: pageText, map, glyphs: await pageLetters(page, viewport.transform),
+          items: placed.map(({ item: it, start, length }) => ({
+            start: pageStart + start, end: pageStart + start + length, str: it.str,
+            tx: pdfjsLib.Util.transform(viewport.transform, it.transform), width: it.width * scale, rtl: it.dir === 'rtl'
+          }))
+        })
+      }
+
       figures.push(pageFigureHtml(
         canvas.toDataURL('image/jpeg', JPEG_QUALITY),
         canvas.height / canvas.width,
@@ -221,7 +237,7 @@ async function pdfBody(source: TextSource, lookup: Map<string, CodeRef>, wide: b
   return figures.join('\n')
 }
 
-async function imageBody(source: TextSource, lookup: Map<string, CodeRef>, wide: boolean): Promise<string> {
+async function imageBody(source: TextSource, lookup: Map<string, CodeRef>, wide: boolean, mask: MaskChoice): Promise<string> {
   const path = source.formatData?.imageFilePath as string | undefined
   if (!path) throw new Error(t('codedPdf.noImageData'))
   const buffer = await window.api.readImageFile(path)
@@ -246,6 +262,7 @@ async function imageBody(source: TextSource, lookup: Map<string, CodeRef>, wide:
       .filter((s) => s.codes.length > 0)
   )
   drawCoding(ctx, [], regions.map((g) => ({ rect: g.rect, colors: g.codes.map((c) => c.color) })), Math.max(2, Math.max(canvas.width, canvas.height) / 400))
+  if (mask) paint(ctx, mask.marks(source.guid).flatMap((m) => (m.pdfRegion ? [regionBox(m.pdfRegion, k)] : []))) // labiia_quali
   const labels = regions.map((g) => ({ y: g.rect.y / canvas.height, codes: g.codes }))
   const mime = source.formatData?.mimeType === 'image/png' ? 'image/png' : 'image/jpeg'
   return pageFigureHtml(canvas.toDataURL(mime, JPEG_QUALITY), canvas.height / canvas.width, labels, '', false, wide)
@@ -295,18 +312,22 @@ function legendEntries(selections: PlainTextSelection[], lookup: Map<string, Cod
  * labelled, there's no list of codes, and the text and pages take the
  * margin's room.
  */
-export async function buildDocumentPdfHtml(source: TextSource, content: string, withCodes = true): Promise<string> {
-  const lookup = withCodes ? codeLookup() : new Map<string, CodeRef>()
+export async function buildDocumentPdfHtml(source: TextSource, content: string, withCodes = true, mask: MaskChoice = null): Promise<string> {
+  const lookup = withCodes ? codeLookup(mask) : new Map<string, CodeRef>()
   const type = source.sourceType ?? sourceTypeFromFilename(source.name)
   const isPdf = !!(source.formatData?.pdfBase64 || source.formatData?.pdfFilePath)
+  // labiia_quali: texts are cut before they are written; pages and pictures keep
+  // their positions and are painted over as they are drawn.
+  const shownName = mask ? mask.fileName(source.name) : source.name
+  if (mask && !isPdf && type !== 'image') ({ source, content } = mask.source(source, content))
 
   let body: string
   if (type === 'survey') {
     body = surveyBody(source, lookup)
   } else if (isPdf) {
-    body = await pdfBody(source, lookup, !withCodes)
+    body = await pdfBody(source, lookup, !withCodes, mask)
   } else if (type === 'image') {
-    body = await imageBody(source, lookup, !withCodes)
+    body = await imageBody(source, lookup, !withCodes, mask)
   } else {
     const lineTimes = (type === 'audio' || type === 'video')
       ? source.formatData?.lineTimes as Record<string, number> | undefined
@@ -317,24 +338,27 @@ export async function buildDocumentPdfHtml(source: TextSource, content: string, 
     body = codedTextHtml(content, textSegments(source.selections, lookup), prefixes)
   }
 
-  const title = source.name.replace(/\.[^.]+$/, '')
+  const title = shownName.replace(/\.[^.]+$/, '')
+  const done = (html: string): string => (mask ? mask.markup(html) : html) // labiia_quali
   if (!withCodes) {
-    return buildPdfDocument({ title, body: `<div class="no-codes">${body}</div>`, extraCss: CODED_PDF_CSS })
+    return done(buildPdfDocument({ title, body: `<div class="no-codes">${body}</div>`, extraCss: CODED_PDF_CSS }))
   }
   const coded = source.selections.filter((s) => codesOf(s, lookup).length > 0)
-  return buildPdfDocument({
+  return done(buildPdfDocument({
     title,
     subtitle: escHtml(t('codedPdf.subtitle', { count: coded.length, date: formatDateTime(new Date()) })),
     body: legendHtml(t('codedPdf.codes'), legendEntries(coded, lookup)) + body,
     extraCss: CODED_PDF_CSS
-  })
+  }))
 }
 
 /** Ask where to save, then write the PDF. Returns the saved path. */
 export async function exportDocumentPdf(source: TextSource, content: string, withCodes: boolean): Promise<string | null> {
   try {
-    const html = await buildDocumentPdfHtml(source, content, withCodes)
-    const title = source.name.replace(/\.[^.]+$/, '')
+    const mask = await askMask(true) // labiia_quali
+    if (mask === undefined) return null
+    const html = await buildDocumentPdfHtml(source, content, withCodes, mask)
+    const title = (mask ? mask.fileName(source.name) : source.name).replace(/\.[^.]+$/, '')
     const name = withCodes ? t('codedPdf.fileName', { name: title }) : title
     const fileName = name.replace(/[\\/:*?"<>|]/g, '').trim() || title
     return await exportPdfWithHeader(html, fileName, withCodes ? t('codedPdf.dialogTitle') : undefined)
@@ -357,9 +381,16 @@ export function buildNotebookPdfHtml(
   notebookName: string,
   notes: TextSource[],
   contents: Record<string, string>,
-  withCodes = true
+  withCodes = true,
+  mask: MaskChoice = null // labiia_quali
 ): string {
-  const lookup = withCodes ? codeLookup() : new Map<string, CodeRef>()
+  const lookup = withCodes ? codeLookup(mask) : new Map<string, CodeRef>()
+  if (mask) { // labiia_quali
+    const masked = notes.map((note) => mask.source(note, contents[note.guid] ?? ''))
+    notes = masked.map((m) => m.source)
+    contents = Object.fromEntries(masked.map((m) => [m.source.guid, m.content]))
+    notebookName = mask.fileName(notebookName)
+  }
   const body = notes.map((note) => {
     const data = noteData(note)
     const title = data.title.trim() || t('notes.untitled')
@@ -372,7 +403,7 @@ export function buildNotebookPdfHtml(
   const notesHtml = `<div class="nb-notes">${body}</div>`
   const subtitle = escHtml(t('codedPdf.notebookSubtitle', { count: notes.length, date: formatDateTime(new Date()) }))
   const coded = notes.flatMap((n) => n.selections).filter((s) => codesOf(s, lookup).length > 0)
-  return buildPdfDocument({
+  const html = buildPdfDocument({
     title: notebookName,
     subtitle,
     body: withCodes
@@ -380,6 +411,7 @@ export function buildNotebookPdfHtml(
       : `<div class="no-codes">${notesHtml}</div>`,
     extraCss: CODED_PDF_CSS
   })
+  return mask ? mask.markup(html) : html // labiia_quali
 }
 
 /** Ask where to save, then write the notebook's PDF. Returns the saved path. */
@@ -390,7 +422,10 @@ export async function exportNotebookPdf(
   withCodes: boolean
 ): Promise<string | null> {
   try {
-    const html = buildNotebookPdfHtml(notebookName, notes, contents, withCodes)
+    const mask = await askMask(true) // labiia_quali
+    if (mask === undefined) return null
+    const html = buildNotebookPdfHtml(notebookName, notes, contents, withCodes, mask)
+    if (mask) notebookName = mask.fileName(notebookName)
     const name = withCodes ? t('codedPdf.fileName', { name: notebookName }) : notebookName
     const fileName = name.replace(/[\\/:*?"<>|]/g, '').trim() || notebookName
     return await exportPdfWithHeader(html, fileName, withCodes ? t('codedPdf.dialogTitle') : undefined)

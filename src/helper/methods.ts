@@ -7,11 +7,15 @@
  * file and saving a result file need a window, so the Rust side does those
  * with native dialogs and never sends them here.
  */
+import { join } from 'path'
 import { register, emit } from './protocol'
 import { resolveR, writeConfiguredRPath } from './lexical/r-runtime'
 import { checkPackages, installPackages, cancelInstall } from './lexical/r-packages'
-import { runLexicalTest, cancelLexicalRun } from './lexical/engine'
-import type { LexicalRunRequest } from '../renderer/models/lexical-api'
+import { cancelLexicalRun, lexicalResourcesDir } from './lexical/engine'
+import { runLexical } from './lda-rows'
+import { wordForms } from './word-forms'
+import { similarTerms } from './similar-terms'
+import type { LexicalRunRequest, WordForms } from '../renderer/models/lexical-api'
 
 let installing = false
 
@@ -52,8 +56,20 @@ export function registerLexicalMethods(): void {
 
   register('lexical.cancelInstall', () => cancelInstall())
 
+  // The search's "all inflections": reads the dictionaries, no R needed.
+  register('lexical.forms', (p) => {
+    const { language, word } = (p ?? {}) as { language?: WordForms['language']; word?: unknown }
+    return wordForms(language ?? 'pt', typeof word === 'string' ? word : '', join(lexicalResourcesDir(), 'dictionaries'))
+  })
+
+  // The search's "similar terms": reads the wordnet index and the dictionaries.
+  register('lexical.similarTerms', (p) => {
+    const { language, terms } = (p ?? {}) as { language?: WordForms['language']; terms?: unknown }
+    return similarTerms(language ?? 'pt', asList(terms), lexicalResourcesDir())
+  })
+
   register('lexical.run', (p) =>
-    runLexicalTest(p as LexicalRunRequest, (progress) => emit('lexical:run-progress', progress))
+    runLexical(p as LexicalRunRequest, (progress) => emit('lexical:run-progress', progress))
   )
 
   register('lexical.cancelRun', (p) => {

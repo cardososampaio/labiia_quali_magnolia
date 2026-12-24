@@ -1,0 +1,96 @@
+<!-- pagina: Data protection and transparency -->
+      <h1>Data protection and transparency</h1>
+      <p class="lead">How to hide names and delicate passages in what leaves the program, what stays whole, and how to share the analysis so that someone else can check it.</p>
+
+      <div class="atencao">
+        <strong>The project file carries everything</strong>
+        <p>Masking applies to what is exported, to reports and to what goes to the AI. On screen, in the <code>.qdpx</code> file and in the <a href="equipe.html#pontos-de-restauracao">restore points</a>, the text stays whole. Whoever receives the <code>.qdpx</code> receives everything.</p>
+      </div>
+
+      <h2 id="o-que-marcar">What you can mark</h2>
+      <p>There are two lists, on the <strong>Masking</strong> screen, opened from <strong>Start &gt; Masking</strong>.</p>
+      <figure class="tela">
+        <img src="imagens/mascaramento.png" alt="Masking screen, with one code marked as sensitive and the list of terms with each one’s substitute and number of occurrences." loading="lazy">
+        <figcaption>A sensitive code and three terms, with what appears in place of each.</figcaption>
+      </figure>
+
+      <h3 id="codigo-sensivel">Sensitive codes</h3>
+      <p>Mark as sensitive a code that gathers what must not circulate, such as an account of someone’s health. Right-click the code and choose <strong>Sensitive code</strong>, or use <strong>Mark as sensitive</strong> on the Masking screen. Subcodes inherit the mark (<strong>Sensitive code (inherited)</strong>); to change it, change the code above. The Codes panel shows a crossed-out eye beside them. Every passage coded with those codes is treated as sensitive.</p>
+
+      <h3 id="termos">Terms</h3>
+      <p>Names of people, places and organisations go in the <strong>Terms</strong> list, each with a <strong>Substitute</strong> (for example, <em>Marina</em> → <em>Participant 1</em>). The substitute can’t contain the term itself. The <strong>Occurrences</strong> column helps you check that the term is written as it appears in the material.</p>
+      <ul>
+        <li><strong>Paste several:</strong> one per line, as <code>term;substitute</code> (or separated by a tab, as it comes out of a spreadsheet).</li>
+        <li><strong>Bring names from AI anonymisation:</strong> reuses the names an anonymised AI analysis found. Only the ones you tick are added.</li>
+        <li>Matching ignores capitals and accents, finds the term as a whole word, and also when it is broken across two lines.</li>
+      </ul>
+
+      <h2 id="o-que-sai">What goes out masked</h2>
+      <p>When something is marked, the program asks on export whether to <strong>Mask sensitive passages and terms</strong>. The box comes ticked for some outputs and unticked for others. Check it before you click <strong>Export</strong>. The <strong>What is masked…</strong> button opens the Masking screen.</p>
+      <div class="tabela">
+        <table>
+          <caption>How the program treats each output</caption>
+          <thead>
+            <tr>
+              <th scope="col">Output</th>
+              <th scope="col">Masking</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Reports in PDF or Word, codebook (PDF and QDC), transcript as PDF, logbook, memos, query results, survey summary as PDF and coded PDF</td><td>Asks, with the box <strong>ticked</strong></td></tr>
+            <tr><td>Tables in CSV, Excel or Word, copying two or more rows of a table, CSV and SVG of analyses, lexical analysis files, transcript as TXT or Markdown, word frequencies and combinations, relationship map and IRaMuTeQ corpus</td><td>Asks, with the box <strong>unticked</strong></td></tr>
+            <tr><td><a href="analises-ia.html">AI analyses</a>, <a href="fichas.html#preencher-com-ia">Fill with AI</a> and the connection with <a href="analises.html#assistencia-de-ia">AI applications</a></td><td><strong>Always</strong> masks, without asking</td></tr>
+            <tr><td><a href="#relatorio-de-transparencia">Transparency report</a></td><td>Comes <strong>on</strong>; turning it off asks for confirmation</td></tr>
+            <tr><td><code>.qdpx</code> file, Save as…, restore points, the program’s screen and copying a single passage or quote</td><td>Never masks</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>In outputs for people, a sensitive passage becomes <code>█████</code>, always the same length, and a term becomes its substitute (or <code>█████</code>). For the AI, each character becomes a <code>█</code>. On exported PDF pages, marked areas and passages get a black bar, and the page goes out as a picture.</p>
+      <p>Lexical analyses have the box <strong>Mask sensitive passages and terms in this analysis</strong>: the marked passages are taken out before anything is computed, and saving the result doesn’t ask again. A PNG figure made without the box can’t be masked afterwards: run the analysis again.</p>
+
+      <h2 id="o-que-vai-a-ia">What goes to the AI</h2>
+      <p>Sensitive passages and terms are hidden before sending, also in the research question, the context and the attached file. A document with a sensitive mark on an area of a PDF page, on an image or on a recording, with no text that could be hidden, is <strong>not sent</strong>. The terms on the list are hidden in the names of documents, respondents, codes and attributes that go to the AI, too. Before sending, use <a href="analises-ia.html#o-que-sera-enviado">See what will be sent</a>.</p>
+
+      <h2 id="limites-do-mascaramento">How far masking goes</h2>
+      <p>It lowers the risk of a name or an account slipping out. It doesn’t guarantee that nobody will be recognised.</p>
+      <ul>
+        <li>A name that isn’t on the list isn’t recognised. Nicknames, diminutives, misspellings and other forms of the same name have to be added one by one.</li>
+        <li>In images and recordings, only the marked areas and times are covered. A voice, a face or a name written in a photo are still there.</li>
+        <li>A sensitive passage repeated somewhere else (in a memo, say) is only hidden if it has at least 12 letters or digits.</li>
+        <li>Job, town, age and other clues put together can identify someone without any name.</li>
+        <li>The document made by <a href="fontes.html#reconhecer-texto">Recognize text</a> doesn’t carry the original’s marks: mark it again.</li>
+      </ul>
+
+      <h2 id="relatorio-de-transparencia">Transparency report</h2>
+      <p>It is a single page that opens in any browser, without internet, with the coded passages linked to their codes. It lets supervisors, examiners, reviewers or other teams see how the material was analysed. Open it on the Analyses tab, Reports group, <span class="botao-ui f-analises">Transparency</span> button.</p>
+      <figure class="tela">
+        <img src="imagens/relatorio-de-transparencia.png" alt="Transparency report window, with the choice of documents and codes, what to include and the privacy options." loading="lazy">
+        <figcaption>You choose what goes in and what stays hidden before saving the file.</figcaption>
+      </figure>
+      <ol class="passos">
+        <li>
+          <strong>Choose the material</strong>
+          <p><strong>Documents</strong> and <strong>Codes</strong> (all, by default), and whether to include <strong>Whole documents</strong> or <strong>Only the passages coded with the chosen codes</strong>.</p>
+        </li>
+        <li>
+          <strong>Choose what goes with it</strong>
+          <p>Under <strong>Also include</strong>: <strong>Memos</strong> (on), <strong>Cases</strong> (off), <strong>Use of AI</strong> (on) and <strong>History of the process</strong> (off).</p>
+        </li>
+        <li>
+          <strong>Check privacy</strong>
+          <p><strong>Hide sensitive passages and terms</strong> is on. <strong>Hide authorship</strong> turns names into <em>Coder 1</em>, <em>Coder 2</em>…</p>
+        </li>
+        <li>
+          <strong>Save</strong>
+          <p><strong>Save page (HTML)…</strong> makes the report. <strong>Save annotations (JSON-LD)…</strong> saves the codings in the web annotation standard (W3C), for other programs to read.</p>
+        </li>
+      </ol>
+      <ul>
+        <li>Images, areas of PDF pages and recordings are not in the file: they are only mentioned. PDFs appear as text, without their pages.</li>
+        <li>Code names appear as they are. In memos and descriptions only the terms are hidden.</li>
+        <li>The export is recorded in the <a href="equipe.html#historico">history</a>.</li>
+      </ul>
+      <div class="cuidado">
+        <strong>Read the file before sending it</strong>
+        <p>Names, places and anything that identifies someone and isn’t marked will appear. Research ethics and participants’ consent are your responsibility.</p>
+      </div>

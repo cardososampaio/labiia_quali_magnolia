@@ -11,7 +11,7 @@
   <nav class="lateral" aria-label="Páginas do manual">
     <div class="marca">
       <strong>labiia_quali — Manual</strong>
-      <span>Versão 0.5.0 · Windows e Mac</span>
+      <span>Versão 0.5.1 · Windows e Mac</span>
     </div>
     <ul>
       <li><a href="index.html">Início</a></li>
@@ -20,10 +20,14 @@
       <li><a href="projetos.html">Projetos</a></li>
       <li><a href="fontes.html">Documentos e fontes</a></li>
       <li><a href="codificacao.html">Codificação</a></li>
+      <li><a href="casos.html">Casos e falantes</a></li>
+      <li><a href="fichas.html">Fichas</a></li>
       <li><a href="livro-de-codigos.html">Livro de códigos</a></li>
       <li><a href="analises.html">Consultas, análises e relatórios</a></li>
       <li><a href="analises-lexicas.html">Análises léxicas</a></li>
       <li><a href="analises-ia.html">Análises com IA</a></li>
+      <li><a href="equipe.html">Equipe e processo</a></li>
+      <li><a href="protecao.html">Proteção de dados e transparência</a></li>
       <li><a href="problemas.html">Problemas comuns</a></li>
       <li><a href="glossario.html">Glossário</a></li>
       <li><a href="sobre.html" class="atual" aria-current="page">Sobre e créditos</a></li>
@@ -332,6 +336,73 @@
         </table>
       </div>
 
+      <h3>Reconhecimento de texto, busca e termos parecidos</h3>
+      <div class="tabela">
+        <table>
+          <caption>Obras usadas no reconhecimento de texto e na busca</caption>
+          <thead>
+            <tr>
+              <th scope="col">Obra</th>
+              <th scope="col">Papel no labiia_quali</th>
+              <th scope="col">Licença</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Tesseract OCR 5</td>
+              <td>Motor de reconhecimento de texto</td>
+              <td>Apache-2.0</td>
+            </tr>
+            <tr>
+              <td>tesseract.js, tesseract.js-core 7.0.0</td>
+              <td>Tesseract compilado em WebAssembly</td>
+              <td>Apache-2.0</td>
+            </tr>
+            <tr>
+              <td>tessdata_fast</td>
+              <td>Modelos de português, espanhol e inglês (baixados na primeira vez)</td>
+              <td>Apache-2.0</td>
+            </tr>
+            <tr>
+              <td>Leptonica</td>
+              <td>Processamento de imagens</td>
+              <td>BSD-2-Clause</td>
+            </tr>
+            <tr>
+              <td>libjpeg, libpng, libtiff, libwebp, giflib, zlib</td>
+              <td>Leitura de formatos de imagem</td>
+              <td>IJG, PNG, libtiff, BSD-3-Clause, MIT, Zlib</td>
+            </tr>
+            <tr>
+              <td>OpenLibm</td>
+              <td>Funções matemáticas</td>
+              <td>MIT, ISC, BSD</td>
+            </tr>
+            <tr>
+              <td>OpenWN-PT (de Paiva, Rademaker)</td>
+              <td>Sinônimos do português em “Termos parecidos”</td>
+              <td>CC BY-SA 3.0</td>
+            </tr>
+            <tr>
+              <td>Multilingual Central Repository 3.0</td>
+              <td>Sinônimos do espanhol em “Termos parecidos”</td>
+              <td>CC BY 3.0</td>
+            </tr>
+            <tr>
+              <td>WordNet 3.0 (Princeton University)</td>
+              <td>Sinônimos do inglês e relações entre sentidos</td>
+              <td>WordNet 3.0</td>
+            </tr>
+            <tr>
+              <td>re2js</td>
+              <td>Busca por expressão regular</td>
+              <td>MIT</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>O reconhecimento usa, em parte, o trabalho do Independent JPEG Group.</p>
+
       <h3>Bibliotecas do programa</h3>
       <p>Bibliotecas são peças de software prontas, usadas para construir o programa. Os textos completos de licença de cada uma acompanham o labiia_quali.</p>
 
@@ -471,7 +542,7 @@
       </div>
 
       <h2>Versão deste manual</h2>
-      <p>Este manual descreve a versão <strong>0.5.0</strong> do labiia_quali, para Windows e para Mac (em teste).</p>
+      <p>Este manual descreve a versão <strong>0.5.1</strong> do labiia_quali, para Windows e para Mac (em teste).</p>
 
       <nav class="navegacao-rodape" aria-label="Navegação entre páginas">
         <a href="glossario.html" rel="prev">

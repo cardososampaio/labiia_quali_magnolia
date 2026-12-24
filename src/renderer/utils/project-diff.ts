@@ -568,7 +568,8 @@ export function diffProjects(mine: ProjectSide, theirs: ProjectSide): MergeDiff 
     tagCategories: diffByGuid(mine.project.tagCategories ?? [], theirs.project.tagCategories ?? [], ['name', 'type', 'listOptions']),
     memos: diffByGuid(mine.project.memos ?? [], theirs.project.memos ?? [], [
       'type', 'title', 'content', 'sourceGuids', 'sourceGuid', 'startPosition', 'endPosition',
-      'pdfRegion', 'analysisGuid', 'queryGuid', 'questionGuid', 'respondentId', 'surveyCell'
+      'pdfRegion', 'analysisGuid', 'queryGuid', 'questionGuid', 'respondentId', 'surveyCell',
+      'codeGuid' // labiia_quali
     ]),
     quotes: diffByGuid(mine.project.quotes ?? [], theirs.project.quotes ?? [], [
       'sourceGuid', 'sourceName', 'startPosition', 'endPosition', 'text', 'pdfRegion', 'surveyCell'

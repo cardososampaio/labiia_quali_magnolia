@@ -9,7 +9,7 @@ import { MarkdownEditor } from '../MarkdownEditor'
 import { Icon, faChevronDown, faChevronRight, faXmark, faUpRightFromSquare, faDownLeftAndUpRightToCenter, faPlus, faMagnifyingGlass } from '../Icon'
 import type { Code, CodeCondition } from '../../models/types'
 import { useClampedMenuPosition } from '../../utils/use-clamped-menu-position'
-import { isMac, modKey } from '../../utils/platform'
+import { modKey } from '../../utils/platform'
 import { useProjectStore, useCheckoutLockedBy, checkoutLockedTitle } from '../../stores/project-store'
 import { usePreferencesStore } from '../../stores/preferences-store'
 import { codeColourPresetsFor, useCodeColourPresets } from '../../utils/code-colours'
@@ -17,6 +17,9 @@ import { codeColourPresetsFor, useCodeColourPresets } from '../../utils/code-col
 import { useCodePanelView, computeCodeUsage, sortCodeTree, subcodeSumOf, countedCodeGuids, type CodeUsage } from '../../labiia/code-panel-view'
 import { CodePanelViewButton, SubcodeSumMenuItems, useCodePanelWheelZoom } from '../../labiia/CodePanelViewMenu'
 import { openCodeHistory } from '../../labiia/code-history-store' // labiia_quali
+import { CodeToolMenuItems } from '../../labiia/code-tools/CodeToolMenuItems' // labiia_quali
+import { CodeMemoMark } from '../../labiia/code-tools/CodeMemoMark' // labiia_quali
+import { SensitiveCodeMark } from '../../labiia/redaction/SensitiveCode' // labiia_quali
 import { UndoLastCodingItem } from '../../labiia/UndoLastCodingItem' // labiia_quali
 import { CODES_DRAG_TYPE, codeGuidsFromJson } from '../../utils/code-drag'
 import { useTreeKeyboard } from '../../utils/use-tree-keyboard'
@@ -444,9 +447,10 @@ function CodeTreeItem({
           />
         ) : (
           <>
-            <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            <span title={code.name} style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               {code.name}
             </span>
+            <CodeMemoMark codeGuid={code.guid} scale={fontScale} />{/* labiia_quali */}<SensitiveCodeMark codeGuid={code.guid} scale={fontScale} />{/* labiia_quali */}
             {isDragOver && (
               <span
                 onDragEnter={(e) => {
@@ -490,9 +494,10 @@ function CodeTreeItem({
                 {t('codes.mergeDroplet')}
               </span>
             )}
-            <span style={{ width: (isMac ? 24 : 40) * fontScale, minWidth: (isMac ? 24 : 40) * fontScale, flexShrink: 0, fontSize: 10 * fontScale, color: 'var(--text-muted)', textAlign: 'end' }}>
-              {code.hotkey !== undefined ? modKey(code.hotkey) : ''}
-            </span>
+            {/* labiia_quali: takes room only on codes with a shortcut; the name has the rest. */}
+            {code.hotkey !== undefined && (
+              <span style={{ flexShrink: 0, fontSize: 10 * fontScale, color: 'var(--text-muted)' }}>{modKey(code.hotkey)}</span>
+            )}
             {/* labiia_quali: applications, then documents with the code. */}
             <span
               title={count > 0 ? t('labiia.codesView.usageTooltip', { count, documents: docCount }) : undefined}
@@ -618,6 +623,13 @@ function CodeTreeItem({
           >
             {t('codes.moveToTop')}
           </div>
+          {/* labiia_quali: the code's memo, relations, dividing it and repeating its coding. */}
+          <CodeToolMenuItems
+            codeGuid={code.guid}
+            lockedTitle={lockedBy ? checkoutLockedTitle(lockedBy) : undefined}
+            onLocked={lockedBy ? () => promptCheckoutLocked() : null}
+            onDone={() => setContextMenu(null)}
+          />
           {/* labiia_quali: takes back the last coding made with this code. */}
           <UndoLastCodingItem
             codeGuid={code.guid}

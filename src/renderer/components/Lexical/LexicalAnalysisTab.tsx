@@ -26,7 +26,29 @@ import {
   type LexicalParamValue,
   type LexicalTestDef
 } from './lexical-catalog'
-import { codeUnits, documentUnits, type LexicalSource } from './lexical-units'
+import {
+  caseInDocumentUnits,
+  caseUnits,
+  codeUnits,
+  documentUnits,
+  leftOutBySpeech,
+  lexicalUnitOf,
+  lexicalUnitOptions,
+  readingSignature,
+  rowsWithoutText,
+  tableUnitFor,
+  unitsSignature,
+  type LexicalSource,
+  type LexicalUnit,
+  type SavedLexicalUnit,
+  type TableUnits
+} from './lexical-units'
+import { buildUnits, speakerMarks } from '../../labiia/units'
+import { toIramuteq } from '../../labiia/tabular-import/iramuteq-export'
+import { canEditProject } from '../../labiia/tabular-import/attributes'
+import { useLabiiaState } from '../../labiia/state/store'
+import { editLabiia } from '../../labiia/state/edit'
+import type { LexicalUnitOfTable } from '../../labiia/state/model'
 import { ManualSelectButton } from '../ItemPicker/ManualSelectButton'
 import { RStatusPanel } from './RStatusPanel'
 import { LexicalResultView, RunProgressNotice, runErrorText, type StoredLexicalResult } from './LexicalResultView'
@@ -36,11 +58,24 @@ import type { LexicalRunProgress, PreparationTable } from '../../models/lexical-
 import { CorpusPreparationDialog } from './CorpusPreparationDialog'
 import { preparationActive, setCorpusPreparation, useCorpusPreparation } from '../../labiia/corpus-prep-store'
 import { DiagnosticsButton } from '../../labiia/Diagnostics'
+// labiia_quali: an analysis (and its corpus) with the sensitive passages and terms left out.
+import { askMask, localSnapshot, withDecision } from '../../labiia/redaction/ask'
+import { OutputMask } from '../../labiia/redaction/output'
+import { useHasMarks } from '../../labiia/redaction/SensitiveCode'
 import './Lexical.css'
 
 export interface LexicalSavedConfig {
   docFilter: DocumentFilterState
   source: LexicalSource
+  /** A text per row or per case, when `source` is 'documents'; absent means per document. */
+  unit?: SavedLexicalUnit
+  /** Only what participants say is read. Absent means everything. */
+  participantsOnly?: boolean
+  /** Speaker labels and timestamps are left out. Absent means they are read. */
+  ignoreLabels?: boolean
+  /** With a text per document, what each spreadsheet was: a text per row or one
+   *  text. Absent in a saved analysis means one text each. */
+  tableUnits?: TableUnits
   /** "Codes" source: the chosen codes and whether their subcodes count. */
   codeGuids?: string[]
   includeSubcodes?: boolean
@@ -79,6 +114,13 @@ export function LexicalAnalysisTab({ test, data: propData, savedConfig, inTab }:
   const [docFilter, setDocFilter] = useState<DocumentFilterState>(savedConfig?.docFilter ?? emptyDocumentFilter())
   const [docSectionOpen, setDocSectionOpen] = useState(!savedConfig?.guid)
   const [source, setSource] = useState<LexicalSource>(savedConfig?.source ?? 'documents')
+  const [savedUnit, setSavedUnit] = useState<SavedLexicalUnit | undefined>(savedConfig?.unit)
+  const [tableUnits, setTableUnits] = useState<TableUnits | undefined>(savedConfig?.tableUnits)
+  const [participantsOnly, setParticipantsOnly] = useState(savedConfig?.participantsOnly ?? false)
+  const [ignoreLabels, setIgnoreLabels] = useState(savedConfig?.ignoreLabels ?? false)
+  const reading = useMemo(() => ({ participantsOnly, ignoreLabels }), [participantsOnly, ignoreLabels])
+  const projectTables = useLabiiaState((s) => s.data.tables)
+  const [exported, setExported] = useState<{ units: unknown; path?: string; error?: string } | null>(null)
   const [codeGuids, setCodeGuids] = useState<string[]>(savedConfig?.codeGuids ?? [])
   const [includeSubcodes, setIncludeSubcodes] = useState(savedConfig?.includeSubcodes ?? true)
   const [language, setLanguage] = useState<CorpusLanguage>(savedConfig?.language ?? newCorpusLanguage())
@@ -103,10 +145,14 @@ export function LexicalAnalysisTab({ test, data: propData, savedConfig, inTab }:
   const connected = CONNECTED_TESTS.has(test.id)
 
   // The result's run time stands for the result in dirty tracking (comparing images would be slow).
-  const currentConfig = useMemo(() => ({ docFilter, source, codeGuids, includeSubcodes, language, params, usePreparation, ranAt: resultStamp(result) }), [docFilter, source, codeGuids, includeSubcodes, language, params, usePreparation, result])
+  const currentConfig = useMemo(() => ({ docFilter, source, unit: savedUnit, tableUnits, participantsOnly, ignoreLabels, codeGuids, includeSubcodes, language, params, usePreparation, ranAt: resultStamp(result) }), [docFilter, source, savedUnit, tableUnits, participantsOnly, ignoreLabels, codeGuids, includeSubcodes, language, params, usePreparation, result])
   const initialBaseline = useMemo(() => ({
     docFilter: savedConfig?.docFilter ?? emptyDocumentFilter(),
     source: (savedConfig?.source ?? 'documents') as LexicalSource,
+    unit: savedConfig?.unit,
+    tableUnits: savedConfig?.tableUnits,
+    participantsOnly: savedConfig?.participantsOnly ?? false,
+    ignoreLabels: savedConfig?.ignoreLabels ?? false,
     codeGuids: savedConfig?.codeGuids ?? [],
     includeSubcodes: savedConfig?.includeSubcodes ?? true,
     language: savedConfig?.language ?? newCorpusLanguage(),
@@ -121,6 +167,10 @@ export function LexicalAnalysisTab({ test, data: propData, savedConfig, inTab }:
   const handleDiscard = useCallback(() => {
     setDocFilter(baseline.docFilter)
     setSource(baseline.source)
+    setSavedUnit(baseline.unit)
+    setTableUnits(baseline.tableUnits)
+    setParticipantsOnly(baseline.participantsOnly)
+    setIgnoreLabels(baseline.ignoreLabels)
     setCodeGuids(baseline.codeGuids)
     setIncludeSubcodes(baseline.includeSubcodes)
     setLanguage(baseline.language)
@@ -132,32 +182,84 @@ export function LexicalAnalysisTab({ test, data: propData, savedConfig, inTab }:
   }, [baseline])
 
   const filteredSourceGuids = useMemo(() => filteredSourcesOf(data, docFilter), [data, docFilter])
+  // labiia_quali: the person may run the analysis with what is marked left out.
+  const marked = useHasMarks()
+  const redaction = useLabiiaState((s) => s.data.redaction)
+  const [maskRun, setMaskRun] = useState(!!savedConfig?.result?.read?.masked)
+  const [runMask, setRunMask] = useState<OutputMask | null>(null)
+  useEffect(() => {
+    let current = true
+    setRunMask(null)
+    if (maskRun && marked) void localSnapshot().then((snapshot) => { if (current && snapshot) setRunMask(new OutputMask(snapshot)) })
+    return () => { current = false }
+  }, [maskRun, marked, redaction, data])
+  const masking = maskRun && marked
   // A characteristic of respondents (or questions) keeps only their answers, not the whole survey.
-  const scoped = useMemo(() => applySurveyCellScope(data, docFilter), [data, docFilter])
-  const docUnits = useMemo(() => documentUnits(scoped, filteredSourceGuids), [scoped, filteredSourceGuids])
-  const codeTexts = useMemo(
-    () => (source === 'codes' ? codeUnits(scoped, filteredSourceGuids, codeGuids, includeSubcodes) : null),
-    [source, scoped, filteredSourceGuids, codeGuids, includeSubcodes]
+  const unmasked = useMemo(() => applySurveyCellScope(data, docFilter), [data, docFilter])
+  const scoped = useMemo(() => (runMask ? runMask.data(unmasked, 'empty') : unmasked), [unmasked, runMask])
+  const unit = lexicalUnitOf(source, savedUnit)
+
+  // The spreadsheets among the chosen documents, and what each is here.
+  const sheets = useMemo(() => {
+    const chosen = new Set(filteredSourceGuids)
+    return data.sources.filter((s) => s.sourceType === 'survey' && chosen.has(s.guid))
+  }, [data.sources, filteredSourceGuids])
+  const unitOfSheet = useCallback(
+    (guid: string) => tableUnitFor(guid, { saved: isExisting, tableUnits }, projectTables),
+    [isExisting, tableUnits, projectTables]
   )
-  // The "Codes" source analyses one text per chosen code (its passages in the chosen documents)
-  // instead of whole documents.
-  const units = codeTexts ? codeTexts.units : docUnits.units
-  // Documents without text only matter when whole documents are analysed.
-  const skipped = codeTexts ? [] : docUnits.skipped
+  // Kept as one string so the texts are only built again when a choice changes.
+  const byRowKey = unit === 'code' || unit === 'case' || unit === 'case-in-document'
+    ? ''
+    : sheets.filter((s) => unit === 'respondent' || unitOfSheet(s.guid) === 'row').map((s) => s.guid).join('|')
+  const rowSources = useMemo(() => new Set(byRowKey ? byRowKey.split('|') : []), [byRowKey])
+
+  const codeTexts = useMemo(
+    () => (unit === 'code' ? codeUnits(scoped, filteredSourceGuids, codeGuids, includeSubcodes, reading) : null),
+    [unit, scoped, filteredSourceGuids, codeGuids, includeSubcodes, reading]
+  )
+  const otherTexts = useMemo(() => {
+    if (unit === 'code') return null
+    if (unit === 'case') return caseUnits(scoped, filteredSourceGuids, reading)
+    if (unit === 'case-in-document') return caseInDocumentUnits(scoped, filteredSourceGuids, reading)
+    return documentUnits(scoped, filteredSourceGuids, rowSources, reading)
+  }, [unit, scoped, filteredSourceGuids, rowSources, reading])
+  const units = (codeTexts ?? otherTexts!).units
+  // Documents that reading only participants leaves out whole: said, never silently.
+  const leftOut = useMemo(
+    () => (participantsOnly ? leftOutBySpeech(scoped, filteredSourceGuids) : null),
+    [participantsOnly, scoped, filteredSourceGuids]
+  )
+  // What holds no text only matters when texts aren't gathered by code.
+  const skipped = useMemo(
+    () => (otherTexts?.skipped ?? []).filter((s) => !leftOut?.noSpeakers.has(s.id) && !leftOut?.noParticipants.has(s.id)),
+    [otherTexts, leftOut]
+  )
+  const ofCases = unit === 'case' || unit === 'case-in-document'
+  const hasCases = !!data.labiia?.cases.length
+  // Told from the whole documents, once for each text.
+  const hasConversation = useMemo(() => {
+    const chosen = new Set(filteredSourceGuids)
+    return data.sources.some((s) => chosen.has(s.guid) && speakerMarks(data, s) !== null)
+  }, [data, filteredSourceGuids])
+  const emptyRows = useMemo(
+    () => (rowSources.size ? rowsWithoutText(data, scoped, docFilter, rowSources, units) : 0),
+    [data, scoped, docFilter, rowSources, units]
+  )
   const wordEstimate = useMemo(() => units.reduce((n, u) => n + countWords(u.text), 0), [units])
 
   // What a result depends on: which documents, the language, the settings and the corpus preparation.
   // Variables and dates change CHD profiles and timelines: a change marks the result as outdated.
   // Without a preparation the signature is as before, so earlier results do not look outdated.
   const runSignature = useMemo(
-    () => JSON.stringify({ docs: units.map((u) => [u.id, u.variables, u.date]), language, params, ...(prepApplies ? { preparation } : {}) }),
-    [units, language, params, prepApplies, preparation]
+    () => JSON.stringify({ docs: unitsSignature(units), language, params, ...(prepApplies ? { preparation } : {}), ...readingSignature(reading, units) }),
+    [units, language, params, prepApplies, preparation, reading]
   )
 
   const rStatus = useLexicalRStore((s) => s.status)
   const rPackages = useLexicalRStore((s) => s.packages)
   const rReady = test.engine !== 'r' || (rStatus?.found === true && test.rPackages.every((p) => rPackages[p] === true))
-  const canRun = connected && !running && units.length > 0 && rReady
+  const canRun = connected && !running && units.length > 0 && rReady && (!masking || !!runMask) // labiia_quali
 
   useEffect(() => window.api.lexical.onRunProgress((p) => {
     if (p.runId === runIdRef.current) setProgress(p)
@@ -184,7 +286,8 @@ export function LexicalAnalysisTab({ test, data: propData, savedConfig, inTab }:
       })
       if (runIdRef.current !== runId) return
       if (res.ok && res.files) {
-        setResult({ files: res.files, summary: res.summary, corpus: res.corpus, ranWith: runSignature, ranAt: new Date().toISOString() })
+        const read = { ...(participantsOnly ? { participantsOnly } : {}), ...(ignoreLabels ? { ignoreLabels } : {}), ...(masking ? { masked: true } : {}) }
+        setResult({ files: res.files, summary: res.summary, corpus: res.corpus, ranWith: runSignature, ranAt: new Date().toISOString(), ...(participantsOnly || ignoreLabels || masking ? { read } : {}) })
         scrollToResult.current = true
       } else if (res.error !== 'cancelled') {
         setRunError({
@@ -203,7 +306,7 @@ export function LexicalAnalysisTab({ test, data: propData, savedConfig, inTab }:
         setProgress(null)
       }
     }
-  }, [test, language, params, units, runSignature, prepApplies, preparation])
+  }, [test, language, params, units, runSignature, prepApplies, preparation, participantsOnly, ignoreLabels, masking])
 
   // A fresh result sits below the settings: bring it into view once it is drawn.
   useEffect(() => {
@@ -227,18 +330,53 @@ export function LexicalAnalysisTab({ test, data: propData, savedConfig, inTab }:
     if (inTab) inTab.onSaved('', newName)
   }, [analysisGuid, inTab])
 
+  /** What the analysis records: its own choices and those in effect now for its spreadsheets. */
+  const tableUnitsNow = useCallback((): TableUnits => ({
+    ...tableUnits,
+    ...Object.fromEntries(sheets.map((s) => [s.guid, unitOfSheet(s.guid)]))
+  }), [tableUnits, sheets, unitOfSheet])
+
+  const chooseSheetUnit = (guid: string, value: LexicalUnitOfTable): void => {
+    if (!canEditProject()) return
+    // A saved analysis keeps its own record; a new one just follows the project.
+    if (isExisting || tableUnits) setTableUnits({ ...tableUnitsNow(), [guid]: value })
+    editLabiia((d) => (d.tables[guid]?.lexicalUnit === value ? undefined : { tables: { ...d.tables, [guid]: { lexicalUnit: value } } }))
+  }
+
+  const handleExportCorpus = async (): Promise<void> => {
+    try {
+      const mask = await askMask(maskRun) // labiia_quali: the corpus keeps the mark where something was cut
+      if (mask === undefined) return
+      const corpus = mask ? mask.data(unmasked, 'cut') : unmasked
+      const built = buildUnits(corpus, lexicalUnitOptions(unit, filteredSourceGuids, { rowSources, codeGuids, includeSubcodes, ...reading }))
+      const name = `${analysisName || 'corpus'}.txt`
+      const path = await withDecision(mask, () => window.api.labiiaExportCorpus(toIramuteq(corpus, built.units), mask ? mask.fileName(name) : name))
+      setExported(path ? { units, path } : null)
+    } catch (err) {
+      setExported({ units, error: String(err) })
+    }
+  }
+
   const handleSave = useCallback((name: string) => {
     setAnalysisName(name)
     setShowSaveDialog(false)
+    // A new analysis records even when it read no spreadsheet, or it would later
+    // be taken for one saved before there was a choice.
+    const recorded = unit === 'document' ? tableUnitsNow() : tableUnits ?? (isExisting ? undefined : {})
+    setTableUnits(recorded)
+    const own = {
+      ...(savedUnit ? { unit: savedUnit } : {}), ...(recorded ? { tableUnits: recorded } : {}),
+      ...(participantsOnly ? { participantsOnly } : {}), ...(ignoreLabels ? { ignoreLabels } : {})
+    }
     window.api.sendAnalysisAction('save-analysis', {
       guid: analysisGuid,
       toolType: lexicalToolType(test.id),
       name,
-      config: { docFilter, source, codeGuids, includeSubcodes, language, params, usePreparation, result }
+      config: { docFilter, source, ...own, codeGuids, includeSubcodes, language, params, usePreparation, result }
     })
-    setBaseline({ docFilter, source, codeGuids, includeSubcodes, language, params, usePreparation, ranAt: resultStamp(result) })
+    setBaseline({ docFilter, source, unit: savedUnit, tableUnits: recorded, participantsOnly, ignoreLabels, codeGuids, includeSubcodes, language, params, usePreparation, ranAt: resultStamp(result) })
     if (inTab) inTab.onSaved(analysisGuid, name)
-  }, [analysisGuid, test.id, docFilter, source, codeGuids, includeSubcodes, language, params, usePreparation, result, inTab, setBaseline])
+  }, [analysisGuid, test.id, isExisting, docFilter, source, unit, savedUnit, tableUnits, tableUnitsNow, participantsOnly, ignoreLabels, codeGuids, includeSubcodes, language, params, usePreparation, result, inTab, setBaseline])
 
   useRegisterToolSave(inTab?.tabId, () => {
     if (isExisting) {
@@ -288,24 +426,97 @@ export function LexicalAnalysisTab({ test, data: propData, savedConfig, inTab }:
       <div className="lex-body">
         <p className="lex-description">{test.description}</p>
 
-        {/* The first choice: whole documents, or one text per code. */}
+        {/* The first choice: what one text is. */}
         <div className="analysis-section lex-section lex-grid">
-          <div className="lex-field">
-            <span className="lex-label">{t('labiia.lexical.whatToAnalyse')}</span>
-            <SegmentedControl
-              value={source}
+          <div className="lex-field lex-unit-field">
+            <span className="lex-label">{t('labiia.lexical.unit.title')}</span>
+            <SegmentedControl<LexicalUnit>
+              value={unit}
               onChange={(v) => {
-                setSource(v as LexicalSource)
+                setSource(v === 'code' ? 'codes' : 'documents')
+                setSavedUnit(v === 'document' || v === 'code' ? undefined : v)
                 // With codes, the documents only narrow the passages: they start folded away.
-                setDocSectionOpen(v === 'documents')
+                setDocSectionOpen(v !== 'code')
               }}
-              label={t('labiia.lexical.whatToAnalyse')}
+              label={t('labiia.lexical.unit.title')}
               options={[
-                { value: 'documents', label: t('labiia.lexical.documents') },
-                { value: 'codes', label: t('labiia.lexical.codes') }
+                { value: 'document', label: t('labiia.lexical.unit.document') },
+                ...(unit === 'respondent' || data.sources.some((s) => s.sourceType === 'survey')
+                  ? [{ value: 'respondent' as const, label: t('labiia.lexical.unit.respondent') }]
+                  : []),
+                ...(ofCases || hasCases
+                  ? [
+                    { value: 'case' as const, label: t('labiia.lexical.unit.case') },
+                    { value: 'case-in-document' as const, label: t('labiia.lexical.unit.caseInDocument') }
+                  ]
+                  : []),
+                { value: 'code', label: t('labiia.lexical.unit.code') }
               ]}
             />
+            <span className="lex-muted" role="status">
+              {t('labiia.lexical.unit.textsIn', { count: units.length })}
+              {emptyRows > 0 && <> · {t('labiia.lexical.unit.emptyRows', { count: emptyRows })}</>}
+            </span>
+            {unit === 'respondent' && <span className="lex-muted">{t('labiia.lexical.unit.respondentHelp')}</span>}
+            {unit === 'case' && <span className="lex-muted">{t('labiia.lexical.unit.caseHelp')}</span>}
+            {unit === 'case-in-document' && <span className="lex-muted">{t('labiia.lexical.unit.caseInDocumentHelp')}</span>}
+            {(hasCases || participantsOnly) && (
+              <label className="lex-field lex-field-check" title={t('labiia.lexical.unit.participantsOnlyHelp')}>
+                <input type="checkbox" checked={participantsOnly} onChange={(e) => setParticipantsOnly(e.target.checked)} />
+                <span>{t('labiia.lexical.unit.participantsOnly')}</span>
+              </label>
+            )}
+            {(hasConversation || ignoreLabels) && (
+              <label className="lex-field lex-field-check" title={t('labiia.lexical.unit.ignoreLabelsHelp')}>
+                <input type="checkbox" checked={ignoreLabels} onChange={(e) => setIgnoreLabels(e.target.checked)} />
+                <span>{t('labiia.lexical.unit.ignoreLabels')}</span>
+              </label>
+            )}
+            {!!leftOut?.noSpeakers.size && (
+              <span className="lex-note lex-note-warn" role="status">
+                <Icon icon={faExclamationTriangle} style={{ fontSize: 12 }} />
+                {t('labiia.lexical.unit.noSpeakers', { count: leftOut.noSpeakers.size })}
+              </span>
+            )}
+            {!!leftOut?.noParticipants.size && (
+              <span className="lex-note lex-note-warn" role="status">
+                <Icon icon={faExclamationTriangle} style={{ fontSize: 12 }} />
+                {t('labiia.lexical.unit.noParticipants', { count: leftOut.noParticipants.size })}
+              </span>
+            )}
           </div>
+          {unit === 'document' && sheets.length > 0 && (
+            <div className="lex-field lex-unit-field">
+              <span className="lex-label">{t('labiia.lexical.unit.sheets')}</span>
+              {sheets.map((sheet) => {
+                const own = unitOfSheet(sheet.guid)
+                const project = projectTables[sheet.guid]?.lexicalUnit ?? 'whole'
+                const rows = Object.keys(data.surveyEntityLabels?.[sheet.guid]?.respondents ?? {}).length
+                return (
+                  <div key={sheet.guid} className="lex-unit-sheet">
+                    <span className="lex-unit-name">{sheet.name} <span className="lex-muted">({t('labiia.lexical.unit.rows', { count: rows })})</span></span>
+                    <select
+                      value={own}
+                      aria-label={t('labiia.lexical.unit.sheetChoice', { name: sheet.name })}
+                      onChange={(e) => chooseSheetUnit(sheet.guid, e.target.value as LexicalUnitOfTable)}
+                    >
+                      <option value="row">{t('labiia.lexical.unit.byRow')}</option>
+                      <option value="whole">{t('labiia.lexical.unit.whole')}</option>
+                    </select>
+                    {own !== project && (
+                      <span className="lex-note lex-note-warn lex-unit-diverges">
+                        <Icon icon={faExclamationTriangle} style={{ fontSize: 12 }} />
+                        {project === 'row' ? t('labiia.lexical.unit.projectByRow') : t('labiia.lexical.unit.projectWhole')}
+                        <button className="secondary lex-small-btn" onClick={() => chooseSheetUnit(sheet.guid, project)}>
+                          {t('labiia.lexical.unit.useProject')}
+                        </button>
+                      </span>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+          )}
           <label className="lex-field">
             <span className="lex-label">{t('labiia.lexical.corpusLanguage')}</span>
             <select value={language} onChange={(e) => setLanguage(e.target.value as CorpusLanguage)}>
@@ -402,18 +613,24 @@ export function LexicalAnalysisTab({ test, data: propData, savedConfig, inTab }:
             <span className="lex-section-summary">
               {codeTexts
                 ? t('labiia.lexical.document', { count: filteredSourceGuids.length })
-                : <>{t('labiia.lexical.document2', { count: units.length })} · {t('labiia.lexical.aboutWord2', { count: wordEstimate })}</>}
+                : <>
+                  {unit === 'document' && rowSources.size === 0
+                    ? t('labiia.lexical.document2', { count: units.length })
+                    : t('labiia.lexical.document', { count: filteredSourceGuids.length })} · {t('labiia.lexical.aboutWord2', { count: wordEstimate })}
+                </>}
             </span>
           </div>
           {docSectionOpen && (
             <div style={{ marginTop: 10, minHeight: 160 }}>
-              <DocumentSelector flatFilter="union" sources={data.sources} tags={data.tags} categories={data.categories} folders={data.folders} sourceFolder={data.sourceFolder} tagMembers={data.tagMembers} respondentTagMembers={data.respondentTagMembers} questionTagMembers={data.questionTagMembers} surveyEntityLabels={data.surveyEntityLabels} filter={docFilter} onChange={setDocFilter} />
+              <DocumentSelector flatFilter="union" sources={data.sources} tags={data.tags} categories={data.categories} folders={data.folders} sourceFolder={data.sourceFolder} tagMembers={data.tagMembers} respondentTagMembers={data.respondentTagMembers} questionTagMembers={data.questionTagMembers} surveyEntityLabels={data.surveyEntityLabels} labiia={data.labiia} filter={docFilter} onChange={setDocFilter} />
             </div>
           )}
           {skipped.length > 0 && (
             <div className="lex-note">
               <Icon icon={faExclamationTriangle} style={{ fontSize: 12 }} />
-              {t('labiia.lexical.documentHasNoTextAnd', { count: skipped.length })}
+              {ofCases
+                ? t('labiia.lexical.unit.casesWithoutText', { count: skipped.length })
+                : t('labiia.lexical.documentHasNoTextAnd', { count: skipped.length })}
               {': '}{skipped.slice(0, 5).map((s) => s.name).join(', ')}{skipped.length > 5 ? '…' : ''}
             </div>
           )}
@@ -445,13 +662,39 @@ export function LexicalAnalysisTab({ test, data: propData, savedConfig, inTab }:
 
         {test.engine === 'r' && <RStatusPanel packages={test.rPackages} />}
 
+        {marked && ( // labiia_quali
+          <label className="lex-field-check" title={t('labiia.redaction.lexical.help')}>
+            <input type="checkbox" checked={maskRun} onChange={(e) => setMaskRun(e.target.checked)} />
+            <span>{t('labiia.redaction.lexical.run')}</span>
+          </label>
+        )}
+
         <div className="lex-run-row">
           <button className="lex-run" disabled={!canRun} onClick={() => void handleRun()}>
             {result ? t('labiia.lexical.runAgain') : t('labiia.lexical.run')}
           </button>
+          <button className="secondary lex-small-btn lex-export" disabled={units.length === 0} onClick={() => void handleExportCorpus()}>
+            {t('labiia.lexical.unit.export')}
+          </button>
           {!connected && <span className="lex-run-note">{t('labiia.lexical.thisTestIsStillBeing')}</span>}
-          {connected && units.length === 0 && <span className="lex-run-note">{source === 'codes' ? t('labiia.lexical.chooseAtLeastOneCode') : t('labiia.lexical.chooseAtLeastOneDocument')}</span>}
+          {connected && units.length === 0 && (
+            <span className="lex-run-note">
+              {unit === 'code'
+                ? t('labiia.lexical.chooseAtLeastOneCode')
+                : ofCases ? t('labiia.lexical.unit.noCaseText') : participantsOnly && filteredSourceGuids.length > 0
+                  ? t('labiia.lexical.unit.noParticipantText')
+                  : t('labiia.lexical.chooseAtLeastOneDocument')}
+            </span>
+          )}
         </div>
+
+        {exported && exported.units === units && (
+          <div className={exported.error ? 'lex-note lex-note-error' : 'lex-note'} role="status">
+            {exported.error
+              ? t('labiia.lexical.unit.exportFailed', { detail: exported.error })
+              : t('labiia.lexical.unit.exported', { path: exported.path })}
+          </div>
+        )}
 
         {running && <RunProgressNotice progress={progress} onCancel={handleCancel} />}
         {runError && (

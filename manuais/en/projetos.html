@@ -106,6 +106,7 @@
       <ul>
         <li><strong>Someone else has taken over the project:</strong> if a colleague took control after you opened it, the program refuses to save and shows the lock notice. That way you don’t overwrite their work without realizing it.</li>
         <li><strong>Empty project:</strong> the program won’t save an empty project over a file that already had data in it.</li>
+        <li><strong>Restore points:</strong> before changing many things at once, the program makes a copy of the project, and you can make one whenever you like. See <a href="equipe.html#pontos-de-restauracao">Restore points</a>.</li>
       </ul>
 
       <h2 id="fechar">Closing the program</h2>
@@ -158,6 +159,8 @@
         <strong>Caution</strong>
         <p>There is no guarantee that every detail carries over from one program to another, so check the result. Keep the original project, untouched, as a backup.</p>
       </div>
+
+      <p>A project with cases, records, relations, sensitive codes or attribute descriptions opens <strong>read-only</strong> in labiia_quali 0.4.0 to 0.5.0 and in Magnolia 2.3. Versions 0.3.x and earlier don’t have that protection and <strong>would lose that data on saving</strong>.</p>
 
       <h2 id="equipe">Working as a team</h2>
       <p>When more than one person works on the same project, each has a copy of the file. labiia_quali keeps track of who has the project. There is no “check out” or “return” button: this happens automatically.</p>
@@ -225,7 +228,7 @@
         </li>
         <li>
           <strong>Go through the sections in the side list</strong>
-          <p>The differences are sorted by subject: <strong>Documents</strong>, <strong>Notebooks</strong>, <strong>Document Text</strong>, <strong>Codings</strong>, <strong>Codes</strong>, <strong>Characteristics</strong>, <strong>Attributes</strong>, <strong>Memos</strong>, <strong>Quotes</strong>, <strong>Logbook</strong>, <strong>Saved Queries</strong>, <strong>Folders</strong>, and <strong>Saved Analyses</strong>. Click each one to see its differences. The <strong>Notebooks</strong> section covers the notebooks, their notes, and the codings in those notes.</p>
+          <p>The differences are sorted by subject: <strong>Documents</strong>, <strong>Notebooks</strong>, <strong>Document Text</strong>, <strong>Codings</strong>, <strong>Codes</strong>, <strong>Characteristics</strong>, <strong>Attributes</strong>, <strong>Memos</strong>, <strong>Quotes</strong>, <strong>Logbook</strong>, <strong>Saved Queries</strong>, <strong>Folders</strong>, and <strong>Saved Analyses</strong>. Click each one to see its differences. The <strong>Notebooks</strong> section covers the notebooks, their notes, and the codings in those notes. When <a href="casos.html">cases</a> differ, a <strong>Cases</strong> section appears too. The same goes for <a href="fichas.html">records</a> (the <strong>Records</strong> section) and <a href="codificacao.html#relacoes">relations</a> (the <strong>Relations</strong> section).</p>
         </li>
         <li>
           <strong>Choose what comes in</strong>

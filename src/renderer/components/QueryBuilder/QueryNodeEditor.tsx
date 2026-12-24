@@ -13,6 +13,10 @@ import { manualCondition } from '../../labiia/manual-query'
 import { draggedCodes, isCodeDrag } from '../../utils/code-drag'
 import { dropZone } from '../../utils/key-activate'
 import { analyticCodes } from '../../labiia/system-codes' // labiia_quali
+// labiia_quali: the ways of searching beyond exact text.
+import { matchFields } from '../../labiia/text-match'
+import { describeText } from '../../labiia/text-match/describe'
+import { SearchOptions } from '../../labiia/text-match/SearchOptions'
 
 /* ═══════════════════════════════════════════════════
    Types
@@ -79,7 +83,7 @@ const logicalOpTooltip = (op: LogicalOp): string => t(`queryBuilder.op.${op}`)
 /** A box's name, as it reads on the canvas (for menus and screen readers). */
 function nodeName(n: GNode): string {
   if (n.kind === 'code') return n.codeName || t('queryBuilder.code')
-  if (n.kind === 'text') return n.searchText ? `${kindLabel('text')} "${n.searchText}"` : kindLabel('text')
+  if (n.kind === 'text') return n.searchText ? `${kindLabel('text')} ${describeText({ ...n, sentences: false })}` : kindLabel('text') // labiia_quali
   if (n.kind === 'logical' && n.logicalOp) return `${kindLabel('logical')} ${n.logicalOp.toUpperCase()}`
   return kindLabel(n.kind)
 }
@@ -266,7 +270,8 @@ function walkNode(
   } else if (n.kind === 'any') {
     result = { type: 'any' }
   } else if (n.kind === 'text') {
-    result = n.searchText ? { type: 'text', searchText: n.searchText, caseSensitive: n.caseSensitive || undefined, wholeWord: n.wholeWord || undefined, sentences: n.sentences || undefined } : null
+    // labiia_quali: the way of searching goes along; inflections ignore case.
+    result = n.searchText ? { type: 'text', searchText: n.searchText, caseSensitive: (n.mode !== 'lemma' && n.caseSensitive) || undefined, wholeWord: n.wholeWord || undefined, sentences: n.sentences || undefined, ...matchFields(n) } : null
   } else if (n.kind === 'logical') {
     const op = n.logicalOp
     if (!op) return null
@@ -410,7 +415,8 @@ function conditionToGraph(
         searchText: c.searchText,
         caseSensitive: c.caseSensitive,
         wholeWord: c.wholeWord,
-        sentences: c.sentences
+        sentences: c.sentences,
+        ...matchFields(c) // labiia_quali
       })
       yCursor += TEXT_H + ROW_GAP
       return { id, yMin: y, yMax: y + TEXT_H }
@@ -1392,7 +1398,7 @@ export function QueryNodeEditor({ onChange, onGraphChange, initialCondition, ini
             if (!src) return null
             if (src.kind === 'code') return src.codeName || t('queryBuilder.code')
             if (src.kind === 'any') return t('queryBuilder.anyCode')
-            if (src.kind === 'text') return src.searchText ? `"${src.searchText}"` : kindLabel('text')
+            if (src.kind === 'text') return src.searchText ? describeText({ ...src, sentences: false }) : kindLabel('text') // labiia_quali
             if (src.kind === 'logical') return t('queryBuilder.logicalInput')
             if (SPATIAL_KINDS.includes(src.kind)) return t('queryBuilder.kindInput', { kind: kindLabel(src.kind) })
             return t('queryBuilder.input')
@@ -1569,7 +1575,7 @@ export function QueryNodeEditor({ onChange, onGraphChange, initialCondition, ini
                       const val = e.target.value
                       setNodes((p) =>
                         p.map((nd) =>
-                          nd.id === node.id ? { ...nd, searchText: val } : nd
+                          nd.id === node.id ? { ...nd, searchText: val, forms: undefined, terms: undefined } : nd // labiia_quali: forms of the old word
                         )
                       )
                     }}
@@ -1587,64 +1593,70 @@ export function QueryNodeEditor({ onChange, onGraphChange, initialCondition, ini
                       boxSizing: 'border-box'
                     }}
                   />
-                  <label
-                    onMouseDown={(e) => e.stopPropagation()}
-                    onClick={(e) => e.stopPropagation()}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 3,
-                      marginTop: 3,
-                      fontSize: 8,
-                      color: 'var(--text-secondary)',
-                      cursor: 'pointer',
-                      userSelect: 'none'
-                    }}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={node.caseSensitive || false}
-                      onChange={(e) => {
-                        const val = e.target.checked
-                        setNodes((p) =>
-                          p.map((nd) =>
-                            nd.id === node.id ? { ...nd, caseSensitive: val } : nd
-                          )
-                        )
+                  {/* labiia_quali: only where it changes what is found */}
+                  {node.mode !== 'lemma' && (
+                    <label
+                      onMouseDown={(e) => e.stopPropagation()}
+                      onClick={(e) => e.stopPropagation()}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 3,
+                        marginTop: 3,
+                        fontSize: 8,
+                        color: 'var(--text-secondary)',
+                        cursor: 'pointer',
+                        userSelect: 'none'
                       }}
-                      style={{ margin: 0, width: 10, height: 10 }}
-                    />
-                    {t('find.caseSensitive')}
-                  </label>
-                  <label
-                    onMouseDown={(e) => e.stopPropagation()}
-                    onClick={(e) => e.stopPropagation()}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 3,
-                      marginTop: 3,
-                      fontSize: 8,
-                      color: 'var(--text-secondary)',
-                      cursor: 'pointer',
-                      userSelect: 'none'
-                    }}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={node.wholeWord || false}
-                      onChange={(e) => {
-                        const val = e.target.checked
-                        setNodes((p) =>
-                          p.map((nd) =>
-                            nd.id === node.id ? { ...nd, wholeWord: val } : nd
+                    >
+                      <input
+                        type="checkbox"
+                        checked={node.caseSensitive || false}
+                        onChange={(e) => {
+                          const val = e.target.checked
+                          setNodes((p) =>
+                            p.map((nd) =>
+                              nd.id === node.id ? { ...nd, caseSensitive: val } : nd
+                            )
                           )
-                        )
+                        }}
+                        style={{ margin: 0, width: 10, height: 10 }}
+                      />
+                      {t('find.caseSensitive')}
+                    </label>
+                  )}
+                  {/* labiia_quali: only where it changes what is found */}
+                  {node.mode !== 'lemma' && node.mode !== 'wildcard' && (
+                    <label
+                      onMouseDown={(e) => e.stopPropagation()}
+                      onClick={(e) => e.stopPropagation()}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 3,
+                        marginTop: 3,
+                        fontSize: 8,
+                        color: 'var(--text-secondary)',
+                        cursor: 'pointer',
+                        userSelect: 'none'
                       }}
-                      style={{ margin: 0, width: 10, height: 10 }}
-                    />
-                    {t('find.wholeWord')}
-                  </label>
+                    >
+                      <input
+                        type="checkbox"
+                        checked={node.wholeWord || false}
+                        onChange={(e) => {
+                          const val = e.target.checked
+                          setNodes((p) =>
+                            p.map((nd) =>
+                              nd.id === node.id ? { ...nd, wholeWord: val } : nd
+                            )
+                          )
+                        }}
+                        style={{ margin: 0, width: 10, height: 10 }}
+                      />
+                      {t('find.wholeWord')}
+                    </label>
+                  )}
                   <label
                     onMouseDown={(e) => e.stopPropagation()}
                     onClick={(e) => e.stopPropagation()}
@@ -2040,6 +2052,23 @@ export function QueryNodeEditor({ onChange, onGraphChange, initialCondition, ini
           </button>
         )}
       </div>
+
+      {/* labiia_quali: how each text box searches */}
+      {nodes.some((n) => n.kind === 'text') && (
+        <div style={{ maxHeight: '35vh', overflowY: 'auto', flexShrink: 0 }}>
+          {nodes.filter((n) => n.kind === 'text').map((n) => (
+            <fieldset key={n.id} style={{ border: '1px solid var(--border-color)', borderRadius: 'var(--radius-sm)', margin: '8px 0 0', padding: '6px 10px 8px' }}>
+              <legend style={{ fontSize: 11, color: 'var(--text-muted)', padding: '0 4px' }}>{nodeName(n)}</legend>
+              <SearchOptions
+                searchText={n.searchText ?? ''}
+                value={n}
+                onChange={(patch) => setNodes((p) => p.map((nd) => (nd.id === n.id ? { ...nd, ...patch } : nd)))}
+                onTerms={(searchText, fields) => setNodes((p) => p.map((nd) => (nd.id === n.id ? { ...nd, ...fields, searchText } : nd)))}
+              />
+            </fieldset>
+          ))}
+        </div>
+      )}
 
       {/* ── Status bar ── */}
       <div

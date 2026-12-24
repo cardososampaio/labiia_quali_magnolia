@@ -1,0 +1,205 @@
+<!-- pagina: Casos y hablantes -->
+      <h1>Casos y hablantes</h1>
+      <p class="lead">En un grupo focal o en una entrevista, más de una persona habla en el mismo documento. Los casos guardan quién dijo qué, para que analices lo que dice cada persona o cada grupo de personas.</p>
+
+      <h2>Qué es un caso</h2>
+      <p>Un <strong>caso</strong> es una persona o un grupo que habla en el material. Reúne lo que dijo, en uno o varios documentos, y las características de quien habló, como género, edad o carrera.</p>
+      <p>Un caso no es un código. El código dice <em>de qué</em> se habla; el caso dice <em>quién</em> habló. Los casos no aparecen en el panel Códigos ni en los conteos de códigos: tienen su propio panel, <strong>Casos</strong>.</p>
+      <p>Cada caso tiene un rol, <strong>Participante</strong> o <strong>Moderador(a)</strong>. Así puedes dejar fuera de un análisis las preguntas de quien conduce.</p>
+
+      <h2 id="reconhecer">Reconocer a los hablantes</h2>
+      <p>El programa lee los nombres que ya están en el texto de la conversación. Hay cuatro momentos para hacerlo:</p>
+      <ul>
+        <li><strong>Al importar un documento</strong> que es una conversación, la ventana <strong>Quién habla en este texto</strong> se abre sola.</li>
+        <li><strong>Al importar varios documentos</strong>, un aviso en la esquina dice en cuántos se reconocieron hablantes. Haz clic en <strong>Ver hablantes</strong> para revisarlos uno por uno, o en <strong>Ahora no</strong>.</li>
+        <li><strong>Desde el menú del documento:</strong> en el panel Documentos, haz clic derecho y elige <strong>Reconocer hablantes…</strong>. Funciona con varios documentos seleccionados.</li>
+        <li><strong>Al importar una transcripción</strong> en un audio o video, se abre la misma ventana.</li>
+      </ul>
+
+      <h3 id="formatos">Qué formatos se reconocen</h3>
+      <p>El nombre va al comienzo de la línea, seguido de dos puntos. La hora es opcional.</p>
+      <div class="tabela">
+        <table>
+          <caption>Formas de escribir el nombre de quien habla</caption>
+          <thead>
+            <tr>
+              <th scope="col">Cómo está en el texto</th>
+              <th scope="col">Qué es</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>Ana: Buenos días.</code></td><td>Nombre y dos puntos.</td></tr>
+            <tr><td><code>[00:01:23] Ana: Buenos días.</code></td><td>Hora entre corchetes antes del nombre.</td></tr>
+            <tr><td><code>00:01:23 Ana: Buenos días.</code></td><td>Hora antes del nombre, sin corchetes.</td></tr>
+            <tr><td><code>Ana (00:01:23): Buenos días.</code></td><td>Hora después del nombre.</td></tr>
+            <tr><td><code>Ana:</code> solo en la línea</td><td>La intervención viene en las líneas de abajo.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>La negrita o la cursiva en el nombre no estorban. En una transcripción de noScribe o WebVTT, valen los nombres de hablante que trae el archivo.</p>
+      <ul>
+        <li>La <strong>intervención va hasta el siguiente nombre</strong>, aunque tenga varios párrafos.</li>
+        <li>El <strong>nombre y la hora quedan fuera de la intervención</strong>: no forman parte de lo que dijo el caso.</li>
+        <li>El texto tiene que parecer una conversación: al menos dos personas, cada una con más de una intervención, a lo largo de todo el documento. Quien habla una sola vez también entra, cuando su nombre está escrito como los demás.</li>
+      </ul>
+
+      <div class="cuidado">
+        <strong>Lo que no se reconoce</strong>
+        <ul>
+          <li>Nombre seguido de raya o guion, como <code>Ana - Buenos días.</code></li>
+          <li>Nombre seguido de la hora sin dos puntos, como <code>Ana 00:01:23</code>.</li>
+          <li>Campos de un formulario, como <code>Fecha:</code>, <code>Nombre:</code> u <code>Obs:</code>.</li>
+          <li>Un diálogo pequeño dentro de un texto largo.</li>
+        </ul>
+        <p>Las hojas de cálculo y las imágenes no pasan por el reconocimiento. Si tu texto usa otra forma, ajusta el archivo antes de importarlo o <a href="#a-mao">marca las intervenciones a mano</a>.</p>
+      </div>
+
+      <h3 id="janela">La ventana Quién habla en este texto</h3>
+      <ol class="passos">
+        <li>
+          <strong>Revisa los nombres y los roles</strong>
+          <p>Hay una fila para cada hablante, con el número de intervenciones. El <strong>Rol</strong> viene sugerido por el nombre (por ejemplo, <em>Moderadora</em> o <em>Entrevistador</em>); corrígelo si hace falta.</p>
+        </li>
+        <li>
+          <strong>Indica de quién son las intervenciones</strong>
+          <p>En <strong>De quién son las intervenciones</strong>, elige <strong>Caso nuevo</strong> (puedes cambiar el nombre), un caso que ya existe o <strong>Ignorar</strong>. Dos hablantes con el mismo nombre de caso van a un solo caso.</p>
+        </li>
+        <li>
+          <strong>Escucha, si es audio o video</strong>
+          <p>Cuando la transcripción separa a los hablantes y el archivo de medios está en el proyecto, el botón de reproducir junto a cada uno toca una muestra de la voz. Ayuda cuando los nombres son genéricos, como <em>S00</em>.</p>
+        </li>
+        <li>
+          <strong>Confirma</strong>
+          <p>El botón dice lo que va a pasar, como <em>Crear 5 casos y marcar 24 intervenciones</em>. En una secuencia de documentos, <strong>Omitir</strong> pasa al siguiente sin marcar nada.</p>
+        </li>
+      </ol>
+      <figure class="tela">
+        <img src="imagens/casos-falantes.png" alt="Ventana Quién habla en este texto, con una fila por hablante del grupo focal, el rol y el caso de cada uno." loading="lazy">
+        <figcaption>La ventana <strong>Quién habla en este texto</strong> después de importar un grupo focal.</figcaption>
+      </figure>
+      <p>Un <kbd>Ctrl</kbd> + <kbd>Z</kbd> deshace todo lo que hizo la ventana. Si algo salió mal, también puedes volver a reconocer: en cada intervención, el caso que elijas ahora reemplaza al anterior.</p>
+
+      <h2 id="mesma-pessoa">La misma persona en varios documentos</h2>
+      <p>Cuando el nombre leído es el de un caso que ya existe, el programa lo sugiere. Las mayúsculas y los acentos no cuentan: <em>ANA</em> se reconoce como <em>Ana</em>. Si la persona aparece con otro nombre en un documento (por ejemplo, <em>P1</em>), elige su caso en la ventana.</p>
+      <p>Para que el programa recuerde ese otro nombre, haz clic derecho en el caso y elige <strong>Otros nombres reconocidos…</strong>. Si te quedaron dos casos para la misma persona, <a href="#fundir">fusiónalos</a>.</p>
+
+      <h2 id="documento-inteiro">Un documento entero de una persona</h2>
+      <p>Una entrevista individual, un diario o una carta son de una sola persona. En lugar de marcar intervención por intervención:</p>
+      <ol class="passos">
+        <li>
+          <strong>Haz clic derecho en el documento</strong>
+          <p>En el panel Documentos, elige <strong>Este documento entero es de…</strong>. Con varios seleccionados, la opción es <strong>Estos N documentos enteros son de…</strong>.</p>
+        </li>
+        <li>
+          <strong>Elige el caso</strong>
+          <p>Un caso que ya existe, <strong>Nuevo caso…</strong> o <strong>Ningún caso</strong> (para deshacer la elección). Haz clic en <strong>Aplicar</strong>.</p>
+        </li>
+      </ol>
+      <p>Lo que ya esté marcado como intervención de otro caso (la moderación, por ejemplo) sigue siendo suyo. También puedes empezar por el caso: <strong>Documentos enteros de este caso…</strong>, en el menú del clic derecho del panel Casos.</p>
+
+      <h2 id="painel">El panel Casos</h2>
+      <p>El panel aparece solo, debajo del panel Códigos, cuando el proyecto recibe su primer caso. Para cerrarlo o abrirlo, usa el botón <strong>Casos</strong> de la pestaña <strong>Ver</strong>. Para crear un caso sin reconocer hablantes, haz clic en <strong>Nuevo caso</strong>, arriba en el panel.</p>
+      <p>Cada fila muestra el nombre, el rol y un resumen de las características. La columna <strong>Fragm.</strong> cuenta las intervenciones marcadas, y la columna <strong>Docs</strong>, los documentos en los que habla el caso. Arriba están la búsqueda por nombre, el botón <strong>Nuevo caso</strong>, el filtro por rol y el orden (<strong>Por nombre</strong>, <strong>Por fragmentos</strong> o <strong>Por documentos</strong>).</p>
+      <figure class="tela">
+        <img src="imagens/casos-painel.png" alt="Grupo focal abierto, con el nombre de cada hablante junto al texto y el panel Casos a la izquierda." loading="lazy">
+        <figcaption>El grupo focal con los hablantes junto al texto y el panel <strong>Casos</strong>.</figcaption>
+      </figure>
+
+      <div class="tabela">
+        <table>
+          <caption>Qué hacer con un caso</caption>
+          <thead>
+            <tr>
+              <th scope="col">Acción</th>
+              <th scope="col">Qué pasa</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Ver habla</strong> (o doble clic)</td><td>Muestra los fragmentos del caso en el panel Consultas. Si tiene documentos enteros, o todavía no tiene intervenciones, abre una ventana que lo dice y lleva a los documentos.</td></tr>
+            <tr><td><strong>Marcar habla</strong></td><td>Asigna al caso el fragmento seleccionado en el documento.</td></tr>
+            <tr><td><strong>Cambiar nombre</strong> y <strong>Color…</strong></td><td>Cambian el nombre y el color del caso.</td></tr>
+            <tr><td><strong>Marcar como participante</strong> o <strong>como moderador(a)</strong></td><td>Cambia el rol. Vale para varios casos seleccionados.</td></tr>
+            <tr><td><strong>Fusionar</strong></td><td>Junta dos o más casos en uno.</td></tr>
+            <tr><td><strong>Eliminar</strong></td><td>Borra el caso. El texto y los códigos se conservan.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Las demás acciones están en el botón <strong>Más…</strong> y en el menú del clic derecho.</p>
+
+      <h3 id="a-mao">Marcar una intervención a mano</h3>
+      <p>Selecciona el fragmento en el documento y, en el panel Casos, elige el caso y haz clic en <strong>Marcar habla</strong>. También puedes arrastrar el caso sobre el fragmento seleccionado. Sirve para textos que el programa no reconoció y para corregir una intervención.</p>
+
+      <h3 id="fundir">Fusionar y eliminar</h3>
+      <p>Para fusionar, selecciona los casos (<kbd>Ctrl</kbd> + clic) y haz clic en <strong>Fusionar</strong>, o arrastra un caso sobre otro. El programa pregunta <strong>¿Qué nombre se queda?</strong>. Los fragmentos, los documentos y las características pasan al caso elegido, y los otros nombres se siguen reconociendo. Si un atributo admite un solo valor y los casos tienen valores distintos, se queda el del caso elegido.</p>
+      <p>Al eliminar, los fragmentos y documentos dejan de tener caso, y las características del caso se van con él. El texto y los códigos no cambian. Un <kbd>Ctrl</kbd> + <kbd>Z</kbd> deshace la fusión o la eliminación.</p>
+
+      <h3 id="caracteristicas">Características de los casos</h3>
+      <p>Los casos usan los mismos <a href="fontes.html#grade-de-atributos">atributos y características</a> que los documentos. Hay tres caminos:</p>
+      <ul>
+        <li>Haz clic derecho en el caso y elige <strong>Características</strong>: la <strong>Cuadrícula de atributos</strong> se abre en su fila.</li>
+        <li>Abre la <strong>Cuadrícula de atributos</strong> desde la pestaña Inicio y, en <strong>Mostrar</strong>, elige <strong>Casos</strong>, para rellenar varios.</li>
+        <li>En la cuadrícula, usa <strong>Actualizar con una hoja de cálculo…</strong> si los datos de los participantes ya están en una hoja.</li>
+      </ul>
+
+      <h2 id="mostrar-falantes">Ver quién habla en el documento</h2>
+      <p>En los documentos con intervenciones identificadas, el botón <strong>Mostrar hablantes</strong>, arriba del documento, muestra u oculta los nombres junto al texto. Empieza activado. En un documento que es entero de un caso, aparece la línea <strong>Documento completo:</strong> con el nombre.</p>
+      <p>Haz clic en un nombre para ver el rol y las características de la persona. En ese recuadro también puedes:</p>
+      <ul>
+        <li><strong>Cambiar de quién es la intervención:</strong> elige otro caso en <strong>Cambiar a…</strong> y haz clic en <strong>Cambiar</strong>.</li>
+        <li><strong>Quitar de esta intervención:</strong> la intervención deja de tener caso.</li>
+        <li><strong>Quitar del documento:</strong> en la línea del documento entero, deshace la marca.</li>
+      </ul>
+
+      <h2 id="analisar">Analizar según quién habló</h2>
+
+      <h3 id="filtro-caso">La caja Caso en la selección de documentos</h3>
+      <p>En la Consulta, en la pestaña Análisis y en los análisis léxicos, la parte <strong>Seleccionar documentos</strong> muestra la caja <strong>Caso</strong> cuando el proyecto tiene casos. Limita el material a lo que dicen ciertas personas. Tú eliges cómo:</p>
+      <ul>
+        <li><strong>Casos elegidos:</strong> por nombre. También puedes arrastrar casos desde el panel.</li>
+        <li><strong>Participantes</strong> o <strong>Moderación:</strong> por rol.</li>
+        <li><strong>Por característica:</strong> las personas que tienen un valor, como <em>Género = F</em>.</li>
+      </ul>
+      <p>La caja solo cuenta cuando está conectada a <strong>Resultado</strong>. Las operaciones (unión, intersección, resta) también valen para las intervenciones: las de las mujeres que además son de los grupos de 2024; o todos los documentos sin las intervenciones de la moderación.</p>
+
+      <div class="dica">
+        <strong>Ejemplo: el código X, solo en lo que dicen las personas con Género = F</strong>
+        <ol>
+          <li>Abre la <strong>Consulta</strong>.</li>
+          <li>En <strong>Seleccionar documentos</strong>, agrega la caja <strong>Caso</strong>, elige <strong>Por característica</strong>, el atributo <em>Género</em> y el valor <em>F</em>.</li>
+          <li>Conecta la caja a <strong>Resultado</strong>.</li>
+          <li>En <strong>Seleccionar contenido de la consulta</strong>, pon el código X.</li>
+        </ol>
+        <p>Un fragmento entra cuando alguna parte de él es habla de esas personas, y aparece entero.</p>
+      </div>
+
+      <h3 id="agrupar">Agrupar por casos</h3>
+      <p>Junto a la caja <strong>Agrupado por</strong>, el botón <strong>Casos</strong> aparece en <strong>Códigos en documentos</strong>, <strong>Frecuencias de códigos</strong>, <strong>Orden de los códigos</strong>, <strong>Resultados en documentos</strong> y <strong>Frecuencias de palabras</strong>. Elige:</p>
+      <ul>
+        <li><strong>Casos:</strong> una columna por caso.</li>
+        <li><strong>Una característica de los casos</strong>, como <em>Género</em>: una columna por valor.</li>
+      </ul>
+      <p>También puedes arrastrar a <strong>Agrupado por</strong> casos desde el panel, o un atributo que tengan los casos. Cada columna cuenta solo lo que dicen sus casos. Dos reglas cambian la lectura:</p>
+      <ul>
+        <li><strong>Porcentaje:</strong> en las columnas de caso, es sobre el habla del caso, no sobre el documento entero.</li>
+        <li><strong>Total:</strong> cuenta lo que muestran las columnas, sin repetir. Un fragmento con habla de dos personas entra en las dos columnas y una vez en el total.</li>
+      </ul>
+      <p>En <strong>Orden de los códigos</strong>, las posiciones se cuentan dentro del habla del caso. En la <strong>Matriz de marco</strong>, los casos pasan a una fila por documento, con el documento entero.</p>
+      <figure class="tela">
+        <img src="imagens/casos-agrupar.png" alt="Códigos en documentos agrupado por el Género de los casos: una columna para cada valor." loading="lazy">
+        <figcaption><strong>Códigos en documentos</strong> agrupado por el <em>Género</em> de los casos: cada columna cuenta solo lo que dice ese grupo.</figcaption>
+      </figure>
+
+      <h3 id="outras-analises">En los demás análisis</h3>
+      <ul>
+        <li><strong>Análisis léxicos:</strong> la <a href="analises-lexicas.html#unidade-de-texto">Unidad de texto</a> puede ser el <strong>Caso</strong> o el <strong>Caso en cada documento</strong>. Puedes leer <strong>Solo intervenciones de participantes</strong> e <strong>Ignorar etiquetas de hablante y marcas de tiempo</strong>.</li>
+        <li><strong>Agrupamiento por codificación:</strong> compara los <strong>Casos</strong> entre sí, o compara códigos según los casos en los que aparecen. Consulta <a href="analises.html#agrupamento">Agrupamiento por codificación</a>.</li>
+        <li><strong>Tabla de resultados:</strong> suma la columna <strong>Casos</strong>, la columna <strong>Rol</strong> y las columnas de las características de los casos. Consulta <a href="analises.html#tabela">Resultados en tabla</a>.</li>
+        <li><strong>Análisis con IA:</strong> todavía leen el documento entero, sin filtro por caso.</li>
+      </ul>
+
+      <h2 id="compatibilidade">Abrir en otras versiones y programas</h2>
+      <div class="cuidado">
+        <strong>Un proyecto con casos se abre solo para lectura en versiones anteriores</strong>
+        <p>En las versiones 0.4.0 a 0.5.0 de labiia_quali y en Magnolia 2.3, se abre como <strong>Solo lectura</strong>, para que los casos no se pierdan. Las versiones 0.3.x y anteriores no tienen esa protección: no guardes con ellas un proyecto con casos.</p>
+      </div>
+      <p>En otros programas que leen el formato REFI-QDA, los casos aparecen como códigos, dentro de un código llamado <strong>Casos</strong>. El rol, los otros nombres y los documentos enteros no pasan. Guarda una copia del proyecto antes de llevarlo a otro programa.</p>

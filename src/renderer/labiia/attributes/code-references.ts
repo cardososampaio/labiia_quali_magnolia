@@ -14,7 +14,7 @@ import type { Code } from '../../models/types'
 import { editLabiia } from '../state/edit'
 import { linkKey, type CaseInfo, type LabiiaData, type Link } from '../state/model'
 import { systemFamilies } from '../system-codes'
-import { isSingleValued, tagValue, valueKey } from './subjects'
+import { isSingleValued, subjectKeyPointedAt, tagValue, valueKey } from './subjects'
 
 /** Codes were deleted (each with its subcodes). `codes`: the tree before that. */
 export function codesDeleted(guids: Iterable<string>, codes: Code[]): void {
@@ -97,6 +97,19 @@ function pointingElsewhere(d: LabiiaData, to: (codeGuid: string) => string | nul
     }
     out.cases = cases
   }
+
+  // Why a case has no value follows the case; the receiving one keeps its own.
+  let meta = d.attributeMeta
+  for (const [category, about] of Object.entries(d.attributeMeta)) {
+    if (!about.absent) continue
+    const moved = Object.entries(about.absent).map(([key, state]) =>
+      [key, subjectKeyPointedAt(key, (kind, g) => (kind === 'case' ? to(g) : g)), state] as const)
+    if (moved.every(([key, next]) => key === next)) continue
+    const absent = Object.fromEntries(moved.flatMap(([key, next, state]) =>
+      next && (next === key || !about.absent![next]) ? [[next, state]] : []))
+    meta = { ...meta, [category]: { ...about, absent } }
+  }
+  if (meta !== d.attributeMeta) out.attributeMeta = meta
 
   if (d.redaction.sensitiveCodeGuids.some((g) => to(g) !== g)) {
     // Passages that were sensitive stay so in the code that received them.

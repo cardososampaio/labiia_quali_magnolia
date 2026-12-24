@@ -58,6 +58,20 @@ describe('AC paragraphs', () => {
     expect(units.map((u) => u.text)).toEqual(['Como foi?', 'Foi bom: gostei.', 'P: sim'])
   })
 
+  it('in a labelled conversation, lines of labels and times alone are skipped, however written', () => {
+    const talk = '**P1:**\nComo foi?\n[00:00:05] Ana 2:\nBem 😀.\n**P1:**\nE depois?\n00:00:09\nAna 2 (00:00:10):\nNada.\nAna 2: fim\n'
+    const d = data({ sources: [{ guid: 'a', name: 'A.txt', sourceType: 'text' }], sourceContents: { a: talk } })
+    const { units } = paragraphUnits(d, 'documents', ['a'], [], true)
+    expect(units.map((u) => u.text)).toEqual(['Como foi?', 'Bem 😀.', 'E depois?', 'Nada.', 'Ana 2: fim'])
+    for (const u of units) expect(cp(talk, u.start, u.end)).toBe(u.text)
+    // Coded passages of a conversation are read the same way.
+    const coded = data({ ...d, codes: [{ guid: 'k', name: 'K', isCodable: true }], sourceSelections: { a: [sel('1', 0, [...talk].length, 'k')] } })
+    expect(paragraphUnits(coded, 'codes', ['a'], ['k'], true).units.map((u) => u.text)).toEqual(units.map((u) => u.text))
+    // A text that is no conversation keeps every line it kept before.
+    const list = data({ sources: d.sources, sourceContents: { a: '**P1:**\n00:00:09\ntexto' } })
+    expect(paragraphUnits(list, 'documents', ['a'], [], true).units).toHaveLength(3)
+  })
+
   it('survey answers are one unit each', () => {
     const d = data({
       sources: [{ guid: 's', name: 'pesquisa.csv', sourceType: 'survey' }],

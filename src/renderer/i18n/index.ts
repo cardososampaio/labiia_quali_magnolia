@@ -45,9 +45,13 @@ import ja from '../locales/ja.json'
 import { applyLabiiaTerms } from '../labiia/terms'
 import { LANGUAGE_BEFORE_CHOICE, offeredSystemLanguage } from '../labiia/config'
 
+/** labiia_quali: the texts are typed only as objects: with ours, the type of
+ *  all of them together is longer than the compiler writes out. */
+const catalogues = <K extends string>(all: Record<K, object>): Record<K, object> => all
+
 /** Every catalogue, by language id. Adding a language: see "Adding a
  *  language" in locales/GLOSSARY.md (the tests name anything missed). */
-const CATALOGUES = { en, es, nl, 'pt-BR': ptBR, ar, fr, ru, 'zh-Hans': zhHans, it, hi, 'pt-PT': ptPT, de, fi, sv, nb, da, tr, ca, cs, uk, lt, he, el, ja }
+const CATALOGUES = catalogues({ en, es, nl, 'pt-BR': ptBR, ar, fr, ru, 'zh-Hans': zhHans, it, hi, 'pt-PT': ptPT, de, fi, sv, nb, da, tr, ca, cs, uk, lt, he, el, ja })
 
 export type LanguageId = keyof typeof CATALOGUES
 export const LANGUAGE_IDS = Object.keys(CATALOGUES) as readonly LanguageId[]

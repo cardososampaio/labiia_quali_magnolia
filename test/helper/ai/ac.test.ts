@@ -28,6 +28,8 @@ import { pauseAll, resumeRun, settled, startRun, type RunSpec, type RunState } f
 import { acRunFiles, acRunSpec, AC_UNIT_CUT, unitCorpus, type AcSpec } from '../../../src/renderer/labiia/ai/ac-run'
 import type { AcCategory } from '../../../src/renderer/labiia/ai/ac-codebook'
 import type { Paragraph } from '../../../src/renderer/labiia/ai/ac-units'
+import { acOutgoing } from '../../../src/renderer/labiia/ai/outgoing'
+import { Masker } from '../../../src/renderer/labiia/redaction/mask'
 
 // The content analysis classifies every unit by majority over three
 // independent calls, in batches, and the program writes its own table and
@@ -625,5 +627,41 @@ describe('agent tools', () => {
     expect(order).not.toContain('write:invadido.md')
     const toolTurn = requests[1]!.turns.find((t) => t.role === 'tool') as { results: { content: string; isError?: boolean }[] }
     expect(toolTurn.results[0]).toMatchObject({ content: 'erro: ferramenta não oferecida', isError: true })
+  })
+})
+
+describe('what is masked never reaches the model', () => {
+  it('no request of a whole run holds a sensitive passage or a term of the list', async () => {
+    const secret = 'o prefeito recebe propina toda sexta-feira'
+    const term = 'Joaquim Araújo'
+    const text = `Todos sabem que ${secret}, disse ${term}.\n\n${term}\n\nO posto de saúde continua longe, e JOAQUIM ARAUJO reclama disso.`
+    const data = {
+      sources: [{ guid: 'g1', name: `Conversa com ${term}.txt`, sourceType: 'text' }],
+      folders: [], tags: [], categories: [], tagMembers: {}, sourceFolder: {}, toolType: 'word-frequencies', theme: 'light',
+      codes: [{ guid: 'k', name: `Saúde segundo ${term}`, isCodable: true, description: `Como a de que ${secret}.` }, { guid: 's', name: 'Sigilo', isCodable: true }],
+      sourceContents: { g1: text },
+      sourceSelections: {}
+    } as never
+    const at = [...text.slice(0, text.indexOf(secret))].length
+    const masker = new Masker({
+      codes: [{ guid: 'k', children: [] }, { guid: 's', children: [] }] as never,
+      sources: [{ guid: 'g1', selections: [{ guid: 'x', startPosition: at, endPosition: at + [...secret].length, codings: [{ guid: 'y', codeGuid: 's' }] }] }] as never,
+      redaction: { sensitiveCodeGuids: ['s'], terms: [{ text: term, replacement: '' }] }
+    })
+    const out = acOutgoing(data, acSpec({ question: `O que ${term} diz?`, documents: ['g1'], categoryCodes: ['k'], multilabel: true }), masker)
+    // The paragraph that was only the name is not sent.
+    expect(out.units).toHaveLength(2)
+    const { files: runFiles, manifest } = acRunFiles(out.spec, out.units, out.categories, out.names)
+    for (const f of runFiles) files.set(f.path, f.text)
+    files.set('labiia-manifesto.json', JSON.stringify({ ...manifest, projectId: 'p1', id: 'ac9', kind: 'ac' }))
+    const requests = respond((_req, ids) => answer(ids.map((id) => [id, ['K1']])))
+    await startRun(acRunSpec(out.spec, 'ac9', out.categories) as unknown as RunSpec)
+    await settled()
+    expect(state!.status).toBe('done')
+    expect(requests.length).toBeGreaterThan(0)
+    const readable = [...files].filter(([path]) => path !== 'estado.json').map(([, content]) => content)
+    const all = JSON.stringify([requests, readable]).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    for (const hidden of ['joaquim', 'araujo', 'propina', 'prefeito recebe']) expect(all).not.toContain(hidden)
+    expect(all).toContain('o posto de saude continua longe')
   })
 })

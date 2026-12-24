@@ -14,7 +14,11 @@ import { applyStoredAppearance, installAppearanceListeners } from './utils/apply
 import './stores/undo-store'
 // labiia_quali: record the history of the codes (labiia/code-history-store.ts).
 import { installCodeHistory } from './labiia/code-history-store'
+import { installHistoryRecording } from './labiia/history/record' // labiia_quali
+import { installMaskWindows } from './labiia/redaction/windows' // labiia_quali
 installCodeHistory()
+installHistoryRecording() // labiia_quali: documents, attributes and exports in the project's history
+installMaskWindows() // labiia_quali: exports of the other windows hide what is marked here
 
 installErrorLog()
 

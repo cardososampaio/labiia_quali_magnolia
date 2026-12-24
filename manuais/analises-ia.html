@@ -11,7 +11,7 @@
   <nav class="lateral" aria-label="Páginas do manual">
     <div class="marca">
       <strong>labiia_quali — Manual</strong>
-      <span>Versão 0.5.0 · Windows e Mac</span>
+      <span>Versão 0.5.1 · Windows e Mac</span>
     </div>
     <ul>
       <li><a href="index.html">Início</a></li>
@@ -20,10 +20,14 @@
       <li><a href="projetos.html">Projetos</a></li>
       <li><a href="fontes.html">Documentos e fontes</a></li>
       <li><a href="codificacao.html">Codificação</a></li>
+      <li><a href="casos.html">Casos e falantes</a></li>
+      <li><a href="fichas.html">Fichas</a></li>
       <li><a href="livro-de-codigos.html">Livro de códigos</a></li>
       <li><a href="analises.html">Consultas, análises e relatórios</a></li>
       <li><a href="analises-lexicas.html">Análises léxicas</a></li>
       <li><a href="analises-ia.html" class="atual" aria-current="page">Análises com IA</a></li>
+      <li><a href="equipe.html">Equipe e processo</a></li>
+      <li><a href="protecao.html">Proteção de dados e transparência</a></li>
       <li><a href="problemas.html">Problemas comuns</a></li>
       <li><a href="glossario.html">Glossário</a></li>
       <li><a href="sobre.html">Sobre e créditos</a></li>
@@ -124,7 +128,7 @@
         </li>
         <li>
           <strong>Dê contexto (opcional)</strong>
-          <p>Em <strong>Contexto e instrumento de coleta</strong>, conte quem são os participantes e como o material foi coletado, ou anexe um arquivo, como o roteiro da entrevista: Word (<code>.docx</code>), PDF, <code>.odt</code>, <code>.rtf</code>, <code>.txt</code> ou <code>.md</code>. Do Word e do PDF vai só o texto, de até 200 KB; um PDF digitalizado sem texto precisa passar antes por reconhecimento de texto (OCR), e um arquivo no formato antigo do Word (<code>.doc</code>) precisa ser salvo como <code>.docx</code>. <strong>Esse texto e o anexo vão para o serviço como estão, sem anonimização</strong>, mesmo com <strong>Anonimizar a saída</strong> marcada: não escreva ali nomes que não podem sair do seu computador.</p>
+          <p>Em <strong>Contexto e instrumento de coleta</strong>, conte quem são os participantes e como o material foi coletado, ou anexe um arquivo, como o roteiro da entrevista: Word (<code>.docx</code>), PDF, <code>.odt</code>, <code>.rtf</code>, <code>.txt</code> ou <code>.md</code>. Do Word e do PDF vai só o texto, de até 200 KB; um PDF digitalizado sem texto precisa passar antes por reconhecimento de texto (OCR), e um arquivo no formato antigo do Word (<code>.doc</code>) precisa ser salvo como <code>.docx</code>. <strong>Esse texto e o anexo não passam pela anonimização</strong>, mesmo com <strong>Anonimizar a saída</strong> marcada. Só os termos da lista de <a href="protecao.html#termos">mascaramento</a> são ocultados neles.</p>
         </li>
         <li>
           <strong>Escolha a profundidade e o modelo</strong>
@@ -169,6 +173,19 @@
       </ul>
       <p>Em <strong>Categorias por parágrafo</strong>, escolha <strong>Uma (exclusivas)</strong> ou <strong>Várias (múltiplas)</strong>. Com várias, fica cada categoria que aparece em pelo menos duas das três rodadas. Escreva a pergunta, escolha o serviço e o modelo, decida sobre a anonimização e clique em <span class="botao-ui">Rodar</span>.</p>
       <p>Ao terminar, a análise grava <code>classificacoes.csv</code>, o livro de categorias e um relatório que diz o que o programa faz diferente do acR. As propostas vão sozinhas para a Assistência de IA (veja <a href="#propostas">Propostas para o projeto</a>).</p>
+
+      <h2 id="o-que-sera-enviado">Ver o que será enviado</h2>
+      <p>No rodapé das telas da Análise temática e da Análise de conteúdo, o botão <strong>Ver o que será enviado</strong> mostra o material e as instruções como vão sair do computador, já com os <a href="protecao.html">trechos sensíveis e termos</a> ocultos. Abrir essa tela não envia nada e funciona mesmo sem um serviço conectado.</p>
+      <figure class="tela">
+        <img src="imagens/o-que-sera-enviado.png" alt="Janela O que será enviado, com o material por documento, os trechos ocultos e a estimativa de chamadas e de tokens." loading="lazy">
+        <figcaption>O material como ele será enviado, com a estimativa embaixo.</figcaption>
+      </figure>
+      <ul>
+        <li><strong>Material</strong> e <strong>Instruções</strong> ficam em abas, com busca. A tela avisa o que ficou de fora: documentos não enviados e trechos inteiramente ocultos.</li>
+        <li>As estimativas de chamadas ao modelo e de tokens são aproximadas (cerca de um token a cada quatro caracteres). Para ter um <strong>Custo estimado</strong>, escreva o preço por milhão de tokens enviados e recebidos que o serviço cobra; o valor sai na moeda que você usou. Em planos de assinatura, não há preço por token.</li>
+        <li>Com <strong>Anonimizar a saída</strong>, os nomes são trocados depois do envio: o material mostrado vai uma vez ao serviço, para ele achar os nomes. O que o serviço não pode receber de jeito nenhum precisa estar no mascaramento.</li>
+      </ul>
+      <p>Se o que está marcado como sensível mudar no meio de uma análise, o programa avisa antes de retomá-la.</p>
 
       <h2 id="resultados">Resultados de IA</h2>
       <p>Clique em <span class="botao-ui">Resultados de IA</span> para ver as análises do projeto aberto. Escolha um arquivo para lê-lo: textos aparecem formatados, e tabelas aparecem em páginas de 200 linhas. Se houver um arquivo de avisos, ele aparece em destaque no topo.</p>
@@ -268,11 +285,13 @@
 
       <h3>Propostas da Análise de conteúdo</h3>
       <p>As propostas da análise de conteúdo vão <strong>sozinhas</strong> para a Assistência de IA quando a análise termina, se o projeto em que ela começou estiver aberto; senão, na próxima vez que ele for aberto. Cada parágrafo classificado vira uma proposta de codificação, com a justificativa do modelo e a confiança (a parte das três rodadas que concordou). A tela de Resultados conta o que ficou de fora: parágrafos que já tinham o código, unidades sem maioria e unidades com resposta inválida.</p>
+      <p>A análise feita com o livro de códigos do projeto também pode ser comparada com a codificação da equipe. Veja <a href="equipe.html#ia-codificadora">A IA como mais um codificador</a>.</p>
 
       <h2 id="privacidade">Privacidade</h2>
       <div class="atencao">
-        <strong>O texto original vai para o serviço escolhido</strong>
+        <strong>O texto vai para o serviço escolhido</strong>
         <p>Para analisar, o programa envia ao serviço de IA o texto dos documentos ou trechos que você escolheu. O que o serviço faz com esse texto depende dos termos dele e da sua conta. Antes de usar entrevistas ou documentos sensíveis, confira se o consentimento dos participantes e o seu comitê de ética permitem esse envio.</p>
+        <p>O que você marcou em <a href="protecao.html">Mascaramento</a> é ocultado antes do envio. O resto vai como está.</p>
       </div>
       <p>A caixa <strong>Anonimizar a saída</strong> faz o seguinte:</p>
       <ul>
@@ -285,9 +304,8 @@
       <p>O que a caixa <strong>não</strong> faz:</p>
       <ul>
         <li><strong>Ela não impede que o texto original chegue ao serviço.</strong> Para achar os nomes, a IA precisa ler o texto original, que é enviado nessa etapa.</li>
-        <li><strong>Na Análise de conteúdo com o livro de códigos do projeto</strong>, os exemplos de cada categoria (trechos já codificados nos seus documentos) vão para o serviço como estão, sem anonimização.</li>
-        <li><strong>Rascunhar definições com a IA</strong> envia ao serviço até 5 trechos codificados com cada código, como estão escritos, sem anonimização.</li>
-        <li>Na Análise temática, o texto de <strong>Contexto e instrumento de coleta</strong> e o arquivo anexado vão para o serviço como estão, sem anonimização.</li>
+        <li><strong>Rascunhar definições com a IA</strong> envia ao serviço até 5 trechos codificados com cada código, sem a troca de nomes da anonimização (o mascaramento vale).</li>
+        <li>Na Análise temática, o texto de <strong>Contexto e instrumento de coleta</strong> e o arquivo anexado não passam pela anonimização (os termos do mascaramento são ocultados).</li>
         <li>A troca depende de a IA apontar todos os nomes. Um nome que ela deixar passar continua no texto. Confira os documentos gerados antes de divulgá-los.</li>
       </ul>
       <p>Nenhuma chave, login ou texto do corpus é gravado nos registros do programa nem no relatório do Diagnóstico do programa.</p>
@@ -300,9 +318,9 @@
           <small>Anterior</small>
           <span>Análises léxicas</span>
         </a>
-        <a href="problemas.html" rel="next">
+        <a href="equipe.html" rel="next">
           <small>Próxima</small>
-          <span>Problemas comuns</span>
+          <span>Equipe e processo</span>
         </a>
       </nav>
 

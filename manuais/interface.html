@@ -11,7 +11,7 @@
   <nav class="lateral" aria-label="Páginas do manual">
     <div class="marca">
       <strong>labiia_quali — Manual</strong>
-      <span>Versão 0.5.0 · Windows e Mac</span>
+      <span>Versão 0.5.1 · Windows e Mac</span>
     </div>
     <ul>
       <li><a href="index.html">Início</a></li>
@@ -20,10 +20,14 @@
       <li><a href="projetos.html">Projetos</a></li>
       <li><a href="fontes.html">Documentos e fontes</a></li>
       <li><a href="codificacao.html">Codificação</a></li>
+      <li><a href="casos.html">Casos e falantes</a></li>
+      <li><a href="fichas.html">Fichas</a></li>
       <li><a href="livro-de-codigos.html">Livro de códigos</a></li>
       <li><a href="analises.html">Consultas, análises e relatórios</a></li>
       <li><a href="analises-lexicas.html">Análises léxicas</a></li>
       <li><a href="analises-ia.html">Análises com IA</a></li>
+      <li><a href="equipe.html">Equipe e processo</a></li>
+      <li><a href="protecao.html">Proteção de dados e transparência</a></li>
       <li><a href="problemas.html">Problemas comuns</a></li>
       <li><a href="glossario.html">Glossário</a></li>
       <li><a href="sobre.html">Sobre e créditos</a></li>
@@ -142,12 +146,20 @@
               <td>Grava uma cópia do projeto com outro nome. Daí em diante, você trabalha na cópia.</td>
             </tr>
             <tr>
+              <td><span class="botao-ui">Pontos de restauração</span></td>
+              <td>Cópias do projeto para voltar atrás. Veja <a href="equipe.html#pontos-de-restauracao">Pontos de restauração</a>.</td>
+            </tr>
+            <tr>
               <td><span class="botao-ui f-fontes">Importar fontes…</span></td>
               <td>Abre a escolha de arquivos para importar documentos. Fica desabilitado quando outra pessoa está com o projeto.</td>
             </tr>
             <tr>
               <td><span class="botao-ui f-fontes">Mesclar projetos…</span></td>
               <td>Traz para o seu projeto o trabalho de outra cópia do mesmo projeto. O botão <strong>Mesclar</strong>, na aba Início, faz o mesmo; veja <a href="projetos.html#mesclar">Projetos</a>.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui">Mascaramento</span></td>
+              <td>O que esconder em exportações e relatórios. Veja <a href="protecao.html">Proteção de dados e transparência</a>.</td>
             </tr>
             <tr>
               <td><span class="botao-ui">Diagnóstico do programa</span></td>
@@ -227,13 +239,21 @@
               <td>Cria uma pasta na lista de documentos, com o nome inicial <em>Nova pasta</em>, para você organizar os documentos.</td>
             </tr>
             <tr>
-              <td rowspan="4"><strong>Codificação</strong></td>
+              <td rowspan="5"><strong>Codificação</strong></td>
               <td><span class="botao-ui f-codificacao">Livro de códigos</span></td>
               <td>Abre a lista de códigos (veja <a href="livro-de-codigos.html">Livro de códigos</a>).</td>
             </tr>
             <tr>
               <td><span class="botao-ui f-codificacao">Características</span></td>
               <td>Abre a janela <em>Gerenciar características dos documentos</em>, onde você cria os atributos e as características dos documentos.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-codificacao">Grade de atributos</span></td>
+              <td>Abre a tabela para <a href="fontes.html#grade-de-atributos">preencher os atributos</a> de documentos e respondentes.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-codificacao">Fichas</span></td>
+              <td>Abre a <a href="fichas.html#tabela">tabela de fichas</a>.</td>
             </tr>
             <tr>
               <td><span class="botao-ui f-codificacao">Diário de bordo</span></td>
@@ -253,7 +273,7 @@
       </div>
 
       <h3>Aba Análises</h3>
-      <p>Todas as análises desta aba abrem um resultado em uma aba da área principal. Para guardar o resultado, use o botão <em>Salvar análise</em> na própria aba dele.</p>
+      <p>As análises desta aba abrem um resultado em uma aba da área principal; <em>Transparência</em> e <em>Histórico</em> abrem janelas. Para guardar o resultado, use o botão <em>Salvar análise</em> na própria aba dele.</p>
       <div class="tabela">
         <table>
           <caption>Botões da aba Análises</caption>
@@ -266,7 +286,7 @@
           </thead>
           <tbody>
             <tr>
-              <td rowspan="5"><strong>Códigos</strong></td>
+              <td rowspan="7"><strong>Códigos</strong></td>
               <td><span class="botao-ui f-analises">Códigos nos documentos</span></td>
               <td>Quais documentos têm quais códigos.</td>
             </tr>
@@ -285,6 +305,14 @@
             <tr>
               <td><span class="botao-ui f-analises">Frequências de códigos</span></td>
               <td>Quanto de cada documento é coberto por cada código.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-analises">Agrupamento por codificação</span></td>
+              <td>Quais documentos ou códigos foram codificados de modo parecido. Veja <a href="analises.html#agrupamento">Agrupamento por codificação</a>.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-analises">Códigos novos por documento</span></td>
+              <td>Quantos códigos novos aparecem a cada documento, na ordem da codificação. Veja <a href="analises.html#codigos-novos">Códigos novos por documento</a>.</td>
             </tr>
             <tr>
               <td rowspan="4"><strong>Resultados e palavras</strong></td>
@@ -309,13 +337,17 @@
               <td>Compara a codificação de duas ou mais pessoas. Veja <a href="analises.html#concordancia">Concordância entre codificadores</a>.</td>
             </tr>
             <tr>
-              <td rowspan="2"><strong>Relatórios</strong></td>
+              <td rowspan="3"><strong>Relatórios</strong></td>
               <td><span class="botao-ui f-analises">Relatórios</span></td>
               <td>Reúne resultados num relatório que você exporta em PDF.</td>
             </tr>
             <tr>
-              <td><span class="botao-ui f-analises">Histórico dos códigos</span></td>
-              <td>Todas as mudanças feitas nos códigos do projeto, com quem fez, quando e a justificativa. Veja <a href="codificacao.html#historico-dos-codigos">Histórico dos códigos</a>.</td>
+              <td><span class="botao-ui f-analises">Transparência</span></td>
+              <td>Uma página com os trechos e os códigos, para compartilhar a análise. Veja <a href="protecao.html#relatorio-de-transparencia">Relatório de transparência</a>.</td>
+            </tr>
+            <tr>
+              <td><span class="botao-ui f-analises">Histórico</span></td>
+              <td>As mudanças nos códigos e as outras operações do projeto, com quem fez, quando e a justificativa; também os pontos de restauração. Veja <a href="equipe.html#historico">Histórico em linha do tempo</a>.</td>
             </tr>
           </tbody>
         </table>
@@ -435,7 +467,7 @@
       </div>
 
       <h3>Aba Exibir</h3>
-      <p>Esta aba controla o que aparece na tela. Os botões de <strong>Painéis</strong> (Documentos, Códigos, Características, Consultas, Memos salvos, Citações salvas e Análises salvas) ligam e desligam cada painel: o botão fica marcado enquanto o painel está visível.</p>
+      <p>Esta aba controla o que aparece na tela. Os botões de <strong>Painéis</strong> (Documentos, Códigos, Casos, Fichas, Características, Consultas, Memos salvos, Citações salvas e Análises salvas) ligam e desligam cada painel: o botão fica marcado enquanto o painel está visível.</p>
       <p>O painel <strong>Características</strong> fica dentro da coluna de Documentos. Por isso, ligar Características com o painel Documentos fechado reabre também Documentos.</p>
       <ul>
         <li><strong>Modo escuro</strong> / <strong>Modo claro</strong>: troca entre o tema claro e o escuro da mesma família, por exemplo Windows e Windows escuro.</li>
@@ -488,7 +520,7 @@
               <td><strong>Documentos</strong></td>
               <td>Coluna da esquerda, em cima</td>
               <td>Visível</td>
-              <td>A lista de documentos e pastas do projeto. Você importa e organiza os documentos aqui.</td>
+              <td>A lista de documentos e pastas do projeto. Você importa e organiza os documentos aqui. O botão <strong>Leitura</strong>, no cabeçalho, ajuda a <a href="fontes.html#leitura">acompanhar o que você já leu</a>.</td>
             </tr>
             <tr>
               <td><strong>Características</strong></td>
@@ -501,6 +533,18 @@
               <td>Coluna da esquerda, embaixo</td>
               <td>Visível</td>
               <td>A lista de códigos do livro de códigos. Você cria e aplica códigos aqui.</td>
+            </tr>
+            <tr>
+              <td><strong>Casos</strong></td>
+              <td>Coluna da esquerda, abaixo de Códigos</td>
+              <td>Aparece quando o projeto tem casos</td>
+              <td>As pessoas e os grupos que falam no material. Veja <a href="casos.html">Casos e falantes</a>.</td>
+            </tr>
+            <tr>
+              <td><strong>Fichas</strong></td>
+              <td>Coluna da esquerda, abaixo de Casos</td>
+              <td>Aparece quando o projeto tem tipos de ficha</td>
+              <td>Os tipos de ficha e as fichas. Veja <a href="fichas.html">Fichas</a>.</td>
             </tr>
             <tr>
               <td><strong>Consultas</strong></td>

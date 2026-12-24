@@ -154,6 +154,20 @@ describe('when a code goes', () => {
   })
 })
 
+it('the reason a case has no value follows the case', () => {
+  const code = (guid: string, children: Code[] = []): Code => ({ guid, name: guid, isCodable: true, children }) as Code
+  useCodeStore.getState().setCodes([code(SYSTEM_ROOT_GUID.cases, [code('ANA'), code('BIA'), code('CAIO')])])
+  const caio: SubjectRef = { kind: 'case', codeGuid: 'CAIO' }
+  editLabiia(() => ({ attributeMeta: {
+    RENDA: { cardinality: 'one', absent: { [subjectKey(ana)]: 'missing', [subjectKey(doc)]: 'missing' } },
+    ESCOLA: { cardinality: 'one', absent: { [subjectKey(ana)]: 'missing', [subjectKey(bia)]: 'notApplicable', [subjectKey(caio)]: 'missing' } }
+  } }))
+  useCodeStore.getState().mergeIntoCode('ANA', 'BIA')
+  useCodeStore.getState().removeCode('CAIO')
+  expect(labiiaData().attributeMeta.RENDA.absent).toEqual({ [subjectKey(bia)]: 'missing', [subjectKey(doc)]: 'missing' })
+  expect(labiiaData().attributeMeta.ESCOLA.absent).toEqual({ [subjectKey(bia)]: 'notApplicable' })
+})
+
 it('no two subjects share a key', () => {
   const refs: SubjectRef[] = [doc, row, question, ana, { kind: 'respondent', sourceGuid: 'S', id: 'q1' }, { kind: 'case', codeGuid: 'D' }]
   expect(new Set(refs.map(subjectKey)).size).toBe(refs.length)

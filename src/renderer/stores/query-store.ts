@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import type { Query, QueryResult, SavedQuery, QueryGraphLayout } from '../models/types'
 import { executeQuery } from '../utils/query-engine'
-import { resolveDocGraph, type DocGraphData } from '../utils/document-graph'
+import { resolveDocGraph, resolveGraphCaseScope, type DocGraphData } from '../utils/document-graph'
 import type { SurveyEntityRef } from '../models/types'
 import { useDocumentStore } from './document-store'
 import { useCodeStore } from './code-store'
@@ -11,6 +11,10 @@ import { useProjectStore } from './project-store'
 import { makeHmrSafe } from './hmr-preserve'
 import { runQueryInWorker } from '../workers/query-runner'
 import { noteBulkReset } from './empty-save-guard'
+import { currentCaseData } from '../labiia/cases/current' // labiia_quali
+import { hasCaseBox } from '../labiia/cases/graph' // labiia_quali
+import { useLabiiaState } from '../labiia/state/store' // labiia_quali
+import { isTooSlow, searchFinished, tellTooSlow } from '../labiia/text-match/slow' // labiia_quali
 
 interface QueryState {
   currentQuery: Query | null
@@ -30,6 +34,8 @@ interface QueryState {
   isLoading: boolean
   /** Names of documents referenced by the current query that no longer exist */
   missingDocuments: string[]
+  /** labiia_quali: the last run was stopped for taking too long, so it has no results. */
+  tooSlow?: boolean
   savedQueries: SavedQuery[]
 
   setComplexQuery: (query: Query, graphLayout?: QueryGraphLayout) => void
@@ -81,11 +87,13 @@ export function liveResolveFilter(df: Query['documentFilter']): {
     questionTagMembers: tagState.tags.reduce((acc, t) => {
       if (t.memberSurveyQuestions?.length) acc[t.guid] = t.memberSurveyQuestions
       return acc
-    }, {} as Record<string, SurveyEntityRef[]>)
+    }, {} as Record<string, SurveyEntityRef[]>),
+    labiia: hasCaseBox(graph.nodes) ? currentCaseData() : undefined // labiia_quali
   }
+  const caseScope = resolveGraphCaseScope(graph, data) // labiia_quali
   const fresh = resolveDocGraph(graph.nodes, graph.conns, data)
   if (fresh.length === 0) return { documentFilter: { ...df, sourceGuids: [] }, noDocs: true }
-  return { documentFilter: { ...df, sourceGuids: fresh }, noDocs: false }
+  return { documentFilter: { ...df, sourceGuids: fresh, caseScope }, noDocs: false }
 }
 
 /** A query ready to execute: its document filter (and its `within`
@@ -125,6 +133,18 @@ export function runQueryLive(query: Query): { results: QueryResult[]; missingDoc
   return { results: run.noDocs ? [] : executeOnMainThread(run.query), missingDocuments: run.missingDocuments }
 }
 
+/** labiia_quali: runQueryLive for a view that draws it: a search stopped for
+ *  taking too long says so and gives nothing, instead of breaking the view. */
+export function runQueryOrTell(query: Query): { results: QueryResult[]; missingDocuments: string[] } {
+  try {
+    return runQueryLive(query)
+  } catch (err) {
+    if (!isTooSlow(err)) throw err
+    tellTooSlow(query.codeCondition)
+    return { results: [], missingDocuments: [] }
+  }
+}
+
 /** runQueryLive in the query worker, so the window stays responsive while
  *  it calculates. Null when a newer run replaced it before it started. */
 async function runQueryLiveInBackground(
@@ -145,7 +165,8 @@ async function runQueryLiveInBackground(
       sourceFolder: docState.sourceFolder,
       folders: docState.folders
     })
-  } catch {
+  } catch (err) {
+    if (isTooSlow(err)) throw err // labiia_quali: not again in the window, where it would hold the program
     // No worker (or it failed): run here, as before the worker existed.
     // A query that itself throws throws again here, where it's reported.
     results = executeOnMainThread(run.query)
@@ -235,7 +256,7 @@ function afterNextPaint(): Promise<void> {
 function scheduleRun(query: Query, key: string = executionKey(query)): void {
   const token = ++runToken
   lastRunKey = key
-  useQueryStore.setState({ isLoading: true })
+  useQueryStore.setState({ isLoading: true, tooSlow: false }) // labiia_quali
   void afterNextPaint().then(async () => {
     if (token !== runToken) return
     try {
@@ -243,8 +264,16 @@ function scheduleRun(query: Query, key: string = executionKey(query)): void {
       // Null: replaced by a newer run, which will publish (and clear the bar).
       if (run && token === runToken) {
         useQueryStore.setState({ results: run.results, missingDocuments: run.missingDocuments, isLoading: false })
+        searchFinished() // labiia_quali
       }
     } catch (err) {
+      // labiia_quali: no results rather than some of them, and why.
+      if (isTooSlow(err)) {
+        if (token !== runToken) return
+        useQueryStore.setState({ results: [], missingDocuments: [], isLoading: false, tooSlow: true })
+        tellTooSlow(query.codeCondition)
+        return
+      }
       if (token === runToken) useQueryStore.setState({ isLoading: false })
       throw err
     }
@@ -416,5 +445,10 @@ useCodeStore.subscribe((state, prev) => {
 })
 useTagStore.subscribe((state, prev) => {
   if (state.tags === prev.tags) return
+  rerunIfActive()
+})
+// labiia_quali: who is a participant, and which documents are a case's, decide what a Case box reads.
+useLabiiaState.subscribe((state, prev) => {
+  if (state.data.cases === prev.data.cases) return
   rerunIfActive()
 })

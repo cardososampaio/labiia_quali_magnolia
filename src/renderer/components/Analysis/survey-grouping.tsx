@@ -1,6 +1,8 @@
 import type { AnalysisInitData, SurveyEntityRef } from '../../models/types'
 import type { GroupByEntry, GroupedHeader } from './group-by'
 import { tagColumnSources } from './analysis-helpers'
+import { caseColumns, caseValueColumn } from '../../labiia/cases/columns' // labiia_quali
+import type { CaseScope } from '../../labiia/cases/scope' // labiia_quali
 import { t, compareText } from '../../i18n'
 
 /** One slot produced by the "Respondents" grouping: a single respondent
@@ -62,6 +64,8 @@ export interface AnalysisColumn {
   isSubtotal?: boolean
   tagScopeGuids?: string[]
   respondentRef?: SurveyEntityRef
+  /** labiia_quali: only what some cases say in its documents. */
+  caseScope?: CaseScope
 }
 
 function descendantFolderGuids(folders: AnalysisInitData['folders'], rootGuid: string): Set<string> {
@@ -159,11 +163,16 @@ export function buildSurveyAwareColumns(
     groups.push({ id: `notebook:${nb.guid}`, label: nb.name, span: columns.length - before })
   }
   for (const entry of otherEntries) {
-    if (entry.kind === 'tag') {
+    if (entry.kind === 'cases' || entry.kind === 'caseCategory') { // labiia_quali
+      const band = caseColumns(entry, data, docCandidates, includeSubtotals)
+      columns.push(...band.columns)
+      groups.push(...band.headers)
+    } else if (entry.kind === 'tag') {
       const tag = data.tags.find((t) => t.guid === entry.tagGuid)
       if (!tag) continue
       const members = tagColumnSources(data, entry.tagGuid, docCandidates)
-      columns.push({ id: `tag:${entry.tagGuid}`, label: tag.value || tag.name || t('common.tag'), sourceGuids: members, tagScopeGuids: [entry.tagGuid] })
+      const ofCases = members.length === 0 ? caseValueColumn(entry.tagGuid, data, docCandidates) : undefined // labiia_quali: a characteristic only cases have
+      columns.push(ofCases ?? { id: `tag:${entry.tagGuid}`, label: tag.value || tag.name || t('common.tag'), sourceGuids: members, tagScopeGuids: [entry.tagGuid] })
       groups.push({ id: `tag:${entry.tagGuid}`, label: null, span: 1 })
     } else if (entry.kind === 'category') {
       const cat = data.categories.find((c) => c.guid === entry.categoryGuid)

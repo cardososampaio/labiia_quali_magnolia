@@ -179,7 +179,7 @@ export function originsTree(history: CodeHistory, codes: Code[], steps: Step[], 
       const stillChild = (g?: string) => !!g && code.children.some((c) => c.guid === g)
       if (r === 'mergedIn') list.push({ text: `${fit(e.codeName ?? '')} ── ${R('arrowMerged')}${e.passages !== undefined ? ` · ${tc('labiia.codeHistory.passages', e.passages)}` : ''}`, step })
       else if (r === 'childIn' && stillChild(e.codeGuid)) list.push({ text: `${fit(e.codeName ?? '')} ── ${R('arrowMovedIn')}`, step, childGuid: e.codeGuid })
-      else if (r === 'childCreated' && stillChild(e.codeGuid)) list.push({ text: `+ ${fit(e.codeName ?? '')} ── ${e.origin === 'zotero' ? R('arrowZotero') : e.action === 'imported' ? R('arrowImported') : R('arrowCreated')}`, step, childGuid: e.codeGuid })
+      else if (r === 'childCreated' && stillChild(e.codeGuid)) list.push({ text: `+ ${fit(e.codeName ?? '')} ── ${e.origin === 'zotero' ? R('arrowZotero') : e.action === 'imported' ? R('arrowImported') : e.splitFromName !== undefined ? R('arrowSplit', { name: fit(e.splitFromName) }) : R('arrowCreated')}`, step, childGuid: e.codeGuid })
       else if (r === 'own' && e.action === 'renamed') list.push({ text: `✎ ${R('arrowRenamed', { name: fit(e.before ?? '') })}`, step })
     }
     if (list.length) arrivals.set(guid, list)
@@ -267,7 +267,10 @@ function stepLines(s: Step): string[] {
       case 'imported': {
         const cut = e.path?.lastIndexOf(PATH_SEPARATOR) ?? -1
         const where = cut > 0 ? ` (${R('inside', { parent: md(e.path!.slice(0, cut)) })})` : ''
-        out.push(`- + ${name}${where}`)
+        const from = e.splitFromName !== undefined
+          ? ` · ${R('splitFrom', { name: md(e.splitFromName) })}${e.passages !== undefined ? ` · ${tc('labiia.codeHistory.passages', e.passages)}` : ''}`
+          : ''
+        out.push(`- + ${name}${where}${from}`)
         break
       }
       case 'deleted':
@@ -279,7 +282,8 @@ function stepLines(s: Step): string[] {
   // Undo and redo answer to the decision they reverse; only that decision asks for a reason.
   if (!SNAPSHOT_ACTIONS.has(e0.action) && !isUndoRedo(e0)) {
     if (reasons.length === 0) out.push(`- ${R('justification')}: ${R('noJustification')}`)
-    else if (s.entries.length === 1) out.push(`- ${R('justification')}: ${md(reasons[0].justification!.trim())}`)
+    // A division has one reason for all the subcodes it made.
+    else if (s.entries.length === 1 || (e0.splitFromGuid && reasons.every((e) => e.justification === reasons[0].justification))) out.push(`- ${R('justification')}: ${md(reasons[0].justification!.trim())}`)
     else for (const e of reasons) out.push(`- ${R('justification')} (${md(e.codeName ?? '')}): ${md(e.justification!.trim())}`)
   } else {
     for (const e of reasons) out.push(`- ${R('justification')}: ${md(e.justification!.trim())}`)

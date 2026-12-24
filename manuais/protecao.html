@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Proteção de dados e transparência — Manual do labiia_quali</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+  <nav class="lateral" aria-label="Páginas do manual">
+    <div class="marca">
+      <strong>labiia_quali — Manual</strong>
+      <span>Versão 0.5.1 · Windows e Mac</span>
+    </div>
+    <ul>
+      <li><a href="index.html">Início</a></li>
+      <li><a href="instalacao.html">Instalação e R</a></li>
+      <li><a href="interface.html">Conhecendo a tela</a></li>
+      <li><a href="projetos.html">Projetos</a></li>
+      <li><a href="fontes.html">Documentos e fontes</a></li>
+      <li><a href="codificacao.html">Codificação</a></li>
+      <li><a href="casos.html">Casos e falantes</a></li>
+      <li><a href="fichas.html">Fichas</a></li>
+      <li><a href="livro-de-codigos.html">Livro de códigos</a></li>
+      <li><a href="analises.html">Consultas, análises e relatórios</a></li>
+      <li><a href="analises-lexicas.html">Análises léxicas</a></li>
+      <li><a href="analises-ia.html">Análises com IA</a></li>
+      <li><a href="equipe.html">Equipe e processo</a></li>
+      <li><a href="protecao.html" class="atual" aria-current="page">Proteção de dados e transparência</a></li>
+      <li><a href="problemas.html">Problemas comuns</a></li>
+      <li><a href="glossario.html">Glossário</a></li>
+      <li><a href="sobre.html">Sobre e créditos</a></li>
+    </ul>
+  </nav>
+
+  <main class="conteudo">
+    <div class="artigo">
+
+      <h1>Proteção de dados e transparência</h1>
+      <p class="lead">Como esconder nomes e trechos delicados no que sai do programa, o que continua inteiro, e como compartilhar a análise para que outra pessoa a confira.</p>
+
+      <div class="atencao">
+        <strong>O arquivo do projeto leva tudo</strong>
+        <p>O mascaramento vale para o que é exportado, para relatórios e para o que vai à IA. Na tela, no arquivo <code>.qdpx</code> e nos <a href="equipe.html#pontos-de-restauracao">pontos de restauração</a>, o texto continua inteiro. Quem recebe o <code>.qdpx</code> recebe tudo.</p>
+      </div>
+
+      <h2 id="o-que-marcar">O que você pode marcar</h2>
+      <p>São duas listas, na tela <strong>Mascaramento</strong>, aberta pelo menu <strong>Iniciar &gt; Mascaramento</strong>.</p>
+      <figure class="tela">
+        <img src="imagens/mascaramento.png" alt="Tela Mascaramento, com um código marcado como sensível e a lista de termos com o substituto e o número de ocorrências de cada um." loading="lazy">
+        <figcaption>Um código sensível e três termos, com o que aparece no lugar de cada um.</figcaption>
+      </figure>
+
+      <h3 id="codigo-sensivel">Códigos sensíveis</h3>
+      <p>Marque como sensível o código que reúne o que não pode circular, como um relato sobre saúde. Clique com o botão direito no código e escolha <strong>Código sensível</strong>, ou use <strong>Marcar como sensível</strong> na tela Mascaramento. Os subcódigos herdam a marca (<strong>Código sensível (herdado)</strong>); para mudar, altere o código de cima. O painel Códigos mostra um olho riscado ao lado deles. Todos os trechos codificados com esses códigos são tratados como sensíveis.</p>
+
+      <h3 id="termos">Termos</h3>
+      <p>Nomes de pessoas, lugares e organizações entram na lista <strong>Termos</strong>, cada um com um <strong>Substituto</strong> (por exemplo, <em>Marina</em> → <em>Participante 1</em>). O substituto não pode conter o próprio termo. A coluna <strong>Ocorrências</strong> ajuda a conferir se o termo foi escrito como aparece no material.</p>
+      <ul>
+        <li><strong>Colar várias:</strong> uma por linha, no formato <code>termo;substituto</code> (ou separados por tabulação, como sai de uma planilha).</li>
+        <li><strong>Trazer nomes da anonimização da IA:</strong> aproveita os nomes que uma análise com IA anonimizada encontrou. Só aparecem os que você marcar.</li>
+        <li>A busca ignora maiúsculas e acentos, acha o termo como palavra inteira e também quando ele está quebrado em duas linhas.</li>
+      </ul>
+
+      <h2 id="o-que-sai">O que sai mascarado</h2>
+      <p>Quando há algo marcado, o programa pergunta, ao exportar, se deve <strong>Mascarar trechos sensíveis e termos</strong>. A caixa já vem marcada em umas saídas e desmarcada em outras. Confira antes de clicar em <strong>Exportar</strong>. O botão <strong>O que é mascarado…</strong> abre a tela Mascaramento.</p>
+      <div class="tabela">
+        <table>
+          <caption>Como o programa trata cada saída</caption>
+          <thead>
+            <tr>
+              <th scope="col">Saída</th>
+              <th scope="col">Mascaramento</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Relatórios em PDF ou Word, livro de códigos (PDF e QDC), transcrição em PDF, diário de bordo, memos, resultados de consulta, resumo do questionário em PDF e PDF codificado</td><td>Pergunta, com a caixa <strong>marcada</strong></td></tr>
+            <tr><td>Tabelas em CSV, Excel ou Word, cópia de duas ou mais linhas de uma tabela, CSV e SVG das análises, arquivos das análises léxicas, transcrição em TXT ou Markdown, frequências e combinações de palavras, mapa de relações e corpus do IRaMuTeQ</td><td>Pergunta, com a caixa <strong>desmarcada</strong></td></tr>
+            <tr><td><a href="analises-ia.html">Análises com IA</a>, <a href="fichas.html#preencher-com-ia">Preencher com IA</a> e conexão com <a href="analises.html#assistencia-de-ia">aplicativos de IA</a></td><td><strong>Sempre</strong> mascara, sem perguntar</td></tr>
+            <tr><td><a href="#relatorio-de-transparencia">Relatório de transparência</a></td><td>Vem <strong>ligado</strong>; desligar pede confirmação</td></tr>
+            <tr><td>Arquivo <code>.qdpx</code>, Salvar como…, pontos de restauração, a tela do programa e a cópia de um só trecho ou citação</td><td>Nunca mascara</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Nas saídas para pessoas, um trecho sensível vira <code>█████</code>, sempre do mesmo tamanho, e um termo vira o substituto (ou <code>█████</code>). Para a IA, cada caractere vira um <code>█</code>. Nas páginas de PDF exportadas, as áreas e os trechos marcados recebem uma tarja preta, e a página sai como imagem.</p>
+      <p>Nas análises léxicas, há a caixa <strong>Mascarar trechos sensíveis e termos nesta análise</strong>: os trechos marcados saem antes do cálculo, e salvar o resultado não pergunta de novo. Uma figura em PNG feita sem a caixa não pode ser mascarada depois: rode a análise outra vez.</p>
+
+      <h2 id="o-que-vai-a-ia">O que vai para a IA</h2>
+      <p>Os trechos sensíveis e os termos são ocultados antes do envio, também na pergunta de pesquisa, no contexto e no arquivo anexado. Um documento com marcação sensível numa área de página de PDF, numa imagem ou numa gravação, e sem texto que possa ser ocultado, <strong>não é enviado</strong>. Os termos da lista são ocultados também nos nomes de documentos, respondentes, códigos e atributos que vão à IA. Antes de enviar, use <a href="analises-ia.html#o-que-sera-enviado">Ver o que será enviado</a>.</p>
+
+      <h2 id="limites-do-mascaramento">Até onde o mascaramento vai</h2>
+      <p>Ele reduz o risco de um nome ou de um relato escapar. Ele não garante que ninguém seja reconhecido.</p>
+      <ul>
+        <li>Um nome que não está na lista não é reconhecido. Apelidos, diminutivos, erros de grafia e outras formas do mesmo nome precisam entrar um a um.</li>
+        <li>Em imagens e gravações, só as áreas e os tempos marcados são cobertos. Uma voz, um rosto ou um nome escrito numa foto continuam lá.</li>
+        <li>Um trecho sensível repetido em outro lugar (num memo, por exemplo) só é ocultado se tiver pelo menos 12 letras ou números.</li>
+        <li>Profissão, cidade, idade e outras pistas combinadas podem identificar alguém sem nenhum nome.</li>
+        <li>O documento criado por <a href="fontes.html#reconhecer-texto">Reconhecer texto</a> não traz as marcas do original: marque-o de novo.</li>
+      </ul>
+
+      <h2 id="relatorio-de-transparencia">Relatório de transparência</h2>
+      <p>É uma única página, que abre em qualquer navegador e sem internet, com os trechos codificados ligados aos seus códigos. Serve para que orientação, banca, revisores ou outras equipes vejam como o material foi analisado. Abra pela aba Análises, grupo Relatórios, botão <span class="botao-ui f-analises">Transparência</span>.</p>
+      <figure class="tela">
+        <img src="imagens/relatorio-de-transparencia.png" alt="Janela Relatório de transparência, com a escolha de documentos e códigos, o que incluir e as opções de privacidade." loading="lazy">
+        <figcaption>Você escolhe o que entra e o que fica oculto antes de gravar o arquivo.</figcaption>
+      </figure>
+      <ol class="passos">
+        <li>
+          <strong>Escolha o material</strong>
+          <p><strong>Documentos</strong> e <strong>Códigos</strong> (todos, por padrão), e se entram os <strong>Documentos inteiros</strong> ou <strong>Só os trechos codificados com os códigos escolhidos</strong>.</p>
+        </li>
+        <li>
+          <strong>Escolha o que acompanha</strong>
+          <p>Em <strong>Incluir também</strong>: <strong>Memos</strong> (ligado), <strong>Casos</strong> (desligado), <strong>Uso de IA</strong> (ligado) e <strong>Histórico do processo</strong> (desligado).</p>
+        </li>
+        <li>
+          <strong>Confira a privacidade</strong>
+          <p><strong>Ocultar trechos e termos sensíveis</strong> vem ligado. <strong>Ocultar autoria</strong> troca os nomes por <em>Codificador(a) 1</em>, <em>Codificador(a) 2</em>…</p>
+        </li>
+        <li>
+          <strong>Grave</strong>
+          <p><strong>Gravar página (HTML)…</strong> cria o relatório. <strong>Gravar anotações (JSON-LD)…</strong> grava as codificações no padrão de anotações da web (W3C), para outros programas lerem.</p>
+        </li>
+      </ol>
+      <ul>
+        <li>Imagens, áreas de páginas de PDF e gravações não vão no arquivo: só são citadas. PDFs aparecem como texto, sem as páginas.</li>
+        <li>Os nomes dos códigos aparecem como estão. Nos memos e nas descrições, só os termos são ocultados.</li>
+        <li>A exportação fica registrada no <a href="equipe.html#historico">histórico</a>.</li>
+      </ul>
+      <div class="cuidado">
+        <strong>Leia o arquivo antes de enviar</strong>
+        <p>Nomes, lugares e tudo o que identifique alguém e não esteja marcado aparecem. A ética da pesquisa e o consentimento dos participantes são responsabilidade sua.</p>
+      </div>
+
+      <nav class="navegacao-rodape" aria-label="Navegação entre páginas">
+        <a href="equipe.html" rel="prev">
+          <small>Anterior</small>
+          <span>Equipe e processo</span>
+        </a>
+        <a href="problemas.html" rel="next">
+          <small>Próxima</small>
+          <span>Problemas comuns</span>
+        </a>
+      </nav>
+
+    </div>
+  </main>
+
+</body>
+</html>

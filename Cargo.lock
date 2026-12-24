@@ -3244,6 +3244,32 @@ dependencies = [
 ]
 
 [[package]]
+name = "labiia-sheets"
+version = "0.1.0"
+dependencies = [
+ "calamine",
+ "chrono",
+ "encoding_rs",
+ "roxmltree 0.21.2",
+ "serde",
+ "zip",
+]
+
+[[package]]
+name = "labiia-tables"
+version = "0.1.0"
+dependencies = [
+ "calamine",
+ "chrono",
+ "labiia-docx",
+ "rust_xlsxwriter",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "zip",
+]
+
+[[package]]
 name = "libappindicator"
 version = "0.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3445,7 +3471,7 @@ dependencies = [
 
 [[package]]
 name = "magnolia"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "base64 0.23.1",
  "chrono",
@@ -3461,6 +3487,8 @@ dependencies = [
  "labiia-atr",
  "labiia-docx",
  "labiia-prep",
+ "labiia-sheets",
+ "labiia-tables",
  "libc",
  "log",
  "lopdf",
@@ -4972,6 +5000,15 @@ checksum = "7653272e75dcac41dc199fbea6f5797633994fafd339943c06c9af16bf29cd3a"
 dependencies = [
  "arrayvec",
  "num-traits",
+]
+
+[[package]]
+name = "rust_xlsxwriter"
+version = "0.107.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "aa9eb129d2e27b0ae98885cabe9e6389acfd98c31181294552828b0c6907a248"
+dependencies = [
+ "zip",
 ]
 
 [[package]]

@@ -94,13 +94,22 @@
       <h2 id="corpus">How the corpus is built</h2>
       <p>The <strong>corpus</strong> is the set of texts the analysis reads. You choose the documents, and the program prepares that material before counting any words. This section explains each step so you know exactly what is being counted.</p>
 
-      <h3>Source: documents or codes</h3>
-      <p>The screen of each analysis starts with <strong>What to analyse</strong>. There you choose the unit of text:</p>
+      <h3 id="unidade-de-texto">Text unit</h3>
+      <p>The screen of each analysis starts with the choice of <strong>Text unit</strong>, that is, what counts as one text:</p>
       <ul>
-        <li><strong>Documents</strong> (default). Each document you choose becomes one text.</li>
-        <li><strong>Codes</strong>. Each code you choose becomes <strong>a single text</strong> that brings together every passage marked with that code in the chosen documents. The results then compare the codes with one another.</li>
+        <li><strong>Document</strong> (default). Each document you choose becomes one text.</li>
+        <li><strong>Respondent (spreadsheet row)</strong>. It appears when the project has surveys or tables. Each row is a text, with the respondent’s variables; other documents go in whole.</li>
+        <li><strong>Case</strong>. It appears when the project has <a href="casos.html">cases</a>. Each case is a text, with everything that is theirs in the chosen documents, and with their characteristics as variables.</li>
+        <li><strong>Case in each document</strong>. One text for what each case says in each document, with the case’s variables and the document’s.</li>
+        <li><strong>Code</strong>. Each code you choose becomes <strong>a single text</strong> that brings together every passage marked with that code in the chosen documents. The results then compare the codes with one another.</li>
       </ul>
-      <p>In Codes mode, the <strong>Codes</strong> block comes first:</p>
+      <p>With <strong>Document</strong>, the <strong>In each spreadsheet</strong> box lets you choose, for each one, whether <strong>Each row is a text</strong> or <strong>The whole spreadsheet is one text</strong>. The screen starts with the choice made at import, and a saved analysis keeps the one it used. If the two differ, the program says so and offers <strong>Use the project’s choice</strong>.</p>
+      <p>For conversations, two options change what is read from each text. Both start off and are saved with the analysis:</p>
+      <ul>
+        <li><strong>Participants’ speech only</strong> (appears when the project has cases): leaves out the moderator’s speech and anything not given to a case. Documents with no identified speakers, or no participant speech, are left out, with a warning.</li>
+        <li><strong>Ignore speaker labels and timestamps</strong> (appears when a chosen document is a conversation, even without cases): removes names such as “Ana:” and the times from the text, so that they don’t show up as frequent words.</li>
+      </ul>
+      <p>In Code mode, the <strong>Codes</strong> block comes first:</p>
       <ul>
         <li>Click <span class="botao-ui f-lexicas">Choose codes…</span>. After the first choice, the button is called <span class="botao-ui f-lexicas">Change codes…</span>.</li>
         <li>Each code you choose appears as a label with its number of passages, for example “3 passages.” To take a code off the list, click the × on its label.</li>
@@ -127,6 +136,11 @@
       </ul>
 
       <p>When you select documents, the panel shows “N documents · about M words.” The number of words is only an estimate to guide you. The final count comes after the corpus is prepared.</p>
+
+      <figure class="tela">
+        <img src="imagens/unidade-de-texto.png" alt="A lexical analysis screen with the Text unit and, for each spreadsheet, the choice between each row and the whole spreadsheet." loading="lazy">
+        <figcaption>The <strong>Text unit</strong>, with the choice made for each spreadsheet.</figcaption>
+      </figure>
 
       <h3>Segments of about 40 words</h3>
       <p>Many methods compare short passages rather than long texts. For that reason, the program cuts each text into <strong>segments</strong> of about 40 words. Where possible, the cut falls at the end of a sentence. A short text may become a single segment; a long one becomes several.</p>
@@ -199,6 +213,9 @@
         <p>A characteristic that appears in only two or three documents gives a weak comparison. Before drawing conclusions from a variable, check how many documents it covers.</p>
       </div>
 
+      <h3 id="exportar-corpus">Taking the corpus to IRaMuTeQ</h3>
+      <p>The <strong>Export corpus (IRaMuTeQ)…</strong> button, next to the one that runs the analysis, saves a <code>.txt</code> file in the IRaMuTeQ format, with the text unit, documents, and codes chosen on the screen. Each text starts with a <code>****</code> line holding its variables. Names and values come out without accents or spaces, in lower case.</p>
+
       <h3>Order of the documents</h3>
       <p>Texts are sorted by document name, ignoring case. The order in which you imported the files does not matter. CHD, LDA Topics, the Thematic Map, and YAKE may change slightly with this order. If the order of the documents matters to you, start the file names with numbers, such as “01_interview” and “02_interview”.</p>
 
@@ -216,7 +233,7 @@
         </li>
         <li>
           <strong>Choose what to analyze</strong>
-          <p>Under <strong>What to analyse</strong>, leave <strong>Documents</strong> or choose <strong>Codes</strong>. In Codes mode, click <span class="botao-ui f-lexicas">Choose codes…</span> and pick the codes.</p>
+          <p>Under <strong>Text unit</strong>, leave <strong>Document</strong> or choose another option, such as <strong>Case</strong> or <strong>Code</strong>. In Code mode, click <span class="botao-ui f-lexicas">Choose codes…</span> and pick the codes.</p>
         </li>
         <li>
           <strong>Select the documents</strong>
@@ -721,7 +738,7 @@
       <h4>What it does</h4>
       <p>Looks for a number of <strong>topics</strong> that you choose. Each topic is a list of words that tend to appear together, and each document is a mixture of those topics in different proportions. The method is called LDA (latent Dirichlet allocation). This analysis uses R.</p>
       <h4>When to use it</h4>
-      <p>To see which subjects appear in the corpus and in what proportion each document combines them, without defining the categories beforehand. It works best with many documents.</p>
+      <p>To see which subjects appear in the corpus and in what proportion each document combines them, without defining the categories beforehand. It works best with many documents. A text in which no word is counted, such as the answer “I don’t know”, is left out, and the result says how many were.</p>
       <h4>How to read the result</h4>
       <ul>
         <li><strong>Topic distribution.</strong> Shows how much of each topic there is in the corpus as a whole.</li>
@@ -735,7 +752,7 @@
       <ol class="passos">
         <li>
           <strong>Choose the codes</strong>
-          <p>Under <strong>What to analyse</strong>, choose <strong>Codes</strong>. Click <span class="botao-ui f-lexicas">Choose codes…</span>, check “Health” and “Education,” and look at the number of passages on their labels.</p>
+          <p>Under <strong>Text unit</strong>, choose <strong>Code</strong>. Click <span class="botao-ui f-lexicas">Choose codes…</span>, check “Health” and “Education,” and look at the number of passages on their labels.</p>
         </li>
         <li>
           <strong>Set the number of topics</strong>

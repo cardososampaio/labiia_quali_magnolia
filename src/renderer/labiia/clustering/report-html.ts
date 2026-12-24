@@ -11,7 +11,7 @@ import {
   buildDendrogramSvg,
   clusterLeaves,
   type ClusterLinkage,
-  type ClusterTarget,
+  type ClusterSubject,
   type SimilarityMeasure
 } from './model'
 import type { SavedClusteringConfig } from './ClusteringTab'
@@ -41,8 +41,8 @@ export function codingClustersReportHtml(config?: SavedClusteringConfig): string
     .filter((c) => c.isCodable && selectedCodes.includes(c.guid))
     .map((c) => c.guid)
 
-  const target: ClusterTarget = config?.target ?? 'documents'
-  const unit: ComparisonUnit = target === 'codes' ? (config?.unit ?? 'document') : 'document'
+  const target: ClusterSubject = config?.target ?? 'documents'
+  const unit: ComparisonUnit = target === 'codes' ? (config?.unit ?? 'document') : target === 'cases' ? 'case' : 'document'
   const measure: SimilarityMeasure = config?.measure ?? 'cosine'
   const linkage: ClusterLinkage = config?.linkage ?? 'average'
   const includeSubcodes = config?.includeSubcodes ?? true
@@ -87,15 +87,21 @@ export function codingClustersReportHtml(config?: SavedClusteringConfig): string
   }[measure]
   const linkageLabel =
     linkage === 'average' ? t('labiia.clustering.average') : t('labiia.clustering.complete')
+  const targetLabel = {
+    documents: t('labiia.clustering.documents'),
+    cases: t('labiia.clustering.cases'),
+    codes: t('labiia.clustering.codes')
+  }[target]
   const unitLabel = {
     document: t('labiia.clustering.unitDocument'),
+    case: t('labiia.clustering.unitCase'),
     paragraph: t('labiia.clustering.unitParagraph'),
     sentence: t('labiia.clustering.unitSentence'),
     overlap: t('labiia.clustering.unitOverlap')
   }[unit]
 
   const meta = [
-    `${t('labiia.clustering.target')}: ${target === 'codes' ? t('labiia.clustering.codes') : t('labiia.clustering.documents')}`,
+    `${t('labiia.clustering.target')}: ${targetLabel}`,
     `${t('labiia.clustering.unit')}: ${unitLabel}`,
     `${t('labiia.clustering.method')}: ${measureLabel}`,
     `${t('labiia.clustering.linkage')}: ${linkageLabel}`,

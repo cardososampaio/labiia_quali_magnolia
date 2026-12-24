@@ -17,6 +17,8 @@ import { semAbertura } from '../../../src/helper/ai/atr-conduzida/mudancas'
 import { comCitacoes, problemasDeCitacao } from '../../../src/helper/ai/atr-conduzida/relato'
 import { tv, tx, type Idioma } from '../../../src/helper/ai/idioma'
 import { noIdioma } from '../../../src/helper/ai/idioma-motor'
+import { atrOutgoing } from '../../../src/renderer/labiia/ai/outgoing'
+import { Masker } from '../../../src/renderer/labiia/redaction/mask'
 
 const SKILL = join(__dirname, '../../../resources/ai/analise-tematica-reflexiva')
 const D1 = ['Pergunta: como foi?', 'Eu cheguei cedo e fiquei com medo de falar na frente de todos.', 'Depois eu falei e ninguém riu de mim naquele dia.', 'A coordenadora dizia que a palavra era nossa, mas cortava.'].join('\n')
@@ -772,5 +774,39 @@ describe('análise temática em espanhol e em inglês', () => {
     await rodar()
     expect(lido('saida/06-relatorio-final.md')).toContain('(D001.txt, linha 2)')
     expect(requests.every((r) => /português do Brasil/.test(r.system + r.texto) || !/Write in English|Escribe en español/.test(r.system + r.texto))).toBe(true)
+  })
+})
+
+describe('o que a análise temática recebe com mascaramento', () => {
+  it('nenhum pedido nem arquivo da análise tem o trecho sensível ou o termo', async () => {
+    const segredo = 'o prefeito recebe propina toda sexta-feira'
+    const termo = 'Joaquim Araújo'
+    const textos = [D1, D2].map((t) => t.replace('\n', ` Contou ${termo} que ${segredo}.\n`))
+    const posicao = (t: string): number => [...t.slice(0, t.indexOf(segredo))].length
+    const data = {
+      sources: ['d1', 'd2'].map((guid, i) => ({ guid, name: `Entrevista ${i + 1} com ${termo}`, sourceType: 'text' })),
+      folders: [], tags: [], categories: [], tagMembers: {}, sourceFolder: {}, toolType: 'word-frequencies', theme: 'light', codes: [],
+      sourceContents: { d1: textos[0], d2: textos[1] },
+      sourceSelections: {}
+    } as never
+    const masker = new Masker({
+      codes: [{ guid: 's', children: [] }] as never,
+      sources: ['d1', 'd2'].map((guid, i) => ({ guid, selections: [{ guid: `x${i}`, startPosition: posicao(textos[i]!), endPosition: posicao(textos[i]!) + [...segredo].length, codings: [{ guid: `y${i}`, codeGuid: 's' }] }] })) as never,
+      redaction: { sensitiveCodeGuids: ['s'], terms: [{ text: termo, replacement: '' }] }
+    })
+    const out = atrOutgoing(data, {
+      question: `O que ${termo} diz sobre quem pode falar?`, source: 'documents', documents: ['d1', 'd2'], codes: [], includeSubcodes: true,
+      depth: 'essencial', main: { service: 'openai', model: 'principal', effort: 'xhigh' }, anonymize: false,
+      context: `${termo} coordena. Dizem que ${segredo}.`
+    }, 'pt', masker)
+    for (const f of out.corpus.files) files.set(f.path, f.text)
+    files.set('labiia-manifesto.json', JSON.stringify(out.corpus.manifest))
+    await rodar({}, { question: out.spec.question, context: out.spec.context })
+    expect(state!.error).toBeUndefined()
+    expect(state!.status).toBe('done')
+    const tudo = JSON.stringify([requests, [...files].filter(([p]) => !p.startsWith('skill/')).map(([, t]) => t)])
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    for (const oculto of ['joaquim', 'araujo', 'propina', 'prefeito recebe']) expect(tudo).not.toContain(oculto)
+    expect(tudo).toContain('fiquei com medo de falar')
   })
 })

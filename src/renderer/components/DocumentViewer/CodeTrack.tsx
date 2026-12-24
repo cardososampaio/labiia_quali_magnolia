@@ -19,6 +19,8 @@
 import { useRef, useEffect, useState, useCallback, useMemo, type ReactNode } from 'react'
 import { useDocumentStore } from '../../stores/document-store'
 import { useCodeStore } from '../../stores/code-store'
+import { analyticSelections } from '../../labiia/system-codes' // labiia_quali
+import { RecordMenuItems } from '../../labiia/records/reader-menu' // labiia_quali
 import { ViewerZoomToolbar } from './ViewerZoomToolbar'
 import type { Code, PlainTextSelection } from '../../models/types'
 import {
@@ -120,7 +122,7 @@ function findCode(codes: Code[], guid: string): Code | undefined {
 
 export function CodeTrack({
   sourceGuid,
-  selections,
+  selections: marked, // labiia_quali: with the speech of cases, which is no code
   duration,
   currentTime,
   getCurrentTime,
@@ -151,6 +153,7 @@ export function CodeTrack({
     return () => ro.disconnect()
   }, [])
 
+  const selections = useMemo(() => analyticSelections(marked, codes), [marked, codes]) // labiia_quali
   const laneByGuid = useMemo(() => assignLanes(selections), [selections])
   const timeRangeSelections = useMemo(
     () => selections.filter((s) => !!s.timeRange),
@@ -593,6 +596,8 @@ export function CodeTrack({
       {ctxMenu && (() => {
         const sel = selections.find((s) => s.guid === ctxMenu.selGuid)
         if (!sel) return null as ReactNode
+        // labiia_quali: a case's speech at the same place stays when the codes go.
+        const speech = (marked.find((s) => s.guid === sel.guid)?.codings.length ?? 0) - sel.codings.length
         return (
           <div
             className="context-menu"
@@ -609,7 +614,7 @@ export function CodeTrack({
                   style={{ color: 'var(--danger)' }}
                   onClick={() => {
                     removeCoding(sourceGuid, sel.guid, c.guid)
-                    if (sel.codings.length <= 1) removeSelection(sourceGuid, sel.guid)
+                    if (sel.codings.length + speech <= 1) removeSelection(sourceGuid, sel.guid) // labiia_quali: speech
                     setCtxMenu(null)
                   }}
                 >
@@ -622,12 +627,16 @@ export function CodeTrack({
             <div
               className="context-menu-item"
               onClick={() => {
-                removeSelection(sourceGuid, sel.guid)
+                if (speech) for (const c of sel.codings) removeCoding(sourceGuid, sel.guid, c.guid) // labiia_quali
+                else removeSelection(sourceGuid, sel.guid)
                 setCtxMenu(null)
               }}
             >
               {t('viewer.removeSelection')}
             </div>
+            {sel.timeRange && ( // labiia_quali
+              <RecordMenuItems selection={{ kind: 'time', sourceGuid, ...sel.timeRange }} onDone={() => setCtxMenu(null)} />
+            )}
           </div>
         )
       })()}

@@ -170,6 +170,15 @@ fn take(o: &mut Value, key: &str) -> Option<Value> {
     o.as_object_mut().and_then(|m| m.remove(key))
 }
 
+// labiia_quali: a list taken out of the project is moved, not copied: with
+// thousands of rows a copy costs a good part of opening.
+fn take_list(o: &mut Value, key: &str) -> Vec<Value> {
+    match take(o, key) {
+        Some(Value::Array(a)) => a,
+        _ => Vec::new(),
+    }
+}
+
 fn json_entry(a: &mut Archive, name: &str) -> Option<Value> {
     a.read_limited(name, super::archive::MAX_TEXT_READ)
         .and_then(|b| serde_json::from_slice(&b).ok())
@@ -261,9 +270,7 @@ pub fn read_qdpx(path: &Path, progress: Option<Progress>) -> Result<Value, Strin
     }
 
     let mut source_contents = Map::new();
-    let mut sources: Vec<Value> = take(&mut project, "sources")
-        .and_then(|v| v.as_array().cloned())
-        .unwrap_or_default();
+    let mut sources = take_list(&mut project, "sources"); // labiia_quali
     let total = sources.len();
     let loading = crate::message::tr("stage.loadingDocuments", "Loading documents", &[]);
     for (done, source) in sources.iter_mut().enumerate() {
@@ -280,9 +287,7 @@ pub fn read_qdpx(path: &Path, progress: Option<Progress>) -> Result<Value, Strin
     restore_side_tables(&mut project, &mut zip, &sources_dir, &mut source_contents);
 
     // ── Transcript reconciliation (foreign <Transcript>s → lineTimes) ──
-    let mut sources: Vec<Value> = take(&mut project, "sources")
-        .and_then(|v| v.as_array().cloned())
-        .unwrap_or_default();
+    let mut sources = take_list(&mut project, "sources"); // labiia_quali
     for source in sources.iter_mut() {
         let Some(transcript) = take(source, "_refiTranscript") else {
             continue;
@@ -393,9 +398,7 @@ pub fn read_qdpx(path: &Path, progress: Option<Progress>) -> Result<Value, Strin
     // (another program's, or tags a version of Magnolia without locations
     // made of them): they're the location too, when every document with a
     // value in them gets one, and are then no longer variables or tags.
-    let all_variables: Vec<Value> = take(&mut project, "_refiVariables")
-        .and_then(|v| v.as_array().cloned())
-        .unwrap_or_default();
+    let all_variables = take_list(&mut project, "_refiVariables"); // labiia_quali
     let named = geo::LocationVariables::named(&all_variables).filter(|named| {
         let guids = named.guids();
         sources.iter().all(|s| {
@@ -424,13 +427,13 @@ pub fn read_qdpx(path: &Path, progress: Option<Progress>) -> Result<Value, Strin
         .into_iter()
         .filter(|v| !own.contains(&normalize_guid(get_str(v, "guid"))))
         .collect();
-    let refi_cases: Vec<Value> = take(&mut project, "_refiCases")
-        .and_then(|v| v.as_array().cloned())
-        .unwrap_or_default()
+    let refi_cases: Vec<Value> = take_list(&mut project, "_refiCases") // labiia_quali
         .into_iter()
         .map(|mut c| {
-            let kept: Vec<Value> = get_arr(&c, "values").iter().filter(|v| not_own(v)).cloned().collect();
-            c["values"] = kept.into();
+            match c.get_mut("values").and_then(Value::as_array_mut) {
+                Some(values) => values.retain(|v| not_own(v)),
+                None => c["values"] = json!([]),
+            }
             c
         })
         .collect();
@@ -454,7 +457,7 @@ pub fn read_qdpx(path: &Path, progress: Option<Progress>) -> Result<Value, Strin
         .collect();
     // Cases describing documents (as NVivo writes its cases) become tags on
     // those documents; the rest are a survey's respondents.
-    let (case_tags, survey_cases) = split_cases(&refi_variables, &refi_cases, &sources);
+    let (case_tags, survey_cases) = split_cases(&refi_variables, refi_cases, &sources);
     if !survey_cases.is_empty() {
         reconcile_survey(
             &mut project,
@@ -495,6 +498,7 @@ pub fn read_qdpx(path: &Path, progress: Option<Progress>) -> Result<Value, Strin
     for k in [
         "_refiNotes",
         "_refiNoteAnchors",
+        "_refiCodeNotes",
         "_refiGraphs",
         "_refiLinks",
     ] {
@@ -832,6 +836,8 @@ fn restore_side_tables(
                 }
             }
         }
+        // labiia_quali: the notes codes refer to are code memos.
+        let code_refs = project.get("_refiCodeNotes").cloned().unwrap_or(json!({}));
         let mut built = Vec::new();
         for n in &notes {
             let guid = get_str(n, "guid").unwrap_or("");
@@ -878,7 +884,7 @@ fn restore_side_tables(
                     m.insert("sourceGuids".into(), json!([sg]));
                 }
             }
-            built.push(Value::Object(m));
+            super::labiia_code_memos::push_memo(&mut built, m, get_arr(&code_refs, guid)); // labiia_quali
         }
         if !built.is_empty() {
             project["memos"] = built.into();
@@ -907,6 +913,8 @@ fn restore_side_tables(
     super::labiia_code_history::read_code_history(project, zip);
     // labiia_quali: cases, records, relations and the rest of `labiia-projeto/`.
     super::labiia_state::read_state(project, zip);
+    // labiia_quali: another program's links between codes become relations.
+    super::labiia_links::read_links(project);
     // labiia_quali: the index of the AI analyses (their files stay in the file).
     if let Some(ai) = super::labiia_ai::unpack(zip) {
         project[super::labiia_ai::FIELD] = ai;
@@ -1014,6 +1022,13 @@ fn restore_side_tables(
     if let Some(ext) = json_entry(zip, "magnolia-sources.json")
         && let Some(meta) = ext.get("sourceMeta").and_then(Value::as_array)
     {
+        // labiia_quali: the sources by guid, found without searching them all.
+        let mut source_at: HashMap<String, usize> = HashMap::new();
+        for (i, s) in get_arr(project, "sources").iter().enumerate() {
+            if let Some(g) = get_str(s, "guid") {
+                source_at.entry(g.to_string()).or_insert(i);
+            }
+        }
         for meta in meta {
             let guid = get_str(meta, "guid").unwrap_or("").to_string();
             let text = contents
@@ -1024,10 +1039,7 @@ fn restore_side_tables(
             let Some(sources) = project.get_mut("sources").and_then(Value::as_array_mut) else {
                 break;
             };
-            let Some(source) = sources
-                .iter_mut()
-                .find(|s| get_str(s, "guid") == Some(&guid))
-            else {
+            let Some(source) = source_at.get(&guid).and_then(|&i| sources.get_mut(i)) else {
                 continue;
             };
             apply_source_meta(source, meta, zip, sources_dir, &text);
@@ -1522,7 +1534,7 @@ fn describe_documents_in_memos(project: &mut Value, sources: &mut [Value]) {
 /// Another program's case that refers to documents describes them, and
 /// becomes tags on them; one that refers to none stays a respondent, as
 /// before (its values would have nowhere else to go).
-fn split_cases(variables: &[Value], cases: &[Value], sources: &[Value]) -> (Vec<Value>, Vec<Value>) {
+fn split_cases(variables: &[Value], cases: Vec<Value>, sources: &[Value]) -> (Vec<Value>, Vec<Value>) {
     let magnolia_variables: HashSet<&str> = variables
         .iter()
         .filter(|v| get_str(v, "description").is_some_and(|d| d.starts_with("magnolia:v1:")))
@@ -1541,15 +1553,15 @@ fn split_cases(variables: &[Value], cases: &[Value], sources: &[Value]) -> (Vec<
     }
     let (mut tags, mut respondents) = (Vec::new(), Vec::new());
     for c in cases {
-        let refs: Vec<&str> = get_arr(c, "sourceRefGuids").iter().filter_map(Value::as_str).collect();
-        let magnolia = get_arr(c, "values")
+        let refs: Vec<&str> = get_arr(&c, "sourceRefGuids").iter().filter_map(Value::as_str).collect();
+        let magnolia = get_arr(&c, "values")
             .iter()
             .any(|v| get_str(v, "variableGuid").is_some_and(|g| magnolia_variables.contains(g)))
             || refs.iter().any(|g| answer_documents.contains(g));
         if !magnolia && refs.iter().any(|g| documents.contains(g)) {
-            tags.push(c.clone());
+            tags.push(c);
         } else {
-            respondents.push(c.clone());
+            respondents.push(c);
         }
     }
     (tags, respondents)
@@ -1575,10 +1587,10 @@ fn variables_as_tags(
         .iter()
         .filter_map(|s| get_str(s, "guid").map(str::to_string))
         .collect();
-    let mut tags = TagBuilder {
-        categories: get_arr(project, "tagCategories").to_vec(),
-        sets: get_arr(project, "sets").to_vec(),
-    };
+    let mut tags = TagBuilder::new(
+        get_arr(project, "tagCategories").to_vec(),
+        get_arr(project, "sets").to_vec(),
+    );
     // Made only for a file that has such cases.
     let case_category = (!cases.is_empty()).then(|| tags.category(&crate::message::tr("caseCategory", "Case", &[]), "text"));
     // Each variable's category, made in the order the file declares them.
@@ -1647,9 +1659,24 @@ fn variables_as_tags(
 struct TagBuilder {
     categories: Vec<Value>,
     sets: Vec<Value>,
+    // labiia_quali: thousands of rows give thousands of values and members.
+    /// (category, value) → the first set with them.
+    by_value: HashMap<(String, String), usize>,
+    /// Set → the documents it has, made when first added to.
+    members: HashMap<usize, HashSet<String>>,
 }
 
 impl TagBuilder {
+    fn new(categories: Vec<Value>, sets: Vec<Value>) -> Self {
+        let mut by_value = HashMap::new();
+        for (i, s) in sets.iter().enumerate() {
+            if let (Some(c), Some(v)) = (get_str(s, "categoryGuid"), get_str(s, "value").or_else(|| get_str(s, "name"))) {
+                by_value.entry((c.to_string(), v.to_string())).or_insert(i);
+            }
+        }
+        TagBuilder { categories, sets, by_value, members: HashMap::new() }
+    }
+
     /// The category named `name` (ignoring case and surrounding spaces),
     /// made with `kind` if there's none: (guid, name).
     fn category(&mut self, name: &str, kind: &str) -> (String, String) {
@@ -1664,10 +1691,8 @@ impl TagBuilder {
 
     /// The category's tag for `value`, made if there's none: its index.
     fn tag(&mut self, category: &str, category_name: &str, value: &str, description: Option<&str>) -> usize {
-        if let Some(i) = self.sets.iter().position(|s| {
-            get_str(s, "categoryGuid") == Some(category)
-                && get_str(s, "value").or_else(|| get_str(s, "name")) == Some(value)
-        }) {
+        let key = (category.to_string(), value.to_string());
+        if let Some(&i) = self.by_value.get(&key) {
             return i;
         }
         let mut set = json!({
@@ -1682,6 +1707,7 @@ impl TagBuilder {
             set["description"] = d.into();
         }
         self.sets.push(set);
+        self.by_value.insert(key, self.sets.len() - 1);
         self.sets.len() - 1
     }
 
@@ -1691,8 +1717,9 @@ impl TagBuilder {
             set["memberSourceGuids"] = json!([]);
         }
         let members = set["memberSourceGuids"].as_array_mut().unwrap();
+        let have = self.members.entry(tag).or_insert_with(|| members.iter().filter_map(|m| m.as_str().map(str::to_string)).collect());
         for d in documents {
-            if !members.iter().any(|m| m.as_str() == Some(d)) {
+            if have.insert(d.clone()) {
                 members.push(d.as_str().into());
             }
         }
@@ -1715,29 +1742,6 @@ fn reconcile_survey(
             case_doc_guids.insert(g.to_string());
         }
     }
-    let docs: Vec<(String, String, Vec<Value>)> = sources
-        .iter()
-        .filter(|s| case_doc_guids.contains(get_str(s, "guid").unwrap_or("")))
-        .map(|s| {
-            let sels = get_arr(s, "selections")
-                .iter()
-                .map(|sel| {
-                    json!({
-                        "guid": sel.get("guid"),
-                        "startPosition": sel.get("startPosition").filter(|v| !v.is_null()).cloned().unwrap_or(0.into()),
-                        "endPosition": sel.get("endPosition").filter(|v| !v.is_null()).cloned().unwrap_or(0.into()),
-                        "codings": sel.get("codings").filter(|v| !v.is_null()).cloned().unwrap_or(json!([])),
-                    })
-                })
-                .collect();
-            (
-                get_str(s, "guid").unwrap_or("").to_string(),
-                get_str(s, "plainTextContent").unwrap_or("").to_string(),
-                sels,
-            )
-        })
-        .collect();
-
     let mut doc_tag_target: HashMap<String, (String, String)> = HashMap::new();
     let has_side_table_survey = sources.iter().any(|s| {
         s.get("formatData")
@@ -1748,6 +1752,29 @@ fn reconcile_survey(
         let name = get_nonempty(project, "name")
             .map(|n| format!("{n} (survey)"))
             .unwrap_or_else(|| "Imported Survey".into());
+        // labiia_quali: copied only here, where they're read.
+        let docs: Vec<(String, String, Vec<Value>)> = sources
+            .iter()
+            .filter(|s| case_doc_guids.contains(get_str(s, "guid").unwrap_or("")))
+            .map(|s| {
+                let sels = get_arr(s, "selections")
+                    .iter()
+                    .map(|sel| {
+                        json!({
+                            "guid": sel.get("guid"),
+                            "startPosition": sel.get("startPosition").filter(|v| !v.is_null()).cloned().unwrap_or(0.into()),
+                            "endPosition": sel.get("endPosition").filter(|v| !v.is_null()).cloned().unwrap_or(0.into()),
+                            "codings": sel.get("codings").filter(|v| !v.is_null()).cloned().unwrap_or(json!([])),
+                        })
+                    })
+                    .collect();
+                (
+                    get_str(s, "guid").unwrap_or("").to_string(),
+                    get_str(s, "plainTextContent").unwrap_or("").to_string(),
+                    sels,
+                )
+            })
+            .collect();
         let r = refi_to_survey(variables, cases, &docs, &name);
         let survey_guid = new_guid();
         let survey_name = r.survey.get("name").cloned().unwrap_or(Value::Null);
@@ -1766,6 +1793,8 @@ fn reconcile_survey(
     // Tags on respondent docs become respondent tags; strip the doc members.
     if let Some(sets) = project.get_mut("sets").and_then(Value::as_array_mut) {
         for set in sets.iter_mut() {
+            // labiia_quali: the respondents the set already has, made when needed.
+            let mut have: Option<HashSet<(String, String)>> = None;
             let doc_refs: Vec<String> = get_arr(set, "memberSourceGuids")
                 .iter()
                 .filter_map(Value::as_str)
@@ -1792,10 +1821,13 @@ fn reconcile_survey(
                     set["memberSurveyRespondents"] = json!([]);
                 }
                 let members = set["memberSurveyRespondents"].as_array_mut().unwrap();
-                if !members
-                    .iter()
-                    .any(|m| get_str(m, "sourceGuid") == Some(sg) && get_str(m, "id") == Some(id))
-                {
+                let have = have.get_or_insert_with(|| {
+                    members
+                        .iter()
+                        .filter_map(|m| Some((get_str(m, "sourceGuid")?.to_string(), get_str(m, "id")?.to_string())))
+                        .collect()
+                });
+                if have.insert((sg.clone(), id.clone())) {
                     members.push(json!({ "sourceGuid": sg, "id": id }));
                 }
             }

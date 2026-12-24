@@ -56,7 +56,7 @@ const CODES = [
   { name: 'Dinheiro e trabalho', color: '#4CAF8E', phrases: ['Também trabalho duas noites por semana', 'Passei para meio período por causa do emprego', 'O estágio não é remunerado, então o dinheiro é curto', 'A bolsa de pesquisa ajuda a pagar o transporte, mas atrasa às vezes'] },
   { name: 'Futuro profissional', color: '#9C6ADE', phrases: ['ninguém conversou comigo sobre o que vem depois da graduação'] }
 ]
-return { T, CODES, project: 'Vida universitária', description: 'Entrevistas inventadas.', user: 'Pesquisadora', year: 'Ano', years: ['Primeiro ano', 'Segundo e terceiro anos', 'Quarto ano'] }
+return { T, CODES, project: 'Vida universitária', description: 'Entrevistas inventadas.', user: 'Pesquisadora', year: 'Ano', years: ['Primeiro ano', 'Segundo e terceiro anos', 'Quarto ano'], search: 'escola' }
 }
 
 function spanish() {
@@ -109,7 +109,7 @@ const CODES = [
   { name: 'Dinero y trabajo', color: '#4CAF8E', phrases: ['También trabajo dos noches por semana', 'Pasé a medio tiempo por el empleo', 'Las prácticas no son pagadas, así que el dinero no alcanza', 'La beca de investigación ayuda a pagar el transporte, pero a veces se atrasa'] },
   { name: 'Futuro profesional', color: '#9C6ADE', phrases: ['nadie ha hablado conmigo sobre lo que viene después de la carrera'] }
 ]
-return { T, CODES, project: 'Vida universitaria', description: 'Entrevistas inventadas.', user: 'Investigadora', year: 'Año', years: ['Primer año', 'Segundo y tercer año', 'Cuarto año'] }
+return { T, CODES, project: 'Vida universitaria', description: 'Entrevistas inventadas.', user: 'Investigadora', year: 'Año', years: ['Primer año', 'Segundo y tercer año', 'Cuarto año'], search: 'escuela' }
 }
 
 function english() {
@@ -162,7 +162,204 @@ const CODES = [
   { name: 'Money and work', color: '#4CAF8E', phrases: ['I also work two nights a week', 'I switched to part-time because of my job', 'The internship is unpaid, so money is short', 'The research grant helps pay for transportation, but it is late sometimes'] },
   { name: 'Career', color: '#9C6ADE', phrases: ['nobody has talked to me about what comes after graduation'] }
 ]
-return { T, CODES, project: 'University life', description: 'Made-up interviews.', user: 'Researcher', year: 'Year', years: ['First year', 'Second and third years', 'Fourth year'] }
+return { T, CODES, project: 'University life', description: 'Made-up interviews.', user: 'Researcher', year: 'Year', years: ['First year', 'Second and third years', 'Fourth year'], search: 'school' }
+}
+
+/** A made-up focus group, one for each language. It is not part of the
+ *  project: the walk imports it on screen, so the speakers' dialog opens as it
+ *  does for a researcher. `values` are the participants' gender, and `codings`
+ *  pairs a code of the project with what a participant says. */
+const GROUPS = {
+  pt: {
+    name: 'Grupo focal - permanência.txt',
+    text: `Moderadora: Boa tarde. O que mais pesa na rotina de vocês neste semestre?
+
+Júlia: Para mim são as leituras. Chego do estágio cansada e ainda tem texto para o dia seguinte.
+
+Marcos: Para mim é o dinheiro. Peguei mais turnos no trabalho e sobra pouco tempo para estudar.
+
+Renata: Os dois pesam. O que me segura é o grupo de estudos, a gente divide os textos.
+
+Tiago: Eu sinto falta de orientação. Quando procuro os professores, eles ajudam, mas demoro a procurar.
+
+Moderadora: E quando aperta, a quem vocês recorrem?
+
+Júlia: Às minhas colegas de turma. A gente estuda junto na biblioteca antes das provas.
+
+Marcos: A bolsa ajudaria, mas o edital saiu tarde e perdi o prazo.
+
+Renata: Eu falo com a orientadora. Ela responde rápido e me ajuda a escolher o que priorizar.
+
+Tiago: Os monitores de estatística salvaram a minha nota no semestre passado.
+
+Moderadora: O que a universidade poderia fazer de diferente?
+
+Júlia: Publicar o calendário das provas mais cedo, para dar tempo de se organizar.
+
+Marcos: Abrir o restaurante universitário à noite, porque quem trabalha janta mal.
+
+Renata: Ter salas de estudo abertas no fim de semana.
+
+Tiago: Explicar melhor os programas de apoio logo no primeiro ano.
+
+Moderadora: Muito obrigada pela conversa.`,
+    attribute: 'Gênero',
+    values: { Júlia: 'F', Renata: 'F', Marcos: 'M', Tiago: 'M' },
+    codings: [
+      ['Carga de leitura', 'ainda tem texto para o dia seguinte'],
+      ['Dinheiro e trabalho', 'Peguei mais turnos no trabalho'],
+      ['Amigos e colegas', 'O que me segura é o grupo de estudos'],
+      ['Professores e equipe', 'eles ajudam'],
+      ['Amigos e colegas', 'Às minhas colegas de turma'],
+      ['Dinheiro e trabalho', 'o edital saiu tarde e perdi o prazo'],
+      ['Professores e equipe', 'Ela responde rápido e me ajuda a escolher o que priorizar'],
+      ['Professores e equipe', 'Os monitores de estatística salvaram a minha nota']
+    ]
+  },
+  es: {
+    name: 'Grupo focal - permanencia.txt',
+    text: `Moderadora: Buenas tardes. ¿Qué es lo que más pesa en su rutina este semestre?
+
+Julia: Para mí son las lecturas. Llego cansada de las prácticas y todavía hay textos para el día siguiente.
+
+Marcos: Para mí es el dinero. Tomé más turnos en el trabajo y queda poco tiempo para estudiar.
+
+Renata: Las dos cosas pesan. Lo que me sostiene es el grupo de estudio, nos repartimos los textos.
+
+Tomás: Yo echo de menos orientación. Cuando busco a los profesores, ayudan, pero tardo en buscarlos.
+
+Moderadora: Y cuando se complica, ¿a quién acuden?
+
+Julia: A mis compañeras de clase. Estudiamos juntas en la biblioteca antes de los exámenes.
+
+Marcos: La beca ayudaría, pero la convocatoria salió tarde y se me pasó el plazo.
+
+Renata: Yo hablo con mi asesora. Contesta rápido y me ayuda a decidir qué va primero.
+
+Tomás: Los tutores de estadística me salvaron la nota el semestre pasado.
+
+Moderadora: ¿Qué podría hacer la universidad de otra manera?
+
+Julia: Publicar antes el calendario de exámenes, para poder organizarse.
+
+Marcos: Abrir el comedor por la noche, porque quien trabaja cena mal.
+
+Renata: Tener salas de estudio abiertas el fin de semana.
+
+Tomás: Explicar mejor los programas de apoyo desde el primer año.
+
+Moderadora: Muchas gracias por la conversación.`,
+    attribute: 'Género',
+    values: { Julia: 'F', Renata: 'F', Marcos: 'M', 'Tomás': 'M' },
+    codings: [
+      ['Carga de lectura', 'todavía hay textos para el día siguiente'],
+      ['Dinero y trabajo', 'Tomé más turnos en el trabajo'],
+      ['Amigos y compañeros', 'Lo que me sostiene es el grupo de estudio'],
+      ['Profesores y personal', 'Cuando busco a los profesores, ayudan'],
+      ['Amigos y compañeros', 'A mis compañeras de clase'],
+      ['Dinero y trabajo', 'la convocatoria salió tarde y se me pasó el plazo'],
+      ['Profesores y personal', 'Contesta rápido y me ayuda a decidir qué va primero'],
+      ['Profesores y personal', 'Los tutores de estadística me salvaron la nota']
+    ]
+  },
+  en: {
+    name: 'Focus group - staying on.txt',
+    text: `Moderator: Good afternoon. What weighs most on your routine this semester?
+
+Julia: For me it is the reading. I get back from my internship tired and there are still texts for the next day.
+
+Mark: For me it is money. I took more shifts at work and there is little time left to study.
+
+Renee: Both weigh on me. What keeps me going is the study group, we split the texts.
+
+Tom: I miss having guidance. When I go to the professors, they help, but it takes me a while to go.
+
+Moderator: And when things get tight, who do you turn to?
+
+Julia: My classmates. We study together in the library before exams.
+
+Mark: The scholarship would help, but the call came out late and I missed the deadline.
+
+Renee: I talk to my advisor. She answers quickly and helps me decide what comes first.
+
+Tom: The statistics tutors saved my grade last semester.
+
+Moderator: What could the university do differently?
+
+Julia: Publish the exam calendar earlier, so there is time to get organized.
+
+Mark: Open the cafeteria in the evening, because people who work eat badly.
+
+Renee: Keep study rooms open on weekends.
+
+Tom: Explain the support programs better in the first year.
+
+Moderator: Thank you all for the conversation.`,
+    attribute: 'Gender',
+    values: { Julia: 'F', Renee: 'F', Mark: 'M', Tom: 'M' },
+    codings: [
+      ['Reading load', 'there are still texts for the next day'],
+      ['Money and work', 'I took more shifts at work'],
+      ['Friends and classmates', 'What keeps me going is the study group'],
+      ['Professors and staff', 'When I go to the professors, they help'],
+      ['Friends and classmates', 'My classmates'],
+      ['Money and work', 'the call came out late and I missed the deadline'],
+      ['Professors and staff', 'She answers quickly and helps me decide what comes first'],
+      ['Professors and staff', 'The statistics tutors saved my grade']
+    ]
+  }
+}
+
+/** What the walk makes up for the screens of the code tools and of the
+ *  records, in each language. `split` names two subcodes of the code with the
+ *  money and work passages; `relations` are comments and a type of the
+ *  researcher's own; `rows` are the records about each interview, in order,
+ *  one value for each field (null: not stated; '': left empty). `team` has the
+ *  second coder, the words looked up in the similar terms, the label of the
+ *  restore point and the terms to mask, all found in the interviews. */
+const TOOLS = {
+  pt: {
+    team: { coder: 'Marina', about: 'Segunda codificadora da equipe.', similar: 'turma, trabalho', restoreLabel: 'Antes de revisar os códigos',
+      masked: [['biblioteca', '[lugar]'], ['centro acadêmico', '[entidade]'], ['laboratório', '[lugar]']] },
+    split: { names: ['Jornada de trabalho', 'Bolsa e renda'], why: 'Falta de tempo e falta de dinheiro pedem respostas diferentes.' },
+    relations: { comment: 'Quem aumentou as horas de trabalho conta que a leitura ficou para a noite.', custom: 'dificulta' },
+    record: { type: 'Dificuldade relatada', description: 'Uma ficha para cada dificuldade que alguém conta.',
+      fields: ['O que acontece', 'Área', 'Desde quando', 'O que fez'], options: ['Trabalho', 'Dinheiro', 'Transporte'],
+      rows: [
+        ['Trabalha duas noites por semana, além das aulas.', 'Trabalho', null, 'Divide as leituras com o grupo de estudos.'],
+        ['Precisou passar para meio período por causa do emprego.', 'Trabalho', 'Este ano', 'Reorganizou as disciplinas.'],
+        ['O estágio não é remunerado e o dinheiro é curto.', 'Dinheiro', 'Começo do estágio', ''],
+        ['A bolsa paga o transporte, mas às vezes atrasa.', 'Transporte', '', null]
+      ] }
+  },
+  es: {
+    team: { coder: 'Marina', about: 'Segunda codificadora del equipo.', similar: 'grupo, trabajo', restoreLabel: 'Antes de revisar los códigos',
+      masked: [['biblioteca', '[lugar]'], ['centro de estudiantes', '[entidad]'], ['laboratorio', '[lugar]']] },
+    split: { names: ['Jornada laboral', 'Beca e ingresos'], why: 'La falta de tiempo y la falta de dinero piden respuestas distintas.' },
+    relations: { comment: 'Quien aumentó sus horas de trabajo cuenta que la lectura quedó para la noche.', custom: 'dificulta' },
+    record: { type: 'Dificultad relatada', description: 'Una ficha por cada dificultad que alguien cuenta.',
+      fields: ['Qué pasa', 'Área', 'Desde cuándo', 'Qué hizo'], options: ['Trabajo', 'Dinero', 'Transporte'],
+      rows: [
+        ['Trabaja dos noches por semana, además de las clases.', 'Trabajo', null, 'Reparte las lecturas con su grupo de estudio.'],
+        ['Tuvo que pasar a medio tiempo por el empleo.', 'Trabajo', 'Este año', 'Reorganizó sus materias.'],
+        ['Las prácticas no son pagadas y el dinero no alcanza.', 'Dinero', 'Inicio de las prácticas', ''],
+        ['La beca paga el transporte, pero a veces se atrasa.', 'Transporte', '', null]
+      ] }
+  },
+  en: {
+    team: { coder: 'Marina', about: 'Second coder of the team.', similar: 'class, work', restoreLabel: 'Before revising the codes',
+      masked: [['library', '[place]'], ['student union', '[organisation]'], ['lab', '[place]']] },
+    split: { names: ['Working hours', 'Grants and income'], why: 'Lack of time and lack of money call for different answers.' },
+    relations: { comment: 'Those who took on more work say the reading was left for the night.', custom: 'gets in the way of' },
+    record: { type: 'Reported difficulty', description: 'One record for each difficulty someone describes.',
+      fields: ['What happens', 'Area', 'Since when', 'What they did'], options: ['Work', 'Money', 'Transportation'],
+      rows: [
+        ['Works two nights a week on top of classes.', 'Work', null, 'Splits the readings with a study group.'],
+        ['Had to switch to part-time because of a job.', 'Work', 'This year', 'Rearranged their courses.'],
+        ['The internship is unpaid and money is short.', 'Money', 'Start of the internship', ''],
+        ['The grant pays for transportation, but is sometimes late.', 'Transportation', '', null]
+      ] }
+  }
 }
 
 const CONTENTS = { pt: portuguese, es: spanish, en: english }
@@ -191,7 +388,7 @@ const project = { name: words.project, origin: 'labiia_quali', description: word
 
 return {
   data: { project, sourceContents: Object.fromEntries(sources.map((s) => [s.guid, s.text])) },
-  names: { project: words.project, user: words.user, firstInterview: names[0], firstCode: CODES[0].children[0].name }
+  names: { project: words.project, user: words.user, firstInterview: names[0], firstCode: CODES[0].children[0].name, search: words.search, group: GROUPS[language], tools: TOOLS[language] }
 }
 }
 

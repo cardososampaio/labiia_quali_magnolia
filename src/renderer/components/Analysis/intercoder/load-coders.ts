@@ -11,9 +11,22 @@ import { mediaPathField } from '../../../utils/binary-handles'
 import { t } from '../../../i18n'
 import { OPEN_PROJECT_ID, type CoderProject, type DocExtents, type MatchedDoc } from './intercoder-model'
 import { loadPdfjs, pdfParams } from '../../../utils/pdfjs'
-import { analyticCodes, analyticSources } from '../../../labiia/system-codes' // labiia_quali
+import { analyticCodes, analyticSources, systemCodes } from '../../../labiia/system-codes' // labiia_quali
+import { normalizeState } from '../../../labiia/state/model' // labiia_quali
+import type { CoderAttributes } from '../../../labiia/agreement/attribute-model' // labiia_quali
+import type { Project } from '../../../models/types'
 
 const baseName = (p: string): string => p.split(/[/\\]/).pop() ?? p
+
+// labiia_quali: what a project says of its documents, respondents and cases.
+function coderAttributes(project: Pick<Project, 'codes' | 'sets' | 'tagCategories' | 'labiiaState'>): CoderAttributes {
+  return {
+    categories: project.tagCategories ?? [],
+    tags: project.sets ?? [],
+    meta: normalizeState(project.labiiaState).data.attributeMeta,
+    cases: systemCodes('cases', project.codes).map((c) => ({ guid: c.guid, name: c.name }))
+  }
+}
 
 /** The open project as a coder. Labelled with the user's name from
  *  Preferences when there is one. */
@@ -29,7 +42,8 @@ export function openProjectCoder(): CoderProject {
     filePath: null,
     codes: analyticCodes(project.codes), // labiia_quali
     sources: analyticSources(project.sources, project.codes),
-    sourceContents: useDocumentStore.getState().sourceContents
+    sourceContents: useDocumentStore.getState().sourceContents,
+    attributes: coderAttributes(project) // labiia_quali
   }
 }
 
@@ -53,7 +67,8 @@ export async function fileCoder(filePath: string): Promise<CoderProject> {
     filePath,
     codes: analyticCodes(data.codes), // labiia_quali
     sources: analyticSources(data.sources, data.codes),
-    sourceContents: data.sourceContents
+    sourceContents: data.sourceContents,
+    attributes: coderAttributes(data) // labiia_quali
   }
 }
 

@@ -24,6 +24,7 @@ import {
 } from '../coding-units/units'
 import {
   analyzeClusteringLocal,
+  atOriginalPlaces,
   buildDendrogramSvg,
   clusterLeaves,
   dendrogramPairForNode,
@@ -32,7 +33,7 @@ import {
   type ClusterNode,
   type ClusterRequest,
   type ClusterResult,
-  type ClusterTarget,
+  type ClusterSubject,
   type SimilarityMeasure
 } from './model'
 import { ClusterReferences } from './ClusterReferences'
@@ -43,7 +44,7 @@ const TREE_WIDTH = 220
 
 export interface SavedClusteringConfig {
   docFilter?: DocumentFilterState
-  target?: ClusterTarget
+  target?: ClusterSubject
   unit?: ComparisonUnit
   measure?: SimilarityMeasure
   linkage?: ClusterLinkage
@@ -177,7 +178,7 @@ export function ClusteringTab({
   const [filter, setFilter] = useState<DocumentFilterState>(() =>
     documentFilterFromConfig(savedConfig)
   )
-  const [target, setTarget] = useState<ClusterTarget>(savedConfig?.target ?? 'documents')
+  const [target, setTarget] = useState<ClusterSubject>(savedConfig?.target ?? 'documents')
   const [unit, setUnit] = useState<ComparisonUnit>(savedConfig?.unit ?? 'document')
   const [measure, setMeasure] = useState<SimilarityMeasure>(savedConfig?.measure ?? 'cosine')
   const [linkage, setLinkage] = useState<ClusterLinkage>(savedConfig?.linkage ?? 'average')
@@ -236,7 +237,7 @@ export function ClusteringTab({
   const [initialBaseline] = useState(
     () => ({
       docFilter: documentFilterFromConfig(savedConfig),
-      target: (savedConfig?.target ?? 'documents') as ClusterTarget,
+      target: (savedConfig?.target ?? 'documents') as ClusterSubject,
       unit: (savedConfig?.unit ?? 'document') as ComparisonUnit,
       measure: (savedConfig?.measure ?? 'cosine') as SimilarityMeasure,
       linkage: (savedConfig?.linkage ?? 'average') as ClusterLinkage,
@@ -401,8 +402,8 @@ export function ClusteringTab({
   const first = pair && result?.items.find(({ guid }) => guid === pair[0])
   const second = pair && result?.items.find(({ guid }) => guid === pair[1])
   const references = useMemo(
-    () => (first && second ? sharedReferences(prepared, first, second) : null),
-    [prepared, first, second]
+    () => (first && second ? atOriginalPlaces(sharedReferences(prepared, first, second), data.sourceSelections) : null),
+    [prepared, first, second, data.sourceSelections]
   )
 
   const itemGuids = result?.items.map(({ guid }) => guid) ?? []
@@ -423,9 +424,16 @@ export function ClusteringTab({
   }[measure]
   const linkageLabel =
     linkage === 'average' ? t('labiia.clustering.average') : t('labiia.clustering.complete')
-  const effectiveUnit = target === 'codes' ? unit : 'document'
+  const effectiveUnit = target === 'codes' ? unit : target === 'cases' ? 'case' : 'document'
+  const offersCases = !!data.labiia?.cases.length || target === 'cases' || unit === 'case'
+  const targetLabel = {
+    documents: t('labiia.clustering.documents'),
+    cases: t('labiia.clustering.cases'),
+    codes: t('labiia.clustering.codes')
+  }[target]
   const unitLabel = {
     document: t('labiia.clustering.unitDocument'),
+    case: t('labiia.clustering.unitCase'),
     paragraph: t('labiia.clustering.unitParagraph'),
     sentence: t('labiia.clustering.unitSentence'),
     overlap: t('labiia.clustering.unitOverlap')
@@ -449,10 +457,7 @@ export function ClusteringTab({
     const rows = [
       [t('labiia.clustering.method'), measureLabel],
       [t('labiia.clustering.linkage'), linkageLabel],
-      [
-        t('labiia.clustering.target'),
-        target === 'codes' ? t('labiia.clustering.codes') : t('labiia.clustering.documents')
-      ],
+      [t('labiia.clustering.target'), targetLabel],
       [t('labiia.clustering.unit'), unitLabel],
       [
         t('labiia.clustering.includeSubcodes'),
@@ -502,7 +507,11 @@ export function ClusteringTab({
   const profileHelpText =
     target === 'documents'
       ? t('labiia.clustering.documentProfileHelp')
-      : effectiveUnit === 'paragraph'
+      : target === 'cases'
+        ? t('labiia.clustering.caseProfileHelp')
+        : effectiveUnit === 'case'
+          ? t('labiia.clustering.unitCaseHelp')
+          : effectiveUnit === 'paragraph'
         ? t('labiia.clustering.unitParagraphHelp')
         : effectiveUnit === 'sentence'
           ? t('labiia.clustering.unitSentenceHelp')
@@ -679,10 +688,11 @@ export function ClusteringTab({
                 onChange={(event) => {
                   setPair(null)
                   setPendingLeaf(null)
-                  setTarget(event.target.value as ClusterTarget)
+                  setTarget(event.target.value as ClusterSubject)
                 }}
               >
                 <option value="documents">{t('labiia.clustering.documents')}</option>
+                {offersCases && <option value="cases">{t('labiia.clustering.cases')}</option>}
                 <option value="codes">{t('labiia.clustering.codes')}</option>
               </select>
             </label>
@@ -698,6 +708,7 @@ export function ClusteringTab({
                   }}
                 >
                   <option value="document">{t('labiia.clustering.unitDocument')}</option>
+                  {offersCases && <option value="case">{t('labiia.clustering.unitCase')}</option>}
                   <option value="paragraph">{t('labiia.clustering.unitParagraph')}</option>
                   <option value="sentence">{t('labiia.clustering.unitSentence')}</option>
                   <option value="overlap">{t('labiia.clustering.unitOverlap')}</option>

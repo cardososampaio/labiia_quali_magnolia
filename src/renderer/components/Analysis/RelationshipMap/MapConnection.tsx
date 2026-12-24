@@ -17,7 +17,7 @@ const CHIP_KINDS: Set<MapElementKind> = new Set([
 ])
 export function cornerRadiusFor(el: MapElement): number {
   if (CHIP_KINDS.has(el.kind)) return el.height / 2
-  if (el.kind === 'memo' || el.kind === 'quote' || el.kind === 'query-result') return 6
+  if (el.kind === 'memo' || el.kind === 'quote' || el.kind === 'query-result' || el.kind === 'record') return 6 // labiia_quali: record
   return 0
 }
 
@@ -81,6 +81,10 @@ interface Props {
   onHoverChange?: (id: string, hovered: boolean) => void
   onToggleArrow: (id: string, end: 'from' | 'to') => void
   onUpdateLabel: (id: string, label: string) => void
+  /** labiia_quali: opens another way of labelling it; false leaves the label to be typed. */
+  onLabelClick?: (id: string, at: { x: number; y: number }) => boolean
+  /** labiia_quali: the arrows follow a relation, so clicking an end changes nothing. */
+  fixedArrows?: boolean
 }
 
 /** Compute path and edge points for a connection. Simple: edge to edge arc.
@@ -166,7 +170,9 @@ export function MapConnectionComponent({
   onSelect,
   onHoverChange,
   onToggleArrow,
-  onUpdateLabel
+  onUpdateLabel,
+  onLabelClick,
+  fixedArrows
 }: Props) {
   const [editingLabel, setEditingLabel] = useState(false)
   const [labelText, setLabelText] = useState(connection.label)
@@ -360,9 +366,9 @@ export function MapConnectionComponent({
         cx={fromEdge.x} cy={fromEdge.y} r={8}
         fill="transparent" stroke="none"
         style={{ cursor: 'pointer' }}
-        onClick={(e) => { e.stopPropagation(); onToggleArrow(connection.id, 'from') }}
+        onClick={(e) => { e.stopPropagation(); if (!fixedArrows) onToggleArrow(connection.id, 'from') }} // labiia_quali
       />
-      {hovered && (
+      {hovered && !fixedArrows && (
         <circle
           cx={fromEdge.x} cy={fromEdge.y} r={4}
           fill={connection.arrowFrom ? strokeColor : 'var(--bg-primary, #fff)'}
@@ -374,9 +380,9 @@ export function MapConnectionComponent({
         cx={toEdge.x} cy={toEdge.y} r={8}
         fill="transparent" stroke="none"
         style={{ cursor: 'pointer' }}
-        onClick={(e) => { e.stopPropagation(); onToggleArrow(connection.id, 'to') }}
+        onClick={(e) => { e.stopPropagation(); if (!fixedArrows) onToggleArrow(connection.id, 'to') }} // labiia_quali
       />
-      {hovered && (
+      {hovered && !fixedArrows && (
         <circle
           cx={toEdge.x} cy={toEdge.y} r={4}
           fill={connection.arrowTo ? strokeColor : 'var(--bg-primary, #fff)'}
@@ -431,7 +437,7 @@ export function MapConnectionComponent({
            legible where it crosses a line — no pill, no border. */
         <g
           style={{ cursor: 'text', pointerEvents: 'auto' }}
-          onClick={(e) => { e.stopPropagation(); setEditingLabel(true) }}
+          onClick={(e) => { e.stopPropagation(); if (!onLabelClick?.(connection.id, { x: e.clientX, y: e.clientY })) setEditingLabel(true) }} // labiia_quali
         >
           <text
             x={midpoint.x}
@@ -449,7 +455,7 @@ export function MapConnectionComponent({
         /* No label — FA square-plus icon, visible only on hover, painted last (on top) */
         <g
           style={{ cursor: 'text', pointerEvents: 'auto' }}
-          onClick={(e) => { e.stopPropagation(); setEditingLabel(true) }}
+          onClick={(e) => { e.stopPropagation(); if (!onLabelClick?.(connection.id, { x: e.clientX, y: e.clientY })) setEditingLabel(true) }} // labiia_quali
         >
           {/* White background circle to ensure visibility over the line */}
           <circle cx={midpoint.x} cy={midpoint.y} r={8} fill="var(--bg-primary, #fff)" />

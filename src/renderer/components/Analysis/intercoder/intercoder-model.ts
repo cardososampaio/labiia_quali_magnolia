@@ -31,6 +31,7 @@
 import type { Code, TextSource, PlainTextSelection, SurveyFormatData } from '../../../models/types'
 import { buildCellText } from '../../../utils/survey/cell-text'
 import { codepointLength } from '../../../utils/unicode'
+import type { CoderAttributes } from '../../../labiia/agreement/attribute-model' // labiia_quali
 
 // ── Inputs ────────────────────────────────────────────────────────────
 
@@ -42,11 +43,15 @@ export interface CoderProject {
    *  the file name. */
   label: string
   fileName: string
-  /** null for the open project. */
+  /** null for the open project, and for a coder made in memory. */
   filePath: string | null
   codes: Code[]
   sources: TextSource[]
   sourceContents: Record<string, string>
+  // labiia_quali: characteristics of documents, respondents and cases; a coder without them isn't compared on attributes.
+  attributes?: CoderAttributes
+  /** labiia_quali: the only documents (this project's guids) this coder is compared on. */
+  documents?: string[]
 }
 
 export const OPEN_PROJECT_ID = 'open'
@@ -113,14 +118,14 @@ export function matchDocuments(projects: CoderProject[]): MatchedDoc[] {
 
 /** The text that positions index into: the codable survey cells, or the
  *  document text (a PDF's text layer, a transcript). */
-function comparableText(p: CoderProject, s: TextSource): string {
+export function comparableText(p: CoderProject, s: TextSource): string { // labiia_quali: exported
   if (s.sourceType === 'survey') return JSON.stringify(surveyCells(s))
   return p.sourceContents[s.guid] ?? ''
 }
 
 interface FlatCode { code: Code; depth: number; path: string }
 
-function flattenCodesWithPaths(codes: Code[], depth = 0, prefix = ''): FlatCode[] {
+export function flattenCodesWithPaths(codes: Code[], depth = 0, prefix = ''): FlatCode[] {
   const out: FlatCode[] = []
   for (const c of codes) {
     const path = prefix ? `${prefix} > ${c.name}` : c.name
@@ -236,29 +241,39 @@ function isTranscriptTextCoding(sel: PlainTextSelection, ctx?: SegmentContext): 
 /** A coder's segments of one code in one document. A coder who lacks the
  *  document or the code has coded nothing there. */
 export function segmentsFor(p: CoderProject, doc: MatchedDoc, code: MatchedCode): Segment[] {
+  return placedSegments(p, doc, code).map((x) => x.seg)
+}
+
+/** labiia_quali: a segment with the passage it comes from, which reconciliation copies. */
+export interface PlacedSegment { seg: Segment; sel: PlainTextSelection }
+
+export function placedSegments(p: CoderProject, doc: MatchedDoc, code: MatchedCode): PlacedSegment[] {
   const sourceGuid = doc.members[p.id]
   const codeGuid = code.members[p.id]
   if (!sourceGuid || !codeGuid) return []
   const s = sourceIndex(p).get(sourceGuid)
   if (!s) return []
-  const ctx: SegmentContext = {
-    text: p.sourceContents[s.guid] ?? '',
-    lineTimes: (s.formatData as { lineTimes?: Record<string, number> } | undefined)?.lineTimes
-  }
-  const isRecording = s.sourceType === 'audio' || s.sourceType === 'video'
-  const duration = (s.formatData as { duration?: number } | undefined)?.duration
-  const out: Segment[] = []
+  const text = p.sourceContents[s.guid] ?? ''
+  const out: PlacedSegment[] = []
   for (const sel of selectionsByCode(s).get(codeGuid) ?? []) {
-    const seg = segmentOf(sel, ctx)
-    if (!seg) continue
-    if (seg.ch === 'text' && doc.textDiffers) continue
-    if (seg.ch === 'text' && isRecording && ctx.lineTimes) {
-      const asTime = transcriptTime(ctx.text, seg.start, seg.end, ctx.lineTimes, duration)
-      if (asTime) seg.asTime = asTime
-    }
-    out.push(seg)
+    const seg = segmentForSelection(s, text, sel)
+    if (!seg || (seg.ch === 'text' && doc.textDiffers)) continue
+    out.push({ seg, sel })
   }
   return out
+}
+
+/** labiia_quali: one passage of a document as a segment, with a transcript
+ *  passage's time where it has one. */
+export function segmentForSelection(s: TextSource, text: string, sel: PlainTextSelection): Segment | null {
+  const ctx: SegmentContext = { text, lineTimes: (s.formatData as { lineTimes?: Record<string, number> } | undefined)?.lineTimes }
+  const seg = segmentOf(sel, ctx)
+  if (seg?.ch === 'text' && ctx.lineTimes && (s.sourceType === 'audio' || s.sourceType === 'video')) {
+    const duration = (s.formatData as { duration?: number } | undefined)?.duration
+    const asTime = transcriptTime(ctx.text, seg.start, seg.end, ctx.lineTimes, duration)
+    if (asTime) seg.asTime = asTime
+  }
+  return seg
 }
 
 /** A transcript span's time in ms — its lines' times, the last line
@@ -281,10 +296,19 @@ function transcriptTime(text: string, start: number, end: number, lineTimes: Rec
  * character by character.
  */
 export function codeSegments(projects: CoderProject[], doc: MatchedDoc, code: MatchedCode): Segment[][] {
-  const per = projects.map((p) => segmentsFor(p, doc, code))
+  return codePlaced(projects, doc, code).map((list) => list.map((x) => x.seg))
+}
+
+export function codePlaced(projects: CoderProject[], doc: MatchedDoc, code: MatchedCode): PlacedSegment[][] {
+  const per = projects.map((p) => placedSegments(p, doc, code))
   const all = per.flat()
-  if (!all.some((s) => s.ch === 'time') || !all.some((s) => s.ch === 'text' && s.asTime)) return per
-  return per.map((segs) => segs.map((s) => (s.ch === 'text' && s.asTime ? { ch: 'time', line: '', start: s.asTime.start, end: s.asTime.end } : s)))
+  if (!all.some((x) => x.seg.ch === 'time') || !all.some((x) => x.seg.ch === 'text' && x.seg.asTime)) return per
+  return per.map((list) => list.map((x) => ({ sel: x.sel, seg: byTime(x.seg) })))
+}
+
+/** labiia_quali: a transcript passage as the time it covers. */
+export function byTime(s: Segment): Segment {
+  return s.ch === 'text' && s.asTime ? { ch: 'time', line: '', start: s.asTime.start, end: s.asTime.end } : s
 }
 
 // Lookups built once per project / document (weakly held, so a reloaded
@@ -372,9 +396,9 @@ function defaultChannel(doc: MatchedDoc): Channel {
 
 /** A piece of a line covered by exactly the coders in `mask` (bit i =
  *  coder i), with its size in the line's units. */
-interface Piece { weight: number; mask: number }
+export interface Piece { weight: number; mask: number }
 
-function intervalCoverage(byCoder: Segment[][]): Piece[] {
+export function intervalCoverage(byCoder: Segment[][]): Piece[] {
   const edges: { at: number; coder: number; delta: number }[] = []
   byCoder.forEach((segs, i) => {
     for (const s of segs) {
@@ -402,7 +426,7 @@ function intervalCoverage(byCoder: Segment[][]): Piece[] {
   return out
 }
 
-function regionCoverage(byCoder: Segment[][]): Piece[] {
+export function regionCoverage(byCoder: Segment[][]): Piece[] {
   const rects: { x0: number; y0: number; x1: number; y1: number; coder: number }[] = []
   byCoder.forEach((segs, i) => {
     for (const s of segs) if (s.ch === 'region') rects.push({ x0: s.x, y0: s.y, x1: s.x + s.w, y1: s.y + s.h, coder: i })
@@ -551,7 +575,8 @@ export interface AgreementResults {
   overall: CellResult
   /** Documents left out: text differs and nothing else to compare, or
    *  in fewer than two projects. */
-  skippedDocs: { key: string; reason: 'textDiffers' | 'singleProject' }[]
+  // labiia_quali: 'outsideScope' is a document a coder doesn't take part in.
+  skippedDocs: { key: string; reason: 'textDiffers' | 'singleProject' | 'outsideScope' }[]
   /** Documents whose region extents weren't available, so their page
    *  area was estimated from the regions coded on it. */
   approxDocs: string[]
@@ -854,6 +879,11 @@ export interface ComputeInput {
   threshold: number
 }
 
+/** labiia_quali: whether every coder limited to some documents takes part in this one. */
+export function inScope(projects: CoderProject[], doc: MatchedDoc): boolean {
+  return projects.every((p) => !p.documents || p.documents.includes(doc.members[p.id]))
+}
+
 export function computeAgreement({ projects, docs, codes, extents, threshold }: ComputeInput): AgreementResults {
   const pairs = pairsOf(projects.length)
   const cells: AgreementResults['cells'] = {}
@@ -880,7 +910,8 @@ export function computeAgreement({ projects, docs, codes, extents, threshold }: 
     const done = completeExtents(extents[doc.key] ?? {}, all)
     docExtents.set(doc.key, done.ext)
     if (done.estimated && present.length >= 2) approxDocs.add(doc.key)
-    if (present.length < 2) skippedDocs.push({ key: doc.key, reason: 'singleProject' })
+    if (!inScope(projects, doc)) skippedDocs.push({ key: doc.key, reason: 'outsideScope' }) // labiia_quali
+    else if (present.length < 2) skippedDocs.push({ key: doc.key, reason: 'singleProject' })
     else if (channels.length === 0) skippedDocs.push({ key: doc.key, reason: 'textDiffers' })
   }
   const skipped = new Set(skippedDocs.map((s) => s.key))
@@ -973,7 +1004,7 @@ export interface Passage {
   agreed: boolean
 }
 
-function touches(s: Segment, t: Segment): boolean {
+export function touches(s: Segment, t: Segment): boolean {
   if (s.ch !== t.ch || s.line !== t.line) return false
   if (s.ch === 'region' && t.ch === 'region') {
     return s.x < t.x + t.w && t.x < s.x + s.w && s.y < t.y + t.h && t.y < s.y + s.h

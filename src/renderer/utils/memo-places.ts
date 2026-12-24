@@ -1,12 +1,13 @@
 /**
  * Where each memo lives, for the Memos window: the group it is listed
- * under (the project, a document, saved queries, saved analyses or a
+ * under (the project, the codes, a document, saved queries, saved analyses or a
  * relationship map) and a short description of what it is attached to.
  *
  * Pure, so the main window can work it out and send it with the memos:
  * the Memos window has no project stores of its own.
  */
-import type { Memo, SavedAnalysis, SavedQuery, SurveyData, TextSource } from '../models/types'
+import type { Code, Memo, SavedAnalysis, SavedQuery, SurveyData, TextSource } from '../models/types'
+import { codePaths } from '../labiia/code-tools/code-memo-lookup' // labiia_quali
 import { t, compareText } from '../i18n'
 
 export interface MemoPlace {
@@ -19,6 +20,8 @@ export interface MemoPlace {
   detail: string
   /** Whether Show can take the user to it in the main window. */
   canShow: boolean
+  /** labiia_quali: a memo of a code that isn't in the project any more. */
+  codeGone?: boolean
 }
 
 export interface MemoLookups {
@@ -28,9 +31,11 @@ export interface MemoLookups {
   /** Each document's text, by guid (the document store keeps it apart
    *  from the sources), for the excerpts of selection memos. */
   contents?: Record<string, string>
+  /** labiia_quali: the project's tree of codes, for code memos. */
+  codes?: Code[]
 }
 
-export const GROUP_ORDER = { project: 0, document: 1, query: 2, analysis: 3, map: 4, other: 5 } as const
+export const GROUP_ORDER = { project: 0, code: 1, document: 2, query: 3, analysis: 4, map: 5, other: 6 } as const
 
 const EXCERPT = 60
 
@@ -48,6 +53,7 @@ export function memoPlacer(lookups: MemoLookups): (memo: Memo) => MemoPlace {
   const sources = new Map(lookups.sources.map((s) => [s.guid, s]))
   const queries = new Map(lookups.savedQueries.map((q) => [q.guid, q.name]))
   const analyses = new Map(lookups.savedAnalyses.map((a) => [a.guid, a]))
+  const paths = codePaths(lookups.codes ?? []) // labiia_quali
 
   const inDocument = (sourceGuid: string | undefined, detail: string, canShow = true): MemoPlace => {
     const source = sourceGuid ? sources.get(sourceGuid) : undefined
@@ -61,6 +67,14 @@ export function memoPlacer(lookups: MemoLookups): (memo: Memo) => MemoPlace {
 
   return (memo) => {
     switch (memo.type) {
+      // labiia_quali: a code memo; there's no way to show a code in its panel.
+      case 'code': {
+        const path = paths.get(memo.codeGuid ?? '')
+        return {
+          groupKey: 'codes', groupLabel: t('labiia.codeMemo.group'), groupOrder: GROUP_ORDER.code, canShow: false,
+          detail: path ? t('labiia.codeMemo.detail', { path }) : t('labiia.codeMemo.gone'), ...(path ? {} : { codeGone: true })
+        }
+      }
       case 'project':
         return { groupKey: 'project', groupLabel: t('memoPlace.project'), groupOrder: GROUP_ORDER.project, detail: t('memoPlace.projectMemo'), canShow: false }
       case 'document': {

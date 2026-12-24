@@ -21,7 +21,9 @@ import type {
   RInstallResult,
   RStatusInfo,
   VariantMethod,
-  VariantSuggestion
+  VariantSuggestion,
+  WordForms,
+  SimilarTerms
 } from '../models/lexical-api'
 
 function listen<T>(event: string, callback: (payload: T) => void): () => void {
@@ -40,6 +42,8 @@ function listen<T>(event: string, callback: (payload: T) => void): () => void {
 }
 
 export const lexicalApi: LexicalApi = {
+  forms: (language: string, word: string) => invoke<WordForms>('lexical_forms', { language, word }),
+  similarTerms: (language: string, terms: string[]) => invoke<SimilarTerms>('lexical_similar_terms', { language, terms }),
   rStatus: (refresh?: boolean) => invoke<RStatusInfo>('lexical_r_status', { refresh: refresh === true }),
   // "Preparar corpus": found and built in Rust (src-tauri/src/labiia/corpus_prep.rs, crates/labiia-prep).
   prepSuggestPlurals: (language: string, texts: string[]) =>

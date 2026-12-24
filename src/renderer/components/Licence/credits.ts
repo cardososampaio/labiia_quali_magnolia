@@ -31,6 +31,9 @@ export interface CreditRow {
 export const LEXICAL_CREDITS: CreditRow[] = [
   { name: 'labiia_lex', get role() { return t('labiia.credits.theTwelveLexicalAnalysesTheir') }, licence: 'GPL-3.0+' },
   { name: 'IRaMuTeQ', get role() { return t('labiia.credits.reinertMethodChdScriptsLemmatisation') }, licence: 'GPL' },
+  { name: 'OpenWN-PT (de Paiva, Rademaker)', get role() { return t('labiia.similar.creditPt') }, licence: 'CC BY-SA 3.0' },
+  { name: 'Multilingual Central Repository 3.0', get role() { return t('labiia.similar.creditEs') }, licence: 'CC BY 3.0' },
+  { name: 'WordNet 3.0 (Princeton University)', get role() { return t('labiia.similar.creditEn') }, licence: 'WordNet 3.0' },
   { name: 'Snowball', get role() { return t('labiia.credits.stopwordListsPtEnEs') }, licence: 'BSD-3-Clause' },
   { name: 'OpLexicon', get role() { return t('labiia.credits.portuguesePolarityLexiconUsedBy') }, get licence() { return t('labiia.credits.academic') } },
   { name: 'ElhPolar', get role() { return t('labiia.credits.spanishPolarityLexicon') }, licence: 'LGPLLR', get note() { return t('labiia.credits.elhpolarNote') } },
@@ -70,6 +73,28 @@ export const R_CREDITS: CreditRow[] = [
   { name: 'jsonlite', get role() { return t('labiia.credits.exchangingDataBetweenRAnd') }, licence: 'MIT' },
   { name: 'png', get role() { return t('labiia.credits.wordCloudImage') }, licence: 'GPL-2 | GPL-3' },
   { name: 'RColorBrewer', get role() { return t('labiia.credits.colourPalettes') }, licence: 'Apache-2.0' }
+]
+
+/** The library that writes the exported Excel files; licence as in its Cargo.toml. */
+export const TABLE_CREDITS: CreditRow[] = [
+  { name: 'rust_xlsxwriter', get role() { return t('labiia.tables.xlsxRole') }, licence: 'MIT / Apache-2.0' }
+]
+
+/** The library that runs the search's regular expressions; licence as in its package.json. */
+export const SEARCH_CREDITS: CreditRow[] = [
+  { name: 're2js', get role() { return t('labiia.search.creditRole') }, licence: 'MIT' }
+]
+
+/** Text recognition: the engine, what is compiled into it (from tesseract.js-core's
+ *  repository) and the language data. Full texts in helper/ocr-core/LICENSES.txt. */
+export const OCR_CREDITS: CreditRow[] = [
+  { name: 'Tesseract OCR 5', get role() { return t('labiia.ocr.credits.engine') }, licence: 'Apache-2.0' },
+  { name: 'tesseract.js, tesseract.js-core 7.0.0', get role() { return t('labiia.ocr.credits.wasm') }, licence: 'Apache-2.0' },
+  { name: 'tessdata_fast', get role() { return t('labiia.ocr.credits.data') }, licence: 'Apache-2.0' },
+  { name: 'Leptonica', get role() { return t('labiia.ocr.credits.images') }, licence: 'BSD-2-Clause' },
+  { name: 'libjpeg', get role() { return t('labiia.ocr.credits.formats') }, licence: 'IJG', get note() { return t('labiia.ocr.credits.ijg') } },
+  { name: 'libpng, libtiff, libwebp, giflib, zlib', get role() { return t('labiia.ocr.credits.formats') }, licence: 'PNG, libtiff, BSD-3-Clause, MIT, Zlib' },
+  { name: 'OpenLibm', get role() { return t('labiia.ocr.credits.math') }, licence: 'MIT, ISC, BSD' }
 ]
 
 /** Versions and licences as in resources/ai/analise-tematica-reflexiva/VERSAO.txt,

@@ -3,10 +3,14 @@ import type { AnalysisInitData } from '../../models/types'
 import { Icon, faXmark, faFolder, faNotebookPen, faTag, faTags, faUser } from '../Icon'
 import { useTranslation } from 'react-i18next'
 import { keyActivate } from '../../utils/key-activate'
+import { caseCategories } from '../../labiia/cases/group-choices' // labiia_quali
 
 /** Drag MIME emitted by the Document Browser's survey "Respondents"
  *  header. Its payload is the survey's source guid. */
 export const RESPONDENTS_GROUP_MIME = 'application/x-magnolia-survey-respondents'
+
+/** labiia_quali: emitted by the Cases panel. */
+export const CASES_GROUP_MIME = 'application/x-labiia-cases'
 
 /** A single Group-by entry. Drives the column/row breakdown in the
  *  analysis grids. Tags become a flat slot; categories and folders
@@ -29,6 +33,10 @@ export type GroupByEntry =
   // surveyGuid — saved before entries were per survey — covers every
   // survey. Non-survey documents are unaffected.
   | { kind: 'respondents'; surveyGuid?: string; name?: string }
+  // labiia_quali: a column per case, or per value of a characteristic of
+  // cases, each with only what those cases say.
+  | { kind: 'cases' }
+  | { kind: 'caseCategory'; categoryGuid: string; name?: string }
 
 export interface GroupedHeader {
   id: string
@@ -42,6 +50,8 @@ export function groupByKey(e: GroupByEntry): string {
     case 'tag': return `t:${e.tagGuid}`
     case 'category': return `c:${e.categoryGuid}`
     case 'folder': return `f:${e.folderGuid}`
+    case 'cases': return 'cases' // labiia_quali
+    case 'caseCategory': return `cc:${e.categoryGuid}` // labiia_quali
     case 'respondents': return e.surveyGuid ? `r:${e.surveyGuid}` : 'respondents'
   }
 }
@@ -100,6 +110,9 @@ export function useAutoGroupBy(
   }, [])
 }
 
+/** labiia_quali: what tells a characteristic of cases from one of documents. */
+type CaseDropData = Pick<AnalysisInitData, 'labiia' | 'tags' | 'categories' | 'tagMembers' | 'respondentTagMembers' | 'questionTagMembers'>
+
 /** Read a drag event and return any group-by entries it carries.
  *  Order of precedence: folder > category > tag. The DocumentBrowser's
  *  category drag also sets the bundled-tags MIME for legacy targets,
@@ -107,8 +120,11 @@ export function useAutoGroupBy(
  *  When the source provides a side-channel info MIME (folder-info /
  *  category-info / tag-info) we capture the entity's name so the chip
  *  can render correctly even if the analysis window's data snapshot
- *  doesn't contain the entity. */
-export function parseGroupByDrop(e: React.DragEvent): GroupByEntry[] {
+ *  doesn't contain the entity. `data`, where the zone can group by case,
+ *  tells a characteristic of cases from one of documents. */
+export function parseGroupByDrop(e: React.DragEvent, data?: CaseDropData): GroupByEntry[] {
+  // labiia_quali: cases dragged from their panel mean a column per case.
+  if (e.dataTransfer.types.includes(CASES_GROUP_MIME)) return [{ kind: 'cases' }]
   // The survey "Respondents" header carries only this marker MIME.
   if (e.dataTransfer.types.includes(RESPONDENTS_GROUP_MIME)) {
     const surveyGuid = e.dataTransfer.getData(RESPONDENTS_GROUP_MIME)
@@ -127,7 +143,7 @@ export function parseGroupByDrop(e: React.DragEvent): GroupByEntry[] {
   if (catJson) {
     try {
       const parsed = JSON.parse(catJson) as { categoryGuid: string; name?: string }
-      if (parsed.categoryGuid) return [{ kind: 'category', categoryGuid: parsed.categoryGuid, name: parsed.name }]
+      if (parsed.categoryGuid) return categoryEntries(parsed.categoryGuid, parsed.name, data) // labiia_quali
     } catch { /* fall through */ }
   }
   const tagJson = e.dataTransfer.getData('application/x-magnolia-tag')
@@ -140,6 +156,20 @@ export function parseGroupByDrop(e: React.DragEvent): GroupByEntry[] {
   return []
 }
 
+/** labiia_quali: a characteristic with values on cases breaks down what the
+ *  cases say; one that documents or respondents also have keeps its own
+ *  columns beside them. */
+function categoryEntries(categoryGuid: string, name: string | undefined, data: CaseDropData | undefined): GroupByEntry[] {
+  const byDocument: GroupByEntry = { kind: 'category', categoryGuid, name }
+  if (!data || !caseCategories(data).some((c) => c.guid === categoryGuid)) return [byDocument]
+  const cases = new Set(data.labiia!.cases.map((c) => c.codeGuid))
+  const tags = data.tags.filter((t) => t.categoryGuid === categoryGuid)
+  const elsewhere = tags.some((t) =>
+    !!data.tagMembers[t.guid]?.length || !!data.respondentTagMembers?.[t.guid]?.length || !!data.questionTagMembers?.[t.guid]?.length
+    || !!data.labiia!.codeTagMembers[t.guid]?.some((g) => !cases.has(g)))
+  return [{ kind: 'caseCategory', categoryGuid, name }, ...(elsewhere ? [byDocument] : [])]
+}
+
 /** True if the drag event carries any group-by-able payload. */
 export function isGroupByDrag(e: React.DragEvent): boolean {
   const types = e.dataTransfer.types
@@ -147,7 +177,8 @@ export function isGroupByDrag(e: React.DragEvent): boolean {
     types.includes('application/x-magnolia-tag') ||
     types.includes('application/x-magnolia-category') ||
     types.includes('application/x-magnolia-folder') ||
-    types.includes(RESPONDENTS_GROUP_MIME)
+    types.includes(RESPONDENTS_GROUP_MIME) ||
+    types.includes(CASES_GROUP_MIME) // labiia_quali
   )
 }
 
@@ -196,6 +227,17 @@ export function GroupByChips({
   return (
     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
       {groupBy.map((entry) => {
+        if (entry.kind === 'cases' || entry.kind === 'caseCategory') { // labiia_quali
+          const category = entry.kind === 'caseCategory' ? data.categories.find((c) => c.guid === entry.categoryGuid)?.name || entry.name : undefined
+          return (
+            <span key={groupByKey(entry)} title={t('labiia.cases.groupBy.chipHint')} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 11, background: 'var(--bg-tertiary)', padding: '2px 8px', borderRadius: 'var(--radius-sm)', fontWeight: 600, border: '1px solid var(--border-color)' }}>
+              <Icon icon={faUser} style={{ fontSize: 10, color: 'var(--text-muted)' }} />
+              {category ?? t('labiia.cases.title')}
+              {category && <span style={{ fontWeight: 400, color: 'var(--text-muted)' }}>({t('labiia.cases.title')})</span>}
+              <span {...keyActivate({ label: t('common.remove') })} onClick={() => onRemove(entry)} style={{ fontSize: 9, color: 'var(--text-muted)', cursor: 'pointer' }}><Icon icon={faXmark} /></span>
+            </span>
+          )
+        }
         if (entry.kind === 'respondents') {
           const survey = entry.surveyGuid ? data.sources.find((s) => s.guid === entry.surveyGuid) : undefined
           const surveyName = survey?.name || entry.name

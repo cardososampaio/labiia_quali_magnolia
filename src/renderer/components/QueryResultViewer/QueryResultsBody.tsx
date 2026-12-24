@@ -40,6 +40,7 @@ import { useClampedMenuPosition } from '../../utils/use-clamped-menu-position'
 import { renderPdfRegionThumbnail } from '../../utils/pdf-thumbnail'
 import { renderImageRegionThumbnail } from '../../utils/image-thumbnail'
 import { useDocumentStore } from '../../stores/document-store'
+import { useQueryStore } from '../../stores/query-store' // labiia_quali
 import { useTranslation } from 'react-i18next'
 import { keyActivate } from '../../utils/key-activate'
 
@@ -510,6 +511,7 @@ export function QueryResultsBody({
   reveal
 }: QueryResultsBodyProps) {
   const { t } = useTranslation()
+  const tooSlow = useQueryStore((s) => s.tooSlow) // labiia_quali
   const groups = useMemo(() => groupByDocument(results), [results])
 
   // Thousands of results are drawn a batch at a time: the first at once,
@@ -603,7 +605,7 @@ export function QueryResultsBody({
       )}
       {isActive && results.length === 0 && (
         <div className="empty-state" style={{ padding: 20, textAlign: 'center', color: 'var(--text-muted)', fontSize: 'var(--font-size-sm)' }}>
-          {t('results.noMatches')}
+          {t(tooSlow ? 'labiia.search.error.tooSlow' : 'results.noMatches')}
         </div>
       )}
       {groups.map((group) => {

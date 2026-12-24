@@ -10,6 +10,12 @@
  * long id exactly.
  *
  * Offsets are code points, as everywhere in Magnolia.
+ *
+ * labiia_quali: everything answered is taken from the project as it may be
+ * sent (labiia/redaction): what is sensitive is blocked, keeping every
+ * position, searches and quotes are matched against that text only (matching
+ * the original would let the AI find by trial what is hidden), and a document
+ * with a sensitive mark on a page or recording is not shared at all.
  */
 import type { Code, PlainTextSelection, SurveyFormatData, TextSource } from '../../models/types'
 import { useDocumentStore } from '../../stores/document-store'
@@ -20,6 +26,10 @@ import { textForSelection } from '../query-engine'
 import { codeColourPresetsFor } from '../code-colours'
 import { usePreferencesStore } from '../../stores/preferences-store'
 import { analyticCodes, isSystemCode } from '../../labiia/system-codes' // labiia_quali
+import { projectAiMask, projectMasker } from '../../labiia/redaction' // labiia_quali
+import { onlyHidden, type AiMask } from '../../labiia/redaction/ai' // labiia_quali
+import { FILL_TOOLS } from './fill-tools' // labiia_quali: cases, records and attributes
+import type { FillRecordChange, SetAttributeChange } from './fill' // labiia_quali
 
 /** A passage a chat has shown the AI (cited as [P12]). */
 export interface PassageRef {
@@ -42,6 +52,12 @@ export interface ChatRefs {
   newCodes: Record<string, string>
   /** Their colours, chosen when proposed (so they show as they'll be). */
   newCodeColours?: Record<string, string>
+  /** labiia_quali: K1… cases, A1… attributes, T1… record types, F1… fields, R1… records. */
+  cases?: Record<string, string>
+  attributes?: Record<string, string>
+  recordTypes?: Record<string, string>
+  fields?: Record<string, string>
+  records?: Record<string, string>
 }
 
 export const emptyRefs = (): ChatRefs => ({ documents: {}, codes: {}, passages: {}, newCodes: {} })
@@ -51,6 +67,8 @@ export type AiChange =
   | { type: 'editCode'; codeGuid: string; name?: string; description?: string; move?: { parentGuid?: string; parentRef?: string } }
   | { type: 'addCoding'; sourceGuid: string; start: number; end: number; surveyCell?: { respondentId: string; questionId: string }; codeGuid?: string; codeRef?: string; text: string }
   | { type: 'removeCoding'; sourceGuid: string; selectionGuid: string; codingGuid: string; codeGuid: string; text: string }
+  | SetAttributeChange // labiia_quali
+  | FillRecordChange // labiia_quali
 
 /** What a tool did: its answer for the AI, and any proposals it made. */
 export interface ToolOutcome {
@@ -80,6 +98,30 @@ export function documentText(guid: string): string {
   return useDocumentStore.getState().sourceContents[guid] ?? ''
 }
 
+// labiia_quali: the project as the AI may see it. One mask per call.
+let mask: AiMask
+
+const asSent = (text: string): string => mask.free(text)
+
+/** A document's text as it is sent: nothing for one that is not shared. */
+function sentText(source: TextSource): string {
+  if (mask.excluded(source.guid)) return ''
+  return mask.text({ sourceGuid: source.guid }, documentText(source.guid))
+}
+
+/** A survey answer as it is sent. */
+function sentCell(source: TextSource, respondentId: string, questionId: string, text = cellText(source, respondentId, questionId)): string {
+  if (mask.excluded(source.guid)) return ''
+  return mask.text({ sourceGuid: source.guid, cell: { respondentId, questionId } }, text)
+}
+
+/** The text a passage is in, as it is sent. */
+function sentContainer(source: TextSource, cell?: { respondentId: string; questionId: string }): string {
+  return cell ? sentCell(source, cell.respondentId, cell.questionId) : sentText(source)
+}
+
+const NOT_SHARED = 'is not shared: it has a sensitive mark on a page or recording.'
+
 /** A survey cell's text. */
 function cellText(source: TextSource, respondentId: string, questionId: string): string {
   const r = survey(source)?.respondents.find((x) => x.id === respondentId)
@@ -90,6 +132,7 @@ function cellText(source: TextSource, respondentId: string, questionId: string):
 function containerText(source: TextSource, cell?: { respondentId: string; questionId: string }): string {
   return cell ? cellText(source, cell.respondentId, cell.questionId) : documentText(source.guid)
 }
+
 
 function hasText(source: TextSource): boolean {
   if (source.sourceType === 'survey') return true
@@ -205,6 +248,7 @@ type Input = Record<string, unknown>
 /** Run one tool. `refs` is updated with any references handed out. */
 export function runTool(name: string, input: Input, refs: ChatRefs): ToolOutcome {
   try {
+    mask = projectAiMask() // labiia_quali
     switch (name) {
       case 'list_documents': return listDocuments(refs)
       case 'list_codes': return listCodes(refs)
@@ -215,9 +259,11 @@ export function runTool(name: string, input: Input, refs: ChatRefs): ToolOutcome
       case 'propose_code_change': return proposeCodeChange(input, refs)
       case 'propose_coding': return proposeCoding(input, refs)
       case 'propose_remove_coding': return proposeRemoveCoding(input, refs)
-      default: return fail(`There is no tool called ${name}.`)
+      default: return FILL_TOOLS[name]?.(input, refs, mask) ?? fail(`There is no tool called ${name}.`) // labiia_quali
     }
   } catch (err) {
+    // labiia_quali: an error's own words may quote the project.
+    if (projectMasker().active) return fail('The tool failed.')
     return fail(`The tool failed: ${err instanceof Error ? err.message : String(err)}`)
   }
 }
@@ -230,10 +276,12 @@ function listDocuments(refs: ChatRefs): ToolOutcome {
   const lines = sources().map((s) => {
     const ref = refFor(refs.documents, 'D', s.guid)
     const sv = survey(s)
-    const size = sv
-      ? `survey: ${sv.respondents.length} respondents, ${sv.questions.length} questions`
-      : hasText(s) ? `${cps(documentText(s.guid)).length} characters` : 'no text'
-    return `${ref} | ${s.name} | ${kindOf(s)} | ${size}`
+    const size = mask.excluded(s.guid)
+      ? 'not shared (sensitive mark on a page or recording)'
+      : sv
+        ? `survey: ${sv.respondents.length} respondents, ${sv.questions.length} questions`
+        : hasText(s) ? `${cps(documentText(s.guid)).length} characters` : 'no text'
+    return `${ref} | ${asSent(s.name)} | ${kindOf(s)} | ${size}`
   })
   return {
     content: lines.length ? lines.join('\n') : 'The project has no documents.'
@@ -246,8 +294,9 @@ function listCodes(refs: ChatRefs): ToolOutcome {
   const rows = flattenCodesWithDepth(analyticCodes(useCodeStore.getState().codes))
   const lines = rows.map(({ code, depth }) => {
     const ref = refFor(refs.codes, 'C', code.guid)
-    const desc = code.description?.trim() ? ` — ${code.description.trim().replace(/\s+/g, ' ').slice(0, 300)}` : ''
-    return `${'  '.repeat(depth)}${ref} ${code.name}${desc} (${counts.get(code.guid) ?? 0} passages)`
+    // Masked whole, then cut: a term cut in half would not be found.
+    const desc = code.description?.trim() ? ` — ${asSent(code.description.trim()).replace(/\s+/g, ' ').slice(0, 300)}` : ''
+    return `${'  '.repeat(depth)}${ref} ${asSent(code.name)}${desc} (${counts.get(code.guid) ?? 0} passages)`
   })
   return {
     content: lines.length ? lines.join('\n') : 'The project has no codes yet.'
@@ -257,19 +306,20 @@ function listCodes(refs: ChatRefs): ToolOutcome {
 function readDocument(input: Input, refs: ChatRefs): ToolOutcome {
   const source = findDocument(refs, input.document)
   if (!source) return fail(`No document ${String(input.document)}: use list_documents for the references.`)
+  if (mask.excluded(source.guid)) return fail(`Document ${norm(input.document)} ${NOT_SHARED}`)
   const sv = survey(source)
   if (sv) {
     const respondents = input.respondent ? sv.respondents.filter((r) => r.id === String(input.respondent)) : sv.respondents
     const questions = input.question ? sv.questions.filter((q) => q.id === String(input.question)) : sv.questions
     if (!respondents.length || !questions.length) return fail('No such respondent or question in this survey.')
-    const out: string[] = [`Questions: ${questions.map((q) => `${q.id} = ${q.text}`).join(' | ')}`]
+    const out: string[] = [`Questions: ${questions.map((q) => `${q.id} = ${asSent(q.text)}`).join(' | ')}`]
     let size = 0
     let shown = 0
     for (const r of respondents) {
       for (const q of questions) {
         const text = buildCellText(r.answers[q.id])
         if (!text.trim()) continue
-        const line = `respondent ${r.id} (${r.displayName}) × question ${q.id}: ${text}`
+        const line = `respondent ${r.id} (${asSent(r.displayName)}) × question ${q.id}: ${sentCell(source, r.id, q.id, text)}`
         size += line.length
         if (size > READ_CHUNK * 2) {
           out.push(`… more answers: read one respondent or question at a time.`)
@@ -281,8 +331,8 @@ function readDocument(input: Input, refs: ChatRefs): ToolOutcome {
     }
     return { content: out.join('\n') }
   }
-  if (!hasText(source)) return fail(`${source.name} has no text to read (a picture, or a recording without a transcript).`)
-  const chars = cps(documentText(source.guid))
+  if (!hasText(source)) return fail(`${asSent(source.name)} has no text to read (a picture, or a recording without a transcript).`)
+  const chars = cps(sentText(source))
   const from = Math.max(0, Math.min(chars.length, Math.floor(Number(input.from) || 0)))
   const to = Math.min(chars.length, from + READ_CHUNK)
   const more = to < chars.length ? `\n[Characters ${from}–${to} of ${chars.length}; read on with from=${to}.]` : `\n[Characters ${from}–${to} of ${chars.length}: the end.]`
@@ -309,16 +359,18 @@ function searchText(input: Input, refs: ChatRefs): ToolOutcome {
       const start = codepointIndex(text, m.index!)
       const end = start + cps(m[0]).length
       const ref = passageRef(refs, { sourceGuid: source.guid, start, end, surveyCell: cell })
-      const where = cell ? `${source.name}, respondent ${cell.respondentId} × question ${cell.questionId}` : source.name
+      const name = asSent(source.name)
+      const where = cell ? `${name}, respondent ${cell.respondentId} × question ${cell.questionId}` : name
       lines.push(`${ref} · ${refFor(refs.documents, 'D', source.guid)} ${where}: ${inContext(cps(text), start, end)}`)
     }
   }
   for (const source of only ? [only] : sources()) {
+    if (mask.excluded(source.guid)) continue
     const sv = survey(source)
     if (sv) {
-      for (const r of sv.respondents) for (const q of sv.questions) scan(source, buildCellText(r.answers[q.id]), { respondentId: r.id, questionId: q.id })
+      for (const r of sv.respondents) for (const q of sv.questions) scan(source, sentCell(source, r.id, q.id, buildCellText(r.answers[q.id])), { respondentId: r.id, questionId: q.id })
     } else if (hasText(source)) {
-      scan(source, documentText(source.guid))
+      scan(source, sentText(source))
     }
   }
   const tail = total > lines.length ? `\n[${total} matches; the first ${lines.length} shown.]` : ''
@@ -336,18 +388,27 @@ function codedPassages(input: Input, refs: ChatRefs): ToolOutcome {
       sourceGuid: source.guid, start: selection.startPosition, end: selection.endPosition,
       surveyCell: selection.surveyCell, selectionGuid: selection.guid, codingGuid, codeGuid: code.guid
     })
-    const container = textForSelection(source, selection, documentText(source.guid))
+    const container = mask.excluded(source.guid)
+      ? ''
+      : selection.surveyCell
+        ? sentCell(source, selection.surveyCell.respondentId, selection.surveyCell.questionId, textForSelection(source, selection, documentText(source.guid)))
+        : mask.text({ sourceGuid: source.guid }, textForSelection(source, selection, documentText(source.guid)))
     let text = cps(container).slice(selection.startPosition, selection.endPosition).join('')
     if (!text && selection.pdfRegion) text = '(an area of a page or picture)'
     if (!text && selection.timeRange) text = `(a stretch of the recording, ${selection.timeRange.startTime.toFixed(1)}–${selection.timeRange.endTime.toFixed(1)} s)`
+    if (mask.excluded(source.guid)) text = '(not shared: the document has a sensitive mark on a page or recording)'
     if (cps(text).length > PASSAGE_CHARS) text = cps(text).slice(0, PASSAGE_CHARS).join('') + '…'
-    return `${ref} · ${refFor(refs.documents, 'D', source.guid)} ${source.name}: ${text.replace(/\s+/g, ' ')}`
+    return `${ref} · ${refFor(refs.documents, 'D', source.guid)} ${asSent(source.name)}: ${text.replace(/\s+/g, ' ')}`
   })
   const tail = all.length > lines.length ? `\n[${all.length} passages; the first ${lines.length} shown.]` : ''
   return {
-    content: lines.length ? lines.join('\n') + tail : `${code.name} isn't applied to any passage yet.`
+    content: lines.length ? lines.join('\n') + tail : `${asSent(code.name)} isn't applied to any passage yet.`
   }
 }
+
+// labiia_quali: blocks stand for hidden text; written to the project they would replace it.
+const blocked = (...texts: unknown[]): boolean => texts.some((t) => typeof t === 'string' && t.includes('█'))
+const BLOCKED = 'A name or description can\'t contain █: those characters stand for hidden text.'
 
 /** A parent given as C…, N… or "none". */
 function parentOf(refs: ChatRefs, ref: unknown): { parentGuid?: string; parentRef?: string } | 'none' | null {
@@ -361,6 +422,7 @@ function parentOf(refs: ChatRefs, ref: unknown): { parentGuid?: string; parentRe
 function proposeNewCode(input: Input, refs: ChatRefs): ToolOutcome {
   const name = String(input.name ?? '').trim()
   if (!name) return fail('A new code needs a name.')
+  if (blocked(name, input.description)) return fail(BLOCKED)
   let parent: { parentGuid?: string; parentRef?: string } = {}
   if (input.parent !== undefined && input.parent !== null && norm(input.parent) !== 'NONE') {
     const p = parentOf(refs, input.parent)
@@ -387,8 +449,10 @@ function proposeCodeChange(input: Input, refs: ChatRefs): ToolOutcome {
   const code = findCode(refs, input.code)
   if (!code) return fail(`No code ${String(input.code)}.`)
   const change: Extract<AiChange, { type: 'editCode' }> = { type: 'editCode', codeGuid: code.guid }
-  if (typeof input.name === 'string' && input.name.trim() && input.name.trim() !== code.name) change.name = input.name.trim()
-  if (typeof input.description === 'string' && input.description.trim() !== (code.description ?? '').trim()) change.description = input.description.trim()
+  // Compared with what the AI was shown: comparing with the hidden original would confirm a guess.
+  if (typeof input.name === 'string' && input.name.trim() && input.name.trim() !== asSent(code.name)) change.name = input.name.trim()
+  if (typeof input.description === 'string' && input.description.trim() !== asSent((code.description ?? '').trim())) change.description = input.description.trim()
+  if (blocked(change.name, change.description)) return fail(BLOCKED)
   if (input.parent !== undefined && input.parent !== null) {
     const p = parentOf(refs, input.parent)
     if (!p) return fail(`No code ${String(input.parent)} to move it under.`)
@@ -414,9 +478,13 @@ function proposeCoding(input: Input, refs: ChatRefs): ToolOutcome {
     if (!input.respondent || !input.question) return fail('For a survey, give the respondent and question the quote is in.')
     cell = { respondentId: String(input.respondent), questionId: String(input.question) }
   }
+  if (mask.excluded(source.guid)) return fail(`Document ${norm(input.document)} ${NOT_SHARED}`)
   const text = containerText(source, cell)
-  if (!text) return fail(`${source.name} has no text there to code.`)
-  const hits = locateQuote(text, String(input.quote ?? ''))
+  if (!text) return fail(`${asSent(source.name)} has no text there to code.`)
+  const quote = String(input.quote ?? '')
+  if (onlyHidden(quote)) return fail('Quote some visible text: hidden characters alone don\'t say which passage you mean.')
+  // Matched in the text as it was sent, whose positions are those of the original.
+  const hits = locateQuote(sentContainer(source, cell), quote)
   if (!hits.length) return fail('That quote isn\'t in the document. Copy it exactly from what you read (read_document or search_text).')
   const n = Math.max(1, Math.floor(Number(input.occurrence) || 1))
   if (n > hits.length) return fail(`The quote appears ${hits.length} time(s), not ${n}.`)
@@ -443,6 +511,7 @@ function proposeRemoveCoding(input: Input, refs: ChatRefs): ToolOutcome {
   const source = sources().find((s) => s.guid === p.sourceGuid)
   const selection = source?.selections.find((s) => s.guid === p.selectionGuid)
   if (!source || !selection?.codings.some((c) => c.guid === p.codingGuid)) return fail('That coding isn\'t in the project any more.')
+  // The person's own text: the proposal is shown to them, never to the AI.
   const text = cps(textForSelection(source, selection, documentText(source.guid))).slice(selection.startPosition, selection.endPosition).join('')
   return {
     content: 'Proposed; the user will review it.',

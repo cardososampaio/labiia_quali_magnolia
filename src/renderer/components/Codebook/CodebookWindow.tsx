@@ -6,6 +6,7 @@ import { Icon, faChevronDown, faChevronRight } from '../Icon'
 import type { Code, CodebookInitData } from '../../models/types'
 import { noteWindowProject, sendCodebookUpdate } from '../to-main-window'
 import { exportPdfWithHeader, buildPdfDocument, escHtml } from '../../utils/pdf-export'
+import { askMask } from '../../labiia/redaction/ask' // labiia_quali
 import { modKey, isMac } from '../../utils/platform'
 import { useCodeColourPresets } from '../../utils/code-colours'
 import { useClampedMenuPosition } from '../../utils/use-clamped-menu-position'
@@ -17,6 +18,7 @@ import { useTreeKeyboard } from '../../utils/use-tree-keyboard'
 import { keyActivate } from '../../utils/key-activate'
 import { reportExportFailure } from '../../utils/report-export-failure'
 import { useCodebookImport } from './CodebookOutlineDialog' // labiia_quali
+import { buildCodeMemosHtml, CodeMemos, codeMemoCss, type CodeMemoTexts } from '../../labiia/code-tools/CodebookMemos' // labiia_quali
 
 /** A row of the code list, drawn exactly like a row of the Codes pane
  *  (CodeTreeItem in CodeBrowser.tsx): chevron slot, colour pip, name,
@@ -312,7 +314,7 @@ function EditCodeDialog({
   )
 }
 
-function buildCodebookHtml(codes: Code[]): string {
+function buildCodebookHtml(codes: Code[], memos: CodeMemoTexts): string {
   const now = formatDateTime(new Date())
   const allCodes = flattenCodes(codes)
 
@@ -320,7 +322,8 @@ function buildCodebookHtml(codes: Code[]): string {
     const indent = depth * 20
     const memoHtml = code.description
       ? `<div class="memo">${markdownToHtml(code.description)}</div>`
-      : `<div class="no-memo">${escHtml(t('codebook.noMemo'))}</div>`
+      // labiia_quali: not said of a code that has memos
+      : memos[code.guid]?.length ? '' : `<div class="no-memo">${escHtml(t('codebook.noMemo'))}</div>`
     const children = code.children.map((c) => renderCode(c, depth + 1)).join('')
     return `<div class="code-entry" style="padding-inline-start:${indent}px">
       <div class="code-header">
@@ -328,6 +331,7 @@ function buildCodebookHtml(codes: Code[]): string {
         <span class="code-name">${escHtml(code.name)}</span>
       </div>
       ${memoHtml}
+      ${buildCodeMemosHtml(memos[code.guid])}
     </div>${children}`
   }
 
@@ -346,7 +350,7 @@ function buildCodebookHtml(codes: Code[]): string {
   .memo ul, .memo ol { margin: 0 0 6px; padding-inline-start: 18px; }
   .memo strong { font-weight: 600; }
   .no-memo { font-size: 11px; color: #aaa; font-style: italic; padding-inline-start: 18px; }
-`
+${codeMemoCss}`
 
   return buildPdfDocument({
     title: t('codebook.title'),
@@ -357,7 +361,7 @@ function buildCodebookHtml(codes: Code[]): string {
 }
 
 // Detail pane: shows the selected code's full info
-function CodeDetailPane({ code }: { code: Code | null }) {
+function CodeDetailPane({ code, memos }: { code: Code | null; memos: CodeMemoTexts }) {
   const { t } = useTranslation()
   if (!code) {
     return (
@@ -377,11 +381,12 @@ function CodeDetailPane({ code }: { code: Code | null }) {
           text={code.description}
           style={{ fontSize: 'var(--font-size-sm)', color: 'var(--text-secondary)' }}
         />
-      ) : (
+      ) : memos[code.guid]?.length ? null : ( // labiia_quali: not said of a code that has memos
         <div style={{ fontSize: 'var(--font-size-sm)', color: 'var(--text-muted)', fontStyle: 'italic' }}>
           {t('codebook.noMemo')}
         </div>
       )}
+      <CodeMemos memos={memos[code.guid]} />{/* labiia_quali */}
     </div>
   )
 }
@@ -394,6 +399,7 @@ export function CodebookWindow() {
   const codeTree = useTreeKeyboard(t('panes.codes'))
   const [codes, setCodes] = useState<Code[]>([])
   const [codeCounts, setCodeCounts] = useState<Record<string, number>>({})
+  const [memos, setMemos] = useState<CodeMemoTexts>({}) // labiia_quali
   // The right-click menu, the code being renamed in place and the code
   // whose colour is being chosen: the same menu as the Codes pane's.
   const [contextMenu, setContextMenu] = useState<{ guid: string; x: number; y: number } | null>(null)
@@ -413,6 +419,7 @@ export function CodebookWindow() {
     }
     setCodes(initData.codes)
     setCodeCounts(initData.codeCounts ?? {})
+    setMemos(initData.codeMemos ?? {}) // labiia_quali
     if (initData.renameGuid) {
       setSelectedCodeGuid(initData.renameGuid)
       setRenamingGuid(initData.renameGuid)
@@ -450,9 +457,11 @@ export function CodebookWindow() {
   }, [updateCodeInTree])
 
   const handleExportPdf = useCallback(async () => {
-    const html = buildCodebookHtml(codes)
-    await exportPdfWithHeader(html, t('codebook.title'))
-  }, [codes, t])
+    const mask = await askMask(true) // labiia_quali
+    if (mask === undefined) return
+    const html = buildCodebookHtml(mask ? mask.codes(codes) : codes, memos)
+    await exportPdfWithHeader(mask ? mask.markup(html) : html, t('codebook.title'))
+  }, [codes, memos, t])
 
   // Like the menu's Export and Import Codebook, a file that can't be
   // written or read says so, rather than nothing.
@@ -512,8 +521,9 @@ export function CodebookWindow() {
         <PanelResizeHandle className="queries-sidebar-divider" style={{ width: 1, background: 'var(--border-color)', cursor: 'col-resize' }} />
         <Panel defaultSize={55} minSize={30}>
           <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-            <div className="panel-header">
-              <span style={{ flex: 1 }}>{t('codebook.title')}</span>
+            {/* labiia_quali: the buttons go to a second line rather than squeeze the title out in a narrow window */}
+            <div className="panel-header" style={{ flexWrap: 'wrap', height: 'auto', minHeight: 'var(--panel-header-height)', paddingBlock: 4, gap: 4 }}>
+              <span style={{ flex: '1 0 auto' }}>{t('codebook.title')}</span>
               <button className="secondary" style={HEADER_BUTTON} onClick={handleImportQdc} title={t('labiia.codebookImport.buttonTitle')}>
                 {t('labiia.codebookImport.importCodebook')}
               </button>
@@ -525,7 +535,7 @@ export function CodebookWindow() {
               </button>
             </div>
             <div className="panel-content">
-              <CodeDetailPane code={selectedCode ?? null} />
+              <CodeDetailPane code={selectedCode ?? null} memos={memos} />
             </div>
           </div>
         </Panel>

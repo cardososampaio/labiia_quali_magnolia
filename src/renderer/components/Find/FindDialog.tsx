@@ -16,6 +16,10 @@ import { useQueryStore } from '../../stores/query-store'
 import { Icon, faMagnifyingGlass } from '../Icon'
 import type { Query } from '../../models/types'
 import { useTranslation } from 'react-i18next'
+// labiia_quali: the ways of searching beyond exact text.
+import { matchFields, type MatchFields } from '../../labiia/text-match'
+import { patternProblem } from '../../labiia/text-match/describe'
+import { SearchOptions } from '../../labiia/text-match/SearchOptions'
 
 interface Props {
   open: boolean
@@ -31,6 +35,8 @@ export function FindDialog({ open, sourceGuid, sourceName, onClose }: Props) {
   const [wholeWord, setWholeWord] = useState(false)
   // Each result is the whole sentence the text occurs in.
   const [sentences, setSentences] = useState(false)
+  // labiia_quali: how to search; kept while the program is open, the forms of a word aren't.
+  const [how, setHow] = useState<MatchFields>({})
   const inputRef = useRef<HTMLInputElement>(null)
 
   // Focus the text field each time the dialog opens so the user can
@@ -38,23 +44,33 @@ export function FindDialog({ open, sourceGuid, sourceName, onClose }: Props) {
   useEffect(() => {
     if (open) {
       setSearchText('')
+      setHow((h) => ({ ...h, forms: undefined, terms: undefined })) // labiia_quali
       requestAnimationFrame(() => inputRef.current?.focus())
     }
   }, [open])
 
   if (!open) return null
 
+  // labiia_quali
+  const problem = searchText.trim() ? patternProblem({ pattern: searchText.trim(), mode: how.mode ?? 'literal', foldAccents: how.foldAccents }) : null
+  const lemma = how.mode === 'lemma'
+  const wholeWords = lemma || how.mode === 'wildcard'
+  // The search waits for the word's forms (SearchOptions is looking them up).
+  const lookingUp = lemma && !how.forms && /^\S+$/.test(searchText.trim())
+
   const runFind = (): void => {
     const trimmed = searchText.trim()
-    if (!trimmed) return
+    if (!trimmed || lookingUp || problem) return // labiia_quali
     const query: Query = {
       documentFilter: { sourceGuids: [sourceGuid] },
       codeCondition: {
         type: 'text',
         searchText: trimmed,
-        caseSensitive,
-        wholeWord,
-        sentences: sentences || undefined
+        // labiia_quali: the options that don't apply to this way of searching stay off.
+        caseSensitive: caseSensitive && !lemma,
+        wholeWord: wholeWord && !wholeWords,
+        sentences: sentences || undefined,
+        ...matchFields(how)
       }
     }
     useQueryStore.getState().setComplexQuery(query)
@@ -76,7 +92,10 @@ export function FindDialog({ open, sourceGuid, sourceName, onClose }: Props) {
             ref={inputRef}
             type="text"
             value={searchText}
-            onChange={(e) => setSearchText(e.target.value)}
+            onChange={(e) => {
+              setSearchText(e.target.value)
+              setHow((h) => ({ ...h, forms: undefined, terms: undefined })) // labiia_quali
+            }}
             onKeyDown={(e) => {
               if (e.key === 'Enter') { e.preventDefault(); runFind() }
               else if (e.key === 'Escape') { e.preventDefault(); onClose() }
@@ -85,23 +104,40 @@ export function FindDialog({ open, sourceGuid, sourceName, onClose }: Props) {
             style={{ width: '100%' }}
           />
         </div>
+        {/* labiia_quali */}
+        <div style={{ marginBottom: 10, maxWidth: 460 }}>
+          <SearchOptions
+            searchText={searchText}
+            value={how}
+            onChange={(patch) => setHow((h) => ({ ...h, ...patch }))}
+            sourceGuids={[sourceGuid]}
+            onTerms={(text, fields) => {
+              setSearchText(text)
+              setHow((h) => ({ ...h, ...fields }))
+            }}
+          />
+        </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 16, fontSize: 'var(--font-size-sm)' }}>
-          <label style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer', userSelect: 'none' }}>
-            <input
-              type="checkbox"
-              checked={caseSensitive}
-              onChange={(e) => setCaseSensitive(e.target.checked)}
-            />
-            {t('find.caseSensitive')}
-          </label>
-          <label style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer', userSelect: 'none' }}>
-            <input
-              type="checkbox"
-              checked={wholeWord}
-              onChange={(e) => setWholeWord(e.target.checked)}
-            />
-            {t('find.wholeWord')}
-          </label>
+          {!lemma && (
+            <label style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer', userSelect: 'none' }}>
+              <input
+                type="checkbox"
+                checked={caseSensitive}
+                onChange={(e) => setCaseSensitive(e.target.checked)}
+              />
+              {t('find.caseSensitive')}
+            </label>
+          )}
+          {!wholeWords && (
+            <label style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer', userSelect: 'none' }}>
+              <input
+                type="checkbox"
+                checked={wholeWord}
+                onChange={(e) => setWholeWord(e.target.checked)}
+              />
+              {t('find.wholeWord')}
+            </label>
+          )}
           <label style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer', userSelect: 'none' }}>
             <input
               type="checkbox"
@@ -113,7 +149,7 @@ export function FindDialog({ open, sourceGuid, sourceName, onClose }: Props) {
         </div>
         <div className="modal-actions">
           <button className="secondary" onClick={onClose}>{t('common.cancel')}</button>
-          <button disabled={!searchText.trim()} onClick={runFind}>{t('find.title')}</button>
+          <button disabled={!searchText.trim() || lookingUp || !!problem} onClick={runFind}>{t('find.title')}</button>
         </div>
       </div>
     </div>

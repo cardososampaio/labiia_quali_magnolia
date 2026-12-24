@@ -53,7 +53,6 @@ import type {
   Code,
   Memo,
   MemoEditInitData,
-  PlainTextSelection,
   Quote,
   SurveyData,
   SurveyFormatData,
@@ -76,10 +75,15 @@ import { Icon, faCheck } from '../Icon'
 import { MemoFab } from '../Memos/MemoFab'
 import { cleanCellText, buildCellText } from '../../utils/survey/cell-text'
 import { exportPdfWithHeader, buildPdfDocument, escHtml } from '../../utils/pdf-export'
+import { askMask } from '../../labiia/redaction/ask' // labiia_quali
 import { STANDARD_CODE_COLOURS } from '../../utils/code-colours'
 import { ExportMenuButton, usePdfExportItems } from '../DocumentViewer/DocumentToolbar'
+import { TurnIntoAttributeItem } from '../../labiia/tabular-import/TurnIntoAttributeItem' // labiia_quali
 import { SelectionMenuButton, textSelectionAnchor } from '../DocumentViewer/SelectionMenuButton'
 import { ApplyCodeMenuList } from '../DocumentViewer/ApplyCodeMenuList'
+import { RecordMenuItems } from '../../labiia/records/reader-menu' // labiia_quali
+import { RecordToggle } from '../../labiia/records/reader-marks-view' // labiia_quali
+import { toolbarButtonStyle } from '../DocumentViewer/DocumentToolbar' // labiia_quali
 import { useTranslation } from 'react-i18next'
 import { t, formatDateTime, formatPercent, formatNumber, compareText } from '../../i18n'
 import { digitKey } from '../../utils/keys'
@@ -87,6 +91,8 @@ import { draggedCodeGuids, isCodeDrag } from '../../utils/code-drag'
 import { gridCell, useGridKeyboard } from '../../utils/use-grid-keyboard'
 import { keyActivate } from '../../utils/key-activate'
 import { analyticCodes } from '../../labiia/system-codes' // labiia_quali
+import { ROW_BOX, useWindowedRows } from '../../labiia/windowed-rows' // labiia_quali: thousands of rows
+import { keptBySurvey, memosForCell, quoteRangesForCell, respondentIndex, selectionsForCell } from '../../labiia/survey-lookup' // labiia_quali
 
 interface Props {
   source: TextSource
@@ -204,7 +210,8 @@ interface OptionTally {
  *  say", "N/A") are tolerated: as long as a strict majority of
  *  options resolves, scale ordering applies and the unresolved
  *  outliers fall to the end in count-descending order. */
-function computeSingleChoiceDistribution(
+const computeSingleChoiceDistribution = keptBySurvey(singleChoiceDistribution) // labiia_quali
+function singleChoiceDistribution(
   survey: SurveyData,
   question: SurveyQuestion
 ): OptionTally[] {
@@ -271,7 +278,8 @@ function computeSingleChoiceDistribution(
  *  option or not). Result is sorted by percentage descending so the
  *  most-picked option reads first; option label is the stable
  *  tiebreaker when two options tie. */
-function computeMultiSelectDistribution(
+const computeMultiSelectDistribution = keptBySurvey(multiSelectDistribution) // labiia_quali
+function multiSelectDistribution(
   survey: SurveyData,
   question: SurveyQuestion
 ): OptionTally[] {
@@ -321,6 +329,8 @@ interface NumericStats {
 function extractRatingValue(raw: string): number | null {
   const cleaned = clean(raw)
   if (!cleaned) return null
+  // labiia_quali: "3,14" is one number; "1,234" may be thousands and stays as it was.
+  if (/^[-+]?\d+,(?!\d{3}$)\d+$/.test(cleaned)) return parseFloat(cleaned.replace(',', '.'))
   const matches = cleaned.match(/[-+]?\d+(?:\.\d+)?/g)
   if (!matches || matches.length === 0) return null
   const last = parseFloat(matches[matches.length - 1])
@@ -368,7 +378,8 @@ function extractRatingLabel(raw: string): string {
 /** Walk every respondent's answer for `question` and harvest the
  *  value → label pairing. The first non-empty label wins per value;
  *  values without a label aren't added. */
-function computeValueLabels(survey: SurveyData, question: SurveyQuestion): Map<number, string> {
+const computeValueLabels = keptBySurvey(valueLabelsOf) // labiia_quali
+function valueLabelsOf(survey: SurveyData, question: SurveyQuestion): Map<number, string> {
   const out = new Map<number, string>()
   for (const r of survey.respondents) {
     const ans = r.answers[question.id]
@@ -382,7 +393,8 @@ function computeValueLabels(survey: SurveyData, question: SurveyQuestion): Map<n
   return out
 }
 
-function computeNumericStats(survey: SurveyData, question: SurveyQuestion): NumericStats | null {
+const computeNumericStats = keptBySurvey(numericStatsOf) // labiia_quali
+function numericStatsOf(survey: SurveyData, question: SurveyQuestion): NumericStats | null {
   const vals: number[] = []
   for (const r of survey.respondents) {
     const ans = r.answers[question.id]
@@ -431,59 +443,6 @@ function formatPct(p: number): string {
  *  rating-scale numbers ("3", "4") aren't shown as "3.00". */
 function formatStat(n: number): string {
   return formatNumber(n, { maximumFractionDigits: 2 })
-}
-
-/** PlainTextSelections re-projected onto one cell — kept as the
- *  PlainTextSelection shape so they can be passed straight into
- *  CodedTextView's `selections` prop. start/end on the originals are
- *  already cell-relative when surveyCell is set, so we just filter. */
-function selectionsForCell(
-  allSelections: PlainTextSelection[],
-  respondentId: string,
-  questionId: string
-): PlainTextSelection[] {
-  return allSelections.filter(
-    (s) =>
-      s.surveyCell &&
-      s.surveyCell.respondentId === respondentId &&
-      s.surveyCell.questionId === questionId
-  )
-}
-
-/** Selection memos filtered to a cell. */
-function memosForCell(
-  memos: Memo[],
-  sourceGuid: string,
-  respondentId: string,
-  questionId: string
-): Memo[] {
-  return memos.filter(
-    (m) =>
-      m.type === 'content' &&
-      m.sourceGuid === sourceGuid &&
-      m.surveyCell &&
-      m.surveyCell.respondentId === respondentId &&
-      m.surveyCell.questionId === questionId
-  )
-}
-
-/** Quotes filtered to a cell. CodedTextView expects them as
- *  { guid, startCp, endCp }. */
-function quoteRangesForCell(
-  quotes: Quote[],
-  sourceGuid: string,
-  respondentId: string,
-  questionId: string
-): { guid: string; startCp: number; endCp: number }[] {
-  return quotes
-    .filter(
-      (q) =>
-        q.sourceGuid === sourceGuid &&
-        q.surveyCell &&
-        q.surveyCell.respondentId === respondentId &&
-        q.surveyCell.questionId === questionId
-    )
-    .map((q) => ({ guid: q.guid, startCp: q.startPosition, endCp: q.endPosition }))
 }
 
 // ── Question-type badge ────────────────────────────────────────────
@@ -538,7 +497,7 @@ function QuestionTypeBadge({
   }, [open])
 
   const allowed = allowedTypesFor(question)
-  const isClickable = allowed.length > 1
+  const isClickable = allowed.length > 1 || question.type !== 'open-ended' // labiia_quali: the menu also turns it into an attribute
 
   return (
     <span
@@ -608,6 +567,8 @@ function QuestionTypeBadge({
               {t(TYPE_KEY[type])}
             </div>
           ))}
+          {/* labiia_quali: a closed question's answers as characteristics. */}
+          <TurnIntoAttributeItem questionId={question.id} onDone={() => setOpen(false)} />
         </div>
       )}
     </span>
@@ -1137,6 +1098,7 @@ function SurveyCell({
       style={{ marginBottom: 14 }}
     >
       <CodedTextView
+        recordSource={source.guid} // labiia_quali
         text={text}
         selections={selections}
         codes={codes}
@@ -1179,7 +1141,7 @@ function RespondentView({
   onJumpToQuestion: (questionId: string) => void
 }) {
   const { t } = useTranslation()
-  const respondentNumber = Math.max(0, survey.respondents.findIndex((r) => r.id === respondent.id)) + 1
+  const respondentNumber = (respondentIndex(survey, respondent.id) ?? 0) + 1 // labiia_quali
   return (
     <article>
       <header style={headerStyle}>
@@ -1190,6 +1152,7 @@ function RespondentView({
               <div style={subtleMetaStyle}>{t('survey.respondentId', { id: respondent.rawRespondentId })}</div>
             )}
           </div>
+          <RecordToggle sourceGuid={rest.source.guid} style={toolbarButtonStyle} />{/* labiia_quali */}
           <MemoFab
             variant="inline"
             kind="survey-respondent"
@@ -1201,7 +1164,7 @@ function RespondentView({
       </header>
       {survey.questions.map((q, i) => {
         const qNumber = i + 1
-        const rNumber = survey.respondents.findIndex((r) => r.id === respondent.id) + 1
+        const rNumber = respondentNumber
         return (
         // `data-survey-section` carries the respondent + question
         // pair on every question section regardless of question type,
@@ -1409,42 +1372,77 @@ function QuestionView({
           sourceGuid={rest.source.guid}
           onChangeType={(t) => rest.onChangeQuestionType(question.id, t)}
         />
-      {survey.respondents.map((r, i) => {
+      <OpenAnswers survey={survey} question={question} questionNumber={questionNumber} onJumpToRespondent={onJumpToRespondent} {...rest} /> {/* labiia_quali */}
+    </article>
+  )
+}
+
+/** labiia_quali: every respondent's free-text answer to one question; with
+ *  thousands, only those near the screen are drawn. */
+function OpenAnswers({
+  survey,
+  question,
+  questionNumber,
+  onJumpToRespondent,
+  ...rest
+}: ViewProps & {
+  survey: SurveyData
+  question: SurveyQuestion
+  questionNumber: number
+  onJumpToRespondent: (respondentId: string) => void
+}) {
+  const rows = useWindowedRows(survey.respondents.length, 92)
+  // A cell asked for from elsewhere is drawn first, so that the viewer's
+  // scroll to it finds it.
+  const target = useSurveyViewStore((s) => s.scrollTarget)
+  const { scrollTo } = rows
+  useEffect(() => {
+    if (!target || target.surveyGuid !== rest.source.guid || target.questionId !== question.id || !target.respondentId) return
+    scrollTo(respondentIndex(survey, target.respondentId) ?? -1, 120)
+  }, [target, survey, question.id, rest.source.guid, scrollTo])
+  return (
+    <div ref={rows.listRef}>
+      <div style={{ height: rows.before }} aria-hidden="true" />
+      {rows.indexes.map((i) => {
+        const r = survey.respondents[i]
         const text = buildOpenEndedText(r.answers[question.id])
         const rNumber = i + 1
         return (
-          <section key={r.id} style={{ marginBottom: 18 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 4 }}>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <NavHeading label={r.displayName} onClick={() => onJumpToRespondent(r.id)} />
+          <div key={r.id} ref={rows.rowRef(i)} style={ROW_BOX}>
+            <section style={{ marginBottom: 18 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 4 }}>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <NavHeading label={r.displayName} onClick={() => onJumpToRespondent(r.id)} />
+                </div>
+                <MemoFab
+                  variant="inline"
+                  kind="survey-cell"
+                  sourceGuid={rest.source.guid}
+                  respondentId={r.id}
+                  questionId={question.id}
+                  defaultTitle={`R${rNumber}Q${questionNumber}`}
+                />
               </div>
-              <MemoFab
-                variant="inline"
-                kind="survey-cell"
-                sourceGuid={rest.source.guid}
-                respondentId={r.id}
-                questionId={question.id}
-                defaultTitle={`R${rNumber}Q${questionNumber}`}
-              />
-            </div>
-            <div style={indentedAnswerStyle}>
-              <SurveyCell
-                source={rest.source}
-                respondentId={r.id}
-                questionId={question.id}
-                text={text}
-                codes={rest.codes}
-                memos={rest.memos}
-                quotes={rest.quotes}
-                onTextSelected={rest.onTextSelected}
-                onCodingRightClick={rest.onCodingRightClick}
-                onMemoClick={rest.onMemoClick}
-              />
-            </div>
-          </section>
+              <div style={indentedAnswerStyle}>
+                <SurveyCell
+                  source={rest.source}
+                  respondentId={r.id}
+                  questionId={question.id}
+                  text={text}
+                  codes={rest.codes}
+                  memos={rest.memos}
+                  quotes={rest.quotes}
+                  onTextSelected={rest.onTextSelected}
+                  onCodingRightClick={rest.onCodingRightClick}
+                  onMemoClick={rest.onMemoClick}
+                />
+              </div>
+            </section>
+          </div>
         )
       })}
-    </article>
+      <div style={{ height: rows.after }} aria-hidden="true" />
+    </div>
   )
 }
 
@@ -1469,6 +1467,7 @@ function QuestionHeader({
           <span style={{ flexShrink: 0 }}>{questionNumber}.</span>
           <span style={{ flex: 1, minWidth: 0 }}>{clean(question.text)}</span>
         </h1>
+        <RecordToggle sourceGuid={sourceGuid} style={toolbarButtonStyle} />{/* labiia_quali */}
         <MemoFab
           variant="inline"
           kind="survey-question"
@@ -1493,9 +1492,16 @@ function respondentAnsweredQuestion(r: SurveyRespondent, q: SurveyQuestion): boo
   return typeof a === 'string' && a.trim().length > 0
 }
 
+const answeredCounts = new WeakMap<SurveyRespondent[], WeakMap<SurveyQuestion, number>>() // labiia_quali: counted once
+
 function questionAnsweredCount(q: SurveyQuestion, respondents: SurveyRespondent[]): number {
+  let kept = answeredCounts.get(respondents)
+  if (!kept) answeredCounts.set(respondents, (kept = new WeakMap()))
+  const before = kept.get(q)
+  if (before !== undefined) return before
   let n = 0
   for (const r of respondents) if (respondentAnsweredQuestion(r, q)) n++
+  kept.set(q, n)
   return n
 }
 
@@ -1966,13 +1972,15 @@ function SummaryView({
   const source = useDocumentStore((s) => s.sources.find((src) => src.guid === sourceGuid))
 
   const handleExportPdf = useCallback(async () => {
-    const html = buildSurveySummaryHtml(survey, displayName)
+    const mask = await askMask(true) // labiia_quali
+    if (mask === undefined) return
+    const html = buildSurveySummaryHtml(mask ? mask.survey(sourceGuid, survey) : survey, mask ? mask.free(displayName) : displayName)
     // Strip filesystem-hostile chars from the survey name so the
     // save dialog's default filename is always safe to accept as-is.
     const fallback = t('survey.summaryDefaultName')
     const safeName = (displayName || fallback).replace(/[^\p{L}\p{N} _-]/gu, '').trim() || fallback
-    await exportPdfWithHeader(html, safeName, t('survey.exportSummaryDialog'))
-  }, [survey, displayName, t])
+    await exportPdfWithHeader(mask ? mask.markup(html) : html, mask ? mask.fileName(safeName) : safeName, t('survey.exportSummaryDialog'))
+  }, [sourceGuid, survey, displayName, t])
   // Without codes, the export is the summary, which already includes
   // each respondent's open answers.
   const pdfExport = usePdfExportItems(source, '', {
@@ -2085,46 +2093,64 @@ function SummaryView({
               <th style={summaryThStyle}>{t('survey.colCompleted')}</th>
             </tr>
           </thead>
-          <tbody>
-            {survey.respondents.map((r, i) => {
-              let answered = 0
-              for (const q of survey.questions) if (respondentAnsweredQuestion(r, q)) answered++
-              const pct = totalQuestions === 0 ? 0 : Math.round((answered / totalQuestions) * 100)
-              return (
-                <tr {...gridCell()}
-                  key={r.id}
-                  className="survey-summary-row"
-                  onClick={() => onJumpToRespondent(r.id)}
-                  style={{ cursor: 'pointer' }}
-                >
-                  <td style={summaryTdStyle}>{i + 1}</td>
-                  <td style={summaryTdStyle}>{r.displayName}</td>
-                  <td style={summaryTdStyle}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <div
-                        style={{
-                          width: 120,
-                          height: 6,
-                          background: 'var(--bg-tertiary)',
-                          borderRadius: 3,
-                          overflow: 'hidden',
-                          flexShrink: 0
-                        }}
-                      >
-                        <div style={{ width: pct + '%', height: '100%', background: 'var(--accent)' }} />
-                      </div>
-                      <span style={{ fontSize: 11, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
-                        {answered} / {totalQuestions} ({pct}%)
-                      </span>
-                    </div>
-                  </td>
-                </tr>
-              )
-            })}
-          </tbody>
+          {/* labiia_quali: no text beside it, which a table cannot hold */}
+          <RespondentRows survey={survey} onJumpToRespondent={onJumpToRespondent} />
         </table>
       </section>
     </div>
+  )
+}
+
+/** labiia_quali: a row per respondent; with thousands, only those near the
+ *  screen are drawn. */
+function RespondentRows({ survey, onJumpToRespondent }: { survey: SurveyData; onJumpToRespondent: (rid: string) => void }) {
+  const totalQuestions = survey.questions.length
+  const rows = useWindowedRows(survey.respondents.length, 29)
+  const spacer = (height: number) => height > 0 && (
+    <tr aria-hidden="true"><td colSpan={3} style={{ height, padding: 0 }} /></tr>
+  )
+  return (
+    <tbody ref={rows.listRef}>
+      {spacer(rows.before)}
+      {rows.indexes.map((i) => {
+        const r = survey.respondents[i]
+        let answered = 0
+        for (const q of survey.questions) if (respondentAnsweredQuestion(r, q)) answered++
+        const pct = totalQuestions === 0 ? 0 : Math.round((answered / totalQuestions) * 100)
+        return (
+          <tr {...gridCell()}
+            key={r.id}
+            ref={rows.rowRef(i)}
+            className="survey-summary-row"
+            onClick={() => onJumpToRespondent(r.id)}
+            style={{ cursor: 'pointer' }}
+          >
+            <td style={summaryTdStyle}>{i + 1}</td>
+            <td style={summaryTdStyle}>{r.displayName}</td>
+            <td style={summaryTdStyle}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <div
+                  style={{
+                    width: 120,
+                    height: 6,
+                    background: 'var(--bg-tertiary)',
+                    borderRadius: 3,
+                    overflow: 'hidden',
+                    flexShrink: 0
+                  }}
+                >
+                  <div style={{ width: pct + '%', height: '100%', background: 'var(--accent)' }} />
+                </div>
+                <span style={{ fontSize: 11, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
+                  {answered} / {totalQuestions} ({pct}%)
+                </span>
+              </div>
+            </td>
+          </tr>
+        )
+      })}
+      {spacer(rows.after)}
+    </tbody>
   )
 }
 
@@ -2261,7 +2287,8 @@ export function SurveyViewer({ source }: Props) {
             )
           }
         }
-        if (!target && scrollTarget.questionId) {
+        // labiia_quali: a long list draws the respondent's cell a moment later.
+        if (!target && scrollTarget.questionId && (!scrollTarget.respondentId || attempts > 10)) {
           target = root.querySelector<HTMLElement>(
             `[data-survey-cell$=":${scrollTarget.questionId}"]`
           )
@@ -2977,6 +3004,9 @@ export function SurveyViewer({ source }: Props) {
               <div style={menuSectionLabelStyle}>{t('viewer.applyCode')}</div>
               <ApplyCodeMenuList codes={flatCodes} onApply={handleApplyHotkeyCode} />
             </>
+          )}
+          {showApply && ( // labiia_quali
+            <RecordMenuItems selection={{ kind: 'survey-cell', sourceGuid: source.guid, cells: targetCells() }} onDone={closeMenu} />
           )}
 
           {showApply && showRemove && <div className="context-menu-separator" />}

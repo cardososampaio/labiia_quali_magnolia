@@ -165,6 +165,7 @@ export function CorpusPicker({
             respondentTagMembers={data.respondentTagMembers ?? NO_MEMBERS}
             questionTagMembers={data.questionTagMembers ?? NO_MEMBERS}
             surveyEntityLabels={data.surveyEntityLabels ?? NO_LABELS}
+            noCases
             filter={value.docFilter}
             onChange={(docFilter) => onChange({ docFilter })}
           />
@@ -206,14 +207,24 @@ export function AnonymizeBox({ checked, onChange }: { checked: boolean; onChange
   )
 }
 
-/** The footer: why Run is disabled, a failed start, Cancel and Run. */
+/** What the masking keeps from this run, in sentences. */
+export function useWithheld(withheld: { hidden: number; excluded: string[] }): string[] {
+  const { t } = useTranslation()
+  return [
+    ...(withheld.hidden ? [t('labiia.ai.spec.withheldHidden', { count: withheld.hidden })] : []),
+    ...(withheld.excluded.length ? [t('labiia.ai.spec.withheldDocuments', { count: withheld.excluded.length, names: withheld.excluded.join(', ') })] : [])
+  ]
+}
+
+/** The footer: why Run is disabled, a failed start, Preview, Cancel and Run. */
 export function RunBar({
   blockers,
   extraReasons = [],
   error,
   starting,
   onRun,
-  onCancel
+  onCancel,
+  onPreview
 }: {
   blockers: RunBlocker[]
   /** Reasons already in the interface language. */
@@ -222,6 +233,8 @@ export function RunBar({
   starting: boolean
   onRun: () => void
   onCancel: () => void
+  /** Opens "what will be sent". */
+  onPreview?: () => void
 }) {
   const { t } = useTranslation()
   const reasons = [...blockers.map((b) => t(BLOCKER_KEYS[b])), ...extraReasons]
@@ -237,6 +250,7 @@ export function RunBar({
       {error && <p className="labiia-ai-error" role="alert">{error}</p>}
       <div className="modal-actions">
         {blockers.includes('noService') && <button onClick={openAiConnections}>{t('labiia.ai.spec.openConnections')}</button>}
+        {onPreview && <button onClick={onPreview}>{t('labiia.ai.preview.open')}</button>}
         <button onClick={onCancel}>{t('labiia.ai.spec.cancel')}</button>
         <button className="primary" disabled={reasons.length > 0 || starting} title={reasons.join('\n') || undefined} onClick={onRun}>
           {starting ? t('labiia.ai.spec.starting') : t('labiia.ai.spec.run')}

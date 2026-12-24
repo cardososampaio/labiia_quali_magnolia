@@ -17,6 +17,10 @@ import { computeTextEdit } from '../../utils/text-edit-offsets'
 import { continueListEdit, toggleMarkEdit } from '../../utils/notes'
 import { useTranslation } from 'react-i18next'
 import { moveCaret, type Caret } from '../../utils/text-caret'
+import { analyticSelections } from '../../labiia/system-codes' // labiia_quali
+import { speakerLines, speakerTurns, useShowSpeakers } from '../../labiia/cases/speaker-brackets' // labiia_quali
+import { SpeakerCell, speakerColumnWidth } from '../../labiia/cases/speaker-brackets-view' // labiia_quali
+import { RECORD_COLUMN, RecordCell, useRecordColumn } from '../../labiia/records/reader-marks-view' // labiia_quali
 
 interface Props {
   text: string
@@ -28,6 +32,8 @@ interface Props {
   externalHighlightRange?: { startCp: number; endCp: number } | null
   onTextSelected: (startCp: number, endCp: number, selectedText: string) => void
   onMemoClick?: (memoGuid: string) => void
+  /** labiia_quali: the document whose evidence of records is marked beside the lines. */
+  recordSource?: string
   onCodingRightClick: (
     e: React.MouseEvent,
     context: CodingRightClickContext
@@ -241,7 +247,8 @@ export const CodedTextView = memo(CodedTextViewImpl)
 function CodedTextViewImpl({
   text,
   sourceType,
-  selections,
+  selections: marked, // labiia_quali: with the speech of cases, which is no code
+  recordSource, // labiia_quali
   codes,
   contentMemos,
   quotes: quotesProp,
@@ -284,6 +291,7 @@ function CodedTextViewImpl({
   const [announcement, setAnnouncement] = useState('')
   const hintId = useId()
 
+  const selections = useMemo(() => analyticSelections(marked, codes), [marked, codes]) // labiia_quali
   // Codings made by an AI coder: a sparkle beside their code names.
   const aiCodings = useAiCodings(selections)
   const codeMap = useMemo(() => {
@@ -469,6 +477,16 @@ function CodedTextViewImpl({
 
   // The codepoint each line starts at, for finding a codepoint's line.
   const lineStarts = useMemo(() => lines.map((line) => line.spans[0]?.lineCpStart ?? 0), [lines])
+
+  // labiia_quali: who speaks, named beside the lines.
+  const showSpeakers = useShowSpeakers((st) => st.show)
+  const speakers = useMemo(() => {
+    const turns = showSpeakers ? speakerTurns(marked, codes) : []
+    if (turns.length === 0) return null
+    return { ...speakerLines(turns, lineStarts), width: speakerColumnWidth(turns), first: turns[0].selectionGuid }
+  }, [showSpeakers, marked, codes, lineStarts])
+  const recordColumn = useRecordColumn(recordSource, marked, codes, lineStarts) // labiia_quali: evidence of records
+  const speakerRoom = (speakers ? speakers.width + 16 : 0) + (recordColumn ? RECORD_COLUMN + 10 : 0) // labiia_quali: both columns
 
   // Format-aware annotations per line (block class + inline styles)
   const formatAnnotations = useMemo((): LineAnnotation[] | null => {
@@ -1256,8 +1274,16 @@ function CodedTextViewImpl({
 
         let minTop = Infinity
         let maxBottom = -Infinity
-        for (const sp of spanPositions) {
-          if (sp.cpStart >= sel.endPosition || sp.cpEnd <= sel.startPosition) continue
+        // labiia_quali: the spans are in text order, so the passage's are
+        // found without reading all of them for each passage.
+        let first = 0
+        for (let hi = spanPositions.length; first < hi;) {
+          const mid = (first + hi) >> 1
+          if (spanPositions[mid].cpEnd <= sel.startPosition) first = mid + 1
+          else hi = mid
+        }
+        for (let i = first; i < spanPositions.length && spanPositions[i].cpStart < sel.endPosition; i++) {
+          const sp = spanPositions[i]
           for (const r of sp.rects) {
             minTop = Math.min(minTop, r.top - containerRect.top + container.scrollTop)
             maxBottom = Math.max(maxBottom, r.bottom - containerRect.top + container.scrollTop)
@@ -1720,7 +1746,7 @@ function CodedTextViewImpl({
   // roughly how many characters fit on a row.
   const blockHeights = useMemo(() => {
     if (!blocked) return []
-    const charsPerRow = Math.max(20, Math.floor((textWidth - lineNumberGutterWidth - marginW - 60) / 7.5))
+    const charsPerRow = Math.max(20, Math.floor((textWidth - lineNumberGutterWidth - speakerRoom - marginW - 60) / 7.5))
     const heights: number[] = []
     for (let b = 0; b < blockCount; b++) {
       let rows = 0
@@ -1733,7 +1759,7 @@ function CodedTextViewImpl({
       heights.push(rows * LINE_PX)
     }
     return heights
-  }, [blocked, blockCount, lines, textWidth, lineNumberGutterWidth, marginW])
+  }, [blocked, blockCount, lines, textWidth, lineNumberGutterWidth, marginW, speakerRoom])
 
   // Build placeholders as they come within BLOCK_PRELOAD of the visible
   // part of the scrolling pane.
@@ -1810,6 +1836,7 @@ function CodedTextViewImpl({
     <div
       ref={containerRef}
       className="text-document"
+      data-speaker-scope="1" // labiia_quali
       onMouseUp={handleMouseUp}
       onMouseDown={() => { if (lockedRange) setLockedRange(null) }}
       // Read-only text takes the focus, for its keyboard caret.
@@ -2005,6 +2032,12 @@ function CodedTextViewImpl({
               )
             })() : (
               <TranscriptGutter text={String(lineIdx + 1)} width={lineNumberGutterWidth} />
+            )}
+            {speakers && ( // labiia_quali
+              <SpeakerCell width={speakers.width} starts={speakers.starts.get(lineIdx)} along={speakers.along[lineIdx]} first={speakers.first} />
+            )}
+            {recordColumn && ( // labiia_quali
+              <RecordCell starts={recordColumn.starts.get(lineIdx)} along={recordColumn.along[lineIdx]} first={recordColumn.first} sourceGuid={recordColumn.sourceGuid} onHover={setHoveredRange} />
             )}
             {/* Line content */}
             <span

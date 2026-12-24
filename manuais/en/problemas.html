@@ -144,15 +144,25 @@
         </details>
 
         <details>
-          <summary>I found a typo in an imported text and can’t correct it in the program.</summary>
-          <p><strong>Cause.</strong> Imported texts (TXT, Markdown, PDF, Word, and surveys) cannot be edited in the program. Only notes and audio and video transcripts can.</p>
-          <p><strong>Solution.</strong> Correct the original file, save it, and import it again. If the document already has codings, check afterward that they are still in the right places.</p>
+          <summary>I found a typo in an imported text. How do I correct it?</summary>
+          <p><strong>Solution.</strong> In plain text and Markdown documents, use <a href="fontes.html#editar-texto">Edit text</a>. PDFs, converted Word files, surveys and transcripts don’t have that option: correct the original file and import it again or, for a transcript, correct it on the transcript’s own screen.</p>
+        </details>
+
+        <details>
+          <summary>I can’t select or search the text of a PDF.</summary>
+          <p><strong>Cause.</strong> The PDF is a picture, usually made by a scanner.</p>
+          <p><strong>Solution.</strong> Use <a href="fontes.html#reconhecer-texto">Recognize text…</a>, which creates a text document for you to check.</p>
         </details>
 
         <details>
           <summary>I want the program to transcribe my audio automatically.</summary>
           <p><strong>Cause.</strong> labiia_quali has no automatic speech recognition. You do the transcription yourself.</p>
           <p><strong>Solution.</strong> Open the audio or video, choose <strong>Transcribing Mode</strong>, and type. Each new line is automatically given the current time in the player. If you already have a transcript made in another program, use the <strong>Import</strong> button in transcribing mode. It accepts <code>.txt</code>, <code>.md</code>, <code>.srt</code>, <code>.vtt</code>, and <code>.html</code> files (the noScribe format).</p>
+        </details>
+        <details>
+          <summary>I imported an interview and the program didn’t recognize the speakers.</summary>
+          <p><strong>Cause.</strong> The program reads names at the start of a line, followed by a colon, such as “Ana:” or “[00:01:23] Ana:”. It doesn’t recognize dashes, a time with no colon, or a text without at least two people who each speak more than once.</p>
+          <p><strong>Solution.</strong> Adjust the original file and import it again, or open the panel with <strong>View &gt; Cases</strong>, create the cases, and mark the speech by hand. If the document belongs to one person, use <strong>This whole document belongs to…</strong>. See <a href="casos.html#formatos">the formats that are recognized</a>.</p>
         </details>
       </div>
 
@@ -194,7 +204,7 @@
         <details>
           <summary>I merged two codes and want to go back.</summary>
           <p><strong>Solution.</strong> Press <kbd>Ctrl</kbd> + <kbd>Z</kbd>. Both codes come back, with the passages and subcodes they had. If you have made other changes since then, those are undone first, one at a time.</p>
-          <p>When you merge, the window asks what to do with the subcodes of the code that goes away. A passage that had both codes keeps the remaining code only once. The description of the code that goes away is not passed on to the other. You can still find it in <a href="codificacao.html#historico-dos-codigos">Code history</a>.</p>
+          <p>When you merge, the window asks what to do with the subcodes of the code that goes away. A passage that had both codes keeps the remaining code only once. The description of the code that goes away is not passed on to the other. You can still find it in <a href="codificacao.html#historico-dos-codigos">code history</a>.</p>
         </details>
 
         <details>
@@ -275,6 +285,11 @@
           <p><strong>Cause.</strong> With this combination of classes, minimum frequency, and corpus, the program cannot divide the segments in a stable way.</p>
           <p><strong>Solution.</strong> Lower the number of classes or the minimum frequency, or add documents.</p>
         </details>
+        <details>
+          <summary>A lexical analysis warns that a document with no identified speakers was left out.</summary>
+          <p><strong>Cause.</strong> <strong>Participants’ speech only</strong> is checked, and no passage of that document belongs to a case.</p>
+          <p><strong>Solution.</strong> Recognize its speakers (right-click, <strong>Recognise speakers…</strong>), say whose it is with <strong>This whole document belongs to…</strong>, or uncheck the option. If the warning mentions documents with no participant speech, check the roles of the cases in the <strong>Cases</strong> panel.</p>
+        </details>
       </div>
 
       <h2>Projects and files</h2>
@@ -326,7 +341,7 @@
         <details>
           <summary>I opened a project in MAXQDA or ATLAS.ti, and attributes, folders, or queries were missing.</summary>
           <p><strong>Cause.</strong> Attributes and their values, folders, queries, and saved analyses are kept in labiia_quali’s own files. Other programs do not read those files.</p>
-          <p><strong>Solution.</strong> Use labiia_quali to continue the work. To take tables elsewhere, export them as CSV; to take reports, export them as PDF.</p>
+          <p><strong>Solution.</strong> Use labiia_quali to continue the work. To take tables elsewhere, export query results as Excel, Word, or CSV, or the analyses as CSV. To take reports, export them as PDF.</p>
         </details>
 
         <details>
@@ -344,5 +359,16 @@
           <summary>I uninstalled labiia_quali, and now I’m afraid I lost my projects.</summary>
           <p><strong>Cause.</strong> Nothing was lost. Projects are <code>.qdpx</code> files that you saved in a folder. Uninstalling the program does not delete its data.</p>
           <p><strong>Solution.</strong> There is nothing to do. Just open the <code>.qdpx</code> file in a new installation.</p>
+        </details>
+
+        <details>
+          <summary>I exported a file and a name I wanted to hide appeared.</summary>
+          <p><strong>Cause.</strong> For several outputs, such as tables, the masking box comes unticked; also, only what is on the list is recognised, and the <code>.qdpx</code> file is never masked.</p>
+          <p><strong>Solution.</strong> Check the box before exporting, add the other forms of the name to the list and export again. See <a href="protecao.html#o-que-sai">What goes out masked</a>. If the file has already been sent, ask for it to be deleted.</p>
+        </details>
+
+        <details>
+          <summary>I changed a lot and want to go back to how it was.</summary>
+          <p><strong>Solution.</strong> First, <kbd>Ctrl</kbd> + <kbd>Z</kbd>. If that isn’t enough, open <strong>Start &gt; Restore points</strong> and restore the point from before the change. See <a href="equipe.html#pontos-de-restauracao">Restore points</a>.</p>
         </details>
       </div>

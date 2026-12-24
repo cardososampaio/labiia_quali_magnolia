@@ -11,7 +11,7 @@
   <nav class="lateral" aria-label="Páginas do manual">
     <div class="marca">
       <strong>labiia_quali — Manual</strong>
-      <span>Versão 0.5.0 · Windows e Mac</span>
+      <span>Versão 0.5.1 · Windows e Mac</span>
     </div>
     <ul>
       <li><a href="index.html">Início</a></li>
@@ -20,10 +20,14 @@
       <li><a href="projetos.html">Projetos</a></li>
       <li><a href="fontes.html">Documentos e fontes</a></li>
       <li><a href="codificacao.html">Codificação</a></li>
+      <li><a href="casos.html">Casos e falantes</a></li>
+      <li><a href="fichas.html">Fichas</a></li>
       <li><a href="livro-de-codigos.html">Livro de códigos</a></li>
       <li><a href="analises.html" class="atual" aria-current="page">Consultas, análises e relatórios</a></li>
       <li><a href="analises-lexicas.html">Análises léxicas</a></li>
       <li><a href="analises-ia.html">Análises com IA</a></li>
+      <li><a href="equipe.html">Equipe e processo</a></li>
+      <li><a href="protecao.html">Proteção de dados e transparência</a></li>
       <li><a href="problemas.html">Problemas comuns</a></li>
       <li><a href="glossario.html">Glossário</a></li>
       <li><a href="sobre.html">Sobre e créditos</a></li>
@@ -111,6 +115,11 @@
               <td>As entrevistas feitas a menos de 50 km de Recife.</td>
             </tr>
             <tr>
+              <td><strong>Caso</strong></td>
+              <td>Só o que certas pessoas dizem: casos escolhidos, participantes, moderação ou pessoas com uma característica. Aparece quando o projeto tem <a href="casos.html#filtro-caso">casos</a>.</td>
+              <td>As falas das pessoas com Gênero = F.</td>
+            </tr>
+            <tr>
               <td><strong>Todos os documentos</strong></td>
               <td>Todo o projeto.</td>
               <td>Para uma busca em todo o corpus.</td>
@@ -173,7 +182,7 @@
             </tr>
             <tr>
               <td><strong>Texto</strong></td>
-              <td>Procura uma palavra ou expressão no texto dos documentos. Há duas opções: <strong>Diferenciar maiúsculas e minúsculas</strong> (sem ela, a busca ignora maiúsculas e minúsculas) e <strong>Palavra inteira</strong> (a palavra precisa aparecer sozinha, e não como parte de outra). Com <strong>Encontrar frases que contenham</strong>, cada resultado é a frase inteira em que a palavra aparece, uma vez por frase.</td>
+              <td>Procura uma palavra ou expressão no texto dos documentos. Em <strong>Como buscar</strong>, você escolhe o tipo de busca (veja <a href="#busca">Busca de texto</a>). Há também <strong>Diferenciar maiúsculas e minúsculas</strong> (sem ela, a busca ignora maiúsculas e minúsculas) e <strong>Palavra inteira</strong> (a palavra precisa aparecer sozinha, e não como parte de outra). Com <strong>Encontrar frases que contenham</strong>, cada resultado é a frase inteira em que a palavra aparece, uma vez por frase.</td>
             </tr>
             <tr>
               <td><strong>Operador lógico</strong></td>
@@ -265,6 +274,73 @@
         <p>Se a busca tiver só entradas de <em>Texto</em>, a única combinação permitida é <strong>OR</strong>. Com <strong>AND</strong> ou <strong>XOR</strong>, o programa mostra uma mensagem explicando o limite.</p>
       </div>
 
+      <h3 id="busca">Busca de texto</h3>
+
+      <p>Você procura texto de dois jeitos: com a peça <strong>Texto</strong> da Consulta, nos documentos escolhidos, ou com <strong>Localizar</strong> (<kbd>Ctrl</kbd> + <kbd>F</kbd>), só no documento aberto. Os dois têm as mesmas opções. Na Consulta, elas ficam abaixo da área de trabalho, num quadro para cada peça de texto.</p>
+
+      <div class="tabela">
+        <table>
+          <caption>Opções de Como buscar</caption>
+          <thead>
+            <tr>
+              <th scope="col">Como buscar</th>
+              <th scope="col">O que encontra</th>
+              <th scope="col">Exemplo</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Texto exato</strong></td>
+              <td>O que você escreveu, do jeito que escreveu. Sem <strong>Palavra inteira</strong>, também acha o texto no meio de outra palavra.</td>
+              <td><em>escola</em> acha também <em>escolaridade</em>.</td>
+            </tr>
+            <tr>
+              <td><strong>Com curinga</strong></td>
+              <td><code>*</code> vale por qualquer número de letras, e <code>?</code>, por uma letra. O padrão precisa casar com a palavra inteira. Várias palavras procuram palavras seguidas.</td>
+              <td><em>escol*</em> acha <em>escola</em>, <em>escolas</em> e <em>escolaridade</em>.</td>
+            </tr>
+            <tr>
+              <td><strong>Todas as flexões</strong></td>
+              <td>As formas de uma palavra: tempos e pessoas do verbo, plural, feminino.</td>
+              <td><em>fazer</em> acha <em>faço</em>, <em>fez</em>, <em>fizeram</em> e <em>feito</em>.</td>
+            </tr>
+            <tr>
+              <td><strong>Expressão regular</strong></td>
+              <td>Um padrão escrito na notação de expressões regulares.</td>
+              <td><code>\d{4}</code> acha quatro algarismos seguidos, como um ano.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ul>
+        <li><strong>Ignorar acentos</strong> vale em qualquer tipo de busca: <em>acao</em> acha <em>ação</em>. Atenção: a opção também junta palavras diferentes, como <em>país</em> e <em>pais</em>.</li>
+        <li><strong>Todas as flexões:</strong> digite uma palavra só e escolha o <strong>Idioma da palavra</strong> (Português, Espanhol ou Inglês). O programa mostra as <strong>Formas procuradas</strong>. Tire com <strong>×</strong> as que não interessam, ou clique em <strong>Trazer todas as formas de volta</strong>. Uma palavra fora do dicionário encontra só ela mesma. A consulta salva guarda a lista de formas.</li>
+        <li><strong>Expressão regular:</strong> a busca é feita parágrafo por parágrafo (<code>^</code> e <code>$</code> são o começo e o fim dele), e <code>\w</code> inclui letras acentuadas. <code>\b</code> só funciona no começo ou no fim da expressão. Condições sobre o que vem antes ou depois e referências a um grupo anterior não são aceitas. Se a expressão tiver um erro, o programa diz qual é e não faz a busca.</li>
+      </ul>
+
+      <h4 id="termos-parecidos">Termos parecidos</h4>
+      <p>Quem fala de dinheiro nem sempre diz "dinheiro". O botão <strong>Termos parecidos…</strong>, junto das opções de busca (na Consulta e no Localizar), sugere outras palavras para procurar, a partir de um dicionário de sinônimos em português, espanhol ou inglês que acompanha o programa. Nada é baixado nem enviado.</p>
+      <ol class="passos">
+        <li>
+          <strong>Escreva as palavras</strong>
+          <p>Separe por vírgula, confira o idioma e clique em <strong>Procurar termos</strong>. Suas palavras já vêm marcadas.</p>
+        </li>
+        <li>
+          <strong>Escolha, sentido por sentido</strong>
+          <p>As sugestões aparecem agrupadas por sentido, em <strong>Sinônimos</strong>, <strong>Mais específicos</strong>, <strong>Mais gerais</strong>, <strong>Derivados e relacionados</strong> e <strong>Sentido contrário</strong>, com o número de ocorrências e de documentos de cada uma. <strong>Ver exemplo</strong> mostra a palavra no texto.</p>
+        </li>
+        <li>
+          <strong>Busque</strong>
+          <p>Clique em <strong>Buscar por estes</strong>. A busca procura todas as flexões dos termos marcados.</p>
+        </li>
+      </ol>
+      <figure class="tela">
+        <img src="imagens/termos-parecidos.png" alt="Janela Termos parecidos, com as sugestões agrupadas por sentido e o número de ocorrências de cada palavra." loading="lazy">
+        <figcaption>Nada é buscado sem você marcar.</figcaption>
+      </figure>
+      <p>O dicionário não entende o contexto e pode não ter as palavras que o grupo pesquisado usa, como gírias e termos do trabalho. Use as sugestões como ponto de partida e leia os trechos.</p>
+
       <h3>Resultados no painel Consultas</h3>
 
       <p>Os resultados aparecem agrupados por documento. Cada item mostra os códigos associados (com a cor), o trecho com o termo em destaque e o contexto antes e depois. Em áudio e vídeo, você vê o intervalo de tempo. Em PDF e imagem com área, você vê a miniatura da área. Em questionários, você vê a pergunta e o respondente.</p>
@@ -282,19 +358,55 @@
         <li><span class="botao-ui f-consultas">Salvar consulta</span> guarda a busca no projeto.</li>
         <li><span class="botao-ui f-consultas">Selecionar documentos</span> marca no painel Documentos os documentos que têm resultado. Depois, você pode arrastar uma característica para todos eles de uma vez.</li>
         <li><span class="botao-ui f-consultas">Codificar tudo</span> aplica um código a todos os trechos encontrados. Você cria um código novo ou escolhe um existente.</li>
+        <li><span class="botao-ui f-consultas">Lista</span> e <span class="botao-ui f-consultas">Tabela</span> trocam a forma de ver os resultados, e <span class="botao-ui f-consultas">Exportar</span> grava a tabela em Excel, Word ou CSV (veja <a href="#tabela">Resultados em tabela</a>).</li>
         <li><span class="botao-ui f-consultas">Exportar PDF</span> gera um PDF com os resultados agrupados por documento.</li>
         <li><span class="botao-ui f-consultas">Mostrar mapa</span> mostra num mapa de onde vêm os documentos dos resultados. Vale para documentos com localização e precisa de internet.</li>
       </ul>
 
       <div class="atencao">
         <strong>Codificar tudo muda o projeto</strong>
-        <p>Esse botão aplica o código a cada trecho encontrado, de uma vez. Confira os resultados antes de usá-lo.</p>
+        <p>Esse botão aplica o código a cada trecho encontrado, de uma vez. Confira os resultados antes de usá-lo. Se precisar voltar atrás, um <kbd>Ctrl</kbd> + <kbd>Z</kbd> desfaz tudo.</p>
       </div>
 
       <div class="dica">
         <strong>Quando a busca muda</strong>
         <p>Como o painel se atualiza enquanto você monta a busca, você pode ajustar um operador e ver o efeito na hora. Para testar uma hipótese, ajuste, confira e só depois salve.</p>
       </div>
+
+      <h3 id="tabela">Resultados em tabela</h3>
+
+      <p>Clique em <span class="botao-ui f-consultas">Tabela</span>, no alto do painel Consultas (ou da janela separada dos resultados). Cada resultado vira uma linha. A tabela traz o documento, a pasta, a linha, a página ou o tempo, o respondente e a pergunta, o trecho, os códigos, o memo e uma coluna para cada atributo do documento ou do respondente. Só aparecem as colunas que têm algum valor. Quando há <a href="casos.html">casos</a>, entram a coluna <strong>Casos</strong> e as características de quem falou. A coluna <strong>Papel</strong> já vem visível quando há fala da moderação nos resultados.</p>
+
+      <ul>
+        <li><strong>Abrir o trecho:</strong> dê um duplo clique na linha, ou escolha a célula e pressione <kbd>Enter</kbd>.</li>
+        <li><strong>Colunas:</strong> em <strong>Colunas</strong>, marque as que quer ver. Começam escondidas, entre outras, <em>Contexto antes</em>, <em>Contexto depois</em>, <em>Caminho dos códigos</em>, <em>Codificado por</em> e <em>Codificado em</em>. Para mudar a ordem, arraste o cabeçalho ou use as setas da lista. Para mudar a largura, arraste a borda da coluna. <strong>Restaurar colunas padrão</strong> volta ao começo.</li>
+        <li><strong>Ordenar:</strong> clique no cabeçalho; um segundo clique inverte, e o terceiro tira a ordem. Com <kbd>Shift</kbd> + clique, você ordena por até três colunas.</li>
+        <li><strong>Filtrar:</strong> clique em <strong>Filtros</strong> e escreva no campo abaixo de cada coluna. A contagem mostra quantas linhas sobraram. Clicar de novo em <strong>Filtros</strong> limpa todos.</li>
+        <li><strong>Copiar:</strong> selecione as linhas ou as células, pressione <kbd>Ctrl</kbd> + <kbd>C</kbd> e cole numa planilha.</li>
+      </ul>
+
+      <p>A escolha entre lista e tabela, as colunas e as larguras ficam guardadas neste computador. A ordem e os filtros valem só para os resultados na tela.</p>
+
+      <h4>Concordância (KWIC)</h4>
+      <p>Quando os resultados vêm de uma busca de texto, aparece o botão <strong>Concordância</strong>. Ele mostra o termo no meio, com o texto <strong>À esquerda</strong> e <strong>À direita</strong>. Na lista ao lado, você ordena pela 1ª, 2ª ou 3ª palavra de um dos lados, para ver o que costuma vir antes ou depois do termo. <strong>Ordem dos documentos</strong> volta à ordem inicial.</p>
+
+      <h4>Exportar a tabela</h4>
+      <p>Clique em <span class="botao-ui f-consultas">Exportar</span> e escolha <strong>Excel (.xlsx)</strong>, <strong>Word (.docx)</strong> ou <strong>CSV (.csv)</strong>. O arquivo leva as colunas que estão à mostra, com as linhas filtradas e na ordem da tela. Na visão em lista, leva todos os resultados. Para o CSV, o mesmo menu permite escolher o separador: ponto e vírgula ou vírgula.</p>
+
+      <div class="cuidado">
+        <strong>Para o Excel, prefira .xlsx</strong>
+        <p>O CSV leva o texto exatamente como está: uma célula que começa com <code>=</code> ou <code>-</code> pode ser lida pela planilha como fórmula. Os números saem com ponto decimal, e as datas, como ano-mês-dia. O CSV serve bem para R, Python e outros programas. No .xlsx, o texto é sempre texto. Se algo não couber no formato (uma célula longa demais, por exemplo), o programa avisa.</p>
+      </div>
+
+      <figure class="tela">
+        <img src="imagens/resultados-em-tabela.png" alt="Resultados em tabela: cada linha é um trecho, com o documento, os códigos e os atributos. O menu Exportar oferece Excel, Word e CSV." loading="lazy">
+        <figcaption>Os resultados de uma consulta em tabela, com o menu <strong>Exportar</strong> aberto.</figcaption>
+      </figure>
+
+      <figure class="tela">
+        <img src="imagens/concordancia.png" alt="Concordância: o termo buscado fica no centro, com as palavras que vêm antes à esquerda e as que vêm depois à direita." loading="lazy">
+        <figcaption><strong>Concordância</strong> ordenada pela primeira palavra à direita do termo buscado.</figcaption>
+      </figure>
 
       <h3>Consultas salvas</h3>
 
@@ -377,6 +489,8 @@
         <li><strong>Pasta</strong>: vira uma coluna por documento, com subtotal.</li>
       </ul>
 
+      <p>Quando o projeto tem casos, várias análises têm também o botão <strong>Casos</strong>, ao lado da caixa, que compara o que as pessoas disseram: uma coluna por caso ou por característica dos casos. Nessas colunas, o percentual é sobre a fala do caso. Veja <a href="casos.html#agrupar">Agrupar por casos</a>.</p>
+
       <p>Esse recurso serve para comparar grupos. Suponha que você tenha um atributo <em>Gênero</em> com os valores <em>Mulher</em> e <em>Homem</em>, aplicado aos entrevistados. Ao arrastá-lo para Agrupado por numa análise de códigos, você vê se o código <em>Sobrecarga</em> aparece mais nas entrevistas de um grupo do que nas do outro. Sem o agrupamento, você teria só o total, e nenhuma base para comparar.</p>
 
       <div class="cuidado">
@@ -429,14 +543,15 @@
       <ul>
         <li><strong>Pergunta que responde:</strong> quanto do material fala de cada tema?</li>
         <li><strong>Como ler:</strong> a porcentagem depende do tipo do documento. Em texto, é a parte dos caracteres coberta (trechos que se sobrepõem contam uma vez). Em áudio e vídeo, é a parte da duração coberta. Em PDF, é a parte do texto coberta ou, para caixas, a parte da área das páginas; com os dois, vale a média. Em imagem, é a parte da área. Em questionário, é a parte dos caracteres das respostas abertas. O link <em>Como esses percentuais são calculados?</em>, na própria análise, mostra essas regras.</li>
+        <li><strong>Qualquer código</strong>, a última linha da tabela, mostra quanto de cada documento tem pelo menos um código, considerando todos os códigos do projeto. Trechos que se sobrepõem contam uma vez. Por isso, ela não é a soma das linhas de cima.</li>
         <li>A tabela vem primeiro. O <strong>Gráfico</strong> fica logo abaixo.</li>
       </ul>
 
       <h4 id="agrupamento">Agrupamento por codificação</h4>
-      <p>Aproxima os documentos ou os códigos que foram codificados de modo parecido e mostra essa proximidade como árvore (dendrograma) ou como mapa de calor.</p>
+      <p>Aproxima os documentos, os <a href="casos.html">casos</a> ou os códigos que foram codificados de modo parecido e mostra essa proximidade como árvore (dendrograma) ou como mapa de calor.</p>
       <ul>
         <li><strong>Pergunta que responde:</strong> quais entrevistas tratam dos mesmos temas? Quais códigos costumam aparecer nos mesmos lugares?</li>
-        <li><strong>Como fazer:</strong> escolha os códigos em <span class="botao-ui f-analises">Selecionar códigos</span> e, em <strong>Agrupar por similaridade entre</strong>, escolha documentos ou códigos. Entre códigos, a <strong>Unidade de comparação</strong> pode ser o documento, o parágrafo ou linha de transcrição, a frase ou o trecho sobreposto. Para comparar os respondentes de um questionário, marque <strong>Separar respondentes de questionários como unidades próprias</strong>.</li>
+        <li><strong>Como fazer:</strong> escolha os códigos em <span class="botao-ui f-analises">Selecionar códigos</span> e, em <strong>Agrupar por similaridade entre</strong>, escolha <strong>Documentos</strong>, <strong>Casos</strong> (quando o projeto tem casos) ou <strong>Códigos</strong>. Entre códigos, a <strong>Unidade de comparação</strong> pode ser o documento, o caso, o parágrafo ou linha de transcrição, a frase ou o trecho sobreposto. Para comparar os respondentes de um questionário, marque <strong>Separar respondentes de questionários como unidades próprias</strong>.</li>
         <li><strong>Como ler:</strong> na árvore, o número antes do nome é o grupo, e quanto mais à esquerda a junção, mais diferentes são os lados unidos. Clique numa junção, em dois nomes ou numa célula do mapa para ver as referências em comum e abri-las na fonte.</li>
         <li><strong>Número de grupos</strong> é uma decisão sua: experimente cortes diferentes e fique com o que fizer sentido na leitura dos trechos. O agrupamento sugere semelhanças na codificação; ele não prova que existem tipos.</li>
         <li>Itens sem referências aos códigos escolhidos ficam de fora e aparecem em <strong>itens excluídos</strong>. O limite é de 120 itens.</li>
@@ -445,6 +560,22 @@
         <img src="imagens/agrupamento-por-codificacao.png" alt="Agrupamento por codificação das entrevistas: o dendrograma aproxima as que receberam códigos parecidos." loading="lazy">
         <figcaption>Agrupamento por codificação das entrevistas: o dendrograma aproxima as que receberam códigos parecidos.</figcaption>
       </figure>
+
+      <h4 id="codigos-novos">Códigos novos por documento</h4>
+      <p>Mostra quantos códigos aparecem pela primeira vez em cada documento, na ordem em que os documentos foram codificados.</p>
+      <ul>
+        <li><strong>Pergunta que responde:</strong> em que momento da codificação os códigos foram surgindo?</li>
+        <li><strong>Como fazer:</strong> escolha os documentos, se quiser limitar. A figura e a tabela saem juntas, e um clique num documento da figura o mostra na tabela. A tabela traz <strong>Ordem</strong>, <strong>Documento</strong>, <strong>Primeira codificação</strong>, <strong>Códigos novos no documento</strong>, <strong>Total acumulado</strong> e os nomes dos códigos novos.</li>
+        <li><strong>Como é contado:</strong> um código é novo no primeiro documento em que foi aplicado. Os subcódigos contam separadamente, e um código que só organiza outros não entra. Documentos sem codificação ficam de fora, com aviso. Codificações sem data (vindas de outros programas) vão para o fim, marcadas como <em>sem data</em>.</li>
+      </ul>
+      <figure class="tela">
+        <img src="imagens/codigos-novos.png" alt="Códigos novos por documento: um gráfico com os códigos novos de cada entrevista e o total acumulado, e a tabela embaixo." loading="lazy">
+        <figcaption>Cada documento, na ordem em que foi codificado.</figcaption>
+      </figure>
+      <div class="cuidado">
+        <strong>Isto não prova saturação</strong>
+        <p>O gráfico mostra a ordem do trabalho. Uma curva que achata pode vir da ordem das entrevistas, de um livro de códigos já fechado ou de quem codificou. Saturação é um juízo sobre o material e a pergunta, e precisa ser argumentado. Você pode exportar a figura em SVG e a tabela, e salvar a análise.</p>
+      </div>
 
       <h3>Grupo Resultados e palavras</h3>
 
@@ -482,7 +613,7 @@
         <li><strong>Como ler:</strong> clique numa frase ou numa palavra para abrir a consulta com ela e conferir no texto. Uma associação alta diz que as palavras se encontram, não por quê.</li>
       </ul>
 
-      <h4>Relações (mapa de relações)</h4>
+      <h4 id="mapa-de-relacoes">Relações (mapa de relações)</h4>
       <p>Um mapa desenhado à mão, em que você liga elementos do projeto por linhas. Ele abre numa aba chamada <strong>Mapa de relações</strong>, no visualizador de documentos, e pode ser levado para uma janela própria.</p>
       <ul>
         <li><strong>Pergunta que responde:</strong> como as partes da pesquisa se conectam, do seu jeito?</li>
@@ -490,6 +621,7 @@
         <li>A barra de texto do mapa serve para legendas e títulos, com negrito, itálico, cor e tamanho.</li>
         <li>O painel lateral lista os itens do projeto, pode ser escondido e tem um campo <em>Filtrar&hellip;</em>. Use <span class="botao-ui f-analises">Centralizar de novo</span> para encontrar o conteúdo se ele sair da tela.</li>
         <li>Salve com <span class="botao-ui f-analises">Salvar análise</span>. Para uma figura, use <span class="botao-ui f-analises">Exportar SVG</span>.</li>
+        <li>Casos e <a href="fichas.html">fichas</a> também podem ser arrastados dos painéis deles. Para ligações que valem no projeto todo, e não só no mapa, veja <a href="codificacao.html#relacoes">Relações entre códigos</a>.</li>
       </ul>
 
       <h3 id="concordancia">Grupo Equipe: Concordância entre codificadores</h3>
@@ -513,6 +645,8 @@
         </li>
       </ol>
       <p>A análise pode ser salva, exportada em CSV ou levada para um relatório. Se o arquivo de um colega mudar de lugar, o programa avisa e o botão <strong>Localizar…</strong> encontra o arquivo de novo.</p>
+
+      <p>O resultado tem também a aba <strong>Atributos</strong> e o botão <strong>Resolver divergências</strong>, e uma análise com IA pode entrar como mais um codificador. Veja <a href="equipe.html#resolver">Equipe e processo</a>.</p>
 
       <h3 id="resultados-mudaram">Resultados que mudaram na versão 0.3.0</h3>
       <div class="atencao">
@@ -546,7 +680,7 @@
         </li>
         <li>
           <strong>Arraste o material</strong>
-          <p>Arraste para a tela documentos, consultas salvas, análises salvas, citações, memos e itens de questionário (perguntas, respondentes e células).</p>
+          <p>Arraste para a tela documentos, consultas salvas, análises salvas, citações, memos e itens de questionário (perguntas, respondentes e células). Para uma <a href="fichas.html#relatorio">tabela de fichas</a>, escolha <span class="botao-ui f-analises">Adicionar tabela de fichas…</span> ou arraste um tipo do painel Fichas.</p>
         </li>
         <li>
           <strong>Ajuste as opções de cada análise</strong>
@@ -594,9 +728,12 @@
       </figure>
       <p>As codificações aprovadas levam o seu nome e uma marca de que vieram da IA. A responsabilidade pela análise continua sendo de quem pesquisa: leia cada trecho antes de aprovar.</p>
       <p>O que o aplicativo de IA lê do projeto segue para o serviço de IA que esse aplicativo usa, nas condições desse serviço. As chaves e o login guardados no labiia_quali para as Análises com IA não passam pelo aplicativo nem são necessários para esta conexão.</p>
+      <p>Além de documentos e códigos, o aplicativo conectado pode consultar os <a href="casos.html">casos</a>, os atributos e as <a href="fichas.html">fichas</a>, e propor valores de atributos e fichas novas. Como nas codificações, são propostas: nada muda antes de você aprovar. O que está marcado como sensível chega a ele como <code>█</code>, e os termos da sua lista são ocultados também nos nomes de documentos, respondentes, códigos e atributos. Veja <a href="protecao.html#o-que-vai-a-ia">Proteção de dados</a>.</p>
+
       <p><strong>Para desconectar um aplicativo</strong>, clique em <span class="botao-ui">Remover</span> ao lado dele. Para bloquear todos de uma vez, desmarque a permissão geral no mesmo quadro. Quando tudo está pronto, os quadros se recolhem numa linha; <span class="botao-ui">Gerenciar</span> abre de novo.</p>
       <p><strong>Se o aplicativo não conseguir chegar ao labiia_quali</strong>, abra <strong>Detalhes da conexão</strong>, no quadro dos aplicativos. A lista mostra cada etapa: o serviço local, o endereço que o conector lê e a resposta do programa. Se um aplicativo apontar para um labiia_quali que não existe mais (por exemplo, uma instalação removida), clique em <span class="botao-ui">Corrigir</span> ao lado dele e reabra o aplicativo. A última etapa só se confirma quando o aplicativo faz um pedido de verdade. O ChatGPT na web não consegue usar esta conexão, que só funciona com aplicativos instalados no mesmo computador.</p>
       <p>As análises com IA do próprio labiia_quali (Análise temática e Análise de conteúdo) também mandam as propostas delas para este Visualizador. Veja <a href="analises-ia.html">Análises com IA</a>.</p>
+      <p>As análises com IA leem o documento inteiro: ainda não há filtro por <a href="casos.html">caso</a>.</p>
 
       <h2>Memos e citações nas análises</h2>
 
@@ -608,6 +745,8 @@
       </ul>
 
       <h2>Exportar</h2>
+
+      <p>Quando há códigos ou termos marcados como sensíveis, o programa pergunta, antes de exportar, se deve mascará-los. Veja <a href="protecao.html#o-que-sai">O que sai mascarado</a>.</p>
 
       <p>Cada análise exporta em um formato próprio. A tabela abaixo mostra o que sai em cada um.</p>
 
@@ -622,6 +761,11 @@
             </tr>
           </thead>
           <tbody>
+            <tr>
+              <td><strong>Excel, Word e CSV</strong></td>
+              <td>Resultados de consulta (<span class="botao-ui f-consultas">Exportar</span>) e Grade de atributos</td>
+              <td>A tabela de trechos ou a de atributos, com as colunas à mostra. Veja <a href="#tabela">Resultados em tabela</a> e <a href="fontes.html#grade-de-atributos">Grade de atributos</a>.</td>
+            </tr>
             <tr>
               <td><strong>CSV</strong></td>
               <td>Códigos nos documentos; Resultados nos documentos; Coocorrências de códigos; Frequências de códigos (valores em %); Matriz de estrutura; tabelas de Frequências de palavras e de Combinações de palavras</td>
@@ -660,7 +804,7 @@
 
       <div class="atencao">
         <strong>Não há Word, Excel nem PNG nas análises</strong>
-        <p>As análises não exportam para Word (.docx), para Excel (.xlsx) nem para imagem PNG. Para usar uma tabela no Word, exporte o CSV e abra-o no Excel, ou gere um PDF do relatório. As análises léxicas exportam PNG: veja <a href="analises-lexicas.html">Análises léxicas</a>.</p>
+        <p>As análises não exportam para Word (.docx), para Excel (.xlsx) nem para imagem PNG. A exceção é a <a href="#tabela">tabela de resultados de uma consulta</a>. Para usar uma tabela no Word, exporte o CSV e abra-o no Excel, ou gere um PDF do relatório. As análises léxicas exportam PNG: veja <a href="analises-lexicas.html">Análises léxicas</a>.</p>
       </div>
 
       <h3>Salvar não é o mesmo que exportar</h3>

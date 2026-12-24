@@ -16,6 +16,8 @@ import {
   GroupByChips,
   useAutoGroupBy
 } from './group-by'
+import { CaseGroupByButton } from '../../labiia/cases/CaseGroupBy' // labiia_quali
+import { totalOfCaseColumns } from '../../labiia/cases/group-choices' // labiia_quali
 import {
   buildSurveyAwareColumns,
   type QuestionScopeRef,
@@ -90,7 +92,7 @@ function frameworkRowsForColumns(columns: AnalysisColumn[], data: AnalysisInitDa
       rows.push({ kind: 'category', categoryGuid: parts[1], name: data.categories.find((c) => c.guid === parts[1])?.name, ...limit })
     } else if (parts[0] === 'folder') {
       rows.push({ kind: 'folder', folderGuid: parts[1], name: (data.folders || []).find((f) => f.guid === parts[1])?.name, ...limit })
-    } else if (col.id === '__other') {
+    } else if (col.id === '__other' || col.caseScope) { // labiia_quali: the matrix has no rows by case, so a case column gives its documents
       for (const g of col.sourceGuids) rows.push({ kind: 'doc', sourceGuid: g, name: sourceName(g) })
     } else if (!col.isSubtotal && col.sourceGuids.length === 1) {
       rows.push({ kind: 'doc', sourceGuid: col.sourceGuids[0], name: sourceName(col.sourceGuids[0]) })
@@ -248,6 +250,8 @@ export function CodesInDocuments({ data: propData, savedConfig, inTab }: Props) 
   }, [columns, headerGroups])
   const BAND_TINT = 'color-mix(in srgb, var(--text-secondary) 4%, transparent)'
   const SUBTOTAL_TINT = 'color-mix(in srgb, var(--text-secondary) 10%, transparent)'
+  // labiia_quali: beside columns of cases, the Total is of what they count.
+  const totalOver = useMemo(() => totalOfCaseColumns(columns), [columns])
   // Tint for the derived percentage columns (subtotal-% and % of total).
   const PCT_TINT = 'color-mix(in srgb, var(--text-secondary) 6%, transparent)'
 
@@ -295,8 +299,8 @@ export function CodesInDocuments({ data: propData, savedConfig, inTab }: Props) 
   // that column's respondent / tag narrowing. Returns undefined when
   // there's nothing to scope (the common non-survey case).
   const surveyScope = useCallback(
-    (col?: { respondentRef?: SurveyEntityRef; tagScopeGuids?: string[] }): CellScope | undefined => cellScopeOf(docFilter, col),
-    [docFilter]
+    (col?: { respondentRef?: SurveyEntityRef; tagScopeGuids?: string[]; caseScope?: AnalysisColumn['caseScope'] }): CellScope | undefined => cellScopeOf(docFilter, col, data), // labiia_quali
+    [docFilter, data]
   )
 
   const handleDoubleClick = useCallback((rowIdx: number, colIdx: number) => {
@@ -311,8 +315,8 @@ export function CodesInDocuments({ data: propData, savedConfig, inTab }: Props) 
 
   const handleRowTotalClick = useCallback((rowIdx: number) => {
     if (rowTotals[rowIdx] === 0) return
-    window.api.sendAnalysisAction('run-code-in-doc-query', codeGuids[rowIdx], filteredSourceGuids, filteredSourceGuids, surveyScope())
-  }, [rowTotals, codeGuids, filteredSourceGuids, surveyScope])
+    window.api.sendAnalysisAction('run-code-in-doc-query', codeGuids[rowIdx], totalOver?.sourceGuids ?? filteredSourceGuids, filteredSourceGuids, surveyScope(totalOver)) // labiia_quali
+  }, [rowTotals, codeGuids, filteredSourceGuids, surveyScope, totalOver])
 
   const handleColTotalClick = useCallback((colIdx: number) => {
     if (colTotals[colIdx] === 0) return
@@ -323,8 +327,8 @@ export function CodesInDocuments({ data: propData, savedConfig, inTab }: Props) 
 
   const handleGrandTotalClick = useCallback(() => {
     if (grandTotal === 0) return
-    window.api.sendAnalysisAction('run-codes-in-doc-query', codeGuids, filteredSourceGuids, surveyScope())
-  }, [grandTotal, codeGuids, filteredSourceGuids, surveyScope])
+    window.api.sendAnalysisAction('run-codes-in-doc-query', codeGuids, totalOver?.sourceGuids ?? filteredSourceGuids, surveyScope(totalOver)) // labiia_quali
+  }, [grandTotal, codeGuids, filteredSourceGuids, surveyScope, totalOver])
 
   const handleExportCsv = useCallback(() => {
     // Header: each subtotal column gains a "% of Row Total" column, and
@@ -382,9 +386,9 @@ export function CodesInDocuments({ data: propData, savedConfig, inTab }: Props) 
   const handleTagDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault()
     setTagDropOver(false)
-    const fresh = parseGroupByDrop(e)
+    const fresh = parseGroupByDrop(e, data) // labiia_quali
     if (fresh.length > 0) setGroupBy((p) => mergeGroupBy(p, fresh))
-  }, [])
+  }, [data])
 
   const handleRemoveGroupBy = useCallback((entry: GroupByEntry) => {
     dismissAutoGroup(entry)
@@ -511,6 +515,7 @@ export function CodesInDocuments({ data: propData, savedConfig, inTab }: Props) 
               {t('analysis.dragGroupHint')}
               {/* labiia_quali: choose from a list instead of dragging. */}
               <ManualSelectButton kinds={['tag', 'category', 'folder', 'respondents-group']} title={t('analysis.groupedBy')} />
+              <CaseGroupByButton data={data} onPick={(entry) => setGroupBy((p) => mergeGroupBy(p, [entry]))} />
             </span>
           </div>
           <div style={{ position: 'relative', zIndex: 1 }}>
@@ -568,7 +573,7 @@ export function CodesInDocuments({ data: propData, savedConfig, inTab }: Props) 
               <button className="secondary" style={{ fontSize: 10, padding: '3px 8px' }} onClick={handleExportCsv} disabled={codeGuids.length === 0}>
                 {t('analysis.exportCsv')}
               </button>
-              <button className="secondary" style={{ fontSize: 10, padding: '3px 8px' }} onClick={handleOpenAsFrameworkMatrix} disabled={codeGuids.length === 0} title={t('codesInDocs.openAsFrameworkTitle')}>
+              <button className="secondary" style={{ fontSize: 10, padding: '3px 8px' }} onClick={handleOpenAsFrameworkMatrix} disabled={codeGuids.length === 0} title={totalOver ? t('labiia.cases.groupBy.matrixByDocument') : t('codesInDocs.openAsFrameworkTitle')}>
                 {t('codesInDocs.openAsFramework')}
               </button>
             </div>
@@ -631,6 +636,7 @@ export function CodesInDocuments({ data: propData, savedConfig, inTab }: Props) 
                     {shown.map((col, k) => { const j = win.start + k; return (
                       <Fragment key={col.id}>
                         <th
+                          title={col.caseScope && !col.isSubtotal ? t('labiia.cases.groupBy.columnHint', { name: col.label }) : undefined}
                           style={{
                             width: 50, minWidth: 50, maxWidth: 50,
                             borderBottom: '1px solid var(--border-color)',
@@ -658,7 +664,7 @@ export function CodesInDocuments({ data: propData, savedConfig, inTab }: Props) 
                       </Fragment>
                     ) })}
                     {spacer(win.after, { borderBottom: '1px solid var(--border-color)' })}
-                    <th style={{ width: 50, minWidth: 50, maxWidth: 50, borderBottom: '1px solid var(--border-color)', verticalAlign: 'bottom', height: 80, padding: 0, position: 'relative' }}>
+                    <th title={totalOver ? t('labiia.cases.groupBy.totalHint') : undefined} style={{ width: 50, minWidth: 50, maxWidth: 50, borderBottom: '1px solid var(--border-color)', verticalAlign: 'bottom', height: 80, padding: 0, position: 'relative' }}>
                       <div style={{ position: 'absolute', bottom: 6, left: '50%', transformOrigin: 'bottom left', transform: 'rotate(-20deg)', whiteSpace: 'nowrap', fontSize: 10, fontWeight: 700 }}>{t('analysis.total')}</div>
                     </th>
                     <th title={t('analysis.rowTotalPct')} style={{ width: 50, minWidth: 50, maxWidth: 50, background: PCT_TINT, borderBottom: '1px solid var(--border-color)', verticalAlign: 'bottom', height: 80, padding: 0, position: 'relative' }}>

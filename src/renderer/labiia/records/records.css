@@ -1,0 +1,80 @@
+.labiia-records { user-select: none; }
+.labiia-records-search { flex: 1; min-width: 0; padding: 2px 6px; font-size: 12px; font-weight: 400; letter-spacing: normal; text-transform: none; }
+.labiia-records .panel-header-search.labiia-records-on { background: var(--selection-bg); color: var(--text-primary); }
+.labiia-records-message { margin: 0; padding: 2px 8px 4px; font-size: var(--font-size-sm); color: var(--text-muted); }
+.labiia-records-empty { padding: 20px; display: flex; flex-direction: column; gap: 8px; text-align: center; color: var(--text-muted); font-size: var(--font-size-sm); }
+.labiia-records-empty p { margin: 0 0 4px; line-height: 1.45; }
+.labiia-records-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 4px 8px; border-top: 1px solid var(--border-color); }
+.labiia-records-bar button { font-size: 11px; padding: 2px 8px; }
+
+/* Every row is as tall as the next, so that only the ones in view need drawing. */
+.labiia-record-row { display: flex; align-items: center; gap: 6px; height: 36px; box-sizing: border-box; padding: 0 8px; border-radius: var(--radius-sm); font-size: var(--font-size-sm); cursor: grab; overflow: hidden; }
+.labiia-record-row.record { padding-inline-start: 28px; }
+.labiia-record-row.type { font-weight: 600; }
+.labiia-record-row .color-pip { flex-shrink: 0; }
+.labiia-record-row.selected { background: var(--selection-bg); }
+.labiia-record-row.open { box-shadow: inset 2px 0 0 var(--accent); }
+.labiia-record-row.over { outline: 1px dashed var(--accent-hover); background: var(--accent); }
+.labiia-records-list:focus-visible .labiia-record-row.cursor { outline: 2px solid var(--accent); outline-offset: -2px; }
+.labiia-record-toggle { flex-shrink: 0; width: 12px; font-size: 9px; text-align: center; opacity: 0.6; cursor: pointer; }
+.labiia-record-text { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.3; }
+.labiia-record-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.labiia-record-row.type .labiia-record-name { flex: 1; min-width: 0; }
+.labiia-record-name.none { font-style: italic; }
+.labiia-record-about { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; color: var(--text-muted); }
+.labiia-record-count { flex-shrink: 0; font-size: 10px; font-weight: 400; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.labiia-record-row.selected .labiia-record-about, .labiia-record-row.selected .labiia-record-count { color: inherit; }
+.labiia-records-menu { max-height: 80vh; overflow-y: auto; }
+
+/* Dialogs stay above the form, which stays above the table it is opened from. */
+.modal-overlay.labiia-records-overlay { z-index: 960; }
+.labiia-records-dialog { max-width: 94vw; max-height: 90vh; display: flex; flex-direction: column; overflow: auto; font-size: var(--font-size-sm); line-height: 1.45; }
+.labiia-records-scroll { min-height: 0; overflow-y: auto; }
+.labiia-records-label { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+.labiia-records-line { display: flex; align-items: center; gap: 6px; }
+.labiia-records-pair { display: flex; gap: 8px; }
+.labiia-records-grow { flex: 1; min-width: 0; }
+.labiia-records-note { margin: 0; color: var(--text-muted); font-size: var(--font-size-sm); }
+.labiia-records-warning { margin: 4px 0; color: var(--danger); font-size: var(--font-size-sm); }
+.labiia-records-choices { border: none; padding: 0; margin: 0 0 8px; }
+.labiia-records-choices label { display: flex; align-items: center; gap: 8px; padding: 3px 0; }
+.labiia-records-check { display: flex; align-items: center; gap: 6px; padding: 2px 0; }
+.labiia-records-heading { margin: 8px 0 4px; font-size: var(--font-size-base); }
+.labiia-records-swatches { display: flex; flex-wrap: wrap; gap: 8px; border: none; padding: 0; margin: 0 0 8px; }
+.labiia-records-swatch { width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 2px solid transparent; box-sizing: border-box; }
+.labiia-records-swatch.current { border-color: var(--text-primary); }
+.labiia-records-fields { list-style: none; margin: 0 0 8px; padding: 0; }
+.labiia-records-field { display: flex; flex-direction: column; gap: 4px; padding: 8px; margin-bottom: 6px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); }
+.labiia-records-field.removed { flex-direction: row; align-items: center; color: var(--text-muted); }
+.labiia-records-field .labiia-records-label { margin-bottom: 0; }
+.labiia-records-grip { cursor: grab; color: var(--text-muted); user-select: none; }
+button.labiia-records-icon { flex-shrink: 0; padding: 2px 6px; }
+button.labiia-records-link { align-self: flex-start; flex-shrink: 0; background: none; border: none; padding: 0 2px; color: var(--text-secondary); text-decoration: underline; font-size: var(--font-size-sm); }
+
+.labiia-record-form { position: fixed; z-index: 850; width: 360px; min-width: 280px; max-width: 92vw; min-height: 180px; display: flex; flex-direction: column; overflow: hidden; resize: both;
+  background: var(--bg-secondary); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: var(--radius-md); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 8px 24px rgba(0, 0, 0, 0.18);
+  font-size: var(--font-size-sm); line-height: 1.4; user-select: none; outline: none; }
+.labiia-record-form.over-table { z-index: 950; }
+/* A dialog the table itself opens comes before the form. */
+body:has(> .modal-overlay) .labiia-record-form.over-table { z-index: 850; }
+.labiia-record-form-head { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-bottom: 1px solid var(--border-color); font-weight: 600; cursor: move; touch-action: none; }
+.labiia-record-form-body { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 10px; }
+.labiia-record-form-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; padding: 8px 10px; border-top: 1px solid var(--border-color); }
+.labiia-record-form-ask { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; background: var(--bg-tertiary); border-bottom: 1px solid var(--border-color); }
+.labiia-records-value { display: flex; flex-direction: column; gap: 4px; padding: 8px 0; border-bottom: 1px solid var(--border-color); }
+.labiia-records-value input[type="text"], .labiia-records-value select { min-width: 0; }
+.labiia-records-value textarea { resize: vertical; }
+.labiia-records-fieldname { font-weight: 600; overflow-wrap: anywhere; }
+.labiia-records-answer { margin: 0; padding: 4px 8px; font-style: italic; border: 1px dashed var(--border-color); border-radius: var(--radius-sm); }
+.labiia-records-checks { max-height: 130px; overflow-y: auto; }
+.labiia-records-states { display: flex; flex-wrap: wrap; gap: 4px; }
+button.labiia-records-state { font-size: 10px; padding: 1px 8px; background: var(--bg-primary); color: var(--text-muted); border: 1px solid var(--border-color); border-radius: 10px; }
+button.labiia-records-state[aria-pressed="true"] { background: var(--selection-bg); color: var(--text-primary); border-color: var(--accent); }
+.labiia-records-evidence { list-style: none; margin: 0; padding: 0; }
+.labiia-records-evidence li { padding: 4px 0; }
+.labiia-records-document { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.labiia-records-passage { margin: 2px 0; padding-inline-start: 8px; border-inline-start: 2px solid var(--border-color); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; user-select: text; }
+.labiia-records-picker { display: flex; flex-direction: column; gap: 4px; }
+.labiia-records-options { list-style: none; margin: 0; padding: 0; max-height: 180px; overflow-y: auto; border: 1px solid var(--border-color); border-radius: var(--radius-sm); }
+.labiia-records-options li { padding: 3px 8px; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.labiia-records-options li.cursor, .labiia-records-options li:hover { background: var(--selection-bg); }

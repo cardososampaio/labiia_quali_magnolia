@@ -200,5 +200,175 @@
         "reason"
       ]
     }
+  },
+  {
+    "name": "list_cases",
+    "description": "List the project's cases (people or other units of analysis): each one's reference (K1…), name, role, number of passages and attribute values, 100 at a time.",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "type": "integer",
+          "description": "Where to start (default 0)."
+        }
+      }
+    }
+  },
+  {
+    "name": "list_attributes",
+    "description": "List the attributes that describe documents, respondents and cases: each one's reference (A1…), type, options and instruction. Give a subject (a document, a respondent of it, or a case) to see its current values.",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "document": {
+          "type": "string",
+          "description": "A document reference (D…)."
+        },
+        "respondent": {
+          "type": "string",
+          "description": "Survey only: a respondent id."
+        },
+        "case": {
+          "type": "string",
+          "description": "A case reference (K…)."
+        },
+        "from": {
+          "type": "integer",
+          "description": "Where to start (default 0)."
+        }
+      }
+    }
+  },
+  {
+    "name": "list_records",
+    "description": "List the record types (T1…) and their fields (F1…, with instructions). Give a type to also read its records (R1…), 30 at a time.",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "A record type reference (T…)."
+        },
+        "from": {
+          "type": "integer",
+          "description": "Which record to start at (default 0)."
+        }
+      }
+    }
+  },
+  {
+    "name": "propose_attribute_value",
+    "description": "Propose the value of an attribute for a document, a survey respondent or a case. Follow the attribute's instruction, never guess: say not_stated when the text doesn't say. The user reviews it, seeing any value it would replace.",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "attribute": {
+          "type": "string",
+          "description": "An attribute reference (A…)."
+        },
+        "document": {
+          "type": "string",
+          "description": "A document reference (D…)."
+        },
+        "respondent": {
+          "type": "string",
+          "description": "Survey only: a respondent id of that document."
+        },
+        "case": {
+          "type": "string",
+          "description": "A case reference (K…), instead of a document."
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The value(s), at most 20. Dates as YYYY-MM-DD; numbers with a point; for a list, one of its options."
+        },
+        "not_stated": {
+          "type": "boolean",
+          "description": "The text does not say (instead of values)."
+        },
+        "quote": {
+          "type": "string",
+          "description": "The words it rests on, exactly as in the document."
+        },
+        "quote_document": {
+          "type": "string",
+          "description": "The document the quote is from (D…), when it isn't the subject's own (needed for a case)."
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "attribute",
+        "reason"
+      ]
+    }
+  },
+  {
+    "name": "propose_record",
+    "description": "Propose a new record of a type about a document (or filling in an existing record), field by field, each with the quote it rests on. The user reviews it.",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "A record type reference (T…)."
+        },
+        "document": {
+          "type": "string",
+          "description": "The document the record is about (D…)."
+        },
+        "record": {
+          "type": "string",
+          "description": "An existing record (R…) to fill in, instead of a new one."
+        },
+        "fields": {
+          "type": "array",
+          "description": "At most 50.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "field": {
+                "type": "string",
+                "description": "A field reference (F…)."
+              },
+              "values": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The value(s), at most 20. Dates as YYYY-MM-DD; numbers with a point; for a list, one of its options."
+              },
+              "not_stated": {
+                "type": "boolean",
+                "description": "The text does not say (instead of values)."
+              },
+              "quote": {
+                "type": "string",
+                "description": "The words it rests on, exactly as in the document."
+              },
+              "quote_document": {
+                "type": "string",
+                "description": "The document the quote is from (D…), when it isn't the subject's own (needed for a case)."
+              }
+            },
+            "required": [
+              "field"
+            ]
+          }
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "fields",
+        "reason"
+      ]
+    }
   }
 ]

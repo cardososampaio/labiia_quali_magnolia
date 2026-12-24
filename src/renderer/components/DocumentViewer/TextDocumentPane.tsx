@@ -24,8 +24,11 @@ import { useRememberedScroll } from '../../utils/use-remembered-scroll'
 import { paneScrollKey, type SplitPane } from '../../utils/split-view'
 import { SelectionMenuButton, textSelectionAnchor } from './SelectionMenuButton'
 import { ApplyCodeMenuList } from './ApplyCodeMenuList'
+import { RecordMenuItems } from '../../labiia/records/reader-menu' // labiia_quali
 import { CodedTextView, resolveCpInContainer, type CodingRightClickContext } from './CodedTextView'
 import { publishTextSelection } from '../../labiia/current-text-selection'
+import { EditTextButton, TextEditPane } from '../../labiia/text-edit/TextEditPane' // labiia_quali
+import { useTextEdit } from '../../labiia/text-edit/session' // labiia_quali
 import type { Code, MemoEditInitData, SourceType, TextSource } from '../../models/types'
 import { useTranslation } from 'react-i18next'
 import { digitKey } from '../../utils/keys'
@@ -50,7 +53,18 @@ interface Props {
   onActivate: () => void
 }
 
-export function TextDocumentPane({ source, content, sourceType, pane, active, onActivate }: Props) {
+// labiia_quali: while the text is edited the reader, where codes are applied, gives way to the editor.
+export function TextDocumentPane(props: Props) {
+  const editing = useTextEdit((s) => s.editing?.sourceGuid === props.source.guid)
+  return (
+    <>
+      {props.pane === 'primary' && <EditTextButton source={props.source} sourceType={props.sourceType} />}
+      {editing ? <TextEditPane source={props.source} sourceType={props.sourceType} pane={props.pane} /> : <TextReadPane {...props} />}
+    </>
+  )
+}
+
+function TextReadPane({ source, content, sourceType, pane, active, onActivate }: Props) {
   const { t } = useTranslation()
   // Enforced checkout lock: reading/scrolling/searching documents stays
   // live; the right-click menu's mutations (New Code, apply/remove a
@@ -446,6 +460,7 @@ export function TextDocumentPane({ source, content, sourceType, pane, active, on
         {pendingSelection && <SelectionMenuButton containerRef={containerRef} anchor={textSelectionAnchor} />}
         {isNote ? (
           <CodedTextView
+            recordSource={sourceGuid} // labiia_quali
             text={content}
             sourceType="note"
             selections={source.selections}
@@ -465,6 +480,7 @@ export function TextDocumentPane({ source, content, sourceType, pane, active, on
           />
         ) : content && (
           <CodedTextView
+            recordSource={sourceGuid} // labiia_quali
             text={content}
             sourceType={sourceType}
             selections={source.selections}
@@ -561,6 +577,10 @@ export function TextDocumentPane({ source, content, sourceType, pane, active, on
                 }}
               />
             </>
+          )}
+
+          {contextMenu.context.pendingSelection && ( // labiia_quali
+            <RecordMenuItems selection={{ kind: 'text', sourceGuid, ...contextMenu.context.pendingSelection }} onDone={() => { setContextMenu(null); setMenuHighlight(null) }} />
           )}
 
           {/* Separator if both sections present */}

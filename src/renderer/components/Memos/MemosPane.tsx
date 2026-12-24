@@ -12,6 +12,7 @@ import { showMemoLocation } from '../../utils/show-memo'
 import { useTranslation } from 'react-i18next'
 import { compareText, formatDate, formatNumber } from '../../i18n'
 import { useTreeKeyboard } from '../../utils/use-tree-keyboard'
+import { useCodePaths } from '../../labiia/code-tools/code-memo' // labiia_quali
 
 /** How memo times are shown here: day and time, no year. */
 const MEMO_TIME: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }
@@ -25,8 +26,11 @@ function MemoItem({
   draggable,
   onDragStart,
   indent,
-  level = 2
+  level = 2,
+  about
 }: {
+  /** labiia_quali: what the memo is on, when its section doesn't say. */
+  about?: string
   /** Its level in the pane's tree (use-tree-keyboard). */
   level?: number
   memo: Memo
@@ -89,6 +93,7 @@ function MemoItem({
           {memo.title || t('memos.untitled')}
         </span>
       </div>
+      {about && <div className="user-text" style={{ fontSize: 10, color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{about}</div>}{/* labiia_quali */}
       <div style={{ fontSize: 10, color: 'var(--text-muted)' }}>
         {formatDate(memo.createdDateTime, MEMO_TIME)}
         {memo.content && (
@@ -112,8 +117,10 @@ function MemoSection({
   droppable,
   defaultExpanded,
   isFirst,
-  forceExpanded
+  forceExpanded,
+  aboutOf
 }: {
+  aboutOf?: (memo: Memo) => string // labiia_quali
   title: string
   memos: Memo[]
   selectedGuids: Set<string>
@@ -175,6 +182,7 @@ function MemoSection({
           onRightClick={onRightClick}
           draggable={draggable}
           onDragStart={onDragStartMemo ? (e) => onDragStartMemo(e, memo) : undefined}
+          about={aboutOf?.(memo)}
         />
       ))}
     </div>
@@ -366,16 +374,26 @@ export function MemosPane({ onClose, onPopOut, isPoppedOut }: Props) {
     setSearchQuery('')
   }, [])
   const trimmedSearch = searchQuery.trim()
+  // labiia_quali: code memos are listed under the path of their code.
+  const paths = useCodePaths()
+  const aboutCode = useCallback((m: Memo) => paths.get(m.codeGuid ?? '') ?? t('labiia.codeMemo.gone'), [paths, t])
+  const codeGone = (m: Memo | undefined) => m?.type === 'code' && !paths.has(m.codeGuid ?? '')
   const filterByTitle = useCallback(
     (list: Memo[]) => {
       if (!trimmedSearch) return list
       const q = trimmedSearch.toLowerCase()
-      return list.filter((m) => (m.title || t('memos.untitled')).toLowerCase().includes(q))
+      return list.filter((m) => (m.title || t('memos.untitled')).toLowerCase().includes(q) ||
+        (m.type === 'code' && aboutCode(m).toLowerCase().includes(q))) // labiia_quali
     },
-    [t, trimmedSearch]
+    [t, trimmedSearch, aboutCode]
   )
 
   const projectMemos = useMemo(() => memos.filter((m) => m.type === 'project'), [memos])
+  // labiia_quali
+  const codeMemoList = useMemo(
+    () => memos.filter((m) => m.type === 'code').sort((a, b) => compareText(aboutCode(a), aboutCode(b))),
+    [memos, aboutCode]
+  )
   const documentMemos = useMemo(
     () => memos.filter((m) => {
       if (!viewedDocumentGuid) return false
@@ -480,12 +498,13 @@ export function MemosPane({ onClose, onPopOut, isPoppedOut }: Props) {
   const orderedGuids = useMemo(() => {
     const out: string[] = []
     for (const m of filterByTitle(projectMemos)) out.push(m.guid)
+    for (const m of filterByTitle(codeMemoList)) out.push(m.guid) // labiia_quali
     for (const m of filterByTitle(documentMemos)) out.push(m.guid)
     for (const m of filterByTitle(contentMemos)) out.push(m.guid)
     for (const g of analysisMemoGroups.groups) for (const m of g.memos) out.push(m.guid)
     for (const m of analysisMemoGroups.unattached) out.push(m.guid)
     return out
-  }, [projectMemos, documentMemos, contentMemos, analysisMemoGroups, filterByTitle])
+  }, [projectMemos, codeMemoList, documentMemos, contentMemos, analysisMemoGroups, filterByTitle])
 
   const handleItemClick = useCallback(
     (e: React.MouseEvent, memo: Memo) => {
@@ -571,11 +590,12 @@ export function MemosPane({ onClose, onPopOut, isPoppedOut }: Props) {
     const { guid } = JSON.parse(data)
     const memo = findMemo(guid)
     if (!memo || memo.type === 'project') return
+    if (memo.type === 'code' && paths.has(memo.codeGuid ?? '')) return // labiia_quali
     if (memo.type === 'document' || memo.type === 'content') {
       if (!(await window.api.askConfirm(t('memos.moveToProjectConfirm'), t('common.continue')))) return
     }
     changeMemoType(guid, 'project', { sourceGuids: undefined, sourceGuid: undefined, startPosition: undefined, endPosition: undefined })
-  }, [findMemo, changeMemoType, t])
+  }, [findMemo, changeMemoType, t, paths])
 
   return (
     <div className="panel">
@@ -667,6 +687,8 @@ export function MemosPane({ onClose, onPopOut, isPoppedOut }: Props) {
           const visibleDocument = filterByTitle(documentMemos)
           const visibleContent = filterByTitle(contentMemos)
           const showProject = visibleProject.length > 0
+          const visibleCode = filterByTitle(codeMemoList) // labiia_quali
+          const showCode = visibleCode.length > 0
           const showDocument = visibleDocument.length > 0
           const showContent = visibleContent.length > 0
           // Analysis memos are intentionally hidden from this pane —
@@ -674,8 +696,9 @@ export function MemosPane({ onClose, onPopOut, isPoppedOut }: Props) {
           // Analyses pane (row icon + right-click) and the in-tab
           // memo FAB, so duplicating them here just adds noise.
           const showAnalysis = false
-          const firstShown: 'project' | 'document' | 'content' | 'analysis' | null
+          const firstShown: 'project' | 'code' | 'document' | 'content' | 'analysis' | null
             = showProject ? 'project'
+            : showCode ? 'code'
             : showDocument ? 'document'
             : showContent ? 'content'
             : showAnalysis ? 'analysis'
@@ -707,6 +730,22 @@ export function MemosPane({ onClose, onPopOut, isPoppedOut }: Props) {
                   droppable
                   onDrop={handleDropOnProject}
                   isFirst={firstShown === 'project'}
+                  forceExpanded={!!trimmedSearch}
+                />
+              )}
+              {/* labiia_quali */}
+              {showCode && (
+                <MemoSection
+                  title={t('labiia.codeMemo.group')}
+                  memos={visibleCode}
+                  aboutOf={aboutCode}
+                  selectedGuids={selectedGuids}
+                  onItemClick={handleItemClick}
+                  onRightClick={handleItemRightClick}
+                  onOpen={openMemoEdit}
+                  draggable
+                  onDragStartMemo={handleDragStart}
+                  isFirst={firstShown === 'code'}
                   forceExpanded={!!trimmedSearch}
                 />
               )}
@@ -782,6 +821,20 @@ export function MemosPane({ onClose, onPopOut, isPoppedOut }: Props) {
                 }}
               >
                 {t('memos.edit')}
+              </div>
+            )}
+            {/* labiia_quali: memos of codes that are gone can stay as project memos. */}
+            {[...selectedGuids].every((g) => codeGone(findMemo(g))) && (
+              <div
+                className="context-menu-item"
+                title={lockedBy ? checkoutLockedTitle(lockedBy) : undefined}
+                onClick={() => {
+                  setMemoContextMenu(null)
+                  if (lockedBy) { promptCheckoutLocked(); return }
+                  for (const g of selectedGuids) changeMemoType(g, 'project')
+                }}
+              >
+                {t('labiia.codeMemo.toProject')}
               </div>
             )}
             {selectedGuids.size <= 1 && <div className="context-menu-separator" />}

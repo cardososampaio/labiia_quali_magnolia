@@ -1,0 +1,21 @@
+/* Over the Find dialog, which may have opened it. */
+.modal-overlay.similar-overlay { z-index: 1100; }
+
+.modal.similar-terms { width: 640px; display: flex; flex-direction: column; gap: 8px; overflow: hidden; font-size: var(--font-size-sm); color: var(--text-primary); }
+.similar-terms h2, .similar-terms p { margin: 0; }
+.similar-terms h4 { margin: 6px 0 2px; font-size: 11px; color: var(--text-muted); }
+.similar-terms form { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 8px; }
+.similar-terms form label { display: flex; flex-direction: column; gap: 2px; }
+.similar-terms .similar-words { flex: 1; min-width: 200px; }
+.similar-results { overflow-y: auto; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.similar-results > * { flex-shrink: 0; }
+.similar-sense { border: 1px solid var(--border-color); border-radius: var(--radius-sm); margin: 0; padding: 4px 10px 8px; min-width: 0; }
+.similar-sense legend { padding: 0 4px; font-weight: 600; }
+.similar-terms ul { list-style: none; margin: 0; padding: 0; }
+.similar-terms li { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 1px 0; }
+.similar-terms li label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.similar-terms li button { font-size: 11px; padding: 0 6px; }
+.similar-terms .similar-inline { display: flex; flex-wrap: wrap; gap: 0 14px; }
+.similar-note { font-size: 11px; color: var(--text-muted); }
+.similar-example { flex-basis: 100%; padding-left: 22px; }
+.similar-terms summary { cursor: pointer; font-size: 11px; color: var(--text-muted); margin-top: 4px; }

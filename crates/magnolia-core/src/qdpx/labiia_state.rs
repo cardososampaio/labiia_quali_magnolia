@@ -37,8 +37,15 @@ const PARTS: [(&str, &[&str]); 7] = [
 
 /// The fields whose loss would be lost work. The history and the choice of
 /// text unit of a spreadsheet are not: on their own they don't stop an older
-/// version from editing the project.
+/// version from editing the project. Nor are an attribute's settings (one
+/// value or many, a checkbox, which one says what was read), which come with
+/// every spreadsheet imported and take a click to set again: only what
+/// people wrote about it is (see [`ATTRIBUTE_WORK`]).
 const GUARDED: [&str; 6] = ["cases", "attributeMeta", "recordTypes", "records", "links", "redaction"];
+
+/// What an attribute's entry may hold that can't be worked out again: its
+/// description, and who was marked "not informed" or "not applicable".
+const ATTRIBUTE_WORK: [&str; 2] = ["description", "absent"];
 
 /// Whether a value holds anything: an object or list counts by its contents.
 fn holds(v: &Value) -> bool {
@@ -62,11 +69,20 @@ fn has(state: &Value, field: &str) -> bool {
     }
 }
 
+fn has_work(state: &Value, field: &str) -> bool {
+    if field != "attributeMeta" {
+        return has(state, field);
+    }
+    state.get(field).and_then(Value::as_object).is_some_and(|all| {
+        all.values().any(|meta| ATTRIBUTE_WORK.iter().any(|f| meta.get(*f).is_some_and(holds)))
+    })
+}
+
 /// Whether an older version saving over this project would lose work.
 pub fn guarded(project: &Value) -> bool {
     project
         .get(FIELD)
-        .is_some_and(|state| GUARDED.iter().any(|f| has(state, f)))
+        .is_some_and(|state| GUARDED.iter().any(|f| has_work(state, f)))
 }
 
 /// Writes the parts of the state that hold something.

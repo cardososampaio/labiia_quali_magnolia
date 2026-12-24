@@ -135,7 +135,7 @@ export function CodeCoOccurrences({ data: propData, savedConfig, inTab }: Props)
 
   // Survey-cell scope carried into a generated drill-down query so it
   // re-runs against the same subset the table reflects.
-  const surveyScope = useCallback((): CellScope | undefined => cellScopeOf(docFilter), [docFilter])
+  const surveyScope = useCallback((): CellScope | undefined => cellScopeOf(docFilter, undefined, data), [docFilter, data]) // labiia_quali
 
   const codeMap = useMemo(() => {
     const m = new Map<string, { name: string; color?: string; parentGuid?: string }>()

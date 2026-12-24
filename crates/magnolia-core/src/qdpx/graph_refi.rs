@@ -63,6 +63,12 @@ fn direction_for(c: &Value) -> (String, String, &'static str) {
 }
 
 pub fn map_to_graph(analysis: &Value) -> GraphBundle {
+    map_to_graph_with(analysis, &HashSet::new())
+}
+
+/// `relations` are the project's own `<Link>`s (labiia_quali): an arrow that
+/// draws one (`linkGuid`) points at it instead of adding a link of its own.
+fn map_to_graph_with(analysis: &Value, relations: &HashSet<String>) -> GraphBundle {
     let config = analysis.get("config").cloned().unwrap_or(json!({}));
     let mut notes = Vec::new();
     let mut represented: HashMap<String, String> = HashMap::new();
@@ -129,7 +135,10 @@ pub fn map_to_graph(analysis: &Value) -> GraphBundle {
         edge.insert("targetVertex".into(), target.clone().into());
         edge.insert("direction".into(), direction.into());
         edge.insert("lineStyle".into(), "solid".into());
-        if let (Some(og), Some(tg)) = (represented.get(&source), represented.get(&target)) {
+        let relation = get_str(c, "linkGuid").map(|g| crate::util::normalize_guid(Some(g))).filter(|g| relations.contains(g));
+        if let Some(relation) = relation {
+            edge.insert("representedGuid".into(), relation.into());
+        } else if let (Some(og), Some(tg)) = (represented.get(&source), represented.get(&target)) {
             let link_guid = flip_first_nibble(&cid, true);
             let mut l = Obj::new();
             l.insert("guid".into(), link_guid.clone().into());
@@ -159,6 +168,10 @@ pub fn map_to_graph(analysis: &Value) -> GraphBundle {
 }
 
 pub fn collect_graphs(saved_analyses: &[Value]) -> GraphBundle {
+    collect_graphs_with(saved_analyses, &HashSet::new())
+}
+
+pub(crate) fn collect_graphs_with(saved_analyses: &[Value], relations: &HashSet<String>) -> GraphBundle {
     let mut out = GraphBundle {
         graphs: vec![],
         links: vec![],
@@ -168,7 +181,7 @@ pub fn collect_graphs(saved_analyses: &[Value]) -> GraphBundle {
         if get_str(a, "toolType") != Some("relationship-map") {
             continue;
         }
-        let b = map_to_graph(a);
+        let b = map_to_graph_with(a, relations);
         out.graphs.extend(b.graphs);
         out.links.extend(b.links);
         out.notes.extend(b.notes);

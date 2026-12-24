@@ -25,3 +25,23 @@
 .labiia-ai-estimate { margin: 8px 0; padding-left: 18px; }
 .modal-overlay.labiia-ai-stacked { z-index: 1100; }
 .modal.labiia-ai-run-warning, .modal.labiia-ai-first-send { width: min(480px, 92vw); }
+.modal.labiia-ai-preview { width: min(880px, 95vw); height: 90vh; display: flex; flex-direction: column; overflow: hidden; }
+.modal.labiia-ai-preview:focus { outline: none; }
+.labiia-ai-preview-body { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 4px; }
+.labiia-ai-preview-body > * { flex-shrink: 0; margin: 0; }
+.labiia-ai-preview-size input { width: 120px; }
+.labiia-ai-preview-bar { flex-wrap: wrap; align-items: center; }
+.labiia-ai-preview-bar input[type='search'] { flex: 1; min-width: 160px; }
+.labiia-ai-preview-text {
+  margin: 4px 0;
+  max-height: 340px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  user-select: text;
+}
+.labiia-ai-preview-text mark.current { outline: 2px solid var(--accent, #1a73e8); }

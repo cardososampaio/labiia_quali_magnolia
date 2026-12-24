@@ -103,7 +103,8 @@
     try {
       // The project opens, and settles, before the spec starts.
       const project = (await t.module('stores/project-store')).useProjectStore
-      if (!(await t.until(() => project.getState().filePath, 30000))) throw new Error('the project never opened')
+      // A timing spec with a very large project may ask for longer.
+      if (!(await t.until(() => project.getState().filePath, window.__e2eOpenMs ?? 30000))) throw new Error('the project never opened')
       await sleep(2000)
       // eslint-disable-next-line no-undef
       await spec(t)

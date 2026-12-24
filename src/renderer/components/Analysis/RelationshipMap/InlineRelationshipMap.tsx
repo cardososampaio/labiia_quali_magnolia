@@ -39,11 +39,17 @@ import { makeMapTabId } from '../../../utils/tab-ids'
 import { flushMapToProject } from '../../../utils/flush-map-to-project'
 import { useRegisterToolSave } from '../../../hooks/use-register-tool-save'
 import { buildExportSvg } from './svg-export'
+import { askMask, withDecision } from '../../../labiia/redaction/ask' // labiia_quali
+import { maskMapElements } from '../../../labiia/redaction/report' // labiia_quali
 import { buildExportSvgFromDom } from './dom-svg-export'
 import { EditableTitleSuffix } from '../../EditableTitleSuffix'
 import { useTranslation } from 'react-i18next'
 import type { RelationshipMapConfig } from './types'
 import { reportExportFailure } from '../../../utils/report-export-failure'
+// labiia_quali: relations of the project and records on the map.
+import { bringLinks, relabelConnection } from '../../../labiia/links/map-links'
+import type { Link } from '../../../labiia/state/model'
+import { openRecord } from '../../../labiia/records/records-store'
 
 function ToolbarBtn({ active, disabled, onClick, title, children }: {
   active?: boolean; disabled?: boolean; onClick: () => void; title?: string; children: React.ReactNode
@@ -214,8 +220,21 @@ export function InlineRelationshipMap({ mapGuid }: Props) {
   }, [setConnections])
 
   const handleUpdateConnectionLabel = useCallback((connId: string, label: string) => {
-    setConnections((prev) => prev.map((c) => (c.id === connId ? { ...c, label } : c)))
+    setConnections((prev) => prev.map((c) => (c.id === connId ? relabelConnection(c, label) : c))) // labiia_quali
   }, [setConnections])
+
+  // labiia_quali
+  const handleReplaceConnection = useCallback((next: MapConnection) => {
+    setConnections((prev) => prev.map((c) => (c.id === next.id ? next : c)))
+  }, [setConnections])
+
+  const handleBringLinks = useCallback((links: Link[], at: { x: number; y: number }) => {
+    const current = useRelationshipMapStore.getState().maps[mapGuid]
+    if (!current) return
+    const next = bringLinks(current, links, at)
+    setElementsStore(mapGuid, next.elements)
+    setConnectionsStore(mapGuid, next.connections)
+  }, [mapGuid, setElementsStore, setConnectionsStore])
 
   const handleCreateFreeText = useCallback((x: number, y: number) => {
     const ft: FreeTextElement = {
@@ -328,6 +347,9 @@ export function InlineRelationshipMap({ mapGuid }: Props) {
   const handleElementDoubleClick = useCallback((el: MapElement) => {
     if (!el.entityGuid) return
     switch (el.kind) {
+      case 'record': // labiia_quali
+        openRecord(el.entityGuid)
+        break
       case 'document':
         useDocumentStore.getState().viewDocument(el.entityGuid)
         break
@@ -641,10 +663,16 @@ export function InlineRelationshipMap({ mapGuid }: Props) {
             onClick={() => {
               const current = useRelationshipMapStore.getState().maps[mapGuid]
               if (!current) return
-              const svg = panWrapperRef.current
-                ? buildExportSvgFromDom(panWrapperRef.current, current.elements, current.freeTexts)
-                : buildExportSvg(current.elements, current.connections, current.freeTexts)
-              window.api.exportSvg(svg, `${current.name?.trim() || t('map.fileName')}.svg`).catch(reportExportFailure)
+              void askMask(false).then((mask) => { // labiia_quali: masked boxes are drawn anew, not copied from the screen
+                if (mask === undefined) return
+                const svg = mask
+                  ? buildExportSvg(maskMapElements(mask, current.elements), current.connections, current.freeTexts, mask.free)
+                  : panWrapperRef.current
+                    ? buildExportSvgFromDom(panWrapperRef.current, current.elements, current.freeTexts)
+                    : buildExportSvg(current.elements, current.connections, current.freeTexts)
+                const name = current.name?.trim() || t('map.fileName')
+                void withDecision(mask, () => window.api.exportSvg(svg, `${mask ? mask.fileName(name) : name}.svg`)).catch(reportExportFailure)
+              })
             }}
             title={t('map.exportSvg')}
           >
@@ -796,6 +824,8 @@ export function InlineRelationshipMap({ mapGuid }: Props) {
           onCreateConnection={handleCreateConnection}
           onToggleArrow={handleToggleArrow}
           onUpdateConnectionLabel={handleUpdateConnectionLabel}
+          onReplaceConnection={handleReplaceConnection}
+          onBringLinks={handleBringLinks}
           onDropElement={handleDropElement}
           onCreateFreeText={handleCreateFreeText}
           onUpdateFreeText={handleUpdateFreeText}

@@ -77,6 +77,11 @@
               <td>Interviews done within 50 km of Recife.</td>
             </tr>
             <tr>
+              <td><strong>Case</strong></td>
+              <td>Only what certain people say: chosen cases, participants, moderators, or people with a characteristic. It appears when the project has <a href="casos.html#filtro-caso">cases</a>.</td>
+              <td>What people with Gender = F say.</td>
+            </tr>
+            <tr>
               <td><strong>All docs</strong></td>
               <td>The whole project.</td>
               <td>To search the entire corpus.</td>
@@ -139,7 +144,7 @@
             </tr>
             <tr>
               <td><strong>Text</strong></td>
-              <td>Looks for a word or phrase in the text of the documents. There are two options: <strong>Case sensitive</strong> (without it, the search ignores upper and lower case) and <strong>Whole word</strong> (the word must stand alone, not be part of another). With <strong>Find sentences containing</strong>, each result is the whole sentence in which the word appears, once per sentence.</td>
+              <td>Looks for a word or phrase in the text of the documents. Under <strong>How to search</strong> you choose the kind of search (see <a href="#busca">Text search</a>). There are also two options: <strong>Case sensitive</strong> (without it, the search ignores upper and lower case) and <strong>Whole word</strong> (the word must stand alone, not be part of another). With <strong>Find sentences containing</strong>, each result is the whole sentence in which the word appears, once per sentence.</td>
             </tr>
             <tr>
               <td><strong>Logical operator</strong></td>
@@ -231,6 +236,73 @@
         <p>If the search has only <em>Text</em> inputs, the only combination allowed is <strong>OR</strong>. With <strong>AND</strong> or <strong>XOR</strong>, the program shows a message explaining the limit.</p>
       </div>
 
+      <h3 id="busca">Text search</h3>
+
+      <p>You can search for text in two ways: with the <strong>Text</strong> input of a query, in the chosen documents, or with <strong>Find</strong> (<kbd>Ctrl</kbd> + <kbd>F</kbd>), in the open document only. Both have the same options. In the Query Builder they sit below the canvas, in one box for each text input.</p>
+
+      <div class="tabela">
+        <table>
+          <caption>The How to search options</caption>
+          <thead>
+            <tr>
+              <th scope="col">How to search</th>
+              <th scope="col">What it finds</th>
+              <th scope="col">Example</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Exact text</strong></td>
+              <td>What you typed, as you typed it. Without <strong>Whole word</strong>, it also finds the text inside another word.</td>
+              <td><em>school</em> also finds <em>schooling</em>.</td>
+            </tr>
+            <tr>
+              <td><strong>With wildcards</strong></td>
+              <td><code>*</code> stands for any number of letters and <code>?</code> for one letter. The pattern has to match the whole word. Several words search for consecutive words.</td>
+              <td><em>school*</em> finds <em>school</em>, <em>schools</em>, and <em>schooling</em>.</td>
+            </tr>
+            <tr>
+              <td><strong>All inflections</strong></td>
+              <td>The forms of a word: verb tenses and persons, plurals, feminine forms.</td>
+              <td><em>go</em> finds <em>goes</em>, <em>going</em>, <em>went</em>, and <em>gone</em>.</td>
+            </tr>
+            <tr>
+              <td><strong>Regular expression</strong></td>
+              <td>A pattern written in regular expression notation.</td>
+              <td><code>\d{4}</code> finds four digits in a row, such as a year.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ul>
+        <li><strong>Ignore accents</strong> works with any kind of search: <em>cafe</em> finds <em>café</em>. Be careful: it also brings together different words, such as the Spanish <em>año</em> and <em>ano</em>.</li>
+        <li><strong>All inflections:</strong> type a single word and choose the <strong>Language of the word</strong> (Portuguese, Spanish, or English). The program shows the <strong>Forms searched for</strong>. Remove the ones you don’t want with <strong>×</strong>, or click <strong>Bring all forms back</strong>. A word that is not in the dictionary finds only itself. A saved query keeps the list of forms.</li>
+        <li><strong>Regular expression:</strong> the search runs paragraph by paragraph (<code>^</code> and <code>$</code> are its start and end), and <code>\w</code> includes accented letters. <code>\b</code> only works at the start or end of the expression. Conditions on what comes before or after, and references to an earlier group, are not accepted. If the expression has an error, the program says what it is and does not search.</li>
+      </ul>
+
+      <h4 id="termos-parecidos">Similar terms</h4>
+      <p>People talking about money don’t always say “money”. The <strong>Similar terms…</strong> button, beside the search options (in Query and in Find), suggests other words to search for, from a synonym dictionary in Portuguese, Spanish or English that comes with the program. Nothing is downloaded or sent.</p>
+      <ol class="passos">
+        <li>
+          <strong>Type the words</strong>
+          <p>Separate them with commas, check the language and click <strong>Find terms</strong>. Your own words come ticked.</p>
+        </li>
+        <li>
+          <strong>Choose, sense by sense</strong>
+          <p>Suggestions are grouped by sense, under <strong>Synonyms</strong>, <strong>Narrower</strong>, <strong>Broader</strong>, <strong>Derived and related</strong> and <strong>Opposite meaning</strong>, with the number of occurrences and documents for each. <strong>Show example</strong> shows the word in the text.</p>
+        </li>
+        <li>
+          <strong>Search</strong>
+          <p>Click <strong>Search for these</strong>. The search looks for all inflections of the ticked terms.</p>
+        </li>
+      </ol>
+      <figure class="tela">
+        <img src="imagens/termos-parecidos.png" alt="Similar terms window, with suggestions grouped by sense and the number of occurrences of each word." loading="lazy">
+        <figcaption>Nothing is searched for unless you tick it.</figcaption>
+      </figure>
+      <p>The dictionary doesn’t understand context and may lack the words your participants use, such as slang and job terms. Treat the suggestions as a starting point and read the passages.</p>
+
       <h3>Results in the Query panel</h3>
 
       <p>Results are grouped by document. Each item shows its codes (with their colors), the passage with the search term highlighted, and the context before and after. For audio and video, you see the time range. For areas of a PDF or image, you see a thumbnail of the area. For surveys, you see the question and the respondent.</p>
@@ -248,19 +320,55 @@
         <li><span class="botao-ui f-consultas">Save Query</span> keeps the search in the project.</li>
         <li><span class="botao-ui f-consultas">Select Documents</span> selects, in the Documents panel, the documents that have results. You can then drag a characteristic onto all of them at once.</li>
         <li><span class="botao-ui f-consultas">Code All</span> applies a code to every passage found. You can create a new code or choose an existing one.</li>
+        <li><span class="botao-ui f-consultas">List</span> and <span class="botao-ui f-consultas">Table</span> change how you see the results, and <span class="botao-ui f-consultas">Export</span> saves the table as Excel, Word, or CSV (see <a href="#tabela">Results as a table</a>).</li>
         <li><span class="botao-ui f-consultas">Export PDF</span> creates a PDF with the results grouped by document.</li>
         <li><span class="botao-ui f-consultas">Show Map</span> shows on a map where the documents in the results come from. It works for documents that have a location and needs an internet connection.</li>
       </ul>
 
       <div class="atencao">
         <strong>Code All changes the project</strong>
-        <p>This button applies the code to every passage found, all at once. Check the results before using it.</p>
+        <p>This button applies the code to every passage found, all at once. Check the results before using it. If you need to go back, one <kbd>Ctrl</kbd> + <kbd>Z</kbd> undoes it all.</p>
       </div>
 
       <div class="dica">
         <strong>As the search changes</strong>
         <p>Because the panel updates while you build the search, you can adjust an operator and see the effect right away. To try out a hypothesis, adjust, check, and only then save.</p>
       </div>
+
+      <h3 id="tabela">Results as a table</h3>
+
+      <p>Click <span class="botao-ui f-consultas">Table</span> at the top of the Query panel (or of the separate results window). Each result is a row. The table holds the document, folder, line, page or time, respondent and question, the passage, the codes, the memo, and one column for each attribute of the document or respondent. Only columns with some value appear. When there are <a href="casos.html">cases</a>, the table adds a <strong>Cases</strong> column and the characteristics of whoever spoke. The <strong>Role</strong> column starts visible when the results include a moderator’s speech.</p>
+
+      <ul>
+        <li><strong>Open the passage:</strong> double-click the row, or choose a cell and press <kbd>Enter</kbd>.</li>
+        <li><strong>Columns:</strong> under <strong>Columns</strong>, tick the ones you want to see. Some start hidden, among them <em>Context before</em>, <em>Context after</em>, <em>Code paths</em>, <em>Coded by</em>, and <em>Coded on</em>. To change the order, drag a heading or use the arrows in the list. To change a width, drag the edge of the column. <strong>Restore default columns</strong> takes you back.</li>
+        <li><strong>Sort:</strong> click a heading; a second click reverses the order and a third removes it. With <kbd>Shift</kbd> + click you sort by up to three columns.</li>
+        <li><strong>Filter:</strong> click <strong>Filters</strong> and type in the box under each column. The count shows how many rows are left. Clicking <strong>Filters</strong> again clears them all.</li>
+        <li><strong>Copy:</strong> select rows or cells, press <kbd>Ctrl</kbd> + <kbd>C</kbd>, and paste into a spreadsheet.</li>
+      </ul>
+
+      <p>The choice between list and table, the columns, and the widths are kept on this computer. Sorting and filters apply only to the results on screen.</p>
+
+      <h4>Concordance (KWIC)</h4>
+      <p>When the results come from a text search, the <strong>Concordance</strong> button appears. It shows the term in the middle, with the text to the <strong>Left</strong> and to the <strong>Right</strong>. In the list next to it, you can sort by the 1st, 2nd, or 3rd word on either side, to see what tends to come before or after the term. <strong>Order of the documents</strong> goes back to the starting order.</p>
+
+      <h4>Exporting the table</h4>
+      <p>Click <span class="botao-ui f-consultas">Export</span> and choose <strong>Excel (.xlsx)</strong>, <strong>Word (.docx)</strong>, or <strong>CSV (.csv)</strong>. The file holds the visible columns, with the rows filtered and in the order on screen. In the list view, it holds all the results. For CSV, the same menu lets you choose the separator: semicolon or comma.</p>
+
+      <div class="cuidado">
+        <strong>For Excel, prefer .xlsx</strong>
+        <p>CSV carries the text exactly as it is: a cell that starts with <code>=</code> or <code>-</code> may be read as a formula. Numbers come out with a decimal point, and dates as year-month-day. CSV works well for R, Python, and other programs. In .xlsx, text is always text. If something does not fit the format (a cell that is too long, for example), the program warns you.</p>
+      </div>
+
+      <figure class="tela">
+        <img src="imagens/resultados-em-tabela.png" alt="Results as a table: each row is a passage, with its document, codes, and attributes. The Export menu offers Excel, Word, and CSV." loading="lazy">
+        <figcaption>The results of a query as a table, with the <strong>Export</strong> menu open.</figcaption>
+      </figure>
+
+      <figure class="tela">
+        <img src="imagens/concordancia.png" alt="Concordance: the search term is in the center, with the words before it on the left and the words after it on the right." loading="lazy">
+        <figcaption><strong>Concordance</strong> sorted by the first word to the right of the search term.</figcaption>
+      </figure>
 
       <h3>Saved queries</h3>
 
@@ -343,6 +451,8 @@
         <li><strong>Folder</strong>: becomes one column per document, with a subtotal.</li>
       </ul>
 
+      <p>When the project has cases, several analyses also have a <strong>Cases</strong> button next to the box, which compares what people said: one column per case, or per characteristic of the cases. In those columns, percentages are of what the case says. See <a href="casos.html#agrupar">Grouping by cases</a>.</p>
+
       <p>Use this to compare groups. Suppose you have an attribute <em>Gender</em> with the values <em>Female</em> and <em>Male</em>, applied to your interviewees. If you drag it to Grouped by in an analysis of codes, you see whether the code <em>Overload</em> appears more in one group’s interviews than in the other’s. Without the grouping, you would have only the total and nothing to compare it with.</p>
 
       <div class="cuidado">
@@ -395,14 +505,15 @@
       <ul>
         <li><strong>Question it answers:</strong> how much of the material is about each theme?</li>
         <li><strong>How to read it:</strong> the percentage depends on the type of document. For text, it is the share of characters covered (overlapping passages count once). For audio and video, it is the share of the duration covered. For PDFs, it is the share of the text covered or, for boxes, the share of the page area; with both, it is the average. For images, it is the share of the area. For surveys, it is the share of characters in the open-ended answers. The link <em>How are these percentages calculated?</em>, in the analysis itself, shows these rules.</li>
+        <li><strong>Any code</strong>, the last row of the table, shows how much of each document has at least one code, counting all the codes in the project. Overlapping passages count once. That is why it is not the sum of the rows above.</li>
         <li>The table comes first. The <strong>Chart</strong> is right below it.</li>
       </ul>
 
       <h4 id="agrupamento">Coding clusters</h4>
-      <p>Brings together the documents or codes that were coded in similar ways and shows how close they are as a tree (dendrogram) or a heatmap.</p>
+      <p>Brings together the documents, <a href="casos.html">cases</a>, or codes that were coded in similar ways and shows how close they are as a tree (dendrogram) or a heatmap.</p>
       <ul>
         <li><strong>Question it answers:</strong> which interviews cover the same themes? Which codes tend to appear in the same places?</li>
-        <li><strong>How to do it:</strong> choose the codes with <span class="botao-ui f-analises">Select codes</span> and, under <strong>Group by similarity between</strong>, choose documents or codes. Between codes, the <strong>Comparison unit</strong> can be the document, the paragraph or transcript line, the sentence, or the overlapping selection. To compare the people who answered a survey, check <strong>Treat survey respondents as separate units</strong>.</li>
+        <li><strong>How to do it:</strong> choose the codes with <span class="botao-ui f-analises">Select codes</span> and, under <strong>Group by similarity between</strong>, choose <strong>Documents</strong>, <strong>Cases</strong> (when the project has cases), or <strong>Codes</strong>. Between codes, the <strong>Comparison unit</strong> can be the document, the case, the paragraph or transcript line, the sentence, or the overlapping selection. To compare the people who answered a survey, check <strong>Treat survey respondents as separate units</strong>.</li>
         <li><strong>How to read it:</strong> in the tree, the number before a name is its group, and the farther left a join is, the more different the two sides are. Click a join, two names, or a cell of the heatmap to see the shared references and open them in their source.</li>
         <li>The <strong>Number of groups</strong> is your decision: try different cuts and keep the one that makes sense when you read the passages. Clustering suggests similarities in the coding; it does not prove that types exist.</li>
         <li>Items with no references to the chosen codes are left out and listed as <strong>excluded</strong>. The limit is 120 items.</li>
@@ -411,6 +522,22 @@
         <img src="imagens/agrupamento-por-codificacao.png" alt="Coding clusters of the interviews: the dendrogram brings together the ones given similar codes." loading="lazy">
         <figcaption>Coding clusters of the interviews: the dendrogram brings together the ones given similar codes.</figcaption>
       </figure>
+
+      <h4 id="codigos-novos">New codes per document</h4>
+      <p>Shows how many codes appear for the first time in each document, in the order the documents were coded.</p>
+      <ul>
+        <li><strong>Question it answers:</strong> at what point of the coding did the codes appear?</li>
+        <li><strong>How to do it:</strong> choose the documents, if you want to narrow them. The figure and the table come together, and clicking a document in the figure shows it in the table. The table has <strong>Order</strong>, <strong>Document</strong>, <strong>First coded on</strong>, <strong>New codes in the document</strong>, <strong>Total so far</strong> and the names of the new codes.</li>
+        <li><strong>How it is counted:</strong> a code is new in the first document it was applied to. Subcodes count separately, and a code that only groups others doesn’t count. Documents with no coding are left out, with a notice. Codings with no date (from other programs) go to the end, marked <em>no date</em>.</li>
+      </ul>
+      <figure class="tela">
+        <img src="imagens/codigos-novos.png" alt="New codes per document: a chart with each interview’s new codes and the running total, and the table below." loading="lazy">
+        <figcaption>Each document, in the order it was coded.</figcaption>
+      </figure>
+      <div class="cuidado">
+        <strong>This does not prove saturation</strong>
+        <p>The chart shows the order of the work. A curve that flattens may come from the order of the interviews, from a codebook already closed or from who did the coding. Saturation is a judgement about the material and the question, and has to be argued. You can export the figure as SVG and the table, and save the analysis.</p>
+      </div>
 
       <h3>Results and words group</h3>
 
@@ -448,7 +575,7 @@
         <li><strong>How to read it:</strong> click a phrase or a word to open a query for it and check the text. A strong association means that the words tend to appear together. It does not explain why.</li>
       </ul>
 
-      <h4>Relationships (relationship map)</h4>
+      <h4 id="mapa-de-relacoes">Relationships (relationship map)</h4>
       <p>A map you draw by hand, linking items from the project with lines. It opens in a tab called <strong>Relationship Map</strong>, in the document viewer, and can be moved to a window of its own.</p>
       <ul>
         <li><strong>Question it answers:</strong> how do the parts of the study connect, as you see it?</li>
@@ -456,6 +583,7 @@
         <li>The map’s text toolbar is for captions and titles, with bold, italics, color, and size.</li>
         <li>The side panel lists the items in the project, can be hidden, and has a field <em>Filter…</em>. Use <span class="botao-ui f-analises">Re-centre</span> to find the content if it goes off the screen.</li>
         <li>Save with <span class="botao-ui f-analises">Save Analysis</span>. For a figure, use <span class="botao-ui f-analises">Export SVG</span>.</li>
+        <li>Cases and <a href="fichas.html">records</a> can also be dragged from their panels. For links that hold for the whole project, not only on the map, see <a href="codificacao.html#relacoes">Relations between codes</a>.</li>
       </ul>
 
       <h3 id="concordancia">Team group: Inter-coder Agreement</h3>
@@ -479,6 +607,8 @@
         </li>
       </ol>
       <p>The analysis can be saved, exported as CSV, or added to a report. If a colleague’s file is moved, the program tells you, and the <strong>Locate…</strong> button finds the file again.</p>
+
+      <p>The result also has the <strong>Attributes</strong> tab and the <strong>Resolve differences</strong> button, and an AI analysis can join as one more coder. See <a href="equipe.html#resolver">Team and process</a>.</p>
 
       <h3 id="resultados-mudaram">Results that changed in version 0.3.0</h3>
       <div class="atencao">
@@ -512,7 +642,7 @@
         </li>
         <li>
           <strong>Drag in the material</strong>
-          <p>Drag documents, saved queries, saved analyses, quotes, memos, and survey items (questions, respondents, and cells) onto the canvas.</p>
+          <p>Drag documents, saved queries, saved analyses, quotes, memos, and survey items (questions, respondents, and cells) onto the canvas. For a <a href="fichas.html#relatorio">records table</a>, choose <span class="botao-ui f-analises">Add records table…</span> or drag a type from the Records panel.</p>
         </li>
         <li>
           <strong>Set the options for each analysis</strong>
@@ -560,9 +690,12 @@
       </figure>
       <p>Approved codings carry your name and a mark showing that they came from AI. Responsibility for the analysis remains with the researcher: read each passage before approving.</p>
       <p>What the AI app reads from the project goes on to the AI service that app uses, under that service’s terms. The keys and sign-ins stored in labiia_quali for the AI analyses do not pass through the app and are not needed for this connection.</p>
+      <p>Besides documents and codes, the connected app can read the <a href="casos.html">cases</a>, the attributes and the <a href="fichas.html">records</a>, and propose attribute values and new records. As with codings, these are proposals: nothing changes until you approve. What is marked as sensitive reaches it as <code>█</code>, and the terms on your list are hidden in the names of documents, respondents, codes and attributes too. See <a href="protecao.html#o-que-vai-a-ia">Data protection</a>.</p>
+
       <p><strong>To disconnect an app</strong>, click <span class="botao-ui">Remove</span> next to it. To block all of them at once, uncheck the general permission in the same box. When everything is ready, the boxes collapse into one line; <span class="botao-ui">Manage</span> opens them again.</p>
       <p><strong>If the app cannot reach labiia_quali</strong>, open <strong>Connection details</strong> in the box for the apps. The list shows each step: the local service, the address the connector reads, and the program’s answer. If an app points to a labiia_quali that no longer exists (an installation you removed, for example), click <span class="botao-ui">Repair</span> next to it and reopen the app. The last step is confirmed only when the app makes a real request. ChatGPT on the web cannot use this connection, which works only with apps installed on the same computer.</p>
       <p>labiia_quali’s own AI analyses (Thematic analysis and Content analysis) also send their proposals to this viewer. See <a href="analises-ia.html">AI analyses</a>.</p>
+      <p>AI analyses read the whole document: there is no filter by <a href="casos.html">case</a> yet.</p>
 
       <h2>Memos and quotes in the analyses</h2>
 
@@ -574,6 +707,8 @@
       </ul>
 
       <h2>Exporting</h2>
+
+      <p>When codes or terms are marked as sensitive, the program asks before exporting whether to mask them. See <a href="protecao.html#o-que-sai">What goes out masked</a>.</p>
 
       <p>Each analysis exports in its own format. The table below shows what each format contains.</p>
 
@@ -588,6 +723,11 @@
             </tr>
           </thead>
           <tbody>
+            <tr>
+              <td><strong>Excel, Word, and CSV</strong></td>
+              <td>Query results (<span class="botao-ui f-consultas">Export</span>) and Attribute grid</td>
+              <td>The table of passages or of attributes, with the visible columns. See <a href="#tabela">Results as a table</a> and <a href="fontes.html#grade-de-atributos">Attribute grid</a>.</td>
+            </tr>
             <tr>
               <td><strong>CSV</strong></td>
               <td>Codes in Documents; Results in Documents; Code Co-Occurrences; Code Frequencies (values in %); Framework Matrix; the tables in Word Frequencies and Word Combinations</td>
@@ -626,7 +766,7 @@
 
       <div class="atencao">
         <strong>No Word, Excel, or PNG from the analyses</strong>
-        <p>The analyses do not export to Word (.docx), Excel (.xlsx), or PNG images. To use a table in Word, export the CSV and open it in Excel, or create a PDF of the report. The lexical analyses do export PNG: see <a href="analises-lexicas.html">Lexical analyses</a>.</p>
+        <p>The analyses do not export to Word (.docx), Excel (.xlsx), or PNG images. The exception is the <a href="#tabela">results table of a query</a>. To use a table in Word, export the CSV and open it in Excel, or create a PDF of the report. The lexical analyses do export PNG: see <a href="analises-lexicas.html">Lexical analyses</a>.</p>
       </div>
 
       <h3>Saving is not the same as exporting</h3>

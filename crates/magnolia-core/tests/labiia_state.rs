@@ -95,3 +95,17 @@ fn older_versions_are_kept_from_saving_over_researchers_work_and_from_nothing_el
         assert_eq!(read_qdpx(&path, None).unwrap()["labiiaState"][part], full()[part]);
     }
 }
+
+/// Importing a spreadsheet or marking a document as read only sets how an
+/// attribute works; that alone must not close the project to older versions.
+#[test]
+fn how_an_attribute_works_does_not_close_the_project_but_what_was_said_of_it_does() {
+    let format = |meta: Value| {
+        let (_d, path) = save(json!({ "attributeMeta": { "C1": meta } }));
+        entry(&path, "magnolia-format.json").unwrap()["format"].as_u64().unwrap()
+    };
+    assert_eq!(format(json!({ "cardinality": "one", "role": "reading", "appliesTo": ["document"], "display": "boolean" })), u64::from(FORMAT));
+    assert_eq!(format(json!({ "cardinality": "one", "description": "", "absent": {} })), u64::from(FORMAT));
+    assert!(format(json!({ "cardinality": "one", "absent": { "document:D1": "missing" } })) > u64::from(FORMAT));
+    assert!(format(json!({ "cardinality": "one", "description": "idade em anos" })) > u64::from(FORMAT));
+}

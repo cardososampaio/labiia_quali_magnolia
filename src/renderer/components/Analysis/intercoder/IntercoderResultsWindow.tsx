@@ -62,6 +62,7 @@ export function IntercoderResultsWindow() {
           onThreshold={(t) => send('threshold', t)}
           onToggleExpanded={(k) => send('toggle-expanded', k)}
           onDrill={(d) => send('drill', d)}
+          onReconcile={() => send('reconcile')} // labiia_quali
         />
       </div>
     </div>

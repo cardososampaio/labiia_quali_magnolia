@@ -1,6 +1,7 @@
 import { Trans, useTranslation } from 'react-i18next'
 import { useMemo, useState } from 'react'
 import { useMergeReviewStore, collectCurrentProject, type FlatCategory } from '../../stores/merge-review-store'
+import { beforeBulkChange } from '../../labiia/snapshots/auto' // labiia_quali
 import { applyMerge, emptyApplyPlan, resolveBinarySources, type ApplyPlan } from '../../utils/project-diff-apply'
 import type { DiffItem, MergeDiff, CodeDiffItem, SavedAnalysisDiffItem, CodingInstance, SourceDiffItem } from '../../utils/project-diff'
 import { useProjectStore } from '../../stores/project-store'
@@ -19,6 +20,7 @@ import { keyActivate } from '../../utils/key-activate'
 import { savedByThePerson } from '../../labiia/last-saved' // labiia_quali
 import { OWN_SECTIONS, StateItemLabel, isOwnSection, ownSection, type OwnSection } from '../../labiia/merge/sections' // labiia_quali
 import type { StateDiffItem } from '../../labiia/merge/state-diff' // labiia_quali
+import { StateItemDetail } from '../../labiia/merge/details' // labiia_quali
 
 /** A category's items (each kind is a DiffItem of its own type). Document
  *  text differences are not DiffItems: each caller handles them first. */
@@ -162,13 +164,15 @@ function BucketSection({
   items,
   isChecked,
   onToggle,
-  describe
+  describe,
+  detail // labiia_quali
 }: {
   title: string
   items: DiffItem<unknown>[]
   isChecked: (item: DiffItem<unknown>) => boolean
   onToggle: (item: DiffItem<unknown>) => void
   describe: (item: DiffItem<unknown>) => React.ReactNode
+  detail?: (item: DiffItem<unknown>) => React.ReactNode // labiia_quali: under the row, outside its label
 }): JSX.Element | null {
   if (items.length === 0) return null
   return (
@@ -177,7 +181,10 @@ function BucketSection({
         {title} ({items.length})
       </h4>
       {items.map((item) => (
-        <CheckboxRow key={item.guid} checked={isChecked(item)} onChange={() => onToggle(item)} label={describe(item)} />
+        <div key={item.guid}>
+          <CheckboxRow checked={isChecked(item)} onChange={() => onToggle(item)} label={describe(item)} />
+          {detail?.(item)}{/* labiia_quali */}
+        </div>
       ))}
     </div>
   )
@@ -211,10 +218,14 @@ function FlatCategoryPane({ category, diff }: { category: ItemCategory; diff: Me
       <span style={{ color: 'var(--text-muted)' }}>— {bucketLabel(item.bucket, comparisonEditedBy, reconciling)}</span>
     </span>
   )
+  // labiia_quali: what differs in a record or record type, and what is missing.
+  const detail = category === 'labiia' && diff.labiia
+    ? (item: DiffItem<unknown>) => <StateItemDetail item={item as StateDiffItem} comparison={diff.labiia!} />
+    : undefined
   return (
     <div>
-      <BucketSection title={t('merge.onlyTheirs', who)} items={onlyTheirs} isChecked={isChecked} onToggle={onToggle} describe={describe} />
-      <BucketSection title={t('merge.differs')} items={bothDiffer} isChecked={isChecked} onToggle={onToggle} describe={describe} />
+      <BucketSection title={t('merge.onlyTheirs', who)} items={onlyTheirs} isChecked={isChecked} onToggle={onToggle} describe={describe} detail={detail} />
+      <BucketSection title={t('merge.differs')} items={bothDiffer} isChecked={isChecked} onToggle={onToggle} describe={describe} detail={detail} />
       <BucketSection title={reconciling ? t('merge.unsavedChanges') : t('merge.onlyMine')} items={onlyMine} isChecked={isChecked} onToggle={onToggle} describe={describe} />
     </div>
   )
@@ -751,6 +762,7 @@ export function MergeReviewWindow({ onClose }: MergeReviewWindowProps): JSX.Elem
       plan.sources = await resolveBinarySources(plan.sources, comparisonFilePath, window.api.importMergeBinary)
     }
     const droppedCount = approvedSourceCount - plan.sources.length
+    await beforeBulkChange(t('labiia.snapshots.reason.merge')) // labiia_quali
     applyMerge(plan)
     setApplying(false)
     if (droppedCount > 0) {

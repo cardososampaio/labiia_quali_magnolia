@@ -1,6 +1,6 @@
 [package]
 name = "magnolia"
-version = "0.5.0"
+version = "0.5.1"
 description = "labiia_quali: qualitative data analysis, based on Magnolia"
 authors = ["Cale Davis <cale@caledavis.eu>"]
 license = "EUPL-1.2"
@@ -20,7 +20,9 @@ labiia-prep = { path = "../crates/labiia-prep" }
 labiia-analysis = { path = "../crates/labiia-analysis" } # labiia_quali: coding clusters (labiia/clustering.rs)
 labiia-atr = { path = "../crates/labiia-atr" } # labiia_quali: the ATR skill's scripts as tools (labiia/ai/atr.rs)
 labiia-docx = { path = "../crates/labiia-docx" } # labiia_quali: AI analysis files exported as Word (labiia/ai/export.rs)
+labiia-sheets = { path = "../crates/labiia-sheets" } # labiia_quali: spreadsheets and IRaMuTeQ corpora for the tabular import (labiia/sheets.rs)
 zip = "9.1.2" # labiia_quali: AI analysis files exported as one zip (labiia/ai/export.rs)
+labiia-tables = { path = "../crates/labiia-tables" } # labiia_quali: tables saved as Excel, Word or CSV (labiia/tables.rs)
 tauri = { version = "2.12", features = [] }
 tauri-plugin-dialog = "2"
 tauri-plugin-opener = "2"

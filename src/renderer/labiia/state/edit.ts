@@ -8,6 +8,16 @@ import { usePreferencesStore } from '../../stores/preferences-store'
 import { useLabiiaState } from './store'
 import type { LabiiaData, ProjectEvent } from './model'
 
+/** A project saved by a newer version, or in use by someone else, can't be
+ *  changed. For operations that would change several things before finding out. */
+export function editRefused(): boolean {
+  const project = useProjectStore.getState()
+  const other = project.checkoutMarker && project.checkoutMarker.userName !== usePreferencesStore.getState().userName.trim()
+  if (!project.newerFormat && !other) return false
+  project.markDirty() // says why
+  return true
+}
+
 /** Replaces the parts `change` returns. Returning nothing, or only parts
  *  that are already so, changes nothing and doesn't mark the project edited. */
 export function editLabiia(change: (data: LabiiaData) => Partial<LabiiaData> | undefined): void {
@@ -36,6 +46,16 @@ export function recordEvent(
   }))
   useProjectStore.getState().markDirty()
   return full
+}
+
+/** recordEvent for the many operations done in one step: one change to the history. */
+export function recordEvents(events: readonly Omit<ProjectEvent, 'id' | 'at' | 'user' | 'origin'>[]): void {
+  if (events.length === 0) return
+  const at = new Date().toISOString()
+  const user = usePreferencesStore.getState().userName.trim()
+  const full = events.map((e): ProjectEvent => ({ origin: 'edit', ...e, id: crypto.randomUUID(), at, user }))
+  useLabiiaState.setState((s) => ({ events: s.events.concat(full), inEffect: s.inEffect.concat(full) }))
+  useProjectStore.getState().markDirty()
 }
 
 /** The researcher's reason for an operation, written at any time. */

@@ -7,6 +7,8 @@
 //! - `table_to_docx`: a table with a header row, for `.jsonl` and `.csv`;
 //!   above `MAX_TABLE_ROWS` rows only the first ones go in, with a note.
 //! - `text_to_docx`: plain text, one paragraph per line.
+//! - `export_table_to_docx`: a table the researcher exports, every row of it,
+//!   on a landscape page when it has many columns.
 //!
 //! Every text is escaped for XML, and characters XML 1.0 does not allow
 //! (control characters other than tab and line breaks) are left out, so the
@@ -19,6 +21,9 @@ use zip::write::SimpleFileOptions;
 
 /// Most data rows a table document holds.
 pub const MAX_TABLE_ROWS: usize = 5000;
+
+/// Most columns Word allows in a table.
+pub const MAX_WORD_COLUMNS: usize = 63;
 
 const W_NS: &str = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
 /// Usable page width (A4 with 2.5 cm margins), in twentieths of a point.
@@ -110,17 +115,22 @@ fn paragraph(style: Option<&str>, extra_props: &str, runs: &str) -> String {
     out
 }
 
-/// A table: the first row is the header, repeated on every page.
+/// A table of equal columns across a portrait page.
 fn table(rows: &[(bool, Vec<String>)]) -> String {
     let cols = rows.iter().map(|(_, r)| r.len()).max().unwrap_or(0).max(1);
-    let width = TEXT_WIDTH / cols;
+    table_with(rows, &vec![TEXT_WIDTH / cols; cols])
+}
+
+/// A table with these column widths; a row marked as header is repeated on
+/// every page.
+fn table_with(rows: &[(bool, Vec<String>)], widths: &[usize]) -> String {
     let border = |side: &str| format!(r#"<w:{side} w:val="single" w:sz="4" w:space="0" w:color="808080"/>"#);
     let mut out = String::from("<w:tbl><w:tblPr><w:tblStyle w:val=\"TableGrid\"/><w:tblW w:w=\"0\" w:type=\"auto\"/><w:tblBorders>");
     for side in ["top", "left", "bottom", "right", "insideH", "insideV"] {
         out.push_str(&border(side));
     }
     out.push_str("</w:tblBorders></w:tblPr><w:tblGrid>");
-    for _ in 0..cols {
+    for width in widths {
         out.push_str(&format!(r#"<w:gridCol w:w="{width}"/>"#));
     }
     out.push_str("</w:tblGrid>");
@@ -129,7 +139,7 @@ fn table(rows: &[(bool, Vec<String>)]) -> String {
         if *header {
             out.push_str("<w:trPr><w:tblHeader/></w:trPr>");
         }
-        for i in 0..cols {
+        for (i, width) in widths.iter().enumerate() {
             let content = cells.get(i).map(String::as_str).unwrap_or("");
             out.push_str(&format!(r#"<w:tc><w:tcPr><w:tcW w:w="{width}" w:type="dxa"/></w:tcPr>"#));
             out.push_str(&paragraph(Some("TableText"), "", content));
@@ -491,11 +501,22 @@ const STYLES: &str = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:style w:type="table" w:styleId="TableGrid"><w:name w:val="Table Grid"/><w:basedOn w:val="TableNormal"/><w:tblPr><w:tblCellMar><w:top w:w="40" w:type="dxa"/><w:left w:w="108" w:type="dxa"/><w:bottom w:w="40" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style>
 </w:styles>"#;
 
+/// An A4 page standing up, with 2.5 cm margins.
+const PORTRAIT: &str = r#"<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1418" w:right="1418" w:bottom="1418" w:left="1418" w:header="709" w:footer="709" w:gutter="0"/></w:sectPr>"#;
+/// An A4 page on its side, with 2 cm margins, and the width left for text.
+const LANDSCAPE: &str = r#"<w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr>"#;
+const LANDSCAPE_TEXT_WIDTH: usize = 14570;
+
 /// Packs a document body into a `.docx`.
 fn package(body: &str, ordered_starts: &[usize], title: &str) -> Vec<u8> {
+    package_on(PORTRAIT, body, ordered_starts, title)
+}
+
+fn package_on(page: &str, body: &str, ordered_starts: &[usize], title: &str) -> Vec<u8> {
     let mut document = format!(r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="{W_NS}"><w:body>"#);
     document.push_str(body);
-    document.push_str(r#"<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1418" w:right="1418" w:bottom="1418" w:left="1418" w:header="709" w:footer="709" w:gutter="0"/></w:sectPr></w:body></w:document>"#);
+    document.push_str(page);
+    document.push_str("</w:body></w:document>");
     let content_types = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>"#;
     let rels = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>"#;
     let document_rels = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/></Relationships>"#;
@@ -570,6 +591,35 @@ pub fn table_to_docx(header: &[String], rows: &[Vec<String>], title: &str) -> Ve
         rows.len()
     );
     table_to_docx_with_note(header, rows, title, &note)
+}
+
+/// An exported table under a heading with `title`: every row, the header
+/// repeated on each page, and the page on its side above 4 columns. The page
+/// width is shared in proportion to `weights`. Columns beyond
+/// `MAX_WORD_COLUMNS` are left out, so callers say so.
+pub fn export_table_to_docx(
+    title: &str,
+    header: &[String],
+    rows: impl IntoIterator<Item = Vec<String>>,
+    weights: &[u32],
+) -> Vec<u8> {
+    let cols = header.len().min(MAX_WORD_COLUMNS);
+    let landscape = cols > 4;
+    let total = if landscape { LANDSCAPE_TEXT_WIDTH } else { TEXT_WIDTH };
+    let weight = |i: usize| weights.get(i).copied().unwrap_or(1).max(1) as usize;
+    let sum: usize = (0..cols).map(weight).sum();
+    let widths: Vec<usize> = (0..cols).map(|i| total * weight(i) / sum).collect();
+
+    let bold = Format { bold: true, ..Format::default() };
+    let mut table_rows: Vec<(bool, Vec<String>)> = vec![(true, header.iter().take(cols).map(|h| run(h, bold)).collect())];
+    for row in rows {
+        table_rows.push((false, row.iter().take(cols).map(|c| run(c, Format::default())).collect()));
+    }
+    let mut body = paragraph(Some("Heading1"), "", &run(title, Format::default()));
+    if cols > 0 {
+        body.push_str(&table_with(&table_rows, &widths));
+    }
+    package_on(if landscape { LANDSCAPE } else { PORTRAIT }, &closed(body, cols > 0), &[], title)
 }
 
 /// Plain text as a Word document: one paragraph per line, nothing interpreted.

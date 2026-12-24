@@ -1,0 +1,93 @@
+<!-- pagina: Team and process -->
+      <h1>Team and process</h1>
+      <p class="lead">How to share the coding among several people, check that everyone applies the codes the same way, decide what came out different, and keep a record of how the analysis was done.</p>
+
+      <h2 id="copias">Working in copies of the project</h2>
+      <p>Each person works in their own copy of the project (<strong>Save as…</strong>) and enters their name in <strong>Preferences</strong>. The name goes with every coding. Later, the copies can be compared, to measure agreement, and merged, to bring the work together. To learn what happens when the same file is opened in a shared folder, see <a href="projetos.html#equipe">Working as a team</a>.</p>
+      <p><a href="projetos.html#mesclar">Merging projects</a> also compares <a href="casos.html">cases</a>, <a href="fichas.html">records</a> and <a href="codificacao.html#relacoes">relations</a>. A case with the same name on both sides is treated as the same person, and a record type with the same name as the same type. If that is wrong, choose <strong>Keep apart</strong>. When a record was filled in differently in each copy, you see both values (<strong>In this project</strong> and <strong>In the other copy</strong>) and choose.</p>
+
+      <h2 id="conferir">Checking agreement</h2>
+      <p>The <strong>Inter-coder Agreement</strong> tool, on the Analyses tab, compares the open project with your colleagues’ files. How to set up the comparison and what each figure means is explained in <a href="analises.html#concordancia">Queries, analyses, and reports</a>. The result has two tabs: <strong>Codes</strong> and <strong>Attributes</strong>.</p>
+
+      <h2 id="resolver">Resolving differences</h2>
+      <p>Measuring agreement shows where the team differs. The <strong>Resolve differences</strong> button, on the result, is for deciding, passage by passage, what stays coded in the open project. It appears on results worked out from the projects, not on the stored figures of a saved analysis whose files could not be opened.</p>
+      <figure class="tela">
+        <img src="imagens/resolver-divergencias.png" alt="Window for resolving differences, with one line per passage, each person’s coding and the decision column." loading="lazy">
+        <figcaption>Each line is a passage where the codings don’t match.</figcaption>
+      </figure>
+      <ol class="passos">
+        <li>
+          <strong>Read the line</strong>
+          <p>The table shows the document, the code, the passage, one column for each person, what is <strong>In this project</strong>, the <strong>Decision</strong>, the <strong>Justification</strong> and the <strong>Status</strong>. Select a line to see each person’s passage in the text.</p>
+        </li>
+        <li>
+          <strong>Decide</strong>
+          <p>Choose <strong>As</strong> one of the people, <strong>Remove the code</strong> and, for text, also <strong>Join the passages (union)</strong>, <strong>Only the shared part (intersection)</strong> or <strong>Adjusted limits</strong>, moving <strong>Start</strong> and <strong>End</strong> word by word. For images and recordings, you can keep one person’s passage or remove the code. To decide several lines at once, select them, choose the decision and click <strong>Set</strong>; a justification is applied the same way.</p>
+        </li>
+        <li>
+          <strong>Write to the project</strong>
+          <p>Nothing changes until you click <strong>Write to project</strong>. In each decided passage, the codings of that code are replaced by the decision. One <kbd>Ctrl</kbd> + <kbd>Z</kbd> undoes everything that was written.</p>
+        </li>
+      </ol>
+      <ul>
+        <li>A code your project doesn’t have is created if you tick <strong>Create the missing codes</strong>.</li>
+        <li>A decision can only be written when the document is in the open project and has the same text. The <strong>Status</strong> column says what stands in the way.</li>
+        <li>Each decision goes into the <a href="#historico">history</a>, with its justification. Before writing more than one decision, the program makes a <a href="#pontos-de-restauracao">restore point</a>.</li>
+        <li>Passages are shown as each person marked them. If you close with decisions not yet written, the program asks whether it may discard them.</li>
+      </ul>
+
+      <h2 id="concordancia-atributos">Agreement on attributes</h2>
+      <p>The <strong>Attributes</strong> tab shows whether people gave the same value to each item: document, respondent or <a href="casos.html">case</a>. Only attributes that take one value per item are compared. For each one you see how many items were <strong>Compared</strong>, how many are <strong>Incomplete</strong>, the percentage of agreement, the kappa for each pair and, with three or more people, alpha. A dash means the figure can’t be worked out from that data. Below, the <strong>Differences</strong> list shows item by item what each person marked, and it can all be exported.</p>
+      <ul>
+        <li>An empty cell is left out of the figures. <strong>Not stated</strong> and <strong>Not applicable</strong> count as answers.</li>
+        <li>At least two of the compared copies need to have attributes. Whoever has none is left out of this tab.</li>
+        <li>When one person takes part in only some documents, cases are left out of the comparison, and the program says so.</li>
+      </ul>
+
+      <h2 id="ia-codificadora">The AI as one more coder</h2>
+      <p>A finished <a href="analises-ia.html#conteudo">content analysis</a> made with the project’s codebook shows up in the agreement tool as one more coder, named <strong>AI:</strong> followed by the analysis question. Under the name are the model, the number of units and the date. Click <strong>Add</strong>.</p>
+      <ul>
+        <li>The comparison is by unit (the paragraph or answer the AI classified). A person’s coding counts if it marks any part of the unit.</li>
+        <li>Only the documents the AI classified are included. Units whose text changed since, or with no classification, are left out, and the program says how many.</li>
+        <li>What counts is what the AI answered, not what you approved in the Viewer.</li>
+        <li>If the AI was given examples already coded, the result tends to be optimistic, and the program warns you. It also tells you when the AI read the text anonymised or with passages hidden.</li>
+        <li>The analysis has to be on this computer.</li>
+      </ul>
+      <div class="cuidado">
+        <strong>Agreeing with the AI does not validate a code</strong>
+        <p>A high figure says the AI marked much like the team in these documents. It doesn’t say the categories are good or that the AI would get other material right. Read the differences.</p>
+      </div>
+
+      <h2 id="historico">History as a timeline</h2>
+      <p><strong>History</strong> brings together the changes to codes and the other operations on the project, with who made them and when. Open it on the Analyses tab, Reports group, <span class="botao-ui f-analises">History</span> button. The first tab is the <strong>Timeline</strong>.</p>
+      <figure class="tela">
+        <img src="imagens/historico-linha-do-tempo.png" alt="History open on the timeline, with operations grouped by day and a justification field on every line." loading="lazy">
+        <figcaption>The timeline, with a <strong>Justification</strong> field on every line.</figcaption>
+      </figure>
+      <p>Besides changes to codes, it records: documents deleted, attributes, cases, records, relations, bulk coding, text editing, imports, exports, reconciliations, restore points, approvals of AI proposals and marks of sensitive content. The lines keep names and counts, never the text of your documents.</p>
+      <ul>
+        <li><strong>Justify:</strong> type in the <strong>Justification</strong> field of any line, at any time. The text is kept when you leave the field.</li>
+        <li><strong>Filter:</strong> by name, person or justification; by subject (<strong>What it concerns</strong>); by person; and by period.</li>
+        <li><strong>Export:</strong> the table goes out as CSV, Excel or Word, as filtered. The codes part also goes out as <strong>Codes only (CSV)</strong> or <strong>Codes report (Markdown)</strong>. See <a href="codificacao.html#historico-dos-codigos">History of the codes</a>.</li>
+      </ul>
+      <p>Nothing is erased: undoing adds a new line. The <strong>Record the history of the codes in this project</strong> box pauses only the record of codes. labiia_quali keeps the history inside the project file; other programs don’t keep it.</p>
+
+      <h2 id="pontos-de-restauracao">Restore points</h2>
+      <p>A restore point is a copy of the whole project as it is now. Restoring takes the project back to that copy. Open them from <strong>Start &gt; Restore points</strong> or from the second tab of History.</p>
+      <figure class="tela">
+        <img src="imagens/pontos-de-restauracao.png" alt="List of restore points, with the date, label, kind and size of each one." loading="lazy">
+        <figcaption>The points you made and those the program made by itself.</figcaption>
+      </figure>
+      <ul>
+        <li><strong>Create:</strong> type a label, if you like, and click <strong>Create point</strong>. The project has to be saved to a file, and creating a point also saves it.</li>
+        <li><strong>Automatic points:</strong> before changing many things at once (deleting documents, codes, attributes or cases; merging; updating from a spreadsheet; splitting a code; resolving differences; approving all AI proposals; code all; editing a text in a way that removes coded passages), the program makes a point. At most one every ten minutes, and the last five are kept. Those you make are deleted only by you.</li>
+        <li><strong>Restore:</strong> documents, codes and everything else go back to how they were. The history of what was done afterwards is kept, and first a point is made with the project as it is now. <strong>Undo</strong> does not reverse a restore: use that point.</li>
+        <li><strong>Where they are:</strong> in a folder beside the project, with its name followed by <code>.restauracao</code>. If the antivirus or Windows won’t let the program write there, it uses its own data folder and says so. The <strong>Open folder</strong> button shows where they are.</li>
+      </ul>
+      <div class="cuidado">
+        <strong>The copies hold everything</strong>
+        <p>A restore point contains all the research material, unmasked. When you send or delete a project, remember the <code>.restauracao</code> folder.</p>
+      </div>
+
+      <h2 id="codigos-novos">New codes per document</h2>
+      <p>To follow when codes appeared over the course of coding, use <a href="analises.html#codigos-novos">New codes per document</a>, on the Analyses tab. The chart describes the order of the work. It does not prove saturation.</p>

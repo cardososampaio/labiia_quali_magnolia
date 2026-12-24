@@ -7,11 +7,13 @@ import { IntercoderResultsWindow } from './components/Analysis/intercoder/Interc
 import './styles/global.css'
 // Keyboard and screen-reader access to the right-click menus.
 import './utils/keyboard-access'
+import { installMaskWindows } from './labiia/redaction/windows' // labiia_quali
 import { applyStoredAppearance, installAppearanceListeners } from './utils/apply-theme'
 
 document.addEventListener('dragover', (e) => e.preventDefault())
 document.addEventListener('drop', (e) => e.preventDefault())
 
+installMaskWindows() // labiia_quali: exports made here hide what the main window says is marked
 void applyStoredAppearance()
 installAppearanceListeners()
 

@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { noteImportedSource } from '../labiia/cases/speakers-store' // labiia_quali
 import type { TextSource, PlainTextSelection, PdfRegionSelection, TimeRange, Coding, SourceType, DocumentFolder, NoteFormatData, SourceFormatData, GeoLocation } from '../models/types'
 import { generateGuid } from '../utils/guid'
 import { useProjectStore } from './project-store'
@@ -20,10 +21,13 @@ const sameRange = (a: { startTime: number; endTime: number } | undefined, b: { s
   !!a && Math.abs(a.startTime - b.startTime) < 5e-4 && Math.abs(a.endTime - b.endTime) < 5e-4
 import { isToolTab, makeNotebookTabId } from '../utils/tab-ids'
 import { computeTextEdit, adjustRange } from '../utils/text-edit-offsets'
+import { reanchorEvidence } from '../labiia/text-edit/evidence' // labiia_quali
 import { promotedArchiveHandle, mediaPathField } from '../utils/binary-handles'
 import { makeHmrSafe } from './hmr-preserve'
 import { noteName, noteData } from '../utils/notes'
 import { useRecentCodesStore } from './recent-codes-store'
+import { useCodeStore } from './code-store' // labiia_quali
+import { separateSystem } from '../labiia/system-codes/separate' // labiia_quali
 import { noteBulkReset } from './empty-save-guard'
 import { buildPdfTextMap, forgetDrawnText, setDrawnText } from '../utils/pdf-text-map'
 
@@ -287,6 +291,7 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
       sourceContents: { ...state.sourceContents, [guid]: content }
     }))
     useProjectStore.getState().markDirty()
+    noteImportedSource(guid, sourceType) // labiia_quali: conversations are offered to be read for speakers
     return guid
   },
 
@@ -633,7 +638,8 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
           s.guid === sourceGuid
             ? {
                 ...s,
-                selections: s.selections.map((sel) => {
+                // labiia_quali: moving a code leaves a speech or evidence at the same place where it was.
+                selections: separateSystem(s.selections, selectionGuid, useCodeStore.getState().codes).map((sel) => {
                   if (sel.guid !== selectionGuid) return sel
                   const next: PlainTextSelection = { ...sel, timeRange: range }
                   if (!preserveAnchor) next.manuallyAnchored = false
@@ -669,7 +675,7 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
         s.guid === sourceGuid
           ? {
               ...s,
-              selections: s.selections.map((sel) =>
+              selections: separateSystem(s.selections, selectionGuid, useCodeStore.getState().codes).map((sel) => // labiia_quali
                 sel.guid === selectionGuid
                   ? {
                       ...sel,
@@ -996,6 +1002,7 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
     // them too so they don't drift out from under the edit.
     useQuoteStore.getState().adjustQuotesForEdit(guid, edit)
     useMemoStore.getState().adjustContentMemosForEdit(guid, edit)
+    reanchorEvidence(guid, content, (start, end) => adjustRange(start, end, edit)) // labiia_quali
     useProjectStore.getState().markDirty()
   },
 

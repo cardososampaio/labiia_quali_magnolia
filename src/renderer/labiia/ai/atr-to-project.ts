@@ -21,11 +21,17 @@
  *   not found as one piece is listed as such.
  * - With anonymisation on, the excerpts were written over the anonymised
  *   corpus: the names are put back before they are looked for.
+ * - An excerpt may hold blocks where the corpus hid something: it is looked
+ *   for in the text as it is hidden now and, if what is hidden has changed
+ *   since, with each block standing for any one character. The proposal
+ *   takes the original text.
  */
 import type { AnalysisInitData } from '../../models/types'
 import { locateQuote, type AiChange, type ChatRefs } from '../../utils/ai/tools'
 import { t } from '../../i18n'
 import { unanonymizeAll } from './ai-bridge'
+import { projectMasker } from '../redaction'
+import { maskAnalysisData, onlyHidden } from '../redaction/ai'
 import type { AtrBlock, AtrManifest } from './atr-corpus'
 
 /** One proposal, before it is handed to the Viewer. */
@@ -100,6 +106,30 @@ function findQuote(text: string, quote: string): { start: number; end: number }[
   return hits.length ? hits : locateQuote(plainQuotes(text), plainQuotes(quote))
 }
 
+/** Where a quote with blocks is in `text`, each block standing for any one character of a line. */
+export function locateHidden(text: string, quote: string): { start: number; end: number }[] {
+  const words = plainQuotes(quote).trim().split(/\s+/)
+  const pattern = words
+    .map((word) => Array.from(word, (c) => (c === '█' ? '[^\\n\\r]' : c.replace(/[\\^$.*+?()[\]{}|/]/g, '\\$&'))).join(''))
+    .join('\\s+')
+  const searched = plainQuotes(text)
+  const out: { start: number; end: number }[] = []
+  for (const m of searched.matchAll(new RegExp(pattern, 'giu'))) {
+    const start = Array.from(searched.slice(0, m.index)).length
+    out.push({ start, end: start + Array.from(m[0]).length })
+  }
+  return out
+}
+
+/** Where an excerpt is in a block: `text` as it is, `sent` as it may be sent now. */
+function findExcerpt(text: string, sent: string | undefined, quote: string): { start: number; end: number }[] {
+  if (!quote.includes('█')) return findQuote(text, quote)
+  // Nothing but blocks says nothing about where it was.
+  if (onlyHidden(quote)) return []
+  const hits = sent === undefined ? [] : findQuote(sent, quote)
+  return hits.length ? hits : locateHidden(text, quote)
+}
+
 /** The mark of a cut inside an excerpt (`[...]` or `[…]`). */
 const OMISSION = /\[(\.\.\.|…)\]/
 
@@ -145,7 +175,14 @@ interface Placed {
 }
 
 /** Places one excerpt in its document, or says why it cannot be placed. */
-function placeExcerpt(source: Source, quote: string, locator: string, texts: Record<string, string>, points: (key: string) => string[]): Placed | NotFoundReason {
+function placeExcerpt(
+  source: Source,
+  quote: string,
+  locator: string,
+  texts: Record<string, string>,
+  points: (key: string) => string[],
+  sent: (key: string) => string[] | undefined
+): Placed | NotFoundReason {
   const line = declaredLine(locator)
   const declared = line === null ? undefined : source.blocks.find((b) => line >= b.line && line < b.line + b.lines)
   const search = (blocks: AtrBlock[]) =>
@@ -153,7 +190,7 @@ function placeExcerpt(source: Source, quote: string, locator: string, texts: Rec
       const key = textKey(source.sourceGuid, block.surveyCell)
       if (texts[key] === undefined) return []
       const slice = points(key).slice(block.start, block.end).join('')
-      return findQuote(slice, quote).map((h) => ({ block, key, start: h.start + block.start, end: h.end + block.start }))
+      return findExcerpt(slice, sent(key)?.slice(block.start, block.end).join(''), quote).map((h) => ({ block, key, start: h.start + block.start, end: h.end + block.start }))
     })
   let hits = declared ? search([declared]) : []
   let inDeclared = hits.length > 0
@@ -183,7 +220,9 @@ export function themesToProposals(
   verificacao: unknown[],
   manifest: AtrManifest,
   texts: Record<string, string>,
-  refs: NewCodeRefs
+  refs: NewCodeRefs,
+  /** The same texts with what is hidden now taken out, when something is. */
+  sentTexts?: Record<string, string>
 ): AtrProposals {
   const recs = records(registro)
   const byType = (tipo: string) => recs.filter((r) => r.tipo === tipo)
@@ -199,6 +238,14 @@ export function themesToProposals(
   const points = (key: string): string[] => {
     let p = cache.get(key)
     if (!p) cache.set(key, (p = [...(texts[key] ?? '')]))
+    return p
+  }
+
+  const sentCache = new Map<string, string[]>()
+  const sent = (key: string): string[] | undefined => {
+    if (sentTexts?.[key] === undefined) return undefined
+    let p = sentCache.get(key)
+    if (!p) sentCache.set(key, (p = [...sentTexts[key]]))
     return p
   }
 
@@ -248,7 +295,7 @@ export function themesToProposals(
         miss('not-located')
         continue
       }
-      const where = placeExcerpt(source, quote, str(excerpt.localizador), texts, points)
+      const where = placeExcerpt(source, quote, str(excerpt.localizador), texts, points, sent)
       if (typeof where === 'string') {
         miss(where)
         continue
@@ -311,5 +358,10 @@ export async function loadAtrProposals(id: string, data: AnalysisInitData, refs:
   const manifest = JSON.parse(manifestText) as AtrManifest & { anonymize?: boolean }
   let registro = parseJsonl(registerText)
   if (manifest.anonymize === true) registro = await unanonymizeRegister(id, registro)
-  return themesToProposals(registro, parseJsonl(checkText), manifest, sourceTexts(data), refs)
+  // The manifest the model could read may hold masked names: the person's own are shown.
+  const names = new Map(data.sources.map((s) => [s.guid, s.name]))
+  const named: AtrManifest = { sources: (manifest.sources ?? []).map((s) => ({ ...s, name: names.get(s.sourceGuid) ?? s.name })) }
+  const masker = projectMasker()
+  const hidden = masker.active ? sourceTexts(maskAnalysisData(data, masker).data) : undefined
+  return themesToProposals(registro, parseJsonl(checkText), named, sourceTexts(data), refs, hidden)
 }

@@ -196,6 +196,16 @@ pub fn survey_to_refi(
             .push(sel);
     }
 
+    // labiia_quali: how each numeric question writes its decimals.
+    let decimals: Vec<crate::qdpx::labiia_decimal::Column> = question_vars
+        .iter()
+        .map(|(q, _)| {
+            let numeric = get_str(q, "type") == Some("numeric");
+            let answers = numeric.then(|| get_arr(survey, "respondents").iter().map(|r| answer_string(r, get_str(q, "id").unwrap_or(""))));
+            crate::qdpx::labiia_decimal::Column::of(answers.into_iter().flatten())
+        })
+        .collect();
+
     let mut respondent_docs = Vec::new();
     let mut cases = Vec::new();
     for r in get_arr(survey, "respondents") {
@@ -210,7 +220,7 @@ pub fn survey_to_refi(
                 values.push(json!({ "variableGuid": vguid, "textValue": raw }));
             }
         }
-        for (q, vars) in &question_vars {
+        for ((q, vars), decimal) in question_vars.iter().zip(&decimals) {
             let qid = get_str(q, "id").unwrap_or("");
             match get_str(q, "type").unwrap_or("") {
                 "multi-select" => {
@@ -226,13 +236,7 @@ pub fn survey_to_refi(
                 "numeric" => {
                     let raw = answer_string(r, qid);
                     let raw = crate::util::js_trim(&raw);
-                    let cleaned = raw.replace(',', "");
-                    let n: Option<f64> = if cleaned.trim().is_empty() {
-                        Some(0.0)
-                    } else {
-                        cleaned.trim().parse().ok()
-                    };
-                    if let Some(n) = n.filter(|n| !raw.is_empty() && n.is_finite()) {
+                    if let Some(n) = decimal.parse(raw) { // labiia_quali: "3,14" is not 314
                         values.push(json!({ "variableGuid": vars[0], "floatValue": num(n) }));
                     }
                 }
@@ -294,12 +298,13 @@ pub fn survey_to_refi(
         if let Some(extra) = tag_values.get(rid) {
             values.extend(extra.iter().cloned());
         }
-        cases.push(json!({
-            "guid": new_guid(),
-            "name": get_str(r, "displayName").unwrap_or(""),
-            "sourceRefGuids": source_ref_guids,
-            "values": values,
-        }));
+        // labiia_quali: the lists are moved in; `json!` would copy them.
+        let mut case = Obj::new();
+        case.insert("guid".into(), new_guid().into());
+        case.insert("name".into(), get_str(r, "displayName").unwrap_or("").into());
+        case.insert("sourceRefGuids".into(), source_ref_guids.into());
+        case.insert("values".into(), Value::Array(values));
+        cases.push(Value::Object(case));
     }
 
     SurveyRefi {
@@ -503,6 +508,11 @@ pub fn refi_to_survey(
         parsed_docs.insert(guid.clone(), segs);
     }
 
+    // labiia_quali: each case finds its document without searching them all.
+    let mut doc_at: HashMap<&str, usize> = HashMap::with_capacity(docs.len());
+    for (i, (guid, _, _)) in docs.iter().enumerate() {
+        doc_at.entry(guid.as_str()).or_insert(i);
+    }
     let mut cell_selections = Vec::new();
     let mut doc_to_respondent = Vec::new();
     let mut respondents = Vec::new();
@@ -569,7 +579,7 @@ pub fn refi_to_survey(
         let doc = source_refs
             .iter()
             .filter_map(Value::as_str)
-            .find_map(|g| docs.iter().find(|(dg, _, _)| dg == g));
+            .find_map(|g| doc_at.get(g).map(|&i| &docs[i])); // labiia_quali
         if let Some((doc_guid, _, doc_sels)) = doc {
             doc_to_respondent.push((doc_guid.clone(), respondent_id.clone()));
             for (old_id, body, body_start) in &parsed_docs[doc_guid] {

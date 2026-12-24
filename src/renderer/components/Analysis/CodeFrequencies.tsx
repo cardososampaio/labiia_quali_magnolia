@@ -5,7 +5,7 @@ import { Icon, faChartBar, faCircleInfo } from '../Icon'
 import { type DocumentFilterState } from '../DocumentSelector/DocumentSelector'
 import { DocumentsSection } from './DocumentsSection'
 import { documentFilterFromConfig } from './documents-filter'
-import { truncate, codeFrequencyInSource, sizeEstimated, isAverageColumn, toCsv, filteredSourcesOf, applySurveyCellScope, cellScopeOf } from './analysis-helpers'
+import { truncate, codeFrequencyInSource, sizeEstimated, isAverageColumn, toCsv, filteredSourcesOf, applySurveyCellScope, cellScopeOf, columnScopedData } from './analysis-helpers'
 import { usePageSizes } from '../../utils/region-sizes'
 import { useDocumentStore } from '../../stores/document-store'
 import { generateGuid } from '../../utils/guid'
@@ -21,8 +21,11 @@ import {
 } from './group-by'
 import {
   buildSurveyAwareColumns,
-  type QuestionScopeRef
+  type QuestionScopeRef,
+  type AnalysisColumn
 } from './survey-grouping'
+import { CaseGroupByButton } from '../../labiia/cases/CaseGroupBy' // labiia_quali
+import { readWhole } from '../../labiia/cases/group-choices' // labiia_quali
 import { useLiveAnalysisData } from './use-live-analysis-data'
 import { EditableTitleSuffix } from '../EditableTitleSuffix'
 import { renameSavedAnalysis } from '../../utils/rename-saved-analysis'
@@ -40,6 +43,7 @@ import { ZERO_CELL } from './zero-cell'
 import { useColumnWindow, useScrollView } from '../../utils/use-column-window'
 import { flushSync } from 'react-dom'
 import { reportExportFailure } from '../../utils/report-export-failure'
+import { anyCodeRow } from '../../labiia/any-code-frequency' // labiia_quali
 
 interface Props {
   data: AnalysisInitData
@@ -150,8 +154,8 @@ export function CodeFrequencies({ data: propData, savedConfig, inTab }: Props) {
   // chosen in From these documents plus, for a
   // respondent / tagged column, that column's narrowing.
   const surveyScope = useCallback(
-    (col?: { respondentRef?: SurveyEntityRef; tagScopeGuids?: string[] }): CellScope | undefined => cellScopeOf(docFilter, col),
-    [docFilter]
+    (col?: { respondentRef?: SurveyEntityRef; tagScopeGuids?: string[]; caseScope?: AnalysisColumn['caseScope'] }): CellScope | undefined => cellScopeOf(docFilter, col, data), // labiia_quali
+    [docFilter, data]
   )
 
   // Auto-add a Group-by chip for each survey and notebook in scope.
@@ -179,26 +183,21 @@ export function CodeFrequencies({ data: propData, savedConfig, inTab }: Props) {
 
   // Documents whose size had to be estimated (an image or page that
   // couldn't be read, a recording of unknown length), for the note.
+  // labiia_quali: a document read only where cases speak is measured by that
+  // speech, so nothing about its size is estimated.
   const estimatedNames = useMemo(
-    () => filteredSourceGuids.filter((g) => sizeEstimated(data, g)).map((g) => sourceMap.get(g) ?? ''),
-    [filteredSourceGuids, data, sourceMap]
+    () => filteredSourceGuids.filter((g) => sizeEstimated(data, g) && readWhole(data, columns, g)).map((g) => sourceMap.get(g) ?? ''),
+    [filteredSourceGuids, data, columns, sourceMap]
   )
+  const ofCases = useMemo(() => columns.some((c) => c.caseScope), [columns]) // labiia_quali
+
+  // Per-column scope: a tag column counts only that tag's survey cells, a
+  // respondent column only that respondent's, a case column only what the
+  // case says.
+  const colData = useMemo(() => columnScopedData(columns, data), [columns, data]) // labiia_quali
 
   // Grid: percentage values
   const grid = useMemo(() => {
-    // Per-column survey-cell scope: a tag column counts only that tag's
-    // cells; a respondent column counts only that respondent's cells.
-    const colData = new Map<string, AnalysisInitData>()
-    for (const col of columns) {
-      colData.set(
-        col.id,
-        col.respondentRef
-          ? applySurveyCellScope(data, { respondentScope: [col.respondentRef] })
-          : col.tagScopeGuids
-            ? applySurveyCellScope(data, { tagGuids: col.tagScopeGuids })
-            : data
-      )
-    }
     return codeGuids.map((codeGuid) =>
       columns.map((col) => {
         if (col.sourceGuids.length === 0) return 0
@@ -210,7 +209,9 @@ export function CodeFrequencies({ data: propData, savedConfig, inTab }: Props) {
         return total / col.sourceGuids.length
       })
     )
-  }, [codeGuids, columns, data])
+  }, [codeGuids, columns, data, colData])
+
+  const anyCode = useMemo(() => anyCodeRow(columns, data, colData), [columns, data, colData]) // labiia_quali
 
   // Per-column band membership + reusable tint constants. Replaces the
   // bracket-of-vertical-lines around the band with a faint background
@@ -261,15 +262,16 @@ export function CodeFrequencies({ data: propData, savedConfig, inTab }: Props) {
     for (let i = 0; i < codeGuids.length; i++) {
       rows.push([codeMap.get(codeGuids[i])?.name || '', ...grid[i].map((v) => v.toFixed(1) + '%')])
     }
+    rows.push([t('labiia.tables.anyCode'), ...anyCode.map((v) => v.toFixed(1) + '%')]) // labiia_quali
     window.api.exportCsv(toCsv(rows), 'code-frequencies.csv').catch(reportExportFailure)
-  }, [columns, t, codeGuids, codeMap, grid])
+  }, [columns, t, codeGuids, codeMap, grid, anyCode])
 
   const handleTagDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault()
     setTagDropOver(false)
-    const fresh = parseGroupByDrop(e)
+    const fresh = parseGroupByDrop(e, data) // labiia_quali
     if (fresh.length > 0) setGroupBy((p) => mergeGroupBy(p, fresh))
-  }, [])
+  }, [data])
 
   const handleRemoveGroupBy = useCallback((entry: GroupByEntry) => {
     dismissAutoGroup(entry)
@@ -501,6 +503,7 @@ export function CodeFrequencies({ data: propData, savedConfig, inTab }: Props) {
               {t('analysis.dragGroupHint')}
               {/* labiia_quali: choose from a list instead of dragging. */}
               <ManualSelectButton kinds={['tag', 'category', 'folder', 'respondents-group']} title={t('analysis.groupedBy')} />
+              <CaseGroupByButton data={data} onPick={(entry) => setGroupBy((p) => mergeGroupBy(p, [entry]))} />
             </span>
           </div>
           <div style={{ position: 'relative', zIndex: 1 }}>
@@ -592,6 +595,7 @@ export function CodeFrequencies({ data: propData, savedConfig, inTab }: Props) {
                       <li><Trans i18nKey="codeFreq.howImage" components={{ b: <strong /> }} /></li>
                     </ul>
                     <div style={{ color: 'var(--text-secondary)', marginBottom: 6 }}><Trans i18nKey="codeFreq.howGroups" components={{ b: <strong /> }} /></div>
+                    {!!data.labiia?.cases.length && <div style={{ color: 'var(--text-secondary)', marginBottom: 6 }}>{t('labiia.cases.groupBy.percentOfSpeech')}</div>}
                     <div style={{ color: 'var(--text-secondary)' }}>{t('codeFreq.howEstimated')}</div>
                   </div>
                 </>
@@ -649,7 +653,7 @@ export function CodeFrequencies({ data: propData, savedConfig, inTab }: Props) {
                         }}
                       >
                         <div
-                          title={isAverageColumn(col) ? `${col.label}: ${t('codeFreq.averageTitle')}` : col.label}
+                          title={col.caseScope ? `${col.label}: ${t('labiia.cases.groupBy.percentOfSpeech')}` : isAverageColumn(col) ? `${col.label}: ${t('codeFreq.averageTitle')}` : col.label}
                           style={{ position: 'absolute', bottom: 6, left: '50%', transformOrigin: 'bottom left', transform: 'rotate(-20deg)', whiteSpace: 'nowrap', fontSize: 10, overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 170 }}
                         >
                           {columnLabel(col, 24)}
@@ -697,8 +701,25 @@ export function CodeFrequencies({ data: propData, savedConfig, inTab }: Props) {
                       {spacer(win.after)}
                     </tr>
                   ))}
+                  {/* labiia_quali: how much is coded at all, overlaps once. */}
+                  <tr style={{ borderTop: '2px solid var(--border-color)' }}>
+                    <td title={t('labiia.tables.anyCodeHint')} style={{ padding: '4px 6px', fontWeight: 600, whiteSpace: 'nowrap', color: 'var(--text-secondary)' }}>{t('labiia.tables.anyCode')}</td>
+                    {spacer(win.before)}
+                    {shown.map((col, k) => {
+                      const val = anyCode[win.start + k]
+                      return (
+                        <td key={col.id} {...gridCell()} style={{ padding: '4px 6px', textAlign: 'center', background: inBand[win.start + k] ? BAND_TINT : undefined, ...(val === 0 ? ZERO_CELL : null) }}>
+                          {formatPercent(val)}
+                        </td>
+                      )
+                    })}
+                    {spacer(win.after)}
+                  </tr>
                 </tbody>
               </table>
+              {ofCases && (
+                <div style={{ marginTop: 8, fontSize: 11, color: 'var(--text-muted)' }}>{t('labiia.cases.groupBy.percentOfSpeech')}</div>
+              )}
               {estimatedNames.length > 0 && (
                 <div style={{ marginTop: 8, fontSize: 11, color: 'var(--text-muted)' }}>
                   {t('codeFreq.estimatedNote', { names: estimatedNames.join(', ') })}

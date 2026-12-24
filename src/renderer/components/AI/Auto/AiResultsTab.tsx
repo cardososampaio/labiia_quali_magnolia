@@ -29,7 +29,7 @@ import { i18n } from '../../../i18n'
 import { Markdown } from '../../Markdown'
 import type { AnalysisFile } from '../../../labiia/ai/ai-bridge'
 import { CHATGPT_USAGE_URL } from '../../../labiia/ai/AiConnectionsDialog'
-import { deleteAnalysis, refreshAiRuns, runAction, useAiRuns, useAiRunsStore, watchAiRuns, type AiRun } from '../../../labiia/ai/ai-runs-store'
+import { corpusBeforeMask, deleteAnalysis, refreshAiRuns, runAction, useAiRuns, useAiRunsStore, watchAiRuns, type AiRun } from '../../../labiia/ai/ai-runs-store'
 import { useAiProject } from '../../../labiia/ai/ai-project'
 import { bringThemes, retryDelivery, useAiDeliveryStore } from '../../../labiia/ai/deliver'
 import type { DeliveryCounts } from '../../../labiia/ai/ai-project-state'
@@ -363,6 +363,9 @@ function RunDetail({ run }: { run: AiRun }) {
         </p>
       </header>
       {run.view !== 'elsewhere' && run.view !== 'unreadable' && <RunProgressView run={run} files={files} />}
+      {run.view !== 'done' && run.view !== 'cancelled' && run.view !== 'elsewhere' && corpusBeforeMask(run.id) && (
+        <p className="labiia-ai-warning" data-testid="corpus-before-mask">{t('labiia.ai.results.maskOlder')}</p>
+      )}
       <StatusBlock run={run} />
       <ProposalsBlock run={run} />
       <div className="labiia-ai-results-actions">

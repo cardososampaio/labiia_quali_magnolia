@@ -10,9 +10,11 @@
  *   request replaces it, so fast typing runs the first and the latest text,
  *   not every keystroke in between.
  * - Where there is no worker (unit tests) or it fails to start, the caller
- *   runs the query on the main thread as before.
+ *   runs the query on the main thread as before. A worker that fails is
+ *   replaced for the next query, a few times at most.
  */
 import type { Code, QDASet, Query, QueryResult, TextSource } from '../models/types'
+import { PatternError, type PatternProblem } from '../labiia/text-match/regex' // labiia_quali
 
 export interface QueryWorkerData {
   sources: TextSource[]
@@ -31,8 +33,9 @@ export interface QueryWorkerRequest {
 }
 
 export type QueryWorkerResponse =
-  | { id: number; results: QueryResult[]; error?: undefined }
-  | { id: number; error: string; results?: undefined }
+  | { id: number; results: QueryResult[]; error?: undefined; problem?: undefined }
+  // labiia_quali: `problem` is a search that was stopped, not a broken worker.
+  | { id: number; error: string; problem?: PatternProblem; results?: undefined }
 
 /** The data a run needs, as the stores hold it. `codeTree` is the code
  *  store's tree: its identity says whether `flatCodes()` must be resent. */
@@ -64,10 +67,14 @@ export function setQueryWorkerFactory(factory: () => WorkerLike | null): void {
   resetQueryWorker()
   makeWorker = factory
   broken = false
+  failures = 0
 }
 
 let worker: WorkerLike | null = null
 let broken = false
+/** labiia_quali: workers that failed to load or crashed. */
+let failures = 0
+const MAX_FAILURES = 3
 /** What the worker holds, by identity (codeTree stands in for codes). */
 let sent: Partial<Record<keyof QueryWorkerData | 'codeTree', unknown>> = {}
 let nextId = 0
@@ -107,14 +114,16 @@ function ensureWorker(): WorkerLike | null {
     const done = running
     if (!done || e.data.id !== done.id) return
     running = null
-    if (e.data.error !== undefined) done.job.reject(new Error(e.data.error))
+    failures = 0
+    if (e.data.problem) done.job.reject(new PatternError(e.data.problem)) // labiia_quali
+    else if (e.data.error !== undefined) done.job.reject(new Error(e.data.error))
     else done.job.resolve(e.data.results)
     startNext()
   }
   worker.onerror = () => {
-    // A worker that failed to load (or crashed) isn't retried; queries
-    // fall back to the main thread from here on.
-    broken = true
+    // labiia_quali: this query runs on the main thread, and the next one gets
+    // a new worker. One that keeps failing is given up on.
+    if (++failures >= MAX_FAILURES) broken = true
     resetQueryWorker()
   }
   return worker

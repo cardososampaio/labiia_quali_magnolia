@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import type { QDASet, TagCategory, TagCategoryType } from '../models/types'
 import { generateGuid } from '../utils/guid'
+import { forgetAttribute } from '../labiia/attributes/forget-attribute' // labiia_quali
 import { useProjectStore } from './project-store'
 import { makeHmrSafe } from './hmr-preserve'
 import { noteBulkReset } from './empty-save-guard'
@@ -215,6 +216,7 @@ export const useTagStore = create<TagState>((set, get) => ({
       // Also remove tags belonging to this category
       tags: state.tags.filter((t) => t.categoryGuid !== guid)
     }))
+    forgetAttribute(guid) // labiia_quali: its description and settings go with it
     useProjectStore.getState().markDirty()
   },
 

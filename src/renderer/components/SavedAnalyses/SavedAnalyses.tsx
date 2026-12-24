@@ -5,6 +5,7 @@ import { useRelationshipMapStore } from '../../stores/relationship-map-store'
 import { useMemoStore } from '../../stores/memo-store'
 import { Icon, faXmark, faUpRightFromSquare, faDownLeftAndUpRightToCenter, faChevronDown, faChevronRight, MEMO_ICON, faMagnifyingGlass, faExclamationTriangle } from '../Icon'
 import { OPEN_PROJECT_ID } from '../Analysis/intercoder/intercoder-model'
+import { isVirtualCoderPath } from '../../labiia/agreement/virtual-coders' // labiia_quali
 import type { AnalysisToolType, SavedAnalysis } from '../../models/types'
 import { TOOL_REGISTRY } from '../../utils/tool-registry'
 import { PALETTE_ICON_CLASS } from '../../utils/icon-tint'
@@ -40,6 +41,7 @@ const TOOL_ORDER: AnalysisToolType[] = [
   'code-cooccurrences',
   'code-frequencies',
   'coding-clusters', // labiia_quali
+  'new-codes', // labiia_quali
   'code-orders',
   'word-frequencies',
   'word-combinations',
@@ -73,7 +75,7 @@ export function SavedAnalyses({ onOpen, onClose, onPopOut, isPoppedOut, findMemo
     const check = () => {
       const byGuid = savedAnalyses
         .filter((a) => a.toolType === 'intercoder-agreement')
-        .map((a) => ({ guid: a.guid, paths: ((a.config as { paths?: string[] } | undefined)?.paths ?? []).filter((p) => p !== OPEN_PROJECT_ID) }))
+        .map((a) => ({ guid: a.guid, paths: ((a.config as { paths?: string[] } | undefined)?.paths ?? []).filter((p) => p !== OPEN_PROJECT_ID && !isVirtualCoderPath(p)) })) // labiia_quali: virtual coders are no files
       const all = [...new Set(byGuid.flatMap((a) => a.paths))]
       if (all.length === 0) { setMissingProjects(new Set()); return }
       void window.api.missingFiles(all).then((gone) => {

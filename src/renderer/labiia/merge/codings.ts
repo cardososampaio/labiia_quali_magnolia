@@ -1,9 +1,28 @@
-import type { CodingInstance } from '../../utils/project-diff'
-import type { Coding, PlainTextSelection } from '../../models/types'
+import type { CodingInstance, CodingsDiffItem } from '../../utils/project-diff'
+import type { Code, Coding, PlainTextSelection } from '../../models/types'
 import { anchorKey } from '../../utils/project-diff'
 import { useDocumentStore } from '../../stores/document-store'
 import { useProjectStore } from '../../stores/project-store'
 import { generateGuid } from '../../utils/guid'
+import { systemFamilies } from '../system-codes'
+
+/**
+ * The codings to offer for review, without the evidence of records: that
+ * comes with its record (see state-apply.ts). Listed again as codings it
+ * would read as research coding, and ticked alone it would point at a record
+ * type this copy may not have.
+ */
+export function withoutRecordEvidence(codings: CodingsDiffItem[], mine: Code[], theirs: Code[]): CodingsDiffItem[] {
+  const evidence = new Set([...systemFamilies(mine), ...systemFamilies(theirs)].filter(([, family]) => family === 'records').map(([guid]) => guid))
+  if (evidence.size === 0) return codings
+  const research = <T extends { coding: Coding }>(list: T[]): T[] => list.filter((x) => !evidence.has(x.coding.codeGuid))
+  return codings.flatMap((item) => {
+    if (item.coarse) return [item]
+    const onlyMine = research(item.onlyMine ?? [])
+    const onlyTheirs = research(item.onlyTheirs ?? [])
+    return onlyMine.length || onlyTheirs.length ? [{ ...item, onlyMine, onlyTheirs }] : []
+  })
+}
 
 /**
  * Adds another copy's codings to the documents both have, in one change to

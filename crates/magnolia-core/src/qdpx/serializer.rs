@@ -4,7 +4,9 @@
 //! Atlas.ti rejects a whole file over a single out-of-order child — so the
 //! comments below call out each ordering constraint.
 
-use super::graph_refi::collect_graphs;
+use super::graph_refi::collect_graphs_with;
+use super::labiia_code_memos::{CodeNotes, code_notes};
+use super::labiia_links::{link_guids, refi_links};
 use super::survey_refi::survey_to_refi;
 use super::geo_variables::GeoVariables;
 use super::tag_variables::TagVariables;
@@ -20,7 +22,7 @@ fn round_str(v: f64) -> String {
     js_num_to_string(js_round(v))
 }
 
-fn serialize_code(code: &Value) -> El {
+fn serialize_code(code: &Value, notes: &CodeNotes) -> El {
     let mut el = El::new("Code")
         .attr("guid", get_str(code, "guid").unwrap_or(""))
         .attr("name", get_str(code, "name").unwrap_or(""));
@@ -35,14 +37,25 @@ fn serialize_code(code: &Value) -> El {
     if let Some(d) = get_nonempty(code, "description") {
         el.push(El::text("Description", d));
     }
+    // labiia_quali: the code's memos. CodeType: Description?, NoteRef*, Code*.
+    if let Some(refs) = notes.get(&crate::util::normalize_guid(get_str(code, "guid"))) {
+        for note in refs {
+            el.push(El::new("NoteRef").attr("targetGUID", note.as_str()));
+        }
+    }
     for c in get_arr(code, "children") {
-        el.push(serialize_code(c));
+        el.push(serialize_code(c, notes));
     }
     el
 }
 
+/// The codes alone, as a codebook (.qdc) holds them: it has no notes.
 pub fn codes_xml(codes: &[Value]) -> Vec<El> {
-    codes.iter().map(serialize_code).collect()
+    codes_with_notes(codes, &CodeNotes::new())
+}
+
+fn codes_with_notes(codes: &[Value], notes: &CodeNotes) -> Vec<El> {
+    codes.iter().map(|c| serialize_code(c, notes)).collect()
 }
 
 fn serialize_coding(c: &Value) -> El {
@@ -627,7 +640,7 @@ pub fn serialize_project(project: &Value, app_version: &str) -> String {
     let codes = get_arr(project, "codes");
     if !codes.is_empty() {
         let mut c = El::new("Codes");
-        c.children = codes_xml(codes);
+        c.children = codes_with_notes(codes, &code_notes(project)); // labiia_quali
         p.push(El::new("CodeBook").child(c));
     }
 
@@ -767,7 +780,9 @@ pub fn serialize_project(project: &Value, app_version: &str) -> String {
     // Memos are free project-level <Note>s (no NoteRef), matching Atlas.ti's
     // own export; anchors round-trip via magnolia-memos.json. Relationship
     // maps add synthetic notes backing their free-text boxes.
-    let graph_bundle = collect_graphs(get_arr(project, "savedAnalyses"));
+    // labiia_quali: one <Link> for each relation; a map arrow that draws one points at it.
+    let relations = refi_links(project);
+    let graph_bundle = collect_graphs_with(get_arr(project, "savedAnalyses"), &link_guids(&relations));
     let creating_user = get_nonempty(project, "creatingUserGUID");
     let mut notes = El::new("Notes");
     for m in get_arr(project, "memos") {
@@ -798,10 +813,11 @@ pub fn serialize_project(project: &Value, app_version: &str) -> String {
         p.push(notes);
     }
 
-    if !graph_bundle.links.is_empty() {
+    let links: Vec<&Value> = relations.iter().chain(&graph_bundle.links).collect(); // labiia_quali
+    if !links.is_empty() {
         p.push(El {
             name: "Links".into(),
-            children: graph_bundle.links.iter().map(serialize_link).collect(),
+            children: links.into_iter().map(serialize_link).collect(),
             ..Default::default()
         });
     }
