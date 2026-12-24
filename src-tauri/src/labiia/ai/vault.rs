@@ -43,6 +43,15 @@ pub enum ServiceId {
     OpenCodeGo,
     #[serde(rename = "ollama")]
     Ollama,
+    /// Claude Code, started by the program; the sign-in is the app's own.
+    #[serde(rename = "claude-code")]
+    ClaudeCode,
+    /// Antigravity, started by the program; the sign-in is the app's own.
+    #[serde(rename = "antigravity")]
+    Antigravity,
+    /// An app the researcher has open, connected through MCP.
+    #[serde(rename = "connected-app")]
+    ConnectedApp,
 }
 
 impl ServiceId {
@@ -55,14 +64,18 @@ impl ServiceId {
             ServiceId::OpenRouter => "openrouter",
             ServiceId::OpenCodeGo => "opencode-go",
             ServiceId::Ollama => "ollama",
+            ServiceId::ClaudeCode => "claude-code",
+            ServiceId::Antigravity => "antigravity",
+            ServiceId::ConnectedApp => "connected-app",
         }
     }
 
     /// Vault name of the API key. ChatGPT signs in (its tokens have their
-    /// own name) and Ollama has no key.
+    /// own name), Ollama has no key, and an AI app keeps its own sign-in,
+    /// which the program never sees.
     pub fn key_name(self) -> Option<String> {
         match self {
-            ServiceId::ChatGpt | ServiceId::Ollama => None,
+            ServiceId::ChatGpt | ServiceId::Ollama | ServiceId::ClaudeCode | ServiceId::Antigravity | ServiceId::ConnectedApp => None,
             other => Some(format!("key:{}", other.as_str())),
         }
     }
@@ -405,6 +418,18 @@ mod tests {
         let json = serde_json::to_string(&[ServiceId::ChatGpt, ServiceId::OpenCodeGo, ServiceId::Ollama]).unwrap();
         assert_eq!(json, r#"["chatgpt","opencode-go","ollama"]"#);
         assert_eq!(serde_json::from_str::<ServiceId>(r#""openrouter""#).unwrap(), ServiceId::OpenRouter);
+    }
+
+    #[test]
+    fn the_ai_apps_have_no_key_and_never_count_as_a_saved_credential() {
+        for (name, service) in [("claude-code", ServiceId::ClaudeCode), ("antigravity", ServiceId::Antigravity), ("connected-app", ServiceId::ConnectedApp)] {
+            assert_eq!(serde_json::from_str::<ServiceId>(&format!("\"{name}\"")).unwrap(), service);
+            assert_eq!(serde_json::to_string(&service).unwrap(), format!("\"{name}\""));
+            assert_eq!(service.as_str(), name);
+            assert_eq!(service.key_name(), None);
+            assert!(ai_set_key(service, "sk-x".into()).is_err(), "a key for {name} has nowhere to go");
+            assert!(key_status(&MemoryStore::default(), None).unwrap().iter().all(|s| s.service != service));
+        }
     }
 
     #[test]

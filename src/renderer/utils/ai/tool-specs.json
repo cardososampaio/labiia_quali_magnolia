@@ -370,5 +370,131 @@
         "reason"
       ]
     }
+  },
+  {
+    "name": "start_analysis",
+    "description": "Start a content analysis or a reflexive thematic analysis of the project's documents, which you then do step by step. Use it only when the user asks for one, and confirm the research question with them first if they did not give it. labiia_quali prepares the method and the material, checks every answer and writes the report; you do the reading and the judging. After it, call next_step. Only one analysis runs at a time. Codes and codings come out as suggestions for the user to approve.",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "description": "content: sorts every passage into categories, in three independent rounds. thematic: reflexive thematic analysis, with a rival reading and evaluations.",
+          "enum": [
+            "content",
+            "thematic"
+          ]
+        },
+        "question": {
+          "type": "string",
+          "description": "The research question, in the user's words."
+        },
+        "documents": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The documents to analyse (D…). Leave out for all of them."
+        },
+        "codes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Content analysis: the project's codes to use as categories (C…). Leave out for categories built from the material."
+        },
+        "multilabel": {
+          "type": "boolean",
+          "description": "Content analysis: a passage may have more than one category. Default false."
+        },
+        "depth": {
+          "type": "string",
+          "description": "Thematic analysis: how far it goes. Default essential.",
+          "enum": [
+            "essential",
+            "deep"
+          ]
+        },
+        "context": {
+          "type": "string",
+          "description": "Thematic analysis: what the user said about the material and the research, if anything."
+        },
+        "anonymize": {
+          "type": "boolean",
+          "description": "Replace personal names before the analysis reads the material. Default true; false only if the user says the names may be sent or are already pseudonyms."
+        }
+      },
+      "required": [
+        "kind",
+        "question"
+      ]
+    }
+  },
+  {
+    "name": "next_step",
+    "description": "Get the next step of the analysis in progress: its instructions, the material and how to answer. Do what it says yourself, reading all the material, and hand the answer in with submit_step, which gives you the following step. Go on until it says the analysis is finished. When no step is ready it says so after a while: call it again. If you can use subagents or separate conversations, give each its own conversation name (rodada-1, rodada-2 and rodada-3 for a content analysis; principal, rival and avaliador for a thematic one; preparo for the preparation): each gets only the steps of its part, so the parts stay independent. Without names one conversation does all the steps and the report says the rounds were not independent.",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "conversation": {
+          "type": "string",
+          "description": "The part this conversation does: rodada-1, rodada-2, rodada-3, preparo, principal, rival or avaliador. Always the same name in the same conversation. Leave out to do every step."
+        }
+      }
+    }
+  },
+  {
+    "name": "read_step",
+    "description": "Read another part of a long step. A step that comes in parts must be read whole before it is answered.",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "step": {
+          "type": "string",
+          "description": "The step's reference (E…)."
+        },
+        "part": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Which part to read."
+        },
+        "conversation": {
+          "type": "string",
+          "description": "The same name used in next_step, if any."
+        }
+      },
+      "required": [
+        "step",
+        "part"
+      ]
+    }
+  },
+  {
+    "name": "submit_step",
+    "description": "Hand in your answer to a step, in the format the step asks for: in fields when it gives a JSON Schema, in answer otherwise. The reply brings the next step.",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "step": {
+          "type": "string",
+          "description": "The step's reference (E…)."
+        },
+        "answer": {
+          "type": "string",
+          "description": "The answer as text, or as the JSON text the step asks for."
+        },
+        "fields": {
+          "type": "object",
+          "description": "The answer as an object with the fields of the step's JSON Schema."
+        },
+        "conversation": {
+          "type": "string",
+          "description": "The same name used in next_step, if any."
+        }
+      },
+      "required": [
+        "step"
+      ]
+    }
   }
 ]

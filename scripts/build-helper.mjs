@@ -1,9 +1,10 @@
 #!/usr/bin/env node
-// Bundles labiia_quali's Node helper (src/helper) into two CommonJS files:
+// Bundles labiia_quali's Node helper (src/helper) into CommonJS files:
 //
 //   helper/dist/labiia-helper.cjs   the program the app starts
 //   helper/dist/lexical-worker.cjs  the lexical engine's background thread
 //   helper/dist/ocr-worker.cjs      the text recognition thread
+//   helper/dist/agent-steps.cjs     the connector of the AI apps the program starts
 //   helper/dist/ocr-core/           Tesseract compiled to WebAssembly, with its licences
 //
 // The engine was written for Electron: `electron` is replaced by
@@ -73,6 +74,7 @@ await build({
   outfile: join(out, 'lexical-worker.cjs')
 })
 await build({ ...common, entryPoints: [join(root, 'src', 'helper', 'ocr', 'ocr-worker.ts')], outfile: join(out, 'ocr-worker.cjs') })
+await build({ ...common, entryPoints: [join(root, 'src', 'helper', 'agent-steps.ts')], outfile: join(out, 'agent-steps.cjs') })
 
 // Only the two builds for the LSTM models, with SIMD: every computer the
 // program runs on has it.

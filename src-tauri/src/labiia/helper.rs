@@ -48,13 +48,13 @@ fn running() -> &'static Mutex<Option<Running>> {
 const LOG_LIMIT: u64 = 1024 * 1024;
 
 #[cfg(windows)]
-fn hide_window(cmd: &mut Command) {
+pub(crate) fn hide_window(cmd: &mut Command) {
     use std::os::windows::process::CommandExt;
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
     cmd.creation_flags(CREATE_NO_WINDOW);
 }
 #[cfg(not(windows))]
-fn hide_window(_cmd: &mut Command) {}
+pub(crate) fn hide_window(_cmd: &mut Command) {}
 
 /// Removes the `\\?\` prefix Windows uses for long paths. R cannot open a
 /// file under such a path ("Invalid argument"), and the helper passes the
@@ -339,6 +339,11 @@ fn dispatch(app: &AppHandle, pending: &Pending, generation: u64, line: &str) {
         }
         Line::Other => {}
     }
+}
+
+/// Whether a helper is running, without starting one.
+pub(crate) fn is_running() -> bool {
+    running().lock().unwrap().as_mut().is_some_and(|r| matches!(r.child.try_wait(), Ok(None)))
 }
 
 /// Whether the helper started as `generation` is the one running now.

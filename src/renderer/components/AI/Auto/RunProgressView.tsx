@@ -10,7 +10,8 @@
  */
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { AnalysisFile, Count } from '../../../labiia/ai/ai-bridge'
+import type { AnalysisFile, Count, RunDetail } from '../../../labiia/ai/ai-bridge'
+import { appName } from '../../../utils/ai/apps'
 import type { AiRun } from '../../../labiia/ai/ai-runs-store'
 import { acSteps, activityLines, atrSteps, formatElapsed, type Step } from '../../../labiia/ai/run-steps'
 
@@ -31,6 +32,26 @@ function CountLine({ label, count }: { label: string; count: Count }) {
     <div className="labiia-ai-count">
       <span>{label}</span>
       <progress max={Math.max(count.total, 1)} value={Math.min(count.done, count.total)} aria-label={label} />
+    </div>
+  )
+}
+
+/** An analysis an app the researcher works in does: what to write there while
+ *  it has not come, and that it is working once it has. */
+function AppWait({ app }: { app: NonNullable<RunDetail['app']> }) {
+  const { t } = useTranslation()
+  const [copied, setCopied] = useState(false)
+  if (app.taken > 0) return <div className="labiia-ai-activity" data-testid="ai-app">{t('labiia.ai.apps.working', { app: appName(app.client ?? '') })}</div>
+  const phrase = t('labiia.ai.apps.phrase')
+  return (
+    <div className="labiia-ai-activity" data-testid="ai-app" role="status">
+      <p style={{ margin: '0 0 6px' }}>{t('labiia.ai.apps.waiting')}</p>
+      <div className="labiia-ai-row">
+        <code>{phrase}</code>
+        <button type="button" className="secondary" onClick={() => void navigator.clipboard.writeText(phrase).then(() => setCopied(true))}>
+          {t(copied ? 'labiia.ai.apps.copied' : 'labiia.ai.apps.copy')}
+        </button>
+      </div>
     </div>
   )
 }
@@ -70,8 +91,9 @@ export function RunProgressView({ run, files }: { run: AiRun; files: AnalysisFil
           ))}
         </ol>
       )}
-      {running && activities.length === 1 && <div className="labiia-ai-activity" data-testid="ai-activity">{activities[0]}</div>}
-      {running && activities.length > 1 && (
+      {running && detail?.app && <AppWait app={detail.app} />}
+      {running && !detail?.app && activities.length === 1 && <div className="labiia-ai-activity" data-testid="ai-activity">{activities[0]}</div>}
+      {running && !detail?.app && activities.length > 1 && (
         <ul className="labiia-ai-activity labiia-ai-activity-list" data-testid="ai-activity" aria-label={t('labiia.ai.results.activity.listTitle')}>
           {activities.map((line, i) => (
             <li key={i}>{line}</li>

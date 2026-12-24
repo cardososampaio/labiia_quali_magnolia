@@ -12,6 +12,9 @@ export const DEFAULT_CONTEXT_TOKENS = 200_000
  * without a word, so this number is always sent as `num_ctx`.
  */
 export const OLLAMA_DEFAULT_CONTEXT_TOKENS = 32_768
+/** An app the researcher works in: its conversation already has some of its
+ *  context used, and the program does not know how much. */
+export const CONNECTED_APP_CONTEXT_TOKENS = 100_000
 /** Characters per token, to estimate a request when the service gives no usage. */
 export const CHARS_PER_TOKEN = 3.5
 /** Share of the model's context one anonymisation chunk may fill. */
@@ -20,6 +23,7 @@ export const ANON_CONTEXT_SHARE = 0.25
 /** The context, in tokens, a request to this model is sized for. */
 export function contextTokensOf(model: { service: string; contextTokens?: number }): number {
   if (typeof model.contextTokens === 'number' && Number.isFinite(model.contextTokens) && model.contextTokens > 0) return model.contextTokens
+  if (model.service === 'connected-app') return CONNECTED_APP_CONTEXT_TOKENS
   return model.service === 'ollama' ? OLLAMA_DEFAULT_CONTEXT_TOKENS : DEFAULT_CONTEXT_TOKENS
 }
 

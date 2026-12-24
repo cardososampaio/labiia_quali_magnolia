@@ -3,7 +3,26 @@
 As novidades do Magnolia, em que o labiia_quali se baseia, estão em
 [CHANGELOG.md](CHANGELOG.md).
 
-## 0.5.1 (em preparação)
+## 0.5.2 (em preparação)
+
+### Novidades
+- **Análise temática e análise de conteúdo com o Claude Code ou o
+  Antigravity**, pela lista Serviço da tela da análise, com a assinatura da
+  própria pessoa e sem chave de API (experimental). O programa abre as
+  conversas em segundo plano: cada rodada da análise de conteúdo, o analista
+  rival e cada avaliador trabalham em conversas separadas.
+- **Análise feita no aplicativo de IA conectado** (Claude Desktop, Claude
+  Code, Antigravity e outros), começada no labiia_quali ou pedida no próprio
+  aplicativo (experimental). O labiia_quali entrega uma etapa por vez, confere
+  as respostas, monta o relatório e retoma de onde parou.
+- O relatório diz qual aplicativo fez a análise e se as rodadas e os
+  avaliadores trabalharam em conversas separadas; quando não, avisa que a
+  independência não é garantida.
+- **Claude Code** conecta-se com um clique na Assistência de IA, como os
+  outros aplicativos.
+- Pedidos ao mesmo tempo de um aplicativo conectado são atendidos em paralelo.
+
+## 0.5.1
 
 ### Novidades
 - **Antigravity**, do Google, conecta-se ao labiia_quali com um clique, na

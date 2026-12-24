@@ -5,7 +5,7 @@
  */
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { SERVICE_NAMES } from '../../../labiia/ai/ai-connections-store'
+import { SERVICE_NAMES, isHosted } from '../../../labiia/ai/ai-connections-store'
 import type { ServiceId } from '../../../labiia/ai/types'
 
 interface Props {
@@ -35,7 +35,11 @@ export function FirstSendNotice({ service, onContinue, onBack }: Props) {
         }}
       >
         <h2>{t('labiia.ai.firstSend.title')}</h2>
-        <p>{t('labiia.ai.firstSend.text', { service: SERVICE_NAMES[service] })}</p>
+        <p>
+          {service === 'connected-app'
+            ? t('labiia.ai.apps.firstSend')
+            : isHosted(service) ? t(`labiia.ai.apps.note.${service}`) : t('labiia.ai.firstSend.text', { service: SERVICE_NAMES[service] })}
+        </p>
         <p className="labiia-ai-muted">{t('labiia.ai.firstSend.detail')}</p>
         <div className="modal-actions">
           <button onClick={onBack}>{t('labiia.ai.firstSend.back')}</button>

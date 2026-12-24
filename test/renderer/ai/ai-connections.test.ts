@@ -21,10 +21,13 @@ const ACCOUNT: ChatGptAccount = { email: 'pesquisa@example.org', name: 'Pesquisa
 let keys: KeyStatus[]
 let settings: AiSettings
 let signedIn: boolean
+/** The AI apps found on the computer. */
+let apps = { 'claude-code': false, antigravity: false }
 let ai: ReturnType<typeof makeAi>
 
 function makeAi() {
   return {
+    appFound: vi.fn(async () => apps),
     setKey: vi.fn(async (service: string, _key: string) => {
       keys = keys.map((k) => (k.service === service ? { ...k, saved: true } : k))
     }),

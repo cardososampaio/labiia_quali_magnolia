@@ -17,7 +17,8 @@ import { atrOutgoing } from '../../../labiia/ai/outgoing'
 import { atrDocuments, atrSize, roughTokens } from '../../../labiia/ai/send-preview'
 import { projectMasker } from '../../../labiia/redaction'
 import { SendPreviewDialog } from './SendPreviewDialog'
-import { runBlockers, startRun } from '../../../labiia/ai/start-run'
+import { useAiStore } from '../../../stores/ai-store'
+import { runBlockers, startRun, usesConnectedApp } from '../../../labiia/ai/start-run'
 import type { ModelConfig } from '../../../labiia/ai/types'
 import { ModelPicker } from './ModelPicker'
 import { RunWarningDialog } from './RunWarningDialog'
@@ -91,6 +92,7 @@ export function AtrSpecDialog({ onClose, data: dataProp, onStart, initial }: Pro
   }, [scoped, corpus.source, documents, corpus.codes, corpus.includeSubcodes, depth, main])
   const withheld = useWithheld(sizing)
   const [preview, setPreview] = useState(false)
+  const appsAllowed = useAiStore((s) => s.appsAllowed)
   // Built only while open: the same material and settings a start would send.
   const sending = (): { out: ReturnType<typeof atrOutgoing>; documents: ReturnType<typeof atrDocuments> } => {
     const probe = { question, source: corpus.source, documents, codes: corpus.codes, includeSubcodes: corpus.includeSubcodes, depth, ...(context.trim() ? { context } : {}), ...(contextFile ? { contextFile } : {}) } as AtrSpec
@@ -106,7 +108,8 @@ export function AtrSpecDialog({ onClose, data: dataProp, onStart, initial }: Pro
     question,
     corpusEmpty: sizing.files === 0,
     running: ctx.running,
-    saved: ctx.saved
+    saved: ctx.saved,
+    appNotAllowed: usesConnectedApp(main, useSecondary ? secondary : null) && !appsAllowed
   })
 
   const attach = async (file: File | undefined): Promise<void> => {
@@ -170,7 +173,7 @@ export function AtrSpecDialog({ onClose, data: dataProp, onStart, initial }: Pro
         <span className="lex-section-title">{t('labiia.ai.spec.model')}</span>
         {/* A first thematic run at high effort gives a result in
             reasonable time; extra high can take several times longer. */}
-        <ModelPicker value={main} onChange={setMain} defaultEffort="high" />
+        <ModelPicker analysis value={main} onChange={setMain} defaultEffort="high" />
         <label className="lex-field-check">
           <input type="checkbox" checked={useSecondary} onChange={(e) => setUseSecondary(e.target.checked)} />
           <span>{t('labiia.ai.spec.secondaryUse')}</span>
@@ -178,7 +181,7 @@ export function AtrSpecDialog({ onClose, data: dataProp, onStart, initial }: Pro
         <p className="labiia-ai-muted">{t('labiia.ai.spec.secondaryHelp')}</p>
         {/* Shown once the main model is known, so the picker starts from it
             and does not fill in a model of its own first. */}
-        {useSecondary && main?.model.trim() && <ModelPicker value={secondary} onChange={setSecondary} label={t('labiia.ai.spec.secondaryTitle')} />}
+        {useSecondary && main?.model.trim() && <ModelPicker analysis value={secondary} onChange={setSecondary} label={t('labiia.ai.spec.secondaryTitle')} />}
       </section>
       <AnonymizeBox checked={anonymize} onChange={setAnonymize} />
       {withheld.map((line) => (

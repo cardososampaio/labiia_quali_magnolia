@@ -102,6 +102,9 @@ export interface RunDetail {
   units?: Count
   /** Anonymisation chunks answered, of all of them. */
   anon?: Count
+  /** When an app the researcher works in does the steps: how many wait for
+   *  it, how many it took, and its name once it has asked for one. */
+  app?: { waiting: number; taken: number; client?: string }
   /** Milliseconds the run has spent running, pauses excluded. */
   activeMs: number
 }

@@ -10,19 +10,30 @@
  *   saved. Whether it answers there is checked only by the Ollama card's
  *   Test button, so a refresh never starts the helper or waits on the
  *   network (a far address can take seconds to fail).
+ * - Claude Code and Antigravity count as connected when they are installed:
+ *   their sign-in is their own, and only the Test button looks at it.
+ * - "Aplicativo de IA conectado" is offered while the program lets AI apps
+ *   use it (AI Assistance tab).
  */
 import { create } from 'zustand'
 import type { ChatGptAccount } from './ai-bridge'
-import type { ServiceId } from './types'
+import { t } from '../../i18n'
+import { usePreferencesStore } from '../../stores/preferences-store'
+import type { HostedService, ServiceId } from './types'
 
 /** The order the services are offered in. */
-export const AI_SERVICES: readonly ServiceId[] = ['chatgpt', 'openai', 'anthropic', 'gemini', 'openrouter', 'opencode-go', 'ollama']
+export const AI_SERVICES: readonly ServiceId[] = ['chatgpt', 'openai', 'anthropic', 'gemini', 'openrouter', 'opencode-go', 'ollama', 'claude-code', 'antigravity', 'connected-app']
+/** The AI apps the program starts itself. */
+export const STARTED_APPS = ['claude-code', 'antigravity'] as const satisfies readonly HostedService[]
+/** Whether an AI app does the steps: only whole analyses, never a single answer. */
+export const isHosted = (id: ServiceId): id is HostedService => id === 'connected-app' || (STARTED_APPS as readonly ServiceId[]).includes(id)
 /** The services that connect with an API key. */
 export const KEY_SERVICES: readonly ServiceId[] = ['openai', 'anthropic', 'gemini', 'openrouter', 'opencode-go']
 /** Services offered as experimental. */
-export const EXPERIMENTAL_SERVICES: readonly ServiceId[] = ['opencode-go']
+export const EXPERIMENTAL_SERVICES: readonly ServiceId[] = ['opencode-go', 'claude-code', 'antigravity', 'connected-app']
 
-/** Service names are brand names, the same in every language. */
+/** Service names are brand names, the same in every language; the app the
+ *  researcher works in has none, so it is described. */
 export const SERVICE_NAMES: Record<ServiceId, string> = {
   chatgpt: 'ChatGPT',
   openai: 'OpenAI',
@@ -30,7 +41,19 @@ export const SERVICE_NAMES: Record<ServiceId, string> = {
   gemini: 'Google Gemini',
   openrouter: 'OpenRouter',
   'opencode-go': 'OpenCode Go',
-  ollama: 'Ollama'
+  ollama: 'Ollama',
+  'claude-code': 'Claude Code',
+  antigravity: 'Antigravity',
+  get 'connected-app'() {
+    return t('labiia.ai.apps.connectedApp')
+  }
+}
+
+/** The service and model of an analysis, as people read them. The model of a
+ *  connected app is chosen there, so the program does not know it. */
+export function serviceAndModel(service: string | null | undefined, model: string | null | undefined): string {
+  const name = Object.hasOwn(SERVICE_NAMES, service ?? '') ? SERVICE_NAMES[service as ServiceId] : service
+  return [name, service === 'connected-app' ? '' : model].filter(Boolean).join(' · ')
 }
 
 export interface AiServiceState {
@@ -58,16 +81,19 @@ export const useAiConnectionsStore = create<ConnectionsState>((set, get) => ({
   // read; nothing here calls a service.
   refresh: async () => {
     const ai = window.api.ai
-    const [keys, account, settings] = await Promise.all([
+    const [keys, account, settings, apps] = await Promise.all([
       ai.keyStatus().catch(() => []),
       ai.chatgptStatus().catch(() => null),
-      ai.settingsGet().catch(() => null)
+      ai.settingsGet().catch(() => null),
+      ai.appFound().catch(() => null)
     ])
     const saved = new Set(keys.filter((k) => k.saved).map((k) => k.service))
     set({
       services: get().services.map((s) => {
         if (s.id === 'ollama') return { ...s, connected: !!settings && isWebAddress(settings.ollamaUrl) }
         if (s.id === 'chatgpt') return account ? { ...s, connected: true, account } : { id: s.id, connected: false, experimental: s.experimental }
+        if (s.id === 'claude-code' || s.id === 'antigravity') return { ...s, connected: !!apps?.[s.id] }
+        if (s.id === 'connected-app') return { ...s, connected: usePreferencesStore.getState().aiAppsEnabled }
         return { ...s, connected: saved.has(s.id) }
       })
     })

@@ -80,8 +80,16 @@ export function scrub(message: string, secrets: (string | null | undefined)[]): 
 const KEYED_CODES: Record<string, string> = {
   go_path_not_found: 'labiia.ai.connection.goPathMissing',
   tools_refused: 'labiia.ai.connection.ollamaNoTools',
-  redirect_refused: 'labiia.ai.connection.redirectRefused'
+  redirect_refused: 'labiia.ai.connection.redirectRefused',
+  app_failed: 'labiia.ai.connection.appFailed',
+  app_stopped_early: 'labiia.ai.connection.appFailed'
 }
+
+/** An AI app the program starts that is not installed, or not signed in. */
+export const APP_ERROR_KEYS = {
+  app_not_found: 'labiia.ai.connection.appNotFound',
+  app_sign_in: 'labiia.ai.connection.appSignIn'
+} as const
 
 /** The i18n key of a failure that has one, else `undefined`. */
 export function providerErrorKey(err: unknown): string | undefined {

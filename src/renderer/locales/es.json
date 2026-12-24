@@ -2507,7 +2507,10 @@
         "failed": "La prueba de conexión falló.",
         "goPathMissing": "OpenCode Go no respondió en la dirección que el programa usa para sus modelos. El servicio es experimental y puede haber cambiado; inténtalo más tarde o usa otro servicio.",
         "ollamaNoTools": "Ollama rechazó la solicitud. Tal vez este modelo no admita herramientas, que el análisis necesita; elige uno que las admita.",
-        "redirectRefused": "El servicio respondió con una redirección a otra dirección. El programa no sigue redirecciones en estas solicitudes, para que la clave y el texto de la investigación no se envíen a otro lugar. Inténtalo más tarde; si el problema continúa, revisa la conexión o usa otro servicio."
+        "redirectRefused": "El servicio respondió con una redirección a otra dirección. El programa no sigue redirecciones en estas solicitudes, para que la clave y el texto de la investigación no se envíen a otro lugar. Inténtalo más tarde; si el problema continúa, revisa la conexión o usa otro servicio.",
+        "appNotFound": "No se encontró en esta computadora la aplicación de IA elegida. Instálala o elige otro servicio en Conexiones de IA.",
+        "appSignIn": "La aplicación de IA elegida no tiene la sesión iniciada. Ábrela, inicia sesión en tu cuenta e inténtalo de nuevo.",
+        "appFailed": "La aplicación de IA se cerró antes de terminar la etapa. Lo que ya se hizo está guardado: intenta reanudar el análisis."
       },
       "oneRunAtATime": "Hay otro análisis con IA en curso. Espera a que termine, o ponlo en pausa, antes de empezar este.",
       "export": {
@@ -2604,7 +2607,8 @@
           "emptyCorpus": "El corpus está vacío: elige documentos o códigos con texto.",
           "noCategories": "Elige al menos un código con descripción para usarlo como categoría.",
           "unsaved": "Guarda antes el proyecto: los análisis se guardan en el archivo del proyecto.",
-          "reading": "Leyendo los párrafos de los documentos…"
+          "reading": "Leyendo los párrafos de los documentos…",
+          "appNotAllowed": "Permite que las aplicaciones de IA usen este proyecto en la pestaña Asistencia de IA."
         },
         "withheldHidden_one": "{{count}} fragmento queda totalmente oculto por el enmascaramiento y no se enviará.",
         "withheldHidden_many": "{{count}} fragmentos quedan totalmente ocultos por el enmascaramiento y no se enviarán.",
@@ -2999,6 +3003,36 @@
         "unclassified_many": "{{count}} unidades quedaron fuera sin clasificación (sin mayoría o por un fallo).",
         "unclassified_other": "{{count}} unidades quedaron fuera sin clasificación (sin mayoría o por un fallo).",
         "codes": "La IA solo podía usar los códigos del libro de códigos del análisis: compara solo esos."
+      },
+      "apps": {
+        "connectedApp": "Aplicación de IA conectada",
+        "found": "Encontrado",
+        "notFound": "No encontrado",
+        "openAssistance": "Abrir la Asistencia de IA",
+        "copy": "Copiar",
+        "copied": "Copiado",
+        "phrase": "Continúa el análisis de labiia_quali.",
+        "waiting": "Esperando la aplicación de IA. En Claude, en Antigravity o en otra aplicación conectada, escribe:",
+        "working": "{{app}} está haciendo esta etapa.",
+        "connectedIntro": "Haces el análisis en la aplicación de IA que ya usas, como Claude o Antigravity: labiia_quali prepara cada etapa, revisa las respuestas y arma el informe. Conecta la aplicación y permite el uso del proyecto en la Asistencia de IA.",
+        "noDraft": "El borrador de definiciones no funciona con {{service}}. Escribe las definiciones en los códigos o elige otro servicio para generar los borradores.",
+        "note": {
+          "claude-code": "labiia_quali abre Claude Code en segundo plano, con la cuenta con la que iniciaste sesión en él, y el uso cuenta en el límite de tu plan. El texto del análisis va a Anthropic.",
+          "antigravity": "labiia_quali abre Antigravity en segundo plano, con la cuenta con la que iniciaste sesión en él, y el uso cuenta en el límite de tu plan. El texto del análisis va al servicio del modelo elegido, y las conversaciones quedan en el historial de Antigravity.",
+          "connected-app": "Después de ejecutar, escribe en la aplicación de IA conectada: Continúa el análisis de labiia_quali. El modelo es el que elijas allí."
+        },
+        "warning": {
+          "claude-code": "No cierres labiia_quali durante el análisis. Cada ronda y cada evaluador trabajan en una conversación separada.",
+          "antigravity": "No cierres labiia_quali durante el análisis. Cada ronda y cada evaluador trabajan en una conversación separada.",
+          "connected-app": "El análisis solo avanza mientras la aplicación de IA trabaja. Si una sola conversación hace todo, el informe avisa que las rondas no fueron independientes."
+        },
+        "install": {
+          "claude-code": "Instala Claude Code desde el sitio de Anthropic, ábrelo una vez para iniciar sesión en tu cuenta y vuelve aquí.",
+          "antigravity": "Instala la línea de comandos de Antigravity (agy) desde el sitio de Google, ábrela una vez para iniciar sesión en tu cuenta y vuelve aquí."
+        },
+        "on": "Permitido",
+        "off": "Desactivado",
+        "firstSend": "El texto del análisis va al servicio de IA de la aplicación que haga las etapas, en sus condiciones."
       }
     },
     "codeMerge": {
@@ -4133,14 +4167,18 @@
         "failed": "No se pudo cambiar la configuración de la aplicación ({{detail}}).",
         "notInstalled": "No se encontró la aplicación en esta computadora.",
         "badSettings": "El archivo de configuración de la aplicación tiene un error, así que no se cambió nada.",
-        "unreadableSettings": "No se pudo leer la configuración de la aplicación, así que no se cambió nada."
+        "unreadableSettings": "No se pudo leer la configuración de la aplicación, así que no se cambió nada.",
+        "addedClaudeCode": "Conectado. Abre una conversación nueva en Claude Code para usarlo.",
+        "removedNotAdded": "Claude Code quitó la conexión anterior, pero no aceptó la nueva. Intenta conectar de nuevo.",
+        "notConfirmed": "Claude Code no confirmó la conexión. Verifica de nuevo y, si sigue así, quítala y conéctala otra vez."
       },
       "appsTitle": "Aplicaciones de IA en esta computadora",
       "projectTitle": "Este proyecto",
       "app": {
         "claude": "Claude Desktop",
         "codex": "ChatGPT y Codex",
-        "antigravity": "Antigravity"
+        "antigravity": "Antigravity",
+        "claudeCode": "Claude Code"
       },
       "connect": "Conectar",
       "repair": "Corregir",

@@ -30,12 +30,14 @@ import { runAgent, type AgentHooks, type AgentResult, type AgentState, type Suba
 import { anonymizeCorpus, RunStop, type AnonProgress } from './anonymize'
 import { fileChunks } from './anonymize-text'
 import { anonymizeBudget } from './budget'
-import { AuthError, ERROR_MESSAGE_MAX, LimitError, providerErrorKey, scrub } from './providers/errors'
+import { APP_ERROR_KEYS, AuthError, ERROR_MESSAGE_MAX, LimitError, providerErrorKey, scrub } from './providers/errors'
 import { SERVICE_PRESETS } from './providers/presets'
 import type { ModelConfig, ServiceId } from './providers/types'
 import { blockTools, loadToolDescriptions, toolsForRun } from './tools'
 import { classifyRun, parseAcSpec, type AcRunSpec } from './ac'
 import { idiomaDe, type Idioma } from './idioma'
+import { stepQueue, workers } from './hosted'
+import { CONNECTED_APP, isHosted } from './providers/hosted'
 import { noIdioma } from './idioma-motor'
 import { conduzir, type AtrPedido } from './atr-conduzida/motor'
 import { corpusDocument, type Activity, type Count, type RunDetail } from './progress-detail'
@@ -372,7 +374,9 @@ export function outcomeOf(result: AgentResult, service: ServiceId): { status: Ru
     const named = cause.message.split(':')[0] ?? ''
     const refused = Object.hasOwn(SERVICE_PRESETS, named) ? (named as ServiceId) : service
     const key =
-      refused === 'chatgpt'
+      cause.code === 'app_not_found' || cause.code === 'app_sign_in'
+        ? APP_ERROR_KEYS[cause.code]
+        : refused === 'chatgpt'
         ? 'labiia.ai.connection.signInAgain'
         : cause.code === 'missing_credential'
           ? 'labiia.ai.connection.noKey'
@@ -440,6 +444,7 @@ async function execute(run: Active, spec: RunSpec, resume?: RunState): Promise<v
   const detail: RunDetail = { ...(resume?.detail ?? {}), activeMs: resume?.detail?.activeMs ?? 0 }
   delete detail.activity
   delete detail.activities
+  delete detail.app
   // What each conversation is doing now: 0 is the main analyst (and the
   // subagent it waits on), any other number an evaluator in parallel.
   const lanes = new Map<number, Activity>()
@@ -559,6 +564,25 @@ async function execute(run: Active, spec: RunSpec, resume?: RunState): Promise<v
     signal: run.controller.signal
   }
 
+  // Where an AI app does the steps, they wait in a queue open for this run.
+  const services = [spec.main.service, ...(spec.secondary ? [spec.secondary.service] : [])]
+  const hosted = services.some(isHosted)
+  let unwatch: (() => void) | undefined
+  if (hosted) {
+    stepQueue.open(spec.id, services)
+    if (services.includes(CONNECTED_APP)) {
+      let shown = ''
+      unwatch = stepQueue.watch(() => {
+        const app = stepQueue.state()
+        const now = JSON.stringify(app)
+        if (now === shown) return
+        shown = now
+        detail.app = app
+        report('running')
+      })
+    }
+  }
+
   let result: AgentResult
   try {
     await write('running')
@@ -568,6 +592,8 @@ async function execute(run: Active, spec: RunSpec, resume?: RunState): Promise<v
     const code = err instanceof Error && /^[A-Za-z0-9_.:-]{1,80}$/.test(err.message) ? err.message : 'unexpected'
     result = { status: 'error', text: '', filesWritten: [...main.filesWritten], error: code, calls }
   }
+  unwatch?.()
+  delete detail.app
   calls = Math.max(calls, result.calls)
   for (const f of result.filesWritten) files.add(f)
   const outcome = outcomeOf(result, spec.main.service)
@@ -579,6 +605,10 @@ async function execute(run: Active, spec: RunSpec, resume?: RunState): Promise<v
     // The event still goes out; the last saved step stays on disk.
   }
   report(status, errorFields(error))
+  if (hosted) {
+    stepQueue.close(spec.id, status === 'done' ? 'finished' : status === 'cancelled' ? 'cancelled' : status === 'error' ? 'failed' : 'paused')
+    if (status !== 'done') workers.stopAll()
+  }
 }
 
 function launch(run: Active, spec: RunSpec, resume?: RunState): void {

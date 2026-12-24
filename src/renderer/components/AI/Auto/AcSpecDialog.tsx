@@ -23,6 +23,7 @@ import type { AnalysisInitData } from '../../../models/types'
 import { emptyDocumentFilter } from '../../DocumentSelector/DocumentSelector'
 import { SegmentedControl } from '../../Analysis/SegmentedControl'
 import { ManualSelectButton } from '../../ItemPicker/ManualSelectButton'
+import { useAiStore } from '../../../stores/ai-store'
 import { useCodeStore } from '../../../stores/code-store'
 import { acSystem, codebookFromProject } from '../../../labiia/ai/ac-codebook'
 import { analysisLanguage } from '../../../labiia/ai/analysis-language'
@@ -34,7 +35,8 @@ import { withParagraphs } from '../../../labiia/ai/document-paragraphs'
 import { draftDefinition } from '../../../labiia/ai/ac-draft'
 import type { AcSpec } from '../../../labiia/ai/ac-run'
 import { estimateAc } from '../../../labiia/ai/ac-units'
-import { acExtraCalls, runBlockers, startRun } from '../../../labiia/ai/start-run'
+import { SERVICE_NAMES, isHosted } from '../../../labiia/ai/ai-connections-store'
+import { acExtraCalls, runBlockers, startRun, usesConnectedApp } from '../../../labiia/ai/start-run'
 import type { ModelConfig } from '../../../labiia/ai/types'
 import { ModelPicker } from './ModelPicker'
 import { RunWarningDialog } from './RunWarningDialog'
@@ -101,6 +103,7 @@ export function AcSpecDialog({ onClose, data: dataProp, onStart, initial }: Prop
   const wholeSources = useMemo(() => [...new Set(units.filter((u) => u.whole).map((u) => u.sourceGuid))], [units])
   const withheld = useWithheld({ hidden, excluded })
   const [preview, setPreview] = useState(false)
+  const appsAllowed = useAiStore((s) => s.appsAllowed)
   const codebook = useMemo(
     () => (mode === 'project' ? codebookFromProject(scoped, categoryCodes) : { categories: [], missingDefinition: [] }),
     [mode, scoped, categoryCodes]
@@ -134,7 +137,8 @@ export function AcSpecDialog({ onClose, data: dataProp, onStart, initial }: Prop
     noCategories: mode === 'project' && codebook.categories.length === 0,
     running: ctx.running,
     saved: ctx.saved,
-    reading
+    reading,
+    appNotAllowed: usesConnectedApp(main) && !appsAllowed
   })
 
   const missing = codebook.missingDefinition
@@ -250,7 +254,10 @@ export function AcSpecDialog({ onClose, data: dataProp, onStart, initial }: Prop
                   )
                 })}
               </ul>
-              <div className="labiia-ai-row">
+              {/* A draft is a single answer, which only a model called directly gives. */}
+              {main && isHosted(main.service) ? (
+                <p className="labiia-ai-muted">{t('labiia.ai.apps.noDraft', { service: SERVICE_NAMES[main.service] })}</p>
+              ) : <div className="labiia-ai-row">
                 <button
                   disabled={!main?.model.trim() || toDraft.length === 0 || drafting}
                   onClick={() => {
@@ -261,7 +268,7 @@ export function AcSpecDialog({ onClose, data: dataProp, onStart, initial }: Prop
                 >
                   {t('labiia.ai.spec.draft')}
                 </button>
-              </div>
+              </div>}
               <p className="labiia-ai-muted">{t('labiia.ai.spec.draftHelp')}</p>
             </div>
           )}
@@ -269,7 +276,7 @@ export function AcSpecDialog({ onClose, data: dataProp, onStart, initial }: Prop
       )}
       <section className="labiia-ai-spec-section">
         <span className="lex-section-title">{t('labiia.ai.spec.model')}</span>
-        <ModelPicker value={main} onChange={setMain} />
+        <ModelPicker analysis value={main} onChange={setMain} />
       </section>
       <AnonymizeBox checked={anonymize} onChange={setAnonymize} />
       {withheld.map((line) => (

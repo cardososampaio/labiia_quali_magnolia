@@ -355,7 +355,7 @@ export function f5Texto(cx: Cx, f5: F5, f4: F4, narrativa: string, alertas: { co
         '',
         tx`**Busca de contraevidência:** ${t.busca_contraevidencia || tx('não registrada')}`,
         '',
-        tx`**Rival interpretativa mais forte (independente):** ${p.rival}`,
+        cx.passos.isolamento === 'nenhum' ? tx`**Rival interpretativa mais forte:** ${p.rival}` : tx`**Rival interpretativa mais forte (independente):** ${p.rival}`,
         '',
         tx`**Evidência decisiva da escolha:** ${p.decisiva.join(', ') || tx('não indicada')}`,
         '',

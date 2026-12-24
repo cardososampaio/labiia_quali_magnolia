@@ -11,11 +11,14 @@ import { anthropicHeaders } from './anthropic'
 import { complete } from './complete'
 import { credential } from './credential'
 import { readErrorInfo } from './error-info'
-import { AuthError, LimitError, ProviderError, describe, isProviderFailure, providerErrorKey, scrub } from './errors'
+import { AuthError, LimitError, ProviderError, APP_ERROR_KEYS, describe, isProviderFailure, providerErrorKey, scrub } from './errors'
 import { ollamaChatUrl } from './ollama'
 import { GO_MODELS_URL, goGet, isGoEntitlementError } from './opencode-go'
 import { SERVICE_PRESETS, isKeyDestination } from './presets'
 import { isObject } from './stream'
+import { CONNECTED_APP_CONTEXT_TOKENS } from '../budget'
+import { appModels, checkSignIn } from '../hosted/apps'
+import { CONNECTED_APP, isStarted } from './hosted'
 import { noRedirect, refuseRedirect } from './no-redirect'
 import type { ServiceId } from './types'
 
@@ -192,8 +195,13 @@ async function guarded<T>(service: ServiceId, work: (secret: string) => Promise<
 
 export async function listModels(service: ServiceId): Promise<ModelInfo[]> {
   if (!SERVICE_PRESETS[service]) throw new ProviderError('unknown service', { code: 'unknown_service' })
+  if (service === CONNECTED_APP) return [CONNECTED_APP_MODEL]
+  if (isStarted(service)) return appModels(service)
   return guarded(service, (secret) => (service === 'ollama' ? ollamaModels() : fetchModels(service, secret)))
 }
+
+/** The app's own model, chosen there: the program does not know its name. */
+const CONNECTED_APP_MODEL: ModelInfo = { id: CONNECTED_APP, label: CONNECTED_APP, contextTokens: CONNECTED_APP_CONTEXT_TOKENS }
 
 export interface ConnectionResult {
   ok: boolean
@@ -209,6 +217,7 @@ function failure(service: ServiceId, err: unknown): ConnectionResult {
   if (err instanceof Error && (err.name === 'TimeoutError' || err.name === 'AbortError')) return result('labiia.ai.connection.unreachable')
   if (isGoEntitlementError(err)) return result('labiia.ai.connection.noGoSubscription')
   if (err instanceof AuthError) {
+    if (err.code === 'app_not_found' || err.code === 'app_sign_in') return result(APP_ERROR_KEYS[err.code])
     if (service === 'chatgpt') return result('labiia.ai.connection.signInAgain')
     return result(err.code === 'missing_credential' ? 'labiia.ai.connection.noKey' : 'labiia.ai.connection.invalidKey')
   }
@@ -228,6 +237,11 @@ function failure(service: ServiceId, err: unknown): ConnectionResult {
  */
 export async function testConnection(service: ServiceId, model?: string): Promise<ConnectionResult> {
   try {
+    if (isStarted(service)) {
+      // Signed in is enough: a request would spend the person's plan.
+      await checkSignIn(service)
+      return { ok: true }
+    }
     await listModels(service)
     if (model) {
       await complete({ service, model, effort: 'low' }, 'Reply with OK.', [{ role: 'user', content: 'Reply with: ok' }], [], {

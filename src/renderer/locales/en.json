@@ -2412,7 +2412,10 @@
         "failed": "The connection test did not work.",
         "goPathMissing": "OpenCode Go did not answer at the address the program uses for its models. The service is experimental and may have changed; try again later or use another service.",
         "ollamaNoTools": "Ollama refused the request. This model may not support tools, which the analysis needs; choose a model that supports tools.",
-        "redirectRefused": "The service answered with a redirect to another address. The program does not follow redirects in these requests, so that the key and the research text are not sent anywhere else. Try again later; if it keeps happening, check the connection or use another service."
+        "redirectRefused": "The service answered with a redirect to another address. The program does not follow redirects in these requests, so that the key and the research text are not sent anywhere else. Try again later; if it keeps happening, check the connection or use another service.",
+        "appNotFound": "The chosen AI app was not found on this computer. Install it or choose another service in AI connections.",
+        "appSignIn": "The chosen AI app is not signed in. Open it, sign in to your account and try again.",
+        "appFailed": "The AI app closed before finishing the step. What was already done is saved: try resuming the analysis."
       },
       "oneRunAtATime": "Another AI analysis is running. Wait for it to end, or pause it, before starting this one.",
       "export": {
@@ -2505,7 +2508,8 @@
           "emptyCorpus": "The corpus is empty: choose documents or codes with text.",
           "noCategories": "Choose at least one code with a description to be a category.",
           "unsaved": "Save the project first: the analyses are kept in the project file.",
-          "reading": "Reading the documents’ paragraphs…"
+          "reading": "Reading the documents’ paragraphs…",
+          "appNotAllowed": "Allow AI apps to use this project in the AI Assistance tab."
         },
         "withheldHidden_one": "{{count}} passage is entirely hidden by masking and will not be sent.",
         "withheldHidden_other": "{{count}} passages are entirely hidden by masking and will not be sent.",
@@ -2875,6 +2879,36 @@
         "unclassified_one": "{{count}} unit left out without a classification (no majority or a failure).",
         "unclassified_other": "{{count}} units left out without a classification (no majority or a failure).",
         "codes": "The AI could only use the codes of the analysis’s codebook: compare only those."
+      },
+      "apps": {
+        "connectedApp": "Connected AI app",
+        "found": "Found",
+        "notFound": "Not found",
+        "openAssistance": "Open AI Assistance",
+        "copy": "Copy",
+        "copied": "Copied",
+        "phrase": "Continue the labiia_quali analysis.",
+        "waiting": "Waiting for the AI app. In Claude, Antigravity or another connected app, write:",
+        "working": "{{app}} is doing this step.",
+        "connectedIntro": "You do the analysis in the AI app you already use, such as Claude or Antigravity: labiia_quali prepares each step, checks the answers and writes the report. Connect the app and allow it to use the project in AI Assistance.",
+        "noDraft": "Drafting definitions does not work with {{service}}. Write the definitions in the codes, or choose another service to make the drafts.",
+        "note": {
+          "claude-code": "labiia_quali opens Claude Code in the background, with the account you signed in to there, and the use counts towards your plan’s limit. The text of the analysis goes to Anthropic.",
+          "antigravity": "labiia_quali opens Antigravity in the background, with the account you signed in to there, and the use counts towards your plan’s limit. The text of the analysis goes to the chosen model’s service, and the conversations stay in Antigravity’s history.",
+          "connected-app": "After you run it, write in the connected AI app: Continue the labiia_quali analysis. The model is the one you choose there."
+        },
+        "warning": {
+          "claude-code": "Don’t close labiia_quali during the analysis. Each round and each evaluator works in a conversation of its own.",
+          "antigravity": "Don’t close labiia_quali during the analysis. Each round and each evaluator works in a conversation of its own.",
+          "connected-app": "The analysis only moves on while the AI app works. If a single conversation does everything, the report says that the rounds were not independent."
+        },
+        "install": {
+          "claude-code": "Install Claude Code from Anthropic’s site, open it once to sign in to your account and come back here.",
+          "antigravity": "Install the Antigravity command line (agy) from Google’s site, open it once to sign in to your account and come back here."
+        },
+        "on": "Allowed",
+        "off": "Off",
+        "firstSend": "The text of the analysis goes to the AI service of the app that does the steps, under that service’s terms."
       }
     },
     "codeMerge": {
@@ -3959,14 +3993,18 @@
         "failed": "The settings of the app could not be changed ({{detail}}).",
         "notInstalled": "The app was not found on this computer.",
         "badSettings": "The app has an error in its settings file, so nothing was changed.",
-        "unreadableSettings": "The settings of the app could not be read, so nothing was changed."
+        "unreadableSettings": "The settings of the app could not be read, so nothing was changed.",
+        "addedClaudeCode": "Connected. Open a new conversation in Claude Code to use it.",
+        "removedNotAdded": "Claude Code removed the old connection but did not accept the new one. Try connecting again.",
+        "notConfirmed": "Claude Code did not confirm the connection. Check again and, if it stays like this, remove it and connect again."
       },
       "appsTitle": "AI apps on this computer",
       "projectTitle": "This project",
       "app": {
         "claude": "Claude Desktop",
         "codex": "ChatGPT and Codex",
-        "antigravity": "Antigravity"
+        "antigravity": "Antigravity",
+        "claudeCode": "Claude Code"
       },
       "connect": "Connect",
       "repair": "Repair",

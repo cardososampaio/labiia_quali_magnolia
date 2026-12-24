@@ -15,6 +15,7 @@ import { useProjectStore } from '../../stores/project-store'
 import { runTool } from './tools'
 import { projectAiMask, projectMasker } from '../../labiia/redaction' // labiia_quali
 import { generateGuid } from '../guid'
+import { answerAnalysisTool, isAnalysisTool } from '../../labiia/ai/app-analysis' // labiia_quali
 import { installAiCoders } from '../../labiia/ai/virtual-coder'
 
 interface AppCall {
@@ -30,6 +31,8 @@ export function appName(client: string): string {
   // Claude Desktop calls itself "claude-ai", or (in agent mode)
   // "local-agent-mode-…".
   if (/^claude(-ai)?$/i.test(client) || /^local-agent-mode/i.test(client)) return 'Claude Desktop'
+  if (/^claude-code\b/i.test(client)) return 'Claude Code' // labiia_quali
+  if (/^antigravity\b/i.test(client)) return 'Antigravity' // labiia_quali
   // Any other name is whatever the app says it is: it names a coder in the
   // project and goes into code descriptions (Markdown), so plain words
   // only, on one line, and not a paragraph.
@@ -58,6 +61,11 @@ export function answerAppCall(call: AppCall): void {
     ai.setAppRequest(name)
     showViewer()
     return answer(call.callId, `The user hasn't yet let AI apps use this project ("${projectAiMask().free(project.name)}"). labiia_quali is asking them now, in its AI Assistance Viewer: ask them to allow it there, then try again.`, true)
+  }
+  // labiia_quali: the steps of an analysis are answered by the helper, later.
+  if (isAnalysisTool(call.name)) {
+    void answerAnalysisTool(call, name).then((r) => answer(call.callId, r.text, r.isError))
+    return
   }
   // The session (one per connection), for grouping its proposals; the
   // references (D3, P12…) are the project's.

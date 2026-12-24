@@ -15,7 +15,7 @@
  */
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { SERVICE_NAMES } from '../../../labiia/ai/ai-connections-store'
+import { SERVICE_NAMES, isHosted } from '../../../labiia/ai/ai-connections-store'
 import type { ServiceId } from '../../../labiia/ai/types'
 
 /** Above this many paragraphs the warning names the proposals to review. */
@@ -71,9 +71,10 @@ export function RunWarningDialog({ words, calls, callsMax, minutes, service, mod
         <h2>{t('labiia.ai.runWarning.title')}</h2>
         <p>{t('labiia.ai.runWarning.long')}</p>
         <p className="labiia-ai-warning">{t(thematic ? 'labiia.ai.runWarning.recommendAtr' : 'labiia.ai.runWarning.recommend')}</p>
+        {isHosted(service) && <p className="labiia-ai-warning">{t(`labiia.ai.apps.warning.${service}`)}</p>}
         <ul className="labiia-ai-estimate">
           <li>{t('labiia.ai.runWarning.service', { name: SERVICE_NAMES[service] })}</li>
-          <li>{t('labiia.ai.runWarning.model', { name: model })}</li>
+          {service !== 'connected-app' && <li>{t('labiia.ai.runWarning.model', { name: model })}</li>}
           <li>{t('labiia.ai.runWarning.words', { count: words })}</li>
           {ac && <li>{t('labiia.ai.runWarning.paragraphs', { count: ac.paragraphs })}</li>}
           {callsMax !== undefined && callsMax > calls ? (

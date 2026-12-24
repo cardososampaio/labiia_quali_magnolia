@@ -310,11 +310,13 @@ pub struct McpStatus {
     pub codex: Registration,
     /// Google Antigravity's settings.
     pub antigravity: Registration,
+    /// Claude Code's settings (the command line, not Claude Desktop).
+    pub claude_code: Registration,
     pub dev_build: bool,
     pub last_app_call: Option<String>,
 }
 
-pub fn status(listening: bool, app_dir: &Path, connector_dir: Option<&Path>, claude: Registration, codex: Registration, antigravity: Registration) -> McpStatus {
+pub fn status(listening: bool, app_dir: &Path, connector_dir: Option<&Path>, claude: Registration, codex: Registration, antigravity: Registration, claude_code: Registration) -> McpStatus {
     let enabled = crate::storage::load_preferences().get("aiAppsEnabled") == Some(&Value::Bool(true));
     let same_folder = connector_dir.is_some_and(|d| d == app_dir);
     let port = connector_dir.and_then(endpoint_port);
@@ -329,6 +331,7 @@ pub fn status(listening: bool, app_dir: &Path, connector_dir: Option<&Path>, cla
         claude,
         codex,
         antigravity,
+        claude_code,
         dev_build: cfg!(debug_assertions),
         last_app_call: s.last_app_call.clone(),
     }
@@ -390,13 +393,14 @@ pub async fn mcp_status() -> Result<McpStatus, String> {
         registration(claude.as_deref(), &program, data_dir.as_deref()),
         super::mcp_codex::registration(super::mcp_codex::config_file().as_deref(), &program, data_dir.as_deref()),
         super::mcp_antigravity::current(&program, data_dir.as_deref()),
+        super::mcp_claude_code::current(&program, data_dir.as_deref()),
     ))
 }
 
 // ─── In the connector, started by the AI app ─────────────────────────
 
 /// Protocol versions this connector speaks, newest first. It only offers
-/// tools, which these versions describe the same way.
+/// tools and prompts, which these versions describe the same way.
 const PROTOCOL_VERSIONS: [&str; 4] = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 
 /// The version to answer `initialize` with: the one asked, if spoken here,

@@ -37,7 +37,9 @@ const CALL_TIMEOUT: Duration = Duration::from_secs(120);
 /// The most a call may send. Any program on this computer can connect,
 /// token or not, so what's read before the token is checked is capped:
 /// a call is a tool's name and its inputs, a few kilobytes at most.
-const MAX_REQUEST: u64 = 1 << 20;
+/// labiia_quali: 4 MiB, because the answer to a step of an analysis can be
+/// long and its accents may come escaped (six bytes each).
+const MAX_REQUEST: u64 = 4 << 20;
 
 /// Connections served at once; more wait to be accepted. An AI app makes
 /// one call at a time per conversation, so this is plenty, and a program
@@ -52,6 +54,8 @@ You cannot change the project: propose_new_code, propose_code_change, propose_co
 Quote passages exactly as they are in the document when proposing codings, with a short reason for each, and prefer the project's existing codes. \
 Ground claims in quoted passages; don't invent quotes or numbers. The researcher decides what the data means. \
 Cases, attributes and records have their own tools: list_cases, list_attributes and list_records (references K1 for a case, A1 an attribute, T1 a record type, F1 a field, R1 a record), then propose_attribute_value and propose_record, which are suggestions too. Follow each attribute's or field's instruction, give the quote a value rests on, and say not_stated instead of guessing. \
+When the user asks for a content analysis (análise de conteúdo) or a reflexive thematic analysis (análise temática reflexiva), use start_analysis and then next_step and submit_step until it says the analysis is finished, instead of improvising one with the other tools: labiia_quali keeps the method, checks each answer and writes the report. \
+When the user asks you to continue the analysis of labiia_quali, call next_step. \
 █ characters stand for material the researcher keeps from AI: don't guess what they hide or try to find it out; quote around them.";
 
 // ─── The listener, in Magnolia ───────────────────────────────────────
@@ -343,24 +347,8 @@ pub(crate) fn data_dir() -> Option<PathBuf> { // labiia_quali: pub(crate), for l
 pub fn run_connector() {
     crate::labiia::mcp_setup::connector_log("started"); // labiia_quali: steps in the AI app's log
     let session = uuid::Uuid::new_v4().to_string();
-    let mut client = String::from("An AI app");
-    let stdin = std::io::stdin();
-    let mut stdout = std::io::stdout();
-    for line in stdin.lock().lines() {
-        let Ok(line) = line else { break };
-        if line.trim().is_empty() {
-            continue;
-        }
-        let Ok(msg) = serde_json::from_str::<Value>(&line) else {
-            let _ = writeln!(stdout, "{}", json!({ "jsonrpc": "2.0", "id": null, "error": { "code": -32700, "message": "Parse error" } }));
-            let _ = stdout.flush();
-            continue;
-        };
-        if let Some(reply) = handle(&msg, &session, &mut client) {
-            let _ = writeln!(stdout, "{reply}");
-            let _ = stdout.flush();
-        }
-    }
+    // labiia_quali: a call that waits for a step doesn't hold back the others (labiia/mcp_converse.rs).
+    crate::labiia::mcp_converse::converse(std::io::stdin().lock(), std::io::stdout(), |msg, client| handle(msg, &session, client));
 }
 
 /// One MCP message; a reply unless it was a notification.
@@ -377,13 +365,19 @@ fn handle(msg: &Value, session: &str, client: &mut String) -> Option<Value> {
             crate::labiia::mcp_setup::connector_log(&format!("initialize: protocol {version}"));
             json!({
                 "protocolVersion": version,
-                "capabilities": { "tools": { "listChanged": false } },
+                "capabilities": { "tools": { "listChanged": false }, "prompts": { "listChanged": false } }, // labiia_quali: prompts
                 "serverInfo": { "name": "labiia_quali", "title": "labiia_quali", "version": env!("CARGO_PKG_VERSION") },
                 "instructions": INSTRUCTIONS,
             })
         }
         "ping" => json!({}),
         "tools/list" => json!({ "tools": tools() }),
+        // labiia_quali: ready-made requests for its analyses (labiia/mcp_prompts.rs).
+        "prompts/list" => crate::labiia::mcp_prompts::list(),
+        "prompts/get" => match crate::labiia::mcp_prompts::get(&msg["params"]) {
+            Ok(prompt) => prompt,
+            Err(message) => return Some(json!({ "jsonrpc": "2.0", "id": id, "error": { "code": -32602, "message": message } })),
+        },
         "tools/call" => {
             let name = msg["params"]["name"].as_str().unwrap_or("");
             let input = msg["params"].get("arguments").cloned().unwrap_or_else(|| json!({}));
@@ -452,9 +446,31 @@ mod tests {
         let list = handle(&json!({ "jsonrpc": "2.0", "id": 2, "method": "tools/list" }), "s", &mut client).unwrap();
         let tools = list["result"]["tools"].as_array().unwrap();
         assert!(tools.iter().any(|t| t["name"] == "propose_coding" && t["inputSchema"]["required"].is_array()));
-        assert_eq!(tools.len(), 14);
+        assert_eq!(tools.len(), 18);
         let unknown = handle(&json!({ "jsonrpc": "2.0", "id": 3, "method": "resources/list" }), "s", &mut client).unwrap();
         assert_eq!(unknown["error"]["code"], -32601);
+    }
+
+    // labiia_quali: the analyses, as tools and as ready-made requests.
+    #[test]
+    fn the_analyses_are_offered_as_tools_and_as_prompts() {
+        let mut client = String::new();
+        let mut ask = |method: &str, params: Value| handle(&json!({ "jsonrpc": "2.0", "id": 1, "method": method, "params": params }), "s", &mut client).unwrap();
+        let init = ask("initialize", json!({}));
+        assert_eq!(init["result"]["capabilities"]["prompts"], json!({ "listChanged": false }));
+        let list = ask("tools/list", json!({}));
+        for tool in ["start_analysis", "next_step", "read_step", "submit_step"] {
+            assert!(list["result"]["tools"].as_array().unwrap().iter().any(|t| t["name"] == tool), "{tool}");
+        }
+        for tool in ["start_analysis", "next_step", "submit_step"] {
+            assert!(INSTRUCTIONS.contains(tool), "{tool}");
+        }
+        assert_eq!(ask("prompts/list", json!({}))["result"]["prompts"].as_array().unwrap().len(), 3);
+        let got = ask("prompts/get", json!({ "name": "analise-tematica", "arguments": { "pergunta": "Q?" } }));
+        assert_eq!(got["result"]["messages"][0]["role"], "user");
+        let unknown = ask("prompts/get", json!({ "name": "nada" }));
+        assert_eq!(unknown["error"]["code"], -32602);
+        assert!(unknown.get("result").is_none());
     }
 
     #[test]
@@ -497,6 +513,11 @@ mod tests {
         rt.block_on(async {
             let call = b"{\"token\":\"t\"}\nmore".to_vec();
             assert_eq!(read_request(&call[..]).await.as_deref(), Some("{\"token\":\"t\"}"));
+            // labiia_quali: a long answer to a step, with its accents escaped.
+            let step = format!("{{\"answer\":\"{}\"}}\n", "\\u00e7".repeat(400_000));
+            let line = read_request(step.as_bytes()).await.unwrap();
+            assert!(line.len() > 2 << 20);
+            assert!(serde_json::from_str::<Value>(&line).is_ok());
             // A line longer than the cap is cut off at it, so never parses.
             let flood = vec![b'x'; MAX_REQUEST as usize + 10];
             let line = read_request(&flood[..]).await.unwrap();

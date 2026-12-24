@@ -61,6 +61,22 @@
       <h3>Ollama, on your computer or your network</h3>
       <p>Ollama runs AI models on your own computer or on another one on your network, without a key. Under <strong>Address</strong>, leave <code>http://127.0.0.1:11434</code> (your own computer) or type the address where Ollama is running, starting with <code>http://</code> or <code>https://</code>, and save. Small or local models often make mistakes in long analyses.</p>
 
+      <h3 id="claude-code-e-antigravity">Claude Code and Antigravity (experimental)</h3>
+      <p>If you already use Anthropic’s Claude Code or the command line of Google’s Antigravity (<code>agy</code>), you can run the analyses with your own subscription, without an API key. labiia_quali does not install these programs or ask for your password: install them from each company’s site, open them once, and sign in to your account. Then <span class="botao-ui">Test</span> in AI connections confirms that everything is ready.</p>
+      <p>When you run an analysis, choose <strong>Claude Code</strong> or <strong>Antigravity</strong> under <strong>Service</strong>. The program opens the conversations in the background, each round and each evaluator in a conversation of its own, and closes them at the end. The use counts towards your plan’s limit. Antigravity’s conversations stay in its history. <strong>Draft definitions with the AI</strong> and <strong>Fill with AI</strong> do not work with these two.</p>
+
+      <h3 id="pelo-aplicativo">Connected AI app (experimental)</h3>
+      <p>Here the analysis is done in the conversation of the app you already use, such as Claude Desktop, Claude Code, or Antigravity. labiia_quali hands over one step at a time, with the method and the material, checks each answer, and writes the report. First, connect the app and allow it to use the project in <a href="analises.html#assistencia-de-ia">AI Assistance</a>, and keep the project saved and open. There are two ways:</p>
+      <ul>
+        <li><strong>Start in labiia_quali.</strong> Fill in the analysis screen, choose <strong>Connected AI app</strong> under <strong>Service</strong>, and click <span class="botao-ui">Run</span>. AI Results shows the sentence to write in the app: “Continue the labiia_quali analysis.”</li>
+        <li><strong>Start in the app.</strong> Ask, for example: “Do a content analysis of the project open in labiia_quali. The question is…”. If you do not say which documents to use, all of them are used. People’s names are replaced first, unless you ask to keep them.</li>
+      </ul>
+      <p>You can stop and ask later for the analysis to go on: what was already handed in is saved. The model is the one chosen in the app.</p>
+      <div class="atencao">
+        <strong>A single conversation does not guarantee independence</strong>
+        <p>If the same conversation does the three rounds of the content analysis, or plays both the analyst and the evaluators in the thematic analysis, it may repeat its own reasoning. The report says when this happened. For independent rounds, use Claude Code or Antigravity under <strong>Service</strong>, or ask the app for a separate conversation for each role.</p>
+      </div>
+
       <h2 id="idioma">Which language the analysis is done in</h2>
       <p>Thematic analysis and content analysis are done in the interface language at the moment you create them: Portuguese, Spanish, or English. This applies to the method, the instructions to the model, the names of the codes and themes, the report, and the dossier. The language is stored with the analysis. If you change the program’s language and resume an analysis that had stopped, it continues in the language it started in. Analyses created before version 0.5.0 stay in Portuguese.</p>
       <p><strong>Quotations are never translated:</strong> they appear exactly as they are in the document. With interviews in Spanish and the program in English, the report is in English, with the participants’ words in Spanish.</p>

@@ -148,6 +148,9 @@ export interface RunDetail {
   quotes?: Count
   units?: Count
   anon?: Count
+  /** The app the researcher works in, when it does the steps: how many wait
+   *  for it, how many it took, and its name once it asked for one. */
+  app?: { waiting: number; taken: number; client?: string }
   activeMs: number
 }
 
@@ -183,6 +186,21 @@ export interface ReadChunk {
 export type ExportFormat = 'txt' | 'docx' | 'original'
 export type ExportAllFormat = 'folder' | 'zip'
 
+/** One call of `next_step`, `read_step` or `submit_step`. */
+export interface StepCall {
+  session: string
+  client: string
+  name: string
+  input: Record<string, unknown>
+}
+
+export interface StepAnswer {
+  status: string
+  /** What the app reads. */
+  text: string
+  isError?: boolean
+}
+
 export interface AiApi {
   setKey: (service: ServiceId, key: string) => Promise<void>
   deleteKey: (service: ServiceId) => Promise<void>
@@ -197,6 +215,10 @@ export interface AiApi {
   listModels: (service: ServiceId) => Promise<ModelInfo[]>
   testConnection: (service: ServiceId, model?: string) => Promise<ConnectionResult>
   goUsage: () => Promise<GoUsage>
+  /** Which of the AI apps the program can start are installed. */
+  appFound: () => Promise<Record<'claude-code' | 'antigravity', boolean>>
+  /** A step tool called by an app connected to the program. */
+  step: (call: StepCall) => Promise<StepAnswer>
   /** One answer to one message, with no tools; resolves to the answer's text. */
   complete: (model: ModelConfig, system: string, prompt: string) => Promise<string>
   /** Prepares the analysis folder and starts the run; progress comes as events. */
@@ -318,6 +340,8 @@ export const aiApi: AiApi = {
   listModels: (service) => invoke('ai_list_models', { service }),
   testConnection: (service, model) => invoke('ai_test_connection', { service, model: model ?? null }),
   goUsage: () => invoke('ai_go_usage'),
+  appFound: () => invoke('ai_app_found'),
+  step: (call) => invoke('ai_step', { params: call }),
   complete: (model, system, prompt) => invoke<{ text: string }>('ai_complete', { model, system, prompt }).then((r) => r.text),
   runStart: (spec, manifest, files) => invoke('ai_run_start', { spec, manifest, files }),
   runPause: (id) => invoke('ai_run_pause', { id }),

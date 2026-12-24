@@ -5,6 +5,8 @@ import { createRoot, type Root } from 'react-dom/client'
 import { i18n, t } from '../../../src/renderer/i18n'
 import type { AnalysisInitData } from '../../../src/renderer/models/types'
 import { useProjectStore } from '../../../src/renderer/stores/project-store'
+import { useAiStore } from '../../../src/renderer/stores/ai-store'
+import { usePreferencesStore } from '../../../src/renderer/stores/preferences-store'
 import { useCodeStore } from '../../../src/renderer/stores/code-store'
 import { useAiConnectionsStore } from '../../../src/renderer/labiia/ai/ai-connections-store'
 import { useAiState } from '../../../src/renderer/labiia/ai/ai-project-state'
@@ -35,10 +37,13 @@ import { RunWarningDialog } from '../../../src/renderer/components/AI/Auto/RunWa
 let keys: KeyStatus[]
 let settings: AiSettings
 let progress: ((p: RunProgress) => void) | null
+/** The AI apps found on the computer. */
+let apps = { 'claude-code': false, antigravity: false }
 let ai: ReturnType<typeof makeAi>
 
 function makeAi() {
   return {
+    appFound: vi.fn(async () => apps),
     keyStatus: vi.fn(async () => keys),
     chatgptStatus: vi.fn(async () => null),
     settingsGet: vi.fn(async () => settings),
@@ -190,6 +195,42 @@ describe('AI analysis settings: Run and its reasons', () => {
     expect(runButton().disabled).toBe(true)
     expect(text()).toContain(t('labiia.ai.spec.blocked.noQuestion'))
     expect(text()).toContain(t('labiia.ai.spec.blocked.emptyCorpus'))
+  })
+})
+
+describe('AI analysis settings: AI apps as the service', () => {
+  const services = () => [...document.querySelectorAll<HTMLOptionElement>('select option')].map((o) => o.value)
+  afterEach(() => {
+    apps = { 'claude-code': false, antigravity: false }
+    usePreferencesStore.setState({ aiAppsEnabled: false })
+  })
+
+  it('offers the apps found on the computer, and the connected one while AI apps are allowed', async () => {
+    apps = { 'claude-code': true, antigravity: false }
+    usePreferencesStore.setState({ aiAppsEnabled: true })
+    await render(createElement(AcSpecDialog, { onClose: () => {}, data: projectData(), onStart: vi.fn(), initial: acInitial }))
+    expect(services()).toEqual(expect.arrayContaining(['openai', 'claude-code', 'connected-app']))
+    expect(services()).not.toContain('antigravity')
+  })
+
+  it('a connected app needs the project allowed, and its model is not asked here', async () => {
+    usePreferencesStore.setState({ aiAppsEnabled: true })
+    useAiStore.setState({ appsAllowed: false })
+    await render(createElement(AcSpecDialog, { onClose: () => {}, data: projectData(), onStart: vi.fn(), initial: acInitial }))
+    const service = [...document.querySelectorAll('select')].find((x) => [...x.options].some((o) => o.value === 'connected-app'))!
+    act(() => {
+      service.value = 'connected-app'
+      service.dispatchEvent(new Event('change', { bubbles: true }))
+    })
+    await flush()
+    expect(runButton().disabled).toBe(true)
+    expect(text()).toContain(t('labiia.ai.spec.blocked.appNotAllowed'))
+    expect(text()).toContain(t('labiia.ai.apps.note.connected-app'))
+    expect(text()).not.toContain(t('labiia.ai.model.effort'))
+    // A draft is one answer on its own, which an app does not give.
+    expect(button(t('labiia.ai.spec.draft'))).toBeUndefined()
+    act(() => useAiStore.setState({ appsAllowed: true }))
+    expect(runButton().disabled).toBe(false)
   })
 })
 

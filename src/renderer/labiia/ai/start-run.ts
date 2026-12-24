@@ -140,7 +140,7 @@ export async function markFirstSendSeen(service: ServiceId): Promise<void> {
 
 // ── Why Run is disabled ───────────────────────────────────────────────
 
-export type RunBlocker = 'noService' | 'noModel' | 'noSecondary' | 'noQuestion' | 'emptyCorpus' | 'noCategories' | 'running' | 'unsaved' | 'reading'
+export type RunBlocker = 'noService' | 'noModel' | 'noSecondary' | 'noQuestion' | 'emptyCorpus' | 'noCategories' | 'running' | 'unsaved' | 'reading' | 'appNotAllowed'
 
 export const BLOCKER_KEYS: Record<RunBlocker, string> = {
   noService: 'labiia.ai.spec.blocked.noService',
@@ -151,8 +151,12 @@ export const BLOCKER_KEYS: Record<RunBlocker, string> = {
   noCategories: 'labiia.ai.spec.blocked.noCategories',
   running: 'labiia.ai.oneRunAtATime',
   unsaved: 'labiia.ai.spec.blocked.unsaved',
-  reading: 'labiia.ai.spec.blocked.reading'
+  reading: 'labiia.ai.spec.blocked.reading',
+  appNotAllowed: 'labiia.ai.spec.blocked.appNotAllowed'
 }
+
+/** Whether an app the researcher works in does part of the analysis. */
+export const usesConnectedApp = (...models: (ModelConfig | null)[]): boolean => models.some((m) => m?.service === 'connected-app')
 
 /** Every reason Run cannot start now, in the order the screen lists them. */
 export function runBlockers(o: {
@@ -167,6 +171,8 @@ export function runBlockers(o: {
   saved: boolean
   /** The documents' paragraphs are still being read. */
   reading?: boolean
+  /** The app the researcher works in was chosen, and AI apps may not use this project. */
+  appNotAllowed?: boolean
 }): RunBlocker[] {
   const out: RunBlocker[] = []
   if (!o.anyConnected) out.push('noService')
@@ -178,6 +184,7 @@ export function runBlockers(o: {
   if (o.running) out.push('running')
   if (!o.saved) out.push('unsaved')
   if (o.reading) out.push('reading')
+  if (o.appNotAllowed) out.push('appNotAllowed')
   return out
 }
 

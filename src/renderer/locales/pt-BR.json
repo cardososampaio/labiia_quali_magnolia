@@ -2507,7 +2507,10 @@
         "failed": "O teste de conexão não deu certo.",
         "goPathMissing": "O OpenCode Go não respondeu no endereço que o programa usa para os modelos dele. O serviço é experimental e pode ter mudado; tente mais tarde ou use outro serviço.",
         "ollamaNoTools": "O Ollama recusou o pedido. Talvez este modelo não aceite ferramentas, de que a análise precisa; escolha um modelo que aceite ferramentas.",
-        "redirectRefused": "O serviço respondeu com um redirecionamento para outro endereço. O programa não segue redirecionamentos nesses pedidos, para que a chave e o texto da pesquisa não sejam enviados a outro lugar. Tente mais tarde; se continuar, verifique a conexão ou use outro serviço."
+        "redirectRefused": "O serviço respondeu com um redirecionamento para outro endereço. O programa não segue redirecionamentos nesses pedidos, para que a chave e o texto da pesquisa não sejam enviados a outro lugar. Tente mais tarde; se continuar, verifique a conexão ou use outro serviço.",
+        "appNotFound": "O aplicativo de IA escolhido não foi encontrado neste computador. Instale-o ou escolha outro serviço em Conexões de IA.",
+        "appSignIn": "O aplicativo de IA escolhido está sem login. Abra-o, entre na sua conta e tente de novo.",
+        "appFailed": "O aplicativo de IA fechou antes de terminar a etapa. O que já foi feito está salvo: tente retomar a análise."
       },
       "oneRunAtATime": "Há outra análise com IA em andamento. Espere que ela termine, ou pause-a, antes de começar esta.",
       "export": {
@@ -2604,7 +2607,8 @@
           "emptyCorpus": "O corpus está vazio: escolha documentos ou códigos com texto.",
           "noCategories": "Escolha ao menos um código com descrição para servir de categoria.",
           "unsaved": "Salve o projeto antes: as análises são guardadas no arquivo do projeto.",
-          "reading": "Lendo os parágrafos dos documentos…"
+          "reading": "Lendo os parágrafos dos documentos…",
+          "appNotAllowed": "Permita o uso deste projeto por aplicativos de IA na aba Assistência de IA."
         },
         "withheldHidden_one": "{{count}} trecho fica inteiramente oculto pelo mascaramento e não será enviado.",
         "withheldHidden_many": "{{count}} trechos ficam inteiramente ocultos pelo mascaramento e não serão enviados.",
@@ -2999,6 +3003,36 @@
         "unclassified_many": "{{count}} unidades ficaram de fora sem classificação (sem maioria ou falha).",
         "unclassified_other": "{{count}} unidades ficaram de fora sem classificação (sem maioria ou falha).",
         "codes": "A IA só podia usar os códigos do livro de códigos da análise: compare só esses."
+      },
+      "apps": {
+        "connectedApp": "Aplicativo de IA conectado",
+        "found": "Encontrado",
+        "notFound": "Não encontrado",
+        "openAssistance": "Abrir a Assistência de IA",
+        "copy": "Copiar",
+        "copied": "Copiado",
+        "phrase": "Continue a análise do labiia_quali.",
+        "waiting": "Esperando o aplicativo de IA. No Claude, no Antigravity ou em outro aplicativo conectado, escreva:",
+        "working": "{{app}} está fazendo esta etapa.",
+        "connectedIntro": "Você faz a análise no aplicativo de IA que já usa, como o Claude ou o Antigravity: o labiia_quali prepara cada etapa, confere as respostas e monta o relatório. Conecte o aplicativo e permita o uso do projeto na Assistência de IA.",
+        "noDraft": "O rascunho de definições não funciona com {{service}}. Escreva as definições nos códigos ou escolha outro serviço para gerar os rascunhos.",
+        "note": {
+          "claude-code": "O labiia_quali abre o Claude Code em segundo plano, com a conta em que você entrou nele, e o uso conta no limite do seu plano. O texto da análise vai para a Anthropic.",
+          "antigravity": "O labiia_quali abre o Antigravity em segundo plano, com a conta em que você entrou nele, e o uso conta no limite do seu plano. O texto da análise vai para o serviço do modelo escolhido, e as conversas ficam no histórico do Antigravity.",
+          "connected-app": "Depois de rodar, escreva no aplicativo de IA conectado: Continue a análise do labiia_quali. O modelo é o que você escolher lá."
+        },
+        "warning": {
+          "claude-code": "Não feche o labiia_quali durante a análise. Cada rodada e cada avaliador trabalham em uma conversa separada.",
+          "antigravity": "Não feche o labiia_quali durante a análise. Cada rodada e cada avaliador trabalham em uma conversa separada.",
+          "connected-app": "A análise só avança enquanto o aplicativo de IA trabalha. Se uma única conversa fizer tudo, o relatório avisa que as rodadas não foram independentes."
+        },
+        "install": {
+          "claude-code": "Instale o Claude Code pelo site da Anthropic, abra-o uma vez para entrar na sua conta e volte aqui.",
+          "antigravity": "Instale a linha de comando do Antigravity (agy) pelo site do Google, abra-a uma vez para entrar na sua conta e volte aqui."
+        },
+        "on": "Permitido",
+        "off": "Desligado",
+        "firstSend": "O texto da análise vai para o serviço de IA do aplicativo que fizer as etapas, nas condições dele."
       }
     },
     "codeMerge": {
@@ -4134,14 +4168,18 @@
         "failed": "Não foi possível alterar as configurações do aplicativo ({{detail}}).",
         "notInstalled": "O aplicativo não foi encontrado neste computador.",
         "badSettings": "O arquivo de configurações do aplicativo tem um erro, então nada foi alterado.",
-        "unreadableSettings": "Não foi possível ler as configurações do aplicativo, então nada foi alterado."
+        "unreadableSettings": "Não foi possível ler as configurações do aplicativo, então nada foi alterado.",
+        "addedClaudeCode": "Conectado. Abra uma conversa nova no Claude Code para usar.",
+        "removedNotAdded": "O Claude Code tirou a conexão antiga, mas não aceitou a nova. Tente conectar de novo.",
+        "notConfirmed": "O Claude Code não confirmou a conexão. Verifique de novo e, se continuar assim, remova e conecte outra vez."
       },
       "appsTitle": "Aplicativos de IA neste computador",
       "projectTitle": "Este projeto",
       "app": {
         "claude": "Claude Desktop",
         "codex": "ChatGPT e Codex",
-        "antigravity": "Antigravity"
+        "antigravity": "Antigravity",
+        "claudeCode": "Claude Code"
       },
       "connect": "Conectar",
       "repair": "Corrigir",

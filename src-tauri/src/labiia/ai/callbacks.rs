@@ -27,6 +27,8 @@ pub trait Backend {
     fn secret(&self, name: &str) -> Result<Option<String>, String>;
     fn ollama_url(&self) -> String;
     fn data_dir(&self) -> std::path::PathBuf;
+    /// The file that runs an AI app the program can start.
+    fn app_path(&self, service: &str) -> Option<std::path::PathBuf>;
 }
 
 /// The real program: the sign-in session, the system vault and the settings file.
@@ -46,6 +48,9 @@ impl Backend for Production {
     }
     fn data_dir(&self) -> std::path::PathBuf {
         crate::storage::user_data_dir().to_path_buf()
+    }
+    fn app_path(&self, service: &str) -> Option<std::path::PathBuf> {
+        super::agents::app_path(service)
     }
 }
 
@@ -77,6 +82,12 @@ fn route_sync<B: Backend>(backend: &B, method: &str, params: &Value) -> Result<V
     let params = params.clone();
     match method {
         "ai.settings" => Ok(json!({ "ollamaUrl": backend.ollama_url() })),
+        // The helper starts Claude Code and Antigravity, but does not look for
+        // them itself, so it runs the same file the window found.
+        "ai.appPath" => {
+            let service = params["service"].as_str().ok_or("unknown service")?;
+            Ok(json!({ "path": backend.app_path(service).and_then(|p| p.to_str().map(str::to_string)) }))
+        }
         m if m.starts_with("ai.workspace.") || m.starts_with("ai.state.") || m == "ai.subagents.append" || m == "ai.calls.append" || m == "ai.program.write" => {
             super::workspace::routes::call(&backend.data_dir(), m, &params)
         }
@@ -100,7 +111,7 @@ async fn token<B: Backend>(backend: &B, params: Value) -> Result<Value, String> 
         .and_then(|v| serde_json::from_value(v).ok())
         .ok_or("unknown service")?;
     match service {
-        ServiceId::Ollama => Ok(json!({ "token": null })),
+        ServiceId::Ollama | ServiceId::ClaudeCode | ServiceId::Antigravity | ServiceId::ConnectedApp => Ok(json!({ "token": null })),
         ServiceId::ChatGpt => Ok(json!({ "token": backend.chatgpt_token().await? })),
         other => {
             let name = other.key_name().ok_or("unknown service")?;
@@ -232,6 +243,9 @@ mod tests {
         }
         fn data_dir(&self) -> std::path::PathBuf {
             self.dir.clone()
+        }
+        fn app_path(&self, service: &str) -> Option<PathBuf> {
+            (service == "claude-code").then(|| PathBuf::from("C:/pessoa é/claude.exe"))
         }
     }
 
@@ -405,6 +419,18 @@ mod tests {
     }
 
     #[test]
+    fn the_helper_is_told_where_an_app_is_or_that_it_is_not_here() {
+        run(async {
+            let backend = Fake { secret: None, dir: PathBuf::new() };
+            let ask = |service: Value| route(&backend, "ai.appPath", json!({ "service": service }));
+            assert_eq!(ask(json!("claude-code")).await.unwrap(), json!({ "path": "C:/pessoa é/claude.exe" }));
+            assert_eq!(ask(json!("antigravity")).await.unwrap(), json!({ "path": null }));
+            assert!(ask(Value::Null).await.is_err());
+            assert!(!changes_state("ai.appPath"));
+        })
+    }
+
+    #[test]
     fn unknown_method_is_an_error_reply() {
         run(async {
             let backend = Fake { secret: None, dir: PathBuf::new() };
@@ -467,6 +493,10 @@ mod tests {
                     .unwrap(),
                 json!({ "token": null })
             );
+            // An AI app signs in by itself: there is nothing to look for.
+            for service in ["claude-code", "antigravity", "connected-app"] {
+                assert_eq!(route(&none, "ai.token", json!({ "service": service })).await.unwrap(), json!({ "token": null }));
+            }
             assert_eq!(
                 route(&none, "ai.token", json!({ "service": "openai" }))
                     .await

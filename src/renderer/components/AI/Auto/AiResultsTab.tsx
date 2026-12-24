@@ -34,6 +34,7 @@ import { useAiProject } from '../../../labiia/ai/ai-project'
 import { bringThemes, retryDelivery, useAiDeliveryStore } from '../../../labiia/ai/deliver'
 import type { DeliveryCounts } from '../../../labiia/ai/ai-project-state'
 import type { NotFoundReason } from '../../../labiia/ai/atr-to-project'
+import { serviceAndModel } from '../../../labiia/ai/ai-connections-store'
 import { useDocumentStore } from '../../../stores/document-store'
 import { AI_REVIEW_TAB_ID } from '../../../utils/tab-ids'
 import { ExportAllActions } from './AiExportActions'
@@ -359,7 +360,7 @@ function RunDetail({ run }: { run: AiRun }) {
         </h2>
         {run.question && <p className="labiia-ai-results-question">{run.question}</p>}
         <p className="labiia-ai-muted">
-          {[run.service, run.model].filter(Boolean).join(' · ')}
+          {serviceAndModel(run.service, run.model)}
           {run.createdAt ? ` · ${t('labiia.ai.results.started', { date: formatDate(run.createdAt) })}` : ''}
         </p>
       </header>

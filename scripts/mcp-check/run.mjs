@@ -12,6 +12,8 @@
  *   2. program open, project not allowed: the window answers, and asks;
  *   3. allowed: a read-only request is answered, with no service key saved,
  *      and the sensitive passages and terms of the project do not come out;
+ *      and a content analysis is done from start to end through the
+ *      connector, with made-up answers in place of an AI;
  *   4. allowance taken back: refused at once;
  *   5. AI apps turned off: the address is gone, refused as "not open";
  *   6. program ended without tidying up: the address left behind is told
@@ -89,9 +91,46 @@ function record(step, ok, detail) {
   console.log(`${ok ? 'PASSOU' : 'FALHOU'}  ${step}  ${JSON.stringify(detail)}`)
 }
 
+/** Does a content analysis as an AI app would, answering each step with the
+ *  same category or a made-up codebook. */
+async function doAnalysis() {
+  const t0 = Date.now()
+  let steps = 0
+  let material = ''
+  let end = ''
+  await connectorSession({
+    then: async (tool) => {
+      let r = await tool('start_analysis', { kind: 'content', question: 'O que os estudantes contam?', anonymize: false })
+      end = r.text
+      if (r.isError) return
+      r = await tool('next_step', {})
+      while (Date.now() - t0 < 120000) {
+        const ref = /\[(E\d+)/.exec(r.text)?.[1]
+        if (!ref) {
+          end = r.text
+          if (/finished|paused|cancelled|stopped|No analysis/i.test(r.text)) return
+          r = await tool('next_step', {})
+          continue
+        }
+        let text = r.text
+        const parts = Number(/part 1 of (\d+)/.exec(text)?.[1] ?? 1)
+        for (let n = 2; n <= parts; n++) text += '\n' + (await tool('read_step', { step: ref, part: n })).text
+        material += text
+        steps++
+        const units = [...text.matchAll(/^Texto (U\d+):$/gm)].map((m) => m[1])
+        const answer = units.length
+          ? units.map((unidade) => ({ unidade, categorias: ['K1'], raciocinio: 'r' }))
+          : ['Estudo', 'Rotina'].map((name) => ({ name, definition: 'Definição inventada.', examplesPos: [], examplesNeg: [] }))
+        r = await tool('submit_step', { step: ref, answer: JSON.stringify(answer) })
+      }
+    }
+  })
+  return { steps, material, end: end.slice(0, 160), finished: /finished/i.test(end), ms: Date.now() - t0 }
+}
+
 /** One connector session: initialize, list the tools, one read-only call, and
  *  any others asked for. */
-async function connectorSession({ protocol = '2025-11-25', more = [] } = {}) {
+async function connectorSession({ protocol = '2025-11-25', more = [], then } = {}) {
   const started = Date.now()
   const env = { ...process.env, LABIIA_DATA_DIR: DATA }
   delete env.MAGNOLIA_MCP_DIR
@@ -133,6 +172,10 @@ async function connectorSession({ protocol = '2025-11-25', more = [] } = {}) {
       const reply = await call('tools/call', { name, arguments: args })
       others.push({ name, isError: reply.result?.isError, text: String(reply.result?.content?.[0]?.text ?? '') })
     }
+    await then?.(async (name, args) => {
+      const reply = await call('tools/call', { name, arguments: args })
+      return { isError: reply.result?.isError, text: String(reply.result?.content?.[0]?.text ?? '') }
+    })
     return {
       others,
       server: init.result?.serverInfo?.name,
@@ -177,7 +220,7 @@ let vite = null
 try {
   // 1. Program closed.
   let r = await connectorSession({ protocol: '2099-01-01' })
-  record('1. programa fechado: conector inicia e lista ferramentas', r.server === 'labiia_quali' && r.tools === 14 && r.protocol === '2025-11-25', { initMs: r.initMs, tools: r.tools, protocolo: r.protocol })
+  record('1. programa fechado: conector inicia e lista ferramentas', r.server === 'labiia_quali' && r.tools === 18 && r.protocol === '2025-11-25', { initMs: r.initMs, tools: r.tools, protocolo: r.protocol })
   record('1. programa fechado: o pedido diz que o programa está inacessível', r.isError === true && kind(r.text) === 'programa fechado ou IA desligada', { tipo: kind(r.text), callMs: r.callMs })
   const logLines = r.log.split('\n').filter(Boolean)
   record('1. registro do conector: etapas sem caminhos nem conteúdo', logLines.length >= 3 && !r.log.includes(WORK) && !r.log.includes(os.homedir()), { linhas: logLines.map((l) => l.replace(/^labiia_quali \S+ connector: /, '')) })
@@ -226,6 +269,14 @@ try {
   record('3. ChatGPT e Codex: a conexão é gravada', connected === 'current', { codex: connected })
   const saved = await inWindow(`window.__TAURI_INTERNALS__.invoke('ai_key_status')`).catch(() => null)
   record('3. nenhuma chave de serviço na pasta de teste', Array.isArray(saved) && saved.every((k) => k.saved === false), { estado: saved })
+
+  // A whole analysis: this script does the steps an AI app would do.
+  const analysis = await doAnalysis()
+  record('3. análise de conteúdo feita pelo conector, do início ao fim', analysis.finished && analysis.steps >= 4, { etapas: analysis.steps, fim: analysis.end, ms: analysis.ms })
+  record('3. as etapas da análise também saem mascaradas', analysis.material.includes('█') && !hiddenPassages.some((p) => analysis.material.includes(p)) && !analysis.material.toLowerCase().includes(COVERED), {})
+  const saved3 = fs.readdirSync(DATA, { recursive: true }).find((f) => String(f).endsWith('relatorio.md'))
+  const report = saved3 ? fs.readFileSync(path.join(DATA, String(saved3)), 'utf8') : ''
+  record('3. o relatório diz quem fez e que as rodadas não foram independentes', /Feita por aplicativo de IA conectado: mcp-check/.test(report) && /não garantida/.test(report), { relatorio: report.length })
 
   // 4. Allowance taken back.
   record('4. permissão revogada na janela', await clickButton('Revogar acesso da IA'), {})

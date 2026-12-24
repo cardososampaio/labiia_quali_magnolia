@@ -86,6 +86,7 @@ export async function anonymizeCorpus(o: AnonymizeInput): Promise<void> {
       try {
         const reply = await agentDeps.complete(o.model, system, [{ role: 'user', content: o.chunks[c]! }], [], {
           sessionId: `${o.runId}-anonimizar${c + 1}-t${attempt}`,
+          role: 'preparo',
           ...(hooks.signal ? { signal: hooks.signal } : {})
         })
         content = reply.turn.content

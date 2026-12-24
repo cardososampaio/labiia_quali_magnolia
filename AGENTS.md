@@ -55,7 +55,9 @@ npm run build               # instalador em <pasta de compilação>/release/bund
 | Dicionários, léxicos e scripts R | `resources/lexical/` |
 | Instalador: etapa do R | `src-tauri/windows/hooks.nsh`, `build/installer/` |
 | Manual do usuário: português (base), espanhol e inglês; montagem do site | `manuais/`, `manuais/es/`, `manuais/en/`, `scripts/manual-site/` |
-| Conexão MCP com aplicativos de IA: cadastro no Claude Desktop, no ChatGPT/Codex e no Antigravity, tela única da Assistência de IA, registro do conector | `src-tauri/src/mcp.rs` (Magnolia), `src-tauri/src/labiia/mcp_setup.rs`, `mcp_codex.rs`, `mcp_antigravity.rs`, `src/renderer/labiia/AiConnectionPanel.tsx`, `scripts/mcp-check/` |
+| Conexão MCP com aplicativos de IA: cadastro no Claude Desktop, no Claude Code, no ChatGPT/Codex e no Antigravity, tela única da Assistência de IA, registro do conector | `src-tauri/src/mcp.rs` (Magnolia), `src-tauri/src/labiia/mcp_setup.rs`, `mcp_claude_code.rs`, `mcp_codex.rs`, `mcp_antigravity.rs`, `src/renderer/labiia/AiConnectionPanel.tsx`, `scripts/mcp-check/` |
+| Análises feitas por aplicativos de IA: fila de etapas, ferramentas, conversas em segundo plano (Claude Code e Antigravity), ponte MCP delas | `src/helper/ai/hosted/`, `src/helper/agent-steps.ts`, `src/helper/ai/providers/hosted.ts`; onde estão os aplicativos em `src-tauri/src/labiia/ai/agents.rs` |
+| Análise pedida no aplicativo conectado: início, etapas, pedidos prontos | `src/renderer/labiia/ai/app-analysis.ts`, `src-tauri/src/labiia/ai/steps.rs`, `src-tauri/src/labiia/mcp_prompts.rs`, `mcp_converse.rs`, `src/renderer/utils/ai/tool-specs.json` |
 | Idioma das análises com IA: textos por idioma, método traduzido, auditoria | `src/helper/ai/idioma.ts`, `idioma-motor.ts`, `src/helper/ai/textos/`, `resources/ai/analise-tematica-reflexiva-es` e `-en`, `crates/labiia-atr/src/auditar/idioma.rs`, `src/renderer/labiia/ai/analysis-language.ts` |
 | Fechar sem salvar: cópia do último salvamento feito pela pessoa | `src-tauri/src/labiia/last_saved.rs`, `close.rs`, `src/renderer/labiia/last-saved.ts` |
 | Desfazer a última codificação de um código | `src/renderer/labiia/undo-last-coding.ts`, `UndoLastCodingItem.tsx` |
@@ -146,6 +148,12 @@ npm run build               # instalador em <pasta de compilação>/release/bund
 - Toda saída nova (exportação, envio à IA ou a aplicativo conectado, área de transferência) passa pelo mascaramento de `labiia/redaction`; nunca lê o texto do projeto por fora dele.
 - O histórico guarda nomes e contagens, nunca o texto dos documentos nem os termos mascarados: ele pode ser mostrado a quem não deve conhecê-los.
 - O que a IA propõe entra só como proposta, aprovada no Visualizador.
+
+### Análises feitas por aplicativos de IA
+- **Um motor só:** o método, as conferências e a gravação ficam no ajudante. O aplicativo só responde a etapas (`next_step`, `read_step`, `submit_step`); nada é decidido nem gravado por ele.
+- **Independência:** cada etapa tem um papel (`rodada-1` a `rodada-3`, `preparo`, `principal`, `rival`, `avaliador:…`). Uma conversa aberta pelo programa faz um papel só. Quando uma conversa faz mais de um, o relatório diz que a independência não é garantida.
+- **Conta da pessoa:** o programa usa o Claude Code e o Antigravity instalados, sem alterá-los. Nunca pede, lê ou guarda o login deles, e não oferece esses serviços para respostas avulsas.
+- **Conversas em segundo plano** só têm as três ferramentas de etapas, uma senha própria e uma pasta temporária apagada no fim.
 
 ### Licença e créditos
 - Licença do programa: EUPL-1.2.

@@ -147,7 +147,7 @@ pub fn run() {
             mcp::mcp_connector_settings,
             mcp::mcp_add_to_claude_desktop,
             mcp::mcp_claude_desktop_found,
-            labiia::mcp_setup::mcp_status, labiia::mcp_setup::mcp_remove_from_claude_desktop, labiia::mcp_codex::mcp_add_to_codex, labiia::mcp_codex::mcp_remove_from_codex, labiia::mcp_antigravity::mcp_add_to_antigravity, labiia::mcp_antigravity::mcp_remove_from_antigravity, // labiia_quali: each step of the AI-app connection; removing its entry from Claude Desktop
+            labiia::mcp_setup::mcp_status, labiia::mcp_setup::mcp_remove_from_claude_desktop, labiia::mcp_codex::mcp_add_to_codex, labiia::mcp_codex::mcp_remove_from_codex, labiia::mcp_antigravity::mcp_add_to_antigravity, labiia::mcp_antigravity::mcp_remove_from_antigravity, labiia::mcp_claude_code::mcp_add_to_claude_code, labiia::mcp_claude_code::mcp_remove_from_claude_code, // labiia_quali: each step of the AI-app connection; removing its entry from Claude Desktop
             commands::open_external,
             commands::diagnostics_info,
             commands::open_project,
@@ -262,6 +262,7 @@ pub fn run() {
             labiia::ai::vault::ai_set_key, labiia::ai::vault::ai_delete_key, labiia::ai::vault::ai_key_status, labiia::ai::settings::ai_settings_get, labiia::ai::settings::ai_settings_set, // labiia_quali: AI credentials and settings
             labiia::ai::chatgpt::ai_chatgpt_login, labiia::ai::chatgpt::ai_chatgpt_status, labiia::ai::chatgpt::ai_chatgpt_logout, // labiia_quali: Sign in with ChatGPT
             labiia::ai::connections::ai_list_models, labiia::ai::connections::ai_test_connection, labiia::ai::connections::ai_go_usage, labiia::ai::connections::ai_complete, labiia::ai::context_file::ai_context_text, // labiia_quali: models, connection test, Go usage, one answer and the text of a context attachment
+            labiia::ai::agents::ai_app_found, labiia::ai::steps::ai_step, // labiia_quali: AI apps the program can start; steps of an analysis for a connected app
             #[cfg(debug_assertions)] labiia::ai::connections::ai_probe_chatgpt_tools, // labiia_quali: development probe of the ChatGPT tool format
             labiia::ai::workspace::ai_analysis_files, labiia::ai::workspace::ai_analysis_read, labiia::ai::workspace::ai_analysis_read_all, labiia::ai::workspace::ai_analysis_delete, labiia::ai::qdpx::ai_analysis_restore, labiia::ai::qdpx::ai_save_skipped, // labiia_quali: working folder of an AI analysis, restored from the project; files a save left out
             labiia::ai::anonymize::ai_unanonymize, // labiia_quali: names brought back into the output of an anonymised AI analysis

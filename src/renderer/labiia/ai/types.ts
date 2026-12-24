@@ -8,7 +8,12 @@
  * known fields, so a field missing on one side is silently dropped).
  */
 
-export type ServiceId = 'chatgpt' | 'openai' | 'anthropic' | 'gemini' | 'openrouter' | 'opencode-go' | 'ollama'
+export type ServiceId = 'chatgpt' | 'openai' | 'anthropic' | 'gemini' | 'openrouter' | 'opencode-go' | 'ollama' | HostedService
+
+/** Services in which an AI app does the analysis's steps (src/helper/ai/providers/hosted.ts):
+ *  Claude Code and Antigravity, started by the program, and an app the
+ *  researcher already works in. */
+export type HostedService = 'claude-code' | 'antigravity' | 'connected-app'
 
 export interface ModelConfig {
   service: ServiceId

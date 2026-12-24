@@ -9,6 +9,7 @@ import { register, serve } from './protocol'
 import { registerLexicalMethods } from './methods'
 import { registerAiMethods } from './ai/methods' // labiia_quali: AI requests
 import { registerOcrMethods } from './ocr/methods'
+import { workers } from './ai/hosted'
 import { stopAllRuns } from './lexical/r-runner'
 import { missingResources, selfCheck } from './diagnostics'
 
@@ -35,5 +36,8 @@ for (const signal of ['SIGTERM', 'SIGHUP', 'SIGINT'] as const) {
     process.exit(0)
   })
 }
+
+// The conversations the helper started in an AI app end with it.
+process.on('exit', () => workers.stopAll(true))
 
 serve()

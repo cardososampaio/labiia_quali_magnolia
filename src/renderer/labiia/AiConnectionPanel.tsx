@@ -19,7 +19,7 @@ import { invoke } from '@tauri-apps/api/core'
 import { useAiStore } from '../stores/ai-store'
 import { usePreferencesStore } from '../stores/preferences-store'
 import { Icon, faChevronDown, faChevronRight } from '../components/Icon'
-import { AI_APPS, COMMANDS, OUTCOMES, appRow, steps, type AiApp, type Mark, type McpStatus } from './mcp-status'
+import { AI_APPS, COMMANDS, appRow, outcomeKey, steps, type AiApp, type Mark, type McpStatus } from './mcp-status'
 
 const SYMBOL: Record<Mark, string> = { ok: '✓', problem: '✗', pending: '…' }
 const COLOR: Record<Mark, string> = { ok: 'var(--success)', problem: 'var(--danger)', pending: 'var(--text-muted)' }
@@ -168,7 +168,7 @@ export function AiConnectionPanel() {
                 </div>
                 {outcome?.app === app && (
                   <p role={outcome.ok ? 'status' : 'alert'} style={{ ...note, color: messageColor(outcome.ok) }}>
-                    {t(`labiia.mcp.outcome.${OUTCOMES.has(outcome.code) ? outcome.code : 'failed'}`, { detail: outcome.code })}
+                    {t(`labiia.mcp.outcome.${outcomeKey(outcome.app, outcome.code)}`, { detail: outcome.code })}
                   </p>
                 )}
               </li>

@@ -8,6 +8,7 @@
  */
 import { formatDate, formatDateTime, t } from '../../i18n'
 import { withDocumentLanguage } from '../../utils/document-language'
+import { serviceAndModel } from '../ai/ai-connections-store'
 import { PAGE_CSS, PAGE_SCRIPT } from './page-assets'
 import type { DocumentKind, ReportBlock, ReportCode, ReportDocument, ReportMemo, ReportModel, ReportPassage } from './model'
 
@@ -185,7 +186,7 @@ function aiSection(ai: NonNullable<ReportModel['ai']>): string {
   const analyses = ai.analyses.length === 0 ? '' : `<h3>${L('analyses')}</h3>` + table(
     ['analysisKind', 'date', 'model', 'question', 'language', 'anonymized', 'masked', 'status', 'delivered'].map((k) => L(k)),
     ai.analyses.map((a) => [
-      L(a.kind === 'atr' ? 'thematic' : 'content'), esc(day(a.date)), esc([a.service, a.model].filter(Boolean).join(' · ')), esc(a.question),
+      L(a.kind === 'atr' ? 'thematic' : 'content'), esc(day(a.date)), esc(serviceAndModel(a.service, a.model)), esc(a.question),
       a.language ? esc(languages[a.language] ?? a.language) : L('notRecorded'), yesNo(a.anonymized), yesNo(a.masked),
       esc(t(`labiia.transparency.page.run.${a.status}`)),
       a.delivery ? L('deliveredCounts', { codes: a.delivery.codes, codings: a.delivery.codings }) : '—'

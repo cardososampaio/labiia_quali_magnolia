@@ -12,7 +12,7 @@ import { useDocumentStore } from '../../stores/document-store'
 import { useProjectStore } from '../../stores/project-store'
 import { useTagStore } from '../../stores/tag-store'
 import { analysisLanguage } from '../../labiia/ai/analysis-language'
-import { useAiConnections } from '../../labiia/ai/ai-connections-store'
+import { isHosted, useAiConnections } from '../../labiia/ai/ai-connections-store'
 import { fillPreview, planFill, runFill, type FillPlan, type FillReport, type FillTargets } from '../../labiia/ai/fill-run'
 import { firstSendPending, markFirstSendSeen } from '../../labiia/ai/start-run'
 import type { ModelConfig } from '../../labiia/ai/types'
@@ -83,7 +83,7 @@ export function FillDialog({ request, onClose }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [targets, onlyEmpty])
 
-  const connected = services.some((s) => s.connected)
+  const connected = services.some((s) => s.connected && !isHosted(s.id))
   const ready = !!plan && plan.calls > 0 && !plan.tooLong && !!model?.model.trim()
 
   const run = async (): Promise<void> => {

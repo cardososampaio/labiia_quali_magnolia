@@ -61,6 +61,22 @@
       <h3>Ollama, en tu computadora o en tu red</h3>
       <p>Ollama ejecuta modelos de IA en la propia computadora o en otra computadora de tu red, sin clave. En <strong>Dirección</strong>, deja <code>http://127.0.0.1:11434</code> (la propia computadora) o escribe la dirección donde se ejecuta Ollama, que empieza con <code>http://</code> o <code>https://</code>, y guarda. Los modelos pequeños o locales suelen cometer errores al usar herramientas en análisis largos.</p>
 
+      <h3 id="claude-code-e-antigravity">Claude Code y Antigravity (experimental)</h3>
+      <p>Si ya usas Claude Code, de Anthropic, o la línea de comandos de Antigravity (<code>agy</code>), de Google, puedes hacer los análisis con tu propia suscripción, sin clave de API. labiia_quali no instala esos programas ni pide tu contraseña: instálalos desde el sitio de cada empresa, ábrelos una vez e inicia sesión en tu cuenta. Después, <span class="botao-ui">Probar</span> en Conexiones de IA confirma si todo está bien.</p>
+      <p>Al ejecutar un análisis, elige <strong>Claude Code</strong> o <strong>Antigravity</strong> en <strong>Servicio</strong>. El programa abre las conversaciones en segundo plano, cada ronda y cada evaluador en una conversación separada, y las cierra al final. El uso cuenta en el límite de tu plan. Las conversaciones de Antigravity quedan en su historial. <strong>Redactar definiciones con la IA</strong> y <strong>Completar con IA</strong> no funcionan con estos dos.</p>
+
+      <h3 id="pelo-aplicativo">Aplicación de IA conectada (experimental)</h3>
+      <p>Aquí el análisis se hace en la conversación de la aplicación que ya usas, como Claude Desktop, Claude Code o Antigravity. labiia_quali entrega una etapa a la vez, con el método y el material, revisa cada respuesta y arma el informe. Antes, conecta la aplicación y permite el uso del proyecto en <a href="analises.html#assistencia-de-ia">Asistencia de IA</a>, y deja el proyecto guardado y abierto. Hay dos caminos:</p>
+      <ul>
+        <li><strong>Empezar en labiia_quali.</strong> Completa la pantalla del análisis, elige <strong>Aplicación de IA conectada</strong> en <strong>Servicio</strong> y haz clic en <span class="botao-ui">Ejecutar</span>. En Resultados de IA aparece la frase que debes escribir en la aplicación: «Continúa el análisis de labiia_quali.»</li>
+        <li><strong>Empezar en la aplicación.</strong> Pide, por ejemplo: «Haz un análisis de contenido del proyecto abierto en labiia_quali. La pregunta es…». Si no dices qué documentos usar, van todos. Los nombres de personas se reemplazan antes, a menos que pidas conservarlos.</li>
+      </ul>
+      <p>Puedes parar y pedir más tarde que el análisis continúe: lo que ya se entregó está guardado. El modelo es el que esté elegido en la aplicación.</p>
+      <div class="atencao">
+        <strong>Una sola conversación no garantiza independencia</strong>
+        <p>Si la misma conversación hace las tres rondas del análisis de contenido, o el papel del analista y el de los evaluadores en el análisis temático, puede repetir su propio razonamiento. El informe dice cuándo ocurrió. Para tener rondas independientes, usa Claude Code o Antigravity en <strong>Servicio</strong>, o pide a la aplicación una conversación separada para cada papel.</p>
+      </div>
+
       <h2 id="idioma">En qué idioma se hace el análisis</h2>
       <p>El análisis temático y el análisis de contenido se hacen en el idioma que tiene la interfaz cuando los creas: portugués, español o inglés. Esto vale para el método, las instrucciones al modelo, los nombres de los códigos y de los temas, el informe y el dosier. El idioma queda registrado en el análisis. Si cambias el idioma del programa y reanudas un análisis detenido, este continúa en el idioma en que empezó. Los análisis creados antes de la versión 0.5.0 continúan en portugués.</p>
       <p><strong>Las citas nunca se traducen:</strong> salen como están en el documento. Con entrevistas en portugués y el programa en español, el informe sale en español, con los testimonios en portugués.</p>

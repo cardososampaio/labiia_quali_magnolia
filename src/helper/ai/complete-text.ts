@@ -7,6 +7,7 @@
  * text. Nothing here logs the message or the answer.
  */
 import { agentDeps } from './agent'
+import { isHosted } from './providers/hosted'
 import { SERVICE_PRESETS } from './providers/presets'
 import type { ModelConfig, ServiceId } from './providers/types'
 
@@ -22,6 +23,8 @@ function modelOf(value: unknown): ModelConfig {
   const m = value as Record<string, unknown> | null
   if (!m || typeof m !== 'object') throw new Error('invalid-model')
   if (typeof m.service !== 'string' || !Object.hasOwn(SERVICE_PRESETS, m.service)) throw new Error('unknown-service')
+  // One answer at once is not a step of an analysis, which is what an app does.
+  if (isHosted(m.service as ServiceId)) throw new Error('unknown-service')
   if (typeof m.model !== 'string' || !m.model.trim()) throw new Error('invalid-model')
   const effort = typeof m.effort === 'string' && EFFORTS.includes(m.effort) ? (m.effort as ModelConfig['effort']) : 'xhigh'
   const cfg: ModelConfig = { service: m.service as ServiceId, model: m.model.trim(), effort }

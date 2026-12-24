@@ -7,6 +7,7 @@
  */
 import { paths } from '../paths'
 import { register } from '../protocol'
+import { connectedStep } from './hosted'
 import { completeText } from './complete-text'
 import { listModels, testConnection } from './providers/models'
 import { goUsage } from './providers/opencode-go'
@@ -42,6 +43,8 @@ export function registerAiMethods(): void {
   register('ai.listModels', (p) => listModels(serviceOf(p)))
   register('ai.testConnection', (p) => testConnection(serviceOf(p), text(p, 'model')))
   register('ai.goUsage', () => goUsage())
+  // A step of the analysis in progress, for an app connected to the program.
+  register('ai.step', (p) => connectedStep(p))
   register('ai.complete', (p) => completeText(p))
   // Only a helper started by a development build (`--dev`) offers the probe.
   if (paths.dev) register('ai.probeChatgptTools', (p) => probeChatgptTools(text(p, 'model')))

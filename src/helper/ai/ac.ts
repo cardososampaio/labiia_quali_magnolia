@@ -36,6 +36,7 @@
  * because they are independent calls. Nothing here writes to the console,
  * and errors carry codes only.
  */
+import { createHash } from 'node:crypto'
 import { tx } from './idioma'
 import { callRust } from '../protocol'
 import {
@@ -57,6 +58,7 @@ import {
 import { anonymizeCorpus, ANON_INVALID_RETRIES, RunStop, type AnonProgress } from './anonymize'
 import { jsonOf, packChunks } from './anonymize-text'
 import { ANON_CONTEXT_SHARE, anonymizeBudget } from './budget'
+import { APP_NAMES, CONNECTED_APP, isHosted, isStarted } from './providers/hosted'
 import { AuthError, ContextError, LimitError, ProviderError, safeCode } from './providers/errors'
 import type { Turn } from './providers/types'
 import type { RunSpec } from './run'
@@ -120,6 +122,20 @@ export interface AcProgress extends AnonProgress {
   pilotUnits?: number
   /** The first batch not yet in `classificacoes.jsonl`. */
   nextBatch?: number
+  /** Who classified, when an AI app did it: its name and, for each round,
+   *  the conversations that answered it. */
+  app?: AcApp
+}
+
+export interface AcApp {
+  clients: string[]
+  rounds: Record<string, string[]>
+}
+
+/** Whether no conversation answered more than one round. */
+export function roundsApart(app: AcApp): boolean {
+  const all = Object.values(app.rounds).flat()
+  return new Set(all).size === all.length
 }
 
 /** The run state of a content analysis: the agent state fields the run
@@ -152,12 +168,14 @@ export const ACR_VERSION = '0.6.1'
 export const ACR_COMMIT = '46f6bf9bfc1cfd28a828b9a4279160cfa0e26576'
 
 /** What this program does differently from acR, stated in every report. */
-export const acDifferences = (): string[] => [
-  tx('categoria final por maioria de 3 rodadas independentes; sem maioria (1-1-1), a unidade fica `sem_maioria` e não vira proposta;'),
+export const acDifferences = (independent = true): string[] => [
+  independent
+    ? tx('categoria final por maioria de 3 rodadas independentes; sem maioria (1-1-1), a unidade fica `sem_maioria` e não vira proposta;')
+    : tx('categoria final por maioria de 3 rodadas; sem maioria (1-1-1), a unidade fica `sem_maioria` e não vira proposta;'),
   tx('texto que não cabe em nenhuma categoria não é forçado a uma: com essa resposta em pelo menos 2 das 3 rodadas, a unidade fica `sem_categoria` e não vira proposta;'),
   tx('categorias múltiplas: fica a categoria que aparece em pelo menos 2 das 3 rodadas (regra nossa);'),
   tx('lotes de até 20 parágrafos por chamada;'),
-  tx('sem temperatura; a variação vem de chamadas independentes;'),
+  independent ? tx('sem temperatura; a variação vem de chamadas independentes;') : tx('sem temperatura; uma mesma conversa pode ter repetido as próprias respostas;'),
   tx('categoria devolvida fora do livro conta como `resposta_invalida`;'),
   tx('o peso não é usado (todas as categorias com peso 1).')
 ]
@@ -437,6 +455,19 @@ interface ReportInput {
   batches: number
   calls: number
   pilotUnits?: number
+  app?: AcApp
+}
+
+/** What the report says about the app that did the steps. The rounds are only
+ *  independent when no conversation did two of them, and that is known. */
+function appLines(app: AcApp, service: string): string[] {
+  return [
+    // The apps the program starts are already named as the service.
+    ...(service === CONNECTED_APP ? [tx`- Feita por aplicativo de IA conectado: ${app.clients.map(mdText).join(', ')}`] : []),
+    roundsApart(app)
+      ? tx('- Independência das rodadas: cada rodada foi feita em conversas próprias, que não viram as respostas das outras')
+      : tx('- Independência das rodadas: não garantida. Uma mesma conversa respondeu a mais de uma rodada e pode ter repetido as próprias respostas; leia a confiança com essa reserva')
+  ]
 }
 
 function reportMd(r: ReportInput): string {
@@ -451,14 +482,18 @@ function reportMd(r: ReportInput): string {
     tx('# Relatório da análise de conteúdo'),
     '',
     tx`- Pergunta de pesquisa: ${mdText(r.ac.question) || tx('(não informada)')}`,
-    tx`- Serviço e modelo: ${r.spec.main.service} / ${mdText(r.spec.main.model)}`,
+    // The model of an app the researcher works in is chosen there.
+    ...(r.spec.main.service === CONNECTED_APP ? [] : [tx`- Serviço e modelo: ${isStarted(r.spec.main.service) ? APP_NAMES[r.spec.main.service] : r.spec.main.service} / ${mdText(r.spec.main.model)}`]),
     tx`- Livro de categorias: ${
       r.ac.mode === 'project'
         ? tx('códigos do projeto')
         : tx`construído pela IA a partir de uma amostra do corpus${r.pilotUnits ? tx` e revisto depois de um piloto de ${r.pilotUnits} unidades` : ''}`
     } (${r.categories.length} categorias)`,
     tx`- Categorias por unidade: ${r.ac.multilabel ? tx('uma ou mais') : tx('exatamente uma')}`,
-    tx`- Unidades: ${r.units.length}, em ${r.batches} lotes de até ${r.ac.batch}; ${r.ac.k} rodadas independentes por lote; ${r.calls} chamadas ao modelo`,
+    r.app && !roundsApart(r.app)
+      ? tx`- Unidades: ${r.units.length}, em ${r.batches} lotes de até ${r.ac.batch}; ${r.ac.k} rodadas por lote; ${r.calls} chamadas ao modelo`
+      : tx`- Unidades: ${r.units.length}, em ${r.batches} lotes de até ${r.ac.batch}; ${r.ac.k} rodadas independentes por lote; ${r.calls} chamadas ao modelo`,
+    ...(r.app ? appLines(r.app, r.spec.main.service) : []),
     tx`- Anonimização: ${
       r.spec.anonymize
         ? tx('o modelo listou os identificadores pessoais a partir do texto original, e as unidades foram enviadas já anonimizadas')
@@ -499,7 +534,7 @@ function reportMd(r: ReportInput): string {
     '',
     tx('### O que este programa faz diferente do acR'),
     '',
-    ...acDifferences().map((d) => `- ${d}`),
+    ...acDifferences(!r.app || roundsApart(r.app)).map((d) => `- ${d}`),
     '',
     tx('## Créditos'),
     '',
@@ -701,13 +736,22 @@ export async function classifyRun(spec: RunSpec, hooks: AgentHooks, resume?: Age
     const units = parseUnits(await readText(AC_UNITS_FILE), parseUnitCorpus(corpus))
     const unitById = new Map(units.map((u) => [u.unitId, u]))
 
+    const noteApp = (role: string, by: { client: string; conversation: string }): void => {
+      const app = (progress.app ??= { clients: [], rounds: {} })
+      if (!app.clients.includes(by.client)) app.clients.push(by.client)
+      const round = (app.rounds[role] ??= [])
+      const conversation = createHash('sha256').update(by.conversation).digest('hex').slice(0, 8)
+      if (role.startsWith('rodada-') && !round.includes(conversation)) round.push(conversation)
+    }
+
     /** One call; the valid answers, or why the call failed. */
     const callOnce = async (
       system: string,
       refs: Set<string>,
       multilabel: boolean,
       batch: AcUnit[],
-      sessionId: string
+      sessionId: string,
+      role: string
     ): Promise<Map<string, Answer> | UnitStatus> => {
       stopIfAsked()
       note({ calls: state.calls, activity: { kind: 'classify' } })
@@ -716,9 +760,11 @@ export async function classifyRun(spec: RunSpec, hooks: AgentHooks, resume?: Age
       try {
         const reply = await agentDeps.complete(spec.main, system, turns, [], {
           sessionId,
+          role,
           ...(hooks.signal ? { signal: hooks.signal } : {})
         })
         content = reply.turn.content
+        if (reply.by) noteApp(role, reply.by)
       } catch (err) {
         if (isAbort(err, hooks.signal)) throw new AcStop(hooks.shouldStop() === 'cancel' ? 'cancelled' : 'paused')
         // A limit or a credential stops the run: it resumes at this batch.
@@ -741,7 +787,8 @@ export async function classifyRun(spec: RunSpec, hooks: AgentHooks, resume?: Age
       refs: Set<string>,
       multilabel: boolean,
       batch: AcUnit[],
-      session: string
+      session: string,
+      role: string
     ): Promise<Map<string, RunAnswer>> => {
       const out = new Map<string, RunAnswer>()
       let pending = batch
@@ -749,7 +796,7 @@ export async function classifyRun(spec: RunSpec, hooks: AgentHooks, resume?: Age
       let failure: UnitStatus = 'resposta_invalida'
       for (let attempt = 1; attempt <= 1 + AC_INVALID_RETRIES; attempt++) {
         asked = pending
-        const got = await callOnce(system, refs, multilabel, asked, `${session}-t${attempt}`)
+        const got = await callOnce(system, refs, multilabel, asked, `${session}-t${attempt}`, role)
         if (typeof got === 'string') {
           // The service failed after its own retries: asking again here
           // would only repeat the failure. A context overflow is split below.
@@ -764,13 +811,28 @@ export async function classifyRun(spec: RunSpec, hooks: AgentHooks, resume?: Age
       // A unit already asked alone is not asked alone again.
       if (asked.length > 1 && (failure === 'resposta_invalida' || failure === 'estouro_contexto')) {
         for (const u of pending) {
-          const one = await runOver(system, refs, multilabel, [u], `${session}-${u.unitId}`)
+          const one = await runOver(system, refs, multilabel, [u], `${session}-${u.unitId}`, role)
           out.set(u.unitId, one.get(u.unitId) ?? 'resposta_invalida')
         }
         return out
       }
       for (const u of pending) out.set(u.unitId, failure)
       return out
+    }
+
+    /** One question to the app that writes the codebook. */
+    const askApp = async (system: string, turns: Turn[], sessionId: string): Promise<string> => {
+      stopIfAsked()
+      note({ calls: state.calls, activity: { kind: 'model' } })
+      try {
+        const reply = await agentDeps.complete(spec.main, system, turns, [], { sessionId, role: 'preparo', ...(hooks.signal ? { signal: hooks.signal } : {}) })
+        state.calls += 1
+        note({ calls: state.calls })
+        return reply.turn.content
+      } catch (err) {
+        if (isAbort(err, hooks.signal)) throw new AcStop(hooks.shouldStop() === 'cancel' ? 'cancelled' : 'paused')
+        throw new AcStop('error', err instanceof Error ? err.message : undefined, err instanceof Error ? err : undefined)
+      }
     }
 
     // 2. The codebook.
@@ -785,6 +847,7 @@ export async function classifyRun(spec: RunSpec, hooks: AgentHooks, resume?: Age
         progress,
         save,
         agentStep,
+        ...(isHosted(spec.main.service) ? { ask: (system, turns, sessionId) => askApp(system, turns, sessionId) } : {}),
         readText,
         writeText,
         pilot: async (pilotUnits, draft) => {
@@ -792,7 +855,7 @@ export async function classifyRun(spec: RunSpec, hooks: AgentHooks, resume?: Age
           const refs = new Set(draft.map((c) => c.ref))
           const lines: PilotLine[] = []
           for (const [b, batch] of planBatches(pilotUnits, ac.batch).entries()) {
-            const answers = await runOver(system, refs, ac.multilabel, batch, `${spec.id}-piloto${b + 1}`)
+            const answers = await runOver(system, refs, ac.multilabel, batch, `${spec.id}-piloto${b + 1}`, 'preparo')
             for (const u of batch) {
               const a = answers.get(u.unitId)
               lines.push(
@@ -847,10 +910,12 @@ export async function classifyRun(spec: RunSpec, hooks: AgentHooks, resume?: Age
         const batch = batches[b]!
         // Written but not yet recorded in the state (the run stopped in between).
         if (!batch.every((u) => done.has(u.unitId))) {
+          const round = (r: number): Promise<Map<string, RunAnswer>> =>
+            runOver(system, refs, ac.multilabel, batch, `${spec.id}-lote${b + 1}-rodada${r}`, `rodada-${r}`)
           const runs: Map<string, RunAnswer>[] = []
-          for (let r = 1; r <= ac.k; r++) {
-            runs.push(await runOver(system, refs, ac.multilabel, batch, `${spec.id}-lote${b + 1}-rodada${r}`))
-          }
+          // An AI app does the rounds in different conversations, at once.
+          if (isHosted(spec.main.service)) runs.push(...(await Promise.all(Array.from({ length: ac.k }, (_, i) => round(i + 1)))))
+          else for (let r = 1; r <= ac.k; r++) runs.push(await round(r))
           for (const u of batch) {
             const line = unitResult(u.unitId, runs.map((m) => m.get(u.unitId)), ac.multilabel)
             lines.push(line)
@@ -883,6 +948,7 @@ export async function classifyRun(spec: RunSpec, hooks: AgentHooks, resume?: Age
         names,
         batches: batches.length,
         calls: state.calls,
+        ...(progress.app ? { app: progress.app } : {}),
         ...(progress.pilotUnits ? { pilotUnits: progress.pilotUnits } : {})
       })
     )

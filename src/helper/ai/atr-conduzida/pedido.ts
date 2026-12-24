@@ -19,6 +19,7 @@ import { callRust } from '../../protocol'
 import { agentDeps, type AgentHooks, type AgentState } from '../agent'
 import { RunStop } from '../anonymize'
 import { contextTokensOf, CHARS_PER_TOKEN } from '../budget'
+import { APP_NAMES, CONNECTED_APP, isStarted } from '../providers/hosted'
 import { AuthError, ContextError, LimitError, ProviderError } from '../providers/errors'
 import { timing } from '../providers/complete'
 import type { ModelConfig, ModelReply, ToolSpec, Turn } from '../providers/types'
@@ -56,6 +57,9 @@ export interface ConduzidaState {
   /** Why answers were refused, by step: kept with the analysis's own state,
    *  because it may quote the corpus, and never in the log or on screen. */
   recusas?: Record<string, string[]>
+  /** When an AI app does the steps: its name and the conversations that did
+   *  each part of the analysis. */
+  app?: { nomes: string[]; conversas: Partial<Record<Quem, string[]>> }
 }
 
 export type EstadoConduzido = AgentState & { conduzida?: ConduzidaState }
@@ -177,6 +181,13 @@ interface Adiantado {
   andamento: Promise<unknown>
 }
 
+/** An evaluator judges on its own: each evaluation is a part of its own, so an
+ *  AI app never does two of them in the same conversation. */
+const papelDe = (p: Pedido<unknown>): string => (p.quem === 'avaliador' ? `avaliador:${p.chave}` : p.quem)
+
+/** Tells the app's conversations apart in the log without its connection id. */
+export const impressaoCurta = (s: string): string => createHash('sha256').update(s).digest('hex').slice(0, 8)
+
 const impressaoDe = (p: Pedido<unknown>): string => createHash('sha256').update(`${p.sistema}\0${p.texto}`).digest('hex')
 
 export class Passos {
@@ -198,6 +209,35 @@ export class Passos {
 
   modeloDe(quem: Quem): ModelConfig {
     return quem === 'principal' ? this.ctx.principal : this.ctx.avaliador
+  }
+
+  /**
+   * How the parts of the analysis were kept apart. With an AI app they are
+   * only when the principal, the rival and the evaluators worked in different
+   * conversations: what is written about independence follows this.
+   */
+  get isolamento(): 'passos' | 'papeis' | 'nenhum' {
+    const app = this.ctx.estado.conduzida?.app
+    if (!app) return 'passos'
+    const todas = Object.values(app.conversas).flat()
+    return new Set(todas).size === todas.length ? 'papeis' : 'nenhum'
+  }
+  get aplicativo(): string {
+    return (this.ctx.estado.conduzida?.app?.nomes ?? []).join(', ')
+  }
+  /** The model as the analysis's documents name it. An app the researcher
+   *  works in uses the model chosen there, which the program does not know. */
+  nomeDoModelo(m: ModelConfig): string {
+    if (m.service === CONNECTED_APP) return tx`${this.aplicativo || 'MCP'}, com o modelo escolhido nele`
+    const nome = isStarted(m.service) ? `${m.model} (${APP_NAMES[m.service]})` : m.model
+    return tx`${nome}, esforço ${m.effort}`
+  }
+  private anotarApp(quem: Quem, by: { client: string; conversation: string }): void {
+    const app = (this.ctx.estado.conduzida!.app ??= { nomes: [], conversas: {} })
+    if (!app.nomes.includes(by.client)) app.nomes.push(by.client)
+    const lista = (app.conversas[quem] ??= [])
+    const c = impressaoCurta(by.conversation)
+    if (!lista.includes(c)) lista.push(c)
   }
 
   /** Characters a request to this conversation's model may have. */
@@ -399,6 +439,7 @@ export class Passos {
       try {
         reply = await agentDeps.complete(modelo, sistema, turns, this.semFerramenta ? [] : [this.ferramenta(p, parcial)], {
           sessionId: `${runId}-${p.chave}-t${tentativa}`.replace(/[^A-Za-z0-9_-]/g, '-'),
+          role: papelDe(p),
           ...(hooks.signal ? { signal: hooks.signal } : {})
         })
       } catch (err) {
@@ -406,6 +447,7 @@ export class Passos {
         throw err
       }
       estado.calls += 1
+      if (reply.by) this.anotarApp(p.quem, reply.by)
       hooks.progress({ calls: estado.calls })
       await this.registrar(p, modelo, reply, inicio, tentativa)
       return reply
@@ -455,7 +497,8 @@ export class Passos {
       inicio: new Date(inicio).toISOString(),
       duracao_ms: Date.now() - inicio,
       ...(reply.usage ? { tokens_enviados: reply.usage.inputTokens, tokens_recebidos: reply.usage.outputTokens } : {}),
-      parada: reply.stop
+      parada: reply.stop,
+      ...(reply.by ? { aplicativo: reply.by.client, conversa_do_aplicativo: impressaoCurta(reply.by.conversation) } : {})
     }
     try {
       await callRust('ai.calls.append', { id: this.ctx.runId, line })

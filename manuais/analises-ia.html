@@ -11,7 +11,7 @@
   <nav class="lateral" aria-label="Páginas do manual">
     <div class="marca">
       <strong>labiia_quali — Manual</strong>
-      <span>Versão 0.5.1 · Windows e Mac</span>
+      <span>Versão 0.5.2 · Windows e Mac</span>
     </div>
     <ul>
       <li><a href="index.html">Início</a></li>
@@ -98,6 +98,22 @@
 
       <h3>Ollama, no seu computador ou na sua rede</h3>
       <p>O Ollama roda modelos de IA no próprio computador ou em outro computador da sua rede, sem chave. Em <strong>Endereço</strong>, deixe <code>http://127.0.0.1:11434</code> (o próprio computador) ou digite o endereço de onde o Ollama roda, começando com <code>http://</code> ou <code>https://</code>, e salve. Modelos pequenos ou locais costumam errar o uso de ferramentas em análises longas.</p>
+
+      <h3 id="claude-code-e-antigravity">Claude Code e Antigravity (experimental)</h3>
+      <p>Quem já usa o Claude Code, da Anthropic, ou a linha de comando do Antigravity (<code>agy</code>), do Google, pode fazer as análises com a própria assinatura, sem chave de API. O labiia_quali não instala esses programas nem pede a sua senha: instale-os pelo site de cada empresa, abra-os uma vez e entre na sua conta. Depois, <span class="botao-ui">Testar</span> em Conexões de IA confirma se está tudo certo.</p>
+      <p>Ao rodar uma análise, escolha <strong>Claude Code</strong> ou <strong>Antigravity</strong> em <strong>Serviço</strong>. O programa abre as conversas em segundo plano, cada rodada e cada avaliador numa conversa separada, e as fecha no fim. O uso conta no limite do seu plano. As conversas do Antigravity ficam no histórico dele. <strong>Rascunhar definições com a IA</strong> e <strong>Preencher com IA</strong> não funcionam com esses dois.</p>
+
+      <h3 id="pelo-aplicativo">Aplicativo de IA conectado (experimental)</h3>
+      <p>Aqui a análise é feita na conversa do aplicativo que você já usa, como o Claude Desktop, o Claude Code ou o Antigravity. O labiia_quali entrega uma etapa de cada vez, com o método e o material, confere cada resposta e monta o relatório. Antes, conecte o aplicativo e permita o uso do projeto em <a href="analises.html#assistencia-de-ia">Assistência de IA</a>, e deixe o projeto salvo e aberto. Há dois caminhos:</p>
+      <ul>
+        <li><strong>Começar no labiia_quali.</strong> Preencha a tela da análise, escolha <strong>Aplicativo de IA conectado</strong> em <strong>Serviço</strong> e clique em <span class="botao-ui">Rodar</span>. Em Resultados de IA aparece a frase a escrever no aplicativo: “Continue a análise do labiia_quali.”</li>
+        <li><strong>Começar no aplicativo.</strong> Peça, por exemplo: “Faça uma análise de conteúdo do projeto aberto no labiia_quali. A pergunta é…”. Se você não disser quais documentos usar, vão todos. Os nomes de pessoas são trocados antes, a menos que você peça para mantê-los.</li>
+      </ul>
+      <p>Você pode parar e pedir depois que a análise continue: o que já foi entregue está salvo. O modelo é o que estiver escolhido no aplicativo.</p>
+      <div class="atencao">
+        <strong>Uma conversa só não garante independência</strong>
+        <p>Se a mesma conversa fizer as três rodadas da análise de conteúdo, ou o papel do analista e o dos avaliadores na análise temática, ela pode repetir o próprio raciocínio. O relatório diz quando isso aconteceu. Para ter rodadas independentes, use Claude Code ou Antigravity em <strong>Serviço</strong>, ou peça ao aplicativo uma conversa separada para cada papel.</p>
+      </div>
 
       <h2 id="idioma">Em que idioma a análise é feita</h2>
       <p>A análise temática e a análise de conteúdo são feitas no idioma da interface no momento em que você as cria: português, espanhol ou inglês. Isso vale para o método, as instruções ao modelo, os nomes dos códigos e dos temas, o relatório e o dossiê. O idioma fica gravado na análise. Se você trocar o idioma do programa e retomar uma análise parada, ela continua no idioma em que começou. As análises criadas antes da versão 0.5.0 continuam em português.</p>

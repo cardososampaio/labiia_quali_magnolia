@@ -1,18 +1,19 @@
 /**
  * What the program knows about its connection with AI apps on this computer
- * (src-tauri/src/labiia/mcp_setup.rs, mcp_codex.rs, mcp_antigravity.rs), and how the AI
+ * (src-tauri/src/labiia/mcp_setup.rs, mcp_claude_code.rs, mcp_codex.rs, mcp_antigravity.rs), and how the AI
  * Assistance tab says it. Kept apart from the panel so the rules can be
  * tested without drawing it.
  */
 
 export type Registration = 'notInstalled' | 'unreadable' | 'badSettings' | 'missing' | 'current' | 'otherProgram' | 'programMissing' | 'turnedOff'
 
-export type AiApp = 'claude' | 'codex' | 'antigravity'
-export const AI_APPS: readonly AiApp[] = ['claude', 'codex', 'antigravity']
+export type AiApp = 'claude' | 'claudeCode' | 'codex' | 'antigravity'
+export const AI_APPS: readonly AiApp[] = ['claude', 'claudeCode', 'codex', 'antigravity']
 
 /** The commands that add and remove labiia_quali in each app's settings. */
 export const COMMANDS: Record<AiApp, { add: string; remove: string }> = {
   claude: { add: 'mcp_add_to_claude_desktop', remove: 'mcp_remove_from_claude_desktop' },
+  claudeCode: { add: 'mcp_add_to_claude_code', remove: 'mcp_remove_from_claude_code' },
   codex: { add: 'mcp_add_to_codex', remove: 'mcp_remove_from_codex' },
   antigravity: { add: 'mcp_add_to_antigravity', remove: 'mcp_remove_from_antigravity' }
 }
@@ -25,6 +26,7 @@ export interface McpStatus {
   endpointFound: boolean
   reachable: boolean
   claude: Registration
+  claudeCode: Registration
   codex: Registration
   antigravity: Registration
   devBuild: boolean
@@ -93,4 +95,9 @@ export function appRow(registration: Registration, enabled: boolean): AppRow {
 }
 
 /** The add and remove outcomes that have a message of their own. */
-export const OUTCOMES: ReadonlySet<string> = new Set(['added', 'alreadyCurrent', 'removed', 'notPresent', 'notInstalled', 'badSettings', 'unreadableSettings', 'changedMeanwhile', 'verifyFailed', 'backupFailed', 'writeFailed'])
+export const OUTCOMES: ReadonlySet<string> = new Set(['added', 'alreadyCurrent', 'removed', 'notPresent', 'notInstalled', 'badSettings', 'unreadableSettings', 'changedMeanwhile', 'verifyFailed', 'backupFailed', 'writeFailed', 'addedClaudeCode', 'removedNotAdded', 'notConfirmed'])
+
+/** The message of an outcome. Claude Code changes its settings itself, so
+ *  there is no copy of them to speak of. */
+export const outcomeKey = (app: AiApp, code: string): string =>
+  app === 'claudeCode' && code === 'added' ? 'addedClaudeCode' : OUTCOMES.has(code) ? code : 'failed'

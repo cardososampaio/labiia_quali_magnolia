@@ -148,6 +148,14 @@ mod tests {
     }
 
     #[test]
+    fn the_first_send_notice_of_an_ai_app_is_remembered() {
+        let dir = tempfile::tempdir().unwrap();
+        let seen: AiSettingsPatch = serde_json::from_str(r#"{"firstSendSeen":["claude-code","antigravity","connected-app"]}"#).unwrap();
+        apply_patch(dir.path(), seen).unwrap();
+        assert_eq!(load(dir.path()).first_send_seen, [ServiceId::ClaudeCode, ServiceId::Antigravity, ServiceId::ConnectedApp]);
+    }
+
+    #[test]
     fn defaults_point_ollama_at_this_computer_and_create_a_host_id_once() {
         let dir = tempfile::tempdir().unwrap();
         let first = load(dir.path());

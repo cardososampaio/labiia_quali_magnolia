@@ -28,7 +28,7 @@ const button = (label: string) => [...document.querySelectorAll('button')].find(
 beforeEach(() => {
   ;(window as unknown as { api: unknown }).api = {
     ai: {
-      keyStatus: vi.fn(async () => []), chatgptStatus: vi.fn(async () => null), settingsGet: vi.fn(async () => ({ ollamaUrl: 'http://localhost:11434' })),
+      appFound: vi.fn(async () => ({ 'claude-code': true, antigravity: true })), keyStatus: vi.fn(async () => []), chatgptStatus: vi.fn(async () => null), settingsGet: vi.fn(async () => ({ ollamaUrl: 'http://localhost:11434' })),
       settingsSet: vi.fn(async () => ({})), listModels: vi.fn(async () => []), complete: vi.fn(async () => '')
     }
   }

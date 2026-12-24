@@ -6,14 +6,19 @@
  * - The models come from the service (`listModels`); when the list cannot
  *   be read, the model's name can be typed.
  * - The reasoning effort starts at extra high, which the analyses need.
+ * - Services in which an AI app does the steps are offered only for a whole
+ *   analysis (`analysis`). Claude Code and Antigravity let the model be
+ *   chosen; an app the researcher works in uses the model chosen there.
  * - With Ollama, the picker warns that small or local models often get
  *   tool use wrong in long analyses.
  */
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ModelInfo } from '../../../labiia/ai/ai-bridge'
-import { EXPERIMENTAL_SERVICES, SERVICE_NAMES, useAiConnections } from '../../../labiia/ai/ai-connections-store'
+import { EXPERIMENTAL_SERVICES, SERVICE_NAMES, isHosted, useAiConnections } from '../../../labiia/ai/ai-connections-store'
 import type { ModelConfig, ServiceId } from '../../../labiia/ai/types'
+
+const CONNECTED_APP = 'connected-app'
 
 export const DEFAULT_EFFORT: ModelConfig['effort'] = 'xhigh'
 
@@ -32,12 +37,14 @@ interface Props {
   label?: string
   /** The effort a new choice starts at, when the analysis has its own. */
   defaultEffort?: ModelConfig['effort']
+  /** The model does a whole analysis, which an AI app can also do. */
+  analysis?: boolean
 }
 
-export function ModelPicker({ value, onChange, label, defaultEffort = DEFAULT_EFFORT }: Props) {
+export function ModelPicker({ value, onChange, label, defaultEffort = DEFAULT_EFFORT, analysis = false }: Props) {
   const { t } = useTranslation()
   const { services } = useAiConnections()
-  const connected = services.filter((s) => s.connected).map((s) => s.id)
+  const connected = services.filter((s) => s.connected && (analysis || !isHosted(s.id))).map((s) => s.id)
   const connectedKey = connected.join(',')
   const [models, setModels] = useState<ModelInfo[] | null>(null)
   const [listFailed, setListFailed] = useState(false)
@@ -73,7 +80,9 @@ export function ModelPicker({ value, onChange, label, defaultEffort = DEFAULT_EF
         if (known.contextTokens !== current.contextTokens) change(withContext(current, known))
       } else if (list.length > 0) change(withContext({ ...current, model: list[0].id }, list[0]))
     }
-    window.api.ai.listModels(service).then(
+    // The app the researcher works in has one entry: the model is chosen there.
+    const list = service === CONNECTED_APP ? Promise.resolve([{ id: CONNECTED_APP, label: '' }]) : window.api.ai.listModels(service)
+    list.then(
       (list) => {
         if (!alive) return
         setModels(list)
@@ -112,7 +121,7 @@ export function ModelPicker({ value, onChange, label, defaultEffort = DEFAULT_EF
             ))}
           </select>
         </label>
-        <label className="lex-field">
+        {service !== CONNECTED_APP && <label className="lex-field">
           <span className="lex-label">{t('labiia.ai.model.model')}</span>
           {models === null ? (
             <span className="labiia-ai-muted">{t('labiia.ai.model.loading')}</span>
@@ -138,8 +147,8 @@ export function ModelPicker({ value, onChange, label, defaultEffort = DEFAULT_EF
               ))}
             </select>
           )}
-        </label>
-        <label className="lex-field">
+        </label>}
+        {service !== CONNECTED_APP && <label className="lex-field">
           <span className="lex-label">{t('labiia.ai.model.effort')}</span>
           <select
             aria-label={prefix + t('labiia.ai.model.effort')}
@@ -150,9 +159,10 @@ export function ModelPicker({ value, onChange, label, defaultEffort = DEFAULT_EF
               <option key={o.value} value={o.value}>{t(o.key)}</option>
             ))}
           </select>
-        </label>
+        </label>}
       </div>
       {listFailed && models !== null && <p className="labiia-ai-muted">{t('labiia.ai.model.listFailed')}</p>}
+      {service && isHosted(service) && <p className="labiia-ai-muted" data-testid="app-note">{t(`labiia.ai.apps.note.${service}`)}</p>}
       {service === 'ollama' && <p className="labiia-ai-warning">{t('labiia.ai.model.ollamaWarning')}</p>}
     </div>
   )

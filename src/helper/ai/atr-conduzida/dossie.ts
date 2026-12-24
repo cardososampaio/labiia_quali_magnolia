@@ -26,11 +26,24 @@ export function efeitoDe(integ: Integridade): string {
   return typeof d?.efeito === 'string' ? d.efeito : ''
 }
 
+/** How far each part of the analysis was kept from the others. */
+function perfilTexto(cx: Cx): string {
+  switch (cx.passos.isolamento) {
+    case 'passos':
+      return tx('isolado: cada passo em conversa própria, aberta pelo programa')
+    case 'papeis':
+      return tx`isolado por papel: em ${cx.passos.aplicativo}, o analista principal, o rival e os avaliadores trabalharam em conversas diferentes`
+    case 'nenhum':
+      return tx`não isolado: em ${cx.passos.aplicativo}, uma mesma conversa fez papéis diferentes`
+  }
+}
+
 export async function calcularEstatuto(cx: Cx, integ: Integridade): Promise<Estatuto> {
   const falhas = cx.pareceres.filter((p) => p.resultado === 'FAIL').map((p) => p.fase)
   const computadas = Object.entries(cx.computados).filter(([, c]) => !c.ok).map(([f]) => f)
   const cobertura = String((integ.bruto.cobertura as Record<string, unknown> | undefined)?.estado ?? 'indeterminada')
   const apt = String((await lerJson(cx, 'aptidao.json'))?.resultado ?? 'N/A')
+  const junto = cx.passos.isolamento === 'nenhum'
   const efeito = tv(efeitoDe(integ)) || tx('efeito não calculado')
   const sem = integ.erros.length === 0
   const avaliadas = new Set(cx.pareceres.map((p) => p.fase))
@@ -46,15 +59,15 @@ export async function calcularEstatuto(cx: Cx, integ: Integridade): Promise<Esta
   return {
     completa,
     cobertura,
-    frase: tx`${frase} Contestação independente, ${efeito}.`,
+    frase: junto ? tx`${frase} Contestação sem independência garantida, ${efeito}.` : tx`${frase} Contestação independente, ${efeito}.`,
     linhas: [
       [tx('Fluxo'), tx('F0–F6 executado')],
-      [tx('Perfil de execução'), tx('isolado: cada passo em conversa própria, aberta pelo programa')],
+      [tx('Perfil de execução'), perfilTexto(cx)],
       [tx('Aptidão'), tv(apt)],
       [tx('Cobertura'), tv(cobertura)],
       [tx('Evidências'), sem ? tx('verificáveis') : tv('limitadas')],
-      [tx('Contestação e seu efeito'), tx`independente; ${efeito}`],
-      [tx('Avaliação dos portões'), tx('independente, em contexto limpo')],
+      [tx('Contestação e seu efeito'), junto ? tx`independência não garantida; ${efeito}` : tx`independente; ${efeito}`],
+      [tx('Avaliação dos portões'), junto ? tx('independência não garantida: a mesma conversa produziu e avaliou') : tx('independente, em contexto limpo')],
       [tx('Privacidade'), cx.anonimizado ? tx('padrão aplicado e pendente de confirmação') : tx('decidida pelo usuário')],
       [tx('Participação humana'), tx('pergunta, contexto e escolha do corpus')],
       [tx('Validação humana'), tv('ausente')],
@@ -82,8 +95,8 @@ export function dossieTexto(cx: Cx, x: { est: Estatuto; f0: F0; f4: F4; f5: F5; 
   const literais = reg.excertos.filter((e) => e.forma === 'literal').length
   const candidatos = Array.isArray(x.privacidade?.candidatos) ? (x.privacidade.candidatos as Record<string, unknown>[]) : []
   const semMaterial = cx.estadosBloco.filter((b) => b.fase === 'F2' && b.conversa === 'principal' && b.decisao === 'sem_material').map((b) => b.bloco)
-  const principalNome = tx`${principal.model}, esforço ${principal.effort}`
-  const avaliadorNome = tx`${avaliador.model}, esforço ${avaliador.effort}`
+  const principalNome = cx.passos.nomeDoModelo(principal)
+  const avaliadorNome = cx.passos.nomeDoModelo(avaliador)
   return [
     tx('# F6 — Dossiê de auditoria'),
     '',
@@ -105,7 +118,8 @@ export function dossieTexto(cx: Cx, x: { est: Estatuto; f0: F0; f4: F4; f5: F5; 
         [tx('Analista principal'), principalNome],
         [tx('Rival e avaliadores'), avaliadorNome],
         [tx('Método'), tx('skill analise-tematica-reflexiva')],
-        [tx('Rota, profundidade e perfil'), tx`autônoma; ${cx.pedido.depth === 'aprofundada' ? tx('Aprofundada') : tx('Essencial')}; isolado`],
+        [tx('Rota, profundidade e perfil'), tx`autônoma; ${cx.pedido.depth === 'aprofundada' ? tx('Aprofundada') : tx('Essencial')}`],
+        [tx('Perfil de execução'), perfilTexto(cx)],
         [tx('Corpus processado'), tx`${cx.docs.length} documento(s), ${cx.blocos.length} bloco(s)${cx.pedido.source === 'codes' ? tx(', só com os trechos dos códigos escolhidos') : ''}`],
         [tx('Chamadas ao modelo'), tx`${chamadas}, uma linha por chamada em chamadas.jsonl; ${tentadas} passo(s) precisaram de nova tentativa`]
       ]
@@ -115,6 +129,7 @@ export function dossieTexto(cx: Cx, x: { est: Estatuto; f0: F0; f4: F4; f5: F5; 
     '',
     [
       tx('O corpus foi analisado como um conjunto: diferenças entre casos (cidades, grupos) não foram isoladas em análises próprias.'),
+      ...(cx.passos.isolamento === 'nenhum' ? [tx('Uma mesma conversa do aplicativo de IA fez o papel do analista principal, do rival ou de avaliador. A contestação e os portões podem repetir o raciocínio que deveriam testar: não os apresente como avaliação independente.')] : []),
       ...cx.avisos,
       ...ressalvas.map(([k, p]) => tx`Passo ${k}: ${p.ressalvas!.length} ponto(s) da resposta seguiram com ressalva, como excertos não encontrados palavra por palavra, guardados como paráfrase.`)
     ]

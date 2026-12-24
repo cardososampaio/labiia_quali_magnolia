@@ -5,7 +5,7 @@
  */
 import type { ServiceId } from './types'
 
-export type WireFormat = 'responses' | 'chat' | 'anthropic' | 'ollama'
+export type WireFormat = 'responses' | 'chat' | 'anthropic' | 'ollama' | 'hosted'
 
 export interface ServicePreset {
   id: ServiceId
@@ -34,7 +34,12 @@ export const SERVICE_PRESETS: Readonly<Record<ServiceId, ServicePreset>> = {
   // The chat path is deduced from the documented embeddings path: the
   // service says every text model also works through the other APIs.
   'opencode-go': { id: 'opencode-go', format: 'chat', url: `${GO_BASE}/openai/v1/chat/completions`, credential: 'key', experimental: true },
-  ollama: { id: 'ollama', format: 'ollama', url: null, credential: 'none' }
+  ollama: { id: 'ollama', format: 'ollama', url: null, credential: 'none' },
+  // An AI app does the steps, with its own sign-in (`hosted.ts`): the program
+  // has no address and no credential for it.
+  'claude-code': { id: 'claude-code', format: 'hosted', url: null, credential: 'none', experimental: true },
+  antigravity: { id: 'antigravity', format: 'hosted', url: null, credential: 'none', experimental: true },
+  'connected-app': { id: 'connected-app', format: 'hosted', url: null, credential: 'none', experimental: true }
 }
 
 export function presetFor(service: ServiceId): ServicePreset {

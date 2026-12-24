@@ -10,6 +10,8 @@
  * - HTTP 429 with a key: wait `retry-after` (or 5, 15, 45 s), three times,
  *   then LimitError; on ChatGPT a 429 is the plan's usage limit, final at once;
  * - 5xx, network failure or a stream cut short: twice more, with a pause.
+ * A service in which an AI app does the work (`hosted.ts`) makes no request:
+ * the call waits as a step until the app hands in its answer.
  * Nothing here writes to the console.
  */
 import { callRust } from '../../protocol'
@@ -33,6 +35,7 @@ import { buildChatBody, readChatReply } from './chat-completions'
 import { ANTHROPIC_FALLBACK_MAX_TOKENS, anthropicHeaders, buildAnthropicBody, readAnthropicReply } from './anthropic'
 import { buildOllamaBody, ollamaChatUrl, readOllamaReply } from './ollama'
 import { noRedirect, refuseRedirect } from './no-redirect'
+import { stepQueue } from '../hosted'
 
 /** Pauses between retries; replaceable so tests do not wait. */
 export const timing = {
@@ -273,6 +276,7 @@ export async function complete(
   let secret: string | undefined
   try {
     const preset = presetFor(cfg.service)
+    if (preset.format === 'hosted') return await stepQueue.ask(cfg, system, turns, tools, opts)
     if (preset.format !== 'ollama' && !preset.url) {
       throw new ProviderError(`${cfg.service} not configured`, { code: 'not_configured' })
     }

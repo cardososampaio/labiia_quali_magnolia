@@ -9,6 +9,8 @@
  * - Key services: a key goes to the system vault and the field is cleared.
  *   A saved key is never read back or shown; the card says "Key saved".
  * - OpenCode Go is experimental and its card says why, with the plan's usage.
+ * - Claude Code and Antigravity are found on the computer; each signs in in
+ *   its own program, and Test only checks that.
  * - Ollama has no key, only an address (http:// or https://).
  */
 import { useCallback, useEffect, useState } from 'react'
@@ -17,6 +19,7 @@ import { formatDateTime, formatPercent, t } from '../../i18n'
 import type { ChatGptAccount, ConnectionResult, GoUsage, GoUsageWindow } from './ai-bridge'
 import {
   KEY_SERVICES,
+  STARTED_APPS,
   isWebAddress,
   SERVICE_NAMES,
   closeAiConnections,
@@ -24,6 +27,8 @@ import {
   useAiConnectionsDialog
 } from './ai-connections-store'
 import type { ServiceId } from './types'
+import { useDocumentStore } from '../../stores/document-store'
+import { AI_REVIEW_TAB_ID } from '../../utils/tab-ids'
 import './ai-connections.css'
 
 /** OpenAI's page where a ChatGPT plan's usage is managed. */
@@ -82,6 +87,20 @@ function AiConnectionsWindow() {
             <KeyCard key={id} service={id} saved={connected(id)} onChange={refresh} />
           ))}
           {ollamaUrl !== null && <OllamaCard initialUrl={ollamaUrl} connected={connected('ollama')} onChange={refresh} />}
+          {STARTED_APPS.map((id) => (
+            <AppCard key={id} service={id} found={connected(id)} onChange={refresh} />
+          ))}
+          <section className="labiia-ai-card" data-service="connected-app">
+            <header>
+              <h3>{SERVICE_NAMES['connected-app']}</h3>
+              <span className="labiia-ai-experimental">{t('labiia.ai.connections.experimental')}</span>
+              <span className={`labiia-ai-status ${connected('connected-app') ? 'labiia-ai-status-on' : ''}`}>{t(connected('connected-app') ? 'labiia.ai.apps.on' : 'labiia.ai.apps.off')}</span>
+            </header>
+            <p>{t('labiia.ai.apps.connectedIntro')}</p>
+            <div className="labiia-ai-row">
+              <button onClick={() => { closeAiConnections(); useDocumentStore.getState().openToolTab(AI_REVIEW_TAB_ID) }}>{t('labiia.ai.apps.openAssistance')}</button>
+            </div>
+          </section>
         </div>
         <div className="modal-actions">
           <button onClick={closeAiConnections}>{t('labiia.ai.connections.close')}</button>
@@ -350,6 +369,34 @@ function GoUsageBars() {
       {failed && <p className="labiia-ai-error">{t('labiia.ai.connections.goUsageFailed')}</p>}
       {usage && GO_WINDOWS.map((w) => bar(w.label, usage[w.key]))}
     </div>
+  )
+}
+
+// ── AI apps the program starts ────────────────────────────────────────
+
+function AppCard({ service, found, onChange }: { service: (typeof STARTED_APPS)[number]; found: boolean; onChange: () => Promise<void> }) {
+  const { t } = useTranslation()
+  const test = useConnectionTest(service)
+  return (
+    <section className="labiia-ai-card" data-service={service}>
+      <header>
+        <h3>{SERVICE_NAMES[service]}</h3>
+        <span className="labiia-ai-experimental">{t('labiia.ai.connections.experimental')}</span>
+        <span className={`labiia-ai-status ${found ? 'labiia-ai-status-on' : ''}`}>{t(found ? 'labiia.ai.apps.found' : 'labiia.ai.apps.notFound')}</span>
+      </header>
+      <p>{t(`labiia.ai.apps.note.${service}`)}</p>
+      {!found && <p className="labiia-ai-muted">{t(`labiia.ai.apps.install.${service}`)}</p>}
+      <div className="labiia-ai-row">
+        {found ? (
+          <button onClick={() => void test.run()} disabled={test.testing}>
+            {test.testing ? t('labiia.ai.connections.testing') : t('labiia.ai.connections.test')}
+          </button>
+        ) : (
+          <button onClick={() => void onChange()}>{t('labiia.mcp.checkAgain')}</button>
+        )}
+      </div>
+      {test.view}
+    </section>
   )
 }
 

@@ -15,6 +15,8 @@
  * - The conversation may read only what it writes itself: the sample comes
  *   from the units as they are sent (anonymised when the run anonymises), so
  *   it never needs `corpus/`.
+ * - An AI app (`providers/hosted.ts`) gets no file tools: it hands the list in
+ *   as the answer to each request, and the program writes the file.
  * - A codebook that does not pass the check goes back to the model with the
  *   reason, at most `AC_CODEBOOK_FIXES` times. The checked codebook is
  *   written back with its refs renumbered in order, so the file always
@@ -24,7 +26,7 @@ import { tx } from './idioma'
 import type { AgentSpec, AgentState } from './agent'
 import type { AcProgress, AcUnit, PilotLine } from './ac'
 import { fileTools } from './tools'
-import type { ModelConfig } from './providers/types'
+import type { ModelConfig, Turn } from './providers/types'
 
 export interface AcCategory {
   ref: string
@@ -52,6 +54,7 @@ const PILOT_UNIT_CHARS = 400
 /** Times a codebook that fails the check goes back to the model. */
 export const AC_CODEBOOK_FIXES = 2
 const NOTES_FILE = 'notas-de-continuidade-livro.md'
+const PILOT_FILE = 'piloto.jsonl'
 
 /** Why a codebook failed the check, as a short text the model can act on. */
 export class CodebookError extends Error {
@@ -209,6 +212,8 @@ export interface InduceContext {
   save(): Promise<void>
   /** Runs (or resumes) one agent step; stops the run when the agent does not finish. */
   agentStep(spec: AgentSpec, resume?: AgentState): Promise<AgentState>
+  /** Asks an AI app, which answers with the codebook itself. */
+  ask?(system: string, turns: Turn[], sessionId: string): Promise<string>
   readText(path: string): Promise<string>
   writeText(path: string, text: string): Promise<void>
   /** Classifies `units` once with `categories`. */
@@ -256,6 +261,8 @@ export async function induce(ctx: InduceContext): Promise<AcCategory[]> {
     }
   }
 
+  if (ctx.ask) return induceWithApp({ ...ctx, ask: ctx.ask }, sample)
+
   if (ctx.progress.phase === 'induce') {
     await converse(ctx.progress.agent)
     ctx.progress.phase = 'pilot'
@@ -265,7 +272,7 @@ export async function induce(ctx: InduceContext): Promise<AcCategory[]> {
   if (ctx.progress.phase === 'pilot') {
     const draft = parseCodebook(await ctx.readText(AC_INDUCED_CODEBOOK_FILE), { renumber: false })
     const lines = await ctx.pilot(spread(ctx.units, AC_PILOT), draft)
-    await ctx.writeText('piloto.jsonl', lines.map((l) => JSON.stringify(l) + '\n').join(''))
+    await ctx.writeText(PILOT_FILE, lines.map((l) => JSON.stringify(l) + '\n').join(''))
     const byId = new Map(ctx.units.map((u) => [u.unitId, u]))
     const state = ctx.progress.agent!
     ctx.progress.agent = { ...state, idle: 0, turns: [...state.turns, { role: 'user', content: pilotMessage(lines, byId) }] }
@@ -274,4 +281,52 @@ export async function induce(ctx: InduceContext): Promise<AcCategory[]> {
     await ctx.save()
   }
   return converse(ctx.progress.agent)
+}
+
+/** The same three steps with an AI app: a draft, the pilot and the review. The
+ *  file keeps each finished codebook, so a resumed run asks only for what is
+ *  missing. */
+async function induceWithApp(ctx: InduceContext & { ask: NonNullable<InduceContext['ask']> }, sample: AcUnit[]): Promise<AcCategory[]> {
+  const system = [
+    tx('Você constrói o livro de categorias de uma análise de conteúdo qualitativa feita pelo labiia_quali.'),
+    tx('As categorias servem para classificar cada unidade de texto (um parágrafo ou uma resposta) tendo em vista a pergunta de pesquisa.'),
+    tx('A resposta é a própria lista JSON de categorias, inteira. Onde o texto falar em gravar o arquivo, entregue a lista como resposta.')
+  ].join('\n')
+
+  const converse = async (message: string, session: string): Promise<AcCategory[]> => {
+    const turns: Turn[] = [{ role: 'user', content: message }]
+    for (let attempt = 1; ; attempt++) {
+      const text = await ctx.ask(system, turns, `${ctx.runId}-${session}-t${attempt}`)
+      try {
+        const categories = parseCodebook(text, { renumber: true, min: AC_MIN_CATEGORIES, max: AC_MAX_CATEGORIES })
+        await ctx.writeText(AC_INDUCED_CODEBOOK_FILE, JSON.stringify(categories, null, 2) + '\n')
+        return categories
+      } catch (err) {
+        if (!(err instanceof CodebookError)) throw err
+        if (attempt > AC_CODEBOOK_FIXES) throw new Error('invalid-codebook')
+        turns.push({ role: 'assistant', content: text, toolCalls: [] }, { role: 'user', content: fixMessage(err.message) })
+      }
+    }
+  }
+
+  if (ctx.progress.phase === 'induce') {
+    await converse(induceMessage(ctx.question, ctx.multilabel, sample), 'livro')
+    ctx.progress.phase = 'pilot'
+    await ctx.save()
+  }
+  if (ctx.progress.phase === 'pilot') {
+    const draft = parseCodebook(await ctx.readText(AC_INDUCED_CODEBOOK_FILE), { renumber: false })
+    const lines = await ctx.pilot(spread(ctx.units, AC_PILOT), draft)
+    await ctx.writeText(PILOT_FILE, lines.map((l) => JSON.stringify(l) + '\n').join(''))
+    ctx.progress.phase = 'review'
+    ctx.progress.pilotUnits = lines.length
+    await ctx.save()
+  }
+  const lines = (await ctx.readText(PILOT_FILE)).split('\n').filter(Boolean).map((l) => JSON.parse(l) as PilotLine)
+  const draft = await ctx.readText(AC_INDUCED_CODEBOOK_FILE)
+  const byId = new Map(ctx.units.map((u) => [u.unitId, u]))
+  return converse(
+    [tx`Pergunta de pesquisa: ${oneLine(ctx.question)}`, tx`Este é o livro de categorias que você construiu:\n${draft}`, pilotMessage(lines, byId)].join('\n\n'),
+    'livro-revisao'
+  )
 }
