@@ -23,8 +23,9 @@ As novidades do Magnolia, em que o labiia_quali se baseia, estão em
   vídeo mantém o seu tempo.
 - **Textos pequenos mais legíveis:** o "Salvo" da barra de status, os textos
   em cinza dos temas Windows, os avisos do construtor de consultas, os da aba
-  Assistência de IA e os avisos em laranja das análises léxicas e da barra de
-  status têm contraste suficiente em todos os temas.
+  Assistência de IA, os avisos em laranja das análises léxicas e da barra de
+  status e os textos em verde das análises léxicas têm contraste suficiente em
+  todos os temas.
 
 ## 0.5.0
 

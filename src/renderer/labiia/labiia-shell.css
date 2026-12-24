@@ -32,7 +32,12 @@
   /* Warnings written in orange: mixed with the theme's text colour, so they
    * read at 4.5:1 (WCAG AA) on every surface, light or dark. */
   --warning-text: color-mix(in srgb, #b26a00 60%, var(--text-primary));
+  /* Success written in green: the theme's own green, where it reads at 4.5:1. */
+  --success-text: var(--success);
 }
+/* Magnolia's green is for icons: as text it reads at 2.5:1 at best. This
+ * darker one reads at 4.5:1 or better on every surface of the theme. */
+:root[data-theme="magnolia"] { --success-text: #08754F; }
 
 /* ---------- Title bar ---------- */
 .app-titlebar {
@@ -317,10 +322,7 @@ span.color-pip-category {
 .status-bar-item { display: flex; align-items: center; gap: 5px; padding: 0 10px; border-right: 1px solid var(--border-color); }
 .status-bar-item:first-child { padding-left: 0; }
 .status-bar-item:last-child { border-right: none; }
-.status-save { color: var(--success); font-weight: 600; }
-/* Magnolia's green is for icons: as text on this bar it reads at 2.2:1.
- * This darker one reads at 4.9:1 (WCAG AA asks for 4.5:1). */
-:root[data-theme="magnolia"] .status-save:not(.status-save-pending) { color: #08754F; }
+.status-save { color: var(--success-text); font-weight: 600; }
 .status-save-pending { color: var(--text-secondary); font-weight: 400; }
 .status-ai-skipped { color: var(--warning-text); }
 
