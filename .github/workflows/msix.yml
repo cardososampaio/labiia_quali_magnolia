@@ -72,6 +72,12 @@ jobs:
         run: |
           New-Item -Force -ItemType Directory $env:LABIIA_DATA_DIR | Out-Null
           ./scripts/msix/install-test.ps1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: ${{ !cancelled() && inputs.channel != 'store' && steps.archive.outcome == 'success' }}
+        with:
+          name: wack
+          path: out/wack/
+          retention-days: 7
       - name: Verificar projetos e análises no código da mesma compilação
         if: ${{ !cancelled() && steps.archive.outcome == 'success' }}
         run: |
