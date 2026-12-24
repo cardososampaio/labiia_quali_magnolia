@@ -3,9 +3,11 @@
  * attributes on the columns, filled in cell by cell, by pasting from a
  * spreadsheet or for all the selected rows at once.
  */
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formatLocale } from '../../i18n'
+import { Icon, faFile, faFileSpreadsheet, faHeadphones, faImage, faPlus, faSlidersHorizontal, faSparkles, faStickyNote, faVideo, type IconComponent } from '../../components/Icon'
+import { SourceTypeTile, sourceTileKind, type SourceTileKind } from '../../components/DocumentBrowser/SourceTypeTile'
 import { useCodeStore } from '../../stores/code-store'
 import { useDocumentStore } from '../../stores/document-store'
 import { usePreferencesStore } from '../../stores/preferences-store'
@@ -16,7 +18,7 @@ import { systemCodes } from '../system-codes'
 import { ExportTableButton } from '../tables/ExportTableButton'
 import { GridView } from '../tables/GridView'
 import type { ColumnDef, GridState } from '../tables/columns'
-import { applyGridState, chooseColumns, resolveColumnIds, visibleColumns, type ColumnChoice, type GridCellValue } from '../tables/grid-model'
+import { applyGridState, chooseColumns, resolveColumnIds, type ColumnChoice, type GridCellValue } from '../tables/grid-model'
 import { canEditProject } from '../tabular-import/attributes'
 import { FillDialog, type FillRequest } from '../../components/AI/FillDialog'
 import { AttributeDialog } from './AttributeDialog'
@@ -39,6 +41,10 @@ const columnChoices = new Map<GridKind, ColumnChoice>()
 
 const INVALID_KEY: Record<InvalidReason, string> = { date: 'invalidDate', number: 'invalidNumber', boolean: 'invalidBoolean' }
 const rowKey = (row: GridSubject): string => row.key
+
+/** The same marks as in the Documents panel. */
+const TILE_ICON: Partial<Record<SourceTileKind, IconComponent>> = { audio: faHeadphones, video: faVideo, image: faImage, note: faStickyNote }
+const ATTRIBUTE_ROW = 32
 
 type Look = Pick<GridState, 'sort' | 'filters' | 'widths'>
 const PLAIN_LOOK: Look = { sort: [], filters: {} }
@@ -111,9 +117,15 @@ function AttributeGridWindow() {
     [categories, data.attributeMeta, index, kind]
   )
 
+  const typeOf = useMemo(() => new Map(sources.map((s) => [s.guid, s.sourceType ?? 'text'])), [sources])
+  const mark = useCallback((row: GridSubject) => {
+    if (row.ref.kind !== 'document') return null
+    const tile = sourceTileKind(row.name, typeOf.get(row.ref.sourceGuid) ?? 'text')
+    return <SourceTypeTile kind={tile} icon={TILE_ICON[tile] ?? faFile} />
+  }, [typeOf])
   const columns = useMemo(
-    () => gridColumns(kind, attributes, labels, readOnly),
-    [kind, attributes, labels, readOnly]
+    () => gridColumns(kind, attributes, labels, readOnly, mark),
+    [kind, attributes, labels, readOnly, mark]
   )
 
   const look = looks[kind] ?? PLAIN_LOOK
@@ -230,13 +242,9 @@ function AttributeGridWindow() {
     write(viewRows().filter((r) => selected.has(r.key)).map((row) => ({ row, attribute: fillAttribute, value: fillValue })), 'fill')
   }
 
-  const headerMenu = (e: MouseEvent): void => {
-    const header = (e.target as HTMLElement).closest('[role="columnheader"]')
-    const at = Number(header?.getAttribute('aria-colindex')) - 2
-    const column = header ? visibleColumns(columns, columnIds)[at] : undefined
-    if (!column?.id.startsWith(ATTRIBUTE) || readOnly) return
-    e.preventDefault()
-    setProperties({ guid: column.id.slice(ATTRIBUTE.length) })
+  const headingAction = (column: ColumnDef<GridSubject>) => {
+    const attribute = readOnly ? undefined : attributeOf(column)
+    return attribute && { label: tt('editAttribute'), icon: faSlidersHorizontal, run: () => setProperties({ guid: attribute.guid }) }
   }
 
   // The selected rows, or all those in view, and the attributes on show for them.
@@ -258,11 +266,24 @@ function AttributeGridWindow() {
     }
   }
 
-  const kinds: [GridKind, string, boolean][] = [
-    ['document', tt('documents'), true],
-    ['respondent', tt('respondents'), !!survey],
-    ['case', tt('cases'), cases.length > 0]
+  // With documents only there is nothing to choose between.
+  const kinds: [GridKind, string][] = [
+    ['document', tt('documents')],
+    ...(survey ? [['respondent', tt('respondents')] as [GridKind, string]] : []),
+    ...(cases.length > 0 ? [['case', tt('cases')] as [GridKind, string]] : [])
   ]
+  const toolbar = (
+    <>
+      <button type="button" className="secondary" disabled={readOnly} onClick={() => setProperties({})}><Icon icon={faPlus} />{tt('newAttribute')}</button>
+      <button type="button" className="secondary" disabled={readOnly || subjects.length === 0 || attributes.length === 0} onClick={askFill}>
+        <Icon icon={faSparkles} />{t('labiia.ai.fill.open')}
+      </button>
+      <button type="button" className="secondary" disabled={readOnly || subjects.length === 0} onClick={() => setUpdating(true)}>
+        <Icon icon={faFileSpreadsheet} />{tt('update')}
+      </button>
+      <ExportTableButton getTable={exported} disabled={subjects.length === 0} />
+    </>
+  )
 
   return (
     <>
@@ -276,42 +297,25 @@ function AttributeGridWindow() {
           onKeyDown={onKeyDown}
           style={dialogStyle}
         >
-          <h2 id="labiia-attribute-grid-title" style={{ margin: 0 }}>{tt('title')}</h2>
-          <div style={barStyle}>
-            <div className="segmented" role="group" aria-label={tt('show')}>
-              {kinds.filter(([, , there]) => there).map(([id, name]) => (
-                <button key={id} type="button" className={kind === id ? 'active' : ''} aria-pressed={kind === id} onClick={() => show(() => setKind(id))}>
-                  {name}
-                </button>
-              ))}
-            </div>
+          <div className="labiia-attributes-head">
+            <h2 id="labiia-attribute-grid-title">{tt('title')}</h2>
+            {kinds.length > 1 && (
+              <div className="segmented" role="group" aria-label={tt('show')}>
+                {kinds.map(([id, name]) => (
+                  <button key={id} type="button" className={kind === id ? 'active' : ''} aria-pressed={kind === id} onClick={() => show(() => setKind(id))}>
+                    {name}
+                  </button>
+                ))}
+              </div>
+            )}
             {kind === 'respondent' && (
-              <select aria-label={tt('survey')} value={survey?.guid ?? ''} onChange={(e) => show(() => setSurveyGuid(e.target.value))} style={inputStyle}>
+              <select aria-label={tt('survey')} value={survey?.guid ?? ''} onChange={(e) => show(() => setSurveyGuid(e.target.value))}>
                 {surveys.map((s) => <option key={s.guid} value={s.guid}>{s.name}</option>)}
               </select>
             )}
-            <span style={{ flex: 1 }} />
-            <button type="button" className="secondary" disabled={readOnly} onClick={() => setProperties({})}>{tt('newAttribute')}</button>
-            <select
-              aria-label={tt('editAttribute')}
-              value=""
-              disabled={readOnly || attributes.length === 0}
-              onChange={(e) => e.target.value && setProperties({ guid: e.target.value })}
-              style={inputStyle}
-            >
-              <option value="">{tt('editAttribute')}</option>
-              {attributes.map((a) => <option key={a.guid} value={a.guid}>{a.name}</option>)}
-            </select>
-            <ExportTableButton getTable={exported} disabled={subjects.length === 0} />
-            <button type="button" className="secondary" disabled={readOnly || subjects.length === 0} onClick={() => setUpdating(true)}>
-              {tt('update')}
-            </button>
-            <button type="button" className="secondary" disabled={readOnly || subjects.length === 0 || attributes.length === 0} onClick={askFill}>
-              {t('labiia.ai.fill.open')}
-            </button>
           </div>
 
-          <p style={noteStyle}>{readOnly ? tt('readOnly') : attributes.length === 0 ? tt('noAttributes') : tt('hint')}</p>
+          {(readOnly || attributes.length === 0) && <p style={noteStyle}>{readOnly ? tt('readOnly') : tt('noAttributes')}</p>}
           {notice && (
             <p role={notice.alert ? 'alert' : 'status'} className={notice.alert ? 'labiia-table-notice' : undefined} style={notice.alert ? undefined : noteStyle}>
               {notice.text}
@@ -326,7 +330,7 @@ function AttributeGridWindow() {
             </div>
           )}
 
-          <div style={gridStyle} onContextMenu={headerMenu}>
+          <div className="labiia-attributes-grid">
             <GridView
               key={`${kind}:${kind === 'respondent' ? survey?.guid : ''}`}
               rows={subjects}
@@ -341,18 +345,23 @@ function AttributeGridWindow() {
               label={tt('title')}
               emptyText={tt('empty')}
               reveal={kind === 'case' ? reveal : null}
+              toolbar={toolbar}
+              rowHeight={ATTRIBUTE_ROW}
+              headingAction={headingAction}
             />
           </div>
 
-          <div style={{ ...barStyle, marginTop: 8 }}>
-            {!readOnly && fillAttribute && (
-              <>
-                <select aria-label={tt('fillAttribute')} value={fillAttribute.guid} onChange={(e) => { setFillGuid(e.target.value); setFillValue('') }} style={inputStyle}>
+          <div className="labiia-attributes-foot">
+            {!readOnly && fillAttribute && selected.size === 0 && <span className="labiia-attributes-hint">{tt('hint')}</span>}
+            {!readOnly && fillAttribute && selected.size > 0 && (
+              <div className="labiia-attributes-fill" role="group" aria-label={tt('fill')}>
+                <span className="labiia-attributes-count">{t('labiia.tables.selected', { count: selected.size })}</span>
+                <select aria-label={tt('fillAttribute')} value={fillAttribute.guid} onChange={(e) => { setFillGuid(e.target.value); setFillValue('') }}>
                   {attributes.map((a) => <option key={a.guid} value={a.guid}>{a.name}</option>)}
                 </select>
                 {fillChoices
                   ? (
-                    <select aria-label={tt('fillValue')} value={fillValue} onChange={(e) => setFillValue(e.target.value)} style={inputStyle}>
+                    <select aria-label={tt('fillValue')} value={fillValue} onChange={(e) => setFillValue(e.target.value)}>
                       <option value="">—</option>
                       {fillChoices.map((o) => <option key={o} value={o}>{o}</option>)}
                     </select>
@@ -365,11 +374,10 @@ function AttributeGridWindow() {
                       value={fillValue}
                       onChange={(e) => setFillValue(e.target.value)}
                       onKeyDown={(e) => { if (e.key === 'Enter') fill() }}
-                      style={inputStyle}
                     />
                   )}
-                <button type="button" className="secondary" disabled={selected.size === 0 || !fillValue.trim()} onClick={fill}>{tt('fill')}</button>
-              </>
+                <button type="button" className="secondary" disabled={!fillValue.trim()} onClick={fill}>{tt('fill')}</button>
+              </div>
             )}
             <span style={{ flex: 1 }} />
             <button type="button" onClick={closeAttributeGrid}>{t('common.done')}</button>
@@ -405,5 +413,3 @@ const dialogStyle: CSSProperties = {
 }
 const barStyle: CSSProperties = { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 8 }
 const noteStyle: CSSProperties = { margin: '6px 0', color: 'var(--text-muted)' }
-const inputStyle: CSSProperties = { fontSize: 12, padding: '4px 8px' }
-const gridStyle: CSSProperties = { flex: 1, minHeight: 0, border: '1px solid var(--border-color)', borderRadius: 'var(--radius-sm)' }

@@ -48,7 +48,10 @@ As novidades do Magnolia, em que o labiia_quali se baseia, estão em
   existe. Uma pergunta fechada de questionário pode virar atributo.
 - **Grade de atributos:** preencher os atributos numa tabela, colar de uma
   planilha, exportar e atualizar a partir de um arquivo, conferindo as
-  diferenças antes.
+  diferenças antes. O nome fica à vista ao rolar para o lado, os valores de
+  lista aparecem como etiquetas coloridas, e o título de cada coluna mostra o
+  tipo do atributo e tem um menu para ordenar, filtrar, ocultar e abrir as
+  propriedades.
 - **Unidade de texto** nas análises léxicas: documento, respondente (linha) ou
   código, com a escolha para cada planilha. O corpus pode ser exportado no
   formato do IRaMuTeQ.

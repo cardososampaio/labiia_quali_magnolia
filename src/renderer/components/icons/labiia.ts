@@ -35,7 +35,16 @@ import {
   AArrowDown,
   History,
   Network,
-  EyeOff
+  EyeOff,
+  ArrowDown,
+  ListFilter,
+  Columns3,
+  Type,
+  List,
+  Hash,
+  CalendarDays,
+  SquareCheck,
+  FileSpreadsheet
 } from 'lucide-react'
 
 export const faPen = Pencil
@@ -80,3 +89,14 @@ export const faAArrowDown = AArrowDown
 // History of the codes.
 export const faHistory = History
 export const faEyeOff = EyeOff
+
+// Tables: the grid's controls and the kinds of attribute.
+export const faArrowDown = ArrowDown
+export const faListFilter = ListFilter
+export const faColumns3 = Columns3
+export const faType = Type
+export const faList = List
+export const faHash = Hash
+export const faCalendarDays = CalendarDays
+export const faSquareCheck = SquareCheck
+export const faFileSpreadsheet = FileSpreadsheet

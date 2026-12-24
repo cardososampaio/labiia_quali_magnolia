@@ -3,6 +3,9 @@
  * grid on screen and every file format, so a file always has what was seen.
  */
 
+import type { ReactNode } from 'react'
+import type { IconComponent } from '../../components/Icon'
+
 export type ColumnKind = 'text' | 'number' | 'date'
 
 /** Dates are ISO ("2026-03-09", "2026-03" or "2026"); null is an empty cell. */
@@ -29,6 +32,18 @@ export interface ColumnDef<R> {
   align?: 'start' | 'center' | 'end'
   /** Stands out from the columns around it (the term of a concordance). */
   emphasis?: boolean
+  /** Stays at the left while the others scroll sideways, for as long as it is
+   *  the first column: it says whose row it is. */
+  pinned?: boolean
+  /** On screen only: a mark before the text of each cell. */
+  mark?: (row: R) => ReactNode
+  /** On screen only: what kind of column it is, before its heading. */
+  headingIcon?: { icon: IconComponent; label: string }
+  /** On screen only: draws each value ("a; b" is two) as a label. Gives the
+   *  value's colour, 0 to 7, the same in every row; undefined for grey. */
+  tone?: (value: string) => number | undefined
+  /** On screen only: values that say there is no value, drawn back. */
+  faint?: (text: string) => boolean
 }
 
 export interface SortKey { columnId: string; descending: boolean }

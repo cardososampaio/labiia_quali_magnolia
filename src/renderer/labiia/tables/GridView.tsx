@@ -16,13 +16,14 @@
  *
  * The grid changes nothing by itself: edits and pastes go to its owner.
  */
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
+import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { i18n } from '../../i18n'
 import { useColumnWindow } from '../../utils/use-column-window'
 import { useClampedMenuPosition } from '../../utils/use-clamped-menu-position'
-import { Icon, faCheck, faChevronDown, faChevronUp } from '../../components/Icon'
+import { Icon, faArrowDown, faArrowUp, faCheck, faChevronDown, faChevronUp, faColumns3, faListFilter } from '../../components/Icon'
 import type { ColumnDef, GridState } from './columns'
+import { HeadingMenu, type HeadingAction } from './HeadingMenu'
 import {
   applyGridState, canEdit, cellText, displayValue, moveColumn, nextSort, parseTsv, planPaste, toTsv, visibleColumns,
   type GridCellValue
@@ -33,9 +34,9 @@ import './tables.css'
 export { displayValue }
 
 export const ROW_HEIGHT = 26
-const GUTTER = 52
-const HEAD_HEIGHT = 28
-const FILTER_HEIGHT = 30
+const GUTTER = 48
+const HEAD_HEIGHT = 32
+const FILTER_HEIGHT = 34
 /** Rows drawn above and below the view. */
 const OVERSCAN = 8
 const MIN_WIDTH = 48
@@ -62,6 +63,11 @@ export interface GridViewProps<R> {
   toolbar?: ReactNode
   /** Select and bring into view the first row that matches. A new `seq` asks again. */
   reveal?: { match: (row: R) => boolean; seq: number } | null
+  /** Pixels; ROW_HEIGHT where the text is what matters and rows are many. */
+  rowHeight?: number
+  /** Gives each heading a menu, opened by its arrow, by a right click or by
+   *  Alt+Down. What it returns for a column comes first there. */
+  headingAction?: (column: ColumnDef<R>) => HeadingAction | undefined
 }
 
 function defaultWidth<R>(column: ColumnDef<R>): number {
@@ -72,7 +78,7 @@ interface Spot { key: string; columnId: string }
 interface Editing extends Spot { value: string }
 
 export function GridView<R>(props: GridViewProps<R>) {
-  const { rows, columns, rowKey, state, onStateChange, onOpenRow, onEditCell, onPasteCells, label, emptyText, toolbar } = props
+  const { rows, columns, rowKey, state, onStateChange, onOpenRow, onEditCell, onPasteCells, label, emptyText, toolbar, headingAction, rowHeight = ROW_HEIGHT } = props
   const { t } = useTranslation()
   const id = useId()
   const language = i18n.language
@@ -91,8 +97,11 @@ export function GridView<R>(props: GridViewProps<R>) {
   )
   const total = useMemo(() => widths.reduce((a, b) => a + b, GUTTER), [widths])
   const win = useColumnWindow(widths, 24)
+  const pinnedWidth = shown[0]?.pinned ? widths[0] : 0
   const scroller = win.ref
   const [scroll, setScroll] = useState({ top: 0, height: 0 })
+  /** Scrolled sideways: a line marks where the others pass under the pinned column. */
+  const [aside, setAside] = useState(false)
   useEffect(() => {
     const el = scroller.current
     if (!el) return
@@ -100,6 +109,7 @@ export function GridView<R>(props: GridViewProps<R>) {
     const measure = (): void => {
       frame = 0
       setScroll((s) => (s.top === el.scrollTop && s.height === el.clientHeight ? s : { top: el.scrollTop, height: el.clientHeight }))
+      setAside(el.scrollLeft !== 0)
     }
     const later = (): void => { if (!frame) frame = requestAnimationFrame(measure) }
     measure()
@@ -118,8 +128,8 @@ export function GridView<R>(props: GridViewProps<R>) {
   const headHeight = HEAD_HEIGHT + (filtering ? FILTER_HEIGHT : 0)
   // Before the box is measured (and where there is no layout) a screenful is drawn.
   const height = scroll.height || 600
-  const first = Math.max(0, Math.floor(scroll.top / ROW_HEIGHT) - OVERSCAN)
-  const last = Math.min(view.length, Math.ceil((scroll.top + height) / ROW_HEIGHT) + OVERSCAN)
+  const first = Math.max(0, Math.floor(scroll.top / rowHeight) - OVERSCAN)
+  const last = Math.min(view.length, Math.ceil((scroll.top + height) / rowHeight) + OVERSCAN)
 
   // ── Current cell and selection ────────────────────────────────────
   const [active, setActive] = useState<Spot | null>(null)
@@ -142,14 +152,18 @@ export function GridView<R>(props: GridViewProps<R>) {
   const scrollTo = (r: number, c: number): void => {
     const el = scroller.current
     if (!el) return
-    const top = r * ROW_HEIGHT
+    const top = r * rowHeight
     const room = (el.clientHeight || height) - headHeight
     if (top < el.scrollTop) el.scrollTop = top
-    else if (top + ROW_HEIGHT > el.scrollTop + room) el.scrollTop = top + ROW_HEIGHT - room
+    else if (top + rowHeight > el.scrollTop + room) el.scrollTop = top + rowHeight - room
     let left = GUTTER
     for (let j = 0; j < c; j++) left += widths[j]
-    if (left - GUTTER < el.scrollLeft) el.scrollLeft = left - GUTTER
-    else if (el.clientWidth && left + widths[c] > el.scrollLeft + el.clientWidth) el.scrollLeft = Math.min(left - GUTTER, left + widths[c] - el.clientWidth)
+    // What stays at the left covers what passes under it; it is itself always in view.
+    const covered = GUTTER + pinnedWidth
+    if (c > 0 || !pinnedWidth) {
+      if (left - covered < el.scrollLeft) el.scrollLeft = left - covered
+      else if (el.clientWidth && left + widths[c] > el.scrollLeft + el.clientWidth) el.scrollLeft = Math.min(left - covered, left + widths[c] - el.clientWidth)
+    }
     setScroll((s) => (s.top === el.scrollTop ? s : { top: el.scrollTop, height: el.clientHeight }))
   }
 
@@ -300,7 +314,7 @@ export function GridView<R>(props: GridViewProps<R>) {
   const onKeyDown = (e: KeyboardEvent): void => {
     if (e.target !== scroller.current) return
     const ctrl = e.ctrlKey || e.metaKey
-    const page = Math.max(1, Math.floor((height - headHeight) / ROW_HEIGHT) - 1)
+    const page = Math.max(1, Math.floor((height - headHeight) / rowHeight) - 1)
     const r = Math.max(0, at.row)
     const c = Math.max(0, at.column)
     const how = e.shiftKey ? 'extend' : 'one'
@@ -408,7 +422,30 @@ export function GridView<R>(props: GridViewProps<R>) {
     if (next !== state.columnIds) change({ columnIds: next })
   }
 
+  // ── A heading's menu ──────────────────────────────────────────────
+  const [menu, setMenu] = useState<{ columnId: string; anchor: { x: number; y: number } } | null>(null)
+  const menuColumn = menu ? shown.find((c) => c.id === menu.columnId) : undefined
+  const menuOrder = menuColumn && state.sort.find((s) => s.columnId === menuColumn.id)
+  const openMenu = (column: ColumnDef<R>, anchor: { x: number; y: number }): void => setMenu({ columnId: column.id, anchor })
+  const headingOf = (columnId: string): HTMLElement | null | undefined =>
+    [...(scroller.current?.querySelectorAll<HTMLElement>('[data-column]') ?? [])].find((h) => h.dataset.column === columnId)?.querySelector('button')
+  /** The column whose filter gets the keyboard once the filters are drawn. */
+  const [filterAsked, setFilterAsked] = useState<string | null>(null)
+  useEffect(() => {
+    if (!filterAsked) return
+    setFilterAsked(null)
+    const c = shown.findIndex((x) => x.id === filterAsked)
+    scroller.current?.querySelector<HTMLElement>(`[aria-colindex="${c + 2}"] > .labiia-grid-filter`)?.focus()
+  }, [filterAsked, shown, scroller])
+
   const onHeaderKey = (e: KeyboardEvent, column: ColumnDef<R>, c: number): void => {
+    if (headingAction && e.altKey && e.key === 'ArrowDown') {
+      e.preventDefault()
+      e.stopPropagation()
+      const box = e.currentTarget.getBoundingClientRect()
+      openMenu(column, { x: box.left, y: box.bottom })
+      return
+    }
     const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
     if (!step) return
     if (e.altKey) setWidth(column.id, widths[c] + step * 20)
@@ -420,9 +457,22 @@ export function GridView<R>(props: GridViewProps<R>) {
 
   // ── Drawing ───────────────────────────────────────────────────────
   const headRows = filtering ? 2 : 1
-  const before = win.before
+  // The pinned column is drawn wherever the others are scrolled to.
+  const apart = pinnedWidth > 0 && win.start > 0
+  const before = win.before - (apart ? pinnedWidth : 0)
   const after = win.after
-  const drawn = shown.slice(win.start, win.end)
+  const drawn: { column: ColumnDef<R>; c: number }[] = shown.slice(win.start, win.end).map((column, k) => ({ column, c: win.start + k }))
+  /** A row's cells in their places, with room for those that are not drawn. */
+  const across = (cell: (column: ColumnDef<R>, c: number) => ReactNode): ReactNode => (
+    <>
+      {apart && cell(shown[0], 0)}
+      {spacer(before)}
+      {drawn.map((d) => cell(d.column, d.c))}
+      {spacer(after)}
+    </>
+  )
+  const place = (c: number) => ({ flex: `0 0 ${widths[c]}px`, ...(c === 0 && pinnedWidth ? { insetInlineStart: GUTTER } : {}) })
+  const pinned = (c: number): string => (c === 0 && pinnedWidth ? ' pinned' : '')
   const spacer = (width: number) => (width > 0 ? <div aria-hidden="true" style={{ flex: `0 0 ${width}px` }} /> : null)
   const cellId = (r: number, c: number): string => `${id}-${r}-${c}`
 
@@ -431,6 +481,22 @@ export function GridView<R>(props: GridViewProps<R>) {
   // The row being changed stays, however far it is scrolled, with what was typed.
   const editedRow = editing ? indexOfKey.get(editing.key) ?? -1 : -1
   if (editedRow >= 0 && (editedRow < first || editedRow >= last)) indexes.push(editedRow)
+
+  const content = (column: ColumnDef<R>, text: string): ReactNode => {
+    if (column.tone && text && !column.faint?.(text)) {
+      return (
+        <span className="labiia-grid-tags">
+          {text.split('; ').map((value, i) => (
+            <Fragment key={i}>
+              {i > 0 && <span className="labiia-grid-between">; </span>}
+              <span className="labiia-grid-tag" data-tone={column.tone!(value)} dir="auto">{value}</span>
+            </Fragment>
+          ))}
+        </span>
+      )
+    }
+    return <span dir="auto">{text}</span>
+  }
 
   const editor = (column: ColumnDef<R>): ReactNode => {
     const set = (value: string): void => {
@@ -474,39 +540,44 @@ export function GridView<R>(props: GridViewProps<R>) {
             if (filtering) { setFiltersOpen(false); change({ filters: {} }) } else setFiltersOpen(true)
           }}
         >
-          {t('labiia.tables.filters')}
+          <Icon icon={faListFilter} />{t('labiia.tables.filters')}
         </button>
         <ColumnsMenu columns={columns} columnIds={state.columnIds} onChange={showColumns} />
       </div>
 
       <div
         ref={scroller}
-        className="labiia-grid-scroll"
+        className={`labiia-grid-scroll${aside ? ' aside' : ''}`}
         role="grid"
         tabIndex={0}
         aria-label={label}
         aria-multiselectable="true"
         aria-rowcount={view.length + headRows}
         aria-colcount={shown.length + 1}
-        aria-activedescendant={at.row >= first && at.row < last && at.column >= win.start && at.column < win.end ? cellId(at.row, at.column) : undefined}
+        aria-activedescendant={at.row >= first && at.row < last && ((at.column >= win.start && at.column < win.end) || (apart && at.column === 0)) ? cellId(at.row, at.column) : undefined}
         onKeyDown={onKeyDown}
       >
         <div role="rowgroup" className="labiia-grid-head" style={{ width: total }}>
           <div role="row" aria-rowindex={1} className="labiia-grid-row" style={{ height: HEAD_HEIGHT }}>
             <div role="columnheader" aria-colindex={1} className="labiia-grid-gutter" style={{ flex: `0 0 ${GUTTER}px` }} aria-label={t('labiia.tables.rowNumber')}>#</div>
-            {spacer(before)}
-            {drawn.map((column, k) => {
-              const c = win.start + k
+            {across((column, c) => {
               const order = state.sort.findIndex((s) => s.columnId === column.id)
               const key = order < 0 ? undefined : state.sort[order]
               return (
                 <div
                   key={column.id}
+                  data-column={column.id}
                   role="columnheader"
                   aria-colindex={c + 2}
                   aria-sort={key ? (key.descending ? 'descending' : 'ascending') : 'none'}
-                  className="labiia-grid-heading"
-                  style={{ flex: `0 0 ${widths[c]}px` }}
+                  className={`labiia-grid-heading${pinned(c)}${column.kind === 'number' ? ' number' : ''}`}
+                  style={place(c)}
+                  onContextMenu={headingAction && ((e) => {
+                    e.preventDefault()
+                    // From the keyboard it comes without a place.
+                    const box = e.currentTarget.getBoundingClientRect()
+                    openMenu(column, e.clientX || e.clientY ? { x: e.clientX, y: e.clientY } : { x: box.left, y: box.bottom })
+                  })}
                   draggable
                   onDragStart={(e) => { e.dataTransfer.setData('application/x-labiia-column', column.id); e.dataTransfer.effectAllowed = 'move' }}
                   onDragOver={(e) => { if (e.dataTransfer.types.includes('application/x-labiia-column')) e.preventDefault() }}
@@ -520,30 +591,42 @@ export function GridView<R>(props: GridViewProps<R>) {
                   <button
                     type="button"
                     className="labiia-grid-sort"
-                    title={t('labiia.tables.headerHint', { column: column.header() })}
+                    title={[column.headingIcon?.label, t('labiia.tables.headerHint', { column: column.header() })].filter(Boolean).join('\n')}
+                    aria-keyshortcuts={headingAction ? 'Alt+ArrowDown' : undefined}
                     onClick={(e) => change({ sort: nextSort(state.sort, column.id, e.shiftKey) })}
                     onKeyDown={(e) => onHeaderKey(e, column, c)}
                   >
+                    {column.headingIcon && <Icon icon={column.headingIcon.icon} className="labiia-grid-kind" />}
                     <span className="labiia-grid-cut">{column.header()}</span>
                     {key && (
                       <span className="labiia-grid-order" aria-hidden="true">
-                        <Icon icon={key.descending ? faChevronDown : faChevronUp} />
+                        <Icon icon={key.descending ? faArrowDown : faArrowUp} />
                         {state.sort.length > 1 ? order + 1 : ''}
                       </span>
                     )}
                   </button>
+                  {headingAction && (
+                    // The heading's button has the same menu for the keyboard.
+                    <span
+                      className="labiia-grid-more"
+                      aria-hidden="true"
+                      onClick={(e) => {
+                        const box = e.currentTarget.closest('.labiia-grid-heading')!.getBoundingClientRect()
+                        openMenu(column, { x: box.left, y: box.bottom })
+                      }}
+                    >
+                      <Icon icon={faChevronDown} />
+                    </span>
+                  )}
                   <div className="labiia-grid-resize" aria-hidden="true" onMouseDown={(e) => startResize(e, column.id, widths[c])} />
                 </div>
               )
             })}
-            {spacer(after)}
           </div>
           {filtering && (
             <div role="row" aria-rowindex={2} className="labiia-grid-row" style={{ height: FILTER_HEIGHT }}>
               <div role="gridcell" aria-colindex={1} className="labiia-grid-gutter" style={{ flex: `0 0 ${GUTTER}px` }} />
-              {spacer(before)}
-              {drawn.map((column, k) => {
-                const c = win.start + k
+              {across((column, c) => {
                 const options = column.options?.()
                 const common = {
                   className: 'labiia-grid-filter',
@@ -552,19 +635,18 @@ export function GridView<R>(props: GridViewProps<R>) {
                   onChange: (e: { target: { value: string } }) => change({ filters: { ...state.filters, [column.id]: e.target.value } })
                 }
                 return (
-                  <div key={column.id} role="gridcell" aria-colindex={c + 2} className="labiia-grid-cell" style={{ flex: `0 0 ${widths[c]}px` }}>
+                  <div key={column.id} role="gridcell" aria-colindex={c + 2} className={`labiia-grid-cell${pinned(c)}`} style={place(c)}>
                     {options
                       ? <select {...common}><option value="">{t('labiia.tables.all')}</option>{options.map((o) => <option key={o} value={o}>{o}</option>)}</select>
                       : <input {...common} type="search" />}
                   </div>
                 )
               })}
-              {spacer(after)}
             </div>
           )}
         </div>
 
-        <div role="rowgroup" style={{ position: 'relative', height: view.length * ROW_HEIGHT, width: total }}>
+        <div role="rowgroup" style={{ position: 'relative', height: view.length * rowHeight, width: total, minWidth: '100%' }}>
           {indexes.map((r) => {
             const row = view[r]
             const key = keys[r]
@@ -576,7 +658,7 @@ export function GridView<R>(props: GridViewProps<R>) {
                 aria-rowindex={r + headRows + 1}
                 aria-selected={isSelected}
                 className={`labiia-grid-row labiia-grid-body-row${isSelected ? ' selected' : ''}`}
-                style={{ position: 'absolute', top: r * ROW_HEIGHT, height: ROW_HEIGHT, width: total }}
+                style={{ position: 'absolute', top: r * rowHeight, height: rowHeight, width: total, minWidth: '100%' }}
               >
                 <div
                   role="rowheader"
@@ -592,9 +674,7 @@ export function GridView<R>(props: GridViewProps<R>) {
                 >
                   {r + 1}
                 </div>
-                {spacer(before)}
-                {drawn.map((column, k) => {
-                  const c = win.start + k
+                {across((column, c) => {
                   const text = displayValue(column.get(row), column.kind)
                   const current = r === at.row && c === at.column
                   const isEditing = editing?.key === key && editing.columnId === column.id
@@ -605,8 +685,8 @@ export function GridView<R>(props: GridViewProps<R>) {
                       role="gridcell"
                       aria-colindex={c + 2}
                       aria-readonly={onEditCell ? !canEdit(column, row) : undefined}
-                      className={`labiia-grid-cell${current ? ' current' : ''}${column.align === 'end' ? ' end' : ''}${column.align === 'center' || column.emphasis ? ' center' : ''}${column.emphasis ? ' emphasis' : ''}${column.kind === 'number' ? ' number' : ''}`}
-                      style={{ flex: `0 0 ${widths[c]}px` }}
+                      className={`labiia-grid-cell${current ? ' current' : ''}${column.align === 'end' ? ' end' : ''}${column.align === 'center' || column.emphasis ? ' center' : ''}${column.emphasis ? ' emphasis' : ''}${column.kind === 'number' ? ' number' : ''}${column.kind === 'date' ? ' date' : ''}${text && column.faint?.(text) ? ' faint' : ''}${pinned(c)}`}
+                      style={place(c)}
                       title={isEditing ? undefined : text || undefined}
                       onMouseDown={(e) => onCellMouseDown(e, r, c)}
                       onDoubleClick={() => {
@@ -614,17 +694,30 @@ export function GridView<R>(props: GridViewProps<R>) {
                         else onOpenRow?.(row)
                       }}
                     >
-                      {isEditing ? editor(column) : <span dir="auto">{text}</span>}
+                      {isEditing ? editor(column) : <>{column.mark?.(row)}{content(column, text)}</>}
                     </div>
                   )
                 })}
-                {spacer(after)}
               </div>
             )
           })}
         </div>
         {view.length === 0 && <div className="labiia-grid-empty">{emptyText}</div>}
       </div>
+      {menuColumn && menu && (
+        <HeadingMenu
+          name={menuColumn.header()}
+          anchor={menu.anchor}
+          order={menuOrder ? (menuOrder.descending ? 'descending' : 'ascending') : null}
+          // One column always stays.
+          canHide={state.columnIds.length > 1}
+          action={headingAction?.(menuColumn)}
+          onOrder={(order) => change({ sort: order ? [{ columnId: menuColumn.id, descending: order === 'descending' }] : [] })}
+          onFilter={() => { setFiltersOpen(true); setFilterAsked(menuColumn.id) }}
+          onHide={() => { showColumns(state.columnIds.filter((x) => x !== menuColumn.id)); scroller.current?.focus() }}
+          onClose={(refocus) => { setMenu(null); if (refocus) headingOf(menuColumn.id)?.focus() }}
+        />
+      )}
     </div>
   )
 }
@@ -670,7 +763,7 @@ function ColumnsMenu<R>({ columns, columnIds, onChange }: { columns: ColumnDef<R
           setAnchor(anchor ? null : { x: r.left, y: r.bottom + 2 })
         }}
       >
-        {t('labiia.tables.columns')}
+        <Icon icon={faColumns3} />{t('labiia.tables.columns')}
       </button>
       {anchor && (
         <div ref={menu.ref} className="context-menu labiia-grid-columns" style={{ left: menu.x, top: menu.y }} role="dialog" aria-label={t('labiia.tables.columns')}>

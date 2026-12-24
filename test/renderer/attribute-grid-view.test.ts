@@ -129,7 +129,8 @@ describe('the grid', () => {
 
   it('offers cases only when the project has them', async () => {
     const kinds = () => [...host.querySelectorAll('.segmented button')].map((b) => b.textContent)
-    expect(kinds()).toEqual([t('labiia.attributes.documents')])
+    // With documents only there is nothing to choose between.
+    expect(kinds()).toEqual([])
     await act(async () => {
       useCodeStore.getState().setCodes([{ guid: SYSTEM_ROOT_GUID.cases, name: 'Casos', isCodable: false, color: '#000000', children: [
         { guid: 'P1', name: 'Carlos', isCodable: true, color: '#000000', children: [] }
@@ -138,6 +139,56 @@ describe('the grid', () => {
     await click(button(t('labiia.attributes.cases')))
     expect(rows()).toHaveLength(1)
     expect(cell(0, t('labiia.attributes.name')).textContent).toBe('Carlos')
+  })
+
+  it('a heading has a menu, by the keyboard too, that orders, hides and opens the attribute', async () => {
+    const head = (name = 'Idade') => [...host.querySelectorAll<HTMLElement>('[role="columnheader"]')].find((h) => h.textContent === name)
+    const openMenu = (name?: string) => fire(head(name)!.querySelector('button')!, new KeyboardEvent('keydown', { key: 'ArrowDown', altKey: true, bubbles: true, cancelable: true }))
+    const item = (label: string) => [...document.querySelectorAll<HTMLElement>('[role="menu"] button')].find((b) => b.textContent === label)!
+
+    await openMenu()
+    expect(document.activeElement).toBe(item(t('labiia.attributes.editAttribute')))
+    // Escape closes the menu, not the window it is in.
+    await key(document.activeElement!, 'Escape')
+    expect(document.querySelector('[role="menu"]')).toBeNull()
+    expect(document.activeElement).toBe(head()!.querySelector('button'))
+
+    await openMenu()
+    await click(item(t('labiia.tables.descending')))
+    expect(head()!.getAttribute('aria-sort')).toBe('descending')
+    // Choosing it again takes the order away.
+    await openMenu()
+    await click(item(t('labiia.tables.descending')))
+    expect(head()!.getAttribute('aria-sort')).toBe('none')
+    await openMenu()
+    await click(item(t('labiia.attributes.editAttribute')))
+    expect(document.querySelector<HTMLInputElement>('[aria-labelledby="labiia-attribute-title"] input')!.value).toBe('Idade')
+    await click([...document.querySelectorAll('[aria-labelledby="labiia-attribute-title"] button')].find((b) => b.textContent === t('common.cancel'))!)
+    const folder = t('labiia.attributes.folder')
+    await openMenu(folder)
+    await click(item(t('labiia.tables.hideColumn')))
+    expect(head(folder)).toBeUndefined()
+  })
+
+  it('draws the values of a closed list as labels, each value in one colour, and still reads and copies them as text', async () => {
+    await act(async () => {
+      assignMany([
+        { ref: { kind: 'document', sourceGuid: 'D0' }, categoryGuid: 'REGION', value: 'Norte' },
+        { ref: { kind: 'document', sourceGuid: 'D0' }, categoryGuid: 'REGION', value: 'Sul' },
+        { ref: { kind: 'document', sourceGuid: 'D1' }, categoryGuid: 'REGION', value: 'Sul' }
+      ])
+    })
+    const labels = (row: number) => [...cell(row, 'Região').querySelectorAll<HTMLElement>('.labiia-grid-tag')].map((l) => [l.textContent, l.dataset.tone])
+    expect(cell(0, 'Região').textContent).toBe('Norte; Sul')
+    expect(labels(0)).toEqual([['Norte', '0'], ['Sul', '1']])
+    expect(labels(1)).toEqual([['Sul', '1']])
+  })
+
+  it('offers the fields to fill rows only when there are rows selected', async () => {
+    const field = () => host.querySelector(`[aria-label="${t('labiia.attributes.fillAttribute')}"]`)
+    expect(field()).toBeNull()
+    await fire(host.querySelector('[role="rowheader"]')!, new MouseEvent('mousedown', { bubbles: true }))
+    expect(field()).not.toBeNull()
   })
 
   it('is for reading only while someone else has the project', async () => {

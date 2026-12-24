@@ -1,18 +1,29 @@
 /* The grid (GridView) and what sits on it. Colours are the theme's. */
 .labiia-grid {
+  position: relative;
+  border-radius: inherit;
   display: flex;
   flex-direction: column;
   height: 100%;
   min-height: 0;
   font-size: var(--font-size-sm);
+  /* Rows are told apart by a light line; columns by the space between them. */
+  --grid-line: color-mix(in srgb, var(--border-color) 75%, var(--bg-panel));
+  --grid-row: var(--bg-panel);
 }
+:root[data-theme="high-contrast"] .labiia-grid { --grid-line: var(--border-color); }
 .labiia-grid-toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
   padding: 4px 6px;
-  border-bottom: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--grid-line);
+}
+.labiia-grid-toolbar button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
 }
 .labiia-grid-status {
   margin-inline-start: auto;
@@ -35,26 +46,46 @@
   overflow: auto;
   user-select: none;
 }
-.labiia-grid-scroll:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
+/* The frame of the grid that has the keyboard goes over everything: an outline
+   of the scrolling part is hidden by the rows and headings that stay in place. */
+.labiia-grid-scroll:focus-visible { outline: none; }
+.labiia-grid:has(> .labiia-grid-scroll:focus-visible)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border: 2px solid var(--accent);
+  border-radius: inherit;
+  pointer-events: none;
 }
 .labiia-grid-head {
   position: sticky;
   top: 0;
   z-index: 3;
-  background: var(--bg-panel);
+  --grid-row: color-mix(in srgb, var(--bg-tertiary) 55%, var(--bg-panel));
+  background: var(--grid-row);
   min-width: 100%;
 }
+/* One colour for the whole row: what stays at the left is opaque, so it takes
+   the row's instead of painting its own. */
 .labiia-grid-row {
   display: flex;
   align-items: stretch;
-  border-bottom: 1px solid var(--border-color);
   box-sizing: border-box;
 }
-.labiia-grid-body-row.selected,
-.labiia-grid-body-row.selected .labiia-grid-gutter {
-  background: color-mix(in srgb, var(--accent) 12%, var(--bg-panel));
+.labiia-grid-row,
+.labiia-grid-gutter,
+.labiia-grid-row > .pinned {
+  /* The line is part of the background, so those that stay in place carry it
+     too: a border of the row is covered by them at some screen scales. */
+  background: linear-gradient(var(--grid-line), var(--grid-line)) bottom / 100% 1px no-repeat var(--grid-row);
+}
+.labiia-grid-head > .labiia-grid-row:last-child { --grid-line: var(--border-color); }
+.labiia-grid-body-row:hover {
+  --grid-row: color-mix(in srgb, var(--bg-tertiary) 60%, var(--bg-panel));
+}
+.labiia-grid-body-row.selected {
+  --grid-row: color-mix(in srgb, var(--accent) 12%, var(--bg-panel));
 }
 .labiia-grid-gutter {
   position: sticky;
@@ -63,36 +94,75 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  padding: 0 6px;
+  padding: 0 8px;
   box-sizing: border-box;
-  background: var(--bg-panel);
-  border-inline-end: 1px solid var(--border-color);
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
   cursor: default;
+}
+/* What stays in view while the other columns pass under it. */
+.labiia-grid-row > .pinned {
+  position: sticky;
+  z-index: 1;
+}
+/* Above the handles that make the passing columns wider. */
+.labiia-grid-row > .labiia-grid-heading.pinned { z-index: 3; }
+.labiia-grid-row > .labiia-grid-gutter { z-index: 4; }
+.labiia-grid-scroll.aside .pinned::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: 1px;
+  background: var(--border-color);
+  pointer-events: none;
 }
 .labiia-grid-heading {
   position: relative;
   display: flex;
   box-sizing: border-box;
-  border-inline-end: 1px solid var(--border-color);
   min-width: 0;
 }
+.labiia-grid-heading:hover { background: color-mix(in srgb, var(--bg-tertiary) 90%, var(--text-primary)); }
 .labiia-grid-scroll button.labiia-grid-sort {
   flex: 1;
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   min-width: 0;
-  padding: 0 6px;
+  padding: 0 10px;
   background: none;
   border: none;
   border-radius: 0;
   color: var(--text-secondary);
-  font-size: 11px;
+  font-size: var(--font-size-sm);
   font-weight: 600;
   text-align: start;
 }
+.labiia-grid-scroll button.labiia-grid-sort:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.labiia-grid-heading.number > .labiia-grid-sort { justify-content: flex-end; }
+.labiia-grid-kind { flex-shrink: 0; color: var(--text-muted); }
+/* Kept in its place, so nothing moves when it shows. */
+.labiia-grid-more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 22px;
+  margin: 5px 6px 5px -4px;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  opacity: 0;
+  cursor: pointer;
+}
+/* At the other end, so the name lines up with the numbers under it. */
+.labiia-grid-heading.number > .labiia-grid-more { order: -1; margin: 5px -4px 5px 6px; }
+.labiia-grid-heading:hover > .labiia-grid-more,
+.labiia-grid-heading:focus-within > .labiia-grid-more { opacity: 1; }
+.labiia-grid-more:hover { background: color-mix(in srgb, var(--text-primary) 12%, transparent); }
 .labiia-grid-order {
   display: inline-flex;
   align-items: center;
@@ -108,6 +178,16 @@
   cursor: col-resize;
   z-index: 2;
 }
+/* The line between two headings shows where a column is made wider. */
+.labiia-grid-resize::after {
+  content: '';
+  position: absolute;
+  inset-block: 8px;
+  inset-inline-start: 3px;
+  width: 1px;
+  background: var(--border-color);
+}
+.labiia-grid-resize:hover::after { inset-block: 0; width: 2px; background: var(--accent); }
 .labiia-grid-cut {
   overflow: hidden;
   white-space: nowrap;
@@ -119,8 +199,8 @@
   align-items: center;
   box-sizing: border-box;
   min-width: 0;
-  padding: 0 6px;
-  border-inline-end: 1px solid var(--border-color);
+  padding: 0 10px;
+  gap: 8px;
   color: var(--text-primary);
   overflow: hidden;
 }
@@ -132,6 +212,46 @@
 }
 .labiia-grid-cell.number {
   justify-content: flex-end;
+}
+.labiia-grid-cell.number,
+.labiia-grid-cell.date { font-variant-numeric: tabular-nums; }
+.labiia-grid-cell.faint > span { color: var(--text-muted); font-style: italic; }
+
+/* ---------- Values of a closed list ---------- */
+.labiia-grid-cell > .labiia-grid-tags {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+/* Read and copied with the value; the labels already separate on screen. */
+.labiia-grid-between { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.labiia-grid-tag {
+  --tone: var(--text-muted);
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  padding: 1px 8px;
+  border-radius: 9px;
+  line-height: 18px;
+  background: color-mix(in srgb, var(--tone) 16%, var(--bg-panel));
+  /* Mostly the text's own colour: readable on every theme. */
+  color: color-mix(in srgb, var(--tone) 35%, var(--text-primary));
+}
+.labiia-grid-tag[data-tone="0"] { --tone: oklch(0.6 0.15 255); }
+.labiia-grid-tag[data-tone="1"] { --tone: oklch(0.6 0.13 160); }
+.labiia-grid-tag[data-tone="2"] { --tone: oklch(0.68 0.15 60); }
+.labiia-grid-tag[data-tone="3"] { --tone: oklch(0.6 0.17 310); }
+.labiia-grid-tag[data-tone="4"] { --tone: oklch(0.6 0.12 205); }
+.labiia-grid-tag[data-tone="5"] { --tone: oklch(0.6 0.18 15); }
+.labiia-grid-tag[data-tone="6"] { --tone: oklch(0.65 0.14 120); }
+.labiia-grid-tag[data-tone="7"] { --tone: oklch(0.6 0.17 345); }
+/* A blue label keeps its shape on a selected row. */
+.labiia-grid-body-row.selected .labiia-grid-tag { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 30%, transparent); }
+:root[data-theme="high-contrast"] .labiia-grid .labiia-grid-tag {
+  background: transparent;
+  color: var(--text-primary);
+  box-shadow: inset 0 0 0 1px var(--border-color);
 }
 /* Cut at its start, so what is next to the column after it stays in view. */
 .labiia-grid-cell.end {
@@ -170,6 +290,13 @@
   text-align: center;
   color: var(--text-muted);
 }
+
+/* ---------- A heading's menu ---------- */
+.ribbon-menu.labiia-heading-menu { width: 230px; z-index: 10000; }
+.labiia-heading-menu [role="separator"] { height: 6px; }
+.labiia-heading-menu .labiia-heading-item { font-size: var(--font-size-base); }
+.labiia-heading-item > svg { flex-shrink: 0; color: var(--text-secondary); }
+.labiia-heading-item > .labiia-heading-checked { margin-inline-start: auto; color: var(--accent); }
 
 .labiia-grid-columns {
   min-width: 240px;
@@ -258,3 +385,39 @@
   font-size: 11px;
   padding: 2px 8px;
 }
+
+/* ---------- The attribute grid's window ---------- */
+.labiia-attributes-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+}
+.modal .labiia-attributes-head h2 { margin: 0; }
+.labiia-attributes-head .segmented > button { font-size: var(--font-size-sm); padding: 4px 12px; }
+.labiia-attributes-grid {
+  flex: 1;
+  min-height: 0;
+  margin-top: 4px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.labiia-attributes-grid .labiia-grid-toolbar { padding: 8px; }
+.labiia-attributes-grid .labiia-grid-toolbar button { font-size: var(--font-size-sm); padding: 4px 10px; }
+.labiia-attributes-grid .labiia-grid-status { font-size: var(--font-size-sm); }
+/* The same height with and without the fields, so the grid never jumps. */
+.labiia-attributes-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  margin-top: 12px;
+}
+.labiia-attributes-hint { color: var(--text-muted); }
+.labiia-attributes-fill { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.labiia-attributes-fill input { width: 230px; }
+.labiia-attributes-fill select { max-width: 260px; }
+.labiia-attributes-count { font-weight: 600; margin-inline-end: 4px; }

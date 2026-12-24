@@ -189,6 +189,13 @@
       press(press2)
       const dialog = await waitFor(() => [...document.querySelectorAll('.modal')].find((m) => m.querySelector('[role="grid"]')), 'the grid')
       press(await waitFor(() => button(W.respondents, dialog), 'Respondents'))
+      await sleep(800) // the documents' rows leave the screen
+      // With rows selected, the fields that fill them are on screen.
+      const rowNumbers = await waitFor(() => { const all = [...dialog.querySelectorAll('[role="rowheader"]')]; return all.length > 2 && all }, 'the rows')
+      for (const [i, shiftKey] of [[1, false], [4, true]]) {
+        rowNumbers[i].dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, shiftKey }))
+        await sleep(300)
+      }
       await shot('grade-de-atributos')
       press([...dialog.querySelectorAll('.modal-actions button, button')].filter(visible).pop())
     }
