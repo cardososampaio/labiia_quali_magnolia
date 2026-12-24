@@ -45,30 +45,28 @@ try {
     Write-Host "Janela instalada e auxiliar detectados: $($app.Id) -> $($helper.ProcessId)"
     $wack = "${env:ProgramFiles(x86)}\Windows Kits\10\App Certification Kit\appcert.exe"
     if (Test-Path $wack) {
-        Write-Host 'WACK encontrado. Verificando o pacote registrado.'
+        # O kit precisa extrair o pacote assinado para localizar manifesto e metadados.
+        Remove-AppxPackage -Package $pkg.PackageFullName
+        if (Get-AppxPackage -Name $name) { throw 'A cópia de teste continua registrada' }
+        Write-Host 'WACK encontrado. Verificando o arquivo assinado.'
         $reports = (New-Item -ItemType Directory -Path out/wack -Force).FullName
         $report = Join-Path $reports 'result.xml'
         Push-Location (Split-Path $wack)
         try {
             & $wack reset
             if ($LASTEXITCODE) { throw 'WACK não inicializado' }
-            & $wack test -packagefullname $pkg.PackageFullName -reportoutputpath $report |
+            & $wack test -appxpackagepath $copy -reportoutputpath $report |
                 Tee-Object -FilePath "$reports/console.txt"
             $code = $LASTEXITCODE
         } finally { Pop-Location }
         Write-Host "WACK exit=$code, XML=$(Test-Path $report)"
-        if (Test-Path $report) {
-            Select-String -Path $report -Pattern 'FAIL|ERROR' | Select-Object -First 12 |
-                ForEach-Object { Write-Host $_.Line.Substring(0, [Math]::Min(300, $_.Line.Length)) }
+        if (!(Test-Path $report)) { throw 'WACK sem relatório' }
+        [xml]$result = Get-Content -LiteralPath $report -Raw -Encoding UTF8
+        foreach ($failure in $result.SelectNodes('//RESULT[text()="FAIL"]')) {
+            $test = $failure.ParentNode
+            Write-Host "FAIL $($test.NAME) opcional=$($test.OPTIONAL)"
         }
-        if ($code -or !(Test-Path $report)) {
-            $log = Get-Content "$reports/console.txt" -Raw
-            if ($log -notmatch 'additional data was being added to the report' -or
-                $log -match 'execution result was (failure|failed)') { throw 'Verificação WACK falhou' }
-            # O kit pode executar as tarefas e falhar ao montar o relatório no Windows Server.
-            Write-Host '::warning::WACK inconclusivo. Repita em sessão interativa antes de submeter.'
-            $global:LASTEXITCODE = 0
-        }
+        if ($code -or $result.REPORT.OVERALL_RESULT -ne 'PASS') { throw 'WACK sem aprovação. Consulte o XML.' }
     } else { Write-Warning 'WACK indisponível' }
 } finally {
     try {
