@@ -37,7 +37,7 @@
 .lex-r-line { display: flex; align-items: flex-start; gap: 8px; font-size: var(--font-size-sm); }
 .lex-r-line svg { flex-shrink: 0; margin-top: 2px; }
 .lex-r-ok { color: var(--success, #2e7d32); }
-.lex-r-bad { color: var(--warning, #b26a00); }
+.lex-r-bad { color: var(--warning-text); }
 .lex-r-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .lex-small-btn { font-size: 11px !important; padding: 3px 10px !important; align-self: flex-start; }
 
@@ -54,7 +54,7 @@
 .lex-pkg-grid { display: flex; flex-wrap: wrap; gap: 6px; }
 .lex-pkg { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 10px; border: 1px solid var(--border-color); font-size: 11px; color: var(--text-secondary); }
 .lex-pkg.ok { color: var(--success, #2e7d32); }
-.lex-pkg.missing { color: var(--warning, #b26a00); border-color: currentColor; }
+.lex-pkg.missing { color: var(--warning-text); border-color: currentColor; }
 
 /* Run progress (corpus preparation can take minutes). */
 .lex-progress-notice { display: flex; align-items: flex-start; gap: 14px; margin: 12px 0 14px; padding: 14px 16px; border: 1px solid var(--accent); border-radius: var(--radius-md); background: var(--selection-bg); }
@@ -66,7 +66,7 @@
 .lex-run-error { margin-top: 12px; }
 .lex-details { margin-top: 8px; font-size: 11px; }
 .lex-details pre { max-height: 220px; overflow: auto; white-space: pre-wrap; padding: 8px; background: var(--bg-tertiary); border-radius: var(--radius-sm); }
-.lex-note-warn { color: var(--warning, #b26a00); }
+.lex-note-warn { color: var(--warning-text); }
 
 /* Result */
 .lex-result { margin-top: 14px; }
