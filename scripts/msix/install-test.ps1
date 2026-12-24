@@ -21,8 +21,20 @@ try {
     $pkg = Get-AppxPackage -Name $name
     if (!$pkg -or $pkg.Status -ne 'Ok') { throw 'Registro ausente ou inválido' }
     Write-Host "Instalado $($pkg.PackageFullName)"
-    node scripts/msix/science.mjs $pkg.InstallLocation
-    if ($LASTEXITCODE) { throw 'Falha ao iniciar componentes da instalação' }
+    # WindowsApps só permite iniciar o auxiliar no contexto do próprio aplicativo.
+    $app = Start-Process -FilePath (Join-Path $pkg.InstallLocation 'labiia_quali.exe') -WorkingDirectory $env:LABIIA_DATA_DIR -PassThru
+    for ($i = 0; $i -lt 60; $i++) {
+        Start-Sleep -Seconds 1
+        $app.Refresh()
+        if ($app.HasExited) { throw 'Aplicativo instalado encerrou durante a abertura' }
+        $helper = Get-CimInstance Win32_Process -Filter "Name='labiia-node.exe' AND ParentProcessId=$($app.Id)"
+        if ($helper -and $app.MainWindowHandle -ne 0) { break }
+    }
+    if (!$helper -or !$app.MainWindowHandle) {
+        Get-Content "$env:LABIIA_DATA_DIR/logs/helper.log" -Tail 12 -ErrorAction SilentlyContinue
+        throw 'Não foi possível confirmar a janela e o Node iniciado pelo aplicativo instalado'
+    }
+    Write-Host "Janela instalada e auxiliar detectados: $($app.Id) -> $($helper.ProcessId)"
     $wack = "${env:ProgramFiles(x86)}\Windows Kits\10\App Certification Kit\appcert.exe"
     if (Test-Path $wack) {
         Write-Host 'WACK encontrado. Verificando o pacote registrado.'
