@@ -1,6 +1,6 @@
 # AGENTS.md: instruções para agentes de código
 
-O labiia_quali é um programa de análise qualitativa de dados para Windows (e, em teste, para Mac com chip Apple), em português do Brasil, espanhol e inglês. Ele deriva do [Magnolia](https://github.com/caledavis/Magnolia), de Cale Davis, e incorpora as análises léxicas do labiia_lex. Roda sobre a base do Magnolia 2.2:
+O labiia_quali é um programa de análise qualitativa de dados para Windows, Mac (chip Apple e Intel) e Linux, em português do Brasil, espanhol e inglês. Ele deriva do [Magnolia](https://github.com/caledavis/Magnolia), de Cale Davis, e incorpora as análises léxicas do labiia_lex. Roda sobre a base do Magnolia 2.2:
 
 - **Tauri e Rust:** janelas, leitura e gravação de projetos e livros de códigos;
 - **React e TypeScript:** a interface;
@@ -88,6 +88,8 @@ npm run build               # instalador em <pasta de compilação>/release/bund
 | Termos parecidos (dicionários de sinônimos) | `src/renderer/labiia/similar-terms/`, `src/helper/similar-terms.ts`, `resources/lexical/synonyms/`, `scripts/build-synonyms.mjs` |
 | Diagnóstico do programa (registro de erros, causa de fechamento, verificações, relatório) | `src-tauri/src/labiia/diagnostics.rs`, `src/helper/diagnostics.ts`, `src/renderer/labiia/Diagnostics.tsx`, `diagnostics-report.ts` |
 | Versão para Mac: configuração, ícones, Node do ajudante | `src-tauri/tauri.macos.conf.json`, `src-tauri/icons/*.icns`, `scripts/helper-node.json` |
+| Versão para Linux: configuração, tipos de arquivo, bibliotecas do sistema para o que o programa abre | `src-tauri/tauri.linux.conf.json`, `src-tauri/linux/`, `src-tauri/src/labiia/system_env.rs` |
+| Compilação e testes do Linux no GitHub | `.github/workflows/linux.yml` |
 | Testes nos Macs do GitHub: corpus de teste, teste na tela, comparação Mac × Windows | `.github/workflows/mac.yml`, `scripts/mac-check/` |
 | Testes | `test/renderer/`, `test/helper/`, `crates/magnolia-core/tests/` |
 
@@ -173,6 +175,15 @@ npm run build               # instalador em <pasta de compilação>/release/bund
 - **Diferenças entre os sistemas** ficam no código com `cfg(target_os = "macos")`/`cfg(unix)` no Rust e `process.platform === 'darwin'` ou `isMac` na interface. Textos que citam o Windows têm uma versão para Mac (chaves terminadas em `Mac`).
 - **Sem assinatura da Apple:** `signingIdentity: "-"` (assinatura local, que o chip Apple exige) e `hardenedRuntime: false`, para o Node do ajudante rodar sem permissões especiais.
 - **Quando alguém relatar um erro**, peça primeiro o relatório do Diagnóstico do programa (Iniciar → Diagnóstico do programa → Copiar relatório). Ele traz o sistema, o que foi encontrado, onde o R foi procurado e o fim dos registros.
+
+## Linux
+
+- **Compilada e testada só no GitHub**, em `.github/workflows/linux.yml`, que roda nos envios ao ramo `linux` e quando é acionado à mão. Ele não publica nada: guarda os pacotes, o código-fonte das bibliotecas do AppImage e um relatório com fotos.
+- **Compile sempre no Ubuntu 22.04.** O AppImage usa a biblioteca C do sistema da pessoa; feito num sistema mais novo, não abre nos mais antigos.
+- **Ao lançar**, publique junto do AppImage o arquivo `labiia_quali-linux-AppImage-sources.tar`: a GPL e a LGPL das bibliotecas que ele leva pedem isso.
+- **Tipos de arquivo** ficam em `labiia_quali-mime.xml`, e não no `magnolia.xml` do Magnolia: dois pacotes não podem instalar o mesmo arquivo, e a pessoa pode ter os dois programas.
+- **Programas que o labiia_quali abre** (R, LibreOffice, Claude Code) passam por `hide_window` ou `hidden`, que no AppImage devolvem as bibliotecas do sistema da pessoa. Um programa novo precisa passar por ali também.
+- **Pacotes do R** vêm compilados do espelho público da Posit, porque o CRAN só tem o código-fonte para Linux.
 
 ## Cuidados ao testar
 

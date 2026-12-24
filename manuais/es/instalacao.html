@@ -4,7 +4,7 @@
 
       <h2>Requisitos</h2>
       <ul>
-        <li><strong>Sistema:</strong> Windows 10 o Windows 11. También hay una versión para Mac, con chip de Apple o procesador Intel (consulta <a href="#mac">En Mac</a>).</li>
+        <li><strong>Sistema:</strong> Windows 10 o Windows 11. También hay versiones para Mac, con chip de Apple o procesador Intel (consulta <a href="#mac">En Mac</a>), y para Linux (consulta <a href="#linux">En Linux</a>).</li>
         <li><strong>Para el programa en sí:</strong> nada más que Windows. La mayor parte de las funciones no necesita R.</li>
         <li><strong>Para los análisis léxicos que usan R:</strong> R 4.0 o posterior y sus <em>paquetes</em> (extensiones con funciones listas para los análisis). Los paquetes se instalan en una carpeta propia de labiia_quali.</li>
         <li><strong>Internet:</strong> hace falta para descargar los paquetes y también R, si no lo tienes.</li>
@@ -222,6 +222,55 @@
       <div class="dica">
         <strong>Consejo</strong>
         <p>Si macOS no deja que el programa abra un archivo del Escritorio o de Documentos, dale permiso a labiia_quali en <strong>Configuración del Sistema → Privacidad y seguridad → Archivos y carpetas</strong>. En Mac, los atajos usan ⌘ en lugar de Ctrl.</p>
+      </div>
+
+      <h2 id="linux">En Linux</h2>
+      <p>Hay tres archivos en la <a href="https://github.com/cardososampaio/labiia_quali_magnolia/releases">página de versiones</a>, para computadoras con procesador Intel o AMD de 64 bits. Elige según tu sistema:</p>
+
+      <div class="tabela">
+        <table>
+          <caption>Archivos de labiia_quali para Linux</caption>
+          <thead>
+            <tr>
+              <th scope="col">Tu sistema</th>
+              <th scope="col">Archivo</th>
+              <th scope="col">Cómo instalarlo</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Ubuntu 22.04 o posterior, Linux Mint, Debian 12 o posterior</td>
+              <td><code>labiia_quali_&lt;versión&gt;_amd64.deb</code></td>
+              <td>Abre el archivo con la tienda de programas, o usa <code>sudo apt install ./labiia_quali_&lt;versión&gt;_amd64.deb</code> en la terminal.</td>
+            </tr>
+            <tr>
+              <td>Fedora</td>
+              <td><code>labiia_quali_&lt;versión&gt;_x86_64.rpm</code></td>
+              <td>Abre el archivo con la tienda de programas, o usa <code>sudo dnf install ./labiia_quali_&lt;versión&gt;_x86_64.rpm</code>.</td>
+            </tr>
+            <tr>
+              <td>Otros sistemas, o sin contraseña de administrador</td>
+              <td><code>labiia_quali_&lt;versión&gt;_x86_64.AppImage</code></td>
+              <td>No hace falta instalarlo. En las propiedades del archivo, permite que se ejecute como programa y haz doble clic en él.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ol class="passos">
+        <li>
+          <strong>Instala R, si vas a usar los análisis que lo necesitan</strong>
+          <p>En Ubuntu, Mint y Debian, usa <code>sudo apt install r-base</code>; en Fedora, <code>sudo dnf install R</code>. Si labiia_quali ya está abierto, haz clic en <span class="botao-ui">Buscar de nuevo</span> en el panel de R.</p>
+        </li>
+        <li>
+          <strong>Instala los paquetes de R desde el programa</strong>
+          <p>El panel de R ofrece <span class="botao-ui">Instalar los paquetes que faltan</span>. Con R 4.2 o posterior, vienen listos y la instalación tarda pocos minutos. Con un R más antiguo, como el de Ubuntu 22.04, se compilan en tu computadora, lo que tarda mucho más y puede fallar si faltan herramientas de compilación. En ese caso, instala un R más reciente con el botón <span class="botao-ui">Cómo instalar R en Linux</span>.</p>
+        </li>
+      </ol>
+
+      <div class="dica">
+        <strong>Consejo</strong>
+        <p>Si el AppImage no se abre y la terminal muestra <code>libfuse.so.2</code>, instala ese componente (<code>sudo apt install libfuse2</code>, o <code>sudo dnf install fuse-libs</code> en Fedora) o usa el archivo .deb o .rpm. Las claves de los servicios de IA se guardan en el depósito de contraseñas del sistema, que GNOME y KDE ya incluyen.</p>
       </div>
 
       <h2 id="primeira-abertura">La primera vez que lo abres</h2>

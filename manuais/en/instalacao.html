@@ -4,7 +4,7 @@
 
       <h2>Requirements</h2>
       <ul>
-        <li><strong>System:</strong> Windows 10 or Windows 11. There is also a version for Mac, for both Apple chips and Intel processors (see <a href="#mac">On a Mac</a>).</li>
+        <li><strong>System:</strong> Windows 10 or Windows 11. There are also versions for Mac, for both Apple chips and Intel processors (see <a href="#mac">On a Mac</a>), and for Linux (see <a href="#linux">On Linux</a>).</li>
         <li><strong>For the program itself:</strong> nothing besides Windows. Most features work without R.</li>
         <li><strong>For the lexical analyses that use R:</strong> R, version 4.0 or newer, and its <em>packages</em> (add-ons with ready-made functions for the analyses). The packages go into labiia_quali’s own folder.</li>
         <li><strong>Internet:</strong> needed to download the packages, and R itself if you don’t have it.</li>
@@ -222,6 +222,55 @@
       <div class="dica">
         <strong>Tip</strong>
         <p>If macOS won’t let the program open a file on the Desktop or in Documents, allow labiia_quali in <strong>System Settings → Privacy &amp; Security → Files and Folders</strong>. On a Mac, shortcuts use ⌘ instead of Ctrl.</p>
+      </div>
+
+      <h2 id="linux">On Linux</h2>
+      <p>There are three files on the <a href="https://github.com/cardososampaio/labiia_quali_magnolia/releases">releases page</a>, for computers with a 64-bit Intel or AMD processor. Choose by your system:</p>
+
+      <div class="tabela">
+        <table>
+          <caption>labiia_quali files for Linux</caption>
+          <thead>
+            <tr>
+              <th scope="col">Your system</th>
+              <th scope="col">File</th>
+              <th scope="col">How to install it</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Ubuntu 22.04 or newer, Linux Mint, Debian 12 or newer</td>
+              <td><code>labiia_quali_&lt;version&gt;_amd64.deb</code></td>
+              <td>Open the file with the software center, or run <code>sudo apt install ./labiia_quali_&lt;version&gt;_amd64.deb</code> in the terminal.</td>
+            </tr>
+            <tr>
+              <td>Fedora</td>
+              <td><code>labiia_quali_&lt;version&gt;_x86_64.rpm</code></td>
+              <td>Open the file with the software center, or run <code>sudo dnf install ./labiia_quali_&lt;version&gt;_x86_64.rpm</code>.</td>
+            </tr>
+            <tr>
+              <td>Other systems, or without an administrator password</td>
+              <td><code>labiia_quali_&lt;version&gt;_x86_64.AppImage</code></td>
+              <td>Nothing to install. In the file’s properties, allow it to run as a program, then double-click it.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ol class="passos">
+        <li>
+          <strong>Install R, if you plan to use the analyses that need it</strong>
+          <p>On Ubuntu, Mint, and Debian, run <code>sudo apt install r-base</code>; on Fedora, <code>sudo dnf install R</code>. If labiia_quali is already open, click <span class="botao-ui">Look again</span> in the R panel.</p>
+        </li>
+        <li>
+          <strong>Install the R packages from the program</strong>
+          <p>The R panel offers <span class="botao-ui">Install missing packages</span>. With R 4.2 or newer they come ready to use, and installing them takes a few minutes. With an older R, such as Ubuntu 22.04’s, they are built on your computer, which takes much longer and can fail if build tools are missing. If so, install a newer R with the <span class="botao-ui">How to install R on Linux</span> button.</p>
+        </li>
+      </ol>
+
+      <div class="dica">
+        <strong>Tip</strong>
+        <p>If the AppImage does not open and the terminal shows <code>libfuse.so.2</code>, install that component (<code>sudo apt install libfuse2</code>, or <code>sudo dnf install fuse-libs</code> on Fedora) or use the .deb or .rpm file. Keys for AI services are kept in the system’s password keyring, which GNOME and KDE already include.</p>
       </div>
 
       <h2 id="primeira-abertura">Opening the program for the first time</h2>

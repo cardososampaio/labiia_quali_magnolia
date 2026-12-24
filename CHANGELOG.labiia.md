@@ -6,6 +6,10 @@ As novidades do Magnolia, em que o labiia_quali se baseia, estão em
 ## 0.5.2 (em preparação)
 
 ### Novidades
+- **Versão para Linux**, para computadores com processador Intel ou AMD de 64
+  bits: `.deb` (Ubuntu, Mint, Debian), `.rpm` (Fedora) e AppImage, que não
+  precisa ser instalado. Os pacotes do R vêm prontos, sem compilar. Pode ficar
+  no mesmo computador que o Magnolia.
 - **Análise por dicionário**, em Análises léxicas: categorias com palavras e
   expressões, `*` no fim ou no meio, opção de ignorar acentos, e textos em
   português, espanhol e inglês. A tabela conta por documento, linha de
