@@ -1,9 +1,32 @@
+**Português** · [Español](README.es.md) · [English](README.en.md)
+
 # labiia_quali
 
 Software livre de análise de dados qualitativos (QDA) em português,
 espanhol e inglês, construído sobre o [Magnolia](https://github.com/caledavis/Magnolia),
 de Cale Davis. O README original do Magnolia, com a descrição completa dos
-recursos herdados, está em [README.magnolia.md](README.magnolia.md).
+recursos herdados, está em [README.magnolia.md](README.magnolia.md), em inglês.
+
+[Site](https://cardososampaio.github.io/labiia_quali/) ·
+[Manual](https://cardososampaio.github.io/labiia_quali/manual/) ·
+[Novidades](CHANGELOG.labiia.md)
+
+## Baixar
+
+Os instaladores estão na [página do lançamento mais recente](https://github.com/cardososampaio/labiia_quali_magnolia/releases/latest).
+
+| Sistema | Arquivo |
+|---|---|
+| Windows 10 ou 11, de 64 bits | `labiia_quali_<versão>_x64-setup.exe` |
+| Mac com chip Apple, macOS 13.5 ou mais novo | `labiia_quali_<versão>_aarch64.dmg` |
+| Mac com processador Intel, macOS 13.5 ou mais novo | `labiia_quali_<versão>_x64.dmg` |
+| Ubuntu 22.04, Linux Mint, Debian 12 ou mais novos | `labiia_quali_<versão>_amd64.deb` |
+| Fedora | `labiia_quali_<versão>_x86_64.rpm` |
+| Outros sistemas Linux, sem instalar | `labiia_quali_<versão>_x86_64.AppImage` |
+
+O programa não tem a assinatura paga da Microsoft nem a da Apple, e por isso o
+sistema pode mostrar um aviso na primeira abertura. O manual explica o que
+fazer em [Instalação](https://cardososampaio.github.io/labiia_quali/manual/instalacao.html).
 
 ## Veja o programa em uso
 
@@ -19,7 +42,11 @@ codificação do material. Clique na miniatura para assistir no YouTube.
   em Preferências → Geral → Idioma. Os termos Características e Atributos
   ficam no lugar de Etiquetas e Categorias.
 - **Análises com IA** (temática e de conteúdo) nos três idiomas, e conexão com
-  o Claude Desktop, o ChatGPT, o Codex e o Antigravity numa tela só.
+  o Claude Desktop, o Claude Code, o ChatGPT, o Codex e o Antigravity numa tela
+  só.
+- **Casos e falantes, fichas e grade de atributos**, para organizar quem disse
+  o quê e comparar pessoas e grupos.
+- **Código sensível e mascaramento** do que sai do programa.
 - **Contagem de palavras em português**: vem do Magnolia 2.1, que lê
   palavras acentuadas inteiras e traz uma lista de palavras vazias em
   português, editável na ferramenta Frequência de palavras. Números e datas
@@ -42,14 +69,17 @@ codificação do material. Clique na miniatura para assistir no YouTube.
 
 ## Análises léxicas
 
-O ícone **Análises léxicas** da barra reúne doze testes vindos do
+A aba **Análises léxicas** da faixa reúne treze testes vindos do
 [labiia_lex](https://github.com/cardososampaio/labiia_lex): Nuvem de palavras,
 CHD (método Reinert), Análise de similitude, Emoções, Associações de
-palavras-chave, Tópicos LDA, Mapa temático, YAKE, Sentimento, Word Tree,
-Bigramas e Trigramas. Cada teste abre numa aba com o seletor de documentos, o
-idioma do corpus (português, inglês ou espanhol) e os parâmetros do labiia_lex,
-com os mesmos padrões. Os resultados (imagens, tabelas e resumo) podem ser
-exportados em PNG, SVG e CSV e ficam guardados dentro do arquivo do projeto.
+palavras-chave, Tópicos LDA, Mapa temático, Rede textual, YAKE, Sentimento,
+Word Tree, Bigramas e Trigramas. A mesma aba traz a **Análise por
+dicionário**, que conta palavras e expressões de categorias escritas por você,
+mostra cada trecho para revisão e codifica os que você aceitar. Cada teste
+abre numa aba com o seletor de documentos, o idioma do corpus (português,
+inglês ou espanhol) e os parâmetros do labiia_lex, com os mesmos padrões. Os
+resultados (imagens, tabelas e resumo) podem ser exportados em PNG, SVG e CSV
+e ficam guardados dentro do arquivo do projeto.
 
 **Como funciona**
 
@@ -70,7 +100,7 @@ exportados em PNG, SVG e CSV e ficam guardados dentro do arquivo do projeto.
 - **Motores R**: Nuvem, Similitude, Emoções, LDA e CHD usam os mesmos scripts
   R do labiia_lex e do IRaMuTeQ. O R (4.0 ou mais recente) precisa estar
   instalado; os pacotes que faltam são instalados, com confirmação, numa pasta
-  própria do labiia_quali (`%LOCALAPPDATA%\labiia_quali\R\library`).
+  própria do labiia_quali (no Windows, `%LOCALAPPDATA%\labiia_quali\R\library`).
 - **Demais cálculos e gráficos** são feitos em TypeScript, reproduzindo os
   algoritmos e o desenho (matplotlib) do labiia_lex.
 
@@ -153,8 +183,8 @@ pelo LibreOffice; sem nenhum dos dois, o programa pede para salvá-lo como
 
 ## Base técnica
 
-Desde a versão 0.2.0 o labiia_quali roda sobre a base do Magnolia 2.1:
-Tauri, com o núcleo escrito em Rust, e a interface em React. O motor das
+Desde a versão 0.2.0 o labiia_quali roda sobre a base do Magnolia 2: Tauri,
+com o núcleo escrito em Rust, e a interface em React. O motor das
 análises léxicas continua em TypeScript, sem mudança de lógica, e roda num
 programa auxiliar Node embutido no instalador, que chama o R. Os projetos
 da versão 0.1 abrem na 0.2.0 com tudo, inclusive os resultados léxicos
@@ -162,8 +192,10 @@ salvos, e o contrário também vale.
 
 ## Como rodar em desenvolvimento
 
-Requisitos: Windows 10 ou 11, Node.js 24 ou mais novo, Rust (rustup, MSVC) e,
-para as cinco análises que usam R, o R 4.5 ou mais novo.
+Requisitos: Windows 10 ou 11, macOS ou Linux; Node.js 24 ou mais novo; Rust
+(rustup; no Windows, com MSVC); e, para as cinco análises que usam R, o R. No
+Linux, as bibliotecas do sistema estão em
+[linux.yml](.github/workflows/linux.yml).
 
 ```bash
 npm ci
@@ -174,14 +206,14 @@ npm run dev
 Testes: `npm run typecheck`, `npx vitest run` e `cargo test --workspace`.
 Detalhes para quem programa em [AGENTS.md](AGENTS.md).
 
-## Gerar o instalador do Windows
+## Gerar os instaladores
 
 ```bash
 npm run build
 ```
 
-Gera `target/release/bundle/nsis/labiia_quali_<versão>_x64-setup.exe`, o
-assistente em português. Depois de copiar os arquivos, ele procura o R e
+No Windows, gera `target/release/bundle/nsis/labiia_quali_<versão>_x64-setup.exe`,
+o assistente em português, espanhol e inglês. Depois de copiar os arquivos, ele procura o R e
 pergunta se deve instalar o que falta: os pacotes, se encontrar um R 4.5 ou
 mais novo, ou o R 4.6.1 do CRAN (conferido por SHA-256, só para o usuário,
 sem senha de administrador) e os pacotes, se não encontrar. O programa
@@ -190,26 +222,28 @@ funciona sem o R; as análises que precisam dele avisam.
 Para instalar sem telas: `labiia_quali_<versão>_x64-setup.exe /S /R=packages`
 (ou `/R=install-r`, `/R=skip`).
 
+Os arquivos para Mac e Linux são gerados e testados no GitHub, por
+[mac.yml](.github/workflows/mac.yml) e [linux.yml](.github/workflows/linux.yml).
+
 ## Traduções
 
 A interface usa o sistema de tradução do Magnolia: cada texto tem uma chave
 (`t('labiia.lexical.run')`) e as traduções ficam em
-`src/renderer/locales/pt-BR.json` e `en.json`. Os termos do labiia_quali
+`src/renderer/locales/pt-BR.json`, `es.json` e `en.json`. Os termos do labiia_quali
 (Características e Atributos no lugar de Etiquetas e Categorias, e o nome
 do programa) ficam numa sobreposição própria, em `src/renderer/locales/labiia/`,
 para que as versões novas do Magnolia entrem sem conflito.
 
 ## Licença
 
-O Magnolia é distribuído sob a [EUPL-1.2](LICENSE). Por ser uma obra derivada,
-o labiia_quali deve ser distribuído sob a EUPL-1.2 ou uma das licenças
-compatíveis listadas no anexo da EUPL, com o código-fonte disponível e
-mantendo os avisos de autoria e licença do Magnolia. A escolha final da
-licença de lançamento ainda está em aberto. As análises léxicas vêm do
-labiia_lex (GPL-3.0 ou posterior) e incluem obras com licenças próprias
-(scripts e dicionários do IRaMuTeQ sob GPL, YAKE sob LGPL-3.0, ElhPolar sob
-LGPLLR, OpLexicon),
-listadas em [resources/lexical/README.md](resources/lexical/README.md). O
+O labiia_quali é distribuído sob a [EUPL-1.2](LICENSE), a licença do Magnolia,
+do qual deriva. Quem o redistribuir, modificado ou não, precisa usar a EUPL-1.2
+ou uma das licenças compatíveis listadas no anexo dela, oferecer o código-fonte
+e manter os avisos de autoria e licença. As análises léxicas vêm do labiia_lex
+(GPL-3.0 ou posterior) e incluem obras com licenças próprias (scripts e
+dicionários do IRaMuTeQ sob GPL, YAKE sob LGPL-3.0, ElhPolar sob LGPLLR,
+OpLexicon), listadas em
+[resources/lexical/README.md](resources/lexical/README.md). O
 léxico de emoções NRC, usado pelo pacote R syuzhet no teste Emoções, é livre
 para pesquisa e ensino; o uso comercial exige licença do National Research
 Council Canada. O R e os pacotes do CRAN não vão dentro do programa e têm

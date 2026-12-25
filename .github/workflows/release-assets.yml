@@ -19,8 +19,9 @@ name: Release assets
 
 on:
   push:
-    # The Windows-only 0.4.2 release uses the locally tested installer.
-    tags: ['v*', '!v0.4.2']
+    # 0.4.2 and 0.5.2 carry installers built and tested beforehand, 0.5.2 for
+    # Linux too, which this workflow does not attach.
+    tags: ['v*', '!v0.4.2', '!v0.5.2']
     branches: [release-assets]
   workflow_dispatch:
 

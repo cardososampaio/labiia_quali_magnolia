@@ -3,7 +3,7 @@
 As novidades do Magnolia, em que o labiia_quali se baseia, estão em
 [CHANGELOG.md](CHANGELOG.md).
 
-## 0.5.2 (em preparação)
+## 0.5.2
 
 ### Novidades
 - **Versão para Linux**, para computadores com processador Intel ou AMD de 64
