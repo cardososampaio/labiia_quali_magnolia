@@ -65,6 +65,13 @@ try {
     await sleep(1000)
     page = await fetch(`http://127.0.0.1:${PORT}/json`).then((x) => x.json()).then((l) => l.find((p) => p.type === 'page' && !p.url.startsWith('about:'))).catch(() => null)
   }
+  if (!page) {
+    const show = (command) => console.log(spawnSync('powershell', ['-NoProfile', '-Command', command], { encoding: 'utf8' }).stdout.slice(0, 12_000))
+    console.log('Porta:', await fetch(`http://127.0.0.1:${PORT}/json`).then((x) => x.text(), (e) => String(e.cause ?? e)))
+    show("Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'labiia|msedgewebview2' } | Format-List Name, ProcessId, ParentProcessId, CommandLine | Out-String -Width 900")
+    show("Get-Process labiia_quali -ErrorAction SilentlyContinue | Format-List Id, MainWindowTitle, MainWindowHandle, StartTime")
+    show("Get-ChildItem \"$env:LOCALAPPDATA\\Packages\\Labiia*\" -Recurse -Filter *.log -ErrorAction SilentlyContinue | Where-Object Length | ForEach-Object { $_.FullName; Get-Content $_.FullName -Tail 25 -ErrorAction SilentlyContinue }")
+  }
   assert(page, 'A janela não abriu')
   await sleep(5000)
   const ws = new WebSocket(page.webSocketDebuggerUrl)

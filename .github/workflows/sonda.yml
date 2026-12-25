@@ -1,0 +1,12 @@
+name: Sonda Mac
+on:
+  push:
+    branches: [ensaio-mac]
+permissions: { contents: read }
+jobs:
+  sonda:
+    strategy:
+      fail-fast: false
+      matrix: { r: [macos-14, macos-15, macos-26] }
+    runs-on: ${{ matrix.r }}
+    steps: [ { run: 'sw_vers; uname -m' } ]
