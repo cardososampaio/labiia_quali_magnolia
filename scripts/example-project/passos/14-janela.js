@@ -31,7 +31,7 @@ async function spec(t) {
     t.check('o exemplo veio com o programa e ainda não há cópia', s.packaged && !s.copy, JSON.stringify(s))
     const um = await abrir('Abrir projeto de exemplo')
     t.check('abre a cópia em Documentos', /Documen.*labiia_quali.*Viver e governar o risco\.qdpx$/.test(um), um)
-    t.check('com fontes e códigos', doc.getState().sources.length === 58 && codigos().length > 60, `${doc.getState().sources.length} fontes, ${codigos().length} códigos`)
+    t.check('com fontes e códigos', doc.getState().sources.length === 60 && codigos().length > 60, `${doc.getState().sources.length} fontes, ${codigos().length} códigos`)
     t.check('sem aviso de em uso nem de só leitura', !document.querySelector('.modal-overlay') && !proj.getState().readOnly, document.querySelector('.modal-overlay')?.innerText.slice(0, 200) ?? '')
     t.check('começa pela leitura de abertura', /pergunta/i.test(document.querySelector('.note-editor, .ProseMirror, [contenteditable]')?.innerText ?? document.body.innerText) && doc.getState().sources.find((x) => x.guid === doc.getState().viewedDocumentGuid)?.formatData?.title === '1 Comece por aqui')
     const c = codigos().find((x) => x.name === 'Morar onde dá para pagar')

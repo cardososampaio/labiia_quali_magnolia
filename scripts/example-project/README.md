@@ -15,7 +15,8 @@ cada resultado seja o que uma pessoa obteria na tela.
 
 1. `novo 1-base 1b-imagens 2-cruzar`
 2. `6-concordancia 6b-dicionarios 5-ia 5b-licencas 3-analises 7-transcricoes`
-3. `6c-ia-codificadora 6d-recursos 4-lexicas`
+3. `6c-ia-codificadora 6d-recursos 6f-texto-em-imagem 4-lexicas` (o `6f` baixa os
+   2 MB do leitor de português na primeira vez)
 4. `5c-ia-completa`, numa cópia: dura horas e usa a conta do Claude Code. Repetir
    o passo retoma de onde parou. Depois, `6e-ia-completa` no projeto.
 5. `7b-propostas 7c-temas 8-textos 9-abrir`
