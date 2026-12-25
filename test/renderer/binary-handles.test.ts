@@ -1,3 +1,5 @@
+import { useDocumentStore } from '../../src/renderer/stores/document-store'
+import type { TextSource } from '../../src/renderer/models/types'
 import { describe, it, expect } from 'vitest'
 import { promotedArchiveHandle, isOverlayHandle, mediaPathField } from '../../src/renderer/utils/binary-handles'
 
@@ -49,5 +51,18 @@ describe('isOverlayHandle / mediaPathField', () => {
     expect(mediaPathField('image')).toBe('imageFilePath')
     expect(mediaPathField('pdf')).toBe('pdfFilePath')
     expect(mediaPathField('text')).toBeNull()
+  })
+})
+
+describe('after a save', () => {
+  it('a document imported while the save was writing keeps its own bytes until the next one', () => {
+    const image = (guid: string) => ({ guid, name: guid, sourceType: 'image', selections: [], formatData: { imageExt: 'jpg', imageFilePath: `magnolia-bin://overlay/${guid}.jpg` } }) as unknown as TextSource
+    const before = [image('A')]
+    useDocumentStore.setState({ sources: [...before, image('B')] })
+    useDocumentStore.getState().promoteImportedBinariesToArchive(before)
+    const handles = () => useDocumentStore.getState().sources.map((s) => s.formatData!.imageFilePath)
+    expect(handles()).toEqual(['magnolia-bin://archive/A.jpg', 'magnolia-bin://overlay/B.jpg'])
+    useDocumentStore.getState().promoteImportedBinariesToArchive(useDocumentStore.getState().sources)
+    expect(handles()).toEqual(['magnolia-bin://archive/A.jpg', 'magnolia-bin://archive/B.jpg'])
   })
 })

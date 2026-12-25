@@ -32,7 +32,7 @@ const VERSAO = JSON.parse(fs.readFileSync(path.join(RAIZ, 'package.json'), 'utf8
  *  every page says so; change it when a version is released. */
 const LANCADA = '0.5.2'
 
-const PAGINAS = ['index', 'instalacao', 'interface', 'projetos', 'fontes', 'codificacao', 'casos', 'fichas', 'livro-de-codigos', 'analises', 'analises-lexicas', 'analises-ia', 'equipe', 'protecao', 'problemas', 'glossario', 'sobre']
+const PAGINAS = ['index', 'instalacao', 'interface', 'exemplo', 'projetos', 'fontes', 'codificacao', 'casos', 'fichas', 'livro-de-codigos', 'analises', 'analises-lexicas', 'analises-ia', 'equipe', 'protecao', 'problemas', 'glossario', 'sobre']
 
 const TEXTOS = {
   pt: {

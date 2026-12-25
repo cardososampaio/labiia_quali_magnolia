@@ -86,6 +86,7 @@ npm run build               # instalador em <pasta de compilação>/release/bund
 | Editar texto importado | `src/renderer/labiia/text-edit/` |
 | Reconhecer texto (OCR) | `src/renderer/labiia/ocr/`, `src-tauri/src/labiia/ocr.rs` |
 | Termos parecidos (dicionários de sinônimos) | `src/renderer/labiia/similar-terms/`, `src/helper/similar-terms.ts`, `resources/lexical/synonyms/`, `scripts/build-synonyms.mjs` |
+| Projeto de exemplo: tela, cópia para Documentos e baixa da versão com mídia; montagem do projeto pelo próprio programa | `src/renderer/labiia/example-project/`, `src-tauri/src/labiia/example_project.rs`, `resources/example/manifest.json`, `scripts/fetch-example.mjs`, `scripts/example-project/` |
 | Diagnóstico do programa (registro de erros, causa de fechamento, verificações, relatório) | `src-tauri/src/labiia/diagnostics.rs`, `src/helper/diagnostics.ts`, `src/renderer/labiia/Diagnostics.tsx`, `diagnostics-report.ts` |
 | Versão para Mac: configuração, ícones, Node do ajudante | `src-tauri/tauri.macos.conf.json`, `src-tauri/icons/*.icns`, `scripts/helper-node.json` |
 | Versão para Linux: configuração, tipos de arquivo, bibliotecas do sistema para o que o programa abre | `src-tauri/tauri.linux.conf.json`, `src-tauri/linux/`, `src-tauri/src/labiia/system_env.rs` |

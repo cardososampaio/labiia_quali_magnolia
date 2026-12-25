@@ -58,6 +58,7 @@ import { MissingBinariesBanner } from './components/MissingBinariesBanner'
 import { LabiiaDiagnostics } from './labiia/Diagnostics' // labiia_quali
 import { RestorePointsHost } from './labiia/snapshots/RestorePointsDialog' // labiia_quali
 import { TransparencyReportHost } from './labiia/transparency/TransparencyReport' // labiia_quali
+import { ExampleProjectHost } from './labiia/example-project/ExampleProjectDialog' // labiia_quali
 import { MaskingHost } from './labiia/redaction/MaskingDialog' // labiia_quali
 import { SaveFailedAlert } from './components/SaveFailedAlert'
 import { AlertPill } from './components/AlertDialog'
@@ -996,7 +997,7 @@ function App() {
       // Freshly-imported binaries are now embedded in the .qdpx: graduate their
       // transient overlay handles to durable archive handles so playback no
       // longer depends on the in-memory import overlay surviving.
-      useDocumentStore.getState().promoteImportedBinariesToArchive()
+      useDocumentStore.getState().promoteImportedBinariesToArchive(project.sources)
       window.api.trackRecentProject(useProjectStore.getState().name, result)
       if (!hadFilePath) {
         const myName = usePreferencesStore.getState().userName.trim()
@@ -1078,8 +1079,10 @@ function App() {
     // In turn with the other saves (see save-queue.ts).
     const projectStore = useProjectStore.getState()
     const generation = editGeneration()
+    let written: ReturnType<typeof collectProject>['sources'] = [] // labiia_quali: what this save holds
+    const collected = () => { const project = collectProject(); written = project.sources; return project }
     const result = await queueSave(() => window.api.saveProjectAs({
-      project: collectProject(),
+      project: collected(),
       sourceContents: useDocumentStore.getState().sourceContents,
       currentFilePath: useProjectStore.getState().filePath ?? undefined,
       allowEmpty: emptySaveAllowed()
@@ -1098,7 +1101,7 @@ function App() {
       if (!projectStore.markSavedAt(generation)) armAutoSaveRef.current()
       savedByThePerson() // labiia_quali
       announceSaved() // labiia_quali
-      useDocumentStore.getState().promoteImportedBinariesToArchive()
+      useDocumentStore.getState().promoteImportedBinariesToArchive(written)
       window.api.trackRecentProject(useProjectStore.getState().name, result)
       // Save As always targets a fresh destination path, so — same
       // reasoning as handleSaveProject's first-save claim — there's no
@@ -1196,8 +1199,10 @@ function App() {
     if (!filePath) return
     // In turn with the other saves (see save-queue.ts).
     const generation = editGeneration()
+    let written: ReturnType<typeof collectProject>['sources'] = [] // labiia_quali: what this save holds
+    const collected = () => { const project = collectProject(); written = project.sources; return project }
     const result = await queueSave(() => window.api.createProjectCopy({
-      project: collectProject(),
+      project: collected(),
       sourceContents: useDocumentStore.getState().sourceContents,
       currentFilePath: filePath,
       userName: usePreferencesStore.getState().userName.trim(),
@@ -1221,7 +1226,7 @@ function App() {
       if (!projectStore.markSavedAt(generation)) armAutoSaveRef.current()
       savedByThePerson() // labiia_quali
       announceSaved() // labiia_quali
-      documentStore.promoteImportedBinariesToArchive()
+      documentStore.promoteImportedBinariesToArchive(written)
       window.api.trackRecentProject(projectStore.name, result)
     }
     // Clear both conflict-dialog states unconditionally — reused by both
@@ -2700,6 +2705,7 @@ function App() {
       <RecordsHost />{/* labiia_quali: the form of a record, the record types and the table */}
       <TransparencyReportHost />{/* labiia_quali: the transparency report */}
       <OcrHost />{/* labiia_quali: text recognition */}
+      <ExampleProjectHost />{/* labiia_quali */}
       <MaskingHost />{/* labiia_quali: what is hidden in what leaves the program */}
       {codebookImportDialog}
     </div>

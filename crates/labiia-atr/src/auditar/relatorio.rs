@@ -144,6 +144,27 @@ pub(super) fn conferir_relatorio(reg: &mut Registro, root: &Path, relatorios: &[
     Ok(json!({ "citacoes_no_relatorio": total, "excertos_publicados": publicados.into_iter().collect::<Vec<_>>() }))
 }
 
+/// Everything the analysis read, on one line: transcripts bring brackets of
+/// their own, such as a time mark or a note of what was taken out.
+fn texto_do_corpus(root: &Path) -> String {
+    let mut out = String::new();
+    for pasta in ["corpus", "corpus-anonimizado"] {
+        let Some(dir) = crate::paths::existing(root, pasta) else { continue };
+        for entrada in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+            let nome = format!("{pasta}/{}", entrada.file_name().to_string_lossy());
+            if let Some(raw) = crate::paths::existing(root, &nome).filter(|p| p.is_file()).and_then(|p| std::fs::read(p).ok()) {
+                out.push_str(&String::from_utf8_lossy(&raw));
+                out.push('\n');
+            }
+        }
+    }
+    numa_linha(&out)
+}
+
+fn numa_linha(texto: &str) -> String {
+    texto.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
 pub(super) fn conferir_marcadores(
     reg: &mut Registro,
     root: &Path,
@@ -162,6 +183,7 @@ pub(super) fn conferir_marcadores(
             }
         }
     }
+    let corpus = LazyLock::<String, _>::new(|| texto_do_corpus(root));
     for (name, path) in arquivos_md(root, pasta) {
         let texto = read_md(&path)?;
         for (i, linha) in py_splitlines(&texto).into_iter().enumerate() {
@@ -169,7 +191,11 @@ pub(super) fn conferir_marcadores(
             let ref_ = format!("{name}:{}", i + 1);
             for m in find_all(&RE_COLCHETE, limpa)? {
                 let conteudo = m.get(1).map(|c| c.as_str()).unwrap_or("");
-                if n_palavras(conteudo)? >= 4 && !is_match(&RE_ELIPSE_FULL, py_strip(conteudo))? {
+                if n_palavras(conteudo)? >= 4
+                    && !is_match(&RE_ELIPSE_FULL, py_strip(conteudo))?
+                    // A bracket quoted from a source is the source's, not a gap left in the template.
+                    && !corpus.contains(&format!("[{}]", numa_linha(conteudo)))
+                {
                     reg.erro(
                         "E10",
                         format!("marcador de template não preenchido: [{}]", take_chars(conteudo, 60)),

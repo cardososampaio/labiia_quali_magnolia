@@ -51,6 +51,7 @@ struct Extras<'a> {
     saida: Option<&'a str>,
     verificacao: Option<Vec<Value>>,
     leitura: Option<(Vec<Value>, Vec<Value>)>,
+    fonte: Option<&'a str>,
 }
 
 /// Runs `integridade` in a temporary folder and returns the result file with
@@ -82,6 +83,10 @@ fn auditar_com(registros: &[Value], extras: Extras) -> Value {
         std::fs::write(pasta.join("leitura.jsonl"), jsonl(&lidos)).unwrap();
         args.manifesto = Some("manifesto.jsonl".into());
         args.leitura = Some("leitura.jsonl".into());
+    }
+    if let Some(conteudo) = extras.fonte {
+        std::fs::create_dir(pasta.join("corpus")).unwrap();
+        std::fs::write(pasta.join("corpus/D001.txt"), conteudo).unwrap();
     }
     let outcome = integridade(&args, pasta).unwrap();
     let mut resultado: Value = serde_json::from_str(&std::fs::read_to_string(pasta.join("r.json")).unwrap()).unwrap();
@@ -284,6 +289,16 @@ fn test_marcadores_de_template_e_contagens_divergentes() {
     let resultado = auditar_com(&base(), Extras { saida: Some(saida), ..Default::default() });
     assert_eq!(com_codigo(&resultado, "erros", "E10").len(), 4);
     assert_eq!(com_codigo(&resultado, "alertas", "A07").len(), 2);
+}
+
+#[test]
+fn brackets_that_come_from_the_sources_are_not_unfilled_template() {
+    let fonte = "Eu saí [4:39 até 4:40] de casa. [Trecho retirado para proteger\nterceiros] Voltei.\n";
+    let saida = "# F2\n\n“Eu saí [4:39 até 4:40] de casa” e [Trecho retirado para proteger terceiros].\n\n\
+                 [Explicar como os temas constroem a resposta analítica.]\n";
+    let resultado = auditar_com(&base(), Extras { saida: Some(saida), fonte: Some(fonte), ..Default::default() });
+    // Só o marcador que a análise deixou sem preencher.
+    assert_eq!(com_codigo(&resultado, "erros", "E10").len(), 1);
 }
 
 #[test]

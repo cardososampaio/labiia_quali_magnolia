@@ -817,8 +817,9 @@ export function MergeReviewWindow({ onClose }: MergeReviewWindowProps): JSX.Elem
           console.error('[merge save] re-checkout failed:', err)
         }
       }
+      const project = collectCurrentProject()
       const result = await window.api.saveProject({
-        project: collectCurrentProject(),
+        project,
         sourceContents: ds.sourceContents,
         filePath: ps.filePath ?? undefined,
         userName: myName || undefined,
@@ -843,7 +844,7 @@ export function MergeReviewWindow({ onClose }: MergeReviewWindowProps): JSX.Elem
         ps.setFilePath(result)
         ps.markClean()
         savedByThePerson() // labiia_quali
-        ds.promoteImportedBinariesToArchive()
+        ds.promoteImportedBinariesToArchive(project.sources)
         window.api.trackRecentProject(ps.name, result)
         handleClose()
         return

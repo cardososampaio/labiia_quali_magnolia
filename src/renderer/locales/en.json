@@ -6026,6 +6026,34 @@
         "done_one": "{{count}} coding made. Ctrl+Z undoes it.",
         "done_other": "{{count}} codings made. Ctrl+Z undoes them all."
       }
+    },
+    "example": {
+      "title": "Example project",
+      "startHint": "See a whole research project, coded and analysed",
+      "what": "“Living with and governing risk” asks how people in poor urban areas live through and remember floods, and how public authorities respond. It has hearings, memories of residents, interviews, reports, a spreadsheet, photos and maps, all real and public, coded and analysed from beginning to end.",
+      "byAi": "An AI did all the coding, and no person reviewed it. The project says so and shows how each step was done.",
+      "inPortuguese": "The project is in Portuguese, with some sources in Spanish and English.",
+      "copyWillBe": "You will work on a copy, saved in {{folder}}. The original stays as it is.",
+      "copyThere": "You already have a copy in {{folder}}. You can go on with it or start another.",
+      "open": "Open example project",
+      "continue": "Go on with my copy",
+      "newCopy": "Start another copy",
+      "mediaTitle": "Edition with videos and audio",
+      "mediaWhat": "The same project with the recordings beside their transcripts. It is a separate project and does not change your copy.",
+      "download": "Download ({{size}} MB)",
+      "downloading": "Downloading the edition with videos and audio",
+      "progress": "{{received}} of {{total}} MB",
+      "openMedia": "Open the edition with videos and audio",
+      "error": {
+        "network": "The project could not be downloaded. Check the internet connection and try again; what had arrived is kept.",
+        "blocked": "Saving to the Documents folder was blocked. An antivirus or the folder protection may be stopping labiia_quali: allow the program and try again.",
+        "space": "There is not enough room on the disk for the project.",
+        "disk": "The project could not be saved on this computer.",
+        "hash": "The downloaded file is not the expected one and was discarded. Try again.",
+        "missing": "This installation did not come with the example project. Install the program again to get it.",
+        "unpublished": "This edition has not been published yet.",
+        "other": "Something went wrong: {{detail}}"
+      }
     }
   }
 }

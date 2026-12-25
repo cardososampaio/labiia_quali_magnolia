@@ -15,6 +15,8 @@ import { openDiagnostics } from '../../labiia/Diagnostics'
 import { openRestorePoints } from '../../labiia/snapshots/RestorePointsDialog' // labiia_quali
 import { faHistory } from '../Icon' // labiia_quali
 import { faEyeOff } from '../Icon' // labiia_quali
+import { openExampleProject } from '../../labiia/example-project/ExampleProjectDialog' // labiia_quali
+import { faLightbulb } from '../Icon' // labiia_quali
 import { openMasking } from '../../labiia/redaction/MaskingDialog' // labiia_quali
 
 interface Props {
@@ -90,6 +92,7 @@ export function StartMenu(props: Props): JSX.Element {
   const actions: StartAction[] = [
     { id: 'new', label: t('labiia.start.newProject'), hint: t('labiia.start.startAnEmptyProject'), icon: faFilePlus, family: 'neutral', run: props.onNewProject },
     { id: 'open', label: t('labiia.start.openProject'), hint: t('labiia.start.openAQdpxFile'), icon: faFolderOpen, family: 'neutral', run: props.onOpenProject },
+    { id: 'example', label: t('labiia.example.title'), hint: t('labiia.example.startHint'), icon: faLightbulb, family: 'neutral', run: openExampleProject }, // labiia_quali
     { id: 'save-as', label: t('labiia.start.saveAs'), hint: t('labiia.start.saveACopyUnderAnother'), icon: faSaveAll, family: 'neutral', run: props.onSaveProjectAs },
     { id: 'restore-points', label: t('labiia.snapshots.title'), hint: t('labiia.snapshots.startHint'), icon: faHistory, family: 'neutral', run: openRestorePoints }, // labiia_quali
     { id: 'import', label: t('labiia.start.importSources'), hint: props.importLockedReason ?? t('labiia.start.textsPdfsImagesAudioVideo'), icon: faSquareArrowRightEnter, family: 'sources', run: props.onImportSources },

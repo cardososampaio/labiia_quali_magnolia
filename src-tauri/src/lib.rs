@@ -248,6 +248,7 @@ pub fn run() {
             labiia::lexical::lexical_forms,
             labiia::lexical::lexical_similar_terms,
             labiia::clustering::cluster_coding_profiles,
+            labiia::example_project::labiia_example_status, labiia::example_project::labiia_example_prepare, labiia::example_project::labiia_example_download, labiia::example_project::labiia_example_cancel_download, // labiia_quali: the example project
             labiia::ocr::labiia_ocr_status, labiia::ocr::labiia_ocr_download, labiia::ocr::labiia_ocr_cancel_download, labiia::ocr::labiia_ocr_recognize, labiia::ocr::labiia_ocr_cancel, labiia::ocr::labiia_ocr_release, // labiia_quali: text recognition
             labiia::tables::labiia_export_table,
             labiia::corpus_export::labiia_export_corpus, // labiia_quali

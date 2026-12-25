@@ -12,6 +12,7 @@ pub mod codebook;
 pub mod corpus_export;
 pub mod corpus_prep;
 pub mod diagnostics;
+pub mod example_project;
 pub mod helper;
 pub mod last_saved;
 pub mod lexical;

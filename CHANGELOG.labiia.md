@@ -3,6 +3,29 @@
 As novidades do Magnolia, em que o labiia_quali se baseia, estão em
 [CHANGELOG.md](CHANGELOG.md).
 
+## 0.5.3
+
+### Novidades
+- **Projeto de exemplo**, na tela inicial e no menu Iniciar: uma pesquisa
+  sobre enchentes com material real e público, em português, espanhol e
+  inglês, já codificada, cruzada e analisada. O programa abre uma cópia, na
+  pasta Documentos, e o original não muda. A codificação foi feita por
+  inteligência artificial, sem revisão humana, e o projeto avisa.
+  Um mapa de recursos, em três níveis, diz onde ver cada função e propõe
+  exercícios. Dois arquivos com outras leituras dos mesmos textos vêm junto,
+  para praticar concordância e mesclagem.
+- **Versão do exemplo com vídeos e áudios**, baixada só por quem quiser, com
+  o tamanho à vista. O programa confere o arquivo antes de abrir e aproveita o
+  que já chegou se a conexão cair.
+
+### Correções
+- Um documento importado enquanto o programa salvava podia impedir os
+  salvamentos seguintes. O defeito vem do Magnolia.
+- A análise temática com IA marcava como erro as anotações entre colchetes que já
+  vinham na transcrição, como marcas de tempo, e rebaixava o relatório por isso.
+- O manual dizia que vídeos `.avi` são aceitos. Eles precisam ser convertidos
+  para `.mp4`.
+
 ## 0.5.2
 
 ### Novidades

@@ -6351,6 +6351,34 @@
         "done_many": "{{count}} codificaciones hechas. Ctrl+Z deshace todo.",
         "done_other": "{{count}} codificaciones hechas. Ctrl+Z deshace todo."
       }
+    },
+    "example": {
+      "title": "Proyecto de ejemplo",
+      "startHint": "Ver una investigación completa, codificada y analizada",
+      "what": "“Viver e governar o risco” (Vivir y gobernar el riesgo) pregunta cómo los habitantes de las periferias viven y recuerdan las inundaciones, y cómo responde el poder público. Tiene audiencias, memorias de habitantes, entrevistas, informes, una planilla, fotos y mapas, todos reales y públicos, codificados y analizados de principio a fin.",
+      "byAi": "Una IA hizo toda la codificación, sin revisión humana. El proyecto lo avisa y muestra cómo se hizo cada etapa.",
+      "inPortuguese": "El proyecto está en portugués, con algunas fuentes en español y en inglés.",
+      "copyWillBe": "Vas a trabajar en una copia, guardada en {{folder}}. El original no cambia.",
+      "copyThere": "Ya tienes una copia en {{folder}}. Puedes seguir en ella o empezar otra.",
+      "open": "Abrir proyecto de ejemplo",
+      "continue": "Seguir en mi copia",
+      "newCopy": "Empezar otra copia",
+      "mediaTitle": "Versión con videos y audios",
+      "mediaWhat": "El mismo proyecto, con las grabaciones junto a las transcripciones. Es un proyecto aparte y no cambia tu copia.",
+      "download": "Descargar ({{size}} MB)",
+      "downloading": "Descargando la versión con videos y audios",
+      "progress": "{{received}} de {{total}} MB",
+      "openMedia": "Abrir la versión con videos y audios",
+      "error": {
+        "network": "No se pudo descargar el proyecto. Revisa la conexión a internet y vuelve a intentarlo; lo que ya llegó se conserva.",
+        "blocked": "Se bloqueó el guardado en la carpeta Documentos. El antivirus o la protección de carpetas puede estar frenando a labiia_quali: autoriza el programa y vuelve a intentarlo.",
+        "space": "No hay espacio en el disco para el proyecto.",
+        "disk": "No se pudo guardar el proyecto en esta computadora.",
+        "hash": "El archivo descargado no es el esperado y se descartó. Vuelve a intentarlo.",
+        "missing": "Esta instalación vino sin el proyecto de ejemplo. Instala el programa de nuevo para tenerlo.",
+        "unpublished": "Esta versión todavía no se publicó.",
+        "other": "Algo salió mal: {{detail}}"
+      }
     }
   }
 }

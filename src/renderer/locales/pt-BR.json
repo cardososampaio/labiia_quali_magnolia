@@ -6352,6 +6352,34 @@
         "done_many": "{{count}} codificações feitas. Ctrl+Z desfaz tudo.",
         "done_other": "{{count}} codificações feitas. Ctrl+Z desfaz tudo."
       }
+    },
+    "example": {
+      "title": "Projeto de exemplo",
+      "startHint": "Ver uma pesquisa inteira, codificada e analisada",
+      "what": "“Viver e governar o risco” pergunta como moradores de periferias vivem e lembram as enchentes, e como o poder público responde. Tem audiências, memórias de moradores, entrevistas, relatórios, planilha, fotos e mapas, todos verdadeiros e públicos, codificados e analisados do começo ao fim.",
+      "byAi": "Toda a codificação foi feita por IA, sem revisão humana. O projeto avisa isso e mostra como cada etapa foi feita.",
+      "inPortuguese": "O projeto está em português, com algumas fontes em espanhol e em inglês.",
+      "copyWillBe": "Você vai trabalhar numa cópia, salva em {{folder}}. O original não muda.",
+      "copyThere": "Você já tem uma cópia em {{folder}}. Pode continuar nela ou começar outra.",
+      "open": "Abrir projeto de exemplo",
+      "continue": "Continuar na minha cópia",
+      "newCopy": "Começar outra cópia",
+      "mediaTitle": "Versão com vídeos e áudios",
+      "mediaWhat": "O mesmo projeto, com as gravações ao lado das transcrições. É um projeto separado e não muda a sua cópia.",
+      "download": "Baixar ({{size}} MB)",
+      "downloading": "Baixando a versão com vídeos e áudios",
+      "progress": "{{received}} de {{total}} MB",
+      "openMedia": "Abrir a versão com vídeos e áudios",
+      "error": {
+        "network": "Não foi possível baixar o projeto. Confira a conexão com a internet e tente de novo; o que já chegou fica guardado.",
+        "blocked": "A gravação na pasta Documentos foi bloqueada. O antivírus ou a proteção de pastas pode estar barrando o labiia_quali: libere o programa e tente de novo.",
+        "space": "Não há espaço no disco para o projeto.",
+        "disk": "Não foi possível gravar o projeto neste computador.",
+        "hash": "O arquivo baixado não é o esperado e foi descartado. Tente de novo.",
+        "missing": "Esta instalação veio sem o projeto de exemplo. Instale o programa de novo para tê-lo.",
+        "unpublished": "Esta versão ainda não foi publicada.",
+        "other": "Algo deu errado: {{detail}}"
+      }
     }
   }
 }

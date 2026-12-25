@@ -6,7 +6,7 @@
   "build": {
     "beforeDevCommand": "npm run prepare:helper && npm run dev:web",
     "devUrl": "http://localhost:5173",
-    "beforeBuildCommand": "node scripts/write-r-packages.mjs && npm run prepare:helper && npm run build:web",
+    "beforeBuildCommand": "node scripts/write-r-packages.mjs && node scripts/fetch-example.mjs && npm run prepare:helper && npm run build:web",
     "beforeBundleCommand": "node scripts/stage-appimage-gstreamer.mjs",
     "frontendDist": "../out/renderer"
   },
@@ -54,6 +54,7 @@
       "../helper/dist/": "helper/",
       "../resources/lexical/": "lexical/",
       "../resources/ai/": "ai/",
+      "../resources/example/": "example/",
       "../build/installer/": "installer/"
     },
     "fileAssociations": [

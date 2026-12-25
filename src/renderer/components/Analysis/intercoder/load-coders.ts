@@ -13,6 +13,7 @@ import { OPEN_PROJECT_ID, type CoderProject, type DocExtents, type MatchedDoc } 
 import { loadPdfjs, pdfParams } from '../../../utils/pdfjs'
 import { analyticCodes, analyticSources, systemCodes } from '../../../labiia/system-codes' // labiia_quali
 import { normalizeState } from '../../../labiia/state/model' // labiia_quali
+import { coderFilePath } from '../../../labiia/agreement/beside' // labiia_quali
 import type { CoderAttributes } from '../../../labiia/agreement/attribute-model' // labiia_quali
 import type { Project } from '../../../models/types'
 
@@ -56,7 +57,8 @@ export function isOpenProjectPath(path: string): boolean {
 /** A coder's project read from a .qdpx file, labelled with whoever last
  *  edited it, else the file name. */
 export async function fileCoder(filePath: string): Promise<CoderProject> {
-  const data = await window.api.readQdpxForCompare(filePath)
+  const readFrom = coderFilePath(filePath, useProjectStore.getState().filePath) // labiia_quali: a bare name is beside the project
+  const data = await window.api.readQdpxForCompare(readFrom)
   const fileName = baseName(filePath)
   // Dropped files are staged in a temp folder, so a dropped file's name
   // is the last component either way.
@@ -64,7 +66,7 @@ export async function fileCoder(filePath: string): Promise<CoderProject> {
     id: filePath,
     label: data.editorInfo?.lastEditedBy?.trim() || fileName.replace(/\.qdpx$/i, ''),
     fileName,
-    filePath,
+    filePath: readFrom, // labiia_quali
     codes: analyticCodes(data.codes), // labiia_quali
     sources: analyticSources(data.sources, data.codes),
     sourceContents: data.sourceContents,

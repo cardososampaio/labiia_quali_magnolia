@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 // to change the welcome image.
 import { WelcomeArt } from './WelcomeArt'
 import { recentProjectLabel } from '../../labiia/recent-projects' // labiia_quali
+import { ExampleProjectHost, openExampleProject } from '../../labiia/example-project/ExampleProjectDialog' // labiia_quali
 import { keyActivate } from '../../utils/key-activate'
 
 export function WelcomeScreen() {
@@ -169,6 +170,11 @@ export function WelcomeScreen() {
             {t('welcome.new')}
           </button>
         </div>
+        {/* labiia_quali: a whole project to look at, for who starts with an empty screen. */}
+        <button className="secondary" onClick={openExampleProject} style={{ marginTop: 8, padding: '7px 12px', fontSize: 12, fontWeight: 600 }}>
+          {t('labiia.example.open')}
+        </button>
+        <ExampleProjectHost />
 
         {/* labiia_quali: credit to the original Magnolia, linking to its GitHub
             repository. Centred in the gap between the buttons and the bottom of

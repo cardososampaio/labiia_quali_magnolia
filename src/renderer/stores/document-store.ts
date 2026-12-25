@@ -209,8 +209,11 @@ interface DocumentState {
   /** After a save embeds freshly-imported binaries into the .qdpx, swap each
    *  source's transient `overlay://` media handle for the durable
    *  `archive://<guid>.<ext>` handle. Idempotent; does not mark the project
-   *  dirty (it's a handle-representation change, the saved file is unchanged). */
-  promoteImportedBinariesToArchive: () => void
+   *  dirty (it's a handle-representation change, the saved file is unchanged).
+   *  labiia_quali: `written` are the sources as that save wrote them. One
+   *  imported while it was writing isn't in the file yet: promoted too, its
+   *  contents could no longer be found, and every later save was refused. */
+  promoteImportedBinariesToArchive: (written: readonly TextSource[]) => void
   /** Open a source in the viewer and pulse a coded range. Consumed by
    *  saved-pane clicks / query-result jumps to spotlight a selection. */
   viewDocumentAt: (
@@ -1015,14 +1018,16 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
     useProjectStore.getState().markDirty()
   },
 
-  promoteImportedBinariesToArchive: () => {
+  promoteImportedBinariesToArchive: (written) => {
+    const inFile = new Map(written.map((s) => [s.guid, s.formatData]))
     set((state) => {
       let changed = false
       const sources = state.sources.map((s) => {
         const archiveHandle = promotedArchiveHandle(s)
         if (!archiveHandle) return s
-        changed = true
         const field = mediaPathField(s.sourceType)!
+        if (inFile.get(s.guid)?.[field] !== s.formatData![field]) return s
+        changed = true
         return { ...s, formatData: { ...s.formatData, [field]: archiveHandle } }
       })
       return changed ? { sources } : {}

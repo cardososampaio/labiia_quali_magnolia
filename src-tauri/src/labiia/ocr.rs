@@ -9,7 +9,7 @@
 
 use super::helper::request;
 use serde_json::{Value, json};
-use std::io::Write;
+use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
@@ -38,17 +38,27 @@ fn data_dir() -> PathBuf {
     crate::storage::user_data_dir().join("ocr").join("tessdata")
 }
 
-fn hex_sha256(bytes: &[u8]) -> String {
-    ring::digest::digest(&ring::digest::SHA256, bytes).as_ref().iter().map(|b| format!("{b:02x}")).collect()
+/// A piece at a time: the example project with videos is too large to hold in memory.
+fn file_sha256(path: &Path) -> std::io::Result<String> {
+    let mut file = std::fs::File::open(path)?;
+    let mut context = ring::digest::Context::new(&ring::digest::SHA256);
+    let mut piece = vec![0u8; 1 << 20];
+    loop {
+        match file.read(&mut piece)? {
+            0 => break,
+            n => context.update(&piece[..n]),
+        }
+    }
+    Ok(context.finish().as_ref().iter().map(|b| format!("{b:02x}")).collect())
 }
 
 fn is_whole(path: &Path, size: u64, sha256: &str) -> bool {
-    std::fs::metadata(path).is_ok_and(|m| m.len() == size) && std::fs::read(path).is_ok_and(|b| hex_sha256(&b) == sha256)
+    std::fs::metadata(path).is_ok_and(|m| m.len() == size) && file_sha256(path).is_ok_and(|h| h == sha256)
 }
 
 /// What went wrong writing to the disk, as the interface explains it: an
 /// antivirus or folder protection in the way, a full disk, or anything else.
-fn disk_error(e: std::io::Error) -> String {
+pub(super) fn disk_error(e: std::io::Error) -> String {
     let code = if cfg!(windows) { e.raw_os_error() } else { None };
     let kind = if matches!(e.kind(), std::io::ErrorKind::PermissionDenied) || matches!(code, Some(5 | 32 | 225)) {
         "ocr-blocked"
@@ -66,7 +76,7 @@ fn network_error(e: impl std::fmt::Display) -> String {
 
 /// Brings `url` to `dir/name`, keeping it only if it has `size` bytes and the
 /// SHA-256 given. A download that stops keeps what arrived for the next try.
-async fn download(
+pub(super) async fn download(
     client: &reqwest::Client,
     url: &str,
     dir: &Path,
@@ -141,7 +151,7 @@ async fn download(
     }
     if !is_whole(&part, size, sha256) {
         // Nothing to continue from: it is not the file that was asked for.
-        let unreadable = std::fs::read(&part).err();
+        let unreadable = file_sha256(&part).err();
         if let Some(e) = unreadable {
             return Err(disk_error(e));
         }
@@ -151,7 +161,7 @@ async fn download(
     std::fs::rename(&part, &target).map_err(disk_error)
 }
 
-fn client() -> Result<reqwest::Client, String> {
+pub(super) fn client() -> Result<reqwest::Client, String> {
     if rustls::crypto::CryptoProvider::get_default().is_none() {
         let _ = rustls::crypto::ring::default_provider().install_default();
     }
@@ -228,6 +238,11 @@ pub async fn labiia_ocr_release(app: AppHandle) -> Result<Value, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn hex_sha256(bytes: &[u8]) -> String {
+        ring::digest::digest(&ring::digest::SHA256, bytes).as_ref().iter().map(|b| format!("{b:02x}")).collect()
+    }
+
     use std::io::{BufRead, BufReader};
     use std::net::TcpListener;
     use std::sync::{Arc, Mutex};

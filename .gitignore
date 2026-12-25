@@ -44,3 +44,9 @@ instalador/
 
 # Reports of scripts/mac-check (photos, logs, results of a run)
 mac-check-report/
+
+# The example project, published apart (scripts/fetch-example.mjs) and the
+# working folder it is made in (scripts/example-project)
+resources/example/*.qdpx
+resources/example/*.part
+exemplo-trabalho/
