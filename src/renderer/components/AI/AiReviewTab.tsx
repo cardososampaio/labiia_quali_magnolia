@@ -18,6 +18,7 @@ import { useDocumentStore } from '../../stores/document-store'
 import { approve, deny, withDependents, withRequirements } from '../../utils/ai/apply'
 import { documentText } from '../../utils/ai/tools'
 import { buildCellText } from '../../utils/survey/cell-text'
+import { ReportAiContent } from '../../labiia/ReportAiContent' // labiia_quali
 import { AiConnectionPanel } from '../../labiia/AiConnectionPanel' // labiia_quali: connecting the apps and allowing the project
 import { AI_REVIEW_TAB_ID } from '../../utils/tab-ids'
 import type { Code, SurveyFormatData } from '../../models/types'
@@ -95,6 +96,7 @@ export function AiReviewTab({ onClose }: { onClose: () => void }) {
           <Icon icon={faSparkles} className="analysis-header-icon" style={{ fontSize: 16 }} />
           {t('ai.review.title')}
         </h2>
+        <ReportAiContent />{/* labiia_quali */}
         <button className="secondary" onClick={onClose}>{t('common.close')}</button>
       </div>
 

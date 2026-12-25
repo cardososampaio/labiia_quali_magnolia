@@ -309,7 +309,8 @@
         "otherProject": "Este punto de restauración es de otro proyecto que tenía el mismo nombre de archivo. No se restauró nada.",
         "ioFailed": "No se pudo leer o escribir el archivo: {{detail}}. Revisa el espacio libre en el disco y si el antivirus está bloqueando la carpeta."
       },
-      "panelRecords": "Fichas"
+      "panelRecords": "Fichas",
+      "webviewMissing": "Falta en esta computadora Microsoft Edge WebView2, una parte gratuita de Windows que muestra la ventana del programa. Instálalo desde https://go.microsoft.com/fwlink/p/?LinkId=2124703 y abre labiia_quali de nuevo."
     }
   },
   "tools": {
@@ -3029,7 +3030,9 @@
         "on": "Permitido",
         "off": "Desactivado",
         "firstSend": "El texto del análisis va al servicio de IA de la aplicación que haga las etapas, en sus condiciones."
-      }
+      },
+      "reportContent": "Informar contenido inapropiado",
+      "reportContentNote": "Abre en el navegador la página pública de reportes de labiia_quali. No se envía nada de tu proyecto. No incluyas datos de la investigación en el reporte."
     },
     "codeMerge": {
       "question": "¿Combinar <b>{{source}}</b> con <b>{{target}}</b>? Queda <b>{{target}}</b>, y <b>{{source}}</b> sale de la lista."
@@ -3791,7 +3794,6 @@
       "reinertMethodChdScriptsLemmatisation": "scripts del método de Reinert (CHD), diccionarios de lematización (pt, en, es) y expresiones compuestas, de Pierre Ratinaud",
       "stopwordListsPtEnEs": "listas de palabras vacías (pt, en, es)",
       "portuguesePolarityLexiconUsedBy": "léxico de polaridad del portugués usado en Sentimiento, de Marlo Souza y Renata Vieira (PUCRS)",
-      "academic": "académica",
       "emotionLexiconUsedByEmotions": "léxico de emociones usado en Emociones (mediante syuzhet), de Saif M. Mohammad y Peter D. Turney",
       "research": "investigación",
       "freeForResearchAndTeaching": "Libre para investigación y enseñanza; el uso comercial de este léxico exige una licencia del National Research Council Canada.",

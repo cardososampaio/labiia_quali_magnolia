@@ -8,6 +8,7 @@ import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:net'
 import { join } from 'node:path'
+import { corpus } from '../mac-check/corpus.mjs'
 
 assert(process.env.GITHUB_ACTIONS === 'true' && process.env.RUNNER_ENVIRONMENT === 'github-hosted', 'Exige runner hospedado do GitHub')
 const [installed, project] = process.argv.slice(2)
@@ -69,16 +70,38 @@ try {
   const ws = new WebSocket(page.webSocketDebuggerUrl)
   await new Promise((ok, no) => ((ws.onopen = ok), (ws.onerror = no)))
   let n = 0
-  const invoke = async (command, args = {}) => {
+  const evaluate = async (expression) => {
     const id = ++n
     const reply = new Promise((ok) => ws.addEventListener('message', (e) => JSON.parse(e.data).id === id && ok(JSON.parse(e.data))))
-    const expression = `window.__TAURI_INTERNALS__.invoke(${JSON.stringify(command)}, ${JSON.stringify(args)}).then(v => ({ v }), e => ({ e: String(e) }))`
     ws.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression, awaitPromise: true, returnByValue: true } }))
-    const value = (await reply).result?.result?.value
+    return (await reply).result?.result?.value
+  }
+  const invoke = async (command, args = {}) => {
+    const value = await evaluate(`window.__TAURI_INTERNALS__.invoke(${JSON.stringify(command)}, ${JSON.stringify(args)}).then(v => ({ v }), e => ({ e: String(e) }))`)
     assert(value, `${command}: sem resposta da janela`)
     return value
   }
+  // A loja não aceita contribuições por Pix: a janela precisa saber de onde veio o programa.
+  assert.equal(await evaluate('window.__LABIIA_STORE__'), true)
   console.log('Ajudante:', JSON.stringify(await invoke('labiia_helper_ping')))
+
+  // 3. As análises que usam o R: ele fica fora do pacote, e os pacotes dele
+  // são instalados pelo programa na área privada, onde o R precisa achá-los.
+  const { v: status } = await invoke('lexical_r_status', { refresh: true })
+  assert(status.found, `R não encontrado: ${JSON.stringify(status)}`)
+  console.log('R:', status.installation.version, status.installation.libDir)
+  const catalogue = readFileSync('src/renderer/models/lexical-api.ts', 'utf8')
+  const units = corpus().map(({ name, text }, i) => ({ id: String(i), name, text, variables: [] }))
+  for (const testId of ['wordcloud', 'chd']) {
+    const packages = [...catalogue.match(new RegExp(`^  ${testId}: \\[(.*)\\]`, 'm'))[1].matchAll(/'([^']+)'/g)].map((m) => m[1])
+    assert(packages.length)
+    const { v: installed, e: failure } = await invoke('lexical_r_install_packages', { packages })
+    assert(installed?.ok, `${testId}: ${failure ?? installed.error ?? installed.failed + installed.log.slice(-3000)}`)
+    const { v: result, e: broken } = await invoke('lexical_run', { req: { runId: testId, testId, language: 'pt', params: {}, units } })
+    assert(result?.ok, `${testId}: ${broken ?? result.error} ${result?.detail ?? ''}`)
+    assert(result.files.some((f) => /\.(png|svg)$/.test(f.name) && f.data.length > 1000), `${testId}: sem figura`)
+    console.log('Análise com R no pacote instalado:', testId, JSON.stringify(result.summary))
+  }
 
   // Sem arquivo de configurações, o que o programa criasse ficaria escondido do Claude.
   const config = join(process.env.APPDATA, 'Claude/claude_desktop_config.json')

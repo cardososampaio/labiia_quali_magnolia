@@ -11,6 +11,15 @@
  *  same switch in `src-tauri/src/updater.rs`. */
 export const UPDATES_ENABLED = false
 
+/** Whether this is the Microsoft Store's version (src-tauri/src/windows.rs).
+ *  The Store only accepts contributions made through a payment service it
+ *  recognises (policy 10.8.2), and a Pix key is not one: that version does
+ *  not ask for them. */
+export const STORE_VERSION = (globalThis as { __LABIIA_STORE__?: boolean }).__LABIIA_STORE__ === true
+
+/** Where content written by an AI is reported to labiia_quali. */
+export const AI_REPORT_URL = 'https://github.com/cardososampaio/labiia_quali_magnolia/issues/new'
+
 const MANUAL_ROOT = 'https://cardososampaio.github.io/labiia_quali/manual/'
 
 /** The user manual in the interface's language; a language without its own

@@ -35,7 +35,7 @@ export const LEXICAL_CREDITS: CreditRow[] = [
   { name: 'Multilingual Central Repository 3.0', get role() { return t('labiia.similar.creditEs') }, licence: 'CC BY 3.0' },
   { name: 'WordNet 3.0 (Princeton University)', get role() { return t('labiia.similar.creditEn') }, licence: 'WordNet 3.0' },
   { name: 'Snowball', get role() { return t('labiia.credits.stopwordListsPtEnEs') }, licence: 'BSD-3-Clause' },
-  { name: 'OpLexicon', get role() { return t('labiia.credits.portuguesePolarityLexiconUsedBy') }, get licence() { return t('labiia.credits.academic') } },
+  { name: 'OpLexicon', get role() { return t('labiia.credits.portuguesePolarityLexiconUsedBy') }, licence: 'CC BY-NC-SA 2.5 BR' },
   { name: 'ElhPolar', get role() { return t('labiia.credits.spanishPolarityLexicon') }, licence: 'LGPLLR', get note() { return t('labiia.credits.elhpolarNote') } },
   {
     name: 'NRC Emotion Lexicon',

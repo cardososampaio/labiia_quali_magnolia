@@ -259,9 +259,12 @@ fn build(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
     }
     menu = menu.item(&view.build()?);
 
-    let mut help = SubmenuBuilder::new(app, t("menu.help"))
-        .item(&item(app, "github", &t("menu.github"), None)?)
-        .item(&item(app, "sponsor", &t("menu.sponsor"), None)?)
+    let mut help = SubmenuBuilder::new(app, t("menu.help")).item(&item(app, "github", &t("menu.github"), None)?);
+    // labiia_quali: the Microsoft Store does not accept contributions by Pix (labiia/config.ts).
+    if !crate::labiia::package::packaged() {
+        help = help.item(&item(app, "sponsor", &t("menu.sponsor"), None)?);
+    }
+    help = help
         // labiia_quali: the program's diagnostics (src/renderer/labiia/Diagnostics.tsx).
         .item(&sep()?)
         .item(&action(app, "labiia-diagnostics", &t("labiia.diagnostics"), None)?);

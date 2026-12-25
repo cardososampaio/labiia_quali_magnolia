@@ -36,6 +36,7 @@ import type { DeliveryCounts } from '../../../labiia/ai/ai-project-state'
 import type { NotFoundReason } from '../../../labiia/ai/atr-to-project'
 import { serviceAndModel } from '../../../labiia/ai/ai-connections-store'
 import { useDocumentStore } from '../../../stores/document-store'
+import { ReportAiContent } from '../../../labiia/ReportAiContent'
 import { AI_REVIEW_TAB_ID } from '../../../utils/tab-ids'
 import { ExportAllActions } from './AiExportActions'
 import { AiFileViewer, baseName, guardAiLink } from './AiFileViewer'
@@ -426,6 +427,7 @@ export function AiResultsTab() {
             </li>
           ))}
         </ul>
+        {runs.length > 0 && <div style={{ marginTop: 12 }}><ReportAiContent /></div>}
       </aside>
       {shown ? <RunDetail key={shown.id} run={shown} /> : <div className="labiia-ai-results-detail" />}
     </div>

@@ -309,7 +309,8 @@
         "otherProject": "Este ponto de restauração é de outro projeto que tinha o mesmo nome de arquivo. Nada foi restaurado.",
         "ioFailed": "Não foi possível ler ou gravar o arquivo: {{detail}}. Verifique o espaço livre no disco e se o antivírus está bloqueando a pasta."
       },
-      "panelRecords": "Fichas"
+      "panelRecords": "Fichas",
+      "webviewMissing": "Falta neste computador o Microsoft Edge WebView2, uma parte gratuita do Windows que mostra a janela do programa. Instale-o a partir de https://go.microsoft.com/fwlink/p/?LinkId=2124703 e abra o labiia_quali de novo."
     }
   },
   "tools": {
@@ -3029,7 +3030,9 @@
         "on": "Permitido",
         "off": "Desligado",
         "firstSend": "O texto da análise vai para o serviço de IA do aplicativo que fizer as etapas, nas condições dele."
-      }
+      },
+      "reportContent": "Relatar conteúdo inadequado",
+      "reportContentNote": "Abre no navegador a página pública de relatos do labiia_quali. Nada do seu projeto é enviado. Não inclua dados da pesquisa no relato."
     },
     "codeMerge": {
       "question": "Mesclar <b>{{source}}</b> em <b>{{target}}</b>? Fica <b>{{target}}</b>, e <b>{{source}}</b> sai da lista."
@@ -3792,7 +3795,6 @@
       "reinertMethodChdScriptsLemmatisation": "scripts do método Reinert (CHD), dicionários de lematização (pt, en, es) e expressões compostas, de Pierre Ratinaud",
       "stopwordListsPtEnEs": "listas de palavras vazias (pt, en, es)",
       "portuguesePolarityLexiconUsedBy": "léxico de polaridade do português usado no Sentimento, de Marlo Souza e Renata Vieira (PUCRS)",
-      "academic": "acadêmica",
       "emotionLexiconUsedByEmotions": "léxico de emoções usado em Emoções (pelo syuzhet), de Saif M. Mohammad e Peter D. Turney",
       "research": "pesquisa",
       "freeForResearchAndTeaching": "Livre para pesquisa e ensino; o uso comercial deste léxico exige licença do National Research Council Canada.",

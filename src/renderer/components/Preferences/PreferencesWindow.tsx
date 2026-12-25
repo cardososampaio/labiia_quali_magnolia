@@ -15,7 +15,7 @@ import { Icon, faGear } from '../Icon'
 import { useTranslation } from 'react-i18next'
 import { normaliseLanguagePreference, resolveLanguage, setLanguagePreference, setDigitsPreference, digitChoices, digitsSample, type LanguagePreference, type DigitsPreference } from '../../i18n'
 import { keyCombo } from '../../utils/keys'
-import { UPDATES_ENABLED, OFFERED_LANGUAGES } from '../../labiia/config'
+import { UPDATES_ENABLED, STORE_VERSION, OFFERED_LANGUAGES } from '../../labiia/config'
 import { SupportPanel } from '../../labiia/SupportPanel'
 import { RSettingsPanel } from '../Lexical/RStatusPanel'
 import { keyComboLabel } from '../../utils/platform'
@@ -111,7 +111,7 @@ const CATEGORIES: Category[] = [
   { id: 'r',              labelKey: 'labiia.prefs.r' },
   { id: 'updates',        labelKey: 'prefs.cat.updates' },
   { id: 'support',        labelKey: 'prefs.cat.support' }
-].filter((c) => UPDATES_ENABLED || c.id !== 'updates') as Category[]
+].filter((c) => (UPDATES_ENABLED || c.id !== 'updates') && !(STORE_VERSION && c.id === 'support')) as Category[] // labiia_quali: config.ts says why
 
 // Lets callers outside this module (e.g. the toolbar wordmark, when it's
 // showing an update badge) open Preferences to a specific category. If the

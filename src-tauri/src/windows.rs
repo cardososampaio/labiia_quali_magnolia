@@ -141,6 +141,8 @@ fn base_builder<'a>(
     } else {
         b
     };
+    // labiia_quali: the page leaves out what the Microsoft Store does not accept (labiia/config.ts).
+    let b = if crate::labiia::package::packaged() { b.initialization_script("window.__LABIIA_STORE__ = true;") } else { b };
     b
         .on_page_load(|w, p| {
             if matches!(p.event(), tauri::webview::PageLoadEvent::Finished) {

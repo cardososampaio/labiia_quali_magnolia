@@ -33,7 +33,11 @@ pub fn background() -> Color {
 /// so the program does not linger with no window.
 pub fn first_window_failed(app: &AppHandle, error: &str) {
     log::error!("no window could be opened: {error}");
-    let (title, detail) = (crate::i18n::t("labiia.windowFailedTitle"), crate::i18n::t("labiia.windowFailedDetail"));
+    // The installer puts WebView2 in place when a computer lacks it; the
+    // Microsoft Store's version has no installer, so the person is told.
+    let missing = cfg!(windows) && tauri::webview_version().is_err();
+    let detail = if missing { "labiia.webviewMissing" } else { "labiia.windowFailedDetail" };
+    let (title, detail) = (crate::i18n::t("labiia.windowFailedTitle"), crate::i18n::t(detail));
     // The Mac's own box would wait for the thread this runs on.
     #[cfg(windows)]
     super::message_box::Message::notice(super::message_box::Kind::Error, title, detail).show(app, None);
