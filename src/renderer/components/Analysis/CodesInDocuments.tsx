@@ -18,6 +18,7 @@ import {
 } from './group-by'
 import { CaseGroupByButton } from '../../labiia/cases/CaseGroupBy' // labiia_quali
 import { totalOfCaseColumns } from '../../labiia/cases/group-choices' // labiia_quali
+import { measureOf, type CrosstabMeasure } from '../../labiia/crosstab-measure' // labiia_quali
 import {
   buildSurveyAwareColumns,
   type QuestionScopeRef,
@@ -55,6 +56,7 @@ interface Props {
     /** Survey questions the analysis is scoped to (empty = all). */
     /** Up to 1.9; now in docFilter (see documentFilterFromConfig). */
     questionScope?: QuestionScopeRef[]
+    measure?: CrosstabMeasure // labiia_quali: absent = references
     guid: string
     name: string
   }
@@ -119,7 +121,8 @@ export function CodesInDocuments({ data: propData, savedConfig, inTab }: Props) 
   const [view, setView] = useState<GridView>('table')
   const visualMode = view === 'visual'
   const sankeyMode = view === 'sankey'
-  const [binaryMode, setBinaryMode] = useState(false)
+  const [measure, setMeasure] = useState<CrosstabMeasure>(measureOf(savedConfig)) // labiia_quali: saved with the analysis
+  const binaryMode = measure === 'presence'
   const [dropOver, setDropOver] = useState(false)
   const [tagDropOver, setTagDropOver] = useState(false)
   const [analysisGuid] = useState(savedConfig?.guid ?? generateGuid())
@@ -131,13 +134,14 @@ export function CodesInDocuments({ data: propData, savedConfig, inTab }: Props) 
   // never-saved tools). Save updates the baseline; Discard restores the
   // working state from it.
   const currentConfig = useMemo(
-    () => ({ codeGuids, docFilter, groupBy }),
-    [codeGuids, docFilter, groupBy]
+    () => ({ codeGuids, docFilter, groupBy, measure }),
+    [codeGuids, docFilter, groupBy, measure]
   )
   const [initialBaseline] = useState(() => ({
     codeGuids: savedConfig?.codeGuids ?? [],
     docFilter: documentFilterFromConfig(savedConfig),
     groupBy: savedConfig?.groupBy ?? migrateLegacyGroupBy(savedConfig?.groupByTags),
+    measure: measureOf(savedConfig), // labiia_quali
   }))
   const { dirty, baseline, setBaseline } = useToolDirtyState(currentConfig, initialBaseline, inTab)
 
@@ -145,6 +149,7 @@ export function CodesInDocuments({ data: propData, savedConfig, inTab }: Props) 
     setCodeGuids(baseline.codeGuids)
     setDocFilter(baseline.docFilter)
     setGroupBy(baseline.groupBy)
+    setMeasure(baseline.measure) // labiia_quali
   }, [baseline])
 
   const filteredSourceGuids = useMemo(
@@ -409,12 +414,12 @@ export function CodesInDocuments({ data: propData, savedConfig, inTab }: Props) 
       guid: analysisGuid,
       toolType: 'codes-in-documents',
       name,
-      config: { codeGuids, docFilter, groupBy }
+      config: { codeGuids, docFilter, groupBy, measure }
     })
-    setBaseline({ codeGuids, docFilter, groupBy })
+    setBaseline({ codeGuids, docFilter, groupBy, measure })
     if (inTab) inTab.onSaved(analysisGuid, name)
     else setTimeout(() => window.close(), 200)
-  }, [analysisGuid, codeGuids, docFilter, groupBy, inTab, setBaseline])
+  }, [analysisGuid, codeGuids, docFilter, groupBy, measure, inTab, setBaseline])
 
   // Register the save handler so the TabBar's unsaved-changes dialog
   // can fire it when the user picks Save while closing this tab.
@@ -562,7 +567,7 @@ export function CodesInDocuments({ data: propData, savedConfig, inTab }: Props) 
               <SegmentedControl
                 label={t('analysis.values')}
                 value={binaryMode ? 'binary' : 'counts'}
-                onChange={(v) => setBinaryMode(v === 'binary')}
+                onChange={(v) => setMeasure(v === 'binary' ? 'presence' : 'references')}
                 options={[
                   { value: 'counts', label: t('analysis.valuesCounts'), title: t('analysis.valuesCountsTitle') },
                   { value: 'binary', label: t('analysis.valuesBinary'), title: t('codesInDocs.binaryTitle') }

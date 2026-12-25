@@ -3,6 +3,13 @@
 As novidades do Magnolia, em que o labiia_quali se baseia, estão em
 [CHANGELOG.md](CHANGELOG.md).
 
+## Próxima versão
+
+### Correções
+- **Códigos nos documentos** guarda a escolha entre contagens e binário junto
+  com a análise. Antes, uma tabela salva em binário voltava em contagens. O
+  relatório usa a escolha salva, e a opção Binário de cada item continua valendo.
+
 ## 0.5.3
 
 ### Novidades

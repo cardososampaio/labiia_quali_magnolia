@@ -99,6 +99,11 @@ async function spec(t) {
   for (const [name, extra] of Object.entries(setups)) {
     await everyNumber(`Codes in Documents, ${name}`, await open('codes-in-documents', { codeGuids: allCodes, ...extra }))
   }
+  // An analysis saved as presence opens as presence: 0s and 1s.
+  const presence = await open('codes-in-documents', { codeGuids: allCodes, measure: 'presence' })
+  const shown = [...presence.querySelectorAll('tbody td')].filter((td) => t.visible(td) && !isTotal(td) && /^[0-9]+$/.test(td.textContent.trim())).map((td) => td.textContent.trim())
+  t.check('Codes in Documents, saved as presence: every cell is 0 or 1', shown.includes('1') && shown.every((x) => x === '0' || x === '1'), shown.join())
+
   for (const [name, extra] of Object.entries({ plain: {}, 'filtered by Domestic': filteredByDomestic })) {
     await everyNumber(`Code Co-Occurrences, ${name}`, await open('code-cooccurrences', { rowCodeGuids: allCodes, colCodeGuids: allCodes, ...extra }))
     await everyNumber(`Word Frequencies, ${name}`, await open('word-frequencies', { ...extra }))

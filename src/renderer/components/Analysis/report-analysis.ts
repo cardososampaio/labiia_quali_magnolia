@@ -51,6 +51,7 @@ import { buildPhraseNetwork, layoutPhraseNetwork, phraseNetworkSvg } from './phr
 import { documentFilterFromConfig } from './documents-filter'
 import { runResultsQueries } from './ResultsInDocuments'
 import { codingClustersReportHtml } from '../../labiia/clustering/report-html' // labiia_quali
+import { reportAsPresence } from '../../labiia/crosstab-measure' // labiia_quali
 import { newCodesReportHtml } from '../../labiia/new-codes/report-html' // labiia_quali
 import { dictionaryReportHtml } from '../../labiia/dictionary/report-html' // labiia_quali
 import { escHtml } from '../../utils/pdf-export'
@@ -313,11 +314,12 @@ function codesInDocumentsHtml(config: any, options: AnalysisItemOptions): string
       return col.sourceGuids.reduce((sum, sg) => sum + countCodeInSource(cd, sg, cg), 0)
     })
   )
-  if (options.binary) grid = binarizeGrid(grid)
+  const binary = reportAsPresence(config, options) // labiia_quali: the analysis's own measure, unless the item says otherwise
+  if (binary) grid = binarizeGrid(grid)
   const names = codeGuids.map((cg) => codeMap.get(cg)?.name ?? t('analysis.code'))
   const depths = codeRowDepths(codeGuids, codeMap)
   const totals = codeGuids.map((cg) => codeRowTotal(columns, colData, data, cg))
-  return renderGridTableHtml(t('analysis.code'), names, columns, headerGroups, grid, { binary: !!options.binary, visual: !!options.visual, totalsOnly: !!options.totalsOnly }, depths, totals)
+  return renderGridTableHtml(t('analysis.code'), names, columns, headerGroups, grid, { binary, visual: !!options.visual, totalsOnly: !!options.totalsOnly }, depths, totals)
     + caseNote(columns, t('labiia.cases.groupBy.totalHint')) // labiia_quali
 }
 
