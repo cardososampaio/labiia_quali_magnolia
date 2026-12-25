@@ -6,6 +6,8 @@
  *   - Program diagnostics marks every part as working;
  *   - the IA tab opens Conexões de IA, which lists the services and closes
  *     (no service is called);
+ *   - the guided tour goes through every stop, and the example project came
+ *     with the program;
  *   - Word cloud, CHD and Textual network run and show their result.
  * Photos of the window are taken on a Mac (where window capture exists),
  * so a build for a system nobody on the team has can still be seen.

@@ -35,6 +35,11 @@ codificação do material. Clique na miniatura para assistir no YouTube.
 
 [![Tutorial em vídeo do labiia_quali](https://img.youtube.com/vi/QVVkoND5OUU/maxresdefault.jpg)](https://www.youtube.com/watch?v=QVVkoND5OUU)
 
+Dentro do programa, a aba **Ajuda** tem um **tutorial guiado**, com cenas
+animadas, e a tela inicial abre um **projeto de exemplo**: uma pesquisa inteira
+sobre enchentes, com material real e público, já codificada e analisada. A
+codificação do exemplo foi feita por inteligência artificial, sem revisão humana.
+
 ## O que muda em relação ao Magnolia
 
 - **Interface em português do Brasil, espanhol e inglês.** O programa abre no

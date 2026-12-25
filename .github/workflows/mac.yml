@@ -141,6 +141,8 @@ jobs:
           test -f "$APP/Contents/Resources/document-icon.icns"
           # The thematic analysis reads the ATR skill from the program's files.
           test -f "$APP/Contents/Resources/ai/analise-tematica-reflexiva/SKILL.md"
+          # The example project opens without a connection: it must come whole.
+          node scripts/fetch-example.mjs --check "$APP/Contents/Resources/example"
           test ! -e "$APP/Contents/Resources/installer"
           "$APP/Contents/MacOS/labiia-node" --version
 

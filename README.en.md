@@ -35,6 +35,11 @@ project to coding the material. Click the thumbnail to watch it on YouTube.
 
 [![labiia_quali video tutorial, in Portuguese](https://img.youtube.com/vi/QVVkoND5OUU/maxresdefault.jpg)](https://www.youtube.com/watch?v=QVVkoND5OUU)
 
+Inside the program, the **Help** tab has a **guided tour** with animated scenes,
+and the start screen opens an **example project**: a whole study of floods, with
+real public material, already coded and analyzed. The example was coded by
+artificial intelligence, without human review, and it is in Portuguese.
+
 ## What is different from Magnolia
 
 - **Interface in English, Spanish, and Brazilian Portuguese.** The program opens

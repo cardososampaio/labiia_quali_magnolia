@@ -6,13 +6,19 @@
 // and pinned by its SHA-256 in resources/example/manifest.json. A file already
 // in place that matches the pin is kept; anything else is downloaded and must
 // match, so no installer leaves without the example or with another one in it.
+//
+// With --check <folder>, nothing is downloaded: it only says whether a built
+// program carries the pinned files.
 import { createHash } from 'crypto'
 import { createReadStream, existsSync, readFileSync, renameSync, rmSync, writeFileSync } from 'fs'
 import { dirname, join } from 'path'
 import { fileURLToPath } from 'url'
 
-const folder = join(dirname(fileURLToPath(import.meta.url)), '..', 'resources', 'example')
-const { base, coders } = JSON.parse(readFileSync(join(folder, 'manifest.json'), 'utf-8'))
+const at = process.argv.indexOf('--check')
+const checked = at < 0 ? null : process.argv[at + 1]
+const pins = join(dirname(fileURLToPath(import.meta.url)), '..', 'resources', 'example')
+const { base, coders } = JSON.parse(readFileSync(join(pins, 'manifest.json'), 'utf-8'))
+const folder = checked ?? pins
 
 const stop = (message) => { console.error(message); process.exit(1) }
 const sha256 = async (file) => {
@@ -28,6 +34,7 @@ for (const pinned of [base, ...coders]) {
     console.log(`${pinned.file} already in place`)
     continue
   }
+  if (checked) stop(`${target} is not the pinned file.`)
   if (!pinned.url) stop(`${target} is not the pinned file, and resources/example/manifest.json says nowhere to download it from.`)
   console.log(`downloading ${pinned.file}…`)
   const res = await fetch(pinned.url)

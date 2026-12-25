@@ -162,6 +162,45 @@
     await log(closed ? 'OK Conexões de IA closes' : 'ISSUE Conexões de IA does not close with Fechar')
   }
 
+  /** The guided tour goes from the first stop to the last with its card whole inside the window, and leaves nothing behind. */
+  async function tour() {
+    press(await waitFor(() => [...document.querySelectorAll('.ribbon-tab')].find((t) => t.textContent.trim() === 'Ajuda'), 'the Ajuda tab'))
+    press(await waitFor(() => { const b = document.querySelector('.ribbon-btn[data-ribbon-id="tutorial"]'); return visible(b) && b }, 'the Tutorial guiado button'))
+    const skip = await waitFor(() => document.querySelector('.tour-theatre-skip, .tour-theatre-actions .tour-go'), 'the opening of the tour')
+    if (skip.matches('.tour-theatre-skip')) press(skip)
+    await sleep(1500)
+    await shot('02d-tutorial-abertura')
+    press(await waitFor(() => document.querySelector('.tour-theatre-actions .tour-go'), 'the start of the tour'))
+    const total = (await waitFor(() => { const all = document.querySelectorAll('.tour-path-stop'); return all.length && all }, 'the first stop')).length
+    for (let i = 0; i < total; i++) {
+      await waitFor(() => [...document.querySelectorAll('.tour-path-stop')].findIndex((s) => s.getAttribute('aria-current')) === i, `stop ${i + 1} of the tour`)
+      await sleep(1800)
+      const card = document.querySelector('.tour-card').getBoundingClientRect()
+      if (card.width < 100 || card.left < 0 || card.top < 0 || card.right > innerWidth + 1 || card.bottom > innerHeight + 1) await log(`ISSUE stop ${i + 1} of the tour: its card is cut by the window`)
+      await shot(`02d-tutorial-${String(i + 1).padStart(2, '0')}`)
+      press(document.querySelector('.tour-moves .tour-go'))
+    }
+    await waitFor(() => document.querySelector('.is-closing .tour-theatre-close'), 'the closing of the tour')
+    await sleep(1500)
+    await shot('02d-tutorial-fim')
+    press(document.querySelector('.is-closing .tour-theatre-close'))
+    await waitFor(() => !document.querySelector('.tour-theatre, .tour-card'), 'the tour to close')
+    await log(`OK the guided tour goes through its ${total} stops and closes`)
+  }
+
+  /** The example project came with the program, and its version with video can be downloaded. Nothing is copied or downloaded. */
+  async function example() {
+    press(await waitFor(() => document.querySelector('.start-button'), 'the Start button'))
+    press(await waitFor(() => [...document.querySelectorAll('.start-menu-action')].find((b) => b.textContent.includes('Projeto de exemplo')), 'Projeto de exemplo in Start'))
+    const dialog = await waitFor(() => document.querySelector('.modal[aria-label="Projeto de exemplo"]'), 'the Projeto de exemplo window')
+    const open = await waitFor(() => dialog.querySelector('[data-first]'), 'the button that opens the example', 5000).catch(() => null)
+    await shot('02e-projeto-de-exemplo')
+    await log(open ? 'OK the example project came with the program' : 'ISSUE the example project did not come with the program')
+    await log(dialog.querySelector('section button') ? 'OK the example with video and audio is offered' : 'ISSUE the example with video and audio is not offered')
+    press(buttonWithText('Fechar', dialog))
+    await waitFor(() => !dialog.isConnected, 'the Projeto de exemplo window to close')
+  }
+
   // A new code belongs only to the selection still active when + is pressed.
   async function coding() {
     const store = async (name) => {
@@ -226,6 +265,22 @@
         const open = document.querySelector('.labiia-ai-connections')
         if (visible(open)) press(buttonWithText('Fechar', open) ?? open.parentElement)
         await sleep(500)
+      }
+    }
+    for (const [id, check] of [['tour', tour], ['example', example]]) {
+      if (MODE !== 'normal' || (ONLY.length && !ONLY.includes(id))) continue
+      try {
+        await check()
+      } catch (e) {
+        await log(`ISSUE ${id}: ` + (e && e.message ? e.message : e))
+        await shot(`99-${id}-erro`)
+        // What stayed open would cover the ribbon for the checks that follow.
+        document.querySelector('.tour-close')?.click()
+        await sleep(800)
+        document.querySelector('.tour-theatre-close')?.click()
+        const dialog = document.querySelector('.modal[aria-label="Projeto de exemplo"]')
+        if (dialog) press(buttonWithText('Fechar', dialog))
+        await sleep(800)
       }
     }
     if (MODE === 'no-r') {

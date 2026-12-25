@@ -36,6 +36,12 @@ para verlo en YouTube.
 
 [![Tutorial en video de labiia_quali, en portugués](https://img.youtube.com/vi/QVVkoND5OUU/maxresdefault.jpg)](https://www.youtube.com/watch?v=QVVkoND5OUU)
 
+Dentro del programa, la pestaña **Ayuda** tiene un **tutorial guiado**, con
+escenas animadas, y la pantalla de inicio abre un **proyecto de ejemplo**: una
+investigación completa sobre inundaciones, con material real y público, ya
+codificada y analizada. La codificación del ejemplo fue hecha por inteligencia
+artificial, sin revisión humana, y el proyecto está en portugués.
+
 ## Qué cambia respecto a Magnolia
 
 - **Interfaz en español, portugués de Brasil e inglés.** El programa se abre en

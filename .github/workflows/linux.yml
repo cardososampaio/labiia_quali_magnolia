@@ -74,6 +74,9 @@ jobs:
       - name: Helper (Node and the lexical engine)
         run: npm run prepare:helper
 
+      - name: Example project
+        run: node scripts/fetch-example.mjs
+
       - name: Interface and helper typecheck and tests
         run: |
           mkdir -p "$REPORT"
@@ -267,6 +270,8 @@ jobs:
           test -f /usr/lib/labiia_quali/helper/labiia-helper.cjs
           test -f /usr/lib/labiia_quali/lexical/dictionaries/lexique_pt.txt
           test -f /usr/lib/labiia_quali/ai/analise-tematica-reflexiva/SKILL.md
+          # The example project opens without a connection: it must come along.
+          for f in exemplo 'Codificadora B' 'Codificadora C'; do test -s "/usr/lib/labiia_quali/example/$f.qdpx"; done
           test ! -e /usr/lib/labiia_quali/installer
           # Magnolia's own package has this file: with it, a person could not
           # have both programs.
