@@ -6,6 +6,8 @@
 ;(async () => {
   if (window.top !== window || window.__labiiaChecks) return
   window.__labiiaChecks = true
+  // The guided tour's invitation, made on a computer's first run, would cover the corner of the window.
+  localStorage.setItem('labiia.tour', '{"invited":true}')
   await new Promise((r) => (document.readyState === 'complete' ? r() : addEventListener('load', r)))
   const call = (cmd, args) => window.__TAURI_INTERNALS__.invoke(cmd, args)
   const log = (m) => call('automation_log', { message: String(m) })

@@ -6054,6 +6054,175 @@
         "unpublished": "This edition has not been published yet.",
         "other": "Something went wrong: {{detail}}"
       }
+    },
+    "tour": {
+      "title": "Guided tour",
+      "ribbonHint": "A walk through the program, stop by stop, in this very window",
+      "map": "Stops of the tour",
+      "core": "your research",
+      "again": "Play the animation again",
+      "leave": "Leave the tour",
+      "back": "Back",
+      "next": "Next",
+      "finish": "Finish",
+      "passage": "When [[the water rose]], nobody had told us. [[The siren never sounded.]] It was [[the neighbours who helped]] get the children out of the house.",
+      "code": {
+        "flood": "Flood",
+        "warning": "No warning",
+        "solidarity": "Solidarity"
+      },
+      "word": {
+        "water": "water",
+        "rain": "rain",
+        "mud": "mud",
+        "help": "help",
+        "street": "street",
+        "house": "house",
+        "fear": "fear",
+        "night": "night"
+      },
+      "scene": {
+        "photo": "Photo",
+        "audio": "Audio",
+        "video": "Video",
+        "sheet": "Sheet",
+        "groupA": "Residents",
+        "groupB": "Officials",
+        "category": "Living the flood",
+        "memo": "Memo",
+        "when": "When to use",
+        "whenNot": "When not to use",
+        "agreement": "agreement",
+        "tryCodes": "Codes for the selected passage",
+        "tryNow": "Try it: choose a code for the selected passage.",
+        "tryDone": "Three passages coded. It works the same with your material."
+      },
+      "keys": {
+        "move": "forward and back",
+        "leave": "leaves",
+        "ribbon": "hides the ribbon",
+        "save": "saves",
+        "start": "opens Start"
+      },
+      "opening": {
+        "title": "From text to meaning",
+        "lead": "A four-minute walk through labiia_quali: gather the material, code it, analyse it and show what you found. Nothing in your project changes.",
+        "begin": "Begin",
+        "resume": "Continue at {{stop}}",
+        "again": "Start from the beginning",
+        "notNow": "Not now",
+        "skip": "Skip the opening"
+      },
+      "closing": {
+        "title": "Now it’s your material’s turn",
+        "all": "You went through all 14 stops. Click a point of the network to see it again.",
+        "some": "You saw {{seen}} of {{total}} stops. The open points of the network are the ones left: click one to go there.",
+        "work": "Back to my project",
+        "manual": "Read the manual",
+        "exampleNote": "The example project is a whole piece of research, with every feature already in use. You work on a copy."
+      },
+      "invitation": {
+        "title": "Get to know labiia_quali in four minutes",
+        "text": "A guided tour shows you where everything is.",
+        "yes": "Take the tour"
+      },
+      "stop": {
+        "window": {
+          "short": "Window",
+          "title": "The window in three parts",
+          "text": "At the top, the ribbon with the actions. On the left, the lists of documents and codes. In the middle, the material you read and code."
+        },
+        "project": {
+          "short": "Project",
+          "title": "Everything in one file",
+          "text": "Documents, codes, notes and analyses are kept together in the project. With the Start button you create, open or go back to an earlier version. The bar at the bottom says whether everything is saved."
+        },
+        "sources": {
+          "short": "Sources",
+          "title": "Bring in your material",
+          "text": "Interviews in Word or PDF, photos, audio, video, spreadsheets and your Zotero library. Use Import, or drag the files into the window."
+        },
+        "documents": {
+          "short": "Documents",
+          "title": "Organise, so you can compare",
+          "text": "Sort into folders, mark what you have read, and give each document characteristics, such as city or role. Later, they become groups in the analyses."
+        },
+        "coding": {
+          "short": "Coding",
+          "title": "Read and code",
+          "text": "Select a passage and choose a code, or create one on the spot. The passage takes the code’s colour, and its name appears in the margin."
+        },
+        "codes": {
+          "short": "Codes",
+          "title": "Codes grow as you read",
+          "text": "Drag one code into another to form categories, or to merge duplicates. The numbers show how many passages each code has."
+        },
+        "notes": {
+          "short": "Notes",
+          "title": "Record your decisions",
+          "text": "The codebook says when to use each code. Memos and the logbook keep your ideas. Records gather information that repeats, with the passage that supports it."
+        },
+        "query": {
+          "short": "Query",
+          "title": "Ask the material questions",
+          "text": "Combine codes, words and characteristics. The Query brings the passages that answer, and each one opens in its document."
+        },
+        "analyses": {
+          "short": "Analyses",
+          "title": "Explore the coding",
+          "text": "Which codes appear in each document, which go together, which are most frequent. You can save each result in the project."
+        },
+        "lexical": {
+          "short": "Words",
+          "title": "Look at the words, too",
+          "text": "14 analyses that start from the words of the text and work even before you code."
+        },
+        "ai": {
+          "short": "AI",
+          "title": "AI proposes, you decide",
+          "text": "If you like, connect an AI service to run analyses or suggest codes. What it suggests becomes a proposal: it enters the project only with your approval."
+        },
+        "team": {
+          "short": "Team",
+          "title": "Compare readings and show your path",
+          "text": "Measure the agreement between coders, resolve the disagreements and put the report together. Transparency and History tell how the analysis was done."
+        },
+        "view": {
+          "short": "Appearance",
+          "title": "Make it yours",
+          "text": "Show only the panes you need, make the letters larger or switch to dark mode."
+        },
+        "help": {
+          "short": "Help",
+          "title": "Come back any time",
+          "text": "This tour stays here, in the Help tab. Next to it, the Manual explains each screen with examples."
+        }
+      },
+      "lexical": {
+        "sample": "Eight of the 14 analyses",
+        "sheet": {
+          "cloud": "Word cloud",
+          "tree": "Word tree",
+          "pairs": "Bigrams",
+          "classes": "Classification",
+          "network": "Text network",
+          "themes": "Thematic map",
+          "emotions": "Emotions",
+          "dictionary": "Dictionary"
+        },
+        "exploration": {
+          "name": "Exploration:",
+          "text": "word cloud, word tree, bigrams and trigrams show what is said most, and in which expressions."
+        },
+        "structure": {
+          "name": "Structure:",
+          "text": "classification, similarity, text network, thematic map and LDA topics reveal the subjects and how they connect."
+        },
+        "keywords": {
+          "name": "Keywords and affect:",
+          "text": "YAKE and associations bring out key terms; sentiment and emotions measure the tone; the dictionary counts the words you choose."
+        }
+      }
     }
   }
 }

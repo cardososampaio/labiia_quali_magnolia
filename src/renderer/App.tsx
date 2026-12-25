@@ -59,6 +59,8 @@ import { LabiiaDiagnostics } from './labiia/Diagnostics' // labiia_quali
 import { RestorePointsHost } from './labiia/snapshots/RestorePointsDialog' // labiia_quali
 import { TransparencyReportHost } from './labiia/transparency/TransparencyReport' // labiia_quali
 import { ExampleProjectHost } from './labiia/example-project/ExampleProjectDialog' // labiia_quali
+import { TourHost } from './labiia/tour/TourHost' // labiia_quali
+import { TourInvitation } from './labiia/tour/TourInvitation' // labiia_quali
 import { MaskingHost } from './labiia/redaction/MaskingDialog' // labiia_quali
 import { SaveFailedAlert } from './components/SaveFailedAlert'
 import { AlertPill } from './components/AlertDialog'
@@ -2325,7 +2327,7 @@ function App() {
             {/* What the side columns leave, so the group adds up to 100
                 with either of them hidden too (see equalShares). */}
             <Panel defaultSize={100 - (leftHasVisiblePanels ? 18 : 0) - (rightHasVisiblePanels ? 18 : 0)} minSize={25}>
-              <div style={{ height: '100%' }} onMouseDown={() => setActivePanel('viewer')}>
+              <div data-tour="viewer" /* labiia_quali */ style={{ height: '100%' }} onMouseDown={() => setActivePanel('viewer')}>
                 <DocumentViewer />
               </div>
             </Panel>
@@ -2706,6 +2708,8 @@ function App() {
       <TransparencyReportHost />{/* labiia_quali: the transparency report */}
       <OcrHost />{/* labiia_quali: text recognition */}
       <ExampleProjectHost />{/* labiia_quali */}
+      <TourHost ribbon={ribbon} panels={panelVisibility} togglePanel={togglePanel} />{/* labiia_quali: Help → Guided tour */}
+      <TourInvitation />{/* labiia_quali */}
       <MaskingHost />{/* labiia_quali: what is hidden in what leaves the program */}
       {codebookImportDialog}
     </div>

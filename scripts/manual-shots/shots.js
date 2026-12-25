@@ -4,6 +4,8 @@
 ;(async () => {
   if (window.top !== window || window.__manualShots) return
   window.__manualShots = true
+  // The guided tour's invitation, made on a computer's first run, would cover the corner of the window.
+  localStorage.setItem('labiia.tour', '{"invited":true}')
   await new Promise((r) => (document.readyState === 'complete' ? r() : addEventListener('load', r)))
   // The words of the screen and of the project, in the manual's language;
   // run.mjs writes them before this script.

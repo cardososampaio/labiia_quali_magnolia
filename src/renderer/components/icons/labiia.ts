@@ -44,7 +44,9 @@ import {
   Hash,
   CalendarDays,
   SquareCheck,
-  FileSpreadsheet
+  FileSpreadsheet,
+  Compass,
+  RotateCcw
 } from 'lucide-react'
 
 export const faPen = Pencil
@@ -100,3 +102,7 @@ export const faHash = Hash
 export const faCalendarDays = CalendarDays
 export const faSquareCheck = SquareCheck
 export const faFileSpreadsheet = FileSpreadsheet
+
+// Guided tour.
+export const faCompass = Compass
+export const faRotateCcw = RotateCcw

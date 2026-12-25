@@ -5,6 +5,8 @@
 ;(function () {
   if (window.top !== window || window.__e2e) return
   window.__e2e = true
+  // The guided tour's invitation, made on a computer's first run, would cover the corner of the window.
+  localStorage.setItem('labiia.tour', '{"invited":true}')
   const call = (cmd, args) => window.__TAURI_INTERNALS__.invoke(cmd, args)
   const log = (m) => call('automation_log', { message: String(m) })
 

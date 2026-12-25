@@ -6,6 +6,10 @@ As novidades do Magnolia, em que o labiia_quali se baseia, estão em
 ## 0.5.3
 
 ### Novidades
+- **Tutorial guiado**, na aba Ajuda: 14 paradas na própria janela, com a parte
+  explicada em destaque e uma cena animada em cada uma. Continua de onde a
+  pessoa parou, não muda o projeto e devolve a janela como estava. Na primeira
+  vez que o programa abre, um aviso no canto oferece o tutorial.
 - **Projeto de exemplo**, na tela inicial e no menu Iniciar: uma pesquisa
   sobre enchentes com material real e público, em português, espanhol e
   inglês, já codificada, cruzada e analisada. O programa abre uma cópia, na

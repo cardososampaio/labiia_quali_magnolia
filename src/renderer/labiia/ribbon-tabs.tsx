@@ -30,6 +30,7 @@ import {
   faKeyRound,
   faLightbulb,
   faClipboardList,
+  faCompass,
   faFolder,
   faPanelsTopLeft,
   faScale,
@@ -49,6 +50,7 @@ import { isLinux, isMac } from '../utils/platform'
 import { openAiConnections } from './ai/ai-connections-store'
 import { openAttributeGrid } from './attributes/attribute-grid-store'
 import { openRecordsTable } from './records/records-store'
+import { openTour } from './tour/tour-store'
 import { openTransparencyReport } from './transparency/TransparencyReport'
 import type { ThemeId } from '../utils/theme-id'
 
@@ -306,9 +308,10 @@ export function labiiaRibbonTabs(a: RibbonActions): RibbonTabDef[] {
         {
           label: 'labiia_quali',
           buttons: [
+            { id: 'tutorial', label: t('labiia.tour.title'), title: t('labiia.tour.ribbonHint'), icon: faCompass, family: 'neutral', onClick: openTour },
+            { id: 'manual', label: t('toolbar.manual'), title: t('labiia.ribbon.manualTitle'), icon: faFileAlt, family: 'neutral', onClick: () => window.open(manualUrl(i18n.language), '_blank') },
             { id: 'preferences', label: t('toolbar.preferences'), icon: faGear, family: 'neutral', onClick: a.openPreferences },
-            { id: 'licence', label: t('toolbar.licence'), title: t('toolbar.licenceAttributions'), icon: faScale, family: 'neutral', onClick: a.openLicence },
-            { id: 'manual', label: t('toolbar.manual'), title: t('labiia.ribbon.manualTitle'), icon: faFileAlt, family: 'neutral', onClick: () => window.open(manualUrl(i18n.language), '_blank') }
+            { id: 'licence', label: t('toolbar.licence'), title: t('toolbar.licenceAttributions'), icon: faScale, family: 'neutral', onClick: a.openLicence }
           ]
         }
       ]

@@ -6379,6 +6379,175 @@
         "unpublished": "Esta versión todavía no se publicó.",
         "other": "Algo salió mal: {{detail}}"
       }
+    },
+    "tour": {
+      "title": "Tutorial guiado",
+      "ribbonHint": "Un recorrido por el programa, parada por parada, en la propia ventana",
+      "map": "Paradas del tutorial",
+      "core": "tu investigación",
+      "again": "Repetir la animación",
+      "leave": "Salir del tutorial",
+      "back": "Atrás",
+      "next": "Siguiente",
+      "finish": "Terminar",
+      "passage": "Cuando [[subió el agua]], nadie había avisado. [[La sirena no sonó.]] Fueron [[los vecinos quienes ayudaron]] a sacar a los niños de la casa.",
+      "code": {
+        "flood": "Inundación",
+        "warning": "Falta de aviso",
+        "solidarity": "Solidaridad"
+      },
+      "word": {
+        "water": "agua",
+        "rain": "lluvia",
+        "mud": "lodo",
+        "help": "ayuda",
+        "street": "calle",
+        "house": "casa",
+        "fear": "miedo",
+        "night": "noche"
+      },
+      "scene": {
+        "photo": "Foto",
+        "audio": "Audio",
+        "video": "Video",
+        "sheet": "Planilla",
+        "groupA": "Habitantes",
+        "groupB": "Autoridades",
+        "category": "Vivir la inundación",
+        "memo": "Memo",
+        "when": "Cuándo usarlo",
+        "whenNot": "Cuándo no usarlo",
+        "agreement": "acuerdo",
+        "tryCodes": "Códigos para el fragmento seleccionado",
+        "tryNow": "Prueba: elige un código para el fragmento seleccionado.",
+        "tryDone": "Tres fragmentos codificados. Así será con tu material."
+      },
+      "keys": {
+        "move": "avanza y retrocede",
+        "leave": "sale",
+        "ribbon": "contrae la cinta",
+        "save": "guarda",
+        "start": "abre Iniciar"
+      },
+      "opening": {
+        "title": "Del texto al sentido",
+        "lead": "Un recorrido de cuatro minutos por labiia_quali: reunir el material, codificar, analizar y mostrar lo que encontraste. Nada cambia en tu proyecto.",
+        "begin": "Empezar",
+        "resume": "Continuar en {{stop}}",
+        "again": "Empezar desde el principio",
+        "notNow": "Ahora no",
+        "skip": "Saltar la apertura"
+      },
+      "closing": {
+        "title": "Ahora es el turno de tu material",
+        "all": "Pasaste por las 14 paradas. Haz clic en un punto de la red para volver a verlo.",
+        "some": "Viste {{seen}} de {{total}} paradas. Los puntos vacíos de la red son las que faltan: haz clic en uno para ir hasta allí.",
+        "work": "Volver a mi proyecto",
+        "manual": "Leer el manual",
+        "exampleNote": "El proyecto de ejemplo es una investigación completa, con cada función ya en uso. Trabajas en una copia."
+      },
+      "invitation": {
+        "title": "Conoce labiia_quali en cuatro minutos",
+        "text": "Un tutorial guiado te muestra dónde está cada cosa.",
+        "yes": "Hacer el tutorial"
+      },
+      "stop": {
+        "window": {
+          "short": "Ventana",
+          "title": "La ventana en tres partes",
+          "text": "Arriba, la cinta con las acciones. A la izquierda, las listas de documentos y de códigos. En el centro, el material que lees y codificas."
+        },
+        "project": {
+          "short": "Proyecto",
+          "title": "Todo en un solo archivo",
+          "text": "Documentos, códigos, notas y análisis quedan juntos en el proyecto. Con el botón Iniciar creas, abres o vuelves a una versión anterior. La barra de abajo dice si todo está guardado."
+        },
+        "sources": {
+          "short": "Fuentes",
+          "title": "Trae tu material",
+          "text": "Entrevistas en Word o PDF, fotos, audios, videos, planillas y tu biblioteca de Zotero. Usa Importar o arrastra los archivos a la ventana."
+        },
+        "documents": {
+          "short": "Documentos",
+          "title": "Organiza para poder comparar",
+          "text": "Separa en carpetas, marca lo que ya leíste y dale características a cada documento, como ciudad o función. Después, se convierten en grupos en los análisis."
+        },
+        "coding": {
+          "short": "Codificación",
+          "title": "Lee y codifica",
+          "text": "Selecciona un fragmento y elige un código, o crea uno en el momento. El fragmento toma el color del código, y el nombre aparece en el margen."
+        },
+        "codes": {
+          "short": "Códigos",
+          "title": "Los códigos crecen con la lectura",
+          "text": "Arrastra un código dentro de otro para formar categorías o para fusionar repetidos. Los números muestran cuántos fragmentos tiene cada código."
+        },
+        "notes": {
+          "short": "Notas",
+          "title": "Registra tus decisiones",
+          "text": "El libro de códigos dice cuándo usar cada código. Los memos y la bitácora guardan tus ideas. Las fichas reúnen información que se repite, con el fragmento que la respalda."
+        },
+        "query": {
+          "short": "Consulta",
+          "title": "Hazle preguntas al material",
+          "text": "Combina códigos, palabras y características. La Consulta trae los fragmentos que responden, y cada uno se abre en su documento."
+        },
+        "analyses": {
+          "short": "Análisis",
+          "title": "Explora la codificación",
+          "text": "Qué códigos aparecen en cada documento, cuáles van juntos, cuáles son más frecuentes. Puedes guardar cada resultado en el proyecto."
+        },
+        "lexical": {
+          "short": "Léxico",
+          "title": "Mira también las palabras",
+          "text": "Son 14 análisis que parten de las palabras del texto y funcionan incluso antes de codificar."
+        },
+        "ai": {
+          "short": "IA",
+          "title": "La IA propone, tú decides",
+          "text": "Si quieres, conecta un servicio de IA para hacer análisis o sugerir códigos. Lo que sugiere queda como propuesta: solo entra en el proyecto con tu aprobación."
+        },
+        "team": {
+          "short": "Equipo",
+          "title": "Compara lecturas y muestra el camino",
+          "text": "Mide el acuerdo entre quienes codifican, resuelve las divergencias y arma el informe. Transparencia e Historial cuentan cómo se hizo el análisis."
+        },
+        "view": {
+          "short": "Apariencia",
+          "title": "Ponlo a tu gusto",
+          "text": "Muestra solo los paneles que necesitas, agranda las letras o pasa al modo oscuro."
+        },
+        "help": {
+          "short": "Ayuda",
+          "title": "Vuelve cuando quieras",
+          "text": "Este tutorial está aquí, en la pestaña Ayuda. Al lado, el Manual explica cada pantalla con ejemplos."
+        }
+      },
+      "lexical": {
+        "sample": "Ocho de los 14 análisis",
+        "sheet": {
+          "cloud": "Nube",
+          "tree": "Árbol",
+          "pairs": "Bigramas",
+          "classes": "CHD",
+          "network": "Red textual",
+          "themes": "Mapa temático",
+          "emotions": "Emociones",
+          "dictionary": "Diccionario"
+        },
+        "exploration": {
+          "name": "Exploración:",
+          "text": "nube, árbol de palabras, bigramas y trigramas muestran lo que más se dice y en qué expresiones."
+        },
+        "structure": {
+          "name": "Estructura:",
+          "text": "CHD, similitud, red textual, mapa temático y tópicos LDA revelan los temas y cómo se conectan."
+        },
+        "keywords": {
+          "name": "Palabras clave y afecto:",
+          "text": "YAKE y asociaciones destacan términos; sentimiento y emociones miden el tono; el diccionario cuenta las palabras que elijas."
+        }
+      }
     }
   }
 }
