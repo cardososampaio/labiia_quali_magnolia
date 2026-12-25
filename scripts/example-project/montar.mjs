@@ -94,7 +94,7 @@ function passo(nome) {
     child.on('exit', () => {
       clearTimeout(timer)
       // A abertura do projeto, ao terminar, dá por salvo o que está na tela: só a data do arquivo prova a gravação.
-      const gravou = !lines.some((l) => l.includes('projeto salvo')) || statSync(PROJECT).mtimeMs > inicio
+      const gravou = !lines.some((l) => l.includes('projeto salvo')) || lines.some((l) => l.includes('GRAVA EM OUTRO ARQUIVO')) || statSync(PROJECT).mtimeMs > inicio
       if (!gravou) console.log('CHECK FAIL o arquivo não foi gravado')
       const bom = gravou && lines.includes('DONE') && !lines.some((l) => l.startsWith('CHECK FAIL') || l.startsWith('ERROR spec'))
       console.log(`${bom ? 'BOM' : 'FALHOU'} ${nome}`)

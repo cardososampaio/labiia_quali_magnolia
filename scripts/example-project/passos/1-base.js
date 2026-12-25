@@ -42,7 +42,7 @@ async function spec(t) {
       const g = (codigo[c.id] = cod.getState().addCode(c.nome, cat.cor, pai))
       const ex = D.exemplos[c.id]
       const fonte = ex && D.fontes.find((f) => f.id === ex.doc)
-      cod.getState().setCodeDescription(g, [c.definicao, `Usar quando: ${c.usar}`, `Não usar: ${c.nao}`, ex ? `Exemplo: “${ex.q}” (${fonte ? fonte.titulo : 'E2 Consulta participativa, Armero'})` : ''].filter(Boolean).join('\n\n'))
+      cod.getState().setCodeDescription(g, [c.definicao, `Usar quando: ${c.usar}`, `Não usar: ${porNome(D, c.nao)}`, ex ? `Exemplo: “${ex.q}” (${fonte ? fonte.titulo : 'E2 Consulta participativa, Armero'})` : ''].filter(Boolean).join('\n\n'))
     }
   }
   t.check('códigos', Object.keys(codigo).length === D.livro.reduce((n, c) => n + c.codigos.length, 0), `${Object.keys(codigo).length}`)

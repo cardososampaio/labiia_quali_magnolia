@@ -27,6 +27,13 @@ As novidades do Magnolia, em que o labiia_quali se baseia, estão em
   cerca de 28 textos longos, quando um pedido passava do tamanho aceito. Agora o
   programa pergunta ao Claude Code quanto texto o modelo lê de cada vez. Se ainda
   assim não couber, encurta o pedido e diz no dossiê o que ficou de fora.
+- Em pesquisas grandes, a análise temática com IA também parava ao terminar a
+  codificação, porque a conferência do registro desistia de ler arquivos com
+  mais de 1 MB. Agora ela lê até o fim.
+- Também em pesquisas grandes, com 400 códigos ou mais, a análise temática com IA
+  pedia o destino de todos os códigos numa única resposta, e o modelo deixava a
+  maioria de fora. Agora ela constrói os temas e depois distribui os códigos em
+  partes.
 - Na familiarização, um documento longo lido em partes aparecia repetido, e isso
   baixava a nota da avaliação.
 - Quando a avaliação de uma etapa pedia correções, a análise temática com IA ainda

@@ -140,6 +140,13 @@ async function filtrar(t, folderGuids, mais = {}) {
   return graph ? { ...f, graph } : f
 }
 
+/** No livro de trabalho um código remete a outro pela sigla (“use v5”); quem lê o projeto só conhece os nomes. */
+const REMISSAO = /\b(use|ou) ([a-z]\d)\b/g
+function porNome(D, texto) {
+  const nome = Object.fromEntries(D.livro.flatMap((c) => c.codigos.map((x) => [x.id, x.nome])))
+  return texto.replace(REMISSAO, (tudo, antes, id) => (nome[id] ? `${antes} “${nome[id]}”` : tudo))
+}
+
 /** Os seis textos que as duas outras codificadoras também leram. */
 const TEXTOS_COMPARADOS = 'A5 B2 B5 C2 C4 F5'.split(' ')
 

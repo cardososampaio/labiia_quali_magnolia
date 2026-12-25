@@ -36,6 +36,7 @@ async function spec(t) {
     t.check('começa pela leitura de abertura', /pergunta/i.test(document.querySelector('.note-editor, .ProseMirror, [contenteditable]')?.innerText ?? document.body.innerText) && doc.getState().sources.find((x) => x.guid === doc.getState().viewedDocumentGuid)?.formatData?.title === '1 Comece por aqui')
     const c = codigos().find((x) => x.name === 'Morar onde dá para pagar')
     cod.getState().setCodeDescription(c.guid, 'mudança da pessoa')
+    t.log('GRAVA EM OUTRO ARQUIVO') // a cópia em Documentos, e não o projeto de montagem
     await salvar(t)
     t.log('PASTA ' + JSON.stringify(await status()))
     const de = await abrir('Começar outra cópia')

@@ -1,11 +1,12 @@
-// Leva ao projeto as duas análises completas do passo 5c-ia-completa, feitas em
+// Leva ao projeto as análises terminadas do passo 5c-ia-completa, feitas em
 // cópias à parte porque duram horas. Antes, a pasta de cada análise é copiada
 // para <dados>/ia-analises; aqui entra a linha do índice, como o programa a gravou
 // (preparo/trazer_ia.py). As sugestões de codificação da análise de conteúdo não
 // entram: seriam milhares, e esconderiam as que estão lá para praticar.
 async function spec(t) {
   const proj = (await t.module('stores/project-store')).useProjectStore
-  const { aiFor, updateAiAnalyses } = await t.module('labiia/ai/ai-project')
+  const { updateAiAnalyses } = await t.module('labiia/ai/ai-project')
+  const { aiFor } = await t.module('labiia/ai/ai-project-state')
   const { refreshAiRuns, watchAiRuns } = await t.module('labiia/ai/ai-runs-store')
   const { projectId, analyses } = await lerJson('montagem/ia-completa.json')
   await assumir(t)

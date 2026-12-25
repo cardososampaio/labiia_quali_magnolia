@@ -7,6 +7,7 @@ import { tx } from '../idioma'
 import { evento, escrever, horaDe, partes, REF, sistema, tabela, type Cx } from './contexto'
 import { codificar, registrar, registroCabe, type Codificador } from './codificacao'
 import { fecharBlocos, ler } from './f0f1'
+import { avisoLotes, distribuir, emLotes } from './distribuicao'
 import { arr, Leitor, obj, s } from './leitor'
 import { lerTema, semRepetir, temaCampos, type TemaProposto } from './mudancas'
 import { gravarRegistro } from './registro-arquivos'
@@ -36,9 +37,9 @@ const ESQUECIDOS_MAX = 0.05
 /** The codes an answer says nothing about. It is asked again; when only a few
  *  are still missing after the last try, the program writes `razao` for them,
  *  so the record says that the analyst did not decide. */
-export function esquecidos(l: Leitor, reg: Registro, codigos: string[], problema: string, razao: string): { codigo: string; razao: string }[] {
+export function esquecidos(l: Leitor, total: number, codigos: string[], problema: string, razao: string): { codigo: string; razao: string }[] {
   if (!codigos.length) return []
-  if (codigos.length > reg.ativos.length * ESQUECIDOS_MAX) {
+  if (codigos.length > total * ESQUECIDOS_MAX) {
     l.grave(problema)
     return []
   }
@@ -69,7 +70,7 @@ export async function construirTemas(cx: Cx, quem: 'principal' | 'rival', reg: R
         tx('Construa os temas candidatos: padrões de significado compartilhado, cada um com um conceito organizador que explica por que excertos diferentes pertencem a ele. ' +
           'Tema não é assunto nem pergunta do roteiro: teste cada um perguntando se poderia ter sido escrito antes de ler o corpus. ' +
           'Não finalize a primeira solução: considere ao menos um agrupamento alternativo e diga por que não o adotou. ' +
-          'Todo código ativo entra em um tema ou fica fora com razão. O número de temas resulta do corpus.')
+          'Todo código ativo entra em um tema ou fica fora com razão. O número de temas resulta do corpus.') + avisoLotes(reg)
       ],
       [tx('Pergunta de pesquisa'), cx.pedido.question],
       ...base,
@@ -89,7 +90,7 @@ export async function construirTemas(cx: Cx, quem: 'principal' | 'rival', reg: R
       const fora = l.lista('codigos_fora').map((x) => ({ codigo: x.id('codigo'), razao: x.texto('razao', 10) }))
       const alocados = new Set([...temas.flatMap((t) => t.codigos), ...fora.map((x) => x.codigo)])
       const faltam = reg.ativos.filter((c) => !alocados.has(c.id)).map((c) => c.id)
-      fora.push(...esquecidos(l, reg, faltam, tx`códigos ativos sem tema e sem razão para ficar fora: ${faltam.join(', ')}`, semDestino()))
+      if (!emLotes(reg)) fora.push(...esquecidos(l, reg.ativos.length, faltam, tx`códigos ativos sem tema e sem razão para ficar fora: ${faltam.join(', ')}`, semDestino()))
       return {
         resposta: l.texto('resposta_provisoria', 60),
         visao: l.texto('visao', 40),
@@ -100,6 +101,7 @@ export async function construirTemas(cx: Cx, quem: 'principal' | 'rival', reg: R
     },
     atividade: { kind: 'guided', step: 'themes' }
   })
+  await distribuir(cx, quem, reg, quem === 'rival' ? 'R.temas' : 'F3.temas', 'F3', mapa.temas, mapa.fora)
   for (const t of mapa.temas) novoTema(reg, 'candidato', t)
   return mapa
 }

@@ -4,6 +4,7 @@ vi.mock('../../../src/helper/protocol', () => ({ callRust: vi.fn(), emit: vi.fn(
 
 import { registroCabe } from '../../../src/helper/ai/atr-conduzida/codificacao'
 import type { Cx } from '../../../src/helper/ai/atr-conduzida/contexto'
+import { distribuir, EM_LOTES_DESDE } from '../../../src/helper/ai/atr-conduzida/distribuicao'
 import { f1Texto, type F1 } from '../../../src/helper/ai/atr-conduzida/f0f1'
 import { Leitor, Problemas } from '../../../src/helper/ai/atr-conduzida/leitor'
 import { CONTEXTO_MAX, Passos, type EstadoConduzido } from '../../../src/helper/ai/atr-conduzida/pedido'
@@ -110,9 +111,53 @@ describe('codes the analyst says nothing about', () => {
     const reg = registro(100)
     const p = new Problemas()
     const l = Leitor.de({}, p)
-    expect(esquecidos(l, reg, Array.from({ length: 6 }, (_, i) => `C${i}`), 'faltam', 'razão')).toEqual([])
+    expect(esquecidos(l, reg.ativos.length, Array.from({ length: 6 }, (_, i) => `C${i}`), 'faltam', 'razão')).toEqual([])
     expect([p.graves.length, p.leves.length]).toEqual([1, 0])
-    expect(esquecidos(l, reg, ['C001'], 'faltam', 'razão')).toEqual([{ codigo: 'C001', razao: 'razão' }])
+    expect(esquecidos(l, reg.ativos.length, ['C001'], 'faltam', 'razão')).toEqual([{ codigo: 'C001', razao: 'razão' }])
     expect([p.graves.length, p.leves.length]).toEqual([1, 1])
+  })
+})
+
+describe('the codes of a large study', () => {
+  const tema = (nome: string, codigos: string[]) => ({ nome, conceito: 'c', afirmacao: 'a', codigos, fronteira: 'f', variacao: 'v', aposta: 'p', origem: [], tensoes: [] })
+  const comRespostas = (reg: Registro, pedidos: string[]): Cx =>
+    ({
+      ...cxCom(1e6, reg),
+      pedido: { question: 'pergunta' },
+      skill: { secao: async () => '' },
+      passos: {
+        cabem: () => 1e6,
+        pedir: async (p: any) => {
+          pedidos.push(p.chave)
+          const ids = [...p.texto.matchAll(/^(C\d+) — /gm)].map((m: RegExpMatchArray) => m[1]!)
+          const problemas = new Problemas()
+          // The first of each part goes to no theme and the last one is forgotten.
+          const v = p.ler({ codigos: ids.slice(0, -1).map((codigo, i) => ({ codigo, tema: i ? 'T2' : 'T0', razao: i ? '' : 'não sustenta' })) }, problemas)
+          expect(problemas.graves).toEqual([])
+          return v
+        }
+      }
+    }) as unknown as Cx
+
+  it('are placed in parts, and each ends in one theme or out with a reason', async () => {
+    const reg = registro(EM_LOTES_DESDE)
+    const ids = reg.ativos.map((c) => c.id)
+    const temas = [tema('um', [ids[0]!]), tema('dois', [ids[1]!])]
+    const fora: { codigo: string; razao: string }[] = []
+    const pedidos: string[] = []
+    await distribuir(comRespostas(reg, pedidos), 'principal', reg, 'F3.temas', 'F3', temas, fora)
+    expect(pedidos.length).toBeGreaterThan(1)
+    expect(new Set(pedidos).size).toBe(pedidos.length)
+    expect(temas[0]!.codigos).toEqual([ids[0]])
+    expect([...temas.flatMap((t) => t.codigos), ...fora.map((x) => x.codigo)].sort()).toEqual([...ids].sort())
+    expect(fora).toHaveLength(pedidos.length * 2)
+    expect(fora.every((x) => x.razao)).toBe(true)
+  })
+
+  it('a smaller study is not asked again', async () => {
+    const reg = registro(EM_LOTES_DESDE - 1)
+    const pedidos: string[] = []
+    await distribuir(comRespostas(reg, pedidos), 'principal', reg, 'F3.temas', 'F3', [tema('um', [])], [])
+    expect(pedidos).toEqual([])
   })
 })

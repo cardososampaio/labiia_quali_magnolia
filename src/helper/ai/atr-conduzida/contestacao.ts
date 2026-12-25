@@ -11,6 +11,7 @@ import { tv, tx } from '../idioma'
 import type { CorpusBlock } from '../blocks'
 import { evento, horaDe, partes, REF, sistema, tabela, type Cx } from './contexto'
 import { corpusCabe, lerExcertoNovo, registroCabe, type ExcertoLido } from './codificacao'
+import { avisoLotes, distribuir, emLotes } from './distribuicao'
 import { arr, idExcerto, Leitor, n, obj, s, um } from './leitor'
 import { lerExcertos, lerTema, semAbertura, semRepetir, temaCampos, type TemaProposto } from './mudancas'
 import { juntos } from './pedido'
@@ -231,9 +232,9 @@ function conferirAlocacao(l: Leitor, reg: Registro, temas: TemaProposto[], fora:
   const usos = new Map<string, number>()
   for (const t of temas) for (const c of t.codigos) usos.set(c, (usos.get(c) ?? 0) + 1)
   const faltam = reg.ativos.filter((c) => !usos.has(c.id) && !fora.some((x) => x.codigo === c.id)).map((c) => c.id)
-  fora.push(...esquecidos(l, reg, faltam, tx`códigos ativos sem tema final e sem razão para ficar fora: ${faltam.join(', ')}`, semDestino()))
+  if (!emLotes(reg)) fora.push(...esquecidos(l, reg.ativos.length, faltam, tx`códigos ativos sem tema final e sem razão para ficar fora: ${faltam.join(', ')}`, semDestino()))
   const semRazao = [...usos].filter(([c, k]) => k > 1 && !compartilhados.some((x) => x.codigo === c)).map(([c]) => c)
-  compartilhados.push(...esquecidos(l, reg, semRazao, tx`códigos em mais de um tema final sem razão em compartilhados: ${semRazao.join(', ')}`, tx('o analista pôs este código em mais de um tema sem dizer por quê')))
+  compartilhados.push(...esquecidos(l, reg.ativos.length, semRazao, tx`códigos em mais de um tema final sem razão em compartilhados: ${semRazao.join(', ')}`, tx('o analista pôs este código em mais de um tema sem dizer por quê')))
 }
 
 export async function decidir(cx: Cx, conds: Condicao[], ct: Contestacao, guarda: Guarda, rival: Rival): Promise<Decisao> {
@@ -262,7 +263,7 @@ export async function decidir(cx: Cx, conds: Condicao[], ct: Contestacao, guarda
         tx('Compare o seu mapa com o do analista rival, argumento contra argumento e sem votação, considere a contestação e decida cada tema candidato: manter, revisar, dividir, fundir ou abandonar. ' +
           'Para cada “manter”, diga com excertos por que a condição de derrota não foi atingida. O que o rival viu e você não viu pode entrar, desde que os seus códigos o sustentem. ' +
           'Par sem perda demonstrada é fundido; fundir só para reduzir o número é proibido. ' +
-          'Depois escreva o mapa revisado inteiro, com todos os temas finais. Os identificadores do mapa rival são do registro dele: não os use nos seus temas.')
+          'Depois escreva o mapa revisado inteiro, com todos os temas finais. Os identificadores do mapa rival são do registro dele: não os use nos seus temas.') + avisoLotes(reg)
       ],
       [tx('Pergunta de pesquisa'), cx.pedido.question],
       [tx('Seus temas candidatos'), mapaTexto(reg, cands)],
@@ -301,6 +302,7 @@ export async function decidir(cx: Cx, conds: Condicao[], ct: Contestacao, guarda
     },
     atividade: { kind: 'guided', step: 'decide' }
   })
+  await distribuir(cx, 'principal', reg, 'F4.decisao', 'F4', d.temas, d.fora)
   evento(cx, horaDe(cx, 'F4.decisao'), tx`o analista principal comparou os mapas; foi a primeira conversa dele a receber ${MAPA_RIVAL}`)
   for (const t of d.temas) novoTema(reg, 'final', t)
   for (const x of d.compartilhados) {

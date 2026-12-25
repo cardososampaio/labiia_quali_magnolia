@@ -188,8 +188,11 @@ fn gravar(root: &Path, output: Option<&str>, outcome: &AuditOutcome) -> Result<(
 
 // ---------------------------------------------------------------- patterns
 
+/// The library gives up after a million steps, which a text of a few
+/// megabytes passes just by being read. The patterns here are fixed and
+/// their work grows with the text, so the size of the text is the limit.
 fn re(pattern: &str) -> Regex {
-    Regex::new(pattern).expect("valid pattern")
+    fancy_regex::RegexBuilder::new(pattern).backtrack_limit(usize::MAX).build().expect("valid pattern")
 }
 
 /// A Python pattern, translated (see `crate::pyre`).
@@ -471,6 +474,15 @@ fn read_md(path: &Path) -> Result<String, Crash> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The coding of a large study is one text of several megabytes, and
+    /// most of it has nothing a pattern looks for.
+    #[test]
+    fn a_text_of_megabytes_is_read_to_the_end() {
+        let longo = format!("{}12 códigos", "fala de quem viveu a enchente\n".repeat(80_000));
+        let re = re(&format!(r"(?<![{W}])(\p{{Nd}}+)[{S}]+c[óo]digos(?![{W}])"));
+        assert_eq!(find_all(&re, &longo).unwrap().len(), 1);
+    }
 
     #[test]
     fn words_follow_python_word_characters() {

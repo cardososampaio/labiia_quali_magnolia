@@ -1,8 +1,8 @@
 {
-  "base": { "file": "exemplo.qdpx", "copy": "Projeto de exemplo - Viver e governar o risco", "size": 17217828, "sha256": "d2ef875a816a3c33ec152baf81090cd86e093fe21f5b33fd5b70f29c7f1b2f19", "url": "" },
+  "base": { "file": "exemplo.qdpx", "copy": "Projeto de exemplo - Viver e governar o risco", "size": 18258495, "sha256": "2ac5ba93454a4f7dd291ec0f5d27920ad48fd0635f443c8124b98e2680f292cc", "url": "" },
   "coders": [
-    { "file": "Codificadora B.qdpx", "size": 607317, "sha256": "7b9ccc1843a44a80470d79a030254dc1447042fca28536c9803988ede57a2602", "url": "" },
-    { "file": "Codificadora C.qdpx", "size": 609171, "sha256": "622f2c561e0abf28a8c0888776e7b3dec6ab0cd28003674e1e394ec04ddda2f0", "url": "" }
+    { "file": "Codificadora B.qdpx", "size": 621472, "sha256": "36ab1152d34fad05466ae7c8568782e5544929df918072c16adcef86d451ca92", "url": "" },
+    { "file": "Codificadora C.qdpx", "size": 623314, "sha256": "d0dd14e8dec4d5c9ce2bb2e9066bbefe6b4a73d4a5628327415474ed622c7c9c", "url": "" }
   ],
-  "media": { "file": "exemplo-com-midia.qdpx", "copy": "Projeto de exemplo com vídeos e áudios - Viver e governar o risco", "size": 88783046, "sha256": "7006151d20aa63e91e1a1fbba3c4bcbf0c7b98dc836762630ed72dd5b36ae33e", "url": "" }
+  "media": { "file": "exemplo-com-midia.qdpx", "copy": "Projeto de exemplo com vídeos e áudios - Viver e governar o risco", "size": 89823687, "sha256": "e8c165bb19793faa6cd57dc413957bbfd86a2c2e403c7b5d6ed5da2348159eba", "url": "" }
 }
