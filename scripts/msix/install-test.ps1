@@ -44,8 +44,17 @@ try {
     }
     Write-Host "Janela instalada e auxiliar detectados: $($app.Id) -> $($helper.ProcessId)"
     # O mesmo pacote visto de fora, pelos aplicativos de IA.
-    Stop-Process -Id $app.Id -Force
-    Wait-Process -Id $app.Id -Timeout 30 -ErrorAction SilentlyContinue
+    # Com os processos da janela: enquanto um deles existir, o WebView2 não
+    # aceita abrir a mesma pasta de dados com outras opções.
+    $ErrorActionPreference = 'Continue'
+    taskkill /PID $app.Id /T /F | Out-Null
+    $ErrorActionPreference = 'Stop'
+    for ($i = 0; $i -lt 30; $i++) {
+        $left = Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'" | Where-Object { $_.CommandLine -like '*labiia*' -or $_.CommandLine -like '*magnolia*' }
+        if (!$left) { break }
+        Start-Sleep -Seconds 1
+    }
+    Write-Host "Processos da janela ainda abertos: $(@($left).Count)"
     node scripts/msix/outside.mjs $pkg.InstallLocation $project
     if ($LASTEXITCODE) { throw 'Os aplicativos de IA não alcançam o pacote instalado' }
     $wack = "${env:ProgramFiles(x86)}\Windows Kits\10\App Certification Kit\appcert.exe"
