@@ -13,10 +13,10 @@
 .labiia_lib <- Sys.getenv("LABIIA_R_LIBS")
 if (nzchar(.labiia_lib)) .libPaths(c(.labiia_lib, .libPaths()))
 
-# Figures are drawn with cairo, as on Windows. A Mac's R can use cairo only
+# Figures are drawn with cairo on Windows and Linux. A Mac's R can use cairo only
 # when XQuartz is installed (it still reports cairo without it), so a small
 # figure is tried first; when that fails, R's own Quartz device draws them.
-png_type <- if (.Platform$OS.type == "windows") "cairo" else local({
+png_type <- if (Sys.info()[["sysname"]] != "Darwin") "cairo" else local({
     probe <- tempfile(fileext = ".png")
     ok <- tryCatch({
         png(probe, width = 10, height = 10, type = "cairo")
