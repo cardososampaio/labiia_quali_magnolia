@@ -5,6 +5,19 @@ As novidades do Magnolia, em que o labiia_quali se baseia, estão em
 
 ## Próxima versão
 
+### Novidades
+- **Matriz de estrutura por caso**: cada linha pode ser uma pessoa, só com a
+  fala dela em todos os documentos, ou os casos de uma característica. Aberta a
+  partir de Códigos nos documentos, a matriz traz os mesmos casos e números.
+  Os resumos acompanham a pessoa quando o caso é renomeado ou fundido.
+- Nos resultados de uma consulta por caso, a parte do trecho que é de outra
+  pessoa aparece mais clara.
+
+### Mudanças
+- Um projeto com linhas por caso na matriz abre **só para leitura** no
+  labiia_quali 0.5.3 e anteriores, que não as conhecem. Os outros projetos
+  continuam editáveis nessas versões como antes.
+
 ### Correções
 - **Códigos nos documentos** guarda a escolha entre contagens e binário junto
   com a análise. Antes, uma tabela salva em binário voltava em contagens. O

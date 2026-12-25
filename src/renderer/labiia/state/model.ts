@@ -34,6 +34,8 @@ export interface CaseInfo {
   aliases: string[]
   /** Documents that are this case's from beginning to end (an individual interview). */
   wholeSourceGuids: string[]
+  /** Cases that became part of this one: what was written about them elsewhere is found by it. */
+  mergedFrom?: string[]
 }
 
 /** Why a subject has no value of an attribute, when somebody said why.
@@ -249,7 +251,8 @@ export function normalizeState(v: unknown): { data: LabiiaData; events: ProjectE
         codeGuid: key,
         role: oneOf(c.role, ['participant', 'moderator'], 'participant'),
         aliases: strings(c.aliases),
-        wholeSourceGuids: guids(c.wholeSourceGuids)
+        wholeSourceGuids: guids(c.wholeSourceGuids),
+        ...(guids(c.mergedFrom).length > 0 ? { mergedFrom: guids(c.mergedFrom) } : {})
       })),
       attributeMeta: byGuid(raw.attributeMeta, readMeta),
       recordTypes: list(raw.recordTypes).filter((t) => str(t.guid)).map((t): RecordType => ({

@@ -12,6 +12,7 @@ import type { AnalysisInitData, PlainTextSelection, QueryResult, TextSource, Cod
 import type { AnalysisCase, LabiiaAnalysisData } from '../system-codes/analysis-data'
 import { SYSTEM_ROOT_GUID, systemFamilies } from '../system-codes'
 import { codePoints, type CodePoints } from '../text-match/positions'
+import { saidOf } from './said-parts'
 import { Reach, casePassages, common, firstAfter, joined, type CaseLimit, type CaseScope, type Stretch } from './reach'
 
 export type { CaseLimit, CaseScope } from './reach'
@@ -331,14 +332,20 @@ export function codedShareOfSpeech(data: AnalysisInitData, sourceGuid: string, c
 
 // ── The results of a query ────────────────────────────────────────────
 
-/** The results with any of their text said by the cases of the scope. */
+/** The results with any of their text said by the cases of the scope, and which part is theirs. */
 export function resultsSaid(results: QueryResult[], scope: CaseScope | undefined, sources: Pick<TextSource, 'guid' | 'selections'>[], codes: Code[]): QueryResult[] {
   if (!scope || Object.keys(scope).length === 0) return results
   const families = systemFamilies(codes)
   const isCase = (guid: string): boolean => guid !== SYSTEM_ROOT_GUID.cases && families.get(guid) === 'cases'
   const reaches = new Map<string, Reach>()
   for (const s of sources) if (scope[s.guid]) reaches.set(s.guid, Reach.of(casePassages(s.selections, isCase), scope[s.guid]))
-  return results.filter((r) => reaches.get(r.sourceGuid)?.has(r) ?? true)
+  return results.flatMap((r) => {
+    const reach = reaches.get(r.sourceGuid)
+    if (!reach) return [r]
+    if (!reach.has(r)) return []
+    const said = saidOf(r, reach)
+    return [said ? { ...r, said } : r]
+  })
 }
 
 /** The results that fall in a column of cases. */

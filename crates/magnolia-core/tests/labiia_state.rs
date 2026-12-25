@@ -109,3 +109,46 @@ fn how_an_attribute_works_does_not_close_the_project_but_what_was_said_of_it_doe
     assert!(format(json!({ "cardinality": "one", "absent": { "document:D1": "missing" } })) > u64::from(FORMAT));
     assert!(format(json!({ "cardinality": "one", "description": "idade em anos" })) > u64::from(FORMAT));
 }
+
+/// Rows by case are in the Framework Matrix, saved or only open in a tab.
+/// Versions up to 0.5.3 read format 1, and must not save over them; without
+/// such a row the project stays theirs to edit.
+#[test]
+fn a_matrix_with_rows_by_case_asks_for_a_newer_version_and_nothing_else_does() {
+    let written = |rows: Value, saved: bool| {
+        let d = tempfile::tempdir().unwrap();
+        let path = d.path().join("matriz.qdpx");
+        let config = json!({ "rows": rows, "codeGuids": ["C"], "summaries": {}, "collapsed": [] });
+        let mut p = project(full());
+        if saved {
+            p["savedAnalyses"] = json!([{ "guid": "A", "name": "M", "toolType": "framework-matrix", "config": config }]);
+        } else {
+            p["tabState"] = json!({ "openTabs": [{ "id": "t", "kind": "analysis", "toolType": "framework-matrix", "title": "M", "adhocConfig": config }], "activeTabId": null, "perToolCounters": {} });
+        }
+        write_qdpx(&path, &mut p, &Map::new(), &WriteOptions { app_version: "0.6.0", ..Default::default() }).unwrap();
+        // This version goes on editing what it wrote.
+        assert!(read_qdpx(&path, None).unwrap().get("newerFormat").is_none());
+        let format = |name: &str, key: &str| entry(&path, name).unwrap()[key].as_u64().unwrap();
+        assert_eq!(format("magnolia-format.json", "labiiaFormat"), format("labiia-projeto/formato.json", "format"));
+        format("magnolia-format.json", "labiiaFormat")
+    };
+    for saved in [true, false] {
+        for kind in ["case", "caseTag", "caseCategory"] {
+            assert_eq!(written(json!([{ "kind": "doc", "sourceGuid": "S" }, { "kind": kind }]), saved), 2, "{kind} {saved}");
+        }
+        assert_eq!(written(json!([{ "kind": "doc", "sourceGuid": "S" }, { "kind": "category", "categoryGuid": "K" }]), saved), 1);
+    }
+}
+
+/// The rows can outlive the cases: the texts are still there to lose.
+#[test]
+fn rows_by_case_are_protected_even_without_a_case_left() {
+    let d = tempfile::tempdir().unwrap();
+    let path = d.path().join("matriz.qdpx");
+    let mut p = project(Value::Null);
+    p["savedAnalyses"] = json!([{ "guid": "A", "name": "M", "toolType": "framework-matrix", "config": { "rows": [{ "kind": "case", "caseGuid": ANA }], "codeGuids": [], "summaries": {} } }]);
+    write_qdpx(&path, &mut p, &Map::new(), &WriteOptions { app_version: "0.6.0", ..Default::default() }).unwrap();
+    let format = entry(&path, "magnolia-format.json").unwrap();
+    assert!(format["format"].as_u64().unwrap() > FORMAT);
+    assert_eq!(format["labiiaFormat"], 2);
+}

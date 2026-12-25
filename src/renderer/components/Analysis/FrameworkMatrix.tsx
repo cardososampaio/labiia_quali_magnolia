@@ -30,6 +30,7 @@ import {
   faVideo,
   faImage,
   faBars,
+  faUsers,
   SURVEY_ICON,
   SURVEY_RESPONDENT_ICON,
   SURVEY_QUESTION_ICON,
@@ -69,6 +70,9 @@ import { ManualSelectButton } from '../ItemPicker/ManualSelectButton'
 import { isCodeDrag, draggedCodeGuids } from '../../utils/code-drag'
 import { keyActivate, dropZone } from '../../utils/key-activate'
 import { ZERO_CELL } from './zero-cell'
+import { AbsorbedTexts, MatrixCasesButton } from '../../labiia/cases/MatrixCases' // labiia_quali
+import { cellText, isCaseEntry, rowsOfCases, sameRow, shownEntries } from '../../labiia/cases/matrix-rows' // labiia_quali
+import { foldedWhenLarge } from '../../labiia/cases/matrix-size' // labiia_quali
 import { reportExportFailure } from '../../utils/report-export-failure'
 
 interface Props {
@@ -87,7 +91,8 @@ const ROW_ICONS: Record<Exclude<RowIcon, 'doc'>, IconComponent> = {
   question: SURVEY_QUESTION_ICON,
   tag: faTag,
   category: faTags,
-  folder: faFolder
+  folder: faFolder,
+  case: faUsers // labiia_quali
 }
 
 /** Palette colours for the row icons, matching the Document Browser.
@@ -152,17 +157,24 @@ function dropEffectFor(e: React.DragEvent): 'copy' | 'move' {
 function parseRowDrop(e: React.DragEvent, data: AnalysisInitData): SummaryRowEntry[] {
   // Tags / categories / folders, with the same precedence the Group-by
   // drop zones use (a category drag also carries its bundled tags).
-  const groups = parseGroupByDrop(e)
+  const groups = parseGroupByDrop(e, data) // labiia_quali: with the data, a characteristic of cases gives rows of cases
   if (groups.length > 0) {
     const out: SummaryRowEntry[] = []
     for (const g of groups) {
       if (g.kind === 'tag') {
         const tag = data.tags.find((t) => t.guid === g.tagGuid)
-        out.push({ kind: 'tag', tagGuid: g.tagGuid, name: tag ? (tag.value || tag.name) : g.name })
+        // labiia_quali: a characteristic only cases have
+        const ofCases = !data.tagMembers[g.tagGuid]?.length && !!data.labiia?.codeTagMembers[g.tagGuid]?.length
+          && !data.respondentTagMembers?.[g.tagGuid]?.length && !data.questionTagMembers?.[g.tagGuid]?.length
+        out.push({ kind: ofCases ? 'caseTag' : 'tag', tagGuid: g.tagGuid, name: tag ? (tag.value || tag.name) : g.name })
       } else if (g.kind === 'category') {
         out.push({ kind: 'category', categoryGuid: g.categoryGuid, name: g.name })
       } else if (g.kind === 'folder') {
         out.push({ kind: 'folder', folderGuid: g.folderGuid, name: g.name })
+      } else if (g.kind === 'cases') { // labiia_quali
+        out.push(...rowsOfCases(data, 'participant'))
+      } else if (g.kind === 'caseCategory') {
+        out.push({ kind: 'caseCategory', categoryGuid: g.categoryGuid, name: g.name })
       }
     }
     return out
@@ -223,7 +235,7 @@ export function FrameworkMatrix({ data: propData, savedConfig, inTab }: Props) {
   const tint = useIconTint()
   const rowIcon = (row: DisplayRow): { icon: IconComponent; tint?: IconTintKind } =>
     row.icon === 'doc'
-      ? docIcon(sourceByGuid.get(row.key.slice('doc:'.length)))
+      ? docIcon(sourceByGuid.get(row.scope.docs[0] ?? row.key.slice('doc:'.length)))
       : { icon: ROW_ICONS[row.icon], tint: ROW_TINTS[row.icon] }
 
   const displayRows = useMemo(
@@ -232,19 +244,18 @@ export function FrameworkMatrix({ data: propData, savedConfig, inTab }: Props) {
   )
 
   // Coded-segment counts per row × code. Kept apart from displayRows'
-  // summary dependency so typing doesn't recount — keyed by row key,
-  // which is enough because a key's scope is the same wherever it shows.
+  // summary dependency so typing doesn't recount — keyed by row path, as
+  // the same row may cover less in one group than in another.
   const counts = useMemo(() => {
     const m = new Map<string, number>()
     for (const r of displayRows) {
       for (const cg of codeGuids) {
-        const k = summaryKey(r.key, cg)
-        if (!m.has(k)) m.set(k, countInScope(data, r.scope, cg))
+        m.set(summaryKey(r.path, cg), countInScope(data, r.scope, cg))
       }
     }
     return m
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data, codeGuids, displayRows.map((r) => r.key).join('\n')])
+  }, [data, codeGuids, displayRows.map((r) => r.path).join('\n')])
 
   // ── Persistence ───────────────────────────────────────────────────
 
@@ -328,7 +339,7 @@ export function FrameworkMatrix({ data: propData, savedConfig, inTab }: Props) {
     setRows((prev) => {
       let changed = false
       const next = prev.map((entry) => {
-        if (entry.kind !== 'tag' && entry.kind !== 'category' && entry.kind !== 'folder') return entry
+        if (entry.kind !== 'tag' && entry.kind !== 'category' && entry.kind !== 'folder' && !isCaseEntry(entry)) return entry
         if (entry.kept?.includes(row.key)) return entry
         if (!liveLeafKeys(data, entry).includes(row.key)) return entry
         changed = true
@@ -337,6 +348,20 @@ export function FrameworkMatrix({ data: propData, savedConfig, inTab }: Props) {
       return changed ? next : prev
     })
   }, [data])
+
+  // labiia_quali: what had been written for a merged case becomes part of the row's text.
+  const joinText = useCallback((into: string, from: string) => {
+    setSummaries((prev) => {
+      const { [from]: text, ...rest } = prev
+      return text ? { ...rest, [into]: [prev[into], text].filter(Boolean).join('\n') } : prev
+    })
+  }, [])
+
+  const changeCaseRows = useCallback((change: (prev: SummaryRowEntry[]) => SummaryRowEntry[]) => {
+    const next = change(rows)
+    setRows(next)
+    setCollapsed(foldedWhenLarge(data, { rows: next, codeGuids, summaries, collapsed }))
+  }, [data, rows, codeGuids, summaries, collapsed])
 
   const runCellQuery = useCallback((row: DisplayRow, codeGuid: string) => {
     const args = queryArgsForScope(row.scope)
@@ -370,7 +395,8 @@ export function FrameworkMatrix({ data: propData, savedConfig, inTab }: Props) {
 
   // Top-level entry each display row belongs to, so a group and its
   // members move (and highlight as a drop target) as one block.
-  const entryIndexByKey = useMemo(() => new Map(rows.map((e, i) => [entryKey(e), i])), [rows])
+  // labiia_quali: as shown: a case merged into another has that one's row.
+  const entryIndexByKey = useMemo(() => new Map(shownEntries(data, rows).flatMap((e, i) => (e ? [[entryKey(e), i] as const] : []))), [data, rows])
 
   const startReorder = useCallback((e: React.DragEvent, kind: ReorderKind, from: number, dragImage: HTMLElement | null) => {
     e.dataTransfer.setData(REORDER_MIME, String(from))
@@ -401,16 +427,20 @@ export function FrameworkMatrix({ data: propData, savedConfig, inTab }: Props) {
     const wrap = wrapper.getBoundingClientRect()
     const tbl = table.getBoundingClientRect()
     if (drag.kind === 'row') {
-      const blocks: { top: number; bottom: number }[] = []
+      const byEntry: { top: number; bottom: number }[] = []
       table.querySelectorAll<HTMLElement>('tbody tr[data-entry]').forEach((tr) => {
         const i = Number(tr.dataset.entry)
         const rect = tr.getBoundingClientRect()
-        const b = blocks[i]
-        blocks[i] = b ? { top: Math.min(b.top, rect.top), bottom: Math.max(b.bottom, rect.bottom) } : { top: rect.top, bottom: rect.bottom }
+        const b = byEntry[i]
+        byEntry[i] = b ? { top: Math.min(b.top, rect.top), bottom: Math.max(b.bottom, rect.bottom) } : { top: rect.top, bottom: rect.bottom }
       })
+      // labiia_quali: an entry with no row of its own leaves a gap in the list.
+      const order = Object.keys(byEntry).map(Number)
+      const blocks = order.map((i) => byEntry[i])
       if (blocks.length === 0) return
-      const insertAt = blocks.filter((b) => (b.top + b.bottom) / 2 < e.clientY).length
-      const y = insertAt < blocks.length ? blocks[insertAt].top : blocks[blocks.length - 1].bottom
+      const before = blocks.filter((b) => (b.top + b.bottom) / 2 < e.clientY).length
+      const insertAt = before < blocks.length ? order[before] : rows.length
+      const y = before < blocks.length ? blocks[before].top : blocks[blocks.length - 1].bottom
       const left = Math.max(tbl.left, wrap.left)
       setIndicator({ kind: 'row', insertAt, pos: y - wrap.top, start: left - wrap.left, length: Math.min(tbl.right, wrap.right) - left })
     } else {
@@ -421,7 +451,7 @@ export function FrameworkMatrix({ data: propData, savedConfig, inTab }: Props) {
       const top = Math.max(tbl.top, wrap.top)
       setIndicator({ kind: 'col', insertAt, pos: x - wrap.left, start: top - wrap.top, length: Math.min(tbl.bottom, wrap.bottom) - top })
     }
-  }, [])
+  }, [rows.length])
 
   const handleReorderDrop = useCallback(() => {
     const drag = reorderRef.current
@@ -439,7 +469,7 @@ export function FrameworkMatrix({ data: propData, savedConfig, inTab }: Props) {
   // hidden text behind in the saved analysis.
   const pruneSummaries = useCallback((nextRows: SummaryRowEntry[], prevSummaries: Record<string, string>) => {
     const all = buildDisplayRows(data, { rows: nextRows, codeGuids, summaries: prevSummaries, collapsed: [] })
-    const liveKeys = new Set(all.map((r) => r.key))
+    const liveKeys = new Set(all.flatMap((r) => [r.key, ...(r.absorbed ?? [])])) // labiia_quali: and what merged cases left
     const out: Record<string, string> = {}
     for (const [k, v] of Object.entries(prevSummaries)) {
       if (liveKeys.has(k.slice(0, k.lastIndexOf('|')))) out[k] = v
@@ -451,26 +481,26 @@ export function FrameworkMatrix({ data: propData, savedConfig, inTab }: Props) {
 
   const removeEntry = useCallback(async (row: DisplayRow) => {
     if (row.entryIndex === undefined) return
-    const nextRows = rows.filter((_, i) => i !== row.entryIndex)
+    const nextRows = rows.filter((e, i) => i !== row.entryIndex && !(isCaseEntry(e) && sameRow(data, entryKey(e), row.key))) // labiia_quali
     const nextSummaries = pruneSummaries(nextRows, summaries)
     if (Object.keys(nextSummaries).length < Object.keys(summaries).length && !(await confirmLoss(t('framework.confirmRemoveRow', { name: row.label })))) return
     setRows(nextRows)
     setSummaries(nextSummaries)
     setCollapsed((prev) => prev.filter((p) => p !== row.path && !p.startsWith(row.path + '/')))
-  }, [rows, pruneSummaries, summaries, confirmLoss, t])
+  }, [data, rows, pruneSummaries, summaries, confirmLoss, t])
 
   const discardOrphan = useCallback(async (row: DisplayRow) => {
     const topPath = row.path.split('/')[0]
     const nextRows = rows.map((entry) =>
-      entryKey(entry) === topPath && 'kept' in entry
-        ? { ...entry, kept: (entry.kept ?? []).filter((k) => k !== row.key) }
+      sameRow(data, entryKey(entry), topPath) && 'kept' in entry
+        ? { ...entry, kept: (entry.kept ?? []).filter((k) => !sameRow(data, k, row.key)) } // labiia_quali: of merged cases too
         : entry
     )
     const nextSummaries = pruneSummaries(nextRows, summaries)
     if (Object.keys(nextSummaries).length < Object.keys(summaries).length && !(await confirmLoss(t('framework.confirmRemoveRow', { name: row.label })))) return
     setRows(nextRows)
     setSummaries(nextSummaries)
-  }, [rows, pruneSummaries, summaries, confirmLoss, t])
+  }, [data, rows, pruneSummaries, summaries, confirmLoss, t])
 
   const removeCode = useCallback(async (codeGuid: string) => {
     const hasText = Object.entries(summaries).some(([k, v]) => k.endsWith(`|${codeGuid}`) && v.trim() !== '')
@@ -488,11 +518,11 @@ export function FrameworkMatrix({ data: propData, savedConfig, inTab }: Props) {
     for (const r of all) {
       chain.length = r.depth
       const group = chain.join(' > ')
-      if (r.isGroup) chain[r.depth] = r.label
+      if (r.isGroup) chain[r.depth] = fullLabel(r) // labiia_quali: two people of one name are told apart
       out.push([
-        r.isGroup ? [group, r.label].filter(Boolean).join(' > ') : group,
+        r.isGroup ? [group, fullLabel(r)].filter(Boolean).join(' > ') : group,
         r.isGroup ? '' : fullLabel(r),
-        ...codeGuids.map((cg) => summaries[summaryKey(r.key, cg)] ?? '')
+        ...codeGuids.map((cg) => cellText(summaries, r, cg)) // labiia_quali: with what merged cases left
       ])
     }
     window.api.exportCsv(toCsv(out), 'framework-matrix.csv').catch(reportExportFailure)
@@ -578,6 +608,7 @@ export function FrameworkMatrix({ data: propData, savedConfig, inTab }: Props) {
           kinds={['code']}
           target={() => wrapperRef.current?.querySelector('[data-matrix-drop]') ?? null}
         />
+        <MatrixCasesButton data={data} onRows={changeCaseRows} />
       </div>
 
       {/* The whole matrix area is the drop target and the scroll
@@ -717,7 +748,7 @@ export function FrameworkMatrix({ data: propData, savedConfig, inTab }: Props) {
                     <td style={{ borderBottom: '1px solid var(--border-color)', background: row.isGroup ? GROUP_TINT : undefined }} />
                   ) : codeGuids.map((cg) => {
                     const k = summaryKey(row.key, cg)
-                    const count = counts.get(k) ?? 0
+                    const count = counts.get(summaryKey(row.path, cg)) ?? 0
                     const isSel = selected?.path === row.path && selected.codeGuid === cg
                     const textKey = `${row.path}\n${cg}`
                     return (
@@ -759,6 +790,7 @@ export function FrameworkMatrix({ data: propData, savedConfig, inTab }: Props) {
                               pointerEvents: reordering ? 'none' : undefined
                             } as React.CSSProperties}
                           />
+                          {row.absorbed && <AbsorbedTexts row={row} codeGuid={cg} summaries={summaries} onJoin={(key) => joinText(k, key)} />}
                           <span
                             title={t('framework.segments', { count })}
                             style={{

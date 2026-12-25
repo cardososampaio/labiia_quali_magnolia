@@ -4690,7 +4690,21 @@
         "totalHint": "The total counts what the columns show, each once: a passage with the speech of two cases is in both columns and once in the total.",
         "percentOfSpeech": "In case columns, the percentage is of what the case says, not of the whole document.",
         "positionInSpeech": "In case rows, positions are within what the case says.",
-        "matrixByDocument": "In the Framework Matrix, cases become a row per document, with the whole document."
+        "matrixByCase": "In the Framework Matrix, each case becomes a row, with only what it says."
+      },
+      "matrix": {
+        "add": "Add cases as rows",
+        "participants": "All participants",
+        "participantsHint": "A row per case, with what it says in every document",
+        "byDocument": "All participants, by document",
+        "byDocumentHint": "Under each case, a row for each document it speaks in",
+        "moderators": "Moderators",
+        "valueHint": "A group per value, with its cases",
+        "deletedCase": "Deleted case",
+        "notHeard": "No longer speaks here",
+        "absorbed": "Written for a case merged into this one:",
+        "join": "Add to the text above",
+        "othersSpeech": "Someone else speaks here"
       }
     },
     "codeTools": {

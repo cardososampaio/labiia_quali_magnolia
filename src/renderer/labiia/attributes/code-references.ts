@@ -91,9 +91,13 @@ function pointingElsewhere(d: LabiiaData, to: (codeGuid: string) => string | nul
       const next = to(guid)
       if (!next) continue
       const there = cases[next]
-      cases[next] = there
-        ? { ...there, aliases: union(there.aliases, info.aliases), wholeSourceGuids: union(there.wholeSourceGuids, info.wholeSourceGuids) }
-        : { ...info, codeGuid: next }
+      const mergedFrom = union(there?.mergedFrom ?? [], info.mergedFrom ?? [])
+      cases[next] = {
+        ...(there
+          ? { ...there, aliases: union(there.aliases, info.aliases), wholeSourceGuids: union(there.wholeSourceGuids, info.wholeSourceGuids) }
+          : { ...info, codeGuid: next }),
+        ...(mergedFrom.length > 0 ? { mergedFrom } : {})
+      }
     }
     out.cases = cases
   }

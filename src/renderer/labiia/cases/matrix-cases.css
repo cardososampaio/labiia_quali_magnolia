@@ -1,0 +1,4 @@
+.labiia-absorbed-texts { padding: 4px 8px 6px; border-top: 1px dashed var(--border-color); font-size: var(--font-size-sm); }
+.labiia-absorbed-texts span { font-size: 10px; color: var(--text-muted); }
+.labiia-absorbed-texts p { margin: 2px 0 4px; white-space: pre-wrap; }
+.labiia-absorbed-texts button { font-size: 10px; padding: 1px 6px; }

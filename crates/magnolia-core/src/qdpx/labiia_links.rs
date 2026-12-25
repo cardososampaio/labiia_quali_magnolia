@@ -12,7 +12,7 @@ use crate::util::{get_arr, get_nonempty, get_str, normalize_guid, stand_in_guid}
 use serde_json::{Map, Value, json};
 use std::collections::{HashMap, HashSet};
 
-use super::labiia_state::{FIELD, LABIIA_FORMAT};
+use super::labiia_state::{BASE_FORMAT, FIELD};
 
 /// The top-level code cases are kept under (labiia/system-codes).
 const CASES_ROOT: &str = "1AB11A00-CA5E-4000-8000-000000000001";
@@ -203,7 +203,7 @@ pub fn read_links(project: &mut Value) {
         return;
     }
     let mut state = project.get(FIELD).and_then(Value::as_object).cloned().unwrap_or_else(Map::new);
-    state.insert("format".into(), json!(LABIIA_FORMAT));
+    state.insert("format".into(), json!(BASE_FORMAT));
     state.insert("linkTypes".into(), types.into());
     state.insert("links".into(), links.into());
     project[FIELD] = Value::Object(state);

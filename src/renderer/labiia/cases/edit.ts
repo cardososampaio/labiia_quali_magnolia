@@ -100,7 +100,7 @@ export function mergeCases(guids: readonly string[], into: string): void {
   const names = others.map(nameOf).filter((n): n is string => !!n)
   for (const g of others) useCodeStore.getState().mergeIntoCode(g, into)
   const own = nameKey(nameOf(into) ?? '')
-  change([into], (c) => ({ ...c, aliases: distinct([...c.aliases, ...names]).filter((a) => nameKey(a) !== own) }))
+  change([into], (c) => ({ ...c, aliases: distinct([...c.aliases, ...names]).filter((a) => nameKey(a) !== own), mergedFrom: [...new Set([...c.mergedFrom ?? [], ...others])] }))
   recordEvent({ scope: 'case', action: 'merge', target: { guid: into, name: nameOf(into) }, before: names.join(', '), counts: { cases: others.length } })
 }
 

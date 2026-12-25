@@ -4905,7 +4905,21 @@
         "totalHint": "O total conta o que as colunas mostram, sem repetir: um trecho com a fala de dois casos entra nas duas colunas e uma vez no total.",
         "percentOfSpeech": "Nas colunas de caso, o percentual é sobre a fala do caso, não sobre o documento inteiro.",
         "positionInSpeech": "Nas linhas de caso, as posições são dentro da fala do caso.",
-        "matrixByDocument": "Na matriz de estrutura, os casos viram uma linha por documento, com o documento inteiro."
+        "matrixByCase": "Na matriz de estrutura, cada caso vira uma linha, só com a fala dele."
+      },
+      "matrix": {
+        "add": "Acrescentar casos como linhas",
+        "participants": "Todos os participantes",
+        "participantsHint": "Uma linha por caso, com a fala dele em todos os documentos",
+        "byDocument": "Todos os participantes, por documento",
+        "byDocumentHint": "Dentro de cada caso, uma linha para cada documento em que ele fala",
+        "moderators": "Moderadores",
+        "valueHint": "Um grupo por valor, com os casos dele",
+        "deletedCase": "Caso apagado",
+        "notHeard": "Não fala mais aqui",
+        "absorbed": "Escrito para um caso fundido com este:",
+        "join": "Juntar ao texto acima",
+        "othersSpeech": "Aqui fala outra pessoa"
       }
     },
     "codeTools": {

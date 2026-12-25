@@ -148,6 +148,32 @@ async function spec(t) {
   const count = [...only.querySelectorAll('td')].map((c) => c.textContent.trim()).filter((x) => /^[1-9]\d*$/.test(x))
   t.check('only what women say is counted', count.length > 0 && count.every((x) => x === '3'), count.join())
 
+  // ── The same people as rows of the matrix ──
+  const grouped = await tabOf('codes-in-documents', { codeGuids: [code], groupBy: [{ kind: 'caseCategory', categoryGuid: category, name: 'Gender' }] })
+  t.press(button('Open as Framework Matrix', grouped))
+  const cells = () => [...document.querySelectorAll('tr[data-entry] textarea')].filter(t.visible)
+  await t.until(() => cells().length > 0, 8000)
+  const numberOf = (cell) => Number(cell.closest('td').querySelector('span[title]').textContent)
+  const rowOf = (name) => cells().find((c) => c.getAttribute('aria-label').startsWith(name + ','))
+  t.check('the matrix has the characteristic, its values and their cases', ['Gender', 'F', 'M', 'Ana', 'Bruno'].every(rowOf), cells().map((c) => c.getAttribute('aria-label')).join(' | '))
+  t.check('with the numbers of the crosstab', ['Gender', 'F', 'M'].map((n) => numberOf(rowOf(n))).join() === '6,3,3', cells().map(numberOf).join())
+  for (const name of ['F', 'Ana', 'Bruno']) {
+    const n = numberOf(rowOf(name))
+    const found = await resultsOf(() => rowOf(name).focus())
+    t.check(`clicking the cell of ${name}, ${n}, shows ${n}`, n > 0 && found === n, String(found))
+  }
+  const cell = rowOf('Ana')
+  Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(cell, 'Ana espera menos')
+  cell.dispatchEvent(new Event('input', { bubbles: true }))
+  const addCases = [...document.querySelectorAll('button')].filter(t.visible).find((b) => b.getAttribute('aria-label') === 'Add cases as rows')
+  t.check('cases can be added as rows', !!addCases)
+  t.press(addCases)
+  t.press(await t.until(() => [...document.querySelectorAll('[role="menuitem"]')].find((b) => b.textContent.startsWith('All participants, by document')), 3000))
+  await t.sleep(800)
+  t.check('each with its documents, and the same text wherever the case is', cells().filter((c) => c.value === 'Ana espera menos').length === 2 && !!rowOf('Entrevista com Ana.txt'), String(cells().length))
+  const matrix = () => Object.values(tabs.getState().instances).find((i) => i.toolType === 'framework-matrix')
+  t.check('the text is kept with the case', !!(await t.until(() => matrix()?.config?.summaries?.[`case:${caseOf('Ana').codeGuid}|${code}`] === 'Ana espera menos', 5000)))
+
   // ── The reader ──
   docs.getState().viewDocument(group)
   await t.sleep(1500)

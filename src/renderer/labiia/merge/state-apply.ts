@@ -28,6 +28,7 @@ import { generateGuid } from '../../utils/guid'
 import { codepointLength } from '../../utils/unicode'
 import { fieldMap, linkIdentity, mergedRecord, mergedType, renameFields, renameValues } from './align'
 import { codesDeleted } from '../attributes/code-references'
+import { namedByMatrix } from '../cases/matrix-rows'
 import { subjectKeyPointedAt } from '../attributes/subjects'
 import { addCodes, codeGuidsOf, moveCodes, removeCodes } from './code-tree'
 import { NO_INFO, familyEntries, type CaseEntry, type StateComparison, type StateDiffItem } from './state-diff'
@@ -223,18 +224,25 @@ export function finishStateMerge(plan: ApplyPlan): void {
   const categories = new Set(useTagStore.getState().categories.map((c) => c.guid))
   const wholeHere = (info: CaseInfo): string[] => info.wholeSourceGuids.map(source).filter((g) => sources.has(g))
 
+  const matrices = useProjectStore.getState().savedAnalyses ?? []
   editLabiia((d) => {
     const cases = { ...d.cases }
     for (const [guid] of [...newCases, ...[...caseItems].filter(([, i]) => i.bucket === 'bothDiffer')]) {
       const info = theirs.data.cases[guid] ?? NO_INFO(guid)
-      cases[guid] = { ...info, wholeSourceGuids: wholeHere(info) }
+      const mergedFrom = union(d.cases[guid]?.mergedFrom ?? [], info.mergedFrom ?? [])
+      cases[guid] = { ...info, wholeSourceGuids: wholeHere(info), ...(mergedFrom.length > 0 ? { mergedFrom } : {}) }
     }
     for (const [guid, here] of joined) {
       // Joined because it was approved, or because its passages came.
       if (!caseItems.has(guid) && !used.has(here)) continue
       const own = cases[here] ?? NO_INFO(here)
       const their = theirs.data.cases[guid] ?? NO_INFO(guid)
-      cases[here] = { ...own, aliases: union(own.aliases, their.aliases), wholeSourceGuids: union(own.wholeSourceGuids, wholeHere(their)) }
+      // What a matrix that came with them says of the case is under their guid for it.
+      const mergedFrom = union(own.mergedFrom ?? [], [guid, ...their.mergedFrom ?? []].filter((g) => g !== here && namedByMatrix(matrices, g)))
+      cases[here] = {
+        ...own, aliases: union(own.aliases, their.aliases), wholeSourceGuids: union(own.wholeSourceGuids, wholeHere(their)),
+        ...(mergedFrom.length > 0 ? { mergedFrom } : {})
+      }
     }
 
     const attributeMeta = { ...d.attributeMeta }

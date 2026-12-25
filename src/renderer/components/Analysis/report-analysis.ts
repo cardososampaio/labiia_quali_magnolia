@@ -28,7 +28,7 @@ import {
 import { anyCodeRow } from '../../labiia/any-code-frequency' // labiia_quali
 import { columnForQuery, readWhole, totalOfCaseColumns } from '../../labiia/cases/group-choices' // labiia_quali
 import { buildSurveyAwareColumns, type AnalysisColumn } from './survey-grouping'
-import { buildDisplayRows, fullLabel, summaryKey } from './framework-matrix-model'
+import { buildDisplayRows, fullLabel } from './framework-matrix-model'
 import { buildExportSvg } from './RelationshipMap/svg-export'
 import { maskMapElements, reportMask } from '../../labiia/redaction/report' // labiia_quali
 import {
@@ -51,6 +51,7 @@ import { buildPhraseNetwork, layoutPhraseNetwork, phraseNetworkSvg } from './phr
 import { documentFilterFromConfig } from './documents-filter'
 import { runResultsQueries } from './ResultsInDocuments'
 import { codingClustersReportHtml } from '../../labiia/clustering/report-html' // labiia_quali
+import { cellText } from '../../labiia/cases/matrix-rows' // labiia_quali
 import { reportAsPresence } from '../../labiia/crosstab-measure' // labiia_quali
 import { newCodesReportHtml } from '../../labiia/new-codes/report-html' // labiia_quali
 import { dictionaryReportHtml } from '../../labiia/dictionary/report-html' // labiia_quali
@@ -790,7 +791,7 @@ function summaryMatrixHtml(config: any): string {
     .join('')}</tr>`
   const body = rows
     .map((r) => {
-      const cells = codeGuids.map((cg) => `<td>${escHtml(summaries[summaryKey(r.key, cg)] ?? '')}</td>`).join('')
+      const cells = codeGuids.map((cg) => `<td>${escHtml(cellText(summaries, r, cg))}</td>`).join('')
       // Indent with padding (not a spacer) so wrapped labels stay indented.
       return `<tr${r.isGroup ? ' class="group"' : ''}><td class="rowname${r.orphanOf ? ' orphan' : ''}" style="padding-inline-start:${6 + r.depth * 14}px">${escHtml(fullLabel(r))}</td>${cells}</tr>`
     })

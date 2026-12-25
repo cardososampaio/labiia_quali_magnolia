@@ -18,8 +18,10 @@ use serde_json::{Map, Value, json};
 
 /// Where the interface keeps this state in the project it saves and opens.
 pub const FIELD: &str = "labiiaState";
-/// The version of these entries this program writes and reads in full.
-pub const LABIIA_FORMAT: u64 = 1;
+/// The highest version of what labiia_quali adds that this program reads in full.
+pub const LABIIA_FORMAT: u64 = 2;
+/// The version of a project that uses nothing newer than labiia_quali 0.5.3 knows.
+pub const BASE_FORMAT: u64 = 1;
 
 const FOLDER: &str = "labiia-projeto/";
 const FORMAT_PART: &str = "labiia-projeto/formato.json";
@@ -78,11 +80,32 @@ fn has_work(state: &Value, field: &str) -> bool {
     })
 }
 
+/// Whether a Framework Matrix has rows by case. Versions up to 0.5.3 don't
+/// show them, and deleting any other row there erases what was written in them.
+fn has_case_rows(config: Option<&Value>) -> bool {
+    config
+        .and_then(|c| c.get("rows"))
+        .and_then(Value::as_array)
+        .is_some_and(|rows| rows.iter().any(|r| matches!(r.get("kind").and_then(Value::as_str), Some("case" | "caseTag" | "caseCategory"))))
+}
+
+/// The version a project needs to be edited without loss: only one that uses
+/// something new asks for a new program, so all others go on opening, and
+/// saving, in the versions people have.
+pub fn needed_format(project: &Value) -> u64 {
+    let list = |v: Option<&Value>, key: &str| v.and_then(|v| v.get(key)).and_then(Value::as_array).cloned().unwrap_or_default();
+    let saved = list(Some(project), "savedAnalyses").iter().any(|a| has_case_rows(a.get("config")));
+    // A matrix not saved yet is in the project too, in its tab.
+    let open = list(project.get("tabState"), "openTabs").iter().any(|t| has_case_rows(t.get("adhocConfig")));
+    if saved || open { LABIIA_FORMAT } else { BASE_FORMAT }
+}
+
 /// Whether an older version saving over this project would lose work.
 pub fn guarded(project: &Value) -> bool {
-    project
-        .get(FIELD)
-        .is_some_and(|state| GUARDED.iter().any(|f| has_work(state, f)))
+    needed_format(project) > BASE_FORMAT
+        || project
+            .get(FIELD)
+            .is_some_and(|state| GUARDED.iter().any(|f| has_work(state, f)))
 }
 
 /// Writes the parts of the state that hold something.
@@ -103,7 +126,7 @@ pub fn write_state(project: &Value, zip: &mut AtomicZip) -> std::io::Result<()> 
         }
     }
     if wrote {
-        zip.add(FORMAT_PART, json!({ "format": LABIIA_FORMAT }).to_string().as_bytes())?;
+        zip.add(FORMAT_PART, json!({ "format": needed_format(project) }).to_string().as_bytes())?;
     }
     Ok(())
 }
@@ -128,7 +151,7 @@ pub fn read_state(project: &mut Value, zip: &mut Archive) {
     if state.is_empty() {
         return;
     }
-    state.insert("format".into(), json!(LABIIA_FORMAT));
+    state.insert("format".into(), json!(BASE_FORMAT));
     if let Some(o) = project.as_object_mut() {
         o.insert(FIELD.into(), Value::Object(state));
     }
