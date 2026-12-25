@@ -8,6 +8,8 @@ mod commands;
 mod geocode;
 mod i18n;
 mod labiia;
+// labiia_quali: started from main.rs, like the connector (labiia/package.rs).
+pub use labiia::package::run_agent_steps;
 #[cfg(target_os = "linux")]
 mod linux;
 mod logging;
