@@ -59,13 +59,15 @@ export async function passaportes(cx: Cx, f4: F4, rival: Rival, sintese: string)
     atividade: { kind: 'guided' as const, step: 'passports' as const }
   }
   // The same opening in every request; what each one has to do comes last.
-  const material: [string, string][] = [
+  const material = (foco: string[]): [string, string][] => [
     [tx('Pergunta de pesquisa'), cx.pedido.question],
     [tx('Temas finais'), mapaTexto(reg, finais)],
     [tx('Decisões da contestação'), contexto],
     [tx('Temas do analista rival'), rivalNomes],
     [tx('Síntese da familiarização'), sintese],
-    [tx('Registro de evidências'), registroCabe(cx, 'principal', reg, sintese.length + 60_000)]
+    // When the record does not fit whole, the excerpts of the theme still go
+    // with their words: an anchor is chosen by what it says.
+    [tx('Registro de evidências'), registroCabe(cx, 'principal', reg, sintese.length + 60_000, false, foco)]
   ]
   // One conversation per theme, at the same time: each theme gets the whole
   // attention of its request, and the step takes as long as one passport.
@@ -73,7 +75,7 @@ export async function passaportes(cx: Cx, f4: F4, rival: Rival, sintese: string)
     cx.passos.pedir<Passaporte>({
       ...base,
       chave: `F5.passaporte.${alvo.id}`,
-      texto: partes(...material, [
+      texto: partes(...material(alvo.codigos), [
         tx('O que fazer'),
         tx`Escreva o passaporte de um só tema final: ${alvo.id} — ${alvo.nome}. Os outros temas estão no mapa para você marcar a fronteira; cada um tem o seu passaporte. ` +
           tx('Âncora é excerto literal do registro que carrega sozinho a afirmação que você lhe atribui: um avaliador vai receber só o excerto e a afirmação, sem o tema. Escreva a afirmação no tamanho do que o excerto mostra. ') +
@@ -122,7 +124,7 @@ export async function passaportes(cx: Cx, f4: F4, rival: Rival, sintese: string)
       ...base,
       chave: 'F5.conjunto',
       porItem: { hipoteses: ['id'] },
-      texto: partes(...material, [
+      texto: partes(...material([]), [
         tx('O que fazer'),
         tx('Escreva o que liga os temas finais: a narrativa integradora e as relações entre eles. Dê destino a cada hipótese de leitura: hipótese que o corpus contrariou é revista ou derrubada, com a evidência. Os passaportes dos temas são escritos à parte.')
       ]),

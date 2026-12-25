@@ -75,6 +75,7 @@ export async function conduzir(spec: Conduzida, hooks: AgentHooks, estado: Estad
   })
   const rival: { linha?: Promise<Rival> } = {}
   try {
+    await passos.conhecerContextos()
     await sequencia(cx, rival)
     return fim('done')
   } catch (err) {
@@ -190,7 +191,7 @@ async function sequencia(cx: Cx, linha: { linha?: Promise<Rival> }): Promise<voi
   const textosF1 = { ...f1.textos, ...Object.fromEntries(Object.entries(f1.memos).map(([b, m]) => [`memo_${b}`, m])) }
   await portao(cx, {
     fase: 'F1',
-    entrada: () => ({ fase: 'F1', material: [[tx('Familiarização'), f1Texto(cx, f1)], [tx('Constituição analítica (F0)'), constituido()]], temas: [] }),
+    entrada: () => ({ fase: 'F1', material: [[tx('Familiarização'), f1Texto(cx, f1)], [tx('Constituição analítica (F0)'), constituido()]], curto: () => f1Texto(cx, f1, false), temas: [] }),
     alcance: () => ({ textos: textosF1, codigos: false, temas: [], novos: false, origens: null }),
     novoTema: (t) => novoTema(cx.reg, 'candidato', t),
     regravar: async () => {
@@ -238,6 +239,7 @@ async function sequencia(cx: Cx, linha: { linha?: Promise<Rival> }): Promise<voi
         [tx('Mapa de cobertura, calculado pelo programa'), cobertura],
         [tx('Corpus'), corpusTexto(cx)]
       ],
+      curto: () => f2Texto(cx, feitos, revisao.textos, revisao, segunda, conferidas, false),
       temas: []
     }),
     alcance: () => ({ textos: revisao.textos, codigos: true, temas: [], novos: false, origens: null }),

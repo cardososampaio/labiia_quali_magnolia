@@ -334,7 +334,11 @@ export async function sintese(cx: Cx, leitura: Leitura, constituicaoTexto: strin
   return { memos: leitura.memos, documentos: leitura.documentos, textos: r.textos, residuos: r.residuos }
 }
 
-export function f1Texto(cx: Cx, f1: F1): string {
+/** `comMemos`: with the memo of each block, which is most of the text. */
+export function f1Texto(cx: Cx, f1: F1, comMemos = true): string {
+  // A long document is read in more than one part, each with its own account
+  // of it: the document appears once, with all of them.
+  const documentos = [...new Set(f1.documentos.map((d) => d.arquivo))].map((arquivo) => ({ arquivo, partes: f1.documentos.filter((d) => d.arquivo === arquivo) }))
   return [
     tx('# F1 — Familiarização'),
     '',
@@ -342,7 +346,7 @@ export function f1Texto(cx: Cx, f1: F1): string {
     '',
     tx('## Memos por fonte'),
     '',
-    ...f1.documentos.flatMap((d) => [`### ${d.arquivo}`, '', d.producao, '', d.movimento, '', ...cx.blocos.filter((b) => b.arquivo === d.arquivo).flatMap((b) => [tx`**${b.bloco}, linhas ${b.linha_inicio}–${b.linha_fim}.** ${f1.memos[b.bloco]}`, ''])]),
+    ...documentos.flatMap((d) => [`### ${d.arquivo}`, '', ...d.partes.flatMap((x) => [x.producao, '', x.movimento, '']), ...(comMemos ? cx.blocos : []).filter((b) => b.arquivo === d.arquivo).flatMap((b) => [tx`**${b.bloco}, linhas ${b.linha_inicio}–${b.linha_fim}.** ${f1.memos[b.bloco]}`, ''])]),
     tx('## Síntese transversal'),
     '',
     ...f1Textos().flatMap(([k, titulo]) => [`### ${titulo}`, '', f1.textos[k]!, '']),

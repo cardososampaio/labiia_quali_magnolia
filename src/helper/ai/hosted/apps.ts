@@ -176,6 +176,41 @@ async function listAntigravity(): Promise<ModelInfo[]> {
   return listed.models
 }
 
+/** The context, in tokens, that Claude Code's report of a conversation gives
+ *  the model that did it. A report may name a second, smaller model it used
+ *  for its own needs: the one that read the most is the conversation's. */
+export function reportedContext(output: string): number | null {
+  try {
+    const used = (JSON.parse(output.slice(output.indexOf('{'))) as { modelUsage?: Record<string, Record<string, unknown>> }).modelUsage
+    const read = (m: Record<string, unknown>): number => ['inputTokens', 'cacheReadInputTokens', 'cacheCreationInputTokens'].reduce((sum, k) => sum + (Number(m[k]) || 0), 0)
+    const main = Object.values(used ?? {}).sort((a, b) => read(b) - read(a))[0]
+    const tokens = Number(main?.contextWindow)
+    return Number.isFinite(tokens) && tokens > 0 ? tokens : null
+  } catch {
+    return null
+  }
+}
+
+/** What asks an app about itself; tests replace it. */
+export const asking = { appPath, runApp }
+
+/**
+ * The context the person's Claude Code gives a model. It depends on the model
+ * behind the name, on the version installed and on the plan, so it is asked
+ * once per analysis, with a request that carries nothing of the project. Null
+ * when it cannot be known: the usual size is assumed.
+ */
+export async function contextOf(service: StartedService, model: string): Promise<number | null> {
+  if (service !== 'claude-code') return null
+  try {
+    const args = ['-p', ...(model && model !== DEFAULT_MODEL ? ['--model', model] : []), '--effort', 'low', '--output-format', 'json', '--strict-mcp-config', '--tools', '', '--setting-sources', '', '--no-session-persistence']
+    const { code, out } = await asking.runApp(await asking.appPath(service), args, { timeoutMs: 60_000, stdin: 'Answer only OK.' })
+    return code === 0 ? reportedContext(out) : null
+  } catch {
+    return null
+  }
+}
+
 /** The efforts a model of Antigravity has; read once. */
 export async function effortsOf(service: StartedService, model: string): Promise<string[]> {
   if (service !== 'antigravity') return []

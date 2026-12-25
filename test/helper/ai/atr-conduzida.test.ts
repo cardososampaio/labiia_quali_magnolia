@@ -388,6 +388,27 @@ describe('análise temática conduzida pelo programa', () => {
     expect(lido('saida/07-dossie-de-auditoria.md')).toContain('ATR autônoma completa')
   })
 
+  it('memos que não cabem em um pedido não param a análise: a correção leva os que o parecer cita', async () => {
+    const LONGOS = 'Um movimento da fala, anotado com vagar. '.repeat(1500)
+    troca = (r, p) => {
+      if (/^(F1|R)-leitura/.test(r.chave)) return { ...p, memos: p.memos.map((m: any) => ({ ...m, memo: `${m.memo} ${LONGOS}` })) }
+      if (r.chave === 'portao-F1') return { ...p, criterios: p.criterios.map((c: any, i: number) => (i ? c : { ...c, nota: 'frágil', razao: 'o memo de B02 é um molde' })) }
+      if (r.chave === 'correcao-F1') return { mudancas: [{ alvo: 'texto', campo: 'memo_B02', valor: `MEMO-REFEITO ${LONGO}`, valores: [], motivo: 'era um molde' }], temas_novos: [], recusadas: [] }
+      return p
+    }
+    const m = { service: 'openai', model: 'principal', effort: 'high', contextTokens: 78_000 }
+    await rodar({ main: m, secondary: m })
+    expect(state!.error).toBeUndefined()
+    expect(state!.status).toBe('done')
+    const pedido = requests.find((r) => r.chave === 'correcao-F1')!.texto
+    expect(pedido).toContain('## memo_B02')
+    expect(pedido).not.toContain('## memo_B01')
+    // The memo corrected is the one used from then on, and the other stays.
+    expect(lido('saida/01-familiarizacao.md')).toContain('MEMO-REFEITO')
+    expect(lido('saida/01-familiarizacao.md')).toContain('MEMO-PRINCIPAL B01')
+    expect(lido('saida/07-dossie-de-auditoria.md')).toContain('não couberam no pedido de correção')
+  })
+
   it('tema que é resumo de tópico reprova mesmo com notas boas e pode ser reconstruído', async () => {
     troca = (r, p) => {
       if (r.chave === 'portao-F3') return { ...p, temas: p.temas.map((t: any) => (t.tema === 'TC1' ? { ...t, classificacao: 'resumo de tópico' } : t)) }

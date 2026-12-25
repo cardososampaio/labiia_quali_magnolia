@@ -23,6 +23,12 @@ As novidades do Magnolia, em que o labiia_quali se baseia, estão em
   salvamentos seguintes. O defeito vem do Magnolia.
 - A análise temática com IA marcava como erro as anotações entre colchetes que já
   vinham na transcrição, como marcas de tempo, e rebaixava o relatório por isso.
+- A análise temática com IA parava com erro em pesquisas grandes, a partir de
+  cerca de 28 textos longos, quando um pedido passava do tamanho aceito. Agora o
+  programa pergunta ao Claude Code quanto texto o modelo lê de cada vez. Se ainda
+  assim não couber, encurta o pedido e diz no dossiê o que ficou de fora.
+- Na familiarização, um documento longo lido em partes aparecia repetido, e isso
+  baixava a nota da avaliação.
 - O manual dizia que vídeos `.avi` são aceitos. Eles precisam ser convertidos
   para `.mp4`.
 

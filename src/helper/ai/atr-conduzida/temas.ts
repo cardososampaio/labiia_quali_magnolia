@@ -28,6 +28,25 @@ export function novoTema(reg: Registro, fase: Tema['fase'], t: TemaProposto): Te
   return tema
 }
 
+/** Up to this share of the codes may end without a word about them. In a map
+ *  of more than a thousand codes a few are always missed, and one of them is
+ *  no reason to lose the analysis. */
+const ESQUECIDOS_MAX = 0.05
+
+/** The codes an answer says nothing about. It is asked again; when only a few
+ *  are still missing after the last try, the program writes `razao` for them,
+ *  so the record says that the analyst did not decide. */
+export function esquecidos(l: Leitor, reg: Registro, codigos: string[], problema: string, razao: string): { codigo: string; razao: string }[] {
+  if (!codigos.length) return []
+  if (codigos.length > reg.ativos.length * ESQUECIDOS_MAX) {
+    l.grave(problema)
+    return []
+  }
+  l.leve(problema)
+  return codigos.map((codigo) => ({ codigo, razao }))
+}
+export const semDestino = (): string => tx('o analista não disse em que tema este código entra; o programa o deixou fora do mapa')
+
 export async function construirTemas(cx: Cx, quem: 'principal' | 'rival', reg: Registro, base: [string, string][]): Promise<Mapa> {
   const reserva = base.reduce((soma, [, t]) => soma + t.length, 40_000)
   const mapa = await cx.passos.pedir<Mapa>({
@@ -35,6 +54,7 @@ export async function construirTemas(cx: Cx, quem: 'principal' | 'rival', reg: R
     quem,
     funcao: quem === 'rival' ? 'rival' : 'temas',
     fase: 'F3',
+    porItem: { codigos_fora: ['codigo'] },
     sistema: await sistema(cx, quem, [
       ['SKILL.md', 'F3'],
       [`${REF}fundamentos-atr.md`, 'Tema'],
@@ -69,7 +89,7 @@ export async function construirTemas(cx: Cx, quem: 'principal' | 'rival', reg: R
       const fora = l.lista('codigos_fora').map((x) => ({ codigo: x.id('codigo'), razao: x.texto('razao', 10) }))
       const alocados = new Set([...temas.flatMap((t) => t.codigos), ...fora.map((x) => x.codigo)])
       const faltam = reg.ativos.filter((c) => !alocados.has(c.id)).map((c) => c.id)
-      if (faltam.length) l.grave(tx`códigos ativos sem tema e sem razão para ficar fora: ${faltam.join(', ')}`)
+      fora.push(...esquecidos(l, reg, faltam, tx`códigos ativos sem tema e sem razão para ficar fora: ${faltam.join(', ')}`, semDestino()))
       return {
         resposta: l.texto('resposta_provisoria', 60),
         visao: l.texto('visao', 40),

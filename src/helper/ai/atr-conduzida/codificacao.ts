@@ -12,8 +12,8 @@ import type { CorpusBlock } from '../blocks'
 import { doc, partes, REF, sistema, tabela, totalCorpus, type Cx } from './contexto'
 import { arr, idExcerto, Leitor, n, obj, s, um, type Problemas } from './leitor'
 import { juntos, type Quem } from './pedido'
-import { janela, linhaDoPrograma, localizar, numeradas, parecido, type Excerto, type Registro } from './registro'
-import { blocoTexto, codigosTabela, corpusTexto, excertoTexto, registroTexto } from './textos'
+import { janela, linhaDoPrograma, localizar, numeradas, parecido, type Codigo, type Excerto, type Registro } from './registro'
+import { blocoTexto, codigosTabela, codigoTexto, corpusTexto, excertoTexto, registroTexto } from './textos'
 
 /** Lines of the neighbouring blocks shown around a block, for context only. */
 const VIZINHAS = 8
@@ -202,13 +202,21 @@ const revisaoTextos = (): [string, string, string][] => [
   ['mudou', tx('O que a codificação mudou'), tx('O que a codificação mudou em relação à familiarização.')]
 ]
 
-/** The record as text, without the excerpts' words when they do not fit. */
-export function registroCabe(cx: Cx, quem: Quem, reg: Registro, reserva: number, comSoltos = false): string {
+/** The record as text, with as much of it as fits: whole; without the
+ *  excerpts' words, except those of the codes in `foco`; without them at all;
+ *  or only the codes' names. */
+export function registroCabe(cx: Cx, quem: Quem, reg: Registro, reserva: number, comSoltos = false, foco: readonly string[] = []): string {
+  const livre = cx.passos.cabem(quem) - reserva
   const inteiro = registroTexto(reg, comSoltos)
-  if (inteiro.length + reserva <= cx.passos.cabem(quem)) return inteiro
+  if (inteiro.length <= livre) return inteiro
   const aviso = tx('O registro completo não coube em um pedido ao modelo: em parte dos passos ele foi entregue com códigos, notas e identificadores, sem o texto dos excertos.')
   if (!cx.avisos.includes(aviso)) cx.avisos.push(aviso)
-  return reg.ativos.map((c) => tx`${c.id} — ${c.rotulo}\n  nota: ${c.nota}\n  excertos: ${c.excertos.map((q) => `${q} (${lugar(reg.excerto(q)?.localizador ?? '')})`).join('; ')}`).join('\n\n')
+  const semExcertos = (c: Codigo): string => tx`${c.id} — ${c.rotulo}\n  nota: ${c.nota}\n  excertos: ${c.excertos.map((q) => `${q} (${lugar(reg.excerto(q)?.localizador ?? '')})`).join('; ')}`
+  const texto = (inteiros: readonly string[]): string => reg.ativos.map((c) => (inteiros.includes(c.id) ? codigoTexto(reg, c) : semExcertos(c))).join('\n\n')
+  for (const t of foco.length ? [texto(foco), texto([])] : [texto([])]) if (t.length <= livre) return t
+  const soNomes = tx('O registro não coube em um pedido ao modelo nem sem o texto dos excertos: em parte dos passos ele foi entregue só com o nome dos códigos. O modelo lê pouco texto de cada vez para uma pesquisa deste tamanho; leia o relatório com cautela.')
+  if (!cx.avisos.includes(soNomes)) cx.avisos.push(soNomes)
+  return reg.ativos.map((c) => `${c.id} — ${c.rotulo}`).join('\n')
 }
 
 /** The corpus, when it fits together with `reserva` characters. */
@@ -290,7 +298,9 @@ export async function revisar(cx: Cx, f0: string, sintese: string): Promise<Revi
  *  what the first pass did not see. */
 export async function segundaPassada(cx: Cx, f0: string): Promise<{ excertos: number; codigos: number }> {
   const reg = cx.reg
-  const lista = reg.ativos.map((c) => `${c.id} — ${c.rotulo}: ${c.nota}`).join('\n')
+  const comNotas = reg.ativos.map((c) => `${c.id} — ${c.rotulo}: ${c.nota}`).join('\n')
+  // The list goes with every block: it may take at most half of the request.
+  const lista = comNotas.length <= cx.passos.cabem('principal') / 2 ? comNotas : reg.ativos.map((c) => `${c.id} — ${c.rotulo}`).join('\n')
   const conta = { feitos: 0 }
   const lidos = await juntos(
     cx.blocos.map((b) => async () => {
@@ -342,7 +352,7 @@ export async function segundaPassada(cx: Cx, f0: string): Promise<{ excertos: nu
   return { excertos: reg.excertos.length - antes[0], codigos: reg.codigos.length - antes[1] }
 }
 
-export function f2Texto(cx: Cx, feitos: BlocoFeito[], textos: Record<string, string>, r: Revisao, segunda: { excertos: number; codigos: number } | null, conferidas: { literais: number; exatos: number }): string {
+export function f2Texto(cx: Cx, feitos: BlocoFeito[], textos: Record<string, string>, r: Revisao, segunda: { excertos: number; codigos: number } | null, conferidas: { literais: number; exatos: number }, comExcertos = true): string {
   const reg = cx.reg
   const revisoes = [
     ...r.fundir.flatMap((x) => x.codigos.map((c) => [c, 'fundido', x.destino, x.motivo])),
@@ -377,10 +387,7 @@ export function f2Texto(cx: Cx, feitos: BlocoFeito[], textos: Record<string, str
     '',
     tabela([tx('Código inicial'), tx('Ação'), tx('Resultado'), tx('Motivo')], revisoes),
     '',
-    tx('## Excertos'),
-    '',
-    ...reg.excertos.map((e) => `- ${excertoTexto(reg, e.id)}`),
-    ''
+    ...(comExcertos ? [tx('## Excertos'), '', ...reg.excertos.map((e) => `- ${excertoTexto(reg, e.id)}`), ''] : [])
   ].join('\n')
 }
 

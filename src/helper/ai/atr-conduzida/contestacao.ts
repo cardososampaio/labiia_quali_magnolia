@@ -14,7 +14,7 @@ import { corpusCabe, lerExcertoNovo, registroCabe, type ExcertoLido } from './co
 import { arr, idExcerto, Leitor, n, obj, s, um } from './leitor'
 import { lerExcertos, lerTema, semAbertura, semRepetir, temaCampos, type TemaProposto } from './mudancas'
 import { juntos } from './pedido'
-import { novoTema, MAPA_RIVAL, type Rival } from './temas'
+import { esquecidos, novoTema, semDestino, MAPA_RIVAL, type Rival } from './temas'
 import type { Registro, Tema } from './registro'
 import { blocoTexto, excertoTexto, mapaTexto, temasTabela } from './textos'
 
@@ -227,13 +227,13 @@ const QUESTOES = ['resposta à pergunta', 'riqueza interpretativa', 'conservaç�
 
 /** Every active code in a theme or left out with a reason; a code in two
  *  themes with a reason. The auditor asks the same of the record. */
-function conferirAlocacao(l: Leitor, reg: Registro, temas: TemaProposto[], fora: { codigo: string }[], compartilhados: { codigo: string }[]): void {
+function conferirAlocacao(l: Leitor, reg: Registro, temas: TemaProposto[], fora: { codigo: string; razao: string }[], compartilhados: { codigo: string; razao: string }[]): void {
   const usos = new Map<string, number>()
   for (const t of temas) for (const c of t.codigos) usos.set(c, (usos.get(c) ?? 0) + 1)
   const faltam = reg.ativos.filter((c) => !usos.has(c.id) && !fora.some((x) => x.codigo === c.id)).map((c) => c.id)
-  if (faltam.length) l.grave(tx`códigos ativos sem tema final e sem razão para ficar fora: ${faltam.join(', ')}`)
+  fora.push(...esquecidos(l, reg, faltam, tx`códigos ativos sem tema final e sem razão para ficar fora: ${faltam.join(', ')}`, semDestino()))
   const semRazao = [...usos].filter(([c, k]) => k > 1 && !compartilhados.some((x) => x.codigo === c)).map(([c]) => c)
-  if (semRazao.length) l.grave(tx`códigos em mais de um tema final sem razão em compartilhados: ${semRazao.join(', ')}`)
+  compartilhados.push(...esquecidos(l, reg, semRazao, tx`códigos em mais de um tema final sem razão em compartilhados: ${semRazao.join(', ')}`, tx('o analista pôs este código em mais de um tema sem dizer por quê')))
 }
 
 export async function decidir(cx: Cx, conds: Condicao[], ct: Contestacao, guarda: Guarda, rival: Rival): Promise<Decisao> {
@@ -245,6 +245,7 @@ export async function decidir(cx: Cx, conds: Condicao[], ct: Contestacao, guarda
   const reserva = textoCt.length + guardaTexto.length + rival.texto.length + 60_000
   const d = await cx.passos.pedir<Decisao>({
     chave: 'F4.decisao',
+    porItem: { codigos_fora: ['codigo'], compartilhados: ['codigo'] },
     quem: 'principal',
     funcao: 'integrador',
     fase: 'F4',

@@ -62,29 +62,63 @@ interface ParecerBruto {
  *  evaluation not done. */
 const SEM_PROBLEMA = /^(não há|nenhum|nenhuma|nada|sem problemas?|no hay|ningún|ninguno|ninguna|sin problemas?|none|nothing|there (?:is|are) no(?:ne)?|no (?:problems?|issues?|weak(?:ness|nesses| points?))|n\/a)(?=[\s.,;:!]|$)/i
 
-/** The material that fits in one request. What does not fit is left out from
- *  the end of the list (the first item is what is evaluated), and the
- *  dossier says so. */
-function caber(cx: Cx, quem: 'principal' | 'avaliador', fase: string, material: [string, string][], reserva: number): [string, string][] {
-  const out = [...material]
-  const total = (): number => out.reduce((soma, [t, x]) => soma + t.length + x.length, reserva)
-  while (out.length > 1 && total() > cx.passos.cabem(quem)) {
-    const [titulo] = out.pop()!
-    const aviso = tx`Portão ${fase}: “${titulo}” não coube no pedido e o passo trabalhou sem esse texto.`
-    if (!cx.avisos.includes(aviso)) cx.avisos.push(aviso)
+function avisar(cx: Cx, aviso: string): void {
+  if (!cx.avisos.includes(aviso)) cx.avisos.push(aviso)
+}
+
+/** The material that fits in one request. The first item is what is
+ *  evaluated: it stays, in its short form when the whole one does not fit,
+ *  and cut at a line as the last resort. The others are left out from the end
+ *  of the list. The dossier says what the step did not read. */
+function caber(cx: Cx, quem: 'principal' | 'avaliador', e: Entrada, reserva: number): [string, string][] {
+  const livre = cx.passos.cabem(quem) - reserva
+  const tamanho = (xs: [string, string][]): number => xs.reduce((soma, [t, x]) => soma + t.length + x.length, 0)
+  const out = [...e.material]
+  const [titulo, inteiro] = out[0]!
+  if (e.curto && tamanho([[titulo, inteiro]]) > livre) {
+    out[0] = [titulo, e.curto()]
+    avisar(cx, tx`Portão ${e.fase}: “${titulo}” não coube inteiro no pedido e o passo trabalhou com a versão curta, sem os memos de cada bloco ou sem o texto dos excertos.`)
+  }
+  while (out.length > 1 && tamanho(out) > livre) {
+    const [fora] = out.pop()!
+    avisar(cx, tx`Portão ${e.fase}: “${fora}” não coube no pedido e o passo trabalhou sem esse texto.`)
+  }
+  if (tamanho(out) > livre) {
+    const max = Math.max(0, livre - titulo.length)
+    const texto = out[0]![1].slice(0, max)
+    out[0] = [titulo, texto.slice(0, texto.lastIndexOf('\n') + 1 || max)]
+    avisar(cx, tx`Portão ${e.fase}: “${titulo}” não coube no pedido e o passo leu só o começo dele.`)
   }
   return out
+}
+
+/** The texts a correction may change, when all of them do not fit in half of
+ *  a request: those the evaluation names come first, then the shortest. */
+export function textosParaCorrigir(textos: Record<string, string>, parecer: string, max: number): Record<string, string> {
+  const nomes = Object.keys(textos)
+  if (nomes.reduce((soma, k) => soma + textos[k]!.length, 0) <= max) return textos
+  const citado = (k: string): boolean => new RegExp(`(?<![\\p{L}\\d])${k.replace(/^memo_(?=B\d)/, '').replace(/[^\p{L}\d_]/gu, '.')}(?![\\p{L}\\d])`, 'u').test(parecer)
+  let livre = max
+  const ficam = new Set<string>()
+  for (const k of [...nomes].sort((a, b) => Number(citado(b)) - Number(citado(a)) || textos[a]!.length - textos[b]!.length)) {
+    if (textos[k]!.length > livre) continue
+    livre -= textos[k]!.length
+    ficam.add(k)
+  }
+  return Object.fromEntries(nomes.filter((k) => ficam.has(k)).map((k) => [k, textos[k]!]))
 }
 
 export interface Entrada {
   fase: string
   /** What the evaluator reads, by title. */
   material: [string, string][]
+  /** The first item without its longest part, for when it does not fit. */
+  curto?: () => string
   temas: Tema[]
 }
 
 async function avaliar(cx: Cx, entrada: Entrada, so: { criterio: string; alvo: string }[] | null, chave: string): Promise<ParecerBruto> {
-  const e = { ...entrada, material: caber(cx, 'avaliador', entrada.fase, entrada.material, 40_000) }
+  const e = { ...entrada, material: caber(cx, 'avaliador', entrada, 40_000) }
   const porTema = e.temas.length > 0 && (e.fase === 'F3' || e.fase === 'F5')
   const pares = so ?? (porTema ? e.temas.flatMap((t) => CRITERIOS[e.fase]!.map((criterio) => ({ criterio, alvo: t.id }))) : CRITERIOS[e.fase]!.map((criterio) => ({ criterio, alvo: '' })))
   const lido = normalized(e.material.map(([, t]) => t).join('\n')).text.toLowerCase()
@@ -251,9 +285,12 @@ export async function portao(cx: Cx, f: Fase): Promise<Parecer> {
   if (!p.insuficientes.length && !p.frageis.length) return p
 
   cx.passos.descartar()
-  const alcance = f.alcance()
+  const todos = f.alcance()
+  const alcance = { ...todos, textos: textosParaCorrigir(todos.textos, texto, cx.passos.cabem('principal') / 2) }
+  const deFora = Object.keys(todos.textos).length - Object.keys(alcance.textos).length
+  if (deFora) avisar(cx, tx`Portão ${f.fase}: ${deFora} texto(s) não couberam no pedido de correção e ficaram como estavam; os que o parecer cita entraram primeiro.`)
   const livres = Object.values(alcance.textos).reduce((soma, t) => soma + t.length, 0)
-  const material = caber(cx, 'principal', f.fase, f.entrada().material, livres + texto.length + 40_000)
+  const material = caber(cx, 'principal', f.entrada(), livres + texto.length + 40_000)
   const pedido = cx.passos.pedir({
     chave: `correcao.${f.fase}`,
     dispensavel: true,
@@ -297,6 +334,7 @@ export async function portao(cx: Cx, f: Fase): Promise<Parecer> {
     return p
   }
   const { feitas, retirados } = aplicar(cx.reg, alcance, c, f.novoTema)
+  Object.assign(todos.textos, alcance.textos)
   p.corrigido = `saida/correcoes-${f.fase}.md`
   await escrever(cx, p.corrigido, correcoesTexto(f.fase, feitas, c.recusadas))
   await f.regravar(retirados)

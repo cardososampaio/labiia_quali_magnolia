@@ -19,6 +19,7 @@ import { callRust } from '../../protocol'
 import { agentDeps, type AgentHooks, type AgentState } from '../agent'
 import { RunStop } from '../anonymize'
 import { contextTokensOf, CHARS_PER_TOKEN } from '../budget'
+import { contextOf } from '../hosted/apps'
 import { APP_NAMES, CONNECTED_APP, isStarted } from '../providers/hosted'
 import { AuthError, ContextError, LimitError, ProviderError } from '../providers/errors'
 import { timing } from '../providers/complete'
@@ -31,6 +32,12 @@ export const SIMULTANEOS = 6
 export const ENTREGAR = 'entregar'
 /** Share of the model's context one request may fill. */
 export const PARTE_DO_CONTEXTO = 0.6
+/** The most of a model's context, in tokens, that the size of a request is
+ *  worked out from. Recent models count more tokens in the same text (about
+ *  2.4 characters each in Portuguese, against the 3.5 assumed here), so a
+ *  request sized for a whole context of a million would leave no room for the
+ *  answer. */
+export const CONTEXTO_MAX = 700_000
 /** Pause before a request refused for being one too many is sent again alone. */
 export const ESPERA_RECUSA_MS = 8000
 
@@ -60,6 +67,8 @@ export interface ConduzidaState {
   /** When an AI app does the steps: its name and the conversations that did
    *  each part of the analysis. */
   app?: { nomes: string[]; conversas: Partial<Record<Quem, string[]>> }
+  /** The context each model has, in tokens, as the app told the program. */
+  contextos?: Record<string, number>
 }
 
 export type EstadoConduzido = AgentState & { conduzida?: ConduzidaState }
@@ -242,7 +251,20 @@ export class Passos {
 
   /** Characters a request to this conversation's model may have. */
   cabem(quem: Quem): number {
-    return Math.floor(contextTokensOf(this.modeloDe(quem)) * CHARS_PER_TOKEN * PARTE_DO_CONTEXTO)
+    const m = this.modeloDe(quem)
+    const contexto = m.contextTokens ? contextTokensOf(m) : (this.ctx.estado.conduzida?.contextos?.[m.model] ?? contextTokensOf(m))
+    return Math.floor(Math.min(contexto, CONTEXTO_MAX) * CHARS_PER_TOKEN * PARTE_DO_CONTEXTO)
+  }
+
+  /** Learns the context of the models of an app the program starts. Kept with
+   *  the analysis, so a resumed one sizes its requests the same way. */
+  async conhecerContextos(): Promise<void> {
+    const estado = this.ctx.estado.conduzida!
+    for (const m of [this.ctx.principal, this.ctx.avaliador]) {
+      if (!isStarted(m.service) || m.contextTokens || estado.contextos?.[m.model]) continue
+      const tokens = await contextOf(m.service, m.model)
+      if (tokens) (estado.contextos ??= {})[m.model] = tokens
+    }
   }
 
   private conferirParada(): void {
