@@ -109,6 +109,38 @@ describe('AC paragraphs', () => {
     expect(wholeSources).toEqual(['p2'])
   })
 
+  it('a pdf with a blank line between its lines gives whole paragraphs, not cut sentences', () => {
+    const lines = [
+      '3.2 Expectativas de quem trabalhou durante as enchentes de maio',
+      'Os depoimentos mostram que a responsabilidade muitas vezes recai',
+      'sobre os empregadores 😀 e que faltou apoio do governo, com',
+      '87% das pessoas dizendo que não receberam nenhuma orientação da',
+      'Secretaria.',
+      'Arranjos familiares',
+      'As famílias chefiadas por mulheres foram maioria nos abrigos do',
+      'estado, segundo o relatório:',
+      '• acesso ao trabalho e à autonomia habitacional das acolhidas do',
+      '• cuidado com crianças e idosos.'
+    ]
+    const raw = lines.join('\n\n')
+    const d = data({ sources: [{ guid: 'p', name: 'a.pdf', sourceType: 'pdf' }], sourceContents: { p: raw } })
+    const { units, wholeSources } = paragraphUnits(d, 'documents', ['p'], [], true)
+    expect(units.map((u) => u.text)).toEqual([
+      lines[0], lines.slice(1, 5).join('\n\n'), lines[5], lines.slice(6, 8).join('\n\n'), lines[8], lines[9]
+    ])
+    for (const u of units) expect(cp(raw, u.start, u.end)).toBe(u.text)
+    expect(wholeSources).toEqual([])
+  })
+
+  it('a pdf without a full stop anywhere does not become one endless unit', () => {
+    const line = 'município de origem das pessoas acolhidas nos abrigos provisórios'
+    const raw = Array.from({ length: 200 }, () => line).join('\n\n')
+    const d = data({ sources: [{ guid: 'p', name: 'a.pdf', sourceType: 'pdf' }], sourceContents: { p: raw } })
+    const { units } = paragraphUnits(d, 'documents', ['p'], [], true)
+    expect(units.length).toBeGreaterThan(1)
+    expect(Math.max(...units.map((u) => u.end - u.start))).toBeLessThanOrEqual(3000)
+  })
+
   it('codes mode yields paragraphs inside coded passages only', () => {
     const raw = 'Fora um\nDentro 😀 um\nDentro dois\nFora dois\nSub três\n'
     const at = (s: string): number => [...raw.slice(0, raw.indexOf(s))].length

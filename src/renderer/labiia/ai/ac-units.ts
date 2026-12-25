@@ -18,7 +18,10 @@
  * - Word, RTF and ODT: the document's own paragraphs, read from where its
  *   lines sit on the page (`data.paragraphs`, document-paragraphs.ts).
  * - PDF: the extracted text has a line break per line of the page, so a
- *   paragraph is a block between blank lines. A PDF with no blank line has
+ *   paragraph is a block between blank lines. Where the page is loosely
+ *   spaced, the extracted text has a blank line inside paragraphs too: a
+ *   block that stops in the middle of a sentence goes on in the next one
+ *   (`joinCutBlocks`). A PDF with no blank line has
  *   no paragraphs to find: the whole document is one unit, from its start
  *   to its end, and is listed in `wholeSources` so the screen can say that
  *   its proposal covers the whole text.
@@ -139,6 +142,53 @@ function keep(cps: string[], range: Range, marks: readonly Stretch[]): boolean {
   return range[1] > range[0] && !SPEAKER_ONLY.test(textOf(cps, range)) && !(marks.length > 0 && onlyMarks(cps, range, marks))
 }
 
+/** A numbered heading in one line. */
+const NUMBERED_HEADING = /^\d{1,3}(?:\.\d{1,3})*\.?\s+\p{Lu}[^\r\n]*$/u
+/** Longest unit made by joining blocks, in code points: a table without a full
+ *  stop must not become one endless paragraph. */
+const JOINED_MAX = 3000
+/** The end of a sentence, or of the line that announces a list or a quotation. */
+const SENTENCE_END = /[.!?…:;][\p{Pf}\p{Pe}"'*\d]*$/u
+/** An item of a list, or a numbered heading. */
+const LIST_ITEM = /^(?:[•▪●◦‣·*–—-]\s|\(?(?:\d{1,3}|[a-z]|[ivx]{1,4})\)|\d{1,3}(?:\.\d{1,3})*\.?\s+\p{Lu})/u
+
+/** Shorter lines than this don't show where the margin of the page is. */
+const FULL_LINE_MIN = 30
+
+/** How long a full line of the page is: three lines in four are no longer. */
+function fullLine(cps: string[]): number {
+  const lengths = lineRanges(cps, 0, cps.length).map((l) => trim(cps, l)).map(([s, e]) => e - s).filter((n) => n > 0).sort((a, b) => a - b)
+  return Math.max(FULL_LINE_MIN, lengths[Math.floor(lengths.length * 0.75)] ?? 0)
+}
+
+/**
+ * Joins the blocks of a PDF that are pieces of one sentence. A block goes on
+ * in the next when it does not end a sentence and its last line went (almost)
+ * to the margin; half a line is enough when the next block starts in lower
+ * case. Headings, list items and speeches start a unit of their own.
+ */
+function joinCutBlocks(cps: string[], blocks: Range[], marks: readonly Stretch[]): Range[] {
+  if (blocks.length < 2) return blocks
+  const full = fullLine(cps)
+  const speech = new Set(marks.map((m) => m.start))
+  const out: Range[] = []
+  for (const block of blocks) {
+    const last = out[out.length - 1]
+    if (last && block[1] - last[0] <= JOINED_MAX && !speech.has(block[0])) {
+      const line = textOf(cps, last).split(/[\r\n]+/).pop()!.trim()
+      const next = textOf(cps, block)
+      const length = [...line].length
+      const heading = NUMBERED_HEADING.test(textOf(cps, last)) && /^\p{Lu}/u.test(next)
+      if (!heading && !SENTENCE_END.test(line) && !LIST_ITEM.test(next) && length >= full * (/^\p{Ll}/u.test(next) ? 0.5 : 0.8)) {
+        last[1] = block[1]
+        continue
+      }
+    }
+    out.push([block[0], block[1]])
+  }
+  return out
+}
+
 /** Paragraphs of `cps[from, to)`. `wholeIfNoBlank`: a PDF with no blank
  *  line between its lines gives back the whole range, untrimmed. */
 function paragraphsOf(cps: string[], from: number, to: number, kind: Kind, wholeIfNoBlank: boolean, marks: readonly Stretch[] = []): { ranges: Range[]; whole: boolean } {
@@ -160,7 +210,7 @@ function paragraphsOf(cps: string[], from: number, to: number, kind: Kind, whole
   }
   if (current) blocks.push(current)
   if (wholeIfNoBlank && blocks.length === 1) return { ranges: [[from, to]], whole: true }
-  return { ranges: blocks.filter((b) => keep(cps, b, marks)), whole: false }
+  return { ranges: joinCutBlocks(cps, blocks, marks).filter((b) => keep(cps, b, marks)), whole: false }
 }
 
 interface Found {

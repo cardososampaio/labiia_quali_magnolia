@@ -32,6 +32,9 @@ As novidades do Magnolia, em que o labiia_quali se baseia, estão em
 - Quando a avaliação de uma etapa pedia correções, a análise temática com IA ainda
   enviava os pedidos que tinha adiantado, cujas respostas já não serviam. Em
   pesquisas grandes, isso atrasava a análise em horas e gastava o plano à toa.
+- Em PDFs com linhas espaçadas, a análise de conteúdo com IA classificava cada
+  linha como se fosse um parágrafo. Agora as linhas de uma mesma frase são
+  juntadas, e a análise faz menos consultas. Análises já feitas não mudam.
 - O manual dizia que vídeos `.avi` são aceitos. Eles precisam ser convertidos
   para `.mp4`.
 
