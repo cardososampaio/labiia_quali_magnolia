@@ -29,6 +29,7 @@ import { anyCodeRow } from '../../labiia/any-code-frequency' // labiia_quali
 import { columnForQuery, readWhole, totalOfCaseColumns } from '../../labiia/cases/group-choices' // labiia_quali
 import { buildSurveyAwareColumns, type AnalysisColumn } from './survey-grouping'
 import { buildDisplayRows, fullLabel, summaryKey } from './framework-matrix-model'
+import { readingNote } from '../../labiia/cases/matrix-reading' // labiia_quali
 import { buildExportSvg } from './RelationshipMap/svg-export'
 import { maskMapElements, reportMask } from '../../labiia/redaction/report' // labiia_quali
 import {
@@ -774,7 +775,8 @@ function summaryMatrixHtml(config: any): string {
   const codeGuids: string[] = config?.codeGuids ?? []
   const rowEntries = config?.rows ?? []
   if (codeGuids.length === 0 || rowEntries.length === 0) return `<div class="empty">${escHtml(t('reports.noRowsOrCodes'))}</div>`
-  const data = buildAnalysisInitData('framework-matrix')
+  const data = applySurveyCellScope(buildAnalysisInitData('framework-matrix'), config?.reading ?? {}) // labiia_quali: the part the matrix reads
+  const note = readingNote(config?.reading, data) // labiia_quali
   const summaries: Record<string, string> = config?.summaries ?? {}
   // Expand every group: the exported report should carry every summary,
   // whatever happens to be collapsed on screen.
@@ -793,7 +795,7 @@ function summaryMatrixHtml(config: any): string {
       return `<tr${r.isGroup ? ' class="group"' : ''}><td class="rowname${r.orphanOf ? ' orphan' : ''}" style="padding-inline-start:${6 + r.depth * 14}px">${escHtml(fullLabel(r))}</td>${cells}</tr>`
     })
     .join('')
-  return `<table class="report-summary"><thead>${head}</thead><tbody>${body}</tbody></table>`
+  return `<table class="report-summary"><thead>${head}</thead><tbody>${body}</tbody></table>${note ? `<p class="report-note">${escHtml(note)}</p>` : ''}`
 }
 
 // ── Inter-coder Agreement (from the saved snapshot) ──────────────────

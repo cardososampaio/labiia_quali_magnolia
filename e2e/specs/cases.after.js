@@ -8,6 +8,7 @@ async function spec(t) {
   const tags = (await t.module('stores/tag-store')).useTagStore
   const state = (await t.module('labiia/state/store')).useLabiiaState
   await t.until(() => docs.getState().sources.length > 0, 20000)
+  ;(await t.module('labiia/cases/cases-panel-store')).useCasesPanel.setState({ closed: false, opened: false })
 
   const cases = Object.values(state.getState().data.cases)
   const named = (name) => cases.find((c) => codes.getState().findCode(c.codeGuid)?.name === name)
@@ -22,4 +23,14 @@ async function spec(t) {
   t.check('three cases are F', F?.memberCodeGuids?.length === 3, String(F?.memberCodeGuids?.length))
   const rows = await t.until(() => { const r = document.querySelectorAll('.labiia-cases [role="option"]'); return r.length > 5 && r }, 8000)
   t.check('the panel lists them', !!rows)
+
+  const project = (await t.module('stores/project-store')).useProjectStore
+  const matrix = project.getState().savedAnalyses.find((a) => a.name === 'People')
+  t.check('the matrix keeps a row per case, and the summary', matrix?.config.rows.filter((r) => r.kind === 'case').length === 7 && Object.entries(matrix.config.summaries).some(([k, v]) => k.startsWith(`case:${named('Ana').codeGuid}|`) && v === 'Ana espera.'), JSON.stringify(matrix?.config.rows.map((r) => r.kind)))
+  const tabs = (await t.module('stores/analysis-tabs-store')).useAnalysisTabsStore
+  const tabId = (await t.module('utils/tab-ids')).makeAnalysisTabId('framework-matrix', 'reopened')
+  tabs.getState().add(tabId, { toolType: 'framework-matrix', title: 'People', config: matrix.config, poppedOut: false })
+  docs.getState().openToolTab(tabId)
+  const boxes = await t.until(() => { const b = [...document.querySelectorAll('textarea')].filter(t.visible); return b.length >= 7 && b }, 8000)
+  t.check('and shows them', !!boxes?.some((b) => b.value === 'Ana espera.') && document.body.textContent.includes('Fábio'))
 }

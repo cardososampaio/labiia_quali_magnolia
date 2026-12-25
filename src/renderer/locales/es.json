@@ -4903,8 +4903,18 @@
         "columnHint": "{{name}}: solo el habla del caso",
         "totalHint": "El total cuenta lo que muestran las columnas, sin repetir: un fragmento con habla de dos casos entra en las dos columnas y una vez en el total.",
         "percentOfSpeech": "En las columnas de caso, el porcentaje es sobre el habla del caso, no sobre el documento entero.",
-        "positionInSpeech": "En las filas de caso, las posiciones son dentro del habla del caso.",
-        "matrixByDocument": "En la matriz de marco, los casos pasan a una fila por documento, con el documento entero."
+        "positionInSpeech": "En las filas de caso, las posiciones son dentro del habla del caso."
+      },
+      "matrix": {
+        "button": "Añadir filas de casos",
+        "eachHint": "Una fila por caso, solo con su habla",
+        "valueHint": "Una fila por valor, con sus casos dentro",
+        "deletedCase": "Caso eliminado",
+        "fromTable": "En la matriz de marco, cada caso pasa a ser una fila, solo con su habla",
+        "partial": "Esta matriz lee solo parte de los documentos, como la tabla de la que viene: {{what}}",
+        "partialPlain": "Esta matriz lee solo parte de los documentos, como la tabla de la que viene",
+        "byCharacteristic": "solo las respuestas con las características elegidas",
+        "readWhole": "Leer documentos enteros"
       }
     },
     "codeTools": {

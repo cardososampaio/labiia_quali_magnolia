@@ -58,9 +58,9 @@
   "framework": {
     "deletedCategory": "Atributo eliminado",
     "deletedTag": "Característica eliminada",
-    "dropHint": "Arrastra aquí documentos o características para las filas, y códigos para las columnas",
-    "dropRows": "Arrastra documentos o características aquí",
-    "intro": "Arrastra documentos, características, atributos, carpetas, o encuestados y preguntas de encuestas para añadir filas, y códigos para añadir columnas. Haz clic en una celda para ver sus segmentos codificados en Resultados de la consulta y escribir un resumen.",
+    "dropHint": "Arrastra aquí documentos, casos o características para las filas, y códigos para las columnas",
+    "dropRows": "Arrastra documentos, casos o características aquí",
+    "intro": "Arrastra documentos, casos, características, atributos, carpetas, o encuestados y preguntas de encuestas para añadir filas, y códigos para añadir columnas. Haz clic en una celda para ver sus segmentos codificados en Resultados de la consulta y escribir un resumen.",
     "orphan": {
       "category": "Ya no tiene ninguna característica de este atributo",
       "tag": "Ya no tiene esta característica"

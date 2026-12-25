@@ -26,9 +26,9 @@
   "framework": {
     "deletedCategory": "Deleted attribute",
     "deletedTag": "Deleted characteristic",
-    "dropHint": "Drag documents or characteristics here for rows, and codes for columns",
-    "dropRows": "Drag documents or characteristics here",
-    "intro": "Drag documents, characteristics, attributes, folders, or survey respondents and questions in to add rows, and codes to add columns. Click a cell to see its coded segments in Query Results and write a summary.",
+    "dropHint": "Drag documents, cases or characteristics here for rows, and codes for columns",
+    "dropRows": "Drag documents, cases or characteristics here",
+    "intro": "Drag documents, cases, characteristics, attributes, folders, or survey respondents and questions in to add rows, and codes to add columns. Click a cell to see its coded segments in Query Results and write a summary.",
     "orphan": {
       "category": "No longer has a characteristic in this attribute",
       "tag": "No longer has this characteristic"

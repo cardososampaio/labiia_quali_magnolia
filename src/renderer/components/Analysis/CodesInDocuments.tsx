@@ -18,6 +18,8 @@ import {
 } from './group-by'
 import { CaseGroupByButton } from '../../labiia/cases/CaseGroupBy' // labiia_quali
 import { totalOfCaseColumns } from '../../labiia/cases/group-choices' // labiia_quali
+import { caseRowOfColumn } from '../../labiia/cases/matrix-rows' // labiia_quali
+import { readingOf } from '../../labiia/cases/matrix-reading' // labiia_quali
 import {
   buildSurveyAwareColumns,
   type QuestionScopeRef,
@@ -78,13 +80,16 @@ interface Props {
  *  Subtotal columns have no row of their own. When the document
  *  selection leaves anything out, groups are limited to the selected
  *  documents so the matrix covers exactly what the grid did. */
-function frameworkRowsForColumns(columns: AnalysisColumn[], data: AnalysisInitData, selectedSourceGuids: string[]): SummaryRowEntry[] {
+export function frameworkRowsForColumns(columns: AnalysisColumn[], data: AnalysisInitData, selectedSourceGuids: string[]): SummaryRowEntry[] {
   const sourceName = (g: string) => data.sources.find((s) => s.guid === g)?.name
   const limit = selectedSourceGuids.length < data.sources.length ? { sourceGuids: selectedSourceGuids } : {}
   const rows: SummaryRowEntry[] = []
   for (const col of columns) {
     const parts = col.id.split(':')
-    if (col.respondentRef) {
+    if (col.caseScope) { // labiia_quali: a column of cases is a row of the same cases, never of their documents
+      const row = caseRowOfColumn(col, data, limit)
+      if (row) rows.push(row)
+    } else if (col.respondentRef) {
       rows.push({ kind: 'respondent', sourceGuid: col.respondentRef.sourceGuid, respondentId: col.respondentRef.id, name: col.label })
     } else if (parts[0] === 'tag') {
       rows.push({ kind: 'tag', tagGuid: parts[1], name: col.label, ...limit })
@@ -92,7 +97,9 @@ function frameworkRowsForColumns(columns: AnalysisColumn[], data: AnalysisInitDa
       rows.push({ kind: 'category', categoryGuid: parts[1], name: data.categories.find((c) => c.guid === parts[1])?.name, ...limit })
     } else if (parts[0] === 'folder') {
       rows.push({ kind: 'folder', folderGuid: parts[1], name: (data.folders || []).find((f) => f.guid === parts[1])?.name, ...limit })
-    } else if (col.id === '__other' || col.caseScope) { // labiia_quali: the matrix has no rows by case, so a case column gives its documents
+    } else if (parts[0] === 'notebook' && parts.length === 2) { // labiia_quali: a notebook shown as one column stays one row, its notes under it
+      rows.push({ kind: 'folder', folderGuid: parts[1], name: col.label, ...limit })
+    } else if (col.id === '__other') {
       for (const g of col.sourceGuids) rows.push({ kind: 'doc', sourceGuid: g, name: sourceName(g) })
     } else if (!col.isSubtotal && col.sourceGuids.length === 1) {
       rows.push({ kind: 'doc', sourceGuid: col.sourceGuids[0], name: sourceName(col.sourceGuids[0]) })
@@ -374,14 +381,16 @@ export function CodesInDocuments({ data: propData, savedConfig, inTab }: Props) 
   )
 
   const handleOpenAsFrameworkMatrix = useCallback(() => {
+    const reading = readingOf(docFilter, data) // labiia_quali: the matrix reads what the table does
     const config: FrameworkMatrixConfig = {
       rows: frameworkRowsForColumns(columns, data, filteredSourceGuids),
       codeGuids,
       summaries: {},
-      collapsed: []
+      collapsed: [],
+      ...(reading ? { reading } : {})
     }
     window.api.sendAnalysisAction('open-framework-matrix', config)
-  }, [columns, data, codeGuids, filteredSourceGuids])
+  }, [columns, data, codeGuids, filteredSourceGuids, docFilter])
 
   const handleTagDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault()
@@ -573,7 +582,7 @@ export function CodesInDocuments({ data: propData, savedConfig, inTab }: Props) 
               <button className="secondary" style={{ fontSize: 10, padding: '3px 8px' }} onClick={handleExportCsv} disabled={codeGuids.length === 0}>
                 {t('analysis.exportCsv')}
               </button>
-              <button className="secondary" style={{ fontSize: 10, padding: '3px 8px' }} onClick={handleOpenAsFrameworkMatrix} disabled={codeGuids.length === 0} title={totalOver ? t('labiia.cases.groupBy.matrixByDocument') : t('codesInDocs.openAsFrameworkTitle')}>
+              <button className="secondary" style={{ fontSize: 10, padding: '3px 8px' }} onClick={handleOpenAsFrameworkMatrix} disabled={codeGuids.length === 0} title={totalOver ? t('labiia.cases.matrix.fromTable') : t('codesInDocs.openAsFrameworkTitle')}>
                 {t('codesInDocs.openAsFramework')}
               </button>
             </div>

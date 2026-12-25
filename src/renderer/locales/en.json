@@ -4689,8 +4689,18 @@
         "columnHint": "{{name}}: only what the case says",
         "totalHint": "The total counts what the columns show, each once: a passage with the speech of two cases is in both columns and once in the total.",
         "percentOfSpeech": "In case columns, the percentage is of what the case says, not of the whole document.",
-        "positionInSpeech": "In case rows, positions are within what the case says.",
-        "matrixByDocument": "In the Framework Matrix, cases become a row per document, with the whole document."
+        "positionInSpeech": "In case rows, positions are within what the case says."
+      },
+      "matrix": {
+        "button": "Add rows of cases",
+        "eachHint": "A row per case, with only what the case says",
+        "valueHint": "A row per value, with its cases inside",
+        "deletedCase": "Deleted case",
+        "fromTable": "In the Framework Matrix, each case becomes a row, with only what it says",
+        "partial": "This matrix reads only part of the documents, like the table it came from: {{what}}",
+        "partialPlain": "This matrix reads only part of the documents, like the table it came from",
+        "byCharacteristic": "only the answers with the chosen characteristics",
+        "readWhole": "Read whole documents"
       }
     },
     "codeTools": {

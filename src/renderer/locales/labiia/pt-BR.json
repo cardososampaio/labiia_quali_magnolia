@@ -27,9 +27,9 @@
   "framework": {
     "deletedCategory": "Atributo excluído",
     "deletedTag": "Característica excluída",
-    "dropHint": "Arraste documentos ou características para cá para as linhas, e códigos para as colunas",
-    "dropRows": "Arraste documentos ou características para cá",
-    "intro": "Arraste documentos, características, atributos, pastas ou respondentes e perguntas de questionários para adicionar linhas, e códigos para adicionar colunas. Clique numa célula para ver os segmentos codificados nos resultados da consulta e escrever um resumo.",
+    "dropHint": "Arraste documentos, casos ou características para cá para as linhas, e códigos para as colunas",
+    "dropRows": "Arraste documentos, casos ou características para cá",
+    "intro": "Arraste documentos, casos, características, atributos, pastas ou respondentes e perguntas de questionários para adicionar linhas, e códigos para adicionar colunas. Clique numa célula para ver os segmentos codificados nos resultados da consulta e escrever um resumo.",
     "orphan": {
       "category": "Não tem mais característica neste atributo",
       "tag": "Não tem mais esta característica"
