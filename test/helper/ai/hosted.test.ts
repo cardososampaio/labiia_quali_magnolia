@@ -12,7 +12,7 @@ import { callRust } from '../../../src/helper/protocol'
 import { paths } from '../../../src/helper/paths'
 import { inParts, PART_CHARS, StepQueue, type Caller } from '../../../src/helper/ai/hosted/steps'
 import { callStepTool } from '../../../src/helper/ai/hosted/step-tools'
-import { MAX_CONVERSATIONS, MAX_FAILURES, Workers, starting } from '../../../src/helper/ai/hosted/workers'
+import { MAX_CONVERSATIONS, MAX_FAILURES, Workers, reach, starting } from '../../../src/helper/ai/hosted/workers'
 import { antigravityModels, cleanEnv, endedWith, launch, nearestEffort } from '../../../src/helper/ai/hosted/apps'
 import { connectedStep, stepQueue } from '../../../src/helper/ai/hosted'
 import { AuthError, LimitError, ProviderError } from '../../../src/helper/ai/providers/errors'
@@ -333,6 +333,21 @@ describe('the conversations the program starts', () => {
 })
 
 describe('starting the apps', () => {
+  it("in the Microsoft Store's version, nothing the apps need is in a place closed to them", () => {
+    const before = process.env.LABIIA_STORE_PROGRAM
+    try {
+      delete process.env.LABIIA_STORE_PROGRAM
+      expect(reach()).toMatchObject({ node: process.execPath, folder: join(paths.dataDir, 'ai', 'conversas') })
+      process.env.LABIIA_STORE_PROGRAM = 'C:\\WindowsApps\\labiia_quali.exe'
+      const store = reach()
+      expect(store).toMatchObject({ node: 'C:\\WindowsApps\\labiia_quali.exe', script: '--agent-steps' })
+      expect(store.folder.startsWith(tmpdir())).toBe(true)
+    } finally {
+      if (before === undefined) delete process.env.LABIIA_STORE_PROGRAM
+      else process.env.LABIIA_STORE_PROGRAM = before
+    }
+  })
+
   const connector = { node: 'node.exe', script: 'agent-steps.cjs', port: 1, token: 'segredo' }
   const dir = (): string => mkdtempSync(join(tmpdir(), 'app-'))
 

@@ -73,8 +73,13 @@ $makepri = Join-Path $tool.DirectoryName 'makepri.exe'
 $config = Join-Path $PWD 'out/priconfig.xml'
 & $makepri createconfig /cf $config /dq pt-BR_en-US_es-419 /pv 10.0.0 /o
 if ($LASTEXITCODE) { throw 'Falha ao preparar os ícones' }
+# Um pacote só, sem partes por escala: o índice precisa ser único.
+[xml]$pri = Get-Content $config -Raw
+$split = $pri.SelectSingleNode('/resources/packaging')
+if ($split) { $null = $split.ParentNode.RemoveChild($split); $pri.Save($config) }
 & $makepri new /pr $stage /cf $config /mn "$stage/AppxManifest.xml" /of "$stage/resources.pri" /o
 if ($LASTEXITCODE) { throw 'Falha ao indexar os ícones' }
+if (Test-Path "$stage/resources.*.pri") { throw 'Índice de ícones dividido' }
 $msix = "$dest/labiia_quali-$Channel-$version-x64.msix"
 & $tool.FullName pack /d $stage /p $msix /h SHA256
 if ($LASTEXITCODE) { throw 'Falha ao validar ou empacotar' }

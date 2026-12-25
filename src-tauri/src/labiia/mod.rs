@@ -24,6 +24,7 @@ pub mod mcp_prompts;
 pub mod mcp_setup;
 pub mod message_box;
 pub mod ocr;
+pub mod package;
 pub mod prefs;
 pub mod sheets;
 pub mod snapshots;

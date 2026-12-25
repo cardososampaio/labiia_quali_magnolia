@@ -287,5 +287,5 @@ pub fn labiia_open_logs_folder(app: AppHandle) -> Result<(), String> {
     use tauri_plugin_opener::OpenerExt;
     let dir = logs_dir();
     let _ = std::fs::create_dir_all(&dir);
-    app.opener().open_path(dir.display().to_string(), None::<&str>).map_err(|e| e.to_string())
+    app.opener().open_path(super::package::for_others(&dir), None::<&str>).map_err(|e| e.to_string())
 }

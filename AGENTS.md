@@ -92,6 +92,7 @@ npm run build               # instalador em <pasta de compilação>/release/bund
 | Versão para Mac: configuração, ícones, Node do ajudante | `src-tauri/tauri.macos.conf.json`, `src-tauri/icons/*.icns`, `scripts/helper-node.json` |
 | Versão para Linux: configuração, tipos de arquivo, bibliotecas do sistema para o que o programa abre | `src-tauri/tauri.linux.conf.json`, `src-tauri/linux/`, `src-tauri/src/labiia/system_env.rs` |
 | Compilação e testes do Linux no GitHub | `.github/workflows/linux.yml` |
+| Pacote da Microsoft Store (MSIX): o que muda nele, montagem, ícones, ensaio instalado no GitHub | `src-tauri/src/labiia/package.rs`, `scripts/msix/`, `.github/workflows/msix.yml`, `DISTRIBUICAO-MSIX.md` |
 | Testes nos Macs do GitHub: corpus de teste, teste na tela, comparação Mac × Windows | `.github/workflows/mac.yml`, `scripts/mac-check/` |
 | Testes | `test/renderer/`, `test/helper/`, `crates/magnolia-core/tests/` |
 

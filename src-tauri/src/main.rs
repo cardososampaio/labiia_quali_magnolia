@@ -10,5 +10,9 @@ fn main() {
         magnolia_lib::mcp::run_connector();
         return;
     }
+    // labiia_quali: the Microsoft Store's version, started by an AI app (labiia/package.rs).
+    if std::env::args().nth(1).as_deref() == Some("--agent-steps") {
+        std::process::exit(magnolia_lib::labiia::package::run_agent_steps());
+    }
     magnolia_lib::run()
 }

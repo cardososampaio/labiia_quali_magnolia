@@ -4164,6 +4164,7 @@
         "notPresent": "labiia_quali no estaba en la configuración de la aplicación.",
         "changedMeanwhile": "La aplicación modificó su propia configuración en ese mismo instante, así que no se cambió nada. Inténtalo de nuevo.",
         "settingsMissing": "Claude Desktop todavía no tiene archivo de configuración, y la versión de Microsoft Store no puede crearlo. En Claude Desktop, abre Configuración → Desarrollador → Editar configuración e inténtalo de nuevo.",
+        "aliasMissing": "Windows tiene desactivado el nombre “labiia_quali.exe”, y la aplicación no puede llamar al programa. Actívalo en Configuración de Windows → Aplicaciones → Configuración avanzada de aplicaciones → Alias de ejecución de aplicaciones e inténtalo de nuevo.",
         "verifyFailed": "No se pudo confirmar el cambio, así que la configuración de la aplicación volvió a quedar como estaba.",
         "backupFailed": "No se pudo guardar una copia de la configuración de la aplicación, así que no se cambió nada.",
         "writeFailed": "No se pudo guardar la configuración de la aplicación, así que no se cambió nada.",

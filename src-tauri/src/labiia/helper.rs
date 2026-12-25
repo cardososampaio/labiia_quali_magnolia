@@ -206,6 +206,11 @@ fn start(app: &AppHandle) -> Result<Running, String> {
         .arg(&data)
         .arg("--app-version")
         .arg(env!("CARGO_PKG_VERSION"));
+    // The Microsoft Store's version: how an analysis's AI apps reach its steps
+    // (src/helper/ai/hosted/workers.ts).
+    if let Some(alias) = super::package::alias() {
+        cmd.env("LABIIA_STORE_PROGRAM", alias);
+    }
     // labiia_quali: development builds also get the ChatGPT tool-format probe.
     if cfg!(debug_assertions) {
         cmd.arg("--dev");

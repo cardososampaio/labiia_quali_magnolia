@@ -43,6 +43,11 @@ try {
         throw 'Não foi possível confirmar a janela e o Node iniciado pelo aplicativo instalado'
     }
     Write-Host "Janela instalada e auxiliar detectados: $($app.Id) -> $($helper.ProcessId)"
+    # O mesmo pacote visto de fora, pelos aplicativos de IA.
+    Stop-Process -Id $app.Id -Force
+    Wait-Process -Id $app.Id -Timeout 30 -ErrorAction SilentlyContinue
+    node scripts/msix/outside.mjs $pkg.InstallLocation $project
+    if ($LASTEXITCODE) { throw 'Os aplicativos de IA não alcançam o pacote instalado' }
     $wack = "${env:ProgramFiles(x86)}\Windows Kits\10\App Certification Kit\appcert.exe"
     if (Test-Path $wack) {
         # O kit precisa extrair o pacote assinado para localizar manifesto e metadados.

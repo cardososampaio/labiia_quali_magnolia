@@ -1,5 +1,9 @@
 name: MSIX
+# Roda nos envios ao ramo loja-microsoft (canal dev, com todos os testes) e à mão:
+# Actions → MSIX → Run workflow. Não publica nada nem envia à loja.
 on:
+  push:
+    branches: [loja-microsoft]
   workflow_dispatch:
     inputs:
       channel:
@@ -22,6 +26,10 @@ on:
 
 permissions:
   contents: read
+
+concurrency:
+  group: msix-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   package:
@@ -59,7 +67,7 @@ jobs:
           name: msix-x64-${{ github.run_id }}-${{ github.run_attempt }}
           path: out/msix/
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 30
           compression-level: 0
       - name: Verificar o aplicativo extraído
         run: ./scripts/msix/smoke.ps1

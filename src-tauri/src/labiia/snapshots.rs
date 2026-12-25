@@ -441,7 +441,7 @@ pub async fn labiia_snapshot_open_folder(app: tauri::AppHandle, project_path: St
         if folder.is_dir() { Ok(folder) } else { Err(Problem::Missing) }
     })
     .await?;
-    app.opener().open_path(folder.display().to_string(), None::<&str>).map_err(|e| e.to_string())
+    app.opener().open_path(super::package::for_others(&folder), None::<&str>).map_err(|e| e.to_string())
 }
 
 #[cfg(test)]

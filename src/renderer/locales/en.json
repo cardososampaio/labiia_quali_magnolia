@@ -3990,6 +3990,7 @@
         "notPresent": "labiia_quali was not in the settings of the app.",
         "changedMeanwhile": "The app changed its own settings at the same moment, so nothing was changed. Try again.",
         "settingsMissing": "Claude Desktop has no settings file yet, and the Microsoft Store version cannot create it. In Claude Desktop, open Settings → Developer → Edit Config and try again.",
+        "aliasMissing": "Windows has the name “labiia_quali.exe” turned off, so the app cannot start the program. Turn it on in Windows Settings → Apps → Advanced app settings → App execution aliases and try again.",
         "verifyFailed": "The change could not be confirmed, so the settings of the app were put back as they were.",
         "backupFailed": "A copy of the settings of the app could not be kept, so nothing was changed.",
         "writeFailed": "The settings of the app could not be written, so nothing was changed.",

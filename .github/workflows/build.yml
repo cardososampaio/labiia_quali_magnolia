@@ -20,14 +20,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # O fluxo já registrado permite testar o pacote antes de integrar à distribuição.
-  msix:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feature/msix-store-distribution'
-    permissions:
-      contents: read
-    uses: ./.github/workflows/msix.yml
   build:
-    if: github.event_name != 'workflow_dispatch' || github.ref != 'refs/heads/feature/msix-store-distribution'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7

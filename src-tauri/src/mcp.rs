@@ -244,6 +244,10 @@ pub(crate) fn connector_command() -> Result<String, String> { // labiia_quali: p
     if let Some(appimage) = std::env::var_os("APPIMAGE").filter(|p| std::path::Path::new(p).is_file()) {
         return Ok(appimage.to_string_lossy().into_owned());
     }
+    // labiia_quali: other programs start the Microsoft Store's version by its alias.
+    if crate::labiia::package::packaged() {
+        return crate::labiia::package::alias().map(|p| p.to_string_lossy().into_owned()).ok_or_else(|| "aliasMissing".into());
+    }
     std::env::current_exe().map(|p| p.to_string_lossy().into_owned()).map_err(|e| e.to_string())
 }
 

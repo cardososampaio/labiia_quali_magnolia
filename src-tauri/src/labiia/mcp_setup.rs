@@ -54,7 +54,7 @@ pub enum Registration {
 pub(super) fn registration_of(starts: bool, command: Option<&str>) -> Registration {
     match command {
         _ if starts => Registration::Current,
-        Some(c) if Path::new(c).is_file() => Registration::OtherProgram,
+        Some(c) if Path::new(c).is_file() || super::package::is_alias(Path::new(c)) => Registration::OtherProgram,
         _ => Registration::ProgramMissing,
     }
 }
@@ -131,7 +131,15 @@ pub(super) fn replace_settings(path: &Path, original: Option<&[u8]>, config: &Va
 /// keeping a copy of `original`, and only if nobody changed the file since
 /// it was read. Read back afterwards; if it does not hold what was meant,
 /// the original is put back.
+///
+/// In the Microsoft Store's version, a file made or replaced in AppData is
+/// one only this program sees, and the AI app would go on without it. There
+/// the text is written into the app's own file, which has to exist.
 pub(super) fn replace_file(path: &Path, original: Option<&[u8]>, text: &str, holds: impl Fn(&[u8]) -> bool) -> Result<(), String> {
+    let in_place = super::package::hides(path);
+    if in_place && !super::package::shared(path) {
+        return Err("settingsMissing".into());
+    }
     // These settings can hold other services' keys: a copy is as closed to
     // other people on the computer as the file itself.
     let same_access = |copy: &Path| {
@@ -177,8 +185,15 @@ pub(super) fn replace_file(path: &Path, original: Option<&[u8]>, text: &str, hol
         let _ = std::fs::remove_file(&tmp);
         return Err("changedMeanwhile".into());
     }
-    if std::fs::rename(&tmp, path).is_err() {
+    let replaced = if in_place { std::fs::write(path, text) } else { std::fs::rename(&tmp, path) };
+    if in_place || replaced.is_err() {
         let _ = std::fs::remove_file(&tmp);
+    }
+    if replaced.is_err() {
+        // Written in place, it may have stopped halfway.
+        if let Some(bytes) = original.filter(|_| in_place) {
+            let _ = std::fs::write(path, bytes);
+        }
         return Err("writeFailed".into());
     }
     match std::fs::read(path) {
@@ -340,7 +355,7 @@ pub fn status(listening: bool, app_dir: &Path, connector_dir: Option<&Path>, cla
 /// The path of `path` as every program on the computer sees it. A
 /// development copy started by another app may be in a folder Windows
 /// redirects for that app alone, which an AI app would not find.
-fn real_path(path: &Path) -> String {
+pub(super) fn real_path(path: &Path) -> String {
     let real = std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
     let text = real.to_string_lossy();
     match text.strip_prefix(r"\\?\") {
