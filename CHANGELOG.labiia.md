@@ -3,6 +3,32 @@
 As novidades do Magnolia, em que o labiia_quali se baseia, estão em
 [CHANGELOG.md](CHANGELOG.md).
 
+## 0.5.4 (em desenvolvimento, ainda sem instalador)
+
+### Correções
+- **Matriz de estrutura por casos.** Ao abrir como matriz de estrutura uma
+  tabela de Códigos nos documentos agrupada por casos, os participantes viravam
+  documentos inteiros: a linha de um grupo focal somava as falas de todos, e
+  quem não tinha trechos com o código sumia. Agora cada caso é uma linha, só com
+  a fala dele, e cada característica dos casos é um grupo com os casos dentro. A
+  tabela, a matriz e os trechos de cada célula dizem o mesmo. **Matrizes abertas
+  assim em versões anteriores continuam com linhas de documentos:** se o estudo
+  é por participante, abra a matriz de novo a partir da tabela e confira as
+  sínteses.
+- A matriz também perdia o que a tabela deixava de fora dentro dos documentos,
+  como a fala da moderação ou perguntas de um questionário, e contava trechos
+  que a tabela não contava. Agora ela lê a mesma parte e avisa no alto.
+- Um caderno mostrado como uma coluna só sumia ao abrir a matriz. Agora ele é
+  uma linha, com as notas dentro.
+- A mesma linha em dois grupos com documentos diferentes podia mostrar, nos
+  dois, o número do primeiro.
+- Ao mesclar projetos, a matriz da outra cópia mantém as linhas e as sínteses de
+  um caso que foi juntado a um daqui.
+
+### Novidades
+- Na Matriz de estrutura, o botão **Casos** acrescenta linhas de casos ou de uma
+  característica deles, e dá para arrastar casos do painel.
+
 ## 0.5.3
 
 ### Novidades

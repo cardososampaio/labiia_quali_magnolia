@@ -222,11 +222,23 @@
         <li><strong>Percentual:</strong> nas colunas de caso, ele é sobre a fala do caso, não sobre o documento inteiro.</li>
         <li><strong>Total:</strong> conta o que as colunas mostram, sem repetir. Um trecho com a fala de duas pessoas entra nas duas colunas e uma vez no total.</li>
       </ul>
-      <p>Na <strong>Ordem dos códigos</strong>, as posições são contadas dentro da fala do caso. Na <strong>Matriz de estrutura</strong>, os casos viram uma linha por documento, com o documento inteiro.</p>
+      <p>Na <strong>Ordem dos códigos</strong>, as posições são contadas dentro da fala do caso.</p>
       <figure class="tela">
         <img src="imagens/casos-agrupar.png" alt="Códigos nos documentos agrupado por Gênero dos casos: uma coluna para cada valor." loading="lazy">
         <figcaption><strong>Códigos nos documentos</strong> agrupado pelo <em>Gênero</em> dos casos: cada coluna conta só a fala daquele grupo.</figcaption>
       </figure>
+
+      <h3 id="matriz">Matriz de estrutura por casos</h3>
+      <p>Na <strong>Matriz de estrutura</strong>, cada caso pode ser uma linha, para você escrever a síntese do que aquela pessoa disse sobre cada código. A linha reúne as falas dela em todos os documentos, e nunca as falas de outras pessoas. Há três caminhos:</p>
+      <ul>
+        <li><strong>Da tabela:</strong> em <strong>Códigos nos documentos</strong> agrupado por casos, clique em <span class="botao-ui f-analises">Abrir como matriz de estrutura</span>. Cada caso vira uma linha, também quem não tem nenhum trecho com o código. Agrupado por uma característica, cada valor vira uma linha, com os casos dentro.</li>
+        <li><strong>Na própria matriz:</strong> o botão <strong>Casos</strong> acrescenta todos os casos ou os de uma característica.</li>
+        <li><strong>Arrastando</strong> casos do painel <strong>Casos</strong> para a matriz.</li>
+      </ul>
+      <p>Clique numa célula para ver os trechos que sustentam a síntese. O número é de <strong>trechos codificados</strong>, não de pessoas. Um trecho que atravessa a fala de duas pessoas conta para as duas e aparece inteiro.</p>
+      <p>Os documentos em que ninguém foi reconhecido continuam como linhas de documento.</p>
+      <p>Se a tabela lia só parte dos documentos, por exemplo sem a moderação, a matriz também lê só essa parte e avisa no alto. <strong>Ler documentos inteiros</strong> desfaz isso.</p>
+      <p>Se você renomear um caso, a síntese continua com ele. Se apagar um caso ou juntá-lo a outro, a linha dele fica marcada como excluída, com o que você escreveu, até você remover. Nesse caso, copie o texto para a linha do caso que ficou.</p>
 
       <h3 id="outras-analises">Nas outras análises</h3>
       <ul>
@@ -242,6 +254,7 @@
         <p>Nas versões 0.4.0 a 0.5.0 do labiia_quali e no Magnolia 2.3, ele abre como <strong>Somente leitura</strong>, para que os casos não se percam. As versões 0.3.x e anteriores não têm essa proteção: não salve nelas um projeto com casos.</p>
       </div>
       <p>Em outros programas que leem o formato REFI-QDA, os casos aparecem como códigos, dentro de um código chamado <strong>Casos</strong>. O papel, os outros nomes e os documentos inteiros não passam. Guarde uma cópia do projeto antes de levá-lo a outro programa.</p>
+      <p>A versão 0.5.4 é a primeira com linhas de casos na Matriz de estrutura. Nas versões 0.5.1 a 0.5.3, essas linhas não aparecem, embora as sínteses continuem guardadas. Não remova linhas da matriz nessas versões: elas apagariam também as sínteses dos casos.</p>
 
       <nav class="navegacao-rodape" aria-label="Navegação entre páginas">
         <a href="codificacao.html" rel="prev">

@@ -73,7 +73,7 @@ npm run build               # instalador em <pasta de compilação>/release/bund
 | Importar planilhas e corpus do IRaMuTeQ; exportar corpus | `src/renderer/labiia/tabular-import/`, `crates/labiia-sheets/`, `src-tauri/src/labiia/sheets.rs`, `corpus_export.rs` |
 | Grade de atributos e atualização por planilha; marcar como lido | `src/renderer/labiia/attributes/attribute-*`, `AttributeGrid.tsx`, `src/renderer/labiia/reading/` |
 | Agrupamento por codificação | `crates/labiia-analysis/`, `src-tauri/src/labiia/clustering.rs`, `src/renderer/labiia/clustering/`, `src/renderer/labiia/coding-units/` |
-| Casos e falantes: reconhecer quem fala, diálogo, painel, nomes no leitor, a regra de quem fala onde, filtro e colunas de casos | `src/renderer/labiia/cases/` |
+| Casos e falantes: reconhecer quem fala, diálogo, painel, nomes no leitor, a regra de quem fala onde, filtro e colunas de casos, linhas de casos na Matriz de estrutura (`matrix-*.ts`) | `src/renderer/labiia/cases/` |
 | Memo do código, dividir em subcódigos e repetir codificação | `src/renderer/labiia/code-tools/`, `split-code/`, `repeat-coding/`; o `<NoteRef>` dos memos no `.qdpx` em `crates/magnolia-core/src/qdpx/labiia_code_memos.rs` |
 | Relações entre códigos, casos e atributos, e o mapa que as mostra | `src/renderer/labiia/links/`; `<Link>` no `.qdpx` em `crates/magnolia-core/src/qdpx/labiia_links.rs` |
 | Fichas: tipos, formulário, evidências, painel, tabela, cópia para característica e item do relatório | `src/renderer/labiia/records/`, `components/Analysis/report-records.ts`, `AddRecordTable.tsx` |
@@ -93,6 +93,7 @@ npm run build               # instalador em <pasta de compilação>/release/bund
 | Versão para Linux: configuração, tipos de arquivo, bibliotecas do sistema para o que o programa abre | `src-tauri/tauri.linux.conf.json`, `src-tauri/linux/`, `src-tauri/src/labiia/system_env.rs` |
 | Compilação e testes do Linux no GitHub | `.github/workflows/linux.yml` |
 | Testes nos Macs do GitHub: corpus de teste, teste na tela, comparação Mac × Windows | `.github/workflows/mac.yml`, `scripts/mac-check/` |
+| Problemas confirmados que ficaram para uma versão futura | `docs/backlog.md` |
 | Testes | `test/renderer/`, `test/helper/`, `crates/magnolia-core/tests/` |
 
 ## Regras do projeto
