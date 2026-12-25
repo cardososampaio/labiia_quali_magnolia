@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+ xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
+ xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
- IgnorableNamespaces="uap rescap">
+ IgnorableNamespaces="uap uap3 desktop rescap">
   <Identity Name="" Publisher="" Version="" ProcessorArchitecture="x64"/>
   <Properties>
     <DisplayName>labiia_quali</DisplayName>
@@ -15,13 +17,19 @@
   <Resources>
     <Resource Language="pt-BR"/>
     <Resource Language="en-US"/>
+    <Resource Language="es-419"/>
   </Resources>
   <Applications>
     <Application Id="LabiiaQuali" Executable="labiia_quali.exe" EntryPoint="Windows.FullTrustApplication">
-      <uap:VisualElements DisplayName="labiia_quali" Description="labiia_quali"
+      <uap:VisualElements DisplayName="labiia_quali" Description="Análise de dados qualitativos"
         BackgroundColor="transparent" Square150x150Logo="Assets\Square150x150Logo.png"
         Square44x44Logo="Assets\Square44x44Logo.png"/>
       <Extensions>
+        <!-- O nome fixo com que outros programas chamam o conector: a pasta do
+             pacote muda a cada versão e é fechada para eles. -->
+        <uap3:Extension Category="windows.appExecutionAlias" Executable="labiia_quali.exe" EntryPoint="Windows.FullTrustApplication">
+          <uap3:AppExecutionAlias><desktop:ExecutionAlias Alias="labiia_quali.exe"/></uap3:AppExecutionAlias>
+        </uap3:Extension>
         <uap:Extension Category="windows.fileTypeAssociation">
           <uap:FileTypeAssociation Name="qdpx">
             <uap:SupportedFileTypes><uap:FileType>.qdpx</uap:FileType></uap:SupportedFileTypes>
@@ -35,5 +43,5 @@
       </Extensions>
     </Application>
   </Applications>
-  <Capabilities><rescap:Capability Name="runFullTrust"/></Capabilities>
+  <Capabilities><Capability Name="internetClient"/><rescap:Capability Name="runFullTrust"/></Capabilities>
 </Package>

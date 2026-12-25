@@ -95,7 +95,7 @@ export function appRow(registration: Registration, enabled: boolean): AppRow {
 }
 
 /** The add and remove outcomes that have a message of their own. */
-export const OUTCOMES: ReadonlySet<string> = new Set(['added', 'alreadyCurrent', 'removed', 'notPresent', 'notInstalled', 'badSettings', 'unreadableSettings', 'changedMeanwhile', 'verifyFailed', 'backupFailed', 'writeFailed', 'addedClaudeCode', 'removedNotAdded', 'notConfirmed'])
+export const OUTCOMES: ReadonlySet<string> = new Set(['added', 'alreadyCurrent', 'removed', 'notPresent', 'notInstalled', 'settingsMissing', 'badSettings', 'unreadableSettings', 'changedMeanwhile', 'verifyFailed', 'backupFailed', 'writeFailed', 'addedClaudeCode', 'removedNotAdded', 'notConfirmed'])
 
 /** The message of an outcome. Claude Code changes its settings itself, so
  *  there is no copy of them to speak of. */

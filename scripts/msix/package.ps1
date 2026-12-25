@@ -29,24 +29,38 @@ function Copy-Payload($From, $To) {
     Copy-Item -LiteralPath $From -Destination $path
 }
 # Sem o NSIS, a CLI pode preservar o nome do binário do Cargo.
-$main = if (Test-Path target/release/labiia_quali.exe) { 'target/release/labiia_quali.exe' } else { 'target/release/magnolia.exe' }
+$target = (cargo metadata --format-version 1 --no-deps | ConvertFrom-Json).target_directory
+$main = 'labiia_quali.exe','magnolia.exe' | ForEach-Object { "$target/release/$_" } | Where-Object { Test-Path $_ } | Select-Object -First 1
+if (!$main) { throw 'Programa não compilado' }
 Copy-Payload $main labiia_quali.exe
 $node = 'src-tauri/binaries/labiia-node-x86_64-pc-windows-msvc.exe'
 $expected = (Get-Content scripts/helper-node.json -Raw | ConvertFrom-Json).targets.'x86_64-pc-windows-msvc'.sha256
 if ((Get-FileHash $node).Hash -ne $expected) { throw 'Node divergente' }
 Copy-Payload $node labiia-node.exe
-foreach ($script in 'labiia-helper.cjs','lexical-worker.cjs') { Copy-Payload "helper/dist/$script" "helper/$script" }
+# O ajudante vai inteiro. Sem uma destas partes o programa abre, mas perde a
+# função correspondente: análises, OCR ou análises feitas por aplicativos de IA.
+$dist = (Resolve-Path helper/dist).Path
+foreach ($file in Get-ChildItem $dist -Recurse -File) {
+    Copy-Payload $file.FullName ('helper/' + [IO.Path]::GetRelativePath($dist, $file.FullName))
+}
+foreach ($part in 'labiia-helper.cjs','lexical-worker.cjs','ocr-worker.cjs','agent-steps.cjs','ocr-core/LICENSES.txt') {
+    if (!(Test-Path "$stage/helper/$part")) { throw "Ajudante incompleto: $part" }
+}
 foreach ($file in 'LICENSE','THIRD-PARTY-LICENSES.txt') { Copy-Payload $file $file }
 $resources = git ls-files -- resources/ai resources/lexical
 if ($LASTEXITCODE -or !$resources) { throw 'Recursos não encontrados' }
 foreach ($file in $resources) {
     if ($file -match '/testes/|/\.gitignore$') { continue }
-    if ($file -notmatch '(\.(md|txt|csv|cfg|R|py|cff)|/LICENSE)$') { throw "Revisar recurso: $file" }
+    if ($file -notmatch '(\.(md|txt|csv|cfg|R|py|cff|lex|br)|/LICENSE)$') { throw "Revisar recurso: $file" }
     Copy-Payload $file $file.Substring(10)
 }
-foreach ($icon in 'StoreLogo','Square44x44Logo','Square150x150Logo') {
-    Copy-Payload "src-tauri/icons/$icon.png" "Assets/$icon.png"
+# O projeto de exemplo fica fora do git e só entra se for o arquivo conferido.
+foreach ($file in Get-ChildItem resources/example -File | Where-Object Extension -in '.qdpx','.json','.md') {
+    Copy-Payload $file.FullName "example/$($file.Name)"
 }
+node scripts/fetch-example.mjs --check "$stage/example"
+if ($LASTEXITCODE) { throw 'Projeto de exemplo ausente ou divergente' }
+foreach ($icon in Get-ChildItem "$PSScriptRoot/Assets" -Filter *.png) { Copy-Payload $icon.FullName "Assets/$($icon.Name)" }
 [xml]$xml = Get-Content "$PSScriptRoot/AppxManifest.xml" -Raw
 $id = $xml.Package.Identity
 $id.SetAttribute('Name',$name)
@@ -54,6 +68,13 @@ $id.SetAttribute('Publisher',$publisher)
 $id.SetAttribute('Version',$version)
 $xml.Package.Properties.PublisherDisplayName = $display
 $xml.Save("$stage/AppxManifest.xml")
+# O índice de recursos faz o Windows escolher o ícone do tamanho certo.
+$makepri = Join-Path $tool.DirectoryName 'makepri.exe'
+$config = Join-Path $PWD 'out/priconfig.xml'
+& $makepri createconfig /cf $config /dq pt-BR_en-US_es-419 /pv 10.0.0 /o
+if ($LASTEXITCODE) { throw 'Falha ao preparar os ícones' }
+& $makepri new /pr $stage /cf $config /mn "$stage/AppxManifest.xml" /of "$stage/resources.pri" /o
+if ($LASTEXITCODE) { throw 'Falha ao indexar os ícones' }
 $msix = "$dest/labiia_quali-$Channel-$version-x64.msix"
 & $tool.FullName pack /d $stage /p $msix /h SHA256
 if ($LASTEXITCODE) { throw 'Falha ao validar ou empacotar' }

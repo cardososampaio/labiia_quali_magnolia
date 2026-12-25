@@ -4164,6 +4164,7 @@
         "removed": "Removido. As outras configurações do aplicativo não mudaram. Feche-o e abra de novo.",
         "notPresent": "O labiia_quali não estava nas configurações do aplicativo.",
         "changedMeanwhile": "O aplicativo alterou as próprias configurações no mesmo instante, então nada foi alterado. Tente de novo.",
+        "settingsMissing": "O Claude Desktop ainda não tem arquivo de configurações, e a versão da Microsoft Store não pode criá-lo. No Claude Desktop, abra Configurações → Desenvolvedor → Editar configuração e tente de novo.",
         "verifyFailed": "Não foi possível confirmar a alteração, então as configurações do aplicativo voltaram a ser como eram.",
         "backupFailed": "Não foi possível guardar uma cópia das configurações do aplicativo, então nada foi alterado.",
         "writeFailed": "Não foi possível gravar as configurações do aplicativo, então nada foi alterado.",

@@ -15,6 +15,7 @@
  */
 import { spawn, type ChildProcess } from 'node:child_process'
 import { mkdirSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { randomBytes } from 'node:crypto'
 import { tx } from '../idioma'
@@ -57,6 +58,23 @@ export const starting = {
     spawn(path, args, { cwd, env: cleanEnv(process.env), windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] }),
   appPath,
   effortsOf
+}
+
+/**
+ * Where a conversation's folder goes, and what its app starts to reach the
+ * steps.
+ *
+ * In the Microsoft Store's version, Windows keeps the data folder private to
+ * the package and does not let other programs start the Node inside it. The
+ * apps can read the temporary folder, and start the program by the name
+ * Windows gives it (`labiia_quali.exe --agent-steps`, src-tauri/src/labiia/package.rs),
+ * which the Rust side passes in `LABIIA_STORE_PROGRAM`.
+ */
+export function reach(): { folder: string; node: string; script: string } {
+  const store = process.env.LABIIA_STORE_PROGRAM
+  return store
+    ? { folder: join(tmpdir(), 'labiia_quali-conversas'), node: store, script: '--agent-steps' }
+    : { folder: join(paths.dataDir, 'ai', 'conversas'), node: process.execPath, script: join(__dirname, 'agent-steps.cjs') }
 }
 
 const LEAVE = 'Your part is done for now. End this conversation: answer only OK.'
@@ -114,7 +132,7 @@ export class Workers {
     const name = `${role}#${++this.number}`
     const w: Worker = { caller: { session: 'program', client: APP_NAMES[service], conversation: name, role, service }, service, role, state: 'starting', seenAt: Date.now() }
     this.workers.add(w)
-    const folder = join(paths.dataDir, 'ai', 'conversas')
+    const { folder, node, script } = reach()
     // What an earlier run could not remove (the program was closed in the middle).
     if (this.workers.size === 1) remove(folder)
     const dir = join(folder, randomBytes(6).toString('hex'))
@@ -125,7 +143,7 @@ export class Workers {
       const { port, token } = await this.door.let((tool, input) => this.call(w, tool, input))
       w.token = token
       mkdirSync(dir, { recursive: true })
-      const how = launch(service, cfg, dir, this.prompt, { node: process.execPath, script: join(__dirname, 'agent-steps.cjs'), port, token }, efforts)
+      const how = launch(service, cfg, dir, this.prompt, { node, script, port, token }, efforts)
       if (over()) return
       const child = starting.spawn(path, how.args, dir)
       w.child = child
