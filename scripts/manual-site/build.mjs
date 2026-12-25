@@ -30,7 +30,7 @@ const VIDEO = 'QVVkoND5OUU'
 const VERSAO = JSON.parse(fs.readFileSync(path.join(RAIZ, 'package.json'), 'utf8')).version
 /** The version people can download. While the manual is about a later one,
  *  every page says so; change it when a version is released. */
-const LANCADA = '0.5.2'
+const LANCADA = '0.5.3'
 
 const PAGINAS = ['index', 'instalacao', 'interface', 'exemplo', 'projetos', 'fontes', 'codificacao', 'casos', 'fichas', 'livro-de-codigos', 'analises', 'analises-lexicas', 'analises-ia', 'equipe', 'protecao', 'problemas', 'glossario', 'sobre']
 
@@ -55,7 +55,7 @@ const TEXTOS = {
     sumario: 'Índice del manual', buscar: 'Buscar en el manual', exemplo: 'Ej.: codificar, Zotero, CHD', nada: 'No hay resultados para esa búsqueda.',
     rotulo: 'manual', paginas: 'Páginas del manual', nesta: 'en esta página', secoes: 'Secciones de esta página', idioma: 'Idioma del manual',
     entre: 'Navegación entre páginas', anterior: 'Anterior', proxima: 'Siguiente',
-    rodape: `Manual de la versión ${VERSAO}.`, inicial: 'Página de inicio', aviso: `Este manual describe la versión ${VERSAO}, que aún no se ha publicado. En la ${LANCADA}, la que se puede descargar, algunas pantallas y funciones son distintas, y la pantalla no está en español.`, baixarPrograma: 'Descargar el programa', sobre: 'Acerca del programa y créditos',
+    rodape: `Manual de la versión ${VERSAO}.`, inicial: 'Página de inicio', aviso: `Este manual describe la versión ${VERSAO}, que aún no se ha publicado. En la ${LANCADA}, la que se puede descargar, algunas pantallas y funciones son distintas.`, baixarPrograma: 'Descargar el programa', sobre: 'Acerca del programa y créditos',
     projeto: 'Proyecto de Rafael Cardoso Sampaio en el <a href="https://labiialab.com.br">Labiia Lab</a>. Es un fork de Magnolia, creado por Cale Davis.',
     video: { titulo: 'El programa en uso', id: 'el-programa-en-uso', texto: 'Hay un tutorial en video, en portugués, que muestra el programa en uso. Se reproduce en esta página y solo se carga al hacer clic.', aria: 'Ver en esta página el video tutorial de labiia_quali, en portugués', botao: 'Ver el tutorial (en portugués)', legenda: 'Tutorial en video de labiia_quali, en portugués.', abrir: 'Abrir en YouTube' }
   },
