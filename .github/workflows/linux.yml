@@ -252,7 +252,7 @@ jobs:
                 apt-get install -y --no-install-recommends libgtk-3-0 libegl1 libgl1 libgles2 libfribidi0 libharfbuzz0b libfontconfig1
                 apt-get install -y --no-install-recommends libasound2t64 || apt-get install -y --no-install-recommends libasound2
               else
-                dnf install -y gtk3 mesa-libEGL mesa-libGL alsa-lib
+                dnf install -y gtk3 mesa-libEGL mesa-libGL libglvnd-gles alsa-lib
               fi
               chmod +x packages/*.AppImage
               ./packages/*.AppImage --appimage-extract > /dev/null
