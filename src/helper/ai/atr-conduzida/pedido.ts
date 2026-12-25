@@ -402,7 +402,7 @@ export class Passos {
     let anterior: unknown = null
     for (let tentativa = 1; ; tentativa++) {
       if (cedo && !cedo.vale) throw new RunStop('paused')
-      const reply = await this.chamar(p, modelo, turns, tentativa, anterior !== null, !!cedo)
+      const reply = await this.chamar(p, modelo, turns, tentativa, anterior !== null, cedo)
       if (reply.stop === 'refusal') throw new RunStop('error', 'refusal')
       const chamadas = reply.turn.toolCalls
       const entregue = chamadas.find((c) => c.name === ENTREGAR)?.arguments ?? jsonDoTexto(reply.turn.content)
@@ -448,10 +448,13 @@ export class Passos {
     return { name: ENTREGAR, description: tx('Entrega a resposta deste passo, com todos os campos preenchidos. Chame uma única vez.'), parameters: p.campos }
   }
 
-  private async chamar(p: Pedido<unknown>, modelo: ModelConfig, turns: Turn[], tentativa: number, parcial: boolean, cedo = false): Promise<ModelReply> {
+  private async chamar(p: Pedido<unknown>, modelo: ModelConfig, turns: Turn[], tentativa: number, parcial: boolean, cedo?: Adiantado): Promise<ModelReply> {
     const { hooks, estado, runId } = this.ctx
     const enviar = async (): Promise<ModelReply> => {
       this.conferirParada()
+      // The gate may ask for changes while early requests wait for a place:
+      // sent anyway, they would hold up the correction and be thrown away.
+      if (cedo && !cedo.vale) throw new RunStop('paused')
       hooks.progress({ calls: estado.calls, ...(p.atividade && !cedo ? p.quem === 'rival' ? { activity: { ...p.atividade, sub: 1 }, lane: 1 } : { activity: p.atividade } : {}) })
       const inicio = Date.now()
       const sistema = this.semFerramenta

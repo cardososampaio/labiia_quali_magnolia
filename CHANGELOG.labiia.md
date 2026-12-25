@@ -29,6 +29,9 @@ As novidades do Magnolia, em que o labiia_quali se baseia, estão em
   assim não couber, encurta o pedido e diz no dossiê o que ficou de fora.
 - Na familiarização, um documento longo lido em partes aparecia repetido, e isso
   baixava a nota da avaliação.
+- Quando a avaliação de uma etapa pedia correções, a análise temática com IA ainda
+  enviava os pedidos que tinha adiantado, cujas respostas já não serviam. Em
+  pesquisas grandes, isso atrasava a análise em horas e gastava o plano à toa.
 - O manual dizia que vídeos `.avi` são aceitos. Eles precisam ser convertidos
   para `.mp4`.
 

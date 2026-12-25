@@ -593,6 +593,25 @@ describe('análise temática conduzida pelo programa', () => {
     expect(vezes('F4-contestacao')).toBe(1)
   })
 
+  it('com muitos blocos, o pedido adiantado que ainda esperava vez não é enviado, e a correção não fica para o fim da fila', async () => {
+    files.set('programa/blocos.jsonl', Array.from({ length: 24 }, (_, i) => JSON.stringify({ bloco: `B${String(i + 1).padStart(2, '0')}`, arquivo: i < 12 ? 'D001.txt' : 'D002.txt', linha_inicio: 1, linha_fim: 4, caracteres: 100 })).join('\n'))
+    lento = /^F2-cod/
+    troca = (r, p) => {
+      if (r.chave === 'portao-F1') return { ...p, criterios: p.criterios.map((c: any, i: number) => (i ? c : { ...c, nota: 'frágil' })) }
+      if (r.chave === 'correcao-F1') {
+        pauseRun('run1')
+        return { mudancas: [], recusadas: [{ problema: 'x', razao: LONGO }] }
+      }
+      return p
+    }
+    await rodar()
+    const pedidos = requests.map((r) => r.chave)
+    expect(pedidos).toContain('correcao-F1')
+    const antes = pedidos.slice(0, pedidos.indexOf('correcao-F1')).filter((c) => c.startsWith('F2-cod'))
+    expect(antes.length).toBeGreaterThan(0)
+    expect(antes.length).toBeLessThanOrEqual(6)
+  })
+
   it('aceita o critério e o tema escritos juntos no parecer', async () => {
     troca = (r, p) => (r.chave.startsWith('portao-') ? { ...p, criterios: p.criterios.map((c: any) => (c.alvo ? { ...c, criterio: `${c.criterio} (${c.alvo})`, alvo: '' } : c)) } : p)
     await rodar()
