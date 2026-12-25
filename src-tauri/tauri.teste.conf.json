@@ -1,0 +1,14 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "labiia_quali teste",
+  "identifier": "br.labiia.quali.teste",
+  "mainBinaryName": "labiia_quali_teste",
+  "bundle": {
+    "fileAssociations": [],
+    "windows": {
+      "nsis": {
+        "startMenuFolder": "labiia_quali teste"
+      }
+    }
+  }
+}

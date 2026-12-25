@@ -1,0 +1,49 @@
+# Builds a Windows installer of any branch, to try a change before it is
+# released. Runs only when someone asks for it (Actions → Instalador de teste
+# → Run workflow, choosing the branch). It publishes nothing: the installer
+# is a file of the run, kept for 14 days.
+#
+# It installs as "labiia_quali teste", beside the released program: it does
+# not replace it and does not take over the .qdpx files. The two share the
+# preferences, the AI keys and the R packages of this computer.
+
+name: Instalador de teste
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: instalador-teste-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - run: npm ci
+
+      - name: Build the test installer
+        run: npm run build -- --config src-tauri/tauri.teste.conf.json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: labiia_quali-teste-${{ github.run_number }}
+          path: |
+            target/release/bundle/nsis/*-setup.exe
+            src-tauri/target/release/bundle/nsis/*-setup.exe
+          if-no-files-found: error
+          retention-days: 14
