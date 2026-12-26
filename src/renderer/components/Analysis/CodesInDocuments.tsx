@@ -25,6 +25,7 @@ import { countCases, withoutValue, type CasesCell } from '../../labiia/cases/cou
 import { shortCount, withoutValueLines, writtenCount } from '../../labiia/cases/count-cases-text' // labiia_quali
 import { CasesInCell } from '../../labiia/cases/CasesInCell' // labiia_quali
 import { PeopleByCodeExport } from '../../labiia/cases/PeopleByCodeExport' // labiia_quali
+import { ComparePassages } from '../../labiia/compare-passages/ComparePassages' // labiia_quali
 import { casesHeard, scopeOfCases } from '../../labiia/cases/scope' // labiia_quali
 import {
   buildSurveyAwareColumns,
@@ -247,6 +248,8 @@ export function CodesInDocuments({ data: propData, savedConfig, inTab }: Props) 
   const people = useMemo(() => (measure === 'cases' ? countCases(data, columns, colData, codeGuids) : null), [measure, data, columns, colData, codeGuids])
   const peopleGrid = useMemo(() => people?.cells.map((row) => row.map((c) => c.people.length)), [people])
   const outside = useMemo(() => (people ? withoutValueLines(withoutValue(data, groupBy, filteredSourceGuids)) : []), [people, data, groupBy, filteredSourceGuids])
+  const everything = useMemo(() => ({ ...propData, ...live }), [propData, live])
+  const [comparing, setComparing] = useState(false)
   const [openCell, setOpenCell] = useState<{ cell: CasesCell; codes: string[]; column?: AnalysisColumn } | null>(null)
   const noShare = binaryMode || !!people
 
@@ -594,7 +597,7 @@ export function CodesInDocuments({ data: propData, savedConfig, inTab }: Props) 
               <SegmentedControl
                 label={t('analysis.view')}
                 value={view}
-                onChange={setView}
+                onChange={(v) => { setView(v); setComparing(false) /* labiia_quali */ }}
                 options={[
                   { value: 'table', label: t('analysis.viewTable'), title: t('analysis.viewTableTitle') },
                   { value: 'visual', label: t('analysis.viewVisual'), title: t('analysis.viewVisualTitle') },
@@ -617,6 +620,9 @@ export function CodesInDocuments({ data: propData, savedConfig, inTab }: Props) 
                 {t('analysis.exportCsv')}
               </button>
               <PeopleByCodeExport data={data} sourceGuids={filteredSourceGuids} codeGuids={codeGuids} />{/* labiia_quali */}
+              <button className="secondary" style={{ fontSize: 10, padding: '3px 8px' }} onClick={() => setComparing(true)} disabled={codeGuids.length === 0 || columns.length < 2} title={t('labiia.compare.hint')}>{/* labiia_quali */}
+                {t('labiia.compare.title')}
+              </button>
               <button className="secondary" style={{ fontSize: 10, padding: '3px 8px' }} onClick={handleOpenAsFrameworkMatrix} disabled={codeGuids.length === 0} title={totalOver ? t('labiia.cases.groupBy.matrixByCase') : t('codesInDocs.openAsFrameworkTitle')}>
                 {t('codesInDocs.openAsFramework')}
               </button>
@@ -627,6 +633,8 @@ export function CodesInDocuments({ data: propData, savedConfig, inTab }: Props) 
             <div style={{ padding: '40px 20px', textAlign: 'center', color: 'var(--text-muted)', fontSize: 'var(--font-size-sm)', position: 'relative', zIndex: 1 }}>
               {t('analysis.buildGridHint')}
             </div>
+          ) : comparing ? ( // labiia_quali
+            <ComparePassages columns={columns} counts={colTotals} codeGuids={codeGuids} codes={codeMap} everything={everything} scopeOf={surveyScope} onClose={() => setComparing(false)} />
           ) : sankeyMode ? (
             <div style={{ overflowX: 'auto' }}>
               <SankeyView
@@ -870,7 +878,7 @@ export function CodesInDocuments({ data: propData, savedConfig, inTab }: Props) 
               </table>
             </div>
           )}
-          {people && [measureNote('cases'), ...outside].map((line) => <p key={line} className="labiia-measure-note">{line}</p>)}{/* labiia_quali */}
+          {people && !comparing && [measureNote('cases'), ...outside].map((line) => <p key={line} className="labiia-measure-note">{line}</p>)}{/* labiia_quali */}
           {dropOver && (
             <div style={{
               position: 'absolute', inset: 0,

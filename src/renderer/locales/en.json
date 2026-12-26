@@ -5325,6 +5325,23 @@
       "deleteConfirm_other": "Delete {{count}} restore points? This can’t be undone.",
       "kilobytes": "{{size}} KB"
     },
+    "compare": {
+      "title": "Compare passages",
+      "hint": "Read side by side what each column says about the same code",
+      "columns": "Columns side by side",
+      "column": "Column",
+      "who": "Who speaks",
+      "chooseMore": "Choose at least two columns and one code.",
+      "nothing": "No passage with this code.",
+      "noText": "(area of a page, image or recording, with no text)",
+      "line": "line {{line}}",
+      "showContext": "See around it",
+      "hideContext": "Only the passage",
+      "open": "Open in the document",
+      "back": "Back to the table",
+      "more_one": "Show more ({{count}} passage)",
+      "more_other": "Show more ({{count}} passages)"
+    },
     "patterns": {
       "label": "Code patterns",
       "description": "Which combinations of codes occur, in how many documents or cases, and who they are",

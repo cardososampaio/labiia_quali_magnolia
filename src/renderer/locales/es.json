@@ -5583,6 +5583,24 @@
       "deleteConfirm_many": "¿Eliminar {{count}} puntos de restauración? No se puede deshacer.",
       "kilobytes": "{{size}} KB"
     },
+    "compare": {
+      "title": "Comparar fragmentos",
+      "hint": "Leer lado a lado lo que cada columna dice sobre el mismo código",
+      "columns": "Columnas lado a lado",
+      "column": "Columna",
+      "who": "Quién habla",
+      "chooseMore": "Elige al menos dos columnas y un código.",
+      "nothing": "Ningún fragmento con este código.",
+      "noText": "(área de página, imagen o grabación, sin texto)",
+      "line": "línea {{line}}",
+      "showContext": "Ver alrededor",
+      "hideContext": "Solo el fragmento",
+      "open": "Abrir en el documento",
+      "back": "Volver a la tabla",
+      "more_one": "Mostrar más ({{count}} fragmento)",
+      "more_many": "Mostrar más ({{count}} fragmentos)",
+      "more_other": "Mostrar más ({{count}} fragmentos)"
+    },
     "patterns": {
       "label": "Patrones de códigos",
       "description": "Qué combinaciones de códigos ocurren, en cuántos documentos o casos, y quiénes son",

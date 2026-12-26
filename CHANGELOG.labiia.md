@@ -17,6 +17,9 @@ As novidades do Magnolia, em que o labiia_quali se baseia, estão em
 - **Exportar por caso**, na mesma análise: uma linha por participante e código,
   com características, presença e número de trechos, para Excel, Word ou CSV.
   Os nomes só entram se a pessoa pedir.
+- **Comparar trechos**, em Códigos nos documentos: lê lado a lado o que cada
+  pessoa, grupo ou documento diz sobre o mesmo código. Cada trecho traz quem
+  fala e de onde vem, com o texto em volta à mão. Sai em Excel, Word ou CSV.
 - **Vocabulário característico**, na aba Análises léxicas: compara os grupos de
   um atributo e mostra as palavras que cada um usa mais, e menos, do que
   os outros. Diz também quantas pessoas usam cada palavra e avisa quando ela vem

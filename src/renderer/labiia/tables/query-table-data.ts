@@ -14,23 +14,29 @@ import { useProjectStore } from '../../stores/project-store'
 import { useQueryStore } from '../../stores/query-store'
 import { useTagStore } from '../../stores/tag-store'
 import { labiiaData, useLabiiaState } from '../state/store'
-import { rowsFromQueryResults } from './segment-rows'
+import { rowsFromQueryResults, type TableContext } from './segment-rows'
 import { attributeColumns, type QueryTableData } from './segment-columns'
 import { useQueryTableState, type ResultsMode } from './query-table-state'
 
 let cache: { inputs: unknown[]; data: QueryTableData } | null = null
 
+/** What rows of passages are made from, as the project is now. */
+export function tableContext(): TableContext {
+  const { sources, sourceContents, folders, sourceFolder } = useDocumentStore.getState()
+  const { tags, categories } = useTagStore.getState()
+  return {
+    sources, sourceContents, folders, sourceFolder, tags, categories, codes: useCodeStore.getState().codes,
+    cases: labiiaData().cases, memos: useMemoStore.getState().memos, users: useProjectStore.getState().users
+  }
+}
+
 /** The table of these results, made again only when something it shows changed. */
 export function queryTableData(results: QueryResult[]): QueryTableData {
-  const { sources, sourceContents, folders, sourceFolder } = useDocumentStore.getState()
-  const codes = useCodeStore.getState().codes
-  const { tags, categories } = useTagStore.getState()
-  const memos = useMemoStore.getState().memos
-  const users = useProjectStore.getState().users
-  const cases = labiiaData().cases
+  const context = tableContext()
+  const { sources, sourceContents, folders, sourceFolder, codes, tags, categories, memos, users, cases } = context
   const inputs = [results, sources, sourceContents, folders, sourceFolder, codes, tags, categories, memos, users, cases, i18n.language]
   if (cache && inputs.every((x, i) => x === cache!.inputs[i])) return cache.data
-  const rows = rowsFromQueryResults(results, { sources, sourceContents, codes, tags, categories, folders, sourceFolder, cases, memos, users })
+  const rows = rowsFromQueryResults(results, context)
   cache = { inputs, data: { rows, attributes: attributeColumns(rows, categories) } }
   return cache.data
 }

@@ -5584,6 +5584,24 @@
       "deleteConfirm_many": "Excluir {{count}} pontos de restauração? Não dá para desfazer.",
       "kilobytes": "{{size}} KB"
     },
+    "compare": {
+      "title": "Comparar trechos",
+      "hint": "Ler lado a lado o que cada coluna diz sobre o mesmo código",
+      "columns": "Colunas lado a lado",
+      "column": "Coluna",
+      "who": "Quem fala",
+      "chooseMore": "Escolha pelo menos duas colunas e um código.",
+      "nothing": "Nenhum trecho com este código.",
+      "noText": "(área de página, imagem ou gravação, sem texto)",
+      "line": "linha {{line}}",
+      "showContext": "Ver em volta",
+      "hideContext": "Só o trecho",
+      "open": "Abrir no documento",
+      "back": "Voltar à tabela",
+      "more_one": "Mostrar mais ({{count}} trecho)",
+      "more_many": "Mostrar mais ({{count}} trechos)",
+      "more_other": "Mostrar mais ({{count}} trechos)"
+    },
     "patterns": {
       "label": "Padrões de códigos",
       "description": "Quais combinações de códigos ocorrem, em quantos documentos ou casos, e quem são eles",
