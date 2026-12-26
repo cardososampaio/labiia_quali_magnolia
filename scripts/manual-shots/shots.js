@@ -578,9 +578,13 @@
     const real = await speechApi.status()
     const computer = { memory: 16e9, cores: 10, free: 200e9 }
     let installed = false
-    speechApi.status = async () => ({ computer, models: real.models.map((m) => ({ ...m, installed, download: installed ? 0 : m.size })) })
+    speechApi.status = async () => ({ computer, models: real.models.map((m) => ({ ...m, installed, download: installed ? 0 : m.download })) })
     speechApi.download = async () => { installed = true }
     speechApi.run = async () => W.speech.result
+    // Times as a reader sees them the first time, not as learnt from earlier runs here.
+    const paceKey = 'labiia.transcription.pace'
+    const pace = localStorage.getItem(paceKey)
+    localStorage.removeItem(paceKey)
     await ribbonButton(W.ai, 'ai-transcribe')
     const dialog = await dialogOf('.labiia-speech', 'the transcription window')
     await waitFor(() => dialog.querySelector('.speech-badge'), 'the recommended model')
@@ -589,6 +593,8 @@
     await waitFor(() => dialog.querySelectorAll('.speech-person input').length === 2, 'the two voices', 3 * 60 * 1000)
     for (const [i, name] of W.speech.names.entries()) type(dialog.querySelectorAll('.speech-person input')[i], name)
     await shot('transcrever-conferir')
+    if (pace === null) localStorage.removeItem(paceKey)
+    else localStorage.setItem(paceKey, pace)
     press(button(t('labiia.transcription.use'), dialog))
     await sleep(500)
   })
