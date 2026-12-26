@@ -46,6 +46,7 @@
             <tr><td>Tópicos LDA</td><td>Estructura</td><td>Sí</td></tr>
             <tr><td>YAKE</td><td>Palabras clave y afecto</td><td>No</td></tr>
             <tr><td>Asociaciones de palabras clave</td><td>Palabras clave y afecto</td><td>No</td></tr>
+            <tr><td>Vocabulario característico</td><td>Palabras clave y afecto</td><td>No</td></tr>
             <tr><td>Sentimiento</td><td>Palabras clave y afecto</td><td>No</td></tr>
             <tr><td>Emociones</td><td>Palabras clave y afecto</td><td>Sí</td></tr>
             <tr><td>Diccionario</td><td>Palabras clave y afecto</td><td>No</td></tr>
@@ -849,7 +850,7 @@
         <ul>
           <li>Las expresiones de dos o tres palabras suelen decir más que una palabra suelta. Úsalas como punto de partida.</li>
           <li>Los textos muy cortos dan palabras clave poco confiables.</li>
-          <li>YAKE no compara grupos. Para comparar, usa Asociaciones de palabras clave o la CHD.</li>
+          <li>YAKE no compara grupos. Para comparar, usa el <a href="#vocabulario-caracteristico">Vocabulario característico</a> o la CHD.</li>
         </ul>
       </div>
 
@@ -894,6 +895,65 @@
           <li>Una asociación no es una causa ni un acuerdo. Dos palabras que van juntas pueden estar en frases de crítica, de elogio o de duda.</li>
           <li>Las palabras clave raras en el corpus dan pocas asociaciones confiables.</li>
           <li>Si ninguna de las palabras clave está en el vocabulario, el programa muestra cuáles pediste. Revisa la ortografía y la forma de diccionario.</li>
+        </ul>
+      </div>
+
+      <h3 id="vocabulario-caracteristico"><span class="botao-ui f-lexicas">Vocabulario característico</span></h3>
+      <h4>Para qué sirve</h4>
+      <p>Compara grupos de textos y muestra, para cada grupo, las palabras que usa más y las que usa menos que los otros. La comparación usa la log-verosimilitud (G²), una medida estadística de diferencia. Este análisis no usa R.</p>
+      <h4>Cuándo usarlo</h4>
+      <p>Para preguntas como: ¿vecinos y gestores hablan del centro de salud con las mismas palabras? ¿Qué cambia en el vocabulario de una ronda de entrevistas a otra?</p>
+      <h4>Cómo hacerlo</h4>
+      <ol class="passos">
+        <li>Da a los documentos, a las filas de la hoja de cálculo o a los casos un atributo con al menos dos valores, como <em>Vínculo: vecino, gestor</em>.</li>
+        <li>En la pestaña <strong>Análisis léxicos</strong>, haz clic en <span class="botao-ui f-lexicas">Vocabulario característico</span>.</li>
+        <li>En <strong>Unidad de texto</strong>, elige qué es un texto. Para comparar personas, elige los casos.</li>
+        <li>En <strong>Comparar por</strong>, elige el atributo. La lista solo muestra los que dividen los textos en dos grupos o más.</li>
+        <li>Haz clic en <span class="botao-ui f-lexicas">Ejecutar</span>.</li>
+        <li>En la tabla, haz clic en una palabra para ver los fragmentos en que ese grupo la usa.</li>
+      </ol>
+      <p>Cada grupo se compara con todos los demás textos juntos. Un texto con dos valores cuenta en los dos grupos. Un texto sin valor queda fuera, y la pantalla dice cuántos son. La comparación entre códigos todavía no existe, porque el mismo fragmento puede tener dos códigos y contaría en los dos lados.</p>
+      <h4>Cómo leer el resultado</h4>
+      <ul>
+        <li><strong>Figura.</strong> Cada grupo tiene dos cuadros: a la izquierda, las palabras que usa más; a la derecha, las que usa menos. Solo entran las palabras cuya diferencia difícilmente es azar. Junto a la barra aparecen cuántas veces el grupo usa la palabra y, entre paréntesis, cuántas personas (o textos) la usan, del total del grupo.</li>
+        <li><strong>G².</strong> Positivo quiere decir que el grupo usa la palabra más que los otros; negativo, menos. Cuanto más lejos de cero, más segura es la diferencia.</li>
+        <li><strong>p corregido.</strong> Por debajo de 0,05, la diferencia difícilmente es azar en estos textos. La corrección (de Benjamini y Hochberg) es necesaria porque se prueban muchas palabras a la vez.</li>
+        <li><strong>Por mil.</strong> Cuántas veces aparece la palabra cada mil palabras, en el grupo y en los otros. Sirve para comparar grupos de tamaños distintos.</li>
+        <li><strong>Razón (log2).</strong> El tamaño de la diferencia: 1 es el doble, 2 es el cuádruple, −1 es la mitad.</li>
+        <li><strong>Personas (o textos) con la palabra.</strong> Cuando una palabra viene de una sola persona, la columna de aviso lo dice.</li>
+        <li><strong>Tabla Tamaño de cada grupo.</strong> Trae cuántas personas o textos y cuántas palabras tiene cada grupo.</li>
+      </ul>
+
+      <h4>Parámetros principales</h4>
+      <div class="tabela">
+        <table>
+          <caption>Parámetros del Vocabulario característico</caption>
+          <thead>
+            <tr>
+              <th scope="col">Nombre en pantalla</th>
+              <th scope="col">Valor predeterminado</th>
+              <th scope="col">Efecto</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Comparar por</td><td>Ninguno</td><td>El atributo que divide los textos en grupos.</td></tr>
+            <tr><td>Palabras por grupo</td><td>20 (de 5 a 200)</td><td>Cuántas palabras trae la tabla de cada lado: las más y las menos usadas.</td></tr>
+            <tr><td>Frecuencia mínima</td><td>3 (de 1 a 1000)</td><td>Las palabras que aparecen menos veces en el conjunto quedan fuera.</td></tr>
+            <tr><td>Mínimo de palabras por grupo (en Más parámetros)</td><td>200 (de 50 a 100000)</td><td>Un grupo con menos palabras recibe un aviso en lugar de números.</td></tr>
+            <tr><td>Usar lemas (en Más parámetros)</td><td>Activado</td><td>Agrupa las flexiones de una palabra.</td></tr>
+            <tr><td>Solo formas activas (en Más parámetros)</td><td>Activado</td><td>Deja fuera artículos, preposiciones y otras palabras de enlace.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>Precauciones al interpretar</h4>
+      <div class="cuidado">
+        <strong>Cuidado</strong>
+        <ul>
+          <li>La prueba trata cada palabra como si fuera independiente de las otras, y el habla no es así. Una persona que repite mucho una palabra hace parecer que es del grupo. Mira siempre cuántas personas la usan.</li>
+          <li>El p corregido habla de estos textos. Si las personas fueron elegidas a propósito, y no por sorteo, no permite decir que la diferencia vale para una población.</li>
+          <li>Usar más una palabra no es estar de acuerdo con ella. Haz clic en la palabra y lee los fragmentos.</li>
+          <li>Las preguntas de quien entrevista entran en la cuenta cuando están en el texto. Para dejarlas fuera, elige los casos y marca <strong>Solo intervenciones de participantes</strong>.</li>
         </ul>
       </div>
 
@@ -1036,7 +1096,7 @@
             <tr><td>¿Cómo se organizan las palabras en subtemas?</td><td>Similitud</td><td>Muestra la red de coocurrencias y los grupos de palabras más enlazadas.</td></tr>
             <tr><td>¿Qué temas aparecen y cuáles son centrales?</td><td>Mapa temático</td><td>Muestra los temas y los clasifica en motores, básicos, especializados y periféricos.</td></tr>
             <tr><td>¿Qué asuntos mezclan los documentos?</td><td>Tópicos LDA</td><td>Muestra cada documento como una mezcla de tópicos, en proporciones.</td></tr>
-            <tr><td>¿Los grupos hablan de forma distinta?</td><td>CHD con variables (tabla Variables por clase); repite los análisis anteriores solo con los documentos de cada grupo</td><td>Compara la presencia de cada característica en las clases y permite comparar los grupos por separado.</td></tr>
+            <tr><td>¿Los grupos hablan de forma distinta?</td><td><a href="#vocabulario-caracteristico">Vocabulario característico</a>; CHD con variables (tabla Variables por clase)</td><td>El Vocabulario característico muestra las palabras que cada grupo usa más o menos; la CHD compara la presencia de cada característica en las clases.</td></tr>
             <tr><td>¿Cuál es el tono general de los textos?</td><td>Sentimiento</td><td>Cuenta palabras positivas, negativas y neutras (en español, solo positivas y negativas).</td></tr>
             <tr><td>¿Con qué frecuencia aparecen los asuntos que ya definí?</td><td><a href="#dicionario">Diccionario</a></td><td>Cuenta las palabras y expresiones que elegiste para cada categoría.</td></tr>
             <tr><td>¿Qué emociones aparecen en los textos?</td><td>Emociones</td><td>Muestra el perfil de las ocho emociones y la polaridad.</td></tr>

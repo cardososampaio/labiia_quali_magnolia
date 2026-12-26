@@ -82,7 +82,9 @@ La pestaña **Análisis léxicos** de la cinta reúne trece pruebas que vienen d
 [labiia_lex](https://github.com/cardososampaio/labiia_lex): Nube de palabras,
 CHD (método Reinert), Similitud, Emociones, Asociaciones de palabras clave,
 Tópicos LDA, Mapa temático, Red textual, YAKE, Sentimiento, Árbol de palabras,
-Bigramas y Trigramas. La misma pestaña trae el **Análisis por diccionario**, que
+Bigramas y Trigramas. La misma pestaña trae el
+**Vocabulario característico**, que muestra las palabras que cada grupo usa más o
+menos que los otros, y el **Análisis por diccionario**, que
 cuenta palabras y expresiones de categorías escritas por ti, muestra cada
 fragmento para revisarlo y codifica los que aceptes. Cada prueba se abre en una
 pestaña con el selector de documentos, el idioma del corpus (portugués, inglés o

@@ -21,6 +21,9 @@ import { sentimentTimeline } from './plot/timeline'
 import { thematicMap, type ThematicOptions } from './analyses/thematic-map'
 import { writeChdMatrix, writeChdProfileTables, type ChdMatrixOptions } from './analyses/chd'
 import { keywordAssociations, type Collocate } from './analyses/keyword-associations'
+import { groupVocabulary, type GroupVocabularyOptions } from './analyses/group-vocabulary'
+import { groupVocabularyBars } from './plot/group-vocabulary-figure'
+import type { GroupVocabularyRun } from './tests/group-vocabulary'
 import { associationBars, associationRadial } from './plot/association-figures'
 import { networkText, type NetworkTextOptions } from './analyses/network-text'
 
@@ -44,6 +47,7 @@ export type WorkerRequest =
   | { id: number; type: 'ngram-network'; key: string; resourcesDir: string; n: 2 | 3; minFreq: number; topEdges: number; title: string }
   | { id: number; type: 'word-tree'; key: string; resourcesDir: string; options: WordTreeOptions }
   | { id: number; type: 'keyword-associations'; key: string; resourcesDir: string; options: { focalTerms: string; topN: number; minJoint: number; minFreq: number; useLemmas: boolean } }
+  | { id: number; type: 'group-vocabulary'; key: string; resourcesDir: string; people: boolean; options: GroupVocabularyOptions }
   | { id: number; type: 'corpus-text'; key: string }
   | { id: number; type: 'chd-profile-tables'; key: string; resourcesDir: string; options: ChdMatrixOptions; dir: string; classes: number[] }
   | { id: number; type: 'chd-matrix'; key: string; resourcesDir: string; options: ChdMatrixOptions; dir: string }
@@ -129,6 +133,11 @@ export function handle(msg: WorkerRequest, post: (m: WorkerMessage) => void): un
     const res = keywordAssociations(c, lexiconFor(c.language, msg.resourcesDir), msg.options)
     if ('error' in res) return res satisfies AssociationsRun
     return { ...res, bars: associationBars(res.focalTerms, res.collocates, c.language), radial: associationRadial(res.focalTerms, res.collocates, c.language) } satisfies AssociationsRun
+  }
+  if (msg.type === 'group-vocabulary') {
+    const c = corpusFor(msg.key)
+    const res = groupVocabulary(c, lexiconFor(c.language, msg.resourcesDir), msg.options)
+    return ('error' in res ? res : { ...res, figure: groupVocabularyBars(res.groups, msg.people, c.language) }) satisfies GroupVocabularyRun
   }
   if (msg.type === 'similitude-matrix') {
     const c = corpusFor(msg.key)

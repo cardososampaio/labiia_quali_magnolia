@@ -46,6 +46,7 @@
             <tr><td>LDA Topics</td><td>Structure</td><td>Yes</td></tr>
             <tr><td>YAKE Keywords</td><td>Keywords and affect</td><td>No</td></tr>
             <tr><td>Keyword Associations</td><td>Keywords and affect</td><td>No</td></tr>
+            <tr><td>Characteristic Vocabulary</td><td>Keywords and affect</td><td>No</td></tr>
             <tr><td>Sentiment</td><td>Keywords and affect</td><td>No</td></tr>
             <tr><td>Emotions</td><td>Keywords and affect</td><td>Yes</td></tr>
             <tr><td>Dictionary</td><td>Keywords and affect</td><td>No</td></tr>
@@ -849,7 +850,7 @@
         <ul>
           <li>Expressions of two or three words usually say more than a single word. Use them as a starting point.</li>
           <li>Very short texts give unreliable keywords.</li>
-          <li>YAKE does not compare groups. For that, use Keyword Associations or CHD.</li>
+          <li>YAKE does not compare groups. For that, use <a href="#vocabulario-caracteristico">Characteristic Vocabulary</a> or CHD.</li>
         </ul>
       </div>
 
@@ -894,6 +895,65 @@
           <li>Association is neither cause nor agreement. Two words that go together may be in sentences of criticism, praise, or doubt.</li>
           <li>Keywords that are rare in the corpus give few reliable associations.</li>
           <li>If none of the keywords is in the vocabulary, the program shows which ones you asked for. Check the spelling and the dictionary form.</li>
+        </ul>
+      </div>
+
+      <h3 id="vocabulario-caracteristico"><span class="botao-ui f-lexicas">Characteristic Vocabulary</span></h3>
+      <h4>What it does</h4>
+      <p>Compares groups of texts and shows, for each group, the words it uses more and those it uses less than the others. The comparison uses log-likelihood (G²), a statistical measure of difference. This analysis does not use R.</p>
+      <h4>When to use it</h4>
+      <p>For questions such as: do residents and managers talk about the clinic in the same words? What changes in the vocabulary from one round of interviews to the next?</p>
+      <h4>How to do it</h4>
+      <ol class="passos">
+        <li>Give the documents, spreadsheet rows or cases an attribute with at least two values, such as <em>Role: resident, manager</em>.</li>
+        <li>On the <strong>Lexical analyses</strong> tab, click <span class="botao-ui f-lexicas">Characteristic Vocabulary</span>.</li>
+        <li>Under <strong>Text unit</strong>, choose what one text is. To compare people, choose cases.</li>
+        <li>Under <strong>Compare by</strong>, choose the attribute. The list only shows those that split the texts in two groups or more.</li>
+        <li>Click <span class="botao-ui f-lexicas">Run</span>.</li>
+        <li>In the table, click a word to see the passages in which that group uses it.</li>
+      </ol>
+      <p>Each group is compared with all the other texts together. A text with two values counts in both groups. A text without a value is left out, and the screen says how many there are. Codes cannot be compared yet, because the same passage may have two codes and would count on both sides.</p>
+      <h4>How to read the result</h4>
+      <ul>
+        <li><strong>Figure.</strong> Each group has two panels: on the left, the words it uses more; on the right, those it uses less. Only words whose difference is unlikely to be chance are drawn. Beside the bar you see how many times the group uses the word and, in brackets, how many people (or texts) use it, out of the whole group.</li>
+        <li><strong>G².</strong> Positive means the group uses the word more than the others; negative, less. The further from zero, the safer the difference.</li>
+        <li><strong>Corrected p.</strong> Below 0.05, the difference is unlikely to be chance in these texts. The correction (Benjamini and Hochberg) is needed because many words are tested at once.</li>
+        <li><strong>Per thousand.</strong> How many times the word appears in every thousand words, in the group and in the others. Use it to compare groups of different sizes.</li>
+        <li><strong>Ratio (log2).</strong> The size of the difference: 1 is twice as much, 2 is four times, −1 is half.</li>
+        <li><strong>People (or texts) with the word.</strong> When a word comes from one person only, the notice column says so.</li>
+        <li><strong>Size of each group table.</strong> Gives how many people or texts, and how many words, each group has.</li>
+      </ul>
+
+      <h4>Main settings</h4>
+      <div class="tabela">
+        <table>
+          <caption>Characteristic Vocabulary settings</caption>
+          <thead>
+            <tr>
+              <th scope="col">Name on screen</th>
+              <th scope="col">Default</th>
+              <th scope="col">Effect</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Compare by</td><td>None</td><td>The attribute that splits the texts in groups.</td></tr>
+            <tr><td>Words per group</td><td>20 (5 to 200)</td><td>How many words the table has on each side: the most and the least used.</td></tr>
+            <tr><td>Minimum frequency</td><td>3 (1 to 1000)</td><td>Words that appear fewer times overall are left out.</td></tr>
+            <tr><td>Minimum words per group (under More settings)</td><td>200 (50 to 100000)</td><td>A group with fewer words gets a notice instead of numbers.</td></tr>
+            <tr><td>Use lemmas (under More settings)</td><td>On</td><td>Groups the inflections of a word.</td></tr>
+            <tr><td>Active forms only (under More settings)</td><td>On</td><td>Leaves out articles, prepositions and other linking words.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>Interpreting with care</h4>
+      <div class="cuidado">
+        <strong>Cautions</strong>
+        <ul>
+          <li>The test treats each word as independent of the others, and speech is not like that. One person who repeats a word a lot makes it look like the group’s. Always check how many people use it.</li>
+          <li>The corrected p speaks of these texts. If people were chosen on purpose, and not at random, it does not let you say the difference holds for a population.</li>
+          <li>Using a word more is not agreeing with it. Click the word and read the passages.</li>
+          <li>The interviewer’s questions count when they are in the text. To leave them out, choose cases and tick <strong>Participants’ speech only</strong>.</li>
         </ul>
       </div>
 
@@ -1036,7 +1096,7 @@
             <tr><td>How are the words organized into subtopics?</td><td>Similarity Analysis</td><td>Shows the co-occurrence network and the groups of most closely linked words.</td></tr>
             <tr><td>Which themes appear, and which are central?</td><td>Thematic Map</td><td>Shows the themes and sorts them into motor, basic, specialized, and peripheral.</td></tr>
             <tr><td>Which subjects does each document combine?</td><td>LDA Topics</td><td>Shows each document as a mixture of topics, in proportions.</td></tr>
-            <tr><td>Do different groups talk differently?</td><td>CHD with variables (the Variables per class table); repeat the analyses above with only the documents of each group</td><td>Compares how present each characteristic is in the classes, and lets you compare groups separately.</td></tr>
+            <tr><td>Do different groups talk differently?</td><td><a href="#vocabulario-caracteristico">Characteristic Vocabulary</a>; CHD with variables (the Variables per class table)</td><td>Characteristic Vocabulary shows the words each group uses more or less; CHD compares how present each characteristic is in the classes.</td></tr>
             <tr><td>What is the overall tone of the texts?</td><td>Sentiment</td><td>Counts positive, negative, and neutral words (in Spanish, only positive and negative).</td></tr>
             <tr><td>How often do the subjects I have already defined appear?</td><td><a href="#dicionario">Dictionary</a></td><td>Counts the words and phrases you chose for each category.</td></tr>
             <tr><td>Which emotions appear in the texts?</td><td>Emotions</td><td>Shows the profile of the eight emotions and the polarity.</td></tr>

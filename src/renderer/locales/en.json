@@ -2989,6 +2989,28 @@
       "answers": "{{count}} answers"
     },
     "lexical": {
+      "groups": {
+        "label": "Characteristic Vocabulary",
+        "description": "Words each group uses more, or less, than the others, with a test that tells a real difference from chance",
+        "by": "Compare by",
+        "choose": "Choose an attribute…",
+        "option_one": "{{name}} ({{count}} group)",
+        "option_other": "{{name}} ({{count}} groups)",
+        "noAttribute": "No attribute splits these texts in two groups or more. Give the documents, rows or cases an attribute first.",
+        "needsTwo": "Two groups or more are needed to compare.",
+        "without_one": "{{count}} text without a value is left out",
+        "without_other": "{{count}} texts without a value are left out",
+        "topN": "Words per group",
+        "minWords": "Minimum words per group",
+        "minWordsHelp": "A group with fewer words gets a notice instead of numbers",
+        "openWord": "See the passages in this group",
+        "table": "Words of each group",
+        "sizes": "Size of each group",
+        "tooSmall": "Too little text to compare: {{names}}.",
+        "notDrawn_one": "{{count}} group is only in the table, for lack of room in the figure.",
+        "notDrawn_other": "{{count}} groups are only in the table, for lack of room in the figure.",
+        "reading": "A positive G² means the group uses the word more than the others; a negative one, less. Below 0.05, the corrected p says the difference is unlikely to be chance in these texts. It does not say it holds for a population: check how many people use the word, and read the passages."
+      },
       "drawing": "Drawing…",
       "exportPng": "Export PNG",
       "exportSvg": "Export SVG",

@@ -186,3 +186,8 @@
 .lex-prep-order { margin: 10px 0 0; font-size: 12px; }
 .lex-prep .lex-field-check { display: inline-flex; align-items: center; gap: 6px; }
 .lex-prep-variant > span.lex-prep-arrow { flex: none; }
+
+/* labiia_quali: a word of a table that opens its passages. */
+.lex-table-wide th, .lex-table-wide td { white-space: nowrap; }
+.lex-word-link { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); text-align: start; cursor: pointer; }
+.lex-word-link:hover, .lex-word-link:focus-visible { text-decoration: underline; }

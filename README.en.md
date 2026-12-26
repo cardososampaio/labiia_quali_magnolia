@@ -79,7 +79,8 @@ The **Lexical analyses** tab of the ribbon brings together thirteen tests from
 (Descending Hierarchical Classification, Reinert method),
 Similarity Analysis, Emotions, Keyword Associations, LDA Topics, Thematic Map,
 Text network, YAKE, Sentiment, Word Tree, Bigrams, and Trigrams. The same tab has
-**Dictionary analysis**, which counts the words and expressions of categories you
+**Characteristic Vocabulary**, which shows the words each group uses more or less
+than the others, and **Dictionary analysis**, which counts the words and expressions of categories you
 write, shows each passage for review, and codes the ones you accept. Each test
 opens in a tab with the document selector, the corpus language (Portuguese,
 English, or Spanish), and labiia_lex's parameters, with the same defaults. The
