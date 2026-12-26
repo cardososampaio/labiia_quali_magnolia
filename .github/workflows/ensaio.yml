@@ -1,0 +1,27 @@
+name: Ensaio curto
+on:
+  push:
+    branches: [ensaio-curto]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  instalar:
+    runs-on: windows-2025
+    timeout-minutes: 40
+    env:
+      LABIIA_DATA_DIR: ${{ github.workspace }}\out\isolated-data
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '24.22.2' }
+      - env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh run download 51849658651 -p 'msix-x64-*' -D baixado; New-Item -ItemType Directory out/msix; Get-ChildItem baixado -Recurse -File | Move-Item -Destination out/msix; Get-ChildItem out/msix
+      - shell: powershell
+        env: { RUNNER_ENVIRONMENT: '${{ runner.environment }}' }
+        run: |
+          New-Item -Force -ItemType Directory $env:LABIIA_DATA_DIR | Out-Null
+          ./scripts/msix/install-test.ps1
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with: { name: wack, path: out/wack/ }
