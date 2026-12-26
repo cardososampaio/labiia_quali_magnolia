@@ -12,10 +12,11 @@ import { corpus } from '../mac-check/corpus.mjs'
 
 assert(process.env.GITHUB_ACTIONS === 'true' && process.env.RUNNER_ENVIRONMENT === 'github-hosted', 'Exige runner hospedado do GitHub')
 const [installed, project] = process.argv.slice(2)
+// A porta de inspeção da janela, aberta pela regra que install-test.ps1 cria.
 const PORT = 9341
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 // Os dados ficam onde ficariam para uma pessoa: sem LABIIA_DATA_DIR.
-const env = { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PORT}` }
+const env = { ...process.env }
 delete env.LABIIA_DATA_DIR
 
 const alias = join(process.env.LOCALAPPDATA, 'Microsoft/WindowsApps/labiia_quali.exe')

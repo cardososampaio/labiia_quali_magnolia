@@ -9,6 +9,7 @@ $tool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signto
 if (!$tool) { throw 'SignTool ausente' }
 $copy = Join-Path $env:RUNNER_TEMP 'test.msix'
 Copy-Item out/msix/*-dev-*.msix $copy
+$inspect = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'
 $cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject 'CN=Labiia Quali Development' -KeyExportPolicy NonExportable -CertStoreLocation Cert:\CurrentUser\My -NotAfter (Get-Date).AddDays(1)
 try {
     & $tool.FullName sign /fd SHA256 /sha1 $cert.Thumbprint $copy
@@ -55,6 +56,10 @@ try {
         Start-Sleep -Seconds 1
     }
     Write-Host "Processos da janela ainda abertos: $(@($left).Count)"
+    # O WebView2 do aplicativo empacotado não recebe a opção por variável de
+    # ambiente. A regra do computador vale para ele e sai na limpeza.
+    New-Item -Path $inspect -Force | Out-Null
+    New-ItemProperty -Path $inspect -Name 'labiia_quali.exe' -Value '--remote-debugging-port=9341' -Force | Out-Null
     node scripts/msix/outside.mjs $pkg.InstallLocation $project
     if ($LASTEXITCODE) { throw 'Os aplicativos de IA não alcançam o pacote instalado' }
     $wack = "${env:ProgramFiles(x86)}\Windows Kits\10\App Certification Kit\appcert.exe"
@@ -88,6 +93,7 @@ try {
         if (Get-AppxPackage -Name $name) { throw 'Falha ao remover pacote de desenvolvimento' }
         Write-Host 'Identidade de teste ausente após limpeza'
     } finally {
+        if (Test-Path $inspect) { Remove-Item -LiteralPath $inspect -Recurse }
         if ($trusted) { Remove-Item -LiteralPath $trusted.PSPath }
         Remove-Item -LiteralPath $cert.PSPath -DeleteKey
     }
