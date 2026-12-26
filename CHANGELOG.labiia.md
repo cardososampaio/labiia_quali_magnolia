@@ -20,6 +20,11 @@ As novidades do Magnolia, em que o labiia_quali se baseia, estão em
 - **Comparar trechos**, em Códigos nos documentos: lê lado a lado o que cada
   pessoa, grupo ou documento diz sobre o mesmo código. Cada trecho traz quem
   fala e de onde vem, com o texto em volta à mão. Sai em Excel, Word ou CSV.
+- **Citações do resumo**, na Matriz de estrutura: ao lado da célula, os trechos
+  dela, e cada um pode ser citado como o que sustenta, qualifica ou contradiz o
+  resumo, com uma nota. A célula avisa quando os trechos mudaram desde que o
+  texto foi escrito, e o texto nunca é alterado. Sai em Excel, Word, CSV e, se a
+  pessoa pedir, no relatório.
 - **Vocabulário característico**, na aba Análises léxicas: compara os grupos de
   um atributo e mostra as palavras que cada um usa mais, e menos, do que
   os outros. Diz também quantas pessoas usam cada palavra e avisa quando ela vem
@@ -34,8 +39,8 @@ As novidades do Magnolia, em que o labiia_quali se baseia, estão em
   pessoa aparece mais clara.
 
 ### Mudanças
-- Um projeto com linhas por caso na matriz abre **só para leitura** no
-  labiia_quali 0.5.3 e anteriores, que não as conhecem. Os outros projetos
+- Um projeto com linhas por caso na matriz, ou com citações nos resumos, abre
+  **só para leitura** no labiia_quali 0.5.3 e anteriores, que não as conhecem. Os outros projetos
   continuam editáveis nessas versões como antes.
 
 ### Correções

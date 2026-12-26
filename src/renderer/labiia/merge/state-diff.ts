@@ -174,7 +174,7 @@ export function compareState(mine: Project, theirs: Project, codings: MergeDiff[
   }
 }
 
-/** Lists the attributes and codes that both copies have and that differ only
+/** Lists the attributes, matrices and codes that both copies have and that differ only
  *  in what labiia_quali says of them. */
 export function noteOwnDifferences(diff: MergeDiff, mine: Project, theirs: Project): void {
   const own = stateOf(mine)
@@ -186,6 +186,17 @@ export function noteOwnDifferences(diff: MergeDiff, mine: Project, theirs: Proje
     const meta = other.attributeMeta[m.guid]
     if (!t || !meta || listed.has(m.guid) || JSON.stringify(meta) === JSON.stringify(own.attributeMeta[m.guid])) continue
     diff.tagCategories.push({ guid: m.guid, bucket: 'bothDiffer', mine: m, theirs: t, changedFields: [] })
+  }
+
+  // A matrix with the same texts, but not the same passages cited in them.
+  const cited = (d: LabiiaData, matrix: string): string => JSON.stringify(d.citations.filter((c) => c.matrixGuid === matrix)
+    .map((c) => [c.guid, c.cell, c.role, c.note ?? '']).sort())
+  const listedMatrices = new Set(diff.savedAnalyses.map((i) => i.guid))
+  const theirMatrices = byGuid(theirs.savedAnalyses ?? [])
+  for (const m of mine.savedAnalyses ?? []) {
+    const t = theirMatrices.get(m.guid)
+    if (m.toolType !== 'framework-matrix' || !t || listedMatrices.has(m.guid) || cited(own, m.guid) === cited(other, m.guid)) continue
+    diff.savedAnalyses.push({ guid: m.guid, bucket: 'bothDiffer', mine: m, theirs: t, changedFields: [] })
   }
 
   // Only a mark that protects more is offered: merging never uncovers what

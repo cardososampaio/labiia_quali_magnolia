@@ -73,11 +73,17 @@ import { ZERO_CELL } from './zero-cell'
 import { AbsorbedTexts, MatrixCasesButton } from '../../labiia/cases/MatrixCases' // labiia_quali
 import { cellText, isCaseEntry, rowsOfCases, sameRow, shownEntries } from '../../labiia/cases/matrix-rows' // labiia_quali
 import { foldedWhenLarge } from '../../labiia/cases/matrix-size' // labiia_quali
+import { CitationsPanel, CiteButton } from '../../labiia/cell-citations/CellCitations' // labiia_quali
+import { dropCitations, moveCitations } from '../../labiia/cell-citations/edit' // labiia_quali
+import { markOf, type CellMark } from '../../labiia/cell-citations/marks' // labiia_quali
+import { citationColumns, citationRows } from '../../labiia/cell-citations/rows' // labiia_quali
+import { useCellCitations } from '../../labiia/cell-citations/use-cell-citations' // labiia_quali
 import { reportExportFailure } from '../../utils/report-export-failure'
 
 interface Props {
   data: AnalysisInitData
-  savedConfig?: Partial<FrameworkMatrixConfig> & { guid?: string; name?: string }
+  /** labiia_quali: `draftGuid`: who a matrix not saved yet already is, for what is cited in it. */
+  savedConfig?: Partial<FrameworkMatrixConfig> & { guid?: string; name?: string; draftGuid?: string }
   inTab?: {
     onClose: () => void
     onSaved: (savedGuid: string, name: string) => void
@@ -203,6 +209,8 @@ export function FrameworkMatrix({ data: propData, savedConfig, inTab }: Props) {
   const [codeGuids, setCodeGuids] = useState<string[]>(savedConfig?.codeGuids ?? [])
   const [summaries, setSummaries] = useState<Record<string, string>>(savedConfig?.summaries ?? {})
   const [collapsed, setCollapsed] = useState<string[]>(savedConfig?.collapsed ?? [])
+  const [written, setWritten] = useState<Record<string, CellMark>>(savedConfig?.written ?? {}) // labiia_quali
+  const [citing, setCiting] = useState(false) // labiia_quali: the passages of the selected cell, beside the matrix
   const [selected, setSelected] = useState<{ path: string; codeGuid: string } | null>(null)
   const [dropOver, setDropOver] = useState(false)
   // Row / column reordering. The ref carries the drag source (dataTransfer
@@ -212,7 +220,7 @@ export function FrameworkMatrix({ data: propData, savedConfig, inTab }: Props) {
   const [indicator, setIndicator] = useState<{ kind: ReorderKind; insertAt: number; pos: number; start: number; length: number } | null>(null)
   const wrapperRef = useRef<HTMLDivElement>(null)
   const tableRef = useRef<HTMLTableElement>(null)
-  const [analysisGuid] = useState(savedConfig?.guid ?? generateGuid())
+  const [analysisGuid] = useState(savedConfig?.guid ?? savedConfig?.draftGuid ?? generateGuid())
   const [analysisName, setAnalysisName] = useState(savedConfig?.name ?? '')
   const [showSaveDialog, setShowSaveDialog] = useState(false)
   const isExisting = !!savedConfig?.guid
@@ -222,11 +230,12 @@ export function FrameworkMatrix({ data: propData, savedConfig, inTab }: Props) {
 
   // Collapse state is saved with the analysis but is view state, so it
   // doesn't count as an unsaved change.
-  const currentConfig = useMemo(() => ({ rows, codeGuids, summaries }), [rows, codeGuids, summaries])
+  const currentConfig = useMemo(() => ({ rows, codeGuids, summaries, written }), [rows, codeGuids, summaries, written])
   const [initialBaseline] = useState(() => ({
     rows: savedConfig?.rows ?? [],
     codeGuids: savedConfig?.codeGuids ?? [],
-    summaries: savedConfig?.summaries ?? {}
+    summaries: savedConfig?.summaries ?? {},
+    written: savedConfig?.written ?? {}
   }))
   const { dirty, baseline, setBaseline } = useToolDirtyState(currentConfig, initialBaseline, inTab)
 
@@ -238,9 +247,11 @@ export function FrameworkMatrix({ data: propData, savedConfig, inTab }: Props) {
       ? docIcon(sourceByGuid.get(row.scope.docs[0] ?? row.key.slice('doc:'.length)))
       : { icon: ROW_ICONS[row.icon], tint: ROW_TINTS[row.icon] }
 
+  const citations = useCellCitations(data, analysisGuid, { rows, codeGuids, summaries, written }) // labiia_quali
+  const { cited } = citations
   const displayRows = useMemo(
-    () => buildDisplayRows(data, { rows, codeGuids, summaries, collapsed }),
-    [data, rows, codeGuids, summaries, collapsed]
+    () => buildDisplayRows(data, { rows, codeGuids, summaries, collapsed, cited }),
+    [data, rows, codeGuids, summaries, collapsed, cited]
   )
 
   // Coded-segment counts per row × code. Kept apart from displayRows'
@@ -259,23 +270,26 @@ export function FrameworkMatrix({ data: propData, savedConfig, inTab }: Props) {
 
   // ── Persistence ───────────────────────────────────────────────────
 
+  const config = useMemo((): FrameworkMatrixConfig => ({ rows, codeGuids, summaries, collapsed, ...(Object.keys(written).length > 0 ? { written } : {}) }), [rows, codeGuids, summaries, collapsed, written])
+  const cites = cited.size > 0
+
   const persistMountRef = useRef(true)
   useEffect(() => {
     if (persistMountRef.current) { persistMountRef.current = false; return }
     const tabId = inTab?.tabId
     if (!tabId) return
-    useAnalysisTabsStore.getState().setConfig(tabId, { rows, codeGuids, summaries, collapsed })
-  }, [rows, codeGuids, summaries, collapsed, inTab?.tabId])
+    useAnalysisTabsStore.getState().setConfig(tabId, savedRef.current ? { ...config } : { ...config, draftGuid: analysisGuid })
+  }, [config, cites, analysisGuid, inTab?.tabId])
 
   const persistSaved = useCallback((name: string) => {
     window.api.sendAnalysisAction('save-analysis', {
       guid: analysisGuid,
       toolType: 'framework-matrix',
       name,
-      config: { rows, codeGuids, summaries, collapsed }
+      config
     })
-    setBaseline({ rows, codeGuids, summaries })
-  }, [analysisGuid, rows, codeGuids, summaries, collapsed, setBaseline])
+    setBaseline({ rows, codeGuids, summaries, written })
+  }, [analysisGuid, config, rows, codeGuids, summaries, written, setBaseline])
 
   const handleSave = useCallback((name: string) => {
     setAnalysisName(name)
@@ -306,6 +320,7 @@ export function FrameworkMatrix({ data: propData, savedConfig, inTab }: Props) {
     setRows(baseline.rows)
     setCodeGuids(baseline.codeGuids)
     setSummaries(baseline.summaries)
+    setWritten(baseline.written) // labiia_quali
   }, [baseline])
 
   const handleRename = useCallback((newName: string) => {
@@ -326,16 +341,10 @@ export function FrameworkMatrix({ data: propData, savedConfig, inTab }: Props) {
 
   // ── Editing ───────────────────────────────────────────────────────
 
-  const setSummary = useCallback((row: DisplayRow, codeGuid: string, text: string) => {
-    setSummaries((prev) => {
-      const next = { ...prev }
-      if (text === '') delete next[summaryKey(row.key, codeGuid)]
-      else next[summaryKey(row.key, codeGuid)] = text
-      return next
-    })
-    // Remember the member on every group it currently belongs to, so it
-    // stays visible (as an orphan) if it later leaves that group.
-    if (row.isGroup || text.trim() === '') return
+  // Remember the member on every group it currently belongs to, so it
+  // stays visible (as an orphan) if it later leaves that group.
+  const rememberMember = useCallback((row: DisplayRow) => {
+    if (row.isGroup) return
     setRows((prev) => {
       let changed = false
       const next = prev.map((entry) => {
@@ -349,13 +358,36 @@ export function FrameworkMatrix({ data: propData, savedConfig, inTab }: Props) {
     })
   }, [data])
 
+  // labiia_quali: the summary stands with the passages the cell has now.
+  const markWritten = useCallback((cell: string, stands: boolean) => {
+    const cut = cell.lastIndexOf('|')
+    setWritten((prev) => {
+      const { [cell]: _before, ...rest } = prev
+      return stands ? { ...rest, [cell]: markOf(citations.passages(cell.slice(0, cut), cell.slice(cut + 1))) } : rest
+    })
+  }, [citations.passages]) // eslint-disable-line react-hooks/exhaustive-deps -- only that of it is used
+
+  const setSummary = useCallback((row: DisplayRow, codeGuid: string, text: string) => {
+    setSummaries((prev) => {
+      const next = { ...prev }
+      if (text === '') delete next[summaryKey(row.key, codeGuid)]
+      else next[summaryKey(row.key, codeGuid)] = text
+      return next
+    })
+    markWritten(summaryKey(row.key, codeGuid), text.trim() !== '') // labiia_quali
+    if (text.trim() !== '') rememberMember(row)
+  }, [markWritten, rememberMember])
+
   // labiia_quali: what had been written for a merged case becomes part of the row's text.
   const joinText = useCallback((into: string, from: string) => {
     setSummaries((prev) => {
       const { [from]: text, ...rest } = prev
       return text ? { ...rest, [into]: [prev[into], text].filter(Boolean).join('\n') } : prev
     })
-  }, [])
+    markWritten(from, false)
+    markWritten(into, true)
+    moveCitations(analysisGuid, from, into)
+  }, [markWritten, analysisGuid])
 
   const changeCaseRows = useCallback((change: (prev: SummaryRowEntry[]) => SummaryRowEntry[]) => {
     const next = change(rows)
@@ -467,27 +499,32 @@ export function FrameworkMatrix({ data: propData, savedConfig, inTab }: Props) {
   // Drop the summaries of row keys that no longer appear anywhere in the
   // matrix (nor are remembered by a group), so removed rows don't leave
   // hidden text behind in the saved analysis.
-  const pruneSummaries = useCallback((nextRows: SummaryRowEntry[], prevSummaries: Record<string, string>) => {
-    const all = buildDisplayRows(data, { rows: nextRows, codeGuids, summaries: prevSummaries, collapsed: [] })
+  // labiia_quali: and so for the passages cited in them. Gives which cells stay.
+  const cellsKept = useCallback((nextRows: SummaryRowEntry[]) => {
+    const all = buildDisplayRows(data, { rows: nextRows, codeGuids, summaries, collapsed: [], cited })
     const liveKeys = new Set(all.flatMap((r) => [r.key, ...(r.absorbed ?? [])])) // labiia_quali: and what merged cases left
-    const out: Record<string, string> = {}
-    for (const [k, v] of Object.entries(prevSummaries)) {
-      if (liveKeys.has(k.slice(0, k.lastIndexOf('|')))) out[k] = v
-    }
-    return out
-  }, [data, codeGuids])
+    return (cell: string): boolean => liveKeys.has(cell.slice(0, cell.lastIndexOf('|')))
+  }, [data, codeGuids, summaries, cited])
+
+  const keepOnly = useCallback((stays: (cell: string) => boolean, name: string) => {
+    const kept = <T,>(prev: Record<string, T>): Record<string, T> => Object.fromEntries(Object.entries(prev).filter(([k]) => stays(k)))
+    setSummaries(kept)
+    setWritten(kept)
+    dropCitations(analysisGuid, name, (cell) => !stays(cell))
+  }, [analysisGuid])
+  const losesSomething = useCallback((stays: (cell: string) => boolean) => [...Object.keys(summaries), ...cited].some((cell) => !stays(cell)), [summaries, cited])
 
   const confirmLoss = useCallback((message: string) => window.api.askConfirm(message, t('common.remove')), [t])
 
   const removeEntry = useCallback(async (row: DisplayRow) => {
     if (row.entryIndex === undefined) return
     const nextRows = rows.filter((e, i) => i !== row.entryIndex && !(isCaseEntry(e) && sameRow(data, entryKey(e), row.key))) // labiia_quali
-    const nextSummaries = pruneSummaries(nextRows, summaries)
-    if (Object.keys(nextSummaries).length < Object.keys(summaries).length && !(await confirmLoss(t('framework.confirmRemoveRow', { name: row.label })))) return
+    const stays = cellsKept(nextRows)
+    if (losesSomething(stays) && !(await confirmLoss(t('framework.confirmRemoveRow', { name: row.label })))) return
     setRows(nextRows)
-    setSummaries(nextSummaries)
+    keepOnly(stays, row.label)
     setCollapsed((prev) => prev.filter((p) => p !== row.path && !p.startsWith(row.path + '/')))
-  }, [data, rows, pruneSummaries, summaries, confirmLoss, t])
+  }, [data, rows, cellsKept, losesSomething, keepOnly, confirmLoss, t])
 
   const discardOrphan = useCallback(async (row: DisplayRow) => {
     const topPath = row.path.split('/')[0]
@@ -496,18 +533,20 @@ export function FrameworkMatrix({ data: propData, savedConfig, inTab }: Props) {
         ? { ...entry, kept: (entry.kept ?? []).filter((k) => !sameRow(data, k, row.key)) } // labiia_quali: of merged cases too
         : entry
     )
-    const nextSummaries = pruneSummaries(nextRows, summaries)
-    if (Object.keys(nextSummaries).length < Object.keys(summaries).length && !(await confirmLoss(t('framework.confirmRemoveRow', { name: row.label })))) return
+    const stays = cellsKept(nextRows)
+    if (losesSomething(stays) && !(await confirmLoss(t('framework.confirmRemoveRow', { name: row.label })))) return
     setRows(nextRows)
-    setSummaries(nextSummaries)
-  }, [data, rows, pruneSummaries, summaries, confirmLoss, t])
+    keepOnly(stays, row.label)
+  }, [data, rows, cellsKept, losesSomething, keepOnly, confirmLoss, t])
 
   const removeCode = useCallback(async (codeGuid: string) => {
-    const hasText = Object.entries(summaries).some(([k, v]) => k.endsWith(`|${codeGuid}`) && v.trim() !== '')
-    if (hasText && !(await confirmLoss(t('framework.confirmRemoveColumn', { name: codeMap.get(codeGuid)?.name ?? t('framework.code') })))) return
+    const stays = (cell: string): boolean => !cell.endsWith(`|${codeGuid}`)
+    const hasText = [...Object.keys(summaries).filter((k) => summaries[k].trim() !== ''), ...cited].some((cell) => !stays(cell)) // labiia_quali: or something cited
+    const name = codeMap.get(codeGuid)?.name ?? t('framework.code')
+    if (hasText && !(await confirmLoss(t('framework.confirmRemoveColumn', { name })))) return
     setCodeGuids((prev) => prev.filter((g) => g !== codeGuid))
-    setSummaries((prev) => Object.fromEntries(Object.entries(prev).filter(([k]) => !k.endsWith(`|${codeGuid}`))))
-  }, [summaries, confirmLoss, t, codeMap])
+    keepOnly(stays, name)
+  }, [summaries, cited, keepOnly, confirmLoss, t, codeMap])
 
   // ── Export ────────────────────────────────────────────────────────
 
@@ -531,6 +570,7 @@ export function FrameworkMatrix({ data: propData, savedConfig, inTab }: Props) {
   // ── Render ────────────────────────────────────────────────────────
 
   const isEmpty = rows.length === 0 && codeGuids.length === 0
+  const citedRow = citing && selected && codeGuids.includes(selected.codeGuid) ? displayRows.find((r) => r.path === selected.path) : undefined // labiia_quali
 
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
@@ -613,7 +653,8 @@ export function FrameworkMatrix({ data: propData, savedConfig, inTab }: Props) {
 
       {/* The whole matrix area is the drop target and the scroll
           container, so the header row and label column can stick. */}
-      <div ref={wrapperRef} style={{ flex: 1, minHeight: 0, margin: '0 20px 14px', position: 'relative' }}>
+      <div style={{ flex: 1, minHeight: 0, display: 'flex' }}>
+      <div ref={wrapperRef} style={{ flex: 1, minWidth: 0, margin: '0 20px 14px', position: 'relative' }}>
       <div
         data-matrix-drop
         style={{ height: '100%', overflow: 'auto', background: 'var(--bg-panel)', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-md)' }}
@@ -803,6 +844,18 @@ export function FrameworkMatrix({ data: propData, savedConfig, inTab }: Props) {
                           >
                             {formatNumber(count)}
                           </span>
+                          {(() => { // labiia_quali
+                            const behind = citations.of(row, cg).length
+                            const changed = citations.changes(row.key, cg) !== null
+                            return (isSel || behind > 0 || changed) && (
+                              <CiteButton
+                                count={behind}
+                                changed={changed}
+                                name={`${row.label}, ${codeMap.get(cg)?.name ?? t('framework.deletedCode')}`}
+                                onOpen={() => { handleCellFocus(row, cg); setCiting(true) }}
+                              />
+                            )
+                          })()}
                         </td>
                     )
                   })}
@@ -829,6 +882,34 @@ export function FrameworkMatrix({ data: propData, savedConfig, inTab }: Props) {
             pointerEvents: 'none'
           }} />
         )}
+      </div>
+        {/* labiia_quali */}
+        {citedRow && selected && (() => {
+          const cg = selected.codeGuid
+          const cell = summaryKey(citedRow.key, cg)
+          const codeName = codeMap.get(cg)?.name ?? t('framework.deletedCode')
+          return (
+            <CitationsPanel
+              key={cell}
+              data={data}
+              row={citedRow}
+              codeGuid={cg}
+              codeName={codeName}
+              cell={{ matrixGuid: analysisGuid, cell, name: `${citedRow.label} · ${codeName}` }}
+              citations={citations.of(citedRow, cg)}
+              mark={written[cell]}
+              changes={citations.changes(citedRow.key, cg)}
+              hasText={(summaries[cell] ?? '').trim() !== ''}
+              onReviewed={() => markWritten(cell, true)}
+              onCited={() => rememberMember(citedRow)}
+              onClose={() => setCiting(false)}
+              exportable={(mask) => {
+                const all = citationRows(data, { rows, codeGuids, summaries }, analysisGuid, mask)
+                return { rows: all, columns: citationColumns(all), title: [t('labiia.citations.title'), analysisName].filter(Boolean).join(' · ') }
+              }}
+            />
+          )
+        })()}
       </div>
     </div>
   )

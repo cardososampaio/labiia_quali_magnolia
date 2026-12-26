@@ -5775,6 +5775,11 @@
         },
         "text-edit": {
           "edit": "Texto editado"
+        },
+        "citation": {
+          "create": "Trecho citado num resumo",
+          "properties": "Citação alterada",
+          "delete": "Citação retirada"
         }
       },
       "scope": {
@@ -5791,7 +5796,8 @@
         "reconcile": "Reconciliação",
         "snapshot": "Pontos de restauração",
         "ai": "IA",
-        "redaction": "Conteúdo sensível"
+        "redaction": "Conteúdo sensível",
+        "citation": "Citações dos resumos"
       },
       "value": {
         "participant": "Participante",
@@ -6114,7 +6120,10 @@
         "codeAltered_many": "{{count}} alterados",
         "more_one": "e mais {{count}}",
         "more_other": "e mais {{count}}",
-        "more_many": "e mais {{count}}"
+        "more_many": "e mais {{count}}",
+        "citations_one": "{{count}} citação de resumo da matriz tem o trecho atingido.",
+        "citations_other": "{{count}} citações de resumos da matriz têm o trecho atingido.",
+        "citations_many": "{{count}} citações de resumos da matriz têm o trecho atingido."
       }
     },
     "redaction": {
@@ -6689,6 +6698,49 @@
           "text": "YAKE e associações destacam termos; sentimento e emoções medem o tom; o dicionário conta as palavras que você escolher."
         }
       }
+    },
+    "citations": {
+      "title": "Citações do resumo",
+      "openFor": "Trechos e citações de {{name}}",
+      "changedShort": "Os trechos mudaram desde que o resumo foi escrito",
+      "count_one": "{{count}} citação",
+      "count_many": "{{count}} citações",
+      "count_other": "{{count}} citações",
+      "which": "Trechos mostrados",
+      "all": "Todos os trechos ({{count}})",
+      "onlyCited": "Só os citados ({{count}})",
+      "role": "O que o trecho faz",
+      "roles": {
+        "supports": "Sustenta",
+        "qualifies": "Qualifica",
+        "contradicts": "Contradiz"
+      },
+      "notCited": "Não citado",
+      "remove": "Tirar a citação",
+      "note": "Nota da citação",
+      "notePlaceholder": "Nota (opcional)",
+      "noneCited": "Nenhum trecho citado neste resumo. Em “Todos os trechos”, escolha o que cada um faz.",
+      "state": {
+        "outside": "Não está mais entre os trechos desta célula",
+        "lost": "Vínculo perdido: o trecho não está mais no documento"
+      },
+      "stateHeading": "Situação",
+      "gone": "Este trecho não está mais no documento.",
+      "same": "Resumo de {{date}}. Os trechos são os mesmos.",
+      "changed": "Os trechos mudaram desde o resumo, de {{date}}:",
+      "entered_one": "{{count}} entrou",
+      "entered_many": "{{count}} entraram",
+      "entered_other": "{{count}} entraram",
+      "left_one": "{{count}} saiu",
+      "left_many": "{{count}} saíram",
+      "left_other": "{{count}} saíram",
+      "altered_one": "{{count}} teve o texto alterado",
+      "altered_many": "{{count}} tiveram o texto alterado",
+      "altered_other": "{{count}} tiveram o texto alterado",
+      "noDate": "Não se sabe com que trechos este resumo foi escrito.",
+      "reviewed": "O resumo continua valendo",
+      "reviewedHint": "Guarda a data de hoje e os trechos de agora. O texto do resumo não muda.",
+      "inReport": "Citações dos resumos"
     }
   }
 }

@@ -79,9 +79,9 @@ const REORDER_MIME = 'application/x-magnolia-report-reorder'
 
 /** Which display options each analysis tool exposes (the toggles the
  *  tool itself shows). Drives the per-item options row. */
-const ANALYSIS_CAPS: Record<string, { totalsOnly?: boolean; binary?: boolean; visual?: boolean; barChart?: boolean; wordCloud?: boolean }> = {
+const ANALYSIS_CAPS: Record<string, { totalsOnly?: boolean; binary?: boolean; visual?: boolean; barChart?: boolean; wordCloud?: boolean; citations?: boolean }> = {
   'codes-in-documents': { totalsOnly: true, binary: true, visual: true },
-  'framework-matrix': {},
+  'framework-matrix': { citations: true }, // labiia_quali
   'results-in-documents': { totalsOnly: true, binary: true, visual: true },
   'code-cooccurrences': { totalsOnly: true, binary: true, visual: true },
   'code-frequencies': {},
@@ -716,7 +716,7 @@ function ReportRow({
       )}
 
       {/* Analysis: display options. */}
-      {item.kind === 'analysis' && (caps.totalsOnly || caps.binary || caps.visual || caps.barChart || caps.wordCloud) && (
+      {item.kind === 'analysis' && (caps.totalsOnly || caps.binary || caps.visual || caps.barChart || caps.wordCloud || caps.citations) && (
         <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginTop: 8, paddingInlineStart: 28, flexWrap: 'wrap' }}>
           {caps.totalsOnly && (
             <OptionToggle label={t('reports.totalsOnly')} checked={!!item.options.totalsOnly} onChange={(v) => onSetOption('totalsOnly', v)} />
@@ -732,6 +732,9 @@ function ReportRow({
           )}
           {caps.wordCloud && (
             <OptionToggle label={t('reports.wordCloud')} checked={!!item.options.wordCloud} onChange={(v) => onSetOption('wordCloud', v)} />
+          )}
+          {caps.citations && ( // labiia_quali
+            <OptionToggle label={t('labiia.citations.inReport')} checked={!!item.options.citations} onChange={(v) => onSetOption('citations', v)} />
           )}
         </div>
       )}

@@ -152,3 +152,34 @@ fn rows_by_case_are_protected_even_without_a_case_left() {
     assert!(format["format"].as_u64().unwrap() > FORMAT);
     assert_eq!(format["labiiaFormat"], 2);
 }
+
+/// Versions up to 0.5.3 drop the passages cited in a matrix's cells when they
+/// save. The date and the passages a text was written with are in the matrix
+/// itself: losing them loses no work, so they close the project to nobody.
+#[test]
+fn passages_cited_in_a_matrix_ask_for_a_newer_version_and_the_date_of_a_text_does_not() {
+    let citation = json!({
+        "guid": "Q", "matrixGuid": "A", "cell": "doc:S|C", "role": "contradicts", "note": "só aqui", "createdAt": "2026-12-26T00:00:00Z",
+        "evidence": { "sourceGuid": "S", "selectionGuid": "P", "start": 3, "end": 9, "text": "ônibus" }
+    });
+    let matrix = json!([{ "guid": "A", "name": "M", "toolType": "framework-matrix", "config": {
+        "rows": [{ "kind": "doc", "sourceGuid": "S" }], "codeGuids": ["C"], "summaries": { "doc:S|C": "Falta transporte" }, "collapsed": [],
+        "written": { "doc:S|C": { "at": "2026-12-26T00:00:00Z", "passages": { "S": ["P@3-9"] } } }
+    } }]);
+    for (citations, format) in [(json!([citation]), 2), (json!([]), 1)] {
+        let d = tempfile::tempdir().unwrap();
+        let path = d.path().join("citacoes.qdpx");
+        let mut p = project(json!({ "citations": citations }));
+        p["savedAnalyses"] = matrix.clone();
+        write_qdpx(&path, &mut p, &Map::new(), &WriteOptions { app_version: "0.6.0", ..Default::default() }).unwrap();
+        assert_eq!(entry(&path, "magnolia-format.json").unwrap()["format"].as_u64().unwrap() > FORMAT, format == 2);
+        let back = read_qdpx(&path, None).unwrap();
+        assert!(back.get("newerFormat").is_none());
+        assert_eq!(back["savedAnalyses"][0]["config"], matrix[0]["config"]);
+        if format == 2 {
+            assert_eq!(back["labiiaState"]["citations"], citations);
+            assert_eq!(entry(&path, "magnolia-format.json").unwrap()["labiiaFormat"], 2);
+            assert_eq!(entry(&path, "labiia-projeto/formato.json").unwrap()["format"], 2);
+        }
+    }
+}

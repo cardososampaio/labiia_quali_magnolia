@@ -30,7 +30,8 @@ export type CaseRowEntry =
   | { kind: 'caseCategory'; categoryGuid: string; name?: string; kept?: string[]; only?: Record<string, string[]> }
 
 type Data = Pick<AnalysisInitData, 'sources' | 'tags' | 'categories' | 'labiia'>
-type Texts = Pick<FrameworkMatrixConfig, 'codeGuids' | 'summaries'>
+/** `cited`: cells with cited passages, which count as written even without a text. */
+type Texts = Pick<FrameworkMatrixConfig, 'codeGuids' | 'summaries'> & { cited?: ReadonlySet<string> }
 
 export const isCaseEntry = (e: SummaryRowEntry): e is CaseRowEntry => e.kind === 'case' || e.kind === 'caseTag' || e.kind === 'caseCategory'
 
@@ -132,7 +133,7 @@ type Leaf = Pick<DisplayRow, 'key' | 'label' | 'detail' | 'icon' | 'missing' | '
 
 const NOTHING: RowScope = { docs: [], respondents: [], questions: [] }
 
-const hasText = (texts: Texts, key: string): boolean => texts.codeGuids.some((c) => (texts.summaries[`${key}|${c}`] ?? '').trim() !== '')
+const hasText = (texts: Texts, key: string): boolean => texts.codeGuids.some((c) => (texts.summaries[`${key}|${c}`] ?? '').trim() !== '' || !!texts.cited?.has(`${key}|${c}`))
 
 function scopeOf(data: Data, caseGuid: string, docs: string[]): RowScope {
   return docs.length === 0 ? NOTHING : { ...NOTHING, docs, caseScope: scopeOfCases(data.labiia, [caseGuid], docs) }
@@ -266,18 +267,20 @@ export function caseEntryRows(data: Data, entry: CaseRowEntry, entryIndex: numbe
 
 // ── Counting ──────────────────────────────────────────────────────────
 
-const covered = new WeakMap<RowScope, { from: AnalysisInitData['sourceSelections']; passages: PlainTextSelection[] }>()
+export interface CodedPassage { sourceGuid: string; selection: PlainTextSelection }
+
+const covered = new WeakMap<RowScope, { from: AnalysisInitData['sourceSelections']; passages: CodedPassage[] }>()
 
 /** The coded passages a row of cases covers, each once. */
-export function passagesSaid(data: Pick<AnalysisInitData, 'sourceSelections' | 'labiia'>, scope: RowScope): PlainTextSelection[] {
+export function passagesSaid(data: Pick<AnalysisInitData, 'sourceSelections' | 'labiia'>, scope: RowScope): CodedPassage[] {
   const before = covered.get(scope)
   if (before && before.from === data.sourceSelections) return before.passages
   const passages = scope.docs.flatMap((g) => {
     const limit = scope.caseScope?.[g]
-    const all = data.sourceSelections[g] ?? []
+    const all = (data.sourceSelections[g] ?? []).map((selection) => ({ sourceGuid: g, selection }))
     if (!limit) return all
     const reach = Reach.of(data.labiia?.caseSelections[g] ?? [], limit)
-    return all.filter((s) => reach.has(s))
+    return all.filter((p) => reach.has(p.selection))
   })
   covered.set(scope, { from: data.sourceSelections, passages })
   return passages

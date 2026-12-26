@@ -18,6 +18,7 @@ export const EVENT_ACTIONS: Record<EventScope, readonly string[]> = {
   record: ['create', 'values', 'properties', 'evidence', 'evidence-off', 'delete', 'merge'],
   recordType: ['create', 'rename', 'properties', 'delete'],
   link: ['create', 'properties', 'delete', 'type-create'],
+  citation: ['create', 'properties', 'delete'],
   'coding-batch': ['split', 'code-results', 'dictionary'],
   'text-edit': ['edit'],
   import: ['merged', 'documents', 'table', 'table-append', 'ocr'],

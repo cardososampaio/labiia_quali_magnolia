@@ -129,6 +129,23 @@ export interface Link {
   createdAt: string
 }
 
+/** What a cited passage does to the summary it is cited in. */
+export type CitationRole = 'supports' | 'qualifies' | 'contradicts'
+
+/** A passage cited in the summary of a cell of a Framework Matrix. The text
+ *  of the summary is the matrix's own; this only says what it rests on. */
+export interface CellCitation {
+  guid: string
+  matrixGuid: string
+  /** The cell, as the matrix keys its text (summaryKey). */
+  cell: string
+  evidence: EvidenceRef
+  role: CitationRole
+  note?: string
+  createdBy?: string
+  createdAt: string
+}
+
 /** Two relations with the same key say the same thing. */
 export const linkKey = (l: Link): string => `${l.typeGuid}|${l.from.kind}|${l.from.guid}|${l.to.kind}|${l.to.guid}`
 
@@ -138,7 +155,7 @@ export interface RedactionState {
 }
 
 export type EventScope =
-  | 'document' | 'attribute' | 'case' | 'record' | 'recordType' | 'link'
+  | 'document' | 'attribute' | 'case' | 'record' | 'recordType' | 'link' | 'citation'
   | 'coding-batch' | 'text-edit' | 'import' | 'export' | 'reconcile' | 'snapshot' | 'ai' | 'redaction'
 
 /** One operation in the project's history. Names and counts, never the text
@@ -168,6 +185,7 @@ export interface LabiiaData {
   records: ExtractionRecord[]
   linkTypes: LinkType[]
   links: Link[]
+  citations: CellCitation[]
   redaction: RedactionState
   defaults: { corpusLanguage?: 'pt' | 'es' | 'en' }
   tables: Record<string, { lexicalUnit: LexicalUnitOfTable }>
@@ -179,7 +197,7 @@ export interface LabiiaState extends LabiiaData {
 }
 
 export const EMPTY_DATA: LabiiaData = Object.freeze({
-  cases: {}, attributeMeta: {}, recordTypes: [], records: [], linkTypes: [], links: [],
+  cases: {}, attributeMeta: {}, recordTypes: [], records: [], linkTypes: [], links: [], citations: [],
   redaction: { sensitiveCodeGuids: [], terms: [] }, defaults: {}, tables: {}
 }) as LabiiaData
 
@@ -282,6 +300,11 @@ export function normalizeState(v: unknown): { data: LabiiaData; events: ProjectE
         ...(l as unknown as Link),
         guid: guid(l.guid), typeGuid: guid(l.typeGuid), from: readEnd(l.from), to: readEnd(l.to),
         ...(l.evidence ? { evidence: readEvidence(obj(l.evidence)) } : {}), createdAt: str(l.createdAt) ? l.createdAt : ''
+      })),
+      citations: list(raw.citations).filter((c) => str(c.guid) && str(c.matrixGuid) && str(c.cell)).map((c): CellCitation => ({
+        ...(c as unknown as CellCitation),
+        guid: guid(c.guid), evidence: readEvidence(obj(c.evidence)),
+        role: oneOf(c.role, ['supports', 'qualifies', 'contradicts'], 'supports'), createdAt: str(c.createdAt) ? c.createdAt : ''
       })),
       redaction: {
         sensitiveCodeGuids: guids(redaction.sensitiveCodeGuids),

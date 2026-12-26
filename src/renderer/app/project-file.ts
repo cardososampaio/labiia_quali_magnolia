@@ -12,6 +12,7 @@ import { useMemoStore } from '../stores/memo-store'
 import { useQuoteStore } from '../stores/quote-store'
 import { useAnalysisTabsStore } from '../stores/analysis-tabs-store'
 import { isAnalysisTab, isMapTab, isQueryBuilderTab, isNotebookTab, notebookGuidFromTabId, mapGuidFromTabId, parseAnalysisTabId } from '../utils/tab-ids'
+import { withoutLooseCitations } from '../labiia/cell-citations/loose' // labiia_quali
 import { savedLabiiaState } from '../labiia/state/store' // labiia_quali
 import type { PersistedTab, PersistedTabState } from '../models/types'
 import type { Project } from '../models/types'
@@ -85,7 +86,7 @@ export function collectProject(): Project {
     savedAnalyses: projectStore.savedAnalyses,
     folders: documentStore.folders,
     sourceFolder: documentStore.sourceFolder,
-    labiiaState: savedLabiiaState(), // labiia_quali
+    labiiaState: withoutLooseCitations(savedLabiiaState(), projectStore.savedAnalyses, persistedTabs), // labiia_quali
     tabState
   }
 }

@@ -5506,6 +5506,11 @@
         },
         "text-edit": {
           "edit": "Text edited"
+        },
+        "citation": {
+          "create": "Passage cited in a summary",
+          "properties": "Citation changed",
+          "delete": "Citation removed"
         }
       },
       "scope": {
@@ -5522,7 +5527,8 @@
         "reconcile": "Reconciliation",
         "snapshot": "Restore points",
         "ai": "AI",
-        "redaction": "Sensitive content"
+        "redaction": "Sensitive content",
+        "citation": "Citations of summaries"
       },
       "value": {
         "participant": "Participant",
@@ -5802,7 +5808,9 @@
         "codeAltered_one": "{{count}} changed",
         "codeAltered_other": "{{count}} changed",
         "more_one": "and {{count}} more",
-        "more_other": "and {{count}} more"
+        "more_other": "and {{count}} more",
+        "citations_one": "{{count}} citation of a matrix summary has its passage affected.",
+        "citations_other": "{{count}} citations of matrix summaries have their passages affected."
       }
     },
     "redaction": {
@@ -6349,6 +6357,45 @@
           "text": "YAKE and associations bring out key terms; sentiment and emotions measure the tone; the dictionary counts the words you choose."
         }
       }
+    },
+    "citations": {
+      "title": "Passages cited in the summary",
+      "openFor": "Passages and citations of {{name}}",
+      "changedShort": "The passages changed since the summary was written",
+      "count_one": "{{count}} citation",
+      "count_other": "{{count}} citations",
+      "which": "Passages shown",
+      "all": "All passages ({{count}})",
+      "onlyCited": "Only the cited ones ({{count}})",
+      "role": "What the passage does",
+      "roles": {
+        "supports": "Supports",
+        "qualifies": "Qualifies",
+        "contradicts": "Contradicts"
+      },
+      "notCited": "Not cited",
+      "remove": "Remove the citation",
+      "note": "Note on the citation",
+      "notePlaceholder": "Note (optional)",
+      "noneCited": "No passage cited in this summary. Under “All passages”, choose what each one does.",
+      "state": {
+        "outside": "No longer among the passages of this cell",
+        "lost": "Lost link: the passage is no longer in the document"
+      },
+      "stateHeading": "Status",
+      "gone": "This passage is no longer in the document.",
+      "same": "Summary of {{date}}. The passages are the same.",
+      "changed": "The passages changed since the summary, of {{date}}:",
+      "entered_one": "{{count}} came in",
+      "entered_other": "{{count}} came in",
+      "left_one": "{{count}} left",
+      "left_other": "{{count}} left",
+      "altered_one": "{{count}} has a different text",
+      "altered_other": "{{count}} have a different text",
+      "noDate": "There is no record of the passages this summary was written with.",
+      "reviewed": "The summary still stands",
+      "reviewedHint": "Keeps today’s date and the passages as they are now. The text of the summary does not change.",
+      "inReport": "Passages cited in the summaries"
     }
   }
 }

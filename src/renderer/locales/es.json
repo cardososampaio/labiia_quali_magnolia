@@ -5774,6 +5774,11 @@
         },
         "text-edit": {
           "edit": "Texto editado"
+        },
+        "citation": {
+          "create": "Fragmento citado en un resumen",
+          "properties": "Cita modificada",
+          "delete": "Cita quitada"
         }
       },
       "scope": {
@@ -5790,7 +5795,8 @@
         "reconcile": "Reconciliación",
         "snapshot": "Puntos de restauración",
         "ai": "IA",
-        "redaction": "Contenido sensible"
+        "redaction": "Contenido sensible",
+        "citation": "Citas de los resúmenes"
       },
       "value": {
         "participant": "Participante",
@@ -6113,7 +6119,10 @@
         "codeAltered_many": "{{count}} modificados",
         "more_one": "y {{count}} más",
         "more_other": "y {{count}} más",
-        "more_many": "y {{count}} más"
+        "more_many": "y {{count}} más",
+        "citations_one": "{{count}} cita de un resumen de la matriz tiene el fragmento afectado.",
+        "citations_other": "{{count}} citas de resúmenes de la matriz tienen el fragmento afectado.",
+        "citations_many": "{{count}} citas de resúmenes de la matriz tienen el fragmento afectado."
       }
     },
     "redaction": {
@@ -6688,6 +6697,49 @@
           "text": "YAKE y asociaciones destacan términos; sentimiento y emociones miden el tono; el diccionario cuenta las palabras que elijas."
         }
       }
+    },
+    "citations": {
+      "title": "Citas del resumen",
+      "openFor": "Fragmentos y citas de {{name}}",
+      "changedShort": "Los fragmentos cambiaron desde que se escribió el resumen",
+      "count_one": "{{count}} cita",
+      "count_many": "{{count}} citas",
+      "count_other": "{{count}} citas",
+      "which": "Fragmentos mostrados",
+      "all": "Todos los fragmentos ({{count}})",
+      "onlyCited": "Solo los citados ({{count}})",
+      "role": "Qué hace el fragmento",
+      "roles": {
+        "supports": "Sustenta",
+        "qualifies": "Matiza",
+        "contradicts": "Contradice"
+      },
+      "notCited": "No citado",
+      "remove": "Quitar la cita",
+      "note": "Nota de la cita",
+      "notePlaceholder": "Nota (opcional)",
+      "noneCited": "Ningún fragmento citado en este resumen. En «Todos los fragmentos», elige qué hace cada uno.",
+      "state": {
+        "outside": "Ya no está entre los fragmentos de esta celda",
+        "lost": "Vínculo perdido: el fragmento ya no está en el documento"
+      },
+      "stateHeading": "Situación",
+      "gone": "Este fragmento ya no está en el documento.",
+      "same": "Resumen del {{date}}. Los fragmentos son los mismos.",
+      "changed": "Los fragmentos cambiaron desde el resumen, del {{date}}:",
+      "entered_one": "{{count}} entró",
+      "entered_many": "{{count}} entraron",
+      "entered_other": "{{count}} entraron",
+      "left_one": "{{count}} salió",
+      "left_many": "{{count}} salieron",
+      "left_other": "{{count}} salieron",
+      "altered_one": "{{count}} tuvo el texto modificado",
+      "altered_many": "{{count}} tuvieron el texto modificado",
+      "altered_other": "{{count}} tuvieron el texto modificado",
+      "noDate": "No se sabe con qué fragmentos se escribió este resumen.",
+      "reviewed": "El resumen sigue siendo válido",
+      "reviewedHint": "Guarda la fecha de hoy y los fragmentos de ahora. El texto del resumen no cambia.",
+      "inReport": "Citas de los resúmenes"
     }
   }
 }

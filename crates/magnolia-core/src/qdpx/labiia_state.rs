@@ -27,11 +27,12 @@ const FOLDER: &str = "labiia-projeto/";
 const FORMAT_PART: &str = "labiia-projeto/formato.json";
 
 /// The entry of each part, with the fields of the state it holds.
-const PARTS: [(&str, &[&str]); 7] = [
+const PARTS: [(&str, &[&str]); 8] = [
     ("casos.json", &["cases"]),
     ("atributos.json", &["attributeMeta"]),
     ("fichas.json", &["recordTypes", "records"]),
     ("vinculos.json", &["linkTypes", "links"]),
+    ("citacoes.json", &["citations"]),
     ("mascaramento.json", &["redaction"]),
     ("historico.json", &["events"]),
     ("preferencias.json", &["defaults", "tables"]),
@@ -97,7 +98,9 @@ pub fn needed_format(project: &Value) -> u64 {
     let saved = list(Some(project), "savedAnalyses").iter().any(|a| has_case_rows(a.get("config")));
     // A matrix not saved yet is in the project too, in its tab.
     let open = list(project.get("tabState"), "openTabs").iter().any(|t| has_case_rows(t.get("adhocConfig")));
-    if saved || open { LABIIA_FORMAT } else { BASE_FORMAT }
+    // Versions up to 0.5.3 don't know the passages cited in a cell, and drop them.
+    let cited = project.get(FIELD).is_some_and(|state| has(state, "citations"));
+    if saved || open || cited { LABIIA_FORMAT } else { BASE_FORMAT }
 }
 
 /// Whether an older version saving over this project would lose work.

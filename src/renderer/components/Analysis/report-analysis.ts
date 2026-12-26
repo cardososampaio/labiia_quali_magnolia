@@ -30,6 +30,7 @@ import { columnForQuery, readWhole, totalOfCaseColumns } from '../../labiia/case
 import { buildSurveyAwareColumns, type AnalysisColumn } from './survey-grouping'
 import { buildDisplayRows, fullLabel } from './framework-matrix-model'
 import { buildExportSvg } from './RelationshipMap/svg-export'
+import { citationsHtml } from '../../labiia/cell-citations/report-html' // labiia_quali
 import { maskMapElements, reportMask } from '../../labiia/redaction/report' // labiia_quali
 import {
   metricColumns,
@@ -865,7 +866,7 @@ export function renderAnalysisItemHtml(
         inner = codesInDocumentsHtml(sa.config, item.options)
         break
       case 'framework-matrix':
-        inner = summaryMatrixHtml(sa.config)
+        inner = summaryMatrixHtml(sa.config) + (item.options?.citations ? citationsHtml(sa) : '') // labiia_quali
         break
       case 'results-in-documents':
         inner = resultsInDocumentsHtml(sa.config, item.options)

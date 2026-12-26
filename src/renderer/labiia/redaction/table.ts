@@ -5,7 +5,7 @@
  */
 import { useDocumentStore } from '../../stores/document-store'
 import type { ExportableTable } from '../tables/ExportTableButton'
-import type { RecordRow } from '../records/records-table-model'
+import type { EvidenceLine, RecordRow } from '../records/records-table-model'
 import type { SegmentRow } from '../tables/segment-rows'
 import { stripFormatting } from '../../utils/strip-formatting'
 import { MASK } from './mask'
@@ -57,18 +57,21 @@ export function maskTable<R>(mask: OutputMask, table: ExportableTable<R>): Expor
   }
 }
 
+/** Passages kept as evidence, each cut at its place in its document. */
+export function evidenceMasker(mask: OutputMask): (line: EvidenceLine) => EvidenceLine {
+  const sources = new Map(useDocumentStore.getState().sources.map((s) => [s.guid, s]))
+  return (line) => {
+    const { evidence } = line
+    const selection = sources.get(evidence.sourceGuid)?.selections.find((s) => s.guid === evidence.selectionGuid)
+    const marked = mask.marks(evidence.sourceGuid).some((m) => m.guid === evidence.selectionGuid)
+    const place = { sourceGuid: evidence.sourceGuid, cell: selection?.surveyCell ?? evidence.surveyCell }
+    const text = marked && line.text ? MASK : mask.text(place, line.text, selection?.startPosition ?? evidence.start ?? 0)
+    return { ...line, documentName: mask.free(line.documentName), text }
+  }
+}
+
 /** A records table's rows, whose evidence column shows passages of documents. */
 export function maskRecordRows(mask: OutputMask, rows: RecordRow[]): RecordRow[] {
-  const sources = new Map(useDocumentStore.getState().sources.map((s) => [s.guid, s]))
-  return rows.map((row) => ({
-    ...row,
-    passages: () => row.passages().map((line) => {
-      const { evidence } = line
-      const selection = sources.get(evidence.sourceGuid)?.selections.find((s) => s.guid === evidence.selectionGuid)
-      const marked = mask.marks(evidence.sourceGuid).some((m) => m.guid === evidence.selectionGuid)
-      const place = { sourceGuid: evidence.sourceGuid, cell: selection?.surveyCell ?? evidence.surveyCell }
-      const text = marked && line.text ? MASK : mask.text(place, line.text, selection?.startPosition ?? evidence.start ?? 0)
-      return { ...line, documentName: mask.free(line.documentName), text }
-    })
-  }))
+  const masked = evidenceMasker(mask)
+  return rows.map((row) => ({ ...row, passages: () => row.passages().map(masked) }))
 }

@@ -119,7 +119,7 @@ function buildPlan(sourceGuid: string): EditPlan | null {
     codes: useCodeStore.getState().codes,
     quotes: useQuoteStore.getState().quotes,
     memos: useMemoStore.getState().memos,
-    records: data.records, links: data.links,
+    records: data.records, links: data.links, citations: data.citations,
     proposals: ai.proposals, passages: ai.refs.passages,
     elements: allMapElements()
   })
@@ -153,7 +153,7 @@ function apply(plan: EditPlan, justification: string): void {
     scrollTarget: null
   }))
   if (plan.quotes !== useQuoteStore.getState().quotes) useQuoteStore.setState({ quotes: plan.quotes })
-  editLabiia(() => ({ records: plan.records, links: plan.links }))
+  editLabiia(() => ({ records: plan.records, links: plan.links, citations: plan.citations }))
   putPatch(patch, true)
   useTextEdits.setState((s) => ({ applied: [...s.applied, patch] }))
   const { impact } = plan

@@ -20,7 +20,8 @@ import type { AnalysisInitData, SurveyEntityRef } from '../../models/types'
 import { t } from '../../i18n'
 import type { CellScope } from '../../utils/narrow-query'
 import type { CaseScope } from '../../labiia/cases/scope' // labiia_quali
-import { caseEntryKey, caseEntryRows, isCaseEntry, liveCaseKeys, passagesSaid, shownEntries, type CaseRowEntry } from '../../labiia/cases/matrix-rows' // labiia_quali
+import type { CellMark } from '../../labiia/cell-citations/marks' // labiia_quali
+import { caseEntryKey, caseEntryRows, isCaseEntry, liveCaseKeys, passagesSaid, shownEntries, type CaseRowEntry, type CodedPassage } from '../../labiia/cases/matrix-rows' // labiia_quali
 
 /** One thing the user dropped into the rows area. A group's
  *  `sourceGuids`, when set, limits it to those documents — set when the
@@ -42,6 +43,8 @@ export interface FrameworkMatrixConfig {
   summaries: Record<string, string>
   /** Display paths of collapsed groups. */
   collapsed: string[]
+  /** labiia_quali: when each summary was written, and the passages its cell had. */
+  written?: Record<string, CellMark>
 }
 
 export type RowIcon = 'doc' | 'respondent' | 'question' | 'tag' | 'category' | 'folder' | 'case'
@@ -172,8 +175,8 @@ export function mergeRowEntries(prev: SummaryRowEntry[], fresh: SummaryRowEntry[
   return additions.length > 0 ? [...prev, ...additions] : prev
 }
 
-export function hasSummaryText(summaries: Record<string, string>, rowKey: string, codeGuids: string[]): boolean {
-  return codeGuids.some((cg) => (summaries[summaryKey(rowKey, cg)] ?? '').trim() !== '')
+export function hasSummaryText(summaries: Record<string, string>, rowKey: string, codeGuids: string[], cited?: ReadonlySet<string>): boolean {
+  return codeGuids.some((cg) => (summaries[summaryKey(rowKey, cg)] ?? '').trim() !== '' || !!cited?.has(summaryKey(rowKey, cg)))
 }
 
 interface Leaf {
@@ -325,7 +328,7 @@ export function liveLeafKeys(data: SummaryData, entry: SummaryRowEntry): string[
  */
 export function buildDisplayRows(
   data: SummaryData,
-  config: Pick<FrameworkMatrixConfig, 'rows' | 'codeGuids' | 'summaries' | 'collapsed'>,
+  config: Pick<FrameworkMatrixConfig, 'rows' | 'codeGuids' | 'summaries' | 'collapsed'> & { cited?: ReadonlySet<string> }, // labiia_quali: cells with cited passages count as written
   opts?: { expandAll?: boolean }
 ): DisplayRow[] {
   const sourceNames = new Map(data.sources.map((s) => [s.guid, s.name]))
@@ -342,7 +345,7 @@ export function buildDisplayRows(
   // anywhere in the group's live membership.
   const orphansFor = (entry: { kept?: string[] }, live: Set<string>): Leaf[] =>
     (entry.kept ?? [])
-      .filter((k) => !live.has(k) && hasSummaryText(config.summaries, k, config.codeGuids))
+      .filter((k) => !live.has(k) && hasSummaryText(config.summaries, k, config.codeGuids, config.cited))
       .map((k) => leafFromKey(data, sourceNames, k))
 
   shownEntries(data, config.rows).forEach((entry, entryIndex) => {
@@ -435,11 +438,16 @@ export function buildDisplayRows(
  *  code query the cell runs. A survey cell counts once even when both
  *  its respondent and its question are in scope. */
 export function countInScope(data: Pick<SummaryData, 'sourceSelections' | 'labiia'>, scope: RowScope, codeGuid: string): number {
+  return passagesInScope(data, scope, codeGuid).length
+}
+
+/** The segments countInScope counts. */
+export function passagesInScope(data: Pick<SummaryData, 'sourceSelections' | 'labiia'>, scope: RowScope, codeGuid: string): CodedPassage[] {
   const coded = (sel: { codings: { codeGuid: string }[] }) => sel.codings.some((c) => c.codeGuid === codeGuid)
-  if (scope.caseScope) return passagesSaid(data, scope).filter(coded).length // labiia_quali
-  let n = 0
+  if (scope.caseScope) return passagesSaid(data, scope).filter((p) => coded(p.selection)) // labiia_quali
+  const out: CodedPassage[] = []
   for (const sg of scope.docs) {
-    for (const sel of data.sourceSelections[sg] || []) if (coded(sel)) n++
+    for (const sel of data.sourceSelections[sg] || []) if (coded(sel)) out.push({ sourceGuid: sg, selection: sel })
   }
   const partial = new Map<string, { resp: Set<string>; quest: Set<string> }>()
   const entry = (sg: string) => {
@@ -452,10 +460,10 @@ export function countInScope(data: Pick<SummaryData, 'sourceSelections' | 'labii
   for (const [sg, { resp, quest }] of partial) {
     for (const sel of data.sourceSelections[sg] || []) {
       const cell = sel.surveyCell
-      if (cell && (resp.has(cell.respondentId) || quest.has(cell.questionId)) && coded(sel)) n++
+      if (cell && (resp.has(cell.respondentId) || quest.has(cell.questionId)) && coded(sel)) out.push({ sourceGuid: sg, selection: sel })
     }
   }
-  return n
+  return out
 }
 
 /** Arguments for the 'run-code-in-doc-query' analysis action: the
