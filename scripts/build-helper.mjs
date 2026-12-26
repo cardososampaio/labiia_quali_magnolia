@@ -4,6 +4,8 @@
 //   helper/dist/labiia-helper.cjs   the program the app starts
 //   helper/dist/lexical-worker.cjs  the lexical engine's background thread
 //   helper/dist/ocr-worker.cjs      the text recognition thread
+//   helper/dist/asr-worker.cjs      the speech process
+//   helper/dist/asr/                the speech library for this system (scripts/fetch-asr-runtime.mjs)
 //   helper/dist/agent-steps.cjs     the connector of the AI apps the program starts
 //   helper/dist/ocr-core/           Tesseract compiled to WebAssembly, with its licences
 //
@@ -74,6 +76,7 @@ await build({
   outfile: join(out, 'lexical-worker.cjs')
 })
 await build({ ...common, entryPoints: [join(root, 'src', 'helper', 'ocr', 'ocr-worker.ts')], outfile: join(out, 'ocr-worker.cjs') })
+await build({ ...common, entryPoints: [join(root, 'src', 'helper', 'transcription', 'asr-worker.ts')], outfile: join(out, 'asr-worker.cjs') })
 await build({ ...common, entryPoints: [join(root, 'src', 'helper', 'agent-steps.ts')], outfile: join(out, 'agent-steps.cjs') })
 
 // Only the two builds for the LSTM models, with SIMD: every computer the

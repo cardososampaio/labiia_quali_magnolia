@@ -121,7 +121,9 @@ const harness = readFileSync(join(HERE, 'harness.js'), 'utf8')
 // `__E2E_ROOT__` in a spec is the repository's folder (for /@fs/ URLs).
 // As a URL path: forward slashes, and a leading one on Windows (/D:/…).
 const ROOT_URL = (ROOT.startsWith('/') ? '' : '/') + ROOT.replace(/\\/g, '/')
-const withHarness = (spec) => `${spec.replaceAll('__E2E_ROOT__', ROOT_URL)}\n${harness}`
+// `__E2E_SPEECH__` is the folder with speech models and recordings (specs/transcription.prepare.mjs).
+const SPEECH = (process.env.E2E_SPEECH ?? '').replace(/\\/g, '/')
+const withHarness = (spec) => `${spec.replaceAll('__E2E_ROOT__', ROOT_URL).replaceAll('__E2E_SPEECH__', SPEECH)}\n${harness}`
 
 /** A spec's source with the harness after it, parsed before it is sent.
  *  A spec that doesn't parse reports nothing at all, which otherwise takes

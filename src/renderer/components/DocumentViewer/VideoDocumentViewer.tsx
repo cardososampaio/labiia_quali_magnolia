@@ -30,6 +30,7 @@ import { useCodeStore } from '../../stores/code-store'
 import { usePendingSelectionStore } from '../../stores/pending-selection-store'
 import type { Code } from '../../models/types'
 import { draggedCodeGuids } from '../../utils/code-drag'
+import { CaptionsButton, VideoCaption } from '../../labiia/transcription/playback' // labiia_quali
 
 interface Props {
   source: TextSource
@@ -399,6 +400,7 @@ export function VideoDocumentViewer({ source, content }: Props) {
           display: 'flex',
           justifyContent: 'center',
           alignItems: 'center',
+          position: 'relative', // labiia_quali: the captions are placed over it
           minHeight: 160
         }}
         onDragOver={(e) => {
@@ -456,6 +458,7 @@ export function VideoDocumentViewer({ source, content }: Props) {
           onClick={togglePlayPause}
           style={{ maxWidth: '100%', maxHeight: '100%', background: '#000' }}
         />
+        <VideoCaption content={content} lineTimes={videoData?.lineTimes} time={currentTime} duration={effectiveDuration} />{/* labiia_quali */}
       </div>
 
       {playError && <MediaPlayError />}
@@ -562,6 +565,8 @@ export function VideoDocumentViewer({ source, content }: Props) {
           <Icon icon={faVolumeHigh} />
         </button>
 
+        <CaptionsButton lineTimes={videoData?.lineTimes} style={buttonStyle} />{/* labiia_quali */}
+
         {/* Speed */}
         <select
           value={speed}
@@ -603,6 +608,7 @@ export function VideoDocumentViewer({ source, content }: Props) {
           content={content}
           selections={source.selections}
           currentPlaybackTime={currentTime}
+          playing={isPlaying} // labiia_quali
           onTimestampClick={seekTo}
           videoMode
           lineTimes={videoData?.lineTimes}

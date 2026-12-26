@@ -1,0 +1,120 @@
+.speech-fields { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; margin-bottom: 8px; }
+.speech-fields label { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.speech-fields span { font-weight: 600; }
+.speech-fields select { width: 100%; }
+.speech-model {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+}
+.speech-model.is-chosen { border-color: var(--accent); }
+.speech-model > label { flex: 1; min-width: 0; display: flex; align-items: flex-start; gap: 8px; cursor: pointer; }
+.speech-model input { margin-top: 3px; }
+.speech-badge {
+  margin-inline-start: 8px;
+  padding: 1px 6px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+}
+.speech-facts { display: block; color: var(--text-muted); font-size: var(--font-size-sm); }
+.speech-facts.is-warning { color: var(--menu-fg-danger); }
+.speech-heard {
+  height: 7.5em;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  padding: 8px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: var(--bg-primary);
+  line-height: 1.5;
+}
+.speech-aside {
+  position: fixed;
+  inset-inline-end: 16px;
+  bottom: 36px;
+  z-index: 800;
+  width: 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-color);
+  border-inline-start: 3px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--bg-panel);
+  color: var(--text-primary);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  font-size: var(--font-size-sm);
+}
+.speech-aside strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.speech-aside progress { width: 100%; }
+.speech-aside button { align-self: flex-end; }
+.speech-review { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+.speech-people { display: flex; flex-wrap: wrap; gap: 6px 16px; max-height: 120px; overflow: auto; }
+.speech-person { display: flex; align-items: center; gap: 6px; }
+.speech-person input { width: 150px; border-inline-start-width: 4px; }
+.speech-player { display: flex; align-items: center; gap: 8px; }
+.speech-lines {
+  flex: 1;
+  min-height: 160px;
+  overflow: auto;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: var(--bg-primary);
+  padding: 6px 0;
+}
+.speech-lines > div { display: flex; gap: 10px; padding: 2px 10px; line-height: 1.6; content-visibility: auto; contain-intrinsic-size: auto 26px; }
+.speech-lines > div.is-current { background: var(--selection-bg); }
+.speech-lines button {
+  flex-shrink: 0;
+  width: 58px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-align: end;
+  cursor: pointer;
+}
+.speech-lines button:hover, .speech-lines button:focus-visible { color: var(--accent); text-decoration: underline; }
+/* Dark enough for text on the light looks, light enough on the dark ones. */
+.speech-voice-0 { --voice: #1f5fa8; }
+.speech-voice-1 { --voice: #a3461a; }
+.speech-voice-2 { --voice: #2f6f3e; }
+.speech-voice-3 { --voice: #7a3e96; }
+.speech-voice-4 { --voice: #8a6100; }
+.speech-voice-5 { --voice: #a02857; }
+[data-theme$='dark'] .speech-voice-0 { --voice: #8ab8ee; }
+[data-theme$='dark'] .speech-voice-1 { --voice: #f0a57e; }
+[data-theme$='dark'] .speech-voice-2 { --voice: #8fcf9d; }
+[data-theme$='dark'] .speech-voice-3 { --voice: #cfa3e6; }
+[data-theme$='dark'] .speech-voice-4 { --voice: #e0bd62; }
+[data-theme$='dark'] .speech-voice-5 { --voice: #ee9ab9; }
+strong[class^='speech-voice'] { color: var(--voice); }
+input[class^='speech-voice'] { border-inline-start-color: var(--voice); }
+/* Captions over the video. */
+.speech-caption {
+  position: absolute;
+  inset-inline: 5%;
+  bottom: 6%;
+  text-align: center;
+  pointer-events: none;
+}
+.speech-caption span {
+  display: inline-block;
+  max-width: 46em;
+  padding: 3px 10px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.78);
+  color: #fff;
+  font-size: clamp(13px, 2.2vw, 20px);
+  line-height: 1.35;
+  text-wrap: balance;
+  white-space: pre-line;
+}

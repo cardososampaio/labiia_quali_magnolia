@@ -250,6 +250,7 @@ pub fn run() {
             labiia::clustering::cluster_coding_profiles,
             labiia::example_project::labiia_example_status, labiia::example_project::labiia_example_prepare, labiia::example_project::labiia_example_download, labiia::example_project::labiia_example_cancel_download, // labiia_quali: the example project
             labiia::ocr::labiia_ocr_status, labiia::ocr::labiia_ocr_download, labiia::ocr::labiia_ocr_cancel_download, labiia::ocr::labiia_ocr_recognize, labiia::ocr::labiia_ocr_cancel, labiia::ocr::labiia_ocr_release, // labiia_quali: text recognition
+            labiia::speech::labiia_speech_status, labiia::speech::labiia_speech_download, labiia::speech::labiia_speech_cancel_download, labiia::speech::labiia_speech_remove, labiia::speech::labiia_speech_audio, labiia::speech::labiia_speech_run, labiia::speech::labiia_speech_cancel, // labiia_quali: automatic transcription
             labiia::tables::labiia_export_table,
             labiia::corpus_export::labiia_export_corpus, // labiia_quali
             labiia::corpus_export::labiia_export_document, // labiia_quali: transparency report
@@ -285,6 +286,7 @@ pub fn run() {
             storage::init(app.handle());
             // labiia_quali: the log file and the crash record (Help → Program diagnostics).
             labiia::diagnostics::init(app.handle());
+            labiia::speech::clear_recordings(); // labiia_quali: sound left by a transcription that was cut short
             // Before anything that might have something to report: until
             // now log::warn! and friends go nowhere (logging.rs).
             logging::init(&app.package_info().version.to_string());

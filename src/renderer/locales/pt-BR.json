@@ -2445,7 +2445,8 @@
         "connectionsTitle": "Entrar no ChatGPT ou salvar as chaves de API dos serviços de IA",
         "results": "Resultados de IA",
         "resultsTitle": "As análises com IA deste projeto: andamento, arquivos e resultados",
-        "notYet": "Ainda não disponível nesta versão."
+        "notYet": "Ainda não disponível nesta versão.",
+        "groupRecordings": "Gravações"
       },
       "connections": {
         "title": "Conexões de IA",
@@ -5615,7 +5616,8 @@
           "documents": "Documentos importados",
           "table": "Planilha importada",
           "table-append": "Linhas acrescentadas de uma planilha",
-          "ocr": "Texto reconhecido"
+          "ocr": "Texto reconhecido",
+          "transcription": "Gravação transcrita automaticamente"
         },
         "reconcile": {
           "keep": "Divergência resolvida: mantida uma das codificações",
@@ -6131,6 +6133,120 @@
         "formats": "Leitura de formatos de imagem",
         "math": "Funções matemáticas",
         "ijg": "Este programa se baseia em parte no trabalho do Independent JPEG Group."
+      }
+    },
+    "transcription": {
+      "menu": "Transcrever…",
+      "ribbon": "Transcrever",
+      "ribbonHint": "Transformar a fala de um áudio ou vídeo em texto, com os tempos e quem fala, neste computador",
+      "title": "Transcrever uma gravação",
+      "titleOf": "Transcrever: {{name}}",
+      "noRecordings": "Este projeto não tem gravações. Importe um arquivo de áudio ou vídeo e abra esta janela de novo.",
+      "recording": "Gravação",
+      "language": "Idioma falado",
+      "model": "Modelo de transcrição",
+      "size": {
+        "small": "Pequeno",
+        "medium": "Médio",
+        "large": "Grande"
+      },
+      "recommended": "Recomendado para este computador",
+      "errors_one": "erra cerca de {{count}} palavra em 100",
+      "errors_other": "erra cerca de {{count}} palavras em 100",
+      "errors_many": "erra cerca de {{count}} palavras em 100",
+      "errorsNote": "Erros medidos em entrevistas gravadas. Fala clara tem menos; ruído, distância do microfone e pessoas falando ao mesmo tempo causam mais.",
+      "takes": "esta gravação: {{time}}",
+      "installed": "já está neste computador",
+      "toDownload": "{{size}} MB para baixar",
+      "manyLanguages": "O mesmo download serve para {{languages}}.",
+      "noPunctuation": "Escreve sem pontuação nem maiúsculas.",
+      "nonCommercial": "Licença só para uso não comercial (CC BY-NC 4.0).",
+      "littleMemory": "Este computador tem pouca memória para este modelo: feche outros programas antes de usar.",
+      "remove": "Excluir deste computador",
+      "removeConfirm": "Excluir o modelo {{name}} e liberar {{size}} MB? Ele pode ser baixado de novo.",
+      "whoSpeaks": "Quem fala",
+      "tellApart": "Separar as pessoas e descobrir quantas são (menos seguro)",
+      "tellNumber": "Separar as pessoas. Quantas falam:",
+      "howMany": "Quantas pessoas falam",
+      "tellNobody": "Não separar as pessoas",
+      "local": "A transcrição é feita neste computador. Nenhuma gravação é enviada a ninguém.",
+      "downloadNeeded": "Na primeira vez, o programa baixa o modelo ({{size}} MB) de huggingface.co ou github.com. Só este download usa a internet.",
+      "destination": {
+        "replace": "Esta gravação já tem uma transcrição. Ela será substituída; Desfazer a traz de volta.",
+        "beside": "A transcrição desta gravação tem códigos, citações ou memos e não será alterada. A nova será um documento de texto à parte."
+      },
+      "downloadAndTranscribe": "Baixar e transcrever",
+      "transcribe": "Transcrever",
+      "downloading": "Baixando o modelo: {{received}} de {{total}} MB",
+      "stage": {
+        "sound": "Lendo o som do arquivo",
+        "listening": "Procurando onde há fala",
+        "voices": "Separando as vozes",
+        "reading": "Escrevendo o que é dito"
+      },
+      "progress": "Andamento da transcrição",
+      "timeLeft": "Faltam cerca de {{time}}",
+      "goOnWorking": "Você pode continuar usando o programa enquanto isso. Deixe-o aberto e o computador na tomada: transcrever gasta muita bateria.",
+      "keepWorking": "Continuar trabalhando",
+      "show": "Mostrar",
+      "ready": "A transcrição está pronta.",
+      "check": "Conferir",
+      "reviewWarning": "A transcrição automática erra, inclusive em nomes, números e no “não”. Confira com a gravação antes de analisar ou citar. As palavras são corrigidas no documento, no modo de transcrição.",
+      "unread": "Parte do arquivo está danificada e não pôde ser lida; a fala desse trecho não está no texto: {{places}}.",
+      "person": "Pessoa {{number}}",
+      "people_one": "{{count}} voz encontrada",
+      "people_other": "{{count}} vozes encontradas",
+      "people_many": "{{count}} vozes encontradas",
+      "peopleFewer": "Você disse que {{count}} pessoas falam. As outras falaram pouco demais, ou têm a voz parecida demais, para serem separadas.",
+      "peopleHint": "Ouça e escreva quem é cada uma. O mesmo nome em duas vozes as une. A porcentagem é a parte da fala de cada uma.",
+      "listenTo": "Ouvir {{name}}",
+      "nameOf": "Nome da voz {{number}}",
+      "reviewHint": "Clique em um tempo para ouvir a partir dele.",
+      "text": "Transcrição",
+      "use": "Usar esta transcrição",
+      "discardConfirm": "Descartar a transcrição? Seria preciso fazê-la de novo.",
+      "documentName": "{{name}} (transcrição automática)",
+      "time": {
+        "minutes": "{{minutes}} min",
+        "hours": "{{hours}} h",
+        "hoursMinutes": "{{hours}} h {{minutes}} min",
+        "underMinute": "menos de um minuto",
+        "about": "cerca de {{time}}",
+        "between": "de {{from}} a {{to}}"
+      },
+      "captions": {
+        "show": "Mostrar legendas",
+        "hide": "Ocultar legendas",
+        "srt": "Exportar legendas em SRT",
+        "vtt": "Exportar legendas em WebVTT"
+      },
+      "error": {
+        "network": "Não foi possível baixar o modelo. Confira a conexão com a internet e tente de novo; o que já chegou fica guardado.",
+        "blocked": "A gravação do modelo ou do som foi bloqueada. O antivírus ou a proteção de pastas pode estar barrando o labiia_quali: libere o programa e tente de novo.",
+        "space": "Não há espaço livre neste computador para este modelo. Libere espaço ou escolha um menor.",
+        "disk": "Não foi possível gravar os arquivos neste computador.",
+        "hash": "O arquivo baixado não é o esperado e foi descartado. Tente de novo.",
+        "no-model": "O modelo não está neste computador. Feche esta janela e abra de novo para baixá-lo.",
+        "no-sound": "Não foi possível ler o som deste arquivo. Ele pode não ter som ou estar em um formato que o programa não abre: converta para MP3, M4A, WAV ou MP4 e importe de novo.",
+        "no-speech": "Nenhuma fala foi encontrada nesta gravação. Confira se o idioma está certo e se dá para ouvir as vozes.",
+        "memory": "Faltou memória. Feche outros programas ou use um modelo menor.",
+        "library": "O componente de transcrição não pôde ser aberto. O antivírus pode tê-lo bloqueado: libere o labiia_quali ou instale o programa de novo.",
+        "engine": "A transcrição falhou. Tente de novo; se falhar outra vez, copie o relatório do Diagnóstico do programa.",
+        "busy": "Outra transcrição está em andamento. Espere ela terminar.",
+        "other": "Algo deu errado: {{detail}}"
+      },
+      "credits": {
+        "title": "Transcrição de gravações",
+        "intro": "As gravações são transcritas neste computador. Os modelos são baixados na primeira vez em que cada um é usado. O texto completo das licenças está em helper/asr/LICENSES.txt, na pasta do programa.",
+        "engine": "Biblioteca de reconhecimento de fala",
+        "runtime": "Execução dos modelos",
+        "speech": "Localiza onde há fala (baixado)",
+        "voices": "Separa as vozes (baixado)",
+        "pt": "Modelo de português (baixado)",
+        "es": "Modelo de espanhol (baixado)",
+        "en": "Modelo de inglês (baixado)",
+        "many": "Modelo de vários idiomas (baixado)",
+        "nonCommercial": "Só para uso não comercial."
       }
     },
     "similar": {

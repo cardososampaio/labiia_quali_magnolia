@@ -27,6 +27,8 @@ pub mod ocr;
 pub mod prefs;
 pub mod sheets;
 pub mod snapshots;
+pub mod speech;
+mod speech_models;
 pub(crate) mod system_env;
 pub mod tables;
 pub mod terms;

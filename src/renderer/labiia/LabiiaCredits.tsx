@@ -6,7 +6,7 @@
  * R-based analyses run on, and the work the AI analyses build on.
  */
 import { useTranslation } from 'react-i18next'
-import { AI_CREDITS, LEXICAL_CREDITS, R_CREDITS, OCR_CREDITS, SEARCH_CREDITS, TABLE_CREDITS, type CreditRow } from '../components/Licence/credits'
+import { AI_CREDITS, LEXICAL_CREDITS, R_CREDITS, OCR_CREDITS, SEARCH_CREDITS, SPEECH_CREDITS, TABLE_CREDITS, type CreditRow } from '../components/Licence/credits'
 import { isWindows } from '../utils/platform'
 
 function SectionTitle({ children }: { children: string }) {
@@ -74,6 +74,10 @@ export function LabiiaCredits() {
       <SectionTitle>{t('labiia.ocr.credits.title')}</SectionTitle>
       <SectionIntro>{t('labiia.ocr.credits.intro')}</SectionIntro>
       <CreditTable rows={OCR_CREDITS} />
+
+      <SectionTitle>{t('labiia.transcription.credits.title')}</SectionTitle>
+      <SectionIntro>{t('labiia.transcription.credits.intro')}</SectionIntro>
+      <CreditTable rows={SPEECH_CREDITS} />
     </>
   )
 }

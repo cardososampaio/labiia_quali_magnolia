@@ -24,6 +24,7 @@ import { openAttributeGrid } from '../../labiia/attributes/attribute-grid-store'
 import { queueTabularImport } from '../../labiia/tabular-import/TabularImportQueue' // labiia_quali
 import { TurnIntoAttributeItem } from '../../labiia/tabular-import/TurnIntoAttributeItem' // labiia_quali
 import { OcrBadge, OcrMenuItem } from '../../labiia/ocr/entry-points' // labiia_quali
+import { TranscriptionMenuItem } from '../../labiia/transcription/entry-points' // labiia_quali
 import { ReadingMenuButton, ReadingMenuItems } from '../../labiia/reading/ReadingMenu' // labiia_quali
 import { SpeakerMenuItems } from '../../labiia/cases/speakers-menu' // labiia_quali
 import { WindowedList } from '../../labiia/windowed-list' // labiia_quali: thousands of rows
@@ -3306,6 +3307,7 @@ export function DocumentBrowser({ onImport, showManageDocTags, onCloseManageDocT
           <ReadingMenuItems sourceGuid={contextMenu.sourceGuid} onDone={closeContextMenu} />{/* labiia_quali */}
           <SpeakerMenuItems sourceGuid={contextMenu.sourceGuid} onDone={closeContextMenu} />{/* labiia_quali */}
           <OcrMenuItem sourceGuid={contextMenu.sourceGuid} onDone={closeContextMenu} />{/* labiia_quali */}
+          <TranscriptionMenuItem sourceGuid={contextMenu.sourceGuid} onDone={closeContextMenu} />{/* labiia_quali */}
           {sources.find((s) => s.guid === contextMenu.sourceGuid)?.sourceType !== 'survey' && (
             <div
               className="context-menu-item"

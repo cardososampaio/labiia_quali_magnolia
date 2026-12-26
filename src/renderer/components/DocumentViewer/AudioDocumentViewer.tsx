@@ -401,6 +401,7 @@ export function AudioDocumentViewer({ source, content }: Props) {
           content={content}
           selections={source.selections}
           currentPlaybackTime={currentTime}
+          playing={isPlaying} // labiia_quali
           onTimestampClick={seekTo}
           lineTimes={audioData?.lineTimes}
           externalHighlight={externalHighlight}

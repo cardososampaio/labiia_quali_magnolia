@@ -2350,7 +2350,8 @@
         "connectionsTitle": "Sign in to ChatGPT or save the API keys of the AI services",
         "results": "AI results",
         "resultsTitle": "This project's AI analyses: progress, files and results",
-        "notYet": "Not available in this version yet."
+        "notYet": "Not available in this version yet.",
+        "groupRecordings": "Recordings"
       },
       "connections": {
         "title": "AI connections",
@@ -5360,7 +5361,8 @@
           "documents": "Documents imported",
           "table": "Spreadsheet imported",
           "table-append": "Rows added from a spreadsheet",
-          "ocr": "Text recognized"
+          "ocr": "Text recognized",
+          "transcription": "Recording transcribed automatically"
         },
         "reconcile": {
           "keep": "Disagreement resolved: one coding kept",
@@ -5824,6 +5826,118 @@
         "formats": "Reading image formats",
         "math": "Mathematical functions",
         "ijg": "This software is based in part on the work of the Independent JPEG Group."
+      }
+    },
+    "transcription": {
+      "menu": "Transcribe…",
+      "ribbon": "Transcribe",
+      "ribbonHint": "Turn the speech of an audio or video into text, with the times and who speaks, on this computer",
+      "title": "Transcribe a recording",
+      "titleOf": "Transcribe: {{name}}",
+      "noRecordings": "This project has no recordings. Import an audio or video file and open this window again.",
+      "recording": "Recording",
+      "language": "Language spoken",
+      "model": "Transcription model",
+      "size": {
+        "small": "Small",
+        "medium": "Medium",
+        "large": "Large"
+      },
+      "recommended": "Recommended for this computer",
+      "errors_one": "about {{count}} word in 100 wrong",
+      "errors_other": "about {{count}} words in 100 wrong",
+      "errorsNote": "Errors measured on recorded interviews. Clear speech has fewer; noise, distance from the microphone and people talking at once cause more.",
+      "takes": "this recording: {{time}}",
+      "installed": "already on this computer",
+      "toDownload": "{{size}} MB to download",
+      "manyLanguages": "The same download reads {{languages}}.",
+      "noPunctuation": "Writes without punctuation or capital letters.",
+      "nonCommercial": "Licence for non-commercial use only (CC BY-NC 4.0).",
+      "littleMemory": "This computer has little memory for this model: close other programs before using it.",
+      "remove": "Delete from this computer",
+      "removeConfirm": "Delete the {{name}} model and free {{size}} MB? It can be downloaded again.",
+      "whoSpeaks": "Who speaks",
+      "tellApart": "Tell people apart and find out how many there are (less certain)",
+      "tellNumber": "Tell people apart. How many speak:",
+      "howMany": "How many people speak",
+      "tellNobody": "Don't tell people apart",
+      "local": "The transcription is made on this computer. No recording is sent to anyone.",
+      "downloadNeeded": "The first time, the program downloads the model ({{size}} MB) from huggingface.co or github.com. Only this download uses the internet.",
+      "destination": {
+        "replace": "This recording already has a transcript. It will be replaced; Undo brings it back.",
+        "beside": "This recording's transcript has codes, quotes or memos and won't be changed. The new one will be a separate text document."
+      },
+      "downloadAndTranscribe": "Download and transcribe",
+      "transcribe": "Transcribe",
+      "downloading": "Downloading the model: {{received}} of {{total}} MB",
+      "stage": {
+        "sound": "Reading the sound of the file",
+        "listening": "Finding where there is speech",
+        "voices": "Telling the voices apart",
+        "reading": "Writing what is said"
+      },
+      "progress": "Progress of the transcription",
+      "timeLeft": "About {{time}} left",
+      "goOnWorking": "You can go on using the program meanwhile. Keep it open and the computer plugged in: transcribing uses a lot of battery.",
+      "keepWorking": "Go on working",
+      "show": "Show",
+      "ready": "The transcription is ready.",
+      "check": "Check",
+      "reviewWarning": "Automatic transcription makes mistakes, including in names, numbers and “no”. Check it against the recording before analysing or quoting. Words are corrected in the document, in transcribing mode.",
+      "unread": "Part of the file is damaged and couldn't be read, so its speech is missing from the text: {{places}}.",
+      "person": "Person {{number}}",
+      "people_one": "{{count}} voice found",
+      "people_other": "{{count}} voices found",
+      "peopleFewer": "You said {{count}} people speak. The others spoke too little, or sound too much alike, to be told apart.",
+      "peopleHint": "Listen and write who each one is. The same name on two voices joins them. The percentage is each one's share of the speech.",
+      "listenTo": "Listen to {{name}}",
+      "nameOf": "Name of voice {{number}}",
+      "reviewHint": "Click a time to listen from there.",
+      "text": "Transcript",
+      "use": "Use this transcript",
+      "discardConfirm": "Discard the transcription? It would have to be made again.",
+      "documentName": "{{name}} (automatic transcript)",
+      "time": {
+        "minutes": "{{minutes}} min",
+        "hours": "{{hours}} h",
+        "hoursMinutes": "{{hours}} h {{minutes}} min",
+        "underMinute": "less than a minute",
+        "about": "about {{time}}",
+        "between": "{{from}} to {{to}}"
+      },
+      "captions": {
+        "show": "Show captions",
+        "hide": "Hide captions",
+        "srt": "Export captions as SRT",
+        "vtt": "Export captions as WebVTT"
+      },
+      "error": {
+        "network": "The model couldn't be downloaded. Check the internet connection and try again; what already arrived is kept.",
+        "blocked": "Writing the model or the recording's sound was blocked. The antivirus or folder protection may be stopping labiia_quali: allow the program and try again.",
+        "space": "There isn't enough free space on this computer for this model. Free some space or choose a smaller one.",
+        "disk": "The files couldn't be written on this computer.",
+        "hash": "The downloaded file isn't the expected one and was discarded. Try again.",
+        "no-model": "The model isn't on this computer. Close this window and open it again to download it.",
+        "no-sound": "The sound of this file couldn't be read. It may have no sound, or be in a format the program doesn't open: convert it to MP3, M4A, WAV or MP4 and import it again.",
+        "no-speech": "No speech was found in this recording. Check that the language is right and that the voices can be heard.",
+        "memory": "There wasn't enough memory. Close other programs or use a smaller model.",
+        "library": "The transcription component couldn't be opened. The antivirus may have blocked it: allow labiia_quali or install the program again.",
+        "engine": "The transcription failed. Try again; if it fails once more, copy the report from Program diagnostics.",
+        "busy": "Another transcription is under way. Wait for it to finish.",
+        "other": "Something went wrong: {{detail}}"
+      },
+      "credits": {
+        "title": "Transcription of recordings",
+        "intro": "Recordings are transcribed on this computer. The models are downloaded the first time each one is used. The full texts of the licences are in helper/asr/LICENSES.txt, in the program's folder.",
+        "engine": "Speech recognition library",
+        "runtime": "Runs the models",
+        "speech": "Finds where there is speech (downloaded)",
+        "voices": "Tells voices apart (downloaded)",
+        "pt": "Portuguese model (downloaded)",
+        "es": "Spanish model (downloaded)",
+        "en": "English model (downloaded)",
+        "many": "Model of several languages (downloaded)",
+        "nonCommercial": "For non-commercial use only."
       }
     },
     "similar": {

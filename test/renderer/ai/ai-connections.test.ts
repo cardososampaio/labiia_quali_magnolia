@@ -93,7 +93,7 @@ afterEach(() => {
 })
 
 describe('AI ribbon tab', () => {
-  it('ribbon has the AI tab with five buttons and the Analyses tab no longer has AI review', () => {
+  it('ribbon has the AI tab with its buttons and the Analyses tab no longer has AI review', () => {
     const noop = () => {}
     const actions = new Proxy({}, { get: (_t, key) => (key === 'panelVisible' ? () => false : key === 'lockedReason' || key === 'memosIcon' ? undefined : noop) }) as RibbonActions
     const tabs = labiiaRibbonTabs(actions)
@@ -103,11 +103,12 @@ describe('AI ribbon tab', () => {
     const aiTab = tabs.find((tab) => tab.id === 'ai')!
     expect(aiTab.label).toBe(t('labiia.ai.tab'))
     expect(aiTab.groups.map((g) => g.label)).toEqual([
+      t('labiia.ai.ribbon.groupRecordings'),
       t('labiia.ai.ribbon.groupAnalyses'),
       t('labiia.ai.ribbon.groupConnections'),
       t('labiia.ai.ribbon.groupResults')
     ])
-    expect(aiTab.groups.flatMap((g) => g.buttons.map((b) => b.id))).toEqual(['ai-thematic', 'ai-content', 'ai-connections', 'ai-results', 'ai-review'])
+    expect(aiTab.groups.flatMap((g) => g.buttons.map((b) => b.id))).toEqual(['ai-transcribe', 'ai-thematic', 'ai-content', 'ai-connections', 'ai-results', 'ai-review'])
     const analyses = tabs.find((tab) => tab.id === 'analyses')!
     expect(analyses.groups.flatMap((g) => g.buttons.map((b) => b.id))).not.toContain('ai-review')
     expect(analyses.groups.map((g) => g.label)).not.toContain(t('toolbar.groupAi'))
