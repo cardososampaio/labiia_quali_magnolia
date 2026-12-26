@@ -18,9 +18,14 @@ import {
 } from './group-by'
 import { CaseGroupByButton } from '../../labiia/cases/CaseGroupBy' // labiia_quali
 import { totalOfCaseColumns } from '../../labiia/cases/group-choices' // labiia_quali
-import { measureOf, type CrosstabMeasure } from '../../labiia/crosstab-measure' // labiia_quali
+import { measureOf, type CrosstabMeasure, measureNote } from '../../labiia/crosstab-measure' // labiia_quali
 import { rowsOfCaseColumns } from '../../labiia/cases/matrix-rows' // labiia_quali
 import { foldedWhenLarge } from '../../labiia/cases/matrix-size' // labiia_quali
+import { countCases, withoutValue, type CasesCell } from '../../labiia/cases/count-cases' // labiia_quali
+import { shortCount, withoutValueLines, writtenCount } from '../../labiia/cases/count-cases-text' // labiia_quali
+import { CasesInCell } from '../../labiia/cases/CasesInCell' // labiia_quali
+import { PeopleByCodeExport } from '../../labiia/cases/PeopleByCodeExport' // labiia_quali
+import { casesHeard, scopeOfCases } from '../../labiia/cases/scope' // labiia_quali
 import {
   buildSurveyAwareColumns,
   type QuestionScopeRef,
@@ -238,11 +243,18 @@ export function CodesInDocuments({ data: propData, savedConfig, inTab }: Props) 
   )
   const binaryGrandTotal = useMemo(() => binaryRowTotals.reduce((a, b) => a + b, 0), [binaryRowTotals])
 
-  const showGrid = binaryMode ? binaryGrid : grid
-  const showRowTotals = binaryMode ? binaryRowTotals : rowTotals
-  const showColTotals = binaryMode ? binaryColTotals : colTotals
-  const showGrandTotal = binaryMode ? binaryGrandTotal : grandTotal
-  const showMaxVal = binaryMode ? 1 : maxVal
+  // labiia_quali: how many people, of those who speak there.
+  const people = useMemo(() => (measure === 'cases' ? countCases(data, columns, colData, codeGuids) : null), [measure, data, columns, colData, codeGuids])
+  const peopleGrid = useMemo(() => people?.cells.map((row) => row.map((c) => c.people.length)), [people])
+  const outside = useMemo(() => (people ? withoutValueLines(withoutValue(data, groupBy, filteredSourceGuids)) : []), [people, data, groupBy, filteredSourceGuids])
+  const [openCell, setOpenCell] = useState<{ cell: CasesCell; codes: string[]; column?: AnalysisColumn } | null>(null)
+  const noShare = binaryMode || !!people
+
+  const showGrid = peopleGrid ?? (binaryMode ? binaryGrid : grid)
+  const showRowTotals = people?.rowTotals.map((c) => c.people.length) ?? (binaryMode ? binaryRowTotals : rowTotals)
+  const showColTotals = people?.columnTotals.map((c) => c.people.length) ?? (binaryMode ? binaryColTotals : colTotals)
+  const showGrandTotal = people?.total.people.length ?? (binaryMode ? binaryGrandTotal : grandTotal)
+  const showMaxVal = peopleGrid ? Math.max(1, ...peopleGrid.flatMap((row) => row.filter((_, j) => !columns[j].isSubtotal))) : binaryMode ? 1 : maxVal
 
   // For each column, whether it lives inside a labeled band (category
   // or folder). Drives the band-tint background that replaces the old
@@ -313,7 +325,22 @@ export function CodesInDocuments({ data: propData, savedConfig, inTab }: Props) 
     [docFilter, data]
   )
 
+  // labiia_quali: a count of people opens on them, and each one on what they said.
+  const showPeople = useCallback((cell: CasesCell, codes: string[], column?: AnalysisColumn) => {
+    if (cell.eligible.length > 0) setOpenCell({ cell, codes, column })
+  }, [])
+  const openPerson = useCallback((caseGuid: string) => {
+    if (!openCell) return
+    const { codes, column } = openCell
+    const docs = (column?.sourceGuids ?? [...new Set(columns.flatMap((c) => c.sourceGuids))]).filter((g) => casesHeard(data, g).includes(caseGuid))
+    const scope = surveyScope({ ...column, caseScope: scopeOfCases(data.labiia, [caseGuid], docs) })
+    setOpenCell(null)
+    if (codes.length === 1) window.api.sendAnalysisAction('run-code-in-doc-query', codes[0], docs, filteredSourceGuids, scope)
+    else window.api.sendAnalysisAction('run-codes-in-doc-query', codes, docs, scope)
+  }, [openCell, columns, data, surveyScope, filteredSourceGuids])
+
   const handleDoubleClick = useCallback((rowIdx: number, colIdx: number) => {
+    if (people) { showPeople(people.cells[rowIdx][colIdx], [codeGuids[rowIdx]], columns[colIdx]); return } // labiia_quali
     const val = grid[rowIdx][colIdx]
     if (val === 0) return
     const col = columns[colIdx]
@@ -321,24 +348,27 @@ export function CodesInDocuments({ data: propData, savedConfig, inTab }: Props) 
     // sub-tags, subtotals, folders and the catch-all "Other"), under the
     // tool's filter and the column's survey cells.
     window.api.sendAnalysisAction('run-code-in-doc-query', codeGuids[rowIdx], col.sourceGuids, filteredSourceGuids, surveyScope(col))
-  }, [grid, codeGuids, columns, filteredSourceGuids, surveyScope])
+  }, [grid, codeGuids, columns, filteredSourceGuids, surveyScope, people, showPeople])
 
   const handleRowTotalClick = useCallback((rowIdx: number) => {
+    if (people) { showPeople(people.rowTotals[rowIdx], [codeGuids[rowIdx]]); return } // labiia_quali
     if (rowTotals[rowIdx] === 0) return
     window.api.sendAnalysisAction('run-code-in-doc-query', codeGuids[rowIdx], totalOver?.sourceGuids ?? filteredSourceGuids, filteredSourceGuids, surveyScope(totalOver)) // labiia_quali
-  }, [rowTotals, codeGuids, filteredSourceGuids, surveyScope, totalOver])
+  }, [rowTotals, codeGuids, filteredSourceGuids, surveyScope, totalOver, people, showPeople])
 
   const handleColTotalClick = useCallback((colIdx: number) => {
+    if (people) { showPeople(people.columnTotals[colIdx], codeGuids, columns[colIdx]); return } // labiia_quali
     if (colTotals[colIdx] === 0) return
     const col = columns[colIdx]
     // Run an OR query for all codes in this column's documents
     window.api.sendAnalysisAction('run-codes-in-doc-query', codeGuids, col.sourceGuids, surveyScope(col))
-  }, [colTotals, columns, codeGuids, surveyScope])
+  }, [colTotals, columns, codeGuids, surveyScope, people, showPeople])
 
   const handleGrandTotalClick = useCallback(() => {
+    if (people) { showPeople(people.total, codeGuids); return } // labiia_quali
     if (grandTotal === 0) return
     window.api.sendAnalysisAction('run-codes-in-doc-query', codeGuids, totalOver?.sourceGuids ?? filteredSourceGuids, surveyScope(totalOver)) // labiia_quali
-  }, [grandTotal, codeGuids, filteredSourceGuids, surveyScope, totalOver])
+  }, [grandTotal, codeGuids, filteredSourceGuids, surveyScope, totalOver, people, showPeople])
 
   const handleExportCsv = useCallback(() => {
     // Header: each subtotal column gains a "% of Row Total" column, and
@@ -353,23 +383,24 @@ export function CodesInDocuments({ data: propData, savedConfig, inTab }: Props) 
     for (let i = 0; i < codeGuids.length; i++) {
       const cells: string[] = [codeMap.get(codeGuids[i])?.name || '']
       columns.forEach((c, j) => {
-        cells.push(String(showGrid[i][j]))
+        cells.push(people ? writtenCount(people.cells[i][j]) : String(showGrid[i][j])) // labiia_quali
         // R1 (subtotal as % of row total) is not meaningful in Binary
         // view — see the on-screen guard.
-        if (c.isSubtotal) cells.push(binaryMode ? '' : csvPctOfTotal(showGrid[i][j], showRowTotals[i]))
+        if (c.isSubtotal) cells.push(noShare ? '' : csvPctOfTotal(showGrid[i][j], showRowTotals[i]))
       })
-      cells.push(String(showRowTotals[i]), csvPctOfTotal(showRowTotals[i], showGrandTotal))
+      cells.push(people ? writtenCount(people.rowTotals[i]) : String(showRowTotals[i]), people ? '' : csvPctOfTotal(showRowTotals[i], showGrandTotal)) // labiia_quali
       rows.push(cells)
     }
     const totalRow: string[] = [t('analysis.total')]
     columns.forEach((c, j) => {
-      totalRow.push(String(showColTotals[j]))
-      if (c.isSubtotal) totalRow.push(binaryMode ? '' : csvPctOfTotal(showColTotals[j], showGrandTotal))
+      totalRow.push(people ? writtenCount(people.columnTotals[j]) : String(showColTotals[j])) // labiia_quali
+      if (c.isSubtotal) totalRow.push(noShare ? '' : csvPctOfTotal(showColTotals[j], showGrandTotal))
     })
-    totalRow.push(String(showGrandTotal), csvPctOfTotal(showGrandTotal, showGrandTotal))
+    totalRow.push(people ? writtenCount(people.total) : String(showGrandTotal), people ? '' : csvPctOfTotal(showGrandTotal, showGrandTotal)) // labiia_quali
     rows.push(totalRow)
+    for (const line of [measureNote(measure), ...outside]) if (line) rows.push([line]) // labiia_quali
     window.api.exportCsv(toCsv(rows), 'codes-in-documents.csv').catch(reportExportFailure)
-  }, [t, columns, showGrandTotal, codeGuids, codeMap, showRowTotals, showGrid, binaryMode, showColTotals])
+  }, [t, columns, showGrandTotal, codeGuids, codeMap, showRowTotals, showGrid, noShare, showColTotals, people, measure, outside])
 
   // Sankey view: codes flow into document columns. Subtotal columns are
   // left out — they would double-count their child columns' flows.
@@ -572,11 +603,12 @@ export function CodesInDocuments({ data: propData, savedConfig, inTab }: Props) 
               />
               <SegmentedControl
                 label={t('analysis.values')}
-                value={binaryMode ? 'binary' : 'counts'}
-                onChange={(v) => setMeasure(v === 'binary' ? 'presence' : 'references')}
+                value={people ? 'cases' : binaryMode ? 'binary' : 'counts'}
+                onChange={(v) => setMeasure(v === 'cases' ? 'cases' : v === 'binary' ? 'presence' : 'references')}
                 options={[
                   { value: 'counts', label: t('analysis.valuesCounts'), title: t('analysis.valuesCountsTitle') },
-                  { value: 'binary', label: t('analysis.valuesBinary'), title: t('codesInDocs.binaryTitle') }
+                  { value: 'binary', label: t('analysis.valuesBinary'), title: t('codesInDocs.binaryTitle') },
+                  ...(people || data.labiia?.cases.length ? [{ value: 'cases' as const, label: t('labiia.cases.count.measure'), title: t('labiia.cases.count.title') }] : []) // labiia_quali
                 ]}
               />
             </div>
@@ -584,6 +616,7 @@ export function CodesInDocuments({ data: propData, savedConfig, inTab }: Props) 
               <button className="secondary" style={{ fontSize: 10, padding: '3px 8px' }} onClick={handleExportCsv} disabled={codeGuids.length === 0}>
                 {t('analysis.exportCsv')}
               </button>
+              <PeopleByCodeExport data={data} sourceGuids={filteredSourceGuids} codeGuids={codeGuids} />{/* labiia_quali */}
               <button className="secondary" style={{ fontSize: 10, padding: '3px 8px' }} onClick={handleOpenAsFrameworkMatrix} disabled={codeGuids.length === 0} title={totalOver ? t('labiia.cases.groupBy.matrixByCase') : t('codesInDocs.openAsFrameworkTitle')}>
                 {t('codesInDocs.openAsFramework')}
               </button>
@@ -735,8 +768,8 @@ export function CodesInDocuments({ data: propData, savedConfig, inTab }: Props) 
                                 Table ↔ Visual switch. */}
                             <div style={{ height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                               {visualMode ? (
-                                <div style={{ width: boxSize, height: boxSize, background: boxColor, borderRadius: 2 }} title={formatNumber(val)} />
-                              ) : formatNumber(val)}
+                                <div style={{ width: boxSize, height: boxSize, background: boxColor, borderRadius: 2 }} title={people ? shortCount(people.cells[i][j]) : formatNumber(val)} />
+                              ) : people ? shortCount(people.cells[i][j]) : formatNumber(val)}
                             </div>
                           </td>
                           {col.isSubtotal && (
@@ -751,7 +784,7 @@ export function CodesInDocuments({ data: propData, savedConfig, inTab }: Props) 
                                   0/1 incidence flag while the row total sums
                                   individual incidences, so the ratio is not
                                   on a comparable scale — show "–" instead. */}
-                              {binaryMode ? '–' : (pctOfTotal(showGrid[i][j], showRowTotals[i]) || '–')}
+                              {noShare ? '–' : (pctOfTotal(showGrid[i][j], showRowTotals[i]) || '–')}
                             </td>
                           )}
                           </Fragment>
@@ -767,7 +800,7 @@ export function CodesInDocuments({ data: propData, savedConfig, inTab }: Props) 
                         cursor: showRowTotals[i] > 0 ? 'pointer' : 'default',
                         ...(showRowTotals[i] === 0 ? ZERO_CELL : null)
                       }}>
-                        {formatNumber(showRowTotals[i])}
+                        {people ? shortCount(people.rowTotals[i]) : formatNumber(showRowTotals[i])}
                       </td>
                       <td style={{
                         width: 50, minWidth: 50, maxWidth: 50, height: 32,
@@ -776,7 +809,7 @@ export function CodesInDocuments({ data: propData, savedConfig, inTab }: Props) 
                         textAlign: 'center', fontStyle: 'italic', fontWeight: 600, fontSize: 10,
                         color: 'var(--text-secondary)'
                       }}>
-                        {pctOfTotal(showRowTotals[i], showGrandTotal) || '–'}
+                        {(!people && pctOfTotal(showRowTotals[i], showGrandTotal)) || '–'}
                       </td>
                     </tr>
                     )
@@ -796,7 +829,7 @@ export function CodesInDocuments({ data: propData, savedConfig, inTab }: Props) 
                         cursor: ct > 0 ? 'pointer' : 'default',
                         ...(ct === 0 ? ZERO_CELL : null)
                       }}>
-                        {formatNumber(ct)}
+                        {people ? shortCount(people.columnTotals[j]) : formatNumber(ct)}
                       </td>
                       {columns[j].isSubtotal && (
                         <td style={{
@@ -806,7 +839,7 @@ export function CodesInDocuments({ data: propData, savedConfig, inTab }: Props) 
                           textAlign: 'center', fontStyle: 'italic', fontWeight: 600, fontSize: 10,
                           color: 'var(--text-secondary)'
                         }}>
-                          {binaryMode ? '–' : (pctOfTotal(ct, showGrandTotal) || '–')}
+                          {noShare ? '–' : (pctOfTotal(ct, showGrandTotal) || '–')}
                         </td>
                       )}
                       </Fragment>
@@ -821,7 +854,7 @@ export function CodesInDocuments({ data: propData, savedConfig, inTab }: Props) 
                       cursor: showGrandTotal > 0 ? 'pointer' : 'default',
                       ...(showGrandTotal === 0 ? ZERO_CELL : null)
                     }}>
-                      {formatNumber(showGrandTotal)}
+                      {people ? shortCount(people.total) : formatNumber(showGrandTotal)}
                     </td>
                     <td style={{
                       width: 50, minWidth: 50, maxWidth: 50, height: 32,
@@ -830,13 +863,14 @@ export function CodesInDocuments({ data: propData, savedConfig, inTab }: Props) 
                       textAlign: 'center', fontStyle: 'italic', fontWeight: 600, fontSize: 10,
                       color: 'var(--text-secondary)'
                     }}>
-                      {pctOfTotal(showGrandTotal, showGrandTotal) || '–'}
+                      {(!people && pctOfTotal(showGrandTotal, showGrandTotal)) || '–'}
                     </td>
                   </tr>
                 </tbody>
               </table>
             </div>
           )}
+          {people && [measureNote('cases'), ...outside].map((line) => <p key={line} className="labiia-measure-note">{line}</p>)}{/* labiia_quali */}
           {dropOver && (
             <div style={{
               position: 'absolute', inset: 0,
@@ -849,6 +883,15 @@ export function CodesInDocuments({ data: propData, savedConfig, inTab }: Props) 
         </div>
       </div>
 
+      {openCell && ( // labiia_quali
+        <CasesInCell
+          cell={openCell.cell}
+          title={[openCell.codes.length === 1 ? codeMap.get(openCell.codes[0])?.name : t('analysis.total'), openCell.column?.label].filter(Boolean).join(' · ')}
+          cases={data.labiia?.cases ?? []}
+          onOpen={openPerson}
+          onClose={() => setOpenCell(null)}
+        />
+      )}
     </div>
   )
 }

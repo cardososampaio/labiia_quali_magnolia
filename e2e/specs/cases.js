@@ -142,6 +142,21 @@ async function spec(t) {
     }
   }
 
+  // ── How many people, instead of how many passages ──
+  const people = await tabOf('codes-in-documents', { codeGuids: [code], groupBy: [{ kind: 'caseCategory', categoryGuid: category, name: 'Gender' }], measure: 'cases' })
+  const counted = () => [...people.querySelectorAll('td')].filter((c) => /^\d+\/\d+$/.test(c.textContent.trim()))
+  t.check('one woman of three, one man of three, two of six in all', counted().map((c) => c.textContent.trim()).slice(0, 4).join() === '1/3,1/3,2/6,2/6', counted().map((c) => c.textContent.trim()).join())
+  t.press(counted()[0].querySelector('[role="button"], button, [data-clickable]') ?? counted()[0])
+  const listed = await t.until(() => document.querySelector('.labiia-cases-dialog'), 3000)
+  const persons = () => [...(listed?.querySelectorAll('li button') ?? [])]
+  t.check('a click lists the people first', persons().length === 1 && persons()[0].textContent.startsWith('Ana'), listed?.textContent)
+  const said = await resultsOf(() => t.press(persons()[0]))
+  t.check('and each person opens what they said', said === 3, String(said))
+  t.press(button('Export by case', people))
+  const exporting = await t.until(() => document.querySelector('.labiia-cases-dialog'), 3000)
+  t.check('the table by case leaves the names out unless asked', exporting?.querySelector('input[type="checkbox"]')?.checked === false)
+  t.press(button('Close', exporting))
+
   // The same by the box of the Document Selector.
   const filtered = { ...emptyDocumentFilter(), graph: { nodes, conns } }
   const only = await tabOf('codes-in-documents', { codeGuids: [code], docFilter: filtered })

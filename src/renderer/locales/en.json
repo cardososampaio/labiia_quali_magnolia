@@ -4705,6 +4705,33 @@
         "absorbed": "Written for a case merged into this one:",
         "join": "Add to the text above",
         "othersSpeech": "Someone else speaks here"
+      },
+      "count": {
+        "measure": "Participants",
+        "title": "How many participants, of those who speak there",
+        "of": "{{n}} of {{total}}",
+        "participants": "Participants with the code: {{of}}",
+        "passages_one": "{{count}} passage",
+        "passages_other": "{{count}} passages",
+        "without": "Without it: {{names}}",
+        "notePresence": "Each cell says whether the code is there (1) or not (0).",
+        "noteCases": "Each cell says how many participants have the code, of those who speak there. Someone in more than one column counts once in the total.",
+        "outside": "{{name}}, left out of the columns: {{who}}.",
+        "missing_one": "{{count}} participant not informed",
+        "missing_other": "{{count}} participants not informed",
+        "notApplicable_one": "{{count}} it does not apply to",
+        "notApplicable_other": "{{count}} it does not apply to",
+        "stateMissing": "Not informed",
+        "stateNotApplicable": "Not applicable",
+        "identifier": "Identifier",
+        "name": "Name",
+        "presence": "Presence",
+        "passagesColumn": "Passages",
+        "exportButton": "Export by case",
+        "exportTitle": "Participants by code",
+        "exportHint": "A table with a row for each participant and code, to use in another program",
+        "exportAbout": "One row for each participant and code: identifier, characteristics, whether the code is there, and in how many passages. It has no passages of text. The identifiers follow the order of the cases today: if you add or remove cases, export again.",
+        "withNames": "Include the names"
       }
     },
     "codeTools": {

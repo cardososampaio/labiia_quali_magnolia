@@ -10,6 +10,13 @@ As novidades do Magnolia, em que o labiia_quali se baseia, estão em
   fala dela em todos os documentos, ou os casos de uma característica. Aberta a
   partir de Códigos nos documentos, a matriz traz os mesmos casos e números.
   Os resumos acompanham a pessoa quando o caso é renomeado ou fundido.
+- **Contagem de participantes** em Códigos nos documentos: cada célula diz
+  quantas pessoas têm o código, entre as que falam ali ("3/8"). Quem está em
+  dois grupos conta uma vez no total, e quem não tem a característica aparece
+  à parte. Clicar na célula mostra as pessoas e, de cada uma, as falas.
+- **Exportar por caso**, na mesma análise: uma linha por participante e código,
+  com características, presença e número de trechos, para Excel, Word ou CSV.
+  Os nomes só entram se a pessoa pedir.
 - Nos resultados de uma consulta por caso, a parte do trecho que é de outra
   pessoa aparece mais clara.
 
