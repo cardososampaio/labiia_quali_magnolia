@@ -59,7 +59,7 @@ export async function distribuir(cx: Cx, quem: 'principal' | 'rival', reg: Regis
     const aviso = tx('Com tantos códigos, o analista construiu os temas com o registro inteiro à vista, disse quais códigos melhor definem cada um e depois distribuiu os demais em partes, com os temas já prontos.')
     if (!cx.avisos.includes(aviso)) cx.avisos.push(aviso)
   }
-  const nomes = temas.map((t, i) => tx`## T${i + 1} — ${t.nome}\nConceito organizador: ${t.conceito}\nEste tema argumenta que ${t.afirmacao}\nFronteira: ${t.fronteira}`).join('\n\n')
+  const nomes = temas.map((t, i) => tx`## T${i + 1} — ${t.nome}\nConceito organizador: ${t.conceito}\nEste tema argumenta que ${t.afirmacao || t.conceito}\nFronteira: ${t.fronteira}`).join('\n\n')
   const instrucoes = await sistema(cx, quem, [
     [`${REF}fundamentos-atr.md`, 'Tema'],
     [`${REF}qualidade-analitica.md`, '3. Temas']

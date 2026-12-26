@@ -40,7 +40,8 @@ export interface AtrSpec {
   includeSubcodes: boolean
   context?: string
   contextFile?: { name: string; text: string }
-  depth: 'essencial' | 'aprofundada'
+  /** `rapida` is the quick analysis, with a method of its own. */
+  depth: 'rapida' | 'essencial' | 'aprofundada'
   main: ModelConfig
   secondary?: ModelConfig
   anonymize: boolean

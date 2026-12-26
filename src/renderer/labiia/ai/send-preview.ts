@@ -7,7 +7,7 @@
 import { AC_BATCH, AC_RUNS } from './ac-units'
 import { sentText } from './ac-run'
 import { corpusFiles } from './atr-corpus'
-import { ATR_CALLS_PER_BLOCK } from './atr-run'
+import { ATR_READINGS } from './atr-run'
 import type { AcOutgoing, AtrOutgoing } from './outgoing'
 
 export interface SentDocument {
@@ -58,13 +58,13 @@ export function atrSize(o: {
   material: number
   /** The question, the context and the attachment, which go with every step. */
   researcher: number
-  depth: 'essencial' | 'aprofundada'
+  depth: keyof typeof ATR_READINGS
   calls: number
   callsMax: number
   /** Calls that find the names to anonymise, which read the material once. */
   anonymize: number
 }): SendSize {
-  const passes = ATR_CALLS_PER_BLOCK[o.depth]
+  const passes = ATR_READINGS[o.depth]
   const anonymize = o.anonymize ? o.material + o.anonymize * 200 : 0
   const input = (calls: number, reads: number): number => Math.round(reads * o.material + calls * (ATR_STEP_TOKENS + o.researcher) + anonymize)
   const spread = o.calls ? o.callsMax / o.calls : 1

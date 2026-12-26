@@ -12,6 +12,8 @@
  * - When something stops the analysis, the function waits for the requests in
  *   progress to end before returning: their answers are already paid for and
  *   are saved.
+ * - The quick analysis has a shorter sequence and method of its own
+ *   (`rapida.ts`), on the same steps, record and checks.
  */
 import { tv, tx } from '../idioma'
 import { callRust } from '../../protocol'
@@ -29,6 +31,7 @@ import { constituicao, f0Texto, f1Texto, fecharBlocos, ler, reanonimizar, sintes
 import { adequar, alinharPassaportes, f5Texto, passaportes } from './finais'
 import { aplicar, retirarTema } from './mudancas'
 import { Passos, type EstadoConduzido } from './pedido'
+import { sequenciaRapida } from './rapida'
 import { portao } from './portao'
 import { Registro } from './registro'
 import { computar, gravarCobertura, gravarRegistro } from './registro-arquivos'
@@ -46,7 +49,11 @@ export interface Conduzida {
   atr: AtrPedido
 }
 
-export async function conduzir(spec: Conduzida, hooks: AgentHooks, estado: EstadoConduzido): Promise<AgentResult> {
+export async function conduzir(spec: Conduzida, janela: AgentHooks, estado: EstadoConduzido): Promise<AgentResult> {
+  const rapida = spec.atr.depth === 'rapida'
+  // Every note names the quick analysis's step: it writes one report, so the
+  // files do not show where it is.
+  const hooks: AgentHooks = rapida ? { ...janela, progress: (p) => janela.progress({ ...p, ...(cx.etapa ? { phase: cx.etapa } : {}) }) } : janela
   const passos = new Passos({ runId: spec.id, principal: spec.main, avaliador: spec.secondary ?? spec.main, hooks, estado })
   const cx: Cx = {
     runId: spec.id,
@@ -76,7 +83,8 @@ export async function conduzir(spec: Conduzida, hooks: AgentHooks, estado: Estad
   const rival: { linha?: Promise<Rival> } = {}
   try {
     await passos.conhecerContextos()
-    await sequencia(cx, rival)
+    await preparar(cx)
+    await (rapida ? sequenciaRapida(cx) : sequencia(cx, rival))
     return fim('done')
   } catch (err) {
     await passos.encerrar()
@@ -133,12 +141,16 @@ async function gravarTrilha(cx: Cx): Promise<void> {
   await writeProgramFile(cx.runId, 'trilha-independencia.md', trailText(cx.trilha))
 }
 
-async function sequencia(cx: Cx, linha: { linha?: Promise<Rival> }): Promise<void> {
-  const inicio = new Date().toISOString()
+/** The corpus, its blocks and the researcher's context, which every sequence starts from. */
+async function preparar(cx: Cx): Promise<void> {
   cx.blocos = parseBlocks((await readWhole(cx.runId, BLOCKS_FILE)) ?? '')
   if (!cx.blocos.length) throw new RunStop('error', 'corpus-without-blocks')
   await carregarDocs(cx)
   await lerAnexos(cx)
+}
+
+async function sequencia(cx: Cx, linha: { linha?: Promise<Rival> }): Promise<void> {
+  const inicio = new Date().toISOString()
   const aprofundada = cx.pedido.depth === 'aprofundada'
 
   // ------------------------------------------------------------------ F0

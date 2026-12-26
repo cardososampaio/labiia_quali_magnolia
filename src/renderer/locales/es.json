@@ -2532,6 +2532,7 @@
       },
       "spec": {
         "atrTitle": "Análisis temático con IA",
+        "atrQuickIntro": "Análisis temático rápido, con un método propio y más corto que el del análisis reflexivo: el análisis avanza sin detenerse a preguntarte.",
         "atrIntro": "Análisis Temático Reflexivo con la skill ATR, fases F0 a F6, en la ruta Autónoma: el análisis avanza sin detenerse a hacerte preguntas.",
         "acTitle": "Análisis de contenido con IA",
         "acIntro": "Análisis de contenido cualitativo, párrafo por párrafo: cada párrafo se clasifica tres veces, y la categoría elegida por la mayoría se convierte en una propuesta de codificación.",
@@ -2559,6 +2560,8 @@
         "attachNoText": "El archivo no tiene texto para leer.",
         "attachNoTextPdf": "El PDF no tiene texto para leer. Si es un escaneo, pásalo antes por un reconocimiento de texto (OCR).",
         "depth": "Profundidad",
+        "depthQuick": "Rápida",
+        "depthQuickHelp": "Una primera lectura del material: códigos, temas candidatos y temas finales justificados, en un informe corto. La IA codifica todos los documentos y vuelve a ellos antes de cerrar los temas. No hay evaluadores independientes ni dosier de auditoría.",
         "depthEssential": "Esencial",
         "depthDeep": "Profunda",
         "model": "Servicio y modelo",
@@ -2666,6 +2669,7 @@
         "empty": "Este proyecto todavía no tiene análisis con IA.",
         "refresh": "Actualizar",
         "kind": {
+          "atrQuick": "Análisis temático rápido",
           "atr": "Análisis temático",
           "ac": "Análisis de contenido"
         },
@@ -2688,6 +2692,8 @@
         "stepStopped": "{{name}}: se detuvo aquí",
         "steps": {
           "anonymize": "Anonimización",
+          "quickCode": "Lectura y codificación",
+          "quickReview": "Revisión y temas finales",
           "f0": "Constitución analítica",
           "f1": "Familiarización",
           "f2": "Codificación",

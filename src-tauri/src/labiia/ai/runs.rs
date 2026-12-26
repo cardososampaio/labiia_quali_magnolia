@@ -27,6 +27,8 @@ use tauri::{AppHandle, Emitter};
 /// The packaged skill of the thematic analysis, under the resources; the
 /// translations are beside it, with `-es` and `-en`.
 const SKILL_FOLDER: &str = "ai/analise-tematica-reflexiva";
+/// The quick thematic analysis follows a shorter method of its own.
+const QUICK_SKILL_FOLDER: &str = "ai/analise-tematica-rapida";
 /// Largest manifest read when listing.
 const MANIFEST_LIMIT: u64 = 1024 * 1024;
 /// The window's event for a run's progress (the helper's `ai:run-progress`).
@@ -101,7 +103,8 @@ pub struct RunSummary {
     /// ago the run last did something.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub updated_at: Option<String>,
-    /// The content analysis's mode (`ai` or `codebook`), which decides its steps.
+    /// The content analysis's mode (`ai` or `codebook`) or the thematic
+    /// analysis's depth, which decide the steps shown.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub mode: Option<String>,
     /// What the window shows of the run (phase, activity, counts, time), as
@@ -425,7 +428,7 @@ pub(crate) fn list_in(data_dir: &Path, project_id: &str) -> Vec<RunSummary> {
                     .filter(|k| is_i18n_key(k))
                     .map(str::to_string),
                 updated_at: state.and_then(|s| str_field(s, "updatedAt")),
-                mode: str_field(&manifest, "mode"),
+                mode: str_field(&manifest, "mode").or_else(|| str_field(&manifest, "depth")),
                 detail: state
                     .and_then(|s| s.get("detail"))
                     .filter(|d| d.is_object())
@@ -549,12 +552,14 @@ fn skill_source(app: &AppHandle, spec: &Value) -> Option<PathBuf> {
     crate::labiia::helper::resource_folder(app, &skill_folder(spec))
 }
 
-/// The skill in the analysis's language. An analysis without one is in
+/// The skill of the chosen depth, in the analysis's language. An analysis without one is in
 /// Portuguese, the language the method was written in.
 fn skill_folder(spec: &Value) -> String {
+    let quick = spec.pointer("/atr/depth").and_then(Value::as_str) == Some("rapida");
+    let folder = if quick { QUICK_SKILL_FOLDER } else { SKILL_FOLDER };
     match spec.get("language").and_then(Value::as_str) {
-        Some(lang @ ("es" | "en")) => format!("{SKILL_FOLDER}-{lang}"),
-        _ => SKILL_FOLDER.to_string(),
+        Some(lang @ ("es" | "en")) => format!("{folder}-{lang}"),
+        _ => folder.to_string(),
     }
 }
 
@@ -998,12 +1003,16 @@ mod tests {
     // The analysis follows the method in its own language; one created
     // before the translations has none and stays in Portuguese.
     #[test]
-    fn skill_folder_follows_the_language_of_the_analysis() {
+    fn skill_folder_follows_the_depth_and_the_language_of_the_analysis() {
         for (spec, folder) in [
             (json!({}), SKILL_FOLDER.to_string()),
             (json!({ "language": "fr" }), SKILL_FOLDER.to_string()),
             (json!({ "language": "es" }), format!("{SKILL_FOLDER}-es")),
             (json!({ "language": "en" }), format!("{SKILL_FOLDER}-en")),
+            (json!({ "atr": { "depth": "aprofundada" } }), SKILL_FOLDER.to_string()),
+            (json!({ "atr": { "depth": "rapida" } }), QUICK_SKILL_FOLDER.to_string()),
+            (json!({ "atr": { "depth": "rapida" }, "language": "es" }), format!("{QUICK_SKILL_FOLDER}-es")),
+            (json!({ "atr": { "depth": "rapida" }, "language": "en" }), format!("{QUICK_SKILL_FOLDER}-en")),
         ] {
             assert_eq!(skill_folder(&spec), folder);
             let skill = Path::new(env!("CARGO_MANIFEST_DIR")).join("../resources").join(&folder);

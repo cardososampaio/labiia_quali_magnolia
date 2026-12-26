@@ -2437,6 +2437,7 @@
       },
       "spec": {
         "atrTitle": "Thematic analysis with AI",
+        "atrQuickIntro": "Quick thematic analysis, with a method of its own, shorter than the reflexive one: the analysis runs without stopping to ask you anything.",
         "atrIntro": "Reflexive thematic analysis with the ATR skill, phases F0 to F6, in the Autonomous route: the analysis runs without stopping to ask you.",
         "acTitle": "Content analysis with AI",
         "acIntro": "Qualitative content analysis, paragraph by paragraph: each paragraph is classified three times and the category chosen by the majority becomes a coding proposal.",
@@ -2461,6 +2462,8 @@
         "attachNoText": "The file has no text to read.",
         "attachNoTextPdf": "The PDF has no text to read. If it is a scan, run it through text recognition (OCR) first.",
         "depth": "Depth",
+        "depthQuick": "Quick",
+        "depthQuickHelp": "A first reading of the material: codes, candidate themes and justified final themes, in a short report. The AI codes every document and goes back to them before settling the themes. There are no independent evaluators and no audit dossier.",
         "depthEssential": "Essential",
         "depthDeep": "In depth",
         "model": "Service and model",
@@ -2563,6 +2566,7 @@
         "empty": "This project has no AI analyses yet.",
         "refresh": "Refresh",
         "kind": {
+          "atrQuick": "Quick thematic analysis",
           "atr": "Thematic analysis",
           "ac": "Content analysis"
         },
@@ -2585,6 +2589,8 @@
         "stepStopped": "{{name}}: stopped here",
         "steps": {
           "anonymize": "Anonymisation",
+          "quickCode": "Reading and coding",
+          "quickReview": "Review and final themes",
           "f0": "Analytic constitution",
           "f1": "Familiarisation",
           "f2": "Coding",

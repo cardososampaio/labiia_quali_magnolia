@@ -38,6 +38,12 @@ As novidades do Magnolia, em que o labiia_quali se baseia, estão em
 - **Texto que acompanha a fala e legendas.** Em áudio e vídeo com tempos, a linha
   que está sendo falada fica marcada no texto; no vídeo, ela aparece como
   legenda. As legendas podem ser exportadas em SRT e WebVTT.
+- **Análise temática rápida.** Em Profundidade, a opção **Rápida** faz uma
+  primeira leitura do material com um método próprio, mais curto: codifica todos
+  os documentos, propõe temas candidatos, volta ao corpus para procurar o que os
+  contradiz e entrega um relatório só, com cada tema final justificado. Não tem
+  analista rival, avaliadores independentes nem dossiê de auditoria. Funciona em
+  português, espanhol e inglês, e os temas podem ser trazidos para o projeto.
 - Na Matriz de estrutura, o botão **Casos** acrescenta linhas de casos ou de uma
   característica deles, e dá para arrastar casos do painel.
 

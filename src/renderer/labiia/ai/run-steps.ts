@@ -8,7 +8,8 @@
  *   `saida/` (`00-…` to `05-…`; the report needs both `06-…` and `07-…`). The
  *   current step is the first without its file. The method goes back to
  *   earlier steps on purpose; that shows in the activity, not here.
- * - Content analysis: the step is the one the engine records.
+ * - Quick thematic analysis and content analysis: the step is the one the
+ *   engine records.
  */
 import { t } from '../../i18n'
 import type { Activity, AnalysisFile, RunDetail } from './ai-bridge'
@@ -35,6 +36,10 @@ const ATR_PHASES: { key: string; prefixes: string[] }[] = [
 /** The content analysis's steps, in the engine's order. */
 const AC_PHASES = ['anonymize', 'induce', 'pilot', 'review', 'classify', 'write'] as const
 
+/** The quick thematic analysis's steps, in the engine's order
+ *  (`src/helper/ai/atr-conduzida/rapida.ts`). */
+const QUICK_PHASES = ['anonymize', 'quickCode', 'f3', 'quickReview', 'write'] as const
+
 /** Marks the first step not done as current, unless the run finished. */
 function withCurrent(done: boolean[], keys: string[], finished: boolean): Step[] {
   if (finished) return keys.map((key) => ({ key, state: 'done' }))
@@ -59,7 +64,19 @@ export function acSteps(o: { phase?: string; mode?: string; anonymize: boolean; 
   const keys = AC_PHASES.filter(
     (k) => (k !== 'anonymize' || o.anonymize) && (o.mode === 'ai' || (k !== 'induce' && k !== 'pilot' && k !== 'review'))
   )
-  const at = o.phase ? keys.indexOf(o.phase as (typeof keys)[number]) : -1
+  return recorded(keys, o)
+}
+
+/** A quick thematic analysis has its own steps and its own name. */
+export const isQuick = (run: { kind?: string | null; mode?: string }): boolean => run.kind === 'atr' && run.mode === 'rapida'
+
+/** The quick thematic analysis's steps, from the step its engine records. */
+export function quickSteps(o: { phase?: string; anonymize: boolean; finished: boolean }): Step[] {
+  return recorded(QUICK_PHASES.filter((k) => k !== 'anonymize' || o.anonymize), o)
+}
+
+function recorded(keys: readonly string[], o: { phase?: string; finished: boolean }): Step[] {
+  const at = o.phase ? keys.indexOf(o.phase) : -1
   if (o.finished) return keys.map((key) => ({ key, state: 'done' }))
   // An unknown step (a run from before the steps were recorded) marks none.
   if (at < 0) return keys.map((key) => ({ key, state: 'pending' }))

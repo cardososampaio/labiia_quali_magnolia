@@ -464,6 +464,19 @@ describe('AI analysis settings: the other model and closing', () => {
     expect((onStart.mock.calls[0] as unknown as ['atr', AtrSpec])[1].secondary).toBeUndefined()
   })
 
+  it('quick depth explains itself, hides the independent evaluators and sends none', async () => {
+    const onStart = vi.fn(async () => 'id')
+    await render(createElement(AtrSpecDialog, { onClose: () => {}, data: projectData(), onStart, initial: atrInitial }))
+    expect(text()).toContain(t('labiia.ai.spec.secondaryUse'))
+    await click(button(t('labiia.ai.spec.depthQuick'))!)
+    expect(text()).toContain(t('labiia.ai.spec.depthQuickHelp'))
+    expect(text()).not.toContain(t('labiia.ai.spec.secondaryUse'))
+    await runThroughWarning()
+    const sent = (onStart.mock.calls[0] as unknown as ['atr', AtrSpec])[1]
+    expect(sent.depth).toBe('rapida')
+    expect(sent.secondary).toBeUndefined()
+  })
+
   it('thematic warning declares the name-finding calls when anonymising', async () => {
     await render(createElement(AtrSpecDialog, { onClose: () => {}, data: projectData(), onStart: vi.fn(), initial: { ...atrInitial, anonymize: true } }))
     await click(runButton())

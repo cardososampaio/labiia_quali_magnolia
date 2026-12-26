@@ -70,7 +70,7 @@ export function specFromApp(input: Record<string, unknown>, refs: ChatRefs, data
   }
   if (input.kind === 'thematic') {
     const context = typeof input.context === 'string' ? input.context.trim() : ''
-    return { kind: 'atr', spec: { ...common, depth: input.depth === 'deep' ? 'aprofundada' : 'essencial', ...(context ? { context } : {}) } }
+    return { kind: 'atr', spec: { ...common, depth: input.depth === 'deep' ? 'aprofundada' : input.depth === 'quick' ? 'rapida' : 'essencial', ...(context ? { context } : {}) } }
   }
   if (input.kind !== 'content') return { error: 'kind must be content or thematic.' }
   const codes = guidsOf(input.codes, refs.codes)
