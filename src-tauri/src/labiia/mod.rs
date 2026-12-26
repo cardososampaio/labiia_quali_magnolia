@@ -6,6 +6,7 @@
 //! conflicts: Magnolia's files only call into here.
 
 pub mod ai;
+mod awake;
 pub mod close;
 pub mod clustering;
 pub mod codebook;

@@ -222,6 +222,7 @@ pub async fn labiia_speech_run(app: AppHandle, job: Value) -> Result<Value, Stri
             Some(v) if v.as_u64().is_some_and(|n| (1..=20).contains(&n)) || v == "auto" => v.clone(),
             _ => json!("none"),
         };
+        let _awake = super::awake::Awake::hold("labiia_quali: transcription");
         request(
             &app,
             "transcription.run",

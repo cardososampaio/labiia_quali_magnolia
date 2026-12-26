@@ -9,6 +9,8 @@
 import { closeSync, fstatSync, openSync, readSync } from 'fs'
 import { constants, setPriority } from 'os'
 import { createInterface } from 'readline'
+import { setFlagsFromString } from 'v8'
+import { runInNewContext } from 'vm'
 import { SPEECH_RATE, type SpeakerTurn, type SpokenBlock } from '../../renderer/labiia/transcription/protocol'
 import { loadAddon } from './addon'
 import { loudness, missedSpeech, splitLong, toBlocks, type Span } from './blocks'
@@ -50,7 +52,17 @@ class Recording {
 
 const VAD_WINDOW = 512
 
-function run(job: SpeechJob): void {
+setFlagsFromString('--expose_gc')
+const collectGarbage = runInNewContext('gc') as () => void
+
+/** What the speech library keeps of each piece already read is only let go of
+ *  between tasks, and the engine doesn't see how large it is, so it has to be
+ *  asked. Otherwise a long interview would hold on to all of it until the
+ *  end: gigabytes, on computers that have 8. */
+const letGo = (): Promise<void> => new Promise((resolve) => { collectGarbage(); setImmediate(resolve) })
+const EVERY = 20
+
+async function run(job: SpeechJob): Promise<void> {
   const began = Date.now()
   const addon = loadAddon()
   const recording = new Recording(job.audio)
@@ -95,14 +107,14 @@ function run(job: SpeechJob): void {
   if (job.speakers !== 'none' && speech.length > 0) {
     const extractor = addon.createSpeakerEmbeddingExtractor({ model: 'common/voice.onnx', numThreads: job.threads, provider: 'cpu', debug: false })
     const { windows, of } = voiceWindows(speech)
-    const prints = windows.map((w, i) => {
+    const prints: Float32Array[] = []
+    for (const [i, w] of windows.entries()) {
       const stream = addon.speakerEmbeddingExtractorCreateStream(extractor)
       addon.acceptWaveformOnline(stream, { samples: recording.between(w.start, w.end), sampleRate: SPEECH_RATE })
       addon.inputFinished(stream)
-      const print = Float32Array.from(addon.speakerEmbeddingExtractorComputeEmbedding(extractor, stream, false))
-      if (i % 20 === 0) say({ stage: 'voices', done: i / windows.length })
-      return print
-    })
+      prints.push(Float32Array.from(addon.speakerEmbeddingExtractorComputeEmbedding(extractor, stream, false)))
+      if (i % EVERY === 0) { say({ stage: 'voices', done: i / windows.length }); await letGo() }
+    }
     const people = typeof job.speakers === 'number' ? job.speakers : null
     turns = toTurns(speech, windows, of, scoreVoices(prints, windows, people))
   }
@@ -123,6 +135,7 @@ function run(job: SpeechJob): void {
       blocks.push({ ...span, words })
       done += span.end - span.start
       say({ stage: 'reading', done: done / total, text: words.map((w) => w.text).join(' ') })
+      if (blocks.length % EVERY === 0) await letGo()
     }
   }
   recording.close()
@@ -133,13 +146,14 @@ function run(job: SpeechJob): void {
 try { setPriority(constants.priority.PRIORITY_BELOW_NORMAL) } catch { /* not allowed on this system */ }
 
 const input = createInterface({ input: process.stdin })
-input.once('line', (line) => {
+input.once('line', async (line) => {
   input.close()
+  let code = 0
   try {
-    run(JSON.parse(line) as SpeechJob)
-    process.stdout.write('', () => process.exit(0))
+    await run(JSON.parse(line) as SpeechJob)
   } catch (error) {
     say({ error: error instanceof Error ? error.message : String(error) })
-    process.stdout.write('', () => process.exit(1))
+    code = 1
   }
+  process.stdout.write('', () => process.exit(code))
 })
