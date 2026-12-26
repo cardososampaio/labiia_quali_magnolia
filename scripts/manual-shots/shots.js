@@ -562,6 +562,36 @@
     press(button(t('common.close'), dialog))
     await sleep(500)
   })
+  // Last: it adds a recording to the project.
+  await step('transcription', async () => {
+    const t = await words()
+    const { speechApi } = await appModule('labiia/transcription/api.ts')
+    const { sourceTypeFromExtension } = await appModule('utils/format-registry.ts')
+    const docs = (await appModule('stores/document-store.ts')).useDocumentStore
+    await call('automation_grant', { path: W.recordingPath })
+    const [file] = await window.api.readTextFiles([W.recordingPath])
+    if (file.error) throw new Error(file.error)
+    const guid = docs.getState().addSource(file.name, file.content, sourceTypeFromExtension(file.extension), file.formatting)
+    docs.getState().viewDocument(guid)
+    // The same computer in every picture, and answers written beforehand:
+    // no model is downloaded, and nobody's voice is needed.
+    const real = await speechApi.status()
+    const computer = { memory: 16e9, cores: 10, free: 200e9 }
+    let installed = false
+    speechApi.status = async () => ({ computer, models: real.models.map((m) => ({ ...m, installed, download: installed ? 0 : m.size })) })
+    speechApi.download = async () => { installed = true }
+    speechApi.run = async () => W.speech.result
+    await ribbonButton(W.ai, 'ai-transcribe')
+    const dialog = await dialogOf('.labiia-speech', 'the transcription window')
+    await waitFor(() => dialog.querySelector('.speech-badge'), 'the recommended model')
+    await shot('transcrever-gravacao')
+    press(await waitFor(() => button(t('labiia.transcription.downloadAndTranscribe'), dialog), 'Download and transcribe'))
+    await waitFor(() => dialog.querySelectorAll('.speech-person input').length === 2, 'the two voices', 3 * 60 * 1000)
+    for (const [i, name] of W.speech.names.entries()) type(dialog.querySelectorAll('.speech-person input')[i], name)
+    await shot('transcrever-conferir')
+    press(button(t('labiia.transcription.use'), dialog))
+    await sleep(500)
+  })
   await log('DONE')
   await call('automation_quit')
 })()

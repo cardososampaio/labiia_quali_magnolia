@@ -18,6 +18,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { fixture } from './fixture.mjs'
 import { sheet } from './sheet.mjs'
+import { recording } from './recording.mjs'
 
 const ROOT = path.resolve(import.meta.dirname, '../..')
 const LANGUAGES = { pt: { locale: 'pt-BR', folder: '' }, es: { locale: 'es', folder: 'es' }, en: { locale: 'en', folder: 'en' } }
@@ -103,8 +104,11 @@ function prepare(language) {
   const { file, text } = sheet(language)
   const sheetPath = path.join(work, file)
   fs.writeFileSync(sheetPath, text)
+  const { file: soundFile, sound, speech } = recording(language)
+  const recordingPath = path.join(work, soundFile)
+  fs.writeFileSync(recordingPath, sound)
   const script = path.join(work, 'shots.js')
-  const words = { ...screenWords(language), firstInterview: names.firstInterview, firstCode: names.firstCode, folder: names.user.toLowerCase(), search: names.search, group: names.group, tools: names.tools, sheetPath, only: only ?? null }
+  const words = { ...screenWords(language), firstInterview: names.firstInterview, firstCode: names.firstCode, folder: names.user.toLowerCase(), search: names.search, group: names.group, tools: names.tools, sheetPath, recordingPath, speech, only: only ?? null }
   fs.writeFileSync(script, `window.__manualWords = ${JSON.stringify(words)}\n${fs.readFileSync(path.join(import.meta.dirname, 'shots.js'), 'utf8')}`)
   return { data, out, project, script }
 }
