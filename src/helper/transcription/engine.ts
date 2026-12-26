@@ -16,8 +16,8 @@ let running: { jobId: string; child: ChildProcess; cancelled: boolean } | null =
 /** Enough to be quick; more than this gains little and leaves the computer sluggish. */
 export const speechThreads = (cores = availableParallelism()): number => Math.max(1, Math.min(4, Math.floor(cores / 2) || 1))
 
-/** How much of the whole each stage takes, from measurements; reading is what's left. */
-const STAGES: Record<TranscriptionStage, [from: number, to: number]> = { listening: [0, 0.05], voices: [0.05, 0.25], reading: [0.25, 1] }
+/** How much of the whole each stage takes: between what was measured with the small models and with the large ones. */
+const STAGES: Record<TranscriptionStage, [from: number, to: number]> = { listening: [0, 0.05], voices: [0.05, 0.35], reading: [0.35, 1] }
 const WITHOUT_VOICES: Record<TranscriptionStage, [from: number, to: number]> = { listening: [0, 0.08], voices: [0.08, 0.08], reading: [0.08, 1] }
 
 /** What a failure of the speech process means, as the window explains it. */
@@ -32,13 +32,16 @@ export function transcribe(
   jobId: string,
   job: SpeechJob,
   onProgress: (progress: TranscriptionProgress) => void,
-  script = join(__dirname, 'asr-worker.cjs')
+  script = join(__dirname, 'asr-worker.cjs'),
+  /** The process that reads was started; the Rust side keeps the system from slowing it down. */
+  onStart: (pid: number) => void = () => {}
 ): Promise<TranscriptionResult> {
   if (running) return Promise.reject(new Error('speech-busy'))
   if (!existsSync(join(modelsDir, job.folder, 'tokens.txt'))) return Promise.reject(new Error('speech-no-model'))
   const child = spawn(process.execPath, [script], { cwd: modelsDir, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true })
   const mine = { jobId, child, cancelled: false }
   running = mine
+  if (child.pid) onStart(child.pid)
   const spans = job.speakers === 'none' ? WITHOUT_VOICES : STAGES
   return new Promise<TranscriptionResult>((resolve, reject) => {
     let result: TranscriptionResult | null = null

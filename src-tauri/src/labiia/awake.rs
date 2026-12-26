@@ -1,4 +1,5 @@
-//! Keeps the computer awake while it reads a recording, which can take hours.
+//! Keeps the computer awake, and at its normal speed, while it reads a
+//! recording, which can take hours.
 //!
 //! When the screen goes dark on its own, a notebook slows its processor down
 //! to almost nothing, or stops altogether: an interview left transcribing
@@ -13,6 +14,37 @@ impl Awake {
     pub fn hold(why: &str) -> Self {
         Self(system::Request::new(why))
     }
+}
+
+/// Windows may put a process without a window in efficiency mode, on the slow
+/// cores of the processor; measured on a notebook, 20 seconds of recording took
+/// 35 seconds in that mode and 5 outside it. The person is waiting for this
+/// one, so it asks to be left out. It keeps its low priority, and gives way to what is on
+/// the screen.
+#[cfg(target_os = "windows")]
+pub fn full_speed(pid: u32) -> bool {
+    use windows::Win32::Foundation::CloseHandle;
+    use windows::Win32::System::Threading::{
+        OpenProcess, PROCESS_POWER_THROTTLING_CURRENT_VERSION, PROCESS_POWER_THROTTLING_EXECUTION_SPEED, PROCESS_POWER_THROTTLING_STATE,
+        PROCESS_SET_INFORMATION, ProcessPowerThrottling, SetProcessInformation,
+    };
+    let state = PROCESS_POWER_THROTTLING_STATE {
+        Version: PROCESS_POWER_THROTTLING_CURRENT_VERSION,
+        ControlMask: PROCESS_POWER_THROTTLING_EXECUTION_SPEED,
+        StateMask: 0,
+    };
+    // SAFETY: `state` outlives the call and its real size is given; the handle is closed here.
+    unsafe {
+        let Ok(process) = OpenProcess(PROCESS_SET_INFORMATION, false, pid) else { return false };
+        let done = SetProcessInformation(process, ProcessPowerThrottling, (&raw const state).cast(), size_of_val(&state) as u32);
+        let _ = CloseHandle(process);
+        done.is_ok()
+    }
+}
+
+#[cfg(not(target_os = "windows"))]
+pub fn full_speed(_pid: u32) -> bool {
+    false
 }
 
 #[cfg(target_os = "windows")]
@@ -98,5 +130,12 @@ mod tests {
     #[test]
     fn the_system_accepts_the_request() {
         assert!(super::Awake::hold("labiia_quali").0.is_some());
+    }
+
+    #[cfg(target_os = "windows")]
+    #[test]
+    fn a_process_can_be_left_out_of_energy_saving() {
+        assert!(super::full_speed(std::process::id()));
+        assert!(!super::full_speed(0), "no such process: the reading goes on, only slower");
     }
 }

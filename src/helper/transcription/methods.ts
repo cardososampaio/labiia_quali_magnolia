@@ -18,7 +18,12 @@ export function registerTranscriptionMethods(): void {
   })
   register('transcription.run', async (params) => {
     const { jobId, modelsDir, ...job } = params as Request
-    return transcribe(modelsDir, jobId, { ...job, threads: speechThreads() }, (progress) => emit('labiia:transcription-progress', progress))
+    return transcribe(
+      modelsDir, jobId, { ...job, threads: speechThreads() },
+      (progress) => emit('labiia:transcription-progress', progress),
+      undefined,
+      (pid) => emit('labiia:transcription-started', { pid })
+    )
   })
   register('transcription.cancel', (params) => cancel(String((params as { jobId?: unknown } | null)?.jobId ?? '')))
   process.on('exit', stopTranscription)

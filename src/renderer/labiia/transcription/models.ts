@@ -17,7 +17,7 @@ export interface SpeechModel {
   languages: Partial<Record<SpeechLanguage, { size: ModelSize; errors: number }>>
   /** Seconds of recording read in a second on a notebook with 10 cores and 4 of them in use. */
   speed: number
-  /** Most memory used, in megabytes. */
+  /** Most memory used in a recording of about an hour, in megabytes. */
   memory: number
   /** Writes capital letters and punctuation. */
   punctuation: boolean
@@ -26,13 +26,13 @@ export interface SpeechModel {
 }
 
 export const SPEECH_MODELS: SpeechModel[] = [
-  { id: 'pt-small', languages: { pt: { size: 'small', errors: 25 } }, speed: 15, memory: 520, punctuation: true, nonCommercial: true },
-  { id: 'pt-large', languages: { pt: { size: 'large', errors: 10 } }, speed: 6, memory: 1260, punctuation: true },
-  { id: 'es-small', languages: { es: { size: 'small', errors: 39 } }, speed: 15, memory: 520, punctuation: true },
-  { id: 'es-medium', languages: { es: { size: 'medium', errors: 36 } }, speed: 9, memory: 920, punctuation: true },
-  { id: 'en-small', languages: { en: { size: 'small', errors: 16 } }, speed: 25, memory: 280, punctuation: false },
-  { id: 'en-medium', languages: { en: { size: 'medium', errors: 11 } }, speed: 15, memory: 520, punctuation: true },
-  { id: 'multi-large', languages: { pt: { size: 'medium', errors: 14 }, es: { size: 'large', errors: 25 }, en: { size: 'large', errors: 8 } }, speed: 6, memory: 1260, punctuation: true }
+  { id: 'pt-small', languages: { pt: { size: 'small', errors: 25 } }, speed: 20, memory: 630, punctuation: true, nonCommercial: true },
+  { id: 'pt-large', languages: { pt: { size: 'large', errors: 10 } }, speed: 7, memory: 1400, punctuation: true },
+  { id: 'es-small', languages: { es: { size: 'small', errors: 39 } }, speed: 20, memory: 630, punctuation: true },
+  { id: 'es-medium', languages: { es: { size: 'medium', errors: 36 } }, speed: 13, memory: 850, punctuation: true },
+  { id: 'en-small', languages: { en: { size: 'small', errors: 16 } }, speed: 40, memory: 410, punctuation: false },
+  { id: 'en-medium', languages: { en: { size: 'medium', errors: 11 } }, speed: 22, memory: 630, punctuation: true },
+  { id: 'multi-large', languages: { pt: { size: 'medium', errors: 14 }, es: { size: 'large', errors: 25 }, en: { size: 'large', errors: 8 } }, speed: 8, memory: 1400, punctuation: true }
 ]
 
 /** Seconds of recording whose voices are told apart in a second. */

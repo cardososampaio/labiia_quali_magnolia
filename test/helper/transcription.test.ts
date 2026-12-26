@@ -130,7 +130,9 @@ describe('the speech process', () => {
   }
   it('says how far it is and gives the result', async () => {
     const seen: TranscriptionProgress[] = []
-    const result = await transcribe(dir, 'j', job, (p) => seen.push(p), script(`say({stage:'reading',done:1,text:'oi'});say({result:{blocks:[]}});process.exit(0)`))
+    const started: number[] = []
+    const result = await transcribe(dir, 'j', job, (p) => seen.push(p), script(`say({stage:'reading',done:1,text:'oi'});say({result:{blocks:[]}});process.exit(0)`), (pid) => started.push(pid))
+    expect(started, 'the system is asked not to slow this process down').toEqual([expect.any(Number)])
     expect(result).toEqual({ blocks: [] })
     expect(seen[0]).toMatchObject({ jobId: 'j', stage: 'reading', progress: 1, text: 'oi' })
   })
