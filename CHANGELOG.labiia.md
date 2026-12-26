@@ -25,6 +25,11 @@ As novidades do Magnolia, em que o labiia_quali se baseia, estão em
   resumo, com uma nota. A célula avisa quando os trechos mudaram desde que o
   texto foi escrito, e o texto nunca é alterado. Sai em Excel, Word, CSV e, se a
   pessoa pedir, no relatório.
+- **Rascunho com IA**, na Matriz de estrutura: a IA propõe o resumo de uma célula
+  ou de uma linha, só com os trechos dela. Numa linha por caso, só com a fala
+  daquela pessoa. O rascunho espera ao lado da célula, com as citações
+  conferidas, e nunca troca o que a pessoa escreveu. O painel e o relatório
+  dizem quando a célula tem texto da IA que ninguém editou.
 - **Vocabulário característico**, na aba Análises léxicas: compara os grupos de
   um atributo e mostra as palavras que cada um usa mais, e menos, do que
   os outros. Diz também quantas pessoas usam cada palavra e avisa quando ela vem

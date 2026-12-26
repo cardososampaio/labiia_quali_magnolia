@@ -18,16 +18,19 @@ export interface CitedCell {
 
 const target = (cell: Pick<CitedCell, 'matrixGuid' | 'name'>): { guid: string; name: string } => ({ guid: cell.matrixGuid, name: cell.name })
 
-/** Cites a passage. The caller has seen that the cell doesn't cite it yet. */
-export function citePassage(cell: CitedCell, evidence: EvidenceRef, role: CitationRole): void {
-  if (editRefused()) return
+/** Cites passages. The caller has seen that the cell doesn't cite them yet. */
+export function citePassages(cell: CitedCell, evidence: readonly EvidenceRef[], role: CitationRole): void {
+  if (evidence.length === 0 || editRefused()) return
   const createdBy = usePreferencesStore.getState().userName.trim()
-  const citation: CellCitation = {
-    guid: generateGuid(), matrixGuid: cell.matrixGuid, cell: cell.cell, evidence, role, ...(createdBy ? { createdBy } : {}), createdAt: new Date().toISOString()
-  }
-  editLabiia(({ citations }) => ({ citations: [...citations, citation] }))
-  recordEvent({ scope: 'citation', action: 'create', target: target(cell) })
+  const createdAt = new Date().toISOString()
+  const cited = evidence.map((e): CellCitation => ({
+    guid: generateGuid(), matrixGuid: cell.matrixGuid, cell: cell.cell, evidence: e, role, ...(createdBy ? { createdBy } : {}), createdAt
+  }))
+  editLabiia(({ citations }) => ({ citations: [...citations, ...cited] }))
+  recordEvent({ scope: 'citation', action: 'create', target: target(cell), ...(cited.length > 1 ? { counts: { passages: cited.length } } : {}) })
 }
+
+export const citePassage = (cell: CitedCell, evidence: EvidenceRef, role: CitationRole): void => citePassages(cell, [evidence], role)
 
 export function changeCitation(cell: CitedCell, guid: string, to: { role?: CitationRole; note?: string }): void {
   const before = labiiaData().citations.find((c) => c.guid === guid)

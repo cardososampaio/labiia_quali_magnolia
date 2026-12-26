@@ -29,7 +29,7 @@ import { PALETTE_ICON_CLASS } from '../../utils/icon-tint'
 import { highlightStyle } from '../../utils/code-highlight'
 import { FillDetails, useFill } from './FillDetails' // labiia_quali: values of attributes and records
 import { beforeBulkChange } from '../../labiia/snapshots/auto' // labiia_quali: a restore point before approving many
-import { problemsOf, type FillQuote } from '../../utils/ai/fill' // labiia_quali
+import { isFillChange, problemsOf, type FillQuote } from '../../utils/ai/fill' // labiia_quali
 
 type Filter = 'pending' | 'approved' | 'denied'
 type ReviewView = 'focused' | 'list'
@@ -756,7 +756,7 @@ function PendingLine({ p, leaving, active, open, onToggle, onApprove, onReject }
           {c.type === 'addCoding' && <Context sourceGuid={c.sourceGuid} start={c.start} end={c.end} cell={c.surveyCell} color={s.color} />}
           {c.type === 'removeCoding' && sel && <Context sourceGuid={c.sourceGuid} start={sel.startPosition} end={sel.endPosition} cell={sel.surveyCell} color={s.color} />}
           {(c.type === 'newCode' || c.type === 'editCode') && s.text && <p style={{ margin: '8px 0 0', fontSize: 12.5, lineHeight: 1.55 }}>{s.text}</p>}
-          {(c.type === 'setAttribute' || c.type === 'fillRecord') && <FillDetails change={c} renderQuote={quoteInContext} />}
+          {isFillChange(c) && <FillDetails change={c} renderQuote={quoteInContext} />}
           {p.reason && <p style={{ margin: '8px 0 0', fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.5 }}>{t('ai.review.reason', { reason: p.reason })}</p>}
           {c.type === 'addCoding' && (
             <button type="button" onClick={() => reviewInDocument(p)} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, marginTop: 6, padding: 0, border: 'none', background: 'none', color: 'var(--accent)', cursor: 'pointer', fontSize: 11.5 }}>{t('ai.review.showInDocument')}<kbd style={{ fontFamily: 'inherit', fontSize: 10, lineHeight: '14px', padding: '0 4px', borderRadius: 4, border: '1px solid currentColor' }}>→</kbd></button>
@@ -809,7 +809,7 @@ function useSummary(p: AiProposal) {
     ].filter(Boolean).join(' · ')
     return { kind: t('ai.review.kind.editCode'), isNew: false, parts: path(c.codeGuid), color: colour(c.codeGuid), text: what, doc: '' }
   }
-  if (c.type === 'setAttribute' || c.type === 'fillRecord') return { ...fill.summary(c), isNew: false, color: undefined } // labiia_quali
+  if (isFillChange(c)) return { ...fill.summary(c), isNew: false, color: undefined } // labiia_quali
   // labiia_quali: a kind this version doesn't know says only that.
   if (c.type !== 'addCoding' && c.type !== 'removeCoding') return { kind: t('labiia.ai.fill.fail.unknownType'), isNew: false, parts: [''], color: undefined, text: '', doc: '' }
   const codeRef = c.type === 'addCoding' ? c.codeRef : undefined
@@ -880,7 +880,7 @@ function BarrelItem({ p, current, position, onClick }: { p: AiProposal; current:
       {c.type === 'addCoding' && <Context sourceGuid={c.sourceGuid} start={c.start} end={c.end} cell={c.surveyCell} color={s.color} />}
       {c.type === 'removeCoding' && sel && <Context sourceGuid={c.sourceGuid} start={sel.startPosition} end={sel.endPosition} cell={sel.surveyCell} color={s.color} />}
       {(c.type === 'newCode' || c.type === 'editCode') && s.text && <p style={{ margin: '10px 0 0', fontSize: 13, lineHeight: 1.55, color: 'var(--text-primary)' }}>{s.text}</p>}
-      {(c.type === 'setAttribute' || c.type === 'fillRecord') && <FillDetails change={c} renderQuote={quoteInContext} />}
+      {isFillChange(c) && <FillDetails change={c} renderQuote={quoteInContext} />}
       {p.reason && <p style={{ margin: '10px 0 0', fontSize: 12.5, color: 'var(--text-secondary)', lineHeight: 1.5 }}>{t('ai.review.reason', { reason: p.reason })}</p>}
       {p.status === 'failed' && (
         <p style={{ display: 'flex', alignItems: 'center', gap: 6, margin: '6px 0 0', fontSize: 12, color: 'var(--text-secondary)' }}>

@@ -503,6 +503,16 @@
         <li>Un proyecto con citas se abre solo para lectura en labiia_quali 0.5.3 y anteriores.</li>
         <li><strong>¿Resumen con citas o ficha?</strong> Usa la matriz para comparar personas o documentos tema por tema. Usa una <a href="fichas.html">ficha</a> cuando cada elemento tiene los mismos campos por rellenar, como una política o un acontecimiento.</li>
       </ul>
+      <p id="rascunho-do-resumo"><strong>Borrador con IA.</strong> En el mismo panel, <span class="botao-ui f-analises">Borrador con IA…</span> pide a un <a href="analises-ia.html#conexoes">servicio de IA conectado</a> una propuesta de resumen. El proyecto tiene que estar guardado.</p>
+      <ul>
+        <li>Pídelo para la celda o para todas las celdas con fragmentos de la fila. <span class="botao-ui f-analises">Solo las celdas sin resumen</span> viene marcada.</li>
+        <li>Se envían solo los fragmentos de la celda. En una fila por caso, solo lo que dijo esa persona. La fila y el tema van como contexto, y lo que ya escribiste no se envía. <span class="botao-ui f-analises">Ver lo que se enviará</span> muestra todo, con los <a href="protecao.html">fragmentos sensibles y términos</a> ocultos.</li>
+        <li>El borrador espera al lado de la celda, con las frases en que se apoya. El programa busca cada cita en los fragmentos enviados y señala la que no existe. También avisa cuando la IA dice que los fragmentos no bastan.</li>
+        <li><span class="botao-ui f-analises">Usar este borrador</span> lleva el texto a la celda y cita sus fragmentos. Si ya hay texto tuyo, el botón es <span class="botao-ui f-analises">Añadir a mi texto</span>, y el borrador entra después de él. <span class="botao-ui f-analises">Rechazar</span> no cambia nada.</li>
+        <li>Deshacer (Ctrl+Z) quita las citas, pero no el texto. Para quitar el texto, bórralo en la celda.</li>
+        <li>El borrador también aparece en el Visor de la Asistencia de IA. Aprobarlo allí no escribe en la celda.</li>
+        <li>El panel y el informe dicen que la celda tiene texto de la IA hasta que edites ese texto.</li>
+      </ul>
 
       <h4>Coocurrencias de códigos</h4>
       <p>Una matriz de códigos contra códigos. Cada celda cuenta los fragmentos en que los dos códigos aparecen juntos: el mismo fragmento con los dos códigos, o fragmentos distintos que se superponen. No es un conteo por documento.</p>

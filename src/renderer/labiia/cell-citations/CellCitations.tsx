@@ -7,7 +7,8 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AnalysisInitData } from '../../models/types'
 import { queryArgsForScope, type DisplayRow } from '../../components/Analysis/framework-matrix-model'
-import { Icon, QUOTE_ICON, faXmark } from '../../components/Icon'
+import { DraftWarnings } from '../../components/AI/FillDetails'
+import { Icon, QUOTE_ICON, faSparkles, faXmark } from '../../components/Icon'
 import { formatDate } from '../../i18n'
 import { useDocumentStore } from '../../stores/document-store'
 import { comparedPassages, type ComparedPassage } from '../compare-passages/model'
@@ -16,6 +17,7 @@ import { goToEvidence } from '../records/go-to-evidence'
 import type { CellCitation, CitationRole } from '../state/model'
 import { ExportTableButton, type ExportableTable } from '../tables/ExportTableButton'
 import type { MaskChoice } from '../redaction/ask'
+import { passagesOf, type CellDraft } from './drafts'
 import { changeCitation, citePassage, removeCitation, type CitedCell } from './edit'
 import type { CellChanges, CellMark } from './marks'
 import { stateText, type CitationRow } from './rows'
@@ -25,13 +27,15 @@ const ROLES: readonly CitationRole[] = ['supports', 'qualifies', 'contradicts']
 /** Read before "Show more". */
 const FIRST = 40
 
-/** In a cell: how many passages it cites, and that they changed since it was written. */
-export function CiteButton({ count, changed, name, onOpen }: { count: number; changed: boolean; name: string; onOpen: () => void }): JSX.Element {
+/** In a cell: how many passages it cites, that they changed since it was
+ *  written, and what of the AI is in it or waiting for it. */
+export function CiteButton({ count, changed, ai, name, onOpen }: { count: number; changed: boolean; ai?: 'text' | 'draft'; name: string; onOpen: () => void }): JSX.Element {
   const { t } = useTranslation()
-  const label = [t('labiia.citations.openFor', { name }), count > 0 && t('labiia.citations.count', { count }), changed && t('labiia.citations.changedShort')].filter(Boolean).join('. ')
+  const label = [t('labiia.citations.openFor', { name }), count > 0 && t('labiia.citations.count', { count }), changed && t('labiia.citations.changedShort'),
+    ai && t(ai === 'draft' ? 'labiia.ai.draft.waiting' : 'labiia.ai.draft.fromAi')].filter(Boolean).join('. ')
   return (
     <button type="button" className={`secondary labiia-cite-button${changed ? ' changed' : ''}`} title={label} aria-label={label} onClick={onOpen}>
-      <Icon icon={QUOTE_ICON} style={{ fontSize: 8 }} />{count > 0 && count}
+      <Icon icon={QUOTE_ICON} style={{ fontSize: 8 }} />{count > 0 && count}{ai && <Icon icon={faSparkles} style={{ fontSize: 8 }} />}
     </button>
   )
 }
@@ -49,7 +53,7 @@ function Note({ citation, cell }: { citation: CellCitation; cell: CitedCell }): 
   )
 }
 
-export function CitationsPanel({ data, row, codeGuid, codeName, cell, citations, mark, changes, hasText, onReviewed, onCited, onClose, exportable }: {
+export function CitationsPanel({ data, row, codeGuid, codeName, cell, citations, mark, changes, hasText, drafts, onAskDraft, onTakeDraft, onRefuseDraft, onReviewed, onCited, onClose, exportable }: {
   data: AnalysisInitData
   row: DisplayRow
   codeGuid: string
@@ -59,6 +63,11 @@ export function CitationsPanel({ data, row, codeGuid, codeName, cell, citations,
   mark: CellMark | undefined
   changes: CellChanges | null
   hasText: boolean
+  drafts: CellDraft[]
+  /** Missing when the cell has nothing to draft from. */
+  onAskDraft?: () => void
+  onTakeDraft: (draft: CellDraft) => void
+  onRefuseDraft: (draft: CellDraft) => void
   /** The text still stands with the passages as they are now. */
   onReviewed: () => void
   onCited: () => void
@@ -121,8 +130,30 @@ export function CitationsPanel({ data, row, codeGuid, codeName, cell, citations,
         <button type="button" className="secondary" aria-label={t('common.close')} title={t('common.close')} onClick={onClose}><Icon icon={faXmark} /></button>
       </header>
       <div className="labiia-cite-body">
+        {drafts.map((d) => {
+          const lost = d.change.quotes.length > 0 && passagesOf(d.change).length === 0
+          return (
+            <section key={d.id} className="labiia-cite-draft" aria-label={t('labiia.ai.draft.heading')}>
+              <h4><Icon icon={faSparkles} style={{ fontSize: 10 }} /> {t('labiia.ai.draft.heading')} <span>{d.model}</span></h4>
+              <p className="user-text">{d.change.text}</p>
+              {d.change.quotes.length > 0 && (
+                <>
+                  <span className="labiia-cite-rests">{t('labiia.ai.draft.restsOn')}</span>
+                  <ul>{d.change.quotes.map((q, i) => <li key={i} className="user-text">{q.text}</li>)}</ul>
+                </>
+              )}
+              <DraftWarnings change={d.change} />
+              {lost && <p role="note">{t('labiia.ai.draft.lost')}</p>}
+              <div className="labiia-cite-actions">
+                <button type="button" disabled={d.change.problem === 'hidden'} onClick={() => onTakeDraft(d)}>{t(hasText ? 'labiia.ai.draft.add' : 'labiia.ai.draft.use')}</button>
+                <button type="button" className="secondary" onClick={() => onRefuseDraft(d)}>{t('labiia.ai.draft.refuse')}</button>
+              </div>
+            </section>
+          )
+        })}
         {hasText && (
           <div className="labiia-cite-since" role="status">
+            {mark?.ai && <p><Icon icon={faSparkles} style={{ fontSize: 10 }} /> {t('labiia.ai.draft.fromModel', { model: mark.ai })}</p>}
             {!mark ? <p>{t('labiia.citations.noDate')}</p> : (
               <p>
                 {t(changes ? 'labiia.citations.changed' : 'labiia.citations.same', { date: formatDate(new Date(mark.at)) })}
@@ -140,6 +171,7 @@ export function CitationsPanel({ data, row, codeGuid, codeName, cell, citations,
             </label>
           ))}
           <ExportTableButton getTable={exportable} />
+          {onAskDraft && <button type="button" className="secondary" onClick={onAskDraft}><Icon icon={faSparkles} style={{ fontSize: 10 }} /> {t('labiia.ai.draft.open')}</button>}
         </div>
         {apart.length + shown.length === 0 && <p className="labiia-cite-empty">{t(onlyCited ? 'labiia.citations.noneCited' : 'labiia.compare.nothing')}</p>}
         <ul>

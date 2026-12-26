@@ -116,9 +116,9 @@ export async function retryDelivery(id: string): Promise<void> {
  *
  * `added` runs as soon as the proposals are in the Viewer's list (or at once,
  * with none): whatever fails after that point must not lead to a second
- * delivery of the same proposals.
+ * delivery of the same proposals. Without `open`, the person stays where they are.
  */
-export function deliver(app: string, model: string, items: { change: AiChange; reason: string }[], added?: () => void): void {
+export function deliver(app: string, model: string, items: { change: AiChange; reason: string }[], added?: () => void, open = true): void {
   if (!items.length) {
     added?.()
     return
@@ -154,7 +154,7 @@ export function deliver(app: string, model: string, items: { change: AiChange; r
   useAiStore.setState((s) => ({ refs, sessions: [session, ...s.sessions], proposals: [...s.proposals, ...proposals] }))
   added?.()
   useProjectStore.getState().markDirty()
-  useDocumentStore.getState().openToolTab(AI_REVIEW_TAB_ID)
+  if (open) useDocumentStore.getState().openToolTab(AI_REVIEW_TAB_ID)
 }
 
 function markDelivered(id: string, r: DeliveryReport): void {

@@ -36,6 +36,8 @@ export interface FillQuote {
   end: number
   surveyCell?: { respondentId: string; questionId: string }
   text: string
+  /** The coded passage they were read in. */
+  selectionGuid?: string
 }
 
 export interface SetAttributeChange {
@@ -75,6 +77,33 @@ export interface FillRecordChange {
   made?: string
   language?: AnalysisLanguage
 }
+
+/** A text proposed for a cell of a Framework Matrix. Approving it writes
+ *  nothing: it waits beside the cell, and the person uses it there. */
+export interface DraftSummaryChange {
+  type: 'draftSummary'
+  matrixGuid: string
+  /** summaryKey of the row and the code. */
+  cell: string
+  /** The row as it read when this was asked for. */
+  row: string
+  codeGuid: string
+  text: string
+  /** The AI says the passages are too little to go by. */
+  insufficient?: true
+  quotes: FillQuote[]
+  /** Quotes that are not in the passages. */
+  unfound?: string[]
+  problem?: FillProblem
+  language: AnalysisLanguage
+  /** Already taken to the cell. */
+  used?: true
+}
+
+export type FillChange = SetAttributeChange | FillRecordChange | DraftSummaryChange
+
+export const isFillChange = (c: { type: string }): c is FillChange =>
+  c.type === 'setAttribute' || c.type === 'fillRecord' || c.type === 'draftSummary'
 
 /** What one attribute or field accepts. */
 export interface FillKind {
@@ -159,8 +188,8 @@ export function readAnswer(kind: FillKind, raw: readonly string[]): { values: st
 
 /** The problems a proposal carries (none for other kinds of change). */
 export function problemsOf(change: { type: string }): FillProblem[] {
-  const c = change as SetAttributeChange | FillRecordChange
-  if (c.type === 'setAttribute') return c.problem ? [c.problem] : []
+  const c = change as FillChange
+  if (c.type === 'setAttribute' || c.type === 'draftSummary') return c.problem ? [c.problem] : []
   if (c.type === 'fillRecord') return [...new Set(c.fields.flatMap((f) => (f.problem ? [f.problem] : [])))]
   return []
 }
@@ -174,6 +203,7 @@ export interface SentPiece {
   original: string
   /** As sent: the same positions, what is sensitive blocked. */
   sent: string
+  selectionGuid?: string
 }
 
 /** The quote in the first piece that has it, with the words as the person has them. */
@@ -185,7 +215,7 @@ export function findQuote(
     if (!hit) continue
     return {
       sourceGuid: piece.sourceGuid, start: piece.start + hit.start, end: piece.start + hit.end,
-      ...(piece.surveyCell ? { surveyCell: piece.surveyCell } : {}),
+      ...(piece.surveyCell ? { surveyCell: piece.surveyCell } : {}), ...(piece.selectionGuid ? { selectionGuid: piece.selectionGuid } : {}),
       text: Array.from(piece.original).slice(hit.start, hit.end).join('')
     }
   }

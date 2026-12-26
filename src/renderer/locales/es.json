@@ -2956,7 +2956,8 @@
         "approveAllNote": "Las propuestas con problema no entran: decídelas una por una.",
         "kind": {
           "attribute": "Atributo",
-          "record": "Ficha"
+          "record": "Ficha",
+          "draft": "Borrador del resumen"
         },
         "problem": {
           "option": "Fuera de las opciones de la lista. Al aprobar, la opción se agrega a la lista.",
@@ -2977,11 +2978,13 @@
           "date": "No es una fecha válida.",
           "number": "No es un número válido.",
           "hidden": "Contiene fragmentos ocultados antes del envío.",
-          "unknownType": "Tipo de propuesta desconocido en esta versión: no se modificó nada."
+          "unknownType": "Tipo de propuesta desconocido en esta versión: no se modificó nada.",
+          "noMatrix": "La matriz de este borrador ya no existe."
         },
         "log": {
           "attribute": "{{attribute}} de {{subject}}: {{value}}",
-          "record": "Ficha “{{type}}” sobre {{subject}}"
+          "record": "Ficha “{{type}}” sobre {{subject}}",
+          "draft": "Borrador del resumen de {{row}} · {{code}}"
         }
       },
       "coder": {
@@ -3029,6 +3032,47 @@
         "on": "Permitido",
         "off": "Desactivado",
         "firstSend": "El texto del análisis va al servicio de IA de la aplicación que haga las etapas, en sus condiciones."
+      },
+      "draft": {
+        "open": "Borrador con IA…",
+        "title": "Borrador del resumen con IA",
+        "intro": "La IA lee solo los fragmentos de la celda y propone un texto, que espera al lado de ella. Lo que ya escribiste no se envía ni se cambia.",
+        "scope": "Qué redactar",
+        "cell": "Solo esta celda",
+        "row": "Todas las celdas con fragmentos en «{{name}}»",
+        "onlyEmpty": "Solo las celdas sin resumen",
+        "previewNote": "Se envían las instrucciones de abajo, la fila y el tema de cada celda, como contexto, y sus fragmentos.",
+        "run": "Pedir borrador",
+        "written_one": "{{count}} celda queda fuera: ya tiene resumen.",
+        "written_many": "{{count}} celdas quedan fuera: ya tienen resumen.",
+        "written_other": "{{count}} celdas quedan fuera: ya tienen resumen.",
+        "done_one": "{{count}} borrador, al lado de la celda y en el Visor",
+        "done_many": "{{count}} borradores, al lado de las celdas y en el Visor",
+        "done_other": "{{count}} borradores, al lado de las celdas y en el Visor",
+        "doneFlagged_one": "{{count}} tiene un problema: revísalo antes de usarlo",
+        "doneFlagged_many": "{{count}} tienen un problema: revísalos antes de usarlos",
+        "doneFlagged_other": "{{count}} tienen un problema: revísalos antes de usarlos",
+        "doneInsufficient_one": "En {{count}}, la IA dice que los fragmentos no bastan",
+        "doneInsufficient_many": "En {{count}}, la IA dice que los fragmentos no bastan",
+        "doneInsufficient_other": "En {{count}}, la IA dice que los fragmentos no bastan",
+        "doneUnanswered_one": "{{count}} celda quedó sin respuesta utilizable",
+        "doneUnanswered_many": "{{count}} celdas quedaron sin respuesta utilizable",
+        "doneUnanswered_other": "{{count}} celdas quedaron sin respuesta utilizable",
+        "session": "Borradores de la matriz",
+        "heading": "Borrador de la IA",
+        "use": "Usar este borrador",
+        "add": "Añadir a mi texto",
+        "refuse": "Rechazar",
+        "insufficient": "La IA dice que los fragmentos no bastan para un resumen.",
+        "lost": "Los fragmentos en que se apoya este borrador cambiaron o salieron de la celda. No se citará ninguno.",
+        "waiting": "Hay un borrador de la IA",
+        "fromAi": "Tiene texto de la IA, aún sin editar",
+        "fromModel": "Tiene texto de la IA ({{model}}), que aún no has editado.",
+        "whereToUse": "Aprobar no escribe en la celda. El borrador espera al lado de ella, en la matriz «{{matrix}}», fila «{{row}}».",
+        "used": "Ya usado en la celda.",
+        "restsOn": "Se apoya en",
+        "someUnfound": "No todas las citas están en los fragmentos. Revisa antes de usarlo.",
+        "noQuote": "Ninguna cita que esté en los fragmentos. Revisa antes de usarlo."
       }
     },
     "codeMerge": {

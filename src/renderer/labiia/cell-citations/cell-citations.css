@@ -22,3 +22,11 @@
 .labiia-cite-actions select { flex: 1; min-width: 0; font-size: 11px; }
 .labiia-cite-body textarea { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; min-height: 32px; font-size: 11px; resize: vertical; }
 .labiia-cite-empty { color: var(--text-muted); }
+.labiia-cite-draft { margin-bottom: 10px; padding: 8px 10px; border: 1px dashed var(--accent); border-radius: var(--radius-md); }
+.labiia-cite-draft h4 { margin: 0 0 4px; font-size: 11px; }
+.labiia-cite-draft h4 span { font-weight: 400; color: var(--text-muted); }
+.labiia-cite-draft p { margin: 0 0 6px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.labiia-cite-draft .labiia-cite-actions { margin-top: 6px; }
+.labiia-cite-rests { font-size: 11px; color: var(--text-muted); }
+.labiia-cite-draft ul { margin: 2px 0 6px; padding-inline-start: 16px; list-style: disc; line-height: 1.45; overflow-wrap: anywhere; }
+.labiia-cite-draft li { display: list-item; margin: 0; padding: 0; border: 0; }

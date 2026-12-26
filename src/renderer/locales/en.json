@@ -2835,7 +2835,8 @@
         "approveAllNote": "Proposals with a problem are left out: decide them one by one.",
         "kind": {
           "attribute": "Attribute",
-          "record": "Record"
+          "record": "Record",
+          "draft": "Summary draft"
         },
         "problem": {
           "option": "Not one of the list’s options. Approving adds it to the list.",
@@ -2856,11 +2857,13 @@
           "date": "Not a valid date.",
           "number": "Not a valid number.",
           "hidden": "Holds text hidden before sending.",
-          "unknownType": "A kind of proposal this version doesn’t know: nothing was changed."
+          "unknownType": "A kind of proposal this version doesn’t know: nothing was changed.",
+          "noMatrix": "The matrix of this draft no longer exists."
         },
         "log": {
           "attribute": "{{attribute}} of {{subject}}: {{value}}",
-          "record": "“{{type}}” record about {{subject}}"
+          "record": "“{{type}}” record about {{subject}}",
+          "draft": "Summary draft of {{row}} · {{code}}"
         }
       },
       "coder": {
@@ -2905,6 +2908,42 @@
         "on": "Allowed",
         "off": "Off",
         "firstSend": "The text of the analysis goes to the AI service of the app that does the steps, under that service’s terms."
+      },
+      "draft": {
+        "open": "Draft with AI…",
+        "title": "Draft the summary with AI",
+        "intro": "The AI reads only the passages of the cell and proposes a text, which waits beside it. What you already wrote is neither sent nor changed.",
+        "scope": "What to draft",
+        "cell": "Only this cell",
+        "row": "Every cell with passages in “{{name}}”",
+        "onlyEmpty": "Only cells with no summary",
+        "previewNote": "What goes is the instructions below, the row and theme of each cell, as context, and its passages.",
+        "run": "Ask for a draft",
+        "written_one": "{{count}} cell is left out: it already has a summary.",
+        "written_other": "{{count}} cells are left out: they already have a summary.",
+        "done_one": "{{count}} draft, beside the cell and in the Viewer",
+        "done_other": "{{count}} drafts, beside the cells and in the Viewer",
+        "doneFlagged_one": "{{count}} has a problem: check it before using it",
+        "doneFlagged_other": "{{count}} have a problem: check them before using them",
+        "doneInsufficient_one": "In {{count}}, the AI says the passages are not enough",
+        "doneInsufficient_other": "In {{count}}, the AI says the passages are not enough",
+        "doneUnanswered_one": "{{count}} cell got no usable answer",
+        "doneUnanswered_other": "{{count}} cells got no usable answer",
+        "session": "Matrix drafts",
+        "heading": "AI draft",
+        "use": "Use this draft",
+        "add": "Add to my text",
+        "refuse": "Refuse",
+        "insufficient": "The AI says the passages are not enough for a summary.",
+        "lost": "The passages this draft rests on changed or left the cell. None will be cited.",
+        "waiting": "There is an AI draft",
+        "fromAi": "Has AI text, not yet edited",
+        "fromModel": "Has AI text ({{model}}), not yet edited by you.",
+        "whereToUse": "Approving does not write in the cell. The draft waits beside it, in the matrix “{{matrix}}”, row “{{row}}”.",
+        "used": "Already used in the cell.",
+        "restsOn": "It rests on",
+        "someUnfound": "Not every quote is in the passages. Check before using it.",
+        "noQuote": "No quote that is in the passages. Check before using it."
       }
     },
     "codeMerge": {

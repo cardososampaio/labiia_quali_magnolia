@@ -23,7 +23,9 @@ import { systemCodes } from '../../labiia/system-codes'
 import { codepointSlice } from '../unicode'
 import { buildCellText } from '../survey/cell-text'
 import type { SurveyFormatData } from '../../models/types'
-import { CANNOT_APPLY, sameFieldValue, sameValues, type FillQuote, type FillRecordChange, type RecordFill, type SetAttributeChange } from './fill'
+import { useAnalysisTabsStore } from '../../stores/analysis-tabs-store'
+import { useProjectStore } from '../../stores/project-store'
+import { CANNOT_APPLY, sameFieldValue, sameValues, type DraftSummaryChange, type FillChange, type FillQuote, type FillRecordChange, type RecordFill, type SetAttributeChange } from './fill'
 
 const fillText = (key: string, vars?: Record<string, unknown>) => i18n.t(`labiia.ai.fill.${key}`, vars) as string
 
@@ -145,19 +147,37 @@ function applyRecord(c: FillRecordChange): FillResult {
   return made ? { status: 'approved', made } : failed('noType')
 }
 
+/** The name of a matrix, saved or still only in its tab; undefined when it is gone. */
+export function matrixName(guid: string): string | undefined {
+  const saved = useProjectStore.getState().savedAnalyses?.find((a) => a.guid === guid)
+  if (saved) return saved.name
+  return Object.values(useAnalysisTabsStore.getState().instances).find((x) => (x.config as { draftGuid?: string } | undefined)?.draftGuid === guid)?.title
+}
+
+/** A draft that is approved stays beside its cell: only the matrix writes in it. */
+function applyDraft(c: DraftSummaryChange): FillResult {
+  if (c.problem && CANNOT_APPLY.has(c.problem)) return failed(c.problem)
+  return matrixName(c.matrixGuid) === undefined ? failed('noMatrix') : { status: 'approved' }
+}
+
 /** Makes the approved values and records among `proposals`. */
 export function applyFills(proposals: readonly AiProposal[]): Map<string, FillResult> {
   const results = new Map<string, FillResult>()
   applyAttributes(proposals.filter((p) => p.change.type === 'setAttribute'), results)
-  for (const p of proposals) if (p.change.type === 'fillRecord') results.set(p.id, applyRecord(p.change))
+  for (const p of proposals) {
+    if (p.change.type === 'fillRecord') results.set(p.id, applyRecord(p.change))
+    else if (p.change.type === 'draftSummary') results.set(p.id, applyDraft(p.change))
+  }
   return results
 }
 
 /** Whether each approved value or record is in the project as it now is. */
-export function fillInProject(): (change: SetAttributeChange | FillRecordChange) => boolean {
+export function fillInProject(): (change: FillChange) => boolean {
   let read: ReturnType<typeof attributeState> | undefined
   let records: Map<string, Record<string, FieldValue>> | undefined
   return (c) => {
+    // Undo has nothing of a draft to take back.
+    if (c.type === 'draftSummary') return true
     if (c.type === 'setAttribute') {
       const now = (read ??= attributeState())(c.categoryGuid, c.subject)
       return c.notStated ? !now.values.length && now.absent === 'missing' : sameValues(now.values, c.values)
@@ -170,7 +190,10 @@ export function fillInProject(): (change: SetAttributeChange | FillRecordChange)
 }
 
 /** A line for the Logbook about one approved value or record. */
-export function describeFill(c: SetAttributeChange | FillRecordChange): string {
+export function describeFill(c: FillChange): string {
+  if (c.type === 'draftSummary') {
+    return fillText('log.draft', { row: c.row, code: useCodeStore.getState().findCode(c.codeGuid)?.name ?? '' })
+  }
   if (c.type === 'setAttribute') {
     const attribute = useTagStore.getState().categories.find((x) => x.guid === c.categoryGuid)?.name ?? ''
     return fillText('log.attribute', { attribute, subject: subjectName(c.subject), value: c.notStated ? fillText('notStated') : c.values.join('; ') })

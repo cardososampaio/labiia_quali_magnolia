@@ -74,10 +74,16 @@ import { AbsorbedTexts, MatrixCasesButton } from '../../labiia/cases/MatrixCases
 import { cellText, isCaseEntry, rowsOfCases, sameRow, shownEntries } from '../../labiia/cases/matrix-rows' // labiia_quali
 import { foldedWhenLarge } from '../../labiia/cases/matrix-size' // labiia_quali
 import { CitationsPanel, CiteButton } from '../../labiia/cell-citations/CellCitations' // labiia_quali
+import { DraftDialog } from '../AI/DraftDialog' // labiia_quali
+import { useAiStore } from '../../stores/ai-store' // labiia_quali
+import { useDocumentStore } from '../../stores/document-store' // labiia_quali
+import { AI_REVIEW_TAB_ID } from '../../utils/tab-ids' // labiia_quali
+import { draftsByCell, refuseDraft, takeDraft, type CellDraft } from '../../labiia/cell-citations/drafts' // labiia_quali
 import { dropCitations, moveCitations } from '../../labiia/cell-citations/edit' // labiia_quali
 import { markOf, type CellMark } from '../../labiia/cell-citations/marks' // labiia_quali
-import { citationColumns, citationRows } from '../../labiia/cell-citations/rows' // labiia_quali
+import { cellKeys, citationColumns, citationRows } from '../../labiia/cell-citations/rows' // labiia_quali
 import { useCellCitations } from '../../labiia/cell-citations/use-cell-citations' // labiia_quali
+import type { DraftTarget } from '../../labiia/ai/draft-run' // labiia_quali
 import { reportExportFailure } from '../../utils/report-export-failure'
 
 interface Props {
@@ -211,6 +217,7 @@ export function FrameworkMatrix({ data: propData, savedConfig, inTab }: Props) {
   const [collapsed, setCollapsed] = useState<string[]>(savedConfig?.collapsed ?? [])
   const [written, setWritten] = useState<Record<string, CellMark>>(savedConfig?.written ?? {}) // labiia_quali
   const [citing, setCiting] = useState(false) // labiia_quali: the passages of the selected cell, beside the matrix
+  const [drafting, setDrafting] = useState<{ row: DisplayRow; codeGuid: string } | null>(null) // labiia_quali: asking the AI for a draft of it
   const [selected, setSelected] = useState<{ path: string; codeGuid: string } | null>(null)
   const [dropOver, setDropOver] = useState(false)
   // Row / column reordering. The ref carries the drag source (dataTransfer
@@ -249,6 +256,9 @@ export function FrameworkMatrix({ data: propData, savedConfig, inTab }: Props) {
 
   const citations = useCellCitations(data, analysisGuid, { rows, codeGuids, summaries, written }) // labiia_quali
   const { cited } = citations
+  const proposals = useAiStore((s) => s.proposals)
+  const drafts = useMemo(() => draftsByCell(proposals, analysisGuid), [proposals, analysisGuid])
+  const draftsOf = (row: DisplayRow, codeGuid: string): CellDraft[] => cellKeys(row, codeGuid).flatMap((k) => drafts.get(k) ?? [])
   const displayRows = useMemo(
     () => buildDisplayRows(data, { rows, codeGuids, summaries, collapsed, cited }),
     [data, rows, codeGuids, summaries, collapsed, cited]
@@ -273,13 +283,17 @@ export function FrameworkMatrix({ data: propData, savedConfig, inTab }: Props) {
   const config = useMemo((): FrameworkMatrixConfig => ({ rows, codeGuids, summaries, collapsed, ...(Object.keys(written).length > 0 ? { written } : {}) }), [rows, codeGuids, summaries, collapsed, written])
   const cites = cited.size > 0
 
-  const persistMountRef = useRef(true)
-  useEffect(() => {
-    if (persistMountRef.current) { persistMountRef.current = false; return }
+  const persistTab = useCallback(() => {
     const tabId = inTab?.tabId
     if (!tabId) return
     useAnalysisTabsStore.getState().setConfig(tabId, savedRef.current ? { ...config } : { ...config, draftGuid: analysisGuid })
-  }, [config, cites, analysisGuid, inTab?.tabId])
+  }, [config, analysisGuid, inTab?.tabId])
+
+  const persistMountRef = useRef(true)
+  useEffect(() => {
+    if (persistMountRef.current) { persistMountRef.current = false; return }
+    persistTab()
+  }, [persistTab, cites])
 
   const persistSaved = useCallback((name: string) => {
     window.api.sendAnalysisAction('save-analysis', {
@@ -358,12 +372,12 @@ export function FrameworkMatrix({ data: propData, savedConfig, inTab }: Props) {
     })
   }, [data])
 
-  // labiia_quali: the summary stands with the passages the cell has now.
-  const markWritten = useCallback((cell: string, stands: boolean) => {
+  // labiia_quali: the summary stands with the passages the cell has now; `ai`: the model whose words are still in it.
+  const markWritten = useCallback((cell: string, stands: boolean, ai?: string) => {
     const cut = cell.lastIndexOf('|')
     setWritten((prev) => {
       const { [cell]: _before, ...rest } = prev
-      return stands ? { ...rest, [cell]: markOf(citations.passages(cell.slice(0, cut), cell.slice(cut + 1))) } : rest
+      return stands ? { ...rest, [cell]: { ...markOf(citations.passages(cell.slice(0, cut), cell.slice(cut + 1))), ...(ai ? { ai } : {}) } } : rest
     })
   }, [citations.passages]) // eslint-disable-line react-hooks/exhaustive-deps -- only that of it is used
 
@@ -385,9 +399,20 @@ export function FrameworkMatrix({ data: propData, savedConfig, inTab }: Props) {
       return text ? { ...rest, [into]: [prev[into], text].filter(Boolean).join('\n') } : prev
     })
     markWritten(from, false)
-    markWritten(into, true)
+    markWritten(into, true, written[into]?.ai ?? written[from]?.ai)
     moveCitations(analysisGuid, from, into)
-  }, [markWritten, analysisGuid])
+  }, [markWritten, written, analysisGuid])
+
+  // labiia_quali: a draft joins what the person wrote; it never takes its place.
+  const putDraft = useCallback((row: DisplayRow, codeGuid: string, name: string, draft: CellDraft) => {
+    const cell = summaryKey(row.key, codeGuid)
+    const taken = takeDraft({ matrixGuid: analysisGuid, cell, name }, draft, citations.of(row, codeGuid))
+    if (!taken) return
+    if ('failure' in taken) { void window.api.showMessage(taken.failure, 'warning'); return }
+    setSummaries((prev) => ({ ...prev, [cell]: [prev[cell], taken.text].filter((x) => x?.trim()).join('\n') }))
+    markWritten(cell, true, draft.model)
+    rememberMember(row)
+  }, [analysisGuid, citations, markWritten, rememberMember])
 
   const changeCaseRows = useCallback((change: (prev: SummaryRowEntry[]) => SummaryRowEntry[]) => {
     const next = change(rows)
@@ -569,6 +594,11 @@ export function FrameworkMatrix({ data: propData, savedConfig, inTab }: Props) {
 
   // ── Render ────────────────────────────────────────────────────────
 
+  // labiia_quali
+  const draftTargets = (row: DisplayRow, codeGuid: string): { cell: DraftTarget; line: DraftTarget[] } => {
+    const line = codeGuids.map((cg) => ({ row, codeGuid: cg, hasText: cellText(summaries, row, cg).trim() !== '' }))
+    return { cell: line.find((x) => x.codeGuid === codeGuid)!, line }
+  }
   const isEmpty = rows.length === 0 && codeGuids.length === 0
   const citedRow = citing && selected && codeGuids.includes(selected.codeGuid) ? displayRows.find((r) => r.path === selected.path) : undefined // labiia_quali
 
@@ -847,8 +877,10 @@ export function FrameworkMatrix({ data: propData, savedConfig, inTab }: Props) {
                           {(() => { // labiia_quali
                             const behind = citations.of(row, cg).length
                             const changed = citations.changes(row.key, cg) !== null
-                            return (isSel || behind > 0 || changed) && (
+                            const ai = draftsOf(row, cg).length > 0 ? 'draft' : written[summaryKey(row.key, cg)]?.ai ? 'text' : undefined
+                            return (isSel || behind > 0 || changed || ai) && (
                               <CiteButton
+                                ai={ai}
                                 count={behind}
                                 changed={changed}
                                 name={`${row.label}, ${codeMap.get(cg)?.name ?? t('framework.deletedCode')}`}
@@ -900,7 +932,11 @@ export function FrameworkMatrix({ data: propData, savedConfig, inTab }: Props) {
               mark={written[cell]}
               changes={citations.changes(citedRow.key, cg)}
               hasText={(summaries[cell] ?? '').trim() !== ''}
-              onReviewed={() => markWritten(cell, true)}
+              drafts={draftsOf(citedRow, cg)}
+              onAskDraft={inTab && countInScope(data, citedRow.scope, cg) > 0 ? () => { persistTab(); setDrafting({ row: citedRow, codeGuid: cg }) } : undefined}
+              onTakeDraft={(draft) => putDraft(citedRow, cg, `${citedRow.label} · ${codeName}`, draft)}
+              onRefuseDraft={refuseDraft}
+              onReviewed={() => markWritten(cell, true, written[cell]?.ai)}
               onCited={() => rememberMember(citedRow)}
               onClose={() => setCiting(false)}
               exportable={(mask) => {
@@ -911,6 +947,14 @@ export function FrameworkMatrix({ data: propData, savedConfig, inTab }: Props) {
           )
         })()}
       </div>
+      {drafting && (
+        <DraftDialog
+          data={data}
+          matrixGuid={analysisGuid}
+          {...draftTargets(drafting.row, drafting.codeGuid)}
+          onClose={(toViewer) => { setDrafting(null); if (toViewer) useDocumentStore.getState().openToolTab(AI_REVIEW_TAB_ID) }}
+        />
+      )}
     </div>
   )
 }

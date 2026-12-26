@@ -153,6 +153,32 @@ fn rows_by_case_are_protected_even_without_a_case_left() {
     assert_eq!(format["labiiaFormat"], 2);
 }
 
+/// A text the AI proposes for a cell waits among the proposals, which older
+/// versions keep as they are; and whose words a text has is only a note on it.
+/// Neither closes the project to them.
+#[test]
+fn a_draft_waiting_and_the_origin_of_a_text_close_the_project_to_nobody() {
+    let d = tempfile::tempdir().unwrap();
+    let path = d.path().join("rascunho.qdpx");
+    let mut p = project(json!({}));
+    let ai = json!({ "sessions": [], "refs": {}, "createdCodes": {}, "proposals": [{
+        "id": "1", "sessionId": "s", "app": "Rascunhos", "model": "modelo-x", "createdAt": "2026-12-26T00:00:00Z", "status": "pending", "reason": "",
+        "change": { "type": "draftSummary", "matrixGuid": "A", "cell": "doc:S|C", "row": "Relato", "codeGuid": "C", "text": "Falta ônibus.", "language": "pt",
+            "quotes": [{ "sourceGuid": "S", "start": 3, "end": 9, "text": "ônibus", "selectionGuid": "P" }], "unfound": ["não está lá"], "problem": "quote" }
+    }] });
+    let matrix = json!([{ "guid": "A", "name": "M", "toolType": "framework-matrix", "config": {
+        "rows": [{ "kind": "doc", "sourceGuid": "S" }], "codeGuids": ["C"], "summaries": { "doc:S|C": "Falta ônibus." }, "collapsed": [],
+        "written": { "doc:S|C": { "at": "2026-12-26T00:00:00Z", "passages": {}, "ai": "modelo-x" } }
+    } }]);
+    p["ai"] = ai.clone();
+    p["savedAnalyses"] = matrix.clone();
+    write_qdpx(&path, &mut p, &Map::new(), &WriteOptions { app_version: "0.6.0", ..Default::default() }).unwrap();
+    assert_eq!(entry(&path, "magnolia-format.json").unwrap()["format"].as_u64().unwrap(), u64::from(FORMAT));
+    let back = read_qdpx(&path, None).unwrap();
+    assert_eq!(back["ai"]["proposals"], ai["proposals"]);
+    assert_eq!(back["savedAnalyses"][0]["config"], matrix[0]["config"]);
+}
+
 /// Versions up to 0.5.3 drop the passages cited in a matrix's cells when they
 /// save. The date and the passages a text was written with are in the matrix
 /// itself: losing them loses no work, so they close the project to nobody.

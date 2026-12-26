@@ -804,7 +804,7 @@ function summaryMatrixHtml(config: any): string {
     .join('')}</tr>`
   const body = rows
     .map((r) => {
-      const cells = codeGuids.map((cg) => `<td>${escHtml(cellText(summaries, r, cg))}</td>`).join('')
+      const cells = codeGuids.map((cg) => `<td>${escHtml(cellText(summaries, r, cg))}${config?.written?.[`${r.key}|${cg}`]?.ai ? `<div class="src">${escHtml(t('labiia.ai.draft.fromAi'))}</div>` : ''}</td>`).join('')
       // Indent with padding (not a spacer) so wrapped labels stay indented.
       return `<tr${r.isGroup ? ' class="group"' : ''}><td class="rowname${r.orphanOf ? ' orphan' : ''}" style="padding-inline-start:${6 + r.depth * 14}px">${escHtml(fullLabel(r))}</td>${cells}</tr>`
     })

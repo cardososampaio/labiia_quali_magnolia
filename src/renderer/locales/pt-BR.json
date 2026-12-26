@@ -2956,7 +2956,8 @@
         "approveAllNote": "Propostas com problema não entram: decida uma a uma.",
         "kind": {
           "attribute": "Atributo",
-          "record": "Ficha"
+          "record": "Ficha",
+          "draft": "Rascunho do resumo"
         },
         "problem": {
           "option": "Fora das opções da lista. Aprovar acrescenta a opção à lista.",
@@ -2977,11 +2978,13 @@
           "date": "Não é uma data válida.",
           "number": "Não é um número válido.",
           "hidden": "Traz trechos ocultados antes do envio.",
-          "unknownType": "Tipo de proposta desconhecido nesta versão: nada foi alterado."
+          "unknownType": "Tipo de proposta desconhecido nesta versão: nada foi alterado.",
+          "noMatrix": "A matriz deste rascunho não existe mais."
         },
         "log": {
           "attribute": "{{attribute}} de {{subject}}: {{value}}",
-          "record": "Ficha “{{type}}” sobre {{subject}}"
+          "record": "Ficha “{{type}}” sobre {{subject}}",
+          "draft": "Rascunho do resumo de {{row}} · {{code}}"
         }
       },
       "coder": {
@@ -3029,6 +3032,47 @@
         "on": "Permitido",
         "off": "Desligado",
         "firstSend": "O texto da análise vai para o serviço de IA do aplicativo que fizer as etapas, nas condições dele."
+      },
+      "draft": {
+        "open": "Rascunho com IA…",
+        "title": "Rascunho do resumo com IA",
+        "intro": "A IA lê só os trechos da célula e propõe um texto, que espera ao lado dela. O que você já escreveu não é enviado nem alterado.",
+        "scope": "O que rascunhar",
+        "cell": "Só esta célula",
+        "row": "Todas as células com trechos em “{{name}}”",
+        "onlyEmpty": "Só as células sem resumo",
+        "previewNote": "Vão as instruções abaixo, a linha e o tema de cada célula, como contexto, e os trechos dela.",
+        "run": "Pedir rascunho",
+        "written_one": "{{count}} célula fica de fora: já tem resumo.",
+        "written_many": "{{count}} células ficam de fora: já têm resumo.",
+        "written_other": "{{count}} células ficam de fora: já têm resumo.",
+        "done_one": "{{count}} rascunho, ao lado da célula e no Visualizador",
+        "done_many": "{{count}} rascunhos, ao lado das células e no Visualizador",
+        "done_other": "{{count}} rascunhos, ao lado das células e no Visualizador",
+        "doneFlagged_one": "{{count}} tem problema: confira antes de usar",
+        "doneFlagged_many": "{{count}} têm problema: confira antes de usar",
+        "doneFlagged_other": "{{count}} têm problema: confira antes de usar",
+        "doneInsufficient_one": "Em {{count}}, a IA diz que os trechos não bastam",
+        "doneInsufficient_many": "Em {{count}}, a IA diz que os trechos não bastam",
+        "doneInsufficient_other": "Em {{count}}, a IA diz que os trechos não bastam",
+        "doneUnanswered_one": "{{count}} célula ficou sem resposta utilizável",
+        "doneUnanswered_many": "{{count}} células ficaram sem resposta utilizável",
+        "doneUnanswered_other": "{{count}} células ficaram sem resposta utilizável",
+        "session": "Rascunhos da matriz",
+        "heading": "Rascunho da IA",
+        "use": "Usar este rascunho",
+        "add": "Acrescentar ao meu texto",
+        "refuse": "Recusar",
+        "insufficient": "A IA diz que os trechos não bastam para um resumo.",
+        "lost": "Os trechos em que este rascunho se apoia mudaram ou saíram da célula. Nenhum será citado.",
+        "waiting": "Há um rascunho da IA",
+        "fromAi": "Tem texto da IA, ainda não editado",
+        "fromModel": "Tem texto da IA ({{model}}), ainda não editado por você.",
+        "whereToUse": "Aprovar não escreve na célula. O rascunho espera ao lado dela, na matriz “{{matrix}}”, linha “{{row}}”.",
+        "used": "Já usado na célula.",
+        "restsOn": "Apoia-se em",
+        "someUnfound": "Nem todas as citações estão nos trechos. Confira antes de usar.",
+        "noQuote": "Nenhuma citação que esteja nos trechos. Confira antes de usar."
       }
     },
     "codeMerge": {

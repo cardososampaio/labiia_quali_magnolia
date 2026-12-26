@@ -13,6 +13,8 @@ export interface CellMark {
   at: string
   /** Document → its passages, each as its guid and its place. */
   passages: Record<string, string[]>
+  /** The model that wrote the text, until the person changes it. */
+  ai?: string
 }
 
 export interface CellChanges { entered: number; left: number; altered: number }
