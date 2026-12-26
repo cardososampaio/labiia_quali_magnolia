@@ -7,7 +7,9 @@
  IgnorableNamespaces="uap uap3 desktop rescap">
   <Identity Name="" Publisher="" Version="" ProcessorArchitecture="x64"/>
   <Properties>
-    <DisplayName>labiia_quali</DisplayName>
+    <!-- A loja só aceita um pacote cujo nome visível esteja reservado no cadastro; o
+         nome do programa, com sublinhado, não estava disponível. -->
+    <DisplayName>labiiaquali</DisplayName>
     <PublisherDisplayName/>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>
@@ -21,7 +23,7 @@
   </Resources>
   <Applications>
     <Application Id="LabiiaQuali" Executable="labiia_quali.exe" EntryPoint="Windows.FullTrustApplication">
-      <uap:VisualElements DisplayName="labiia_quali" Description="Análise de dados qualitativos"
+      <uap:VisualElements DisplayName="labiiaquali" Description="Análise de dados qualitativos"
         BackgroundColor="transparent" Square150x150Logo="Assets\Square150x150Logo.png"
         Square44x44Logo="Assets\Square44x44Logo.png"/>
       <Extensions>
