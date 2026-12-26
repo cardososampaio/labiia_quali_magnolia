@@ -3474,6 +3474,7 @@ name = "magnolia"
 version = "0.5.3"
 dependencies = [
  "base64 0.23.1",
+ "bzip2",
  "chrono",
  "dirs 6.0.0",
  "encoding_rs",
@@ -3503,6 +3504,7 @@ dependencies = [
  "rustls",
  "serde",
  "serde_json",
+ "tar",
  "tauri",
  "tauri-build",
  "tauri-plugin-dialog",

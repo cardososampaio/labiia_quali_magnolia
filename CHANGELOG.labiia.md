@@ -26,6 +26,18 @@ As novidades do Magnolia, em que o labiia_quali se baseia, estão em
   um caso que foi juntado a um daqui.
 
 ### Novidades
+- **Transcrição automática de áudio e vídeo**, na aba IA, no menu da gravação e
+  acima dela, em português, espanhol e inglês. É feita no próprio computador:
+  nenhuma gravação é enviada a ninguém. Há um modelo pequeno, um médio e um
+  grande para cada idioma, com o tamanho do download, os erros medidos e o tempo
+  previsto para a gravação, e o programa indica o melhor para o computador. As
+  vozes são separadas, a pessoa ouve uma amostra de cada uma e escreve os nomes.
+  Uma transcrição que já tem códigos, citações ou memos não é alterada.
+  Os modelos baixados podem ser apagados na própria janela ou, no Windows, ao
+  desinstalar o programa, que diz quanto espaço eles ocupam e pergunta.
+- **Texto que acompanha a fala e legendas.** Em áudio e vídeo com tempos, a linha
+  que está sendo falada fica marcada no texto; no vídeo, ela aparece como
+  legenda. As legendas podem ser exportadas em SRT e WebVTT.
 - Na Matriz de estrutura, o botão **Casos** acrescenta linhas de casos ou de uma
   característica deles, e dá para arrastar casos do painel.
 

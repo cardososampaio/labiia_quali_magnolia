@@ -34,6 +34,8 @@ import {
   AArrowUp,
   AArrowDown,
   History,
+  AudioLines,
+  Captions,
   Network,
   EyeOff,
   ArrowDown,
@@ -90,6 +92,9 @@ export const faAArrowDown = AArrowDown
 
 // History of the codes.
 export const faHistory = History
+// Transcription of recordings, and captions over a video.
+export const faAudioLines = AudioLines
+export const faCaptions = Captions
 export const faEyeOff = EyeOff
 
 // Tables: the grid's controls and the kinds of attribute.

@@ -85,6 +85,7 @@ npm run build               # instalador em <pasta de compilação>/release/bund
 | IA: o que vai no envio, "Ver o que será enviado" e Preencher com IA | `src/renderer/labiia/ai/outgoing.ts`, `send-preview.ts`, `fill-run.ts`, `fill-prompts.ts` |
 | Editar texto importado | `src/renderer/labiia/text-edit/` |
 | Reconhecer texto (OCR) | `src/renderer/labiia/ocr/`, `src-tauri/src/labiia/ocr.rs` |
+| Transcrição automática (modelos de fala, vozes, legendas) | `src/renderer/labiia/transcription/`, `src/helper/transcription/`, `src-tauri/src/labiia/speech.rs`, `awake.rs` (não deixa o computador entrar em espera enquanto transcreve nem deixa o Windows pôr a leitura em modo de eficiência, que a torna várias vezes mais lenta); catálogo dos modelos gerado por `benchmark-asr/scripts/catalogo.py` em `speech_models.rs`; biblioteca nativa em `scripts/asr-runtime.json` |
 | Termos parecidos (dicionários de sinônimos) | `src/renderer/labiia/similar-terms/`, `src/helper/similar-terms.ts`, `resources/lexical/synonyms/`, `scripts/build-synonyms.mjs` |
 | Tutorial guiado (Ajuda): paradas, cenas animadas, abertura e encerramento, convite da primeira vez. Parada nova pede texto nos três idiomas e uma cena; botão da faixa que mudar de `id` precisa mudar em `stops.ts` | `src/renderer/labiia/tour/` |
 | Projeto de exemplo: tela, cópia para Documentos e baixa da versão com mídia; montagem do projeto pelo próprio programa | `src/renderer/labiia/example-project/`, `src-tauri/src/labiia/example_project.rs`, `resources/example/manifest.json`, `scripts/fetch-example.mjs`, `scripts/example-project/` |
@@ -219,6 +220,7 @@ npm run build               # instalador em <pasta de compilação>/release/bund
   - se não acharem, oferecem baixar o R 4.6.1 do CRAN, conferindo o SHA-256 (`build/installer/r_runtime.json`);
   - instalam os pacotes numa pasta própria do labiia_quali.
 - Parâmetros: `/S`, `/R=install-r|packages|skip` e `/SIMULARSEMR`.
+- O desinstalador pergunta se apaga os modelos de transcrição baixados (gancho `NSIS_HOOK_POSTUNINSTALL`). Sem tela (`/S` ou `/P`), eles ficam, a não ser com `/MODELOS=apagar`; numa atualização, nunca são apagados.
 - Os scripts PowerShell do instalador precisam de UTF-8 com BOM, e o `.gitattributes` os guarda byte a byte.
 
 ## Git, GitHub e publicação

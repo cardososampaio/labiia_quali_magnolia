@@ -40,6 +40,7 @@ import {
   faTable,
   faUsers,
   faTags,
+  faAudioLines,
   faZoomIn,
   faZoomOut,
   type IconComponent
@@ -51,6 +52,7 @@ import { openAiConnections } from './ai/ai-connections-store'
 import { openAttributeGrid } from './attributes/attribute-grid-store'
 import { openRecordsTable } from './records/records-store'
 import { openTour } from './tour/tour-store'
+import { openTranscription } from './transcription/store'
 import { openTransparencyReport } from './transparency/TransparencyReport'
 import type { ThemeId } from '../utils/theme-id'
 
@@ -254,6 +256,10 @@ export function labiiaRibbonTabs(a: RibbonActions): RibbonTabDef[] {
       id: 'ai',
       label: t('labiia.ai.tab'),
       groups: [
+        {
+          label: t('labiia.ai.ribbon.groupRecordings'),
+          buttons: [{ id: 'ai-transcribe', label: t('labiia.transcription.ribbon'), title: t('labiia.transcription.ribbonHint'), icon: faAudioLines, family: 'sources', disabledReason: a.lockedReason, onClick: () => openTranscription() }]
+        },
         {
           label: t('labiia.ai.ribbon.groupAnalyses'),
           buttons: [

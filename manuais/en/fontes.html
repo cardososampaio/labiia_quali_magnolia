@@ -303,15 +303,83 @@
       </ol>
 
       <h2 id="transcricao">Transcribing audio and video</h2>
+      <p>Transcribing turns speech into text that you can read, code, and search. There are three ways: the program transcribes on its own, you type while you listen, or you import a transcript that already exists.</p>
+
+      <h3 id="transcrever-sozinho">Automatic transcription</h3>
+      <p>The program listens to the recording and writes what was said, with the time of each line and who speaks. It works in Portuguese, Spanish, and English. Everything happens on this computer: <strong>no recording is sent to anyone</strong>.</p>
+      <ol class="passos">
+        <li>
+          <strong>Open the window</strong>
+          <p>Use <span class="botao-ui f-fontes">Transcribe</span> on the <strong>AI</strong> tab, the right-click menu of the recording in the <strong>Documents</strong> panel, or the button above the recording.</p>
+        </li>
+        <li>
+          <strong>Check the language spoken</strong>
+          <p>It starts as the language of the program. Change it if the recording is in another one.</p>
+        </li>
+        <li>
+          <strong>Choose the model</strong>
+          <p>There is a <strong>Small</strong>, a <strong>Medium</strong>, and a <strong>Large</strong> one. The window says how many mistakes each one makes, how long it should take with this recording, and how many MB it downloads, and marks the one recommended for your computer. The largest makes fewer mistakes and takes longer. The small Portuguese model may only be used in non-commercial work.</p>
+        </li>
+        <li>
+          <strong>Say how many people speak</strong>
+          <p>With the right number, voices are told apart better. If you don’t know it, the program tries to find out, with less certainty. You can also choose not to tell people apart.</p>
+        </li>
+        <li>
+          <strong>Click Download and transcribe</strong>
+          <p>The download happens only the first time you use each model. After that, transcription works without internet. To go on using the program while you wait, click <strong>Go on working</strong>. On Windows and Mac, the computer doesn’t go to sleep by itself while it transcribes, but closing the lid still interrupts it.</p>
+        </li>
+        <li>
+          <strong>Check it</strong>
+          <p>Listen to a sample of each voice and write the person’s name. The same name on two voices joins them. Click a time to listen from there and, at the end, click <strong>Use this transcript</strong>.</p>
+        </li>
+      </ol>
 
       <div class="atencao">
-        <strong>You do the transcribing</strong>
-        <p>labiia_quali does <strong>not</strong> transcribe speech for you. It doesn’t recognize the words in the recording. You (or someone on your team) write the text. The program helps by recording the point in the audio where each line begins.</p>
+        <strong>Automatic transcription makes mistakes</strong>
+        <p>It gets names, numbers, and even “no” wrong, and may give one person’s words to another. Check it against the recording before analyzing or quoting. To correct the words, open the document in <strong>Transcribing Mode</strong>. Noise, a distant microphone, and people talking at once cause more mistakes.</p>
       </div>
 
-      <p>Transcribing turns speech into written text that you can read, code, and search. If you already have a transcript made in another program, you can import it instead.</p>
+      <p><strong>If the recording already has a transcript:</strong> the new one replaces it, and <strong>Undo</strong> brings it back. If the old one already has codes, quotes, or memos, it isn’t changed, and the new one becomes a separate text document.</p>
 
-      <h3>Writing the transcript</h3>
+      <h4 id="modelos">Which model to choose</h4>
+      <p>If in doubt, keep the one the window recommends. The largest takes a few minutes longer, and correcting a poor text takes far longer than that.</p>
+      <div class="tabela">
+        <table>
+          <caption>Transcription models by language</caption>
+          <thead>
+            <tr>
+              <th scope="col">Language</th>
+              <th scope="col">Model</th>
+              <th scope="col">Download</th>
+              <th scope="col">Wrong words in 100</th>
+              <th scope="col">Time for a 1-hour recording</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Portuguese</td><td>Small (non-commercial use only)</td><td>135 MB</td><td>25</td><td>about 5 min</td></tr>
+            <tr><td>Portuguese</td><td>Medium</td><td>672 MB</td><td>14</td><td>about 10 min</td></tr>
+            <tr><td>Portuguese</td><td>Large</td><td>671 MB</td><td>10</td><td>about 11 min</td></tr>
+            <tr><td>Spanish</td><td>Small</td><td>107 MB</td><td>39</td><td>about 5 min</td></tr>
+            <tr><td>Spanish</td><td>Medium</td><td>283 MB</td><td>36</td><td>about 7 min</td></tr>
+            <tr><td>Spanish</td><td>Large</td><td>672 MB</td><td>25</td><td>about 10 min</td></tr>
+            <tr><td>English</td><td>Small</td><td>46 MB</td><td>16</td><td>about 4 min</td></tr>
+            <tr><td>English</td><td>Medium</td><td>108 MB</td><td>11</td><td>about 5 min</td></tr>
+            <tr><td>English</td><td>Large</td><td>672 MB</td><td>8</td><td>about 10 min</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The mistakes were measured on recorded interviews. The time is an estimate based on measurements on a plugged-in notebook with 10 cores, telling voices apart; an older computer may take twice as long or more. The medium Portuguese model and the large Spanish and English ones are the same file, downloaded only once. The first download brings 29 MB more, used by all of them. The small English model writes without punctuation or capital letters.</p>
+      <p>To free up space, use <strong>Delete from this computer</strong> in the list of models. The model can be downloaded again.</p>
+
+      <h4>Focus groups</h4>
+      <p>The more people speak, the more the program mixes up the voices. In our tests, with two people, about a fifth of the speaking time went to the wrong person or was lost; with four, it was almost half. In a focus group, treat the separation as a starting point and check who said what before analyzing by participant.</p>
+
+      <h3 id="legendas">Captions and text that follows the speech</h3>
+      <p>When the transcript has times, the line being said is marked in the text, in audio and video. In a video, the words also appear as a caption; the captions button in the player shows or hides it. This works with any transcript that has times, including typed and imported ones.</p>
+      <p>To use the captions in another program, click <strong>Export</strong> and choose <strong>Export captions as SRT</strong> or <strong>Export captions as WebVTT</strong>.</p>
+
+      <h3>Typing the transcript</h3>
+      <p>The program records the point in the recording where each line begins.</p>
       <ol class="passos">
         <li>
           <strong>Open the audio or video</strong>

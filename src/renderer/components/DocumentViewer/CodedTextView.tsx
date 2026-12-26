@@ -1989,9 +1989,9 @@ function CodedTextViewImpl({
         const fmtBlockClass = revealSyntax && rawBlockClass === 'md-table-separator' ? '' : rawBlockClass
 
         // Check if this line overlaps with the playback highlight range
-        const lineSpans = line.spans
-        const lineCpS = lineSpans.length > 0 ? lineSpans[0].cpStart : 0
-        const lineCpE = lineSpans.length > 0 ? lineSpans[lineSpans.length - 1].cpEnd : 0
+        // labiia_quali: from the line's own start; a span may cover many lines, and all of them would be marked.
+        const lineCpS = lineStarts[lineIdx]
+        const lineCpE = lineStarts[lineIdx + 1] ?? Infinity
         const isPlaybackLine = playbackHighlightRange
           ? lineCpS < playbackHighlightRange.endCp && lineCpE > playbackHighlightRange.startCp
           : false
@@ -1999,6 +1999,7 @@ function CodedTextViewImpl({
         return (
           <div
             key={`${editEpoch}-${lineIdx}`}
+            data-playing={isPlaybackLine || undefined} // labiia_quali: the line being said, to be kept in view
             style={{
               ...TRANSCRIPT_ROW_STYLE,
               // Fixed-pixel line-box so the smaller gutter span
