@@ -219,6 +219,7 @@ npm run build               # instalador em <pasta de compilação>/release/bund
   - se não acharem, oferecem baixar o R 4.6.1 do CRAN, conferindo o SHA-256 (`build/installer/r_runtime.json`);
   - instalam os pacotes numa pasta própria do labiia_quali.
 - Parâmetros: `/S`, `/R=install-r|packages|skip` e `/SIMULARSEMR`.
+- O desinstalador pergunta se apaga os modelos de transcrição baixados (gancho `NSIS_HOOK_POSTUNINSTALL`). Sem tela (`/S` ou `/P`), eles ficam, a não ser com `/MODELOS=apagar`; numa atualização, nunca são apagados.
 - Os scripts PowerShell do instalador precisam de UTF-8 com BOM, e o `.gitattributes` os guarda byte a byte.
 
 ## Git, GitHub e publicação

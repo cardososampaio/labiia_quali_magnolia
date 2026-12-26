@@ -310,7 +310,7 @@
       <ol class="passos">
         <li>
           <strong>Open the window</strong>
-          <p>Use <span class="botao-ui f-ia">Transcribe</span> on the <strong>AI</strong> tab, the right-click menu of the recording in the <strong>Documents</strong> panel, or the button above the recording.</p>
+          <p>Use <span class="botao-ui f-fontes">Transcribe</span> on the <strong>AI</strong> tab, the right-click menu of the recording in the <strong>Documents</strong> panel, or the button above the recording.</p>
         </li>
         <li>
           <strong>Check the language spoken</strong>
@@ -340,6 +340,39 @@
       </div>
 
       <p><strong>If the recording already has a transcript:</strong> the new one replaces it, and <strong>Undo</strong> brings it back. If the old one already has codes, quotes, or memos, it isn’t changed, and the new one becomes a separate text document.</p>
+
+      <h4 id="modelos">Which model to choose</h4>
+      <p>If in doubt, keep the one the window recommends. The largest takes a few minutes longer, and correcting a poor text takes far longer than that.</p>
+      <div class="tabela">
+        <table>
+          <caption>Transcription models by language</caption>
+          <thead>
+            <tr>
+              <th scope="col">Language</th>
+              <th scope="col">Model</th>
+              <th scope="col">Download</th>
+              <th scope="col">Wrong words in 100</th>
+              <th scope="col">Time for a 1-hour recording</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Portuguese</td><td>Small (non-commercial use only)</td><td>135 MB</td><td>25</td><td>about 5 min</td></tr>
+            <tr><td>Portuguese</td><td>Medium</td><td>672 MB</td><td>14</td><td>about 10 min</td></tr>
+            <tr><td>Portuguese</td><td>Large</td><td>671 MB</td><td>10</td><td>about 11 min</td></tr>
+            <tr><td>Spanish</td><td>Small</td><td>107 MB</td><td>39</td><td>about 5 min</td></tr>
+            <tr><td>Spanish</td><td>Medium</td><td>283 MB</td><td>36</td><td>about 7 min</td></tr>
+            <tr><td>Spanish</td><td>Large</td><td>672 MB</td><td>25</td><td>about 10 min</td></tr>
+            <tr><td>English</td><td>Small</td><td>46 MB</td><td>16</td><td>about 4 min</td></tr>
+            <tr><td>English</td><td>Medium</td><td>108 MB</td><td>11</td><td>about 5 min</td></tr>
+            <tr><td>English</td><td>Large</td><td>672 MB</td><td>8</td><td>about 10 min</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The mistakes were measured on recorded interviews. The time is an estimate based on measurements on a plugged-in notebook with 10 cores, telling voices apart; an older computer may take twice as long or more. The medium Portuguese model and the large Spanish and English ones are the same file, downloaded only once. The first download brings 29 MB more, used by all of them. The small English model writes without punctuation or capital letters.</p>
+      <p>To free up space, use <strong>Delete from this computer</strong> in the list of models. The model can be downloaded again.</p>
+
+      <h4>Focus groups</h4>
+      <p>The more people speak, the more the program mixes up the voices. In our tests, with two people, about a fifth of the speaking time went to the wrong person or was lost; with four, it was almost half. In a focus group, treat the separation as a starting point and check who said what before analyzing by participant.</p>
 
       <h3 id="legendas">Captions and text that follows the speech</h3>
       <p>When the transcript has times, the line being said is marked in the text, in audio and video. In a video, the words also appear as a caption; the captions button in the player shows or hides it. This works with any transcript that has times, including typed and imported ones.</p>

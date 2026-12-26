@@ -13,6 +13,8 @@ As novidades do Magnolia, em que o labiia_quali se baseia, estão em
   previsto para a gravação, e o programa indica o melhor para o computador. As
   vozes são separadas, a pessoa ouve uma amostra de cada uma e escreve os nomes.
   Uma transcrição que já tem códigos, citações ou memos não é alterada.
+  Os modelos baixados podem ser apagados na própria janela ou, no Windows, ao
+  desinstalar o programa, que diz quanto espaço eles ocupam e pergunta.
 - **Texto que acompanha a fala e legendas.** Em áudio e vídeo com tempos, a linha
   que está sendo falada fica marcada no texto; no vídeo, ela aparece como
   legenda. As legendas podem ser exportadas em SRT e WebVTT.
