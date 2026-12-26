@@ -2956,7 +2956,8 @@
         "approveAllNote": "Las propuestas con problema no entran: decídelas una por una.",
         "kind": {
           "attribute": "Atributo",
-          "record": "Ficha"
+          "record": "Ficha",
+          "draft": "Borrador del resumen"
         },
         "problem": {
           "option": "Fuera de las opciones de la lista. Al aprobar, la opción se agrega a la lista.",
@@ -2977,11 +2978,13 @@
           "date": "No es una fecha válida.",
           "number": "No es un número válido.",
           "hidden": "Contiene fragmentos ocultados antes del envío.",
-          "unknownType": "Tipo de propuesta desconocido en esta versión: no se modificó nada."
+          "unknownType": "Tipo de propuesta desconocido en esta versión: no se modificó nada.",
+          "noMatrix": "La matriz de este borrador ya no existe."
         },
         "log": {
           "attribute": "{{attribute}} de {{subject}}: {{value}}",
-          "record": "Ficha “{{type}}” sobre {{subject}}"
+          "record": "Ficha “{{type}}” sobre {{subject}}",
+          "draft": "Borrador del resumen de {{row}} · {{code}}"
         }
       },
       "coder": {
@@ -3029,6 +3032,47 @@
         "on": "Permitido",
         "off": "Desactivado",
         "firstSend": "El texto del análisis va al servicio de IA de la aplicación que haga las etapas, en sus condiciones."
+      },
+      "draft": {
+        "open": "Borrador con IA…",
+        "title": "Borrador del resumen con IA",
+        "intro": "La IA lee solo los fragmentos de la celda y propone un texto, que espera al lado de ella. Lo que ya escribiste no se envía ni se cambia.",
+        "scope": "Qué redactar",
+        "cell": "Solo esta celda",
+        "row": "Todas las celdas con fragmentos en «{{name}}»",
+        "onlyEmpty": "Solo las celdas sin resumen",
+        "previewNote": "Se envían las instrucciones de abajo, la fila y el tema de cada celda, como contexto, y sus fragmentos.",
+        "run": "Pedir borrador",
+        "written_one": "{{count}} celda queda fuera: ya tiene resumen.",
+        "written_many": "{{count}} celdas quedan fuera: ya tienen resumen.",
+        "written_other": "{{count}} celdas quedan fuera: ya tienen resumen.",
+        "done_one": "{{count}} borrador, al lado de la celda y en el Visor",
+        "done_many": "{{count}} borradores, al lado de las celdas y en el Visor",
+        "done_other": "{{count}} borradores, al lado de las celdas y en el Visor",
+        "doneFlagged_one": "{{count}} tiene un problema: revísalo antes de usarlo",
+        "doneFlagged_many": "{{count}} tienen un problema: revísalos antes de usarlos",
+        "doneFlagged_other": "{{count}} tienen un problema: revísalos antes de usarlos",
+        "doneInsufficient_one": "En {{count}}, la IA dice que los fragmentos no bastan",
+        "doneInsufficient_many": "En {{count}}, la IA dice que los fragmentos no bastan",
+        "doneInsufficient_other": "En {{count}}, la IA dice que los fragmentos no bastan",
+        "doneUnanswered_one": "{{count}} celda quedó sin respuesta utilizable",
+        "doneUnanswered_many": "{{count}} celdas quedaron sin respuesta utilizable",
+        "doneUnanswered_other": "{{count}} celdas quedaron sin respuesta utilizable",
+        "session": "Borradores de la matriz",
+        "heading": "Borrador de la IA",
+        "use": "Usar este borrador",
+        "add": "Añadir a mi texto",
+        "refuse": "Rechazar",
+        "insufficient": "La IA dice que los fragmentos no bastan para un resumen.",
+        "lost": "Los fragmentos en que se apoya este borrador cambiaron o salieron de la celda. No se citará ninguno.",
+        "waiting": "Hay un borrador de la IA",
+        "fromAi": "Tiene texto de la IA, aún sin editar",
+        "fromModel": "Tiene texto de la IA ({{model}}), que aún no has editado.",
+        "whereToUse": "Aprobar no escribe en la celda. El borrador espera al lado de ella, en la matriz «{{matrix}}», fila «{{row}}».",
+        "used": "Ya usado en la celda.",
+        "restsOn": "Se apoya en",
+        "someUnfound": "No todas las citas están en los fragmentos. Revisa antes de usarlo.",
+        "noQuote": "Ninguna cita que esté en los fragmentos. Revisa antes de usarlo."
       }
     },
     "codeMerge": {
@@ -3117,6 +3161,31 @@
       "answers": "{{count}} respuestas"
     },
     "lexical": {
+      "groups": {
+        "label": "Vocabulario característico",
+        "description": "Palabras que cada grupo usa más, o menos, que los otros, con una prueba que separa la diferencia real del azar",
+        "by": "Comparar por",
+        "choose": "Elige un atributo…",
+        "option_one": "{{name}} ({{count}} grupo)",
+        "option_many": "{{name}} ({{count}} grupos)",
+        "option_other": "{{name}} ({{count}} grupos)",
+        "noAttribute": "Ningún atributo divide estos textos en dos grupos o más. Da antes un atributo a los documentos, filas o casos.",
+        "needsTwo": "Hacen falta dos grupos o más para comparar.",
+        "without_one": "{{count}} texto sin valor queda fuera",
+        "without_many": "{{count}} textos sin valor quedan fuera",
+        "without_other": "{{count}} textos sin valor quedan fuera",
+        "topN": "Palabras por grupo",
+        "minWords": "Mínimo de palabras por grupo",
+        "minWordsHelp": "Un grupo con menos palabras recibe un aviso en lugar de números",
+        "openWord": "Ver los fragmentos en este grupo",
+        "table": "Palabras de cada grupo",
+        "sizes": "Tamaño de cada grupo",
+        "tooSmall": "Poco texto para comparar: {{names}}.",
+        "notDrawn_one": "{{count}} grupo está solo en la tabla, por falta de espacio en la figura.",
+        "notDrawn_many": "{{count}} grupos están solo en la tabla, por falta de espacio en la figura.",
+        "notDrawn_other": "{{count}} grupos están solo en la tabla, por falta de espacio en la figura.",
+        "reading": "Un G² positivo quiere decir que el grupo usa la palabra más que los otros; negativo, menos. Por debajo de 0,05, el p corregido dice que la diferencia difícilmente es azar en estos textos. No dice que valga para una población: mira cuántas personas usan la palabra y lee los fragmentos."
+      },
       "drawing": "Dibujando…",
       "exportPng": "Exportar PNG",
       "exportSvg": "Exportar SVG",
@@ -4904,7 +4973,51 @@
         "totalHint": "El total cuenta lo que muestran las columnas, sin repetir: un fragmento con habla de dos casos entra en las dos columnas y una vez en el total.",
         "percentOfSpeech": "En las columnas de caso, el porcentaje es sobre el habla del caso, no sobre el documento entero.",
         "positionInSpeech": "En las filas de caso, las posiciones son dentro del habla del caso.",
-        "matrixByDocument": "En la matriz de marco, los casos pasan a una fila por documento, con el documento entero."
+        "matrixByCase": "En la matriz de marco, cada caso pasa a una fila, solo con su habla."
+      },
+      "matrix": {
+        "add": "Añadir casos como filas",
+        "participants": "Todos los participantes",
+        "participantsHint": "Una fila por caso, con su habla en todos los documentos",
+        "byDocument": "Todos los participantes, por documento",
+        "byDocumentHint": "Dentro de cada caso, una fila por cada documento en que habla",
+        "moderators": "Moderadores",
+        "valueHint": "Un grupo por valor, con sus casos",
+        "deletedCase": "Caso eliminado",
+        "notHeard": "Ya no habla aquí",
+        "absorbed": "Escrito para un caso fusionado con este:",
+        "join": "Añadir al texto de arriba",
+        "othersSpeech": "Aquí habla otra persona"
+      },
+      "count": {
+        "measure": "Participantes",
+        "title": "Cuántos participantes, entre los que hablan ahí",
+        "of": "{{n}} de {{total}}",
+        "participants": "Participantes con el código: {{of}}",
+        "passages_one": "{{count}} fragmento",
+        "passages_many": "{{count}} fragmentos",
+        "passages_other": "{{count}} fragmentos",
+        "without": "Sin él: {{names}}",
+        "notePresence": "Cada celda dice si el código aparece (1) o no (0).",
+        "noteCases": "Cada celda dice cuántos participantes tienen el código, entre los que hablan ahí. Quien está en más de una columna cuenta una vez en el total.",
+        "outside": "{{name}}, fuera de las columnas: {{who}}.",
+        "missing_one": "{{count}} participante no informado",
+        "missing_many": "{{count}} participantes no informados",
+        "missing_other": "{{count}} participantes no informados",
+        "notApplicable_one": "{{count}} a quien no se aplica",
+        "notApplicable_many": "{{count}} a quienes no se aplica",
+        "notApplicable_other": "{{count}} a quienes no se aplica",
+        "stateMissing": "No informado",
+        "stateNotApplicable": "No se aplica",
+        "identifier": "Identificador",
+        "name": "Nombre",
+        "presence": "Presencia",
+        "passagesColumn": "Fragmentos",
+        "exportButton": "Exportar por caso",
+        "exportTitle": "Participantes por código",
+        "exportHint": "Una tabla con una fila por cada participante y código, para usar en otro programa",
+        "exportAbout": "Una fila por cada participante y código: identificador, características, si el código aparece y en cuántos fragmentos. La tabla no lleva fragmentos de texto. Los identificadores siguen el orden actual de los casos: si agregas o quitas casos, exporta de nuevo.",
+        "withNames": "Incluir los nombres"
       }
     },
     "codeTools": {
@@ -5514,6 +5627,77 @@
       "deleteConfirm_many": "¿Eliminar {{count}} puntos de restauración? No se puede deshacer.",
       "kilobytes": "{{size}} KB"
     },
+    "compare": {
+      "title": "Comparar fragmentos",
+      "hint": "Leer lado a lado lo que cada columna dice sobre el mismo código",
+      "columns": "Columnas lado a lado",
+      "column": "Columna",
+      "who": "Quién habla",
+      "chooseMore": "Elige al menos dos columnas y un código.",
+      "nothing": "Ningún fragmento con este código.",
+      "noText": "(área de página, imagen o grabación, sin texto)",
+      "line": "línea {{line}}",
+      "showContext": "Ver alrededor",
+      "hideContext": "Solo el fragmento",
+      "open": "Abrir en el documento",
+      "back": "Volver a la tabla",
+      "more_one": "Mostrar más ({{count}} fragmento)",
+      "more_many": "Mostrar más ({{count}} fragmentos)",
+      "more_other": "Mostrar más ({{count}} fragmentos)"
+    },
+    "patterns": {
+      "label": "Patrones de códigos",
+      "description": "Qué combinaciones de códigos ocurren, en cuántos documentos o casos, y quiénes son",
+      "pattern": "Combinación",
+      "none": "Ninguno de los elegidos",
+      "percent": "%",
+      "members": "Quiénes son",
+      "member": "Documento o caso",
+      "passages": "Fragmentos con esos códigos",
+      "documentsExact": "Documentos con exactamente estos códigos",
+      "documentsContaining": "Documentos que contienen estos códigos",
+      "casesExact": "Casos con exactamente estos códigos",
+      "casesContaining": "Casos que contienen estos códigos",
+      "unit": "Comparar",
+      "unitDocument": "Documentos",
+      "unitCase": "Casos",
+      "mode": "Recuento",
+      "modeExact": "Combinación exacta (estos códigos y ningún otro de los elegidos)",
+      "modeContains": "Contiene (estos códigos, con o sin otros)",
+      "respondents": "Cada fila de la hoja de cálculo por separado",
+      "showNone": "Mostrar quien no tiene ninguno de los elegidos",
+      "includeUncoded": "Contar lo que todavía no tiene ninguna codificación",
+      "documentHelp": "Un documento tiene la combinación cuando los códigos aparecen en cualquier parte de él, aunque estén lejos uno del otro.",
+      "caseHelp": "Un caso tiene la combinación cuando los códigos aparecen en lo que es suyo, aunque sea en documentos distintos. Quienes moderan quedan fuera.",
+      "chooseFirst": "Elige los códigos que quieres ver combinados.",
+      "nothing": "Ninguna combinación en los documentos elegidos.",
+      "counted_one": "{{count}} contado en total.",
+      "counted_many": "{{count}} contados en total.",
+      "counted_other": "{{count}} contados en total.",
+      "containsNote": "Quien tiene más códigos entra en más de una fila, por eso los porcentajes suman más de 100 %.",
+      "noneLeftOut_one": "{{count}} sin ninguno de los elegidos queda fuera del recuento y de los porcentajes.",
+      "noneLeftOut_many": "{{count}} sin ninguno de los elegidos quedan fuera del recuento y de los porcentajes.",
+      "noneLeftOut_other": "{{count}} sin ninguno de los elegidos quedan fuera del recuento y de los porcentajes.",
+      "uncodedCounted_one": "{{count}} contado no tiene ninguna codificación.",
+      "uncodedCounted_many": "{{count}} contados no tienen ninguna codificación.",
+      "uncodedCounted_other": "{{count}} contados no tienen ninguna codificación.",
+      "uncodedLeftOut_one": "{{count}} sin ninguna codificación queda fuera.",
+      "uncodedLeftOut_many": "{{count}} sin ninguna codificación quedan fuera.",
+      "uncodedLeftOut_other": "{{count}} sin ninguna codificación quedan fuera.",
+      "withoutText_one": "{{count}} documento sin texto ni fragmentos queda fuera.",
+      "withoutText_many": "{{count}} documentos sin texto ni fragmentos quedan fuera.",
+      "withoutText_other": "{{count}} documentos sin texto ni fragmentos quedan fuera.",
+      "outsideDocuments_one": "{{count}} documento del proyecto no está entre los elegidos.",
+      "outsideDocuments_many": "{{count}} documentos del proyecto no están entre los elegidos.",
+      "outsideDocuments_other": "{{count}} documentos del proyecto no están entre los elegidos.",
+      "outsideCases_one": "{{count}} participante no habla en los documentos elegidos.",
+      "outsideCases_many": "{{count}} participantes no hablan en los documentos elegidos.",
+      "outsideCases_other": "{{count}} participantes no hablan en los documentos elegidos.",
+      "parentAndChild": "Se eligieron juntos un código y su subcódigo: {{pairs}}. Con los subcódigos incluidos, quien tiene el segundo siempre tiene el primero.",
+      "codesChosen": "Códigos: {{names}}.",
+      "membersOf": "Quién tiene: {{name}}",
+      "openHelp": "Haz clic en un nombre para ver sus fragmentos con esos códigos. Cada fragmento aparece por separado."
+    },
     "newCodes": {
       "label": "Códigos nuevos por documento",
       "description": "Cuántos códigos se usaron por primera vez en cada documento, en el orden en que se codificaron los documentos",
@@ -5634,6 +5818,11 @@
         },
         "text-edit": {
           "edit": "Texto editado"
+        },
+        "citation": {
+          "create": "Fragmento citado en un resumen",
+          "properties": "Cita modificada",
+          "delete": "Cita quitada"
         }
       },
       "scope": {
@@ -5650,7 +5839,8 @@
         "reconcile": "Reconciliación",
         "snapshot": "Puntos de restauración",
         "ai": "IA",
-        "redaction": "Contenido sensible"
+        "redaction": "Contenido sensible",
+        "citation": "Citas de los resúmenes"
       },
       "value": {
         "participant": "Participante",
@@ -5973,7 +6163,10 @@
         "codeAltered_many": "{{count}} modificados",
         "more_one": "y {{count}} más",
         "more_other": "y {{count}} más",
-        "more_many": "y {{count}} más"
+        "more_many": "y {{count}} más",
+        "citations_one": "{{count}} cita de un resumen de la matriz tiene el fragmento afectado.",
+        "citations_other": "{{count}} citas de resúmenes de la matriz tienen el fragmento afectado.",
+        "citations_many": "{{count}} citas de resúmenes de la matriz tienen el fragmento afectado."
       }
     },
     "redaction": {
@@ -6548,6 +6741,49 @@
           "text": "YAKE y asociaciones destacan términos; sentimiento y emociones miden el tono; el diccionario cuenta las palabras que elijas."
         }
       }
+    },
+    "citations": {
+      "title": "Citas del resumen",
+      "openFor": "Fragmentos y citas de {{name}}",
+      "changedShort": "Los fragmentos cambiaron desde que se escribió el resumen",
+      "count_one": "{{count}} cita",
+      "count_many": "{{count}} citas",
+      "count_other": "{{count}} citas",
+      "which": "Fragmentos mostrados",
+      "all": "Todos los fragmentos ({{count}})",
+      "onlyCited": "Solo los citados ({{count}})",
+      "role": "Qué hace el fragmento",
+      "roles": {
+        "supports": "Sustenta",
+        "qualifies": "Matiza",
+        "contradicts": "Contradice"
+      },
+      "notCited": "No citado",
+      "remove": "Quitar la cita",
+      "note": "Nota de la cita",
+      "notePlaceholder": "Nota (opcional)",
+      "noneCited": "Ningún fragmento citado en este resumen. En «Todos los fragmentos», elige qué hace cada uno.",
+      "state": {
+        "outside": "Ya no está entre los fragmentos de esta celda",
+        "lost": "Vínculo perdido: el fragmento ya no está en el documento"
+      },
+      "stateHeading": "Situación",
+      "gone": "Este fragmento ya no está en el documento.",
+      "same": "Resumen del {{date}}. Los fragmentos son los mismos.",
+      "changed": "Los fragmentos cambiaron desde el resumen, del {{date}}:",
+      "entered_one": "{{count}} entró",
+      "entered_many": "{{count}} entraron",
+      "entered_other": "{{count}} entraron",
+      "left_one": "{{count}} salió",
+      "left_many": "{{count}} salieron",
+      "left_other": "{{count}} salieron",
+      "altered_one": "{{count}} tuvo el texto modificado",
+      "altered_many": "{{count}} tuvieron el texto modificado",
+      "altered_other": "{{count}} tuvieron el texto modificado",
+      "noDate": "No se sabe con qué fragmentos se escribió este resumen.",
+      "reviewed": "El resumen sigue siendo válido",
+      "reviewedHint": "Guarda la fecha de hoy y los fragmentos de ahora. El texto del resumen no cambia.",
+      "inReport": "Citas de los resúmenes"
     }
   }
 }

@@ -3,6 +3,56 @@
 As novidades do Magnolia, em que o labiia_quali se baseia, estão em
 [CHANGELOG.md](CHANGELOG.md).
 
+## Próxima versão
+
+### Novidades
+- **Matriz de estrutura por caso**: cada linha pode ser uma pessoa, só com a
+  fala dela em todos os documentos, ou os casos de uma característica. Aberta a
+  partir de Códigos nos documentos, a matriz traz os mesmos casos e números.
+  Os resumos acompanham a pessoa quando o caso é renomeado ou fundido.
+- **Contagem de participantes** em Códigos nos documentos: cada célula diz
+  quantas pessoas têm o código, entre as que falam ali ("3/8"). Quem está em
+  dois grupos conta uma vez no total, e quem não tem a característica aparece
+  à parte. Clicar na célula mostra as pessoas e, de cada uma, as falas.
+- **Exportar por caso**, na mesma análise: uma linha por participante e código,
+  com características, presença e número de trechos, para Excel, Word ou CSV.
+  Os nomes só entram se a pessoa pedir.
+- **Comparar trechos**, em Códigos nos documentos: lê lado a lado o que cada
+  pessoa, grupo ou documento diz sobre o mesmo código. Cada trecho traz quem
+  fala e de onde vem, com o texto em volta à mão. Sai em Excel, Word ou CSV.
+- **Citações do resumo**, na Matriz de estrutura: ao lado da célula, os trechos
+  dela, e cada um pode ser citado como o que sustenta, qualifica ou contradiz o
+  resumo, com uma nota. A célula avisa quando os trechos mudaram desde que o
+  texto foi escrito, e o texto nunca é alterado. Sai em Excel, Word, CSV e, se a
+  pessoa pedir, no relatório.
+- **Rascunho com IA**, na Matriz de estrutura: a IA propõe o resumo de uma célula
+  ou de uma linha, só com os trechos dela. Numa linha por caso, só com a fala
+  daquela pessoa. O rascunho espera ao lado da célula, com as citações
+  conferidas, e nunca troca o que a pessoa escreveu. O painel e o relatório
+  dizem quando a célula tem texto da IA que ninguém editou.
+- **Vocabulário característico**, na aba Análises léxicas: compara os grupos de
+  um atributo e mostra as palavras que cada um usa mais, e menos, do que
+  os outros. Diz também quantas pessoas usam cada palavra e avisa quando ela vem
+  de uma só, ou quando o grupo tem pouco texto. Clicar na palavra abre os
+  trechos daquele grupo. Não usa o R.
+- **Padrões de códigos**, na aba Análises: quais combinações dos códigos
+  escolhidos existem, em quantos documentos ou pessoas, e quem são. Conta a
+  combinação exata ou quem contém os códigos, e a tela diz qual das duas. Vê o
+  que a pessoa reúne em documentos diferentes. Clicar na combinação mostra quem
+  a tem e, de cada um, os trechos. Sai em Excel, Word, CSV e relatório.
+- Nos resultados de uma consulta por caso, a parte do trecho que é de outra
+  pessoa aparece mais clara.
+
+### Mudanças
+- Um projeto com linhas por caso na matriz, ou com citações nos resumos, abre
+  **só para leitura** no labiia_quali 0.5.3 e anteriores, que não as conhecem. Os outros projetos
+  continuam editáveis nessas versões como antes.
+
+### Correções
+- **Códigos nos documentos** guarda a escolha entre contagens e binário junto
+  com a análise. Antes, uma tabela salva em binário voltava em contagens. O
+  relatório usa a escolha salva, e a opção Binário de cada item continua valendo.
+
 ## 0.5.3
 
 ### Novidades

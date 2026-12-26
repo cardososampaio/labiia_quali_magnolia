@@ -19,6 +19,9 @@
 import type { AnalysisInitData, SurveyEntityRef } from '../../models/types'
 import { t } from '../../i18n'
 import type { CellScope } from '../../utils/narrow-query'
+import type { CaseScope } from '../../labiia/cases/scope' // labiia_quali
+import type { CellMark } from '../../labiia/cell-citations/marks' // labiia_quali
+import { caseEntryKey, caseEntryRows, isCaseEntry, liveCaseKeys, passagesSaid, shownEntries, type CaseRowEntry, type CodedPassage } from '../../labiia/cases/matrix-rows' // labiia_quali
 
 /** One thing the user dropped into the rows area. A group's
  *  `sourceGuids`, when set, limits it to those documents — set when the
@@ -31,6 +34,7 @@ export type SummaryRowEntry =
   | { kind: 'tag'; tagGuid: string; name?: string; kept?: string[]; sourceGuids?: string[] }
   | { kind: 'category'; categoryGuid: string; name?: string; kept?: string[]; sourceGuids?: string[] }
   | { kind: 'folder'; folderGuid: string; name?: string; kept?: string[]; sourceGuids?: string[] }
+  | CaseRowEntry // labiia_quali
 
 export interface FrameworkMatrixConfig {
   rows: SummaryRowEntry[]
@@ -39,11 +43,13 @@ export interface FrameworkMatrixConfig {
   summaries: Record<string, string>
   /** Display paths of collapsed groups. */
   collapsed: string[]
+  /** labiia_quali: when each summary was written, and the passages its cell had. */
+  written?: Record<string, CellMark>
 }
 
-export type RowIcon = 'doc' | 'respondent' | 'question' | 'tag' | 'category' | 'folder'
+export type RowIcon = 'doc' | 'respondent' | 'question' | 'tag' | 'category' | 'folder' | 'case'
 
-export type GroupKind = 'tag' | 'category' | 'folder'
+export type GroupKind = 'tag' | 'category' | 'folder' | CaseRowEntry['kind']
 
 /** The documents and survey cells a row covers. A survey listed in
  *  `docs` is covered whole; `respondents` and `questions` only ever name
@@ -56,6 +62,8 @@ export interface RowScope {
   respondents: SurveyEntityRef[]
   questions: SurveyEntityRef[]
   tagGuids?: string[]
+  /** labiia_quali: of `docs`, only what some cases say. */
+  caseScope?: CaseScope
 }
 
 function docScope(sourceGuid: string): RowScope {
@@ -83,13 +91,15 @@ export interface DisplayRow {
   orphanOf?: GroupKind
   /** Document / survey entity / tag no longer exists in the project. */
   missing?: boolean
+  /** labiia_quali: keys of rows of cases merged into this one's, with text. */
+  absorbed?: string[]
   scope: RowScope
 }
 
 export type SummaryData = Pick<
   AnalysisInitData,
   'sources' | 'tags' | 'categories' | 'folders' | 'sourceFolder' | 'tagMembers'
-  | 'respondentTagMembers' | 'questionTagMembers' | 'surveyEntityLabels' | 'sourceSelections'
+  | 'respondentTagMembers' | 'questionTagMembers' | 'surveyEntityLabels' | 'sourceSelections' | 'labiia'
 >
 
 /** Shown on orphaned rows, worded for the kind of group they left. */
@@ -98,6 +108,10 @@ export function orphanNote(kind: GroupKind): string {
     case 'tag': return t('framework.orphan.tag')
     case 'category': return t('framework.orphan.category')
     case 'folder': return t('framework.orphan.folder')
+    // labiia_quali
+    case 'caseTag': return t('framework.orphan.tag')
+    case 'caseCategory': return t('framework.orphan.category')
+    case 'case': return t('labiia.cases.matrix.notHeard')
   }
 }
 
@@ -133,6 +147,7 @@ export function entryKey(e: SummaryRowEntry): string {
     case 'tag': return `tag:${e.tagGuid}`
     case 'category': return `category:${e.categoryGuid}`
     case 'folder': return `folder:${e.folderGuid}`
+    default: return caseEntryKey(e) // labiia_quali
   }
 }
 
@@ -160,8 +175,8 @@ export function mergeRowEntries(prev: SummaryRowEntry[], fresh: SummaryRowEntry[
   return additions.length > 0 ? [...prev, ...additions] : prev
 }
 
-export function hasSummaryText(summaries: Record<string, string>, rowKey: string, codeGuids: string[]): boolean {
-  return codeGuids.some((cg) => (summaries[summaryKey(rowKey, cg)] ?? '').trim() !== '')
+export function hasSummaryText(summaries: Record<string, string>, rowKey: string, codeGuids: string[], cited?: ReadonlySet<string>): boolean {
+  return codeGuids.some((cg) => (summaries[summaryKey(rowKey, cg)] ?? '').trim() !== '' || !!cited?.has(summaryKey(rowKey, cg)))
 }
 
 interface Leaf {
@@ -302,7 +317,7 @@ export function liveLeafKeys(data: SummaryData, entry: SummaryRowEntry): string[
     case 'folder':
       return limitLeaves(folderLeaves(data, entry.folderGuid), entry.sourceGuids).map((l) => l.key)
     default:
-      return []
+      return isCaseEntry(entry) ? liveCaseKeys(data, entry) : [] // labiia_quali
   }
 }
 
@@ -313,7 +328,7 @@ export function liveLeafKeys(data: SummaryData, entry: SummaryRowEntry): string[
  */
 export function buildDisplayRows(
   data: SummaryData,
-  config: Pick<FrameworkMatrixConfig, 'rows' | 'codeGuids' | 'summaries' | 'collapsed'>,
+  config: Pick<FrameworkMatrixConfig, 'rows' | 'codeGuids' | 'summaries' | 'collapsed'> & { cited?: ReadonlySet<string> }, // labiia_quali: cells with cited passages count as written
   opts?: { expandAll?: boolean }
 ): DisplayRow[] {
   const sourceNames = new Map(data.sources.map((s) => [s.guid, s.name]))
@@ -330,10 +345,11 @@ export function buildDisplayRows(
   // anywhere in the group's live membership.
   const orphansFor = (entry: { kept?: string[] }, live: Set<string>): Leaf[] =>
     (entry.kept ?? [])
-      .filter((k) => !live.has(k) && hasSummaryText(config.summaries, k, config.codeGuids))
+      .filter((k) => !live.has(k) && hasSummaryText(config.summaries, k, config.codeGuids, config.cited))
       .map((k) => leafFromKey(data, sourceNames, k))
 
-  config.rows.forEach((entry, entryIndex) => {
+  shownEntries(data, config.rows).forEach((entry, entryIndex) => {
+    if (!entry) return // labiia_quali: a case merged into one that already has a row
     const key = entryKey(entry)
     const path = key
     switch (entry.kind) {
@@ -410,6 +426,8 @@ export function buildDisplayRows(
         pushLeaves(path, 1, orphans, 'folder')
         return
       }
+      default: // labiia_quali
+        if (isCaseEntry(entry)) out.push(...caseEntryRows(data, entry, entryIndex, config, collapsed))
     }
   })
   return out
@@ -419,11 +437,17 @@ export function buildDisplayRows(
  *  Counts the code itself only (not its subcodes), matching the plain
  *  code query the cell runs. A survey cell counts once even when both
  *  its respondent and its question are in scope. */
-export function countInScope(data: Pick<SummaryData, 'sourceSelections'>, scope: RowScope, codeGuid: string): number {
+export function countInScope(data: Pick<SummaryData, 'sourceSelections' | 'labiia'>, scope: RowScope, codeGuid: string): number {
+  return passagesInScope(data, scope, codeGuid).length
+}
+
+/** The segments countInScope counts. */
+export function passagesInScope(data: Pick<SummaryData, 'sourceSelections' | 'labiia'>, scope: RowScope, codeGuid: string): CodedPassage[] {
   const coded = (sel: { codings: { codeGuid: string }[] }) => sel.codings.some((c) => c.codeGuid === codeGuid)
-  let n = 0
+  if (scope.caseScope) return passagesSaid(data, scope).filter((p) => coded(p.selection)) // labiia_quali
+  const out: CodedPassage[] = []
   for (const sg of scope.docs) {
-    for (const sel of data.sourceSelections[sg] || []) if (coded(sel)) n++
+    for (const sel of data.sourceSelections[sg] || []) if (coded(sel)) out.push({ sourceGuid: sg, selection: sel })
   }
   const partial = new Map<string, { resp: Set<string>; quest: Set<string> }>()
   const entry = (sg: string) => {
@@ -436,10 +460,10 @@ export function countInScope(data: Pick<SummaryData, 'sourceSelections'>, scope:
   for (const [sg, { resp, quest }] of partial) {
     for (const sel of data.sourceSelections[sg] || []) {
       const cell = sel.surveyCell
-      if (cell && (resp.has(cell.respondentId) || quest.has(cell.questionId)) && coded(sel)) n++
+      if (cell && (resp.has(cell.respondentId) || quest.has(cell.questionId)) && coded(sel)) out.push({ sourceGuid: sg, selection: sel })
     }
   }
-  return n
+  return out
 }
 
 /** Arguments for the 'run-code-in-doc-query' analysis action: the
@@ -456,6 +480,7 @@ export function queryArgsForScope(scope: RowScope): { sourceGuids: string[]; cel
     ...scope.questions.map((q) => q.sourceGuid)
   ])]
   if (sourceGuids.length === 0) return null
+  if (scope.caseScope) return { sourceGuids, cellScope: { column: { caseScope: scope.caseScope } } } // labiia_quali
   if (scope.respondents.length === 0 && scope.questions.length === 0) return { sourceGuids }
   if (scope.tagGuids?.length) return { sourceGuids, cellScope: { column: { tagGuids: scope.tagGuids } } }
   const bothIn = new Set(scope.respondents.map((r) => r.sourceGuid).filter((g) => scope.questions.some((q) => q.sourceGuid === g)))

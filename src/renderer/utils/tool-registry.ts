@@ -11,6 +11,7 @@ import {
   faChartColumn,
   faBarsStaggered,
   faNetwork, // labiia_quali
+  faPuzzle, // labiia_quali
   faBook, // labiia_quali
   faChartSimple, // labiia_quali
   faFont,
@@ -21,7 +22,7 @@ import {
 } from '../components/Icon'
 import type { IconComponent } from '../components/Icon'
 import { t } from '../i18n'
-import { LEXICAL_TESTS, lexicalToolType } from '../components/Lexical/lexical-catalog'
+import { ALL_LEXICAL_TESTS, lexicalToolType } from '../components/Lexical/lexical-catalog'
 
 /** A tool whose label and description are read from the catalogues
  *  (tools.<key>.label / .description) each time, in the current language. */
@@ -69,6 +70,12 @@ export const TOOL_REGISTRY: Record<string, ToolDef> = {
     get label() { return t('labiia.clustering.label') },
     get description() { return t('labiia.clustering.description') }
   },
+  'code-patterns': { // labiia_quali
+    icon: faPuzzle,
+    color: '#2F7D6B',
+    get label() { return t('labiia.patterns.label') },
+    get description() { return t('labiia.patterns.description') }
+  },
   'new-codes': { // labiia_quali
     icon: faChartSimple,
     color: '#8A7A20',
@@ -83,7 +90,7 @@ export const TOOL_REGISTRY: Record<string, ToolDef> = {
   },
   // labiia_quali: one entry per lexical analysis, labels read when shown.
   ...Object.fromEntries(
-    LEXICAL_TESTS.map((d) => [
+    ALL_LEXICAL_TESTS.map((d) => [
       lexicalToolType(d.id),
       { icon: d.icon, color: d.color, get label() { return d.label }, get description() { return d.description } }
     ])

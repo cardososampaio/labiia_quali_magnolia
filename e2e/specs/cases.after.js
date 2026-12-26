@@ -20,6 +20,11 @@ async function spec(t) {
   const category = tags.getState().categories.find((c) => c.name === 'Gender')?.guid
   const F = tags.getState().tags.find((x) => x.categoryGuid === category && (x.value ?? x.name) === 'F')
   t.check('three cases are F', F?.memberCodeGuids?.length === 3, String(F?.memberCodeGuids?.length))
+  const tabs = (await t.module('stores/analysis-tabs-store')).useAnalysisTabsStore
+  const project = (await t.module('stores/project-store')).useProjectStore
+  const matrix = Object.values(tabs.getState().instances).find((i) => i.toolType === 'framework-matrix')
+  t.check('the matrix by case is there, with its text', Object.entries(matrix?.config?.summaries ?? {}).some(([k, v]) => k.startsWith(`case:${named('Ana').codeGuid}|`) && v === 'Ana espera menos'))
+  t.check('and the version that wrote it can edit it', !project.getState().newerFormat)
   const rows = await t.until(() => { const r = document.querySelectorAll('.labiia-cases [role="option"]'); return r.length > 5 && r }, 8000)
   t.check('the panel lists them', !!rows)
 }

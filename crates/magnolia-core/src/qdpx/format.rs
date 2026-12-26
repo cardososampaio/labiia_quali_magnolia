@@ -41,7 +41,7 @@ pub fn format_entry_of(project: &Value, app_version: &str) -> Value {
         "format": GUARD_FORMAT,
         "savedBy": format!("labiia_quali {app_version}"),
         "magnoliaFormat": FORMAT,
-        "labiiaFormat": super::labiia_state::LABIIA_FORMAT,
+        "labiiaFormat": super::labiia_state::needed_format(project),
     })
 }
 
@@ -87,6 +87,7 @@ pub fn newer_format_in(archive: &mut Archive) -> Option<NewerFormat> {
 
 #[cfg(test)]
 mod tests {
+    use super::super::labiia_state::LABIIA_FORMAT;
     use super::*;
 
     #[test]
@@ -98,8 +99,9 @@ mod tests {
         // labiia_quali: a project it guards is its own, until one of the two formats grows.
         let guarded = |magnolia: u64, labiia: u64| entry(json!({ "format": GUARD_FORMAT, "savedBy": "labiia_quali 0.9.0", "magnoliaFormat": magnolia, "labiiaFormat": labiia }));
         assert_eq!(newer(guarded(FORMAT, 1)), None);
+        assert_eq!(newer(guarded(FORMAT, LABIIA_FORMAT)), None);
         assert!(newer(guarded(FORMAT + 1, 1)).is_some());
-        assert_eq!(newer(guarded(FORMAT, 2)), Some(NewerFormat { saved_by: "labiia_quali 0.9.0".into() }));
+        assert_eq!(newer(guarded(FORMAT, LABIIA_FORMAT + 1)), Some(NewerFormat { saved_by: "labiia_quali 0.9.0".into() }));
         // Unreadable or missing: an older Magnolia's file, not a newer one.
         assert_eq!(newer(Some(b"not json".to_vec())), None);
         assert_eq!(newer(None), None);

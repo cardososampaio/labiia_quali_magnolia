@@ -41,6 +41,7 @@ import { renderPdfRegionThumbnail } from '../../utils/pdf-thumbnail'
 import { renderImageRegionThumbnail } from '../../utils/image-thumbnail'
 import { useDocumentStore } from '../../stores/document-store'
 import { useQueryStore } from '../../stores/query-store' // labiia_quali
+import { saidParts } from '../../labiia/cases/said-parts' // labiia_quali
 import { useTranslation } from 'react-i18next'
 import { keyActivate } from '../../utils/key-activate'
 
@@ -407,7 +408,12 @@ export function ResultItem({
                   </span>
                   <span style={matchStyle}>
                     {positionsPreserved
-                      ? buildHighlightedSpans(result.matchedText, result.startPosition, selections, findCode, true, matchedCodeGuids)
+                      // labiia_quali: what others say in the passage is lighter than what the chosen cases say
+                      ? saidParts(result).map((p) => (
+                          <span key={p.start} {...(p.said ? {} : { style: { opacity: 0.6, fontWeight: 400 }, title: t('labiia.cases.matrix.othersSpeech') })}>
+                            {buildHighlightedSpans(p.text, p.start, selections, findCode, true, matchedCodeGuids)}
+                          </span>
+                        ))
                       : stripFormatting(result.matchedText, effectiveSourceType)}
                   </span>
                   <span style={{ color: 'var(--text-secondary)' }}>

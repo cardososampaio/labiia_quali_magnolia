@@ -21,13 +21,14 @@ import { SYSTEM_ROOT_GUID, systemFamilies, type SystemFamily } from '../system-c
 import { ensureRoot } from '../system-codes/roots'
 import { editLabiia, recordEvent } from '../state/edit'
 import { labiiaData } from '../state/store'
-import type { CaseInfo, EvidenceRef, ExtractionRecord, Link, LinkEnd, RecordType, SubjectRef } from '../state/model'
+import type { CaseInfo, CellCitation, EvidenceRef, ExtractionRecord, Link, LinkEnd, RecordType, SubjectRef } from '../state/model'
 import { markPassages, passageText, placeOf, unmarkUnused } from '../records/evidence'
 import { useProjectStore } from '../../stores/project-store'
 import { generateGuid } from '../../utils/guid'
 import { codepointLength } from '../../utils/unicode'
 import { fieldMap, linkIdentity, mergedRecord, mergedType, renameFields, renameValues } from './align'
 import { codesDeleted } from '../attributes/code-references'
+import { namedByMatrix } from '../cases/matrix-rows'
 import { subjectKeyPointedAt } from '../attributes/subjects'
 import { addCodes, codeGuidsOf, moveCodes, removeCodes } from './code-tree'
 import { NO_INFO, familyEntries, type CaseEntry, type StateComparison, type StateDiffItem } from './state-diff'
@@ -165,6 +166,14 @@ export function finishStateMerge(plan: ApplyPlan): void {
     return { ...l, from: end(l.from), to: end(l.to), ...(l.evidence ? { evidence: placeLink(l.evidence).evidence } : {}) }
   })
 
+  // What a matrix's texts rest on comes and goes with the matrix.
+  const matrixItems = new Map(plan.savedAnalyses.map((i) => [i.guid, i]))
+  const goneMatrices = new Set(plan.savedAnalyses.filter((i) => !bringing(i)).map((i) => i.guid))
+  const broughtCitations = theirs.data.citations.flatMap((c): CellCitation[] => {
+    const item = matrixItems.get(c.matrixGuid)
+    return item && bringing(item) ? [{ ...c, evidence: placeLink(c.evidence).evidence }] : []
+  })
+
   // The types: approved, or used by an approved record. One that is here
   // already takes in what comes; the others are added.
   const usedTypes = new Set(theirRecords.map((r) => r.record.typeGuid))
@@ -223,18 +232,25 @@ export function finishStateMerge(plan: ApplyPlan): void {
   const categories = new Set(useTagStore.getState().categories.map((c) => c.guid))
   const wholeHere = (info: CaseInfo): string[] => info.wholeSourceGuids.map(source).filter((g) => sources.has(g))
 
+  const matrices = useProjectStore.getState().savedAnalyses ?? []
   editLabiia((d) => {
     const cases = { ...d.cases }
     for (const [guid] of [...newCases, ...[...caseItems].filter(([, i]) => i.bucket === 'bothDiffer')]) {
       const info = theirs.data.cases[guid] ?? NO_INFO(guid)
-      cases[guid] = { ...info, wholeSourceGuids: wholeHere(info) }
+      const mergedFrom = union(d.cases[guid]?.mergedFrom ?? [], info.mergedFrom ?? [])
+      cases[guid] = { ...info, wholeSourceGuids: wholeHere(info), ...(mergedFrom.length > 0 ? { mergedFrom } : {}) }
     }
     for (const [guid, here] of joined) {
       // Joined because it was approved, or because its passages came.
       if (!caseItems.has(guid) && !used.has(here)) continue
       const own = cases[here] ?? NO_INFO(here)
       const their = theirs.data.cases[guid] ?? NO_INFO(guid)
-      cases[here] = { ...own, aliases: union(own.aliases, their.aliases), wholeSourceGuids: union(own.wholeSourceGuids, wholeHere(their)) }
+      // What a matrix that came with them says of the case is under their guid for it.
+      const mergedFrom = union(own.mergedFrom ?? [], [guid, ...their.mergedFrom ?? []].filter((g) => g !== here && namedByMatrix(matrices, g)))
+      cases[here] = {
+        ...own, aliases: union(own.aliases, their.aliases), wholeSourceGuids: union(own.wholeSourceGuids, wholeHere(their)),
+        ...(mergedFrom.length > 0 ? { mergedFrom } : {})
+      }
     }
 
     const attributeMeta = { ...d.attributeMeta }
@@ -285,8 +301,13 @@ export function finishStateMerge(plan: ApplyPlan): void {
     const linkTypes = [...d.linkTypes, ...theirs.data.linkTypes.filter((t) =>
       links.some((l) => l.typeGuid === t.guid) && !d.linkTypes.some((x) => x.guid === t.guid))]
 
+    // Both may cite the same passage in the same cell: theirs, as with the text.
+    const citedAt = (c: CellCitation): string => [c.matrixGuid, c.cell, c.evidence.sourceGuid, c.evidence.selectionGuid].join('\u0000')
+    const theirPlaces = new Set(broughtCitations.map(citedAt))
+    const citations = spliced(d.citations.filter((c) => !goneMatrices.has(c.matrixGuid) && !theirPlaces.has(citedAt(c))), broughtCitations)
+
     const next = {
-      cases, attributeMeta, tables, records, links, linkTypes,
+      cases, attributeMeta, tables, records, links, linkTypes, citations,
       recordTypes: spliced<RecordType>(d.recordTypes.filter((t) => !goneTypes.has(t.guid)), [...broughtTypes, ...changedTypes.values()]),
       redaction: { ...d.redaction, sensitiveCodeGuids: union(d.redaction.sensitiveCodeGuids, sensitive) }
     }

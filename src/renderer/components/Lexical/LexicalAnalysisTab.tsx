@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { AnalysisInitData } from '../../models/types'
 import { Icon, faChevronDown, faChevronRight, faExclamationTriangle } from '../Icon'
 import { DocumentSelector, emptyDocumentFilter, type DocumentFilterState } from '../DocumentSelector/DocumentSelector'
-import { applySurveyCellScope, filteredSourcesOf } from '../Analysis/analysis-helpers'
+import { applySurveyCellScope, cellScopeOf, filteredSourcesOf } from '../Analysis/analysis-helpers'
 import { useLiveAnalysisData } from '../Analysis/use-live-analysis-data'
 import { SegmentedControl } from '../Analysis/SegmentedControl'
 import { EditableTitleSuffix } from '../EditableTitleSuffix'
@@ -62,6 +62,10 @@ import { DiagnosticsButton } from '../../labiia/Diagnostics'
 import { askMask, localSnapshot, withDecision } from '../../labiia/redaction/ask'
 import { OutputMask } from '../../labiia/redaction/output'
 import { useHasMarks } from '../../labiia/redaction/SensitiveCode'
+// labiia_quali: the analysis that compares the groups of an attribute.
+import { GROUP_BY } from '../../labiia/lexical/group-by'
+import { GroupChoice } from '../../labiia/lexical/GroupChoice'
+import { groupsOfTexts, maskedGroups, placeOfGroup, wordInTexts } from '../../labiia/lexical/text-groups'
 import './Lexical.css'
 
 export interface LexicalSavedConfig {
@@ -248,18 +252,29 @@ export function LexicalAnalysisTab({ test, data: propData, savedConfig, inTab }:
   )
   const wordEstimate = useMemo(() => units.reduce((n, u) => n + countWords(u.text), 0), [units])
 
+  // labiia_quali: the groups compared, by the attribute chosen.
+  const comparesGroups = test.id === 'group-vocabulary'
+  const textIds = useMemo(() => (comparesGroups ? units.map((u) => u.id) : []), [comparesGroups, units])
+  const groupBy = String(params[GROUP_BY] ?? '')
+  const groups = useMemo(() => {
+    if (!comparesGroups || !groupBy) return null
+    // Split by the real values, and only then masked: masked first, two groups could become one.
+    const real = groupsOfTexts(unmasked, textIds, groupBy)
+    return runMask ? maskedGroups(real, runMask.free) : real
+  }, [comparesGroups, groupBy, unmasked, runMask, textIds])
+
   // What a result depends on: which documents, the language, the settings and the corpus preparation.
   // Variables and dates change CHD profiles and timelines: a change marks the result as outdated.
   // Without a preparation the signature is as before, so earlier results do not look outdated.
   const runSignature = useMemo(
-    () => JSON.stringify({ docs: unitsSignature(units), language, params, ...(prepApplies ? { preparation } : {}), ...readingSignature(reading, units) }),
-    [units, language, params, prepApplies, preparation, reading]
+    () => JSON.stringify({ docs: unitsSignature(units), language, params, ...(prepApplies ? { preparation } : {}), ...readingSignature(reading, units), ...(groups ? { groups } : {}) }),
+    [units, language, params, prepApplies, preparation, reading, groups]
   )
 
   const rStatus = useLexicalRStore((s) => s.status)
   const rPackages = useLexicalRStore((s) => s.packages)
   const rReady = test.engine !== 'r' || (rStatus?.found === true && test.rPackages.every((p) => rPackages[p] === true))
-  const canRun = connected && !running && units.length > 0 && rReady && (!masking || !!runMask) // labiia_quali
+  const canRun = connected && !running && units.length > 0 && rReady && (!masking || !!runMask) && (!comparesGroups || (groups?.names.length ?? 0) >= 2) // labiia_quali
 
   useEffect(() => window.api.lexical.onRunProgress((p) => {
     if (p.runId === runIdRef.current) setProgress(p)
@@ -282,7 +297,8 @@ export function LexicalAnalysisTab({ test, data: propData, savedConfig, inTab }:
         language,
         params,
         units: units.map((u) => ({ id: u.id, name: u.name, document: u.document, text: u.text, parts: u.parts, kind: u.kind, variables: u.variables, date: u.date })),
-        ...(table ? { preparation: table } : {})
+        ...(table ? { preparation: table } : {}),
+        ...(groups ? { groups: { names: groups.names, of: groups.of, people: groups.people } } : {}) // labiia_quali
       })
       if (runIdRef.current !== runId) return
       if (res.ok && res.files) {
@@ -306,7 +322,16 @@ export function LexicalAnalysisTab({ test, data: propData, savedConfig, inTab }:
         setProgress(null)
       }
     }
-  }, [test, language, params, units, runSignature, prepApplies, preparation, participantsOnly, ignoreLabels, masking])
+  }, [test, language, params, units, runSignature, prepApplies, preparation, participantsOnly, ignoreLabels, masking, groups])
+
+  // labiia_quali: a word of a group opens as a concordance of that group's texts.
+  const openWord = useCallback((group: string, term: string, forms: string[] | undefined) => {
+    if (!groups) return
+    const place = placeOfGroup(scoped, groups, group)
+    if (place.sourceGuids.length === 0) return
+    const own = cellScopeOf(docFilter, place.column, scoped)
+    window.api.sendAnalysisAction('open-concordance', wordInTexts(term, forms, language), place.sourceGuids, place.filter ? { ...own, filter: { ...own?.filter, ...place.filter } } : own)
+  }, [groups, scoped, docFilter, language])
 
   // A fresh result sits below the settings: bring it into view once it is drawn.
   useEffect(() => {
@@ -389,7 +414,7 @@ export function LexicalAnalysisTab({ test, data: propData, savedConfig, inTab }:
 
   const setParam = (key: string, value: LexicalParamValue): void => setParams((p) => ({ ...p, [key]: value }))
   const advanced = new Set(test.advanced ?? [])
-  const mainParams = test.params.filter((p) => !advanced.has(p.key))
+  const mainParams = test.params.filter((p) => !advanced.has(p.key) && p.key !== GROUP_BY)
   const advancedParams = test.params.filter((p) => advanced.has(p.key))
   // Settings the test chooses itself while its automatic switch is on.
   const automaticKeys = test.automatic && params[test.automatic.switch] === true ? new Set(test.automatic.keys) : null
@@ -450,7 +475,8 @@ export function LexicalAnalysisTab({ test, data: propData, savedConfig, inTab }:
                     { value: 'case-in-document' as const, label: t('labiia.lexical.unit.caseInDocument') }
                   ]
                   : []),
-                { value: 'code', label: t('labiia.lexical.unit.code') }
+                // labiia_quali: the same passage may have two codes, so codes are not groups of texts.
+                ...(comparesGroups && unit !== 'code' ? [] : [{ value: 'code' as const, label: t('labiia.lexical.unit.code') }])
               ]}
             />
             <span className="lex-muted" role="status">
@@ -641,6 +667,7 @@ export function LexicalAnalysisTab({ test, data: propData, savedConfig, inTab }:
           <div className="analysis-section lex-section">
             <div className="lex-section-title" style={{ marginBottom: 10 }}>{t('labiia.lexical.settings')}</div>
             <div className="lex-grid">
+              {comparesGroups && <GroupChoice data={scoped} textIds={textIds} value={groupBy} groups={groups} onChange={(v) => setParam(GROUP_BY, v)} />}
               {mainParams.map((p) => <ParamField key={p.key} param={p} value={params[p.key]} onChange={setParam} automatic={isAutomatic(p.key)} />)}
             </div>
             {advancedParams.length > 0 && (
@@ -656,7 +683,7 @@ export function LexicalAnalysisTab({ test, data: propData, savedConfig, inTab }:
                 )}
               </>
             )}
-            <button className="secondary lex-reset" onClick={() => setParams(defaultParams(test))}>{t('labiia.lexical.restoreDefaults')}</button>
+            <button className="secondary lex-reset" onClick={() => setParams(defaultParams(test, comparesGroups ? { [GROUP_BY]: groupBy } : undefined))}>{t('labiia.lexical.restoreDefaults')}</button>
           </div>
         )}
 
@@ -715,6 +742,7 @@ export function LexicalAnalysisTab({ test, data: propData, savedConfig, inTab }:
               result={result}
               stale={result.ranWith !== runSignature}
               title={test.label}
+              onOpenWord={groups && result.ranWith === runSignature ? openWord : undefined}
               onChangeFile={(name, data) => setResult((r) => r && { ...r, editedAt: new Date().toISOString(), files: r.files.map((f) => (f.name === name ? { ...f, data } : f)) })}
             />
           )}

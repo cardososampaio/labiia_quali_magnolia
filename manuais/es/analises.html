@@ -422,7 +422,7 @@
             </tr>
             <tr>
               <td><strong>Valores</strong></td>
-              <td><strong>Recuentos</strong> muestra cuántos fragmentos hay en cada celda. <strong>Binario</strong> muestra 1 si hay al menos un fragmento y 0 si no hay ninguno.</td>
+              <td><strong>Recuentos</strong> muestra cuántos fragmentos hay en cada celda. <strong>Binario</strong> muestra 1 si hay al menos un fragmento y 0 si no hay ninguno. En Códigos en documentos, la elección se guarda con el análisis y vale también en el informe. Si el proyecto tiene casos, también está <strong>Participantes</strong>, que cuenta personas. Consulta <a href="casos.html#contar">Contar participantes</a>.</td>
             </tr>
             <tr>
               <td><strong>Guardar análisis</strong></td>
@@ -476,6 +476,7 @@
       <ul>
         <li><strong>Pregunta que responde:</strong> ¿qué temas aparecen en cada documento y con qué peso?</li>
         <li><strong>Cómo leerlo:</strong> arrastra los códigos a las filas y los documentos (o características y carpetas, por la zona de agrupación) a las columnas. Los números altos indican que el tema se concentra ahí. Usa el botón <span class="botao-ui f-analises">Abrir como matriz de marco</span> para llevar los mismos códigos y documentos a la Matriz de marco.</li>
+        <li id="comparar-trechos"><strong>Comparar fragmentos:</strong> el botón <span class="botao-ui f-analises">Comparar fragmentos</span> muestra lo que cada columna dice sobre el mismo código, una al lado de la otra. Marca dos o más columnas y uno o más códigos. Cada fragmento trae quién habla y de qué documento viene. Lo que otra persona dice en el mismo fragmento aparece más claro. <span class="botao-ui f-analises">Ver alrededor</span> muestra el texto de antes y de después, con el fragmento resaltado, y <span class="botao-ui f-analises">Abrir en el documento</span> te lleva hasta él. Esta pantalla solo lee: nada cambia en el proyecto. La elección de las columnas no se guarda. La tabla se puede exportar a Excel, Word o CSV.</li>
       </ul>
 
       <h4>Matriz de marco</h4>
@@ -485,6 +486,33 @@
         <li><strong>Cómo leerla:</strong> la matriz es para la lectura cualitativa, no para contar. Haz clic en una celda para ver los fragmentos codificados en los resultados y escribe el resumen con ellos al lado. Arrastra documentos, características, atributos, carpetas o encuestados a las filas, y códigos a las columnas. Usa <span class="botao-ui f-analises">Quitar fila</span>, <span class="botao-ui f-analises">Quitar columna</span> y <span class="botao-ui f-analises">Descartar esta fila</span> para ajustar la tabla.</li>
       </ul>
       <p><span class="botao-ui f-analises">Exportar CSV</span> incluye los resúmenes.</p>
+      <p><strong>Filas por caso.</strong> Cada fila puede ser una persona, solo con su habla en todos los documentos. Al abrir la matriz desde Códigos en los documentos agrupado por casos, las filas ya vienen así. En la matriz, el botón <span class="botao-ui f-analises">Casos</span> añade todos los participantes, los participantes con una fila por documento, los moderadores o los casos de una característica.</p>
+      <ul>
+        <li>Un fragmento con el habla de dos personas cuenta una vez para cada una. En los resultados, la parte de quien no es de la fila se ve más clara.</li>
+        <li>El resumen es de la persona. Sigue en su lugar si cambias el nombre del caso, y la fila queda marcada si eliminas el caso.</li>
+        <li>Si fusionas dos casos, la fila del que quedó muestra los textos de los dos. Haz clic en <span class="botao-ui f-analises">Añadir al texto de arriba</span> cuando quieras un solo texto.</li>
+        <li>Una matriz grande se abre con los grupos cerrados. Abre los que quieras leer.</li>
+      </ul>
+      <p id="citacoes-do-resumo"><strong>Citar los fragmentos que sustentan el resumen.</strong> Haz clic en una celda y después en el botón con comillas que aparece en ella. Los fragmentos de la celda se abren al lado, y el resumen sigue a la vista.</p>
+      <ul>
+        <li>En cada fragmento, elige si <span class="botao-ui f-analises">Sustenta</span>, <span class="botao-ui f-analises">Matiza</span> o <span class="botao-ui f-analises">Contradice</span> lo que escribiste. La nota es opcional. El programa nunca cambia el texto del resumen.</li>
+        <li><span class="botao-ui f-analises">Solo los citados</span> muestra solo lo que elegiste. <span class="botao-ui f-analises">Todos los fragmentos</span> muestra la celda entera.</li>
+        <li>El número junto a las comillas dice cuántos fragmentos cita la celda. Un punto de color avisa que los fragmentos cambiaron desde que se escribió el resumen: alguno entró, salió o tuvo el texto modificado. Vuelve a leer y haz clic en <span class="botao-ui f-analises">El resumen sigue siendo válido</span>, o cambia el texto.</li>
+        <li>Si el fragmento citado se descodifica o se elimina, la cita se queda, con el texto que tenía y su situación.</li>
+        <li>El botón <span class="botao-ui f-analises">Exportar</span> de ese panel guarda las citas de toda la matriz en Excel, Word o CSV. En un informe, marca <span class="botao-ui f-analises">Citas de los resúmenes</span> en el elemento de la matriz.</li>
+        <li>Un proyecto con citas se abre solo para lectura en labiia_quali 0.5.3 y anteriores.</li>
+        <li><strong>¿Resumen con citas o ficha?</strong> Usa la matriz para comparar personas o documentos tema por tema. Usa una <a href="fichas.html">ficha</a> cuando cada elemento tiene los mismos campos por rellenar, como una política o un acontecimiento.</li>
+      </ul>
+      <p id="rascunho-do-resumo"><strong>Borrador con IA.</strong> En el mismo panel, <span class="botao-ui f-analises">Borrador con IA…</span> pide a un <a href="analises-ia.html#conexoes">servicio de IA conectado</a> una propuesta de resumen. El proyecto tiene que estar guardado.</p>
+      <ul>
+        <li>Pídelo para la celda o para todas las celdas con fragmentos de la fila. <span class="botao-ui f-analises">Solo las celdas sin resumen</span> viene marcada.</li>
+        <li>Se envían solo los fragmentos de la celda. En una fila por caso, solo lo que dijo esa persona. La fila y el tema van como contexto, y lo que ya escribiste no se envía. <span class="botao-ui f-analises">Ver lo que se enviará</span> muestra todo, con los <a href="protecao.html">fragmentos sensibles y términos</a> ocultos.</li>
+        <li>El borrador espera al lado de la celda, con las frases en que se apoya. El programa busca cada cita en los fragmentos enviados y señala la que no existe. También avisa cuando la IA dice que los fragmentos no bastan.</li>
+        <li><span class="botao-ui f-analises">Usar este borrador</span> lleva el texto a la celda y cita sus fragmentos. Si ya hay texto tuyo, el botón es <span class="botao-ui f-analises">Añadir a mi texto</span>, y el borrador entra después de él. <span class="botao-ui f-analises">Rechazar</span> no cambia nada.</li>
+        <li>Deshacer (Ctrl+Z) quita las citas, pero no el texto. Para quitar el texto, bórralo en la celda.</li>
+        <li>El borrador también aparece en el Visor de la Asistencia de IA. Aprobarlo allí no escribe en la celda.</li>
+        <li>El panel y el informe dicen que la celda tiene texto de la IA hasta que edites ese texto.</li>
+      </ul>
 
       <h4>Coocurrencias de códigos</h4>
       <p>Una matriz de códigos contra códigos. Cada celda cuenta los fragmentos en que los dos códigos aparecen juntos: el mismo fragmento con los dos códigos, o fragmentos distintos que se superponen. No es un conteo por documento.</p>
@@ -522,6 +550,17 @@
         <img src="imagens/agrupamento-por-codificacao.png" alt="Agrupamiento por codificación de las entrevistas: el dendrograma acerca las que recibieron códigos parecidos." loading="lazy">
         <figcaption>Agrupamiento por codificación de las entrevistas: el dendrograma acerca las que recibieron códigos parecidos.</figcaption>
       </figure>
+
+      <h4 id="padroes-de-codigos">Patrones de códigos</h4>
+      <p>Muestra qué combinaciones de los códigos elegidos existen, en cuántos documentos o casos, y quiénes son.</p>
+      <ul>
+        <li><strong>Pregunta que responde:</strong> ¿quien habla de horarios también habla de medicamentos y de transporte? ¿Cuántas personas reúnen los tres temas?</li>
+        <li><strong>Cómo hacerlo:</strong> elige los códigos en <span class="botao-ui f-analises">Seleccionar códigos</span>. En <strong>Comparar</strong>, elige <strong>Documentos</strong> o <strong>Casos</strong> (cuando el proyecto tiene casos). Un caso reúne lo que es suyo en todos los documentos elegidos, y quienes moderan quedan fuera.</li>
+        <li><strong>Combinación exacta</strong> cuenta quien tiene estos códigos y ningún otro de los elegidos. Cada documento o caso entra en una sola fila. <strong>Contiene</strong> cuenta quien tiene estos códigos, con o sin otros. Quien tiene más códigos entra en más de una fila, y los porcentajes suman más de 100 %. El título de la columna dice cuál está en uso, también en el archivo exportado y en el informe.</li>
+        <li><strong>Quién entra en el recuento:</strong> <strong>Mostrar quien no tiene ninguno de los elegidos</strong> y <strong>Contar lo que todavía no tiene ninguna codificación</strong> cambian el total y los porcentajes. Encima de la tabla, un aviso dice cuántos se contaron y cuántos quedaron fuera, y por qué. Lo que nadie codificó quizá solo no se haya leído todavía.</li>
+        <li><strong>Ver los fragmentos:</strong> haz clic en la combinación para ver quién la tiene, y en un nombre para abrir los fragmentos con esos códigos en los resultados. Cada fragmento aparece por separado, porque los códigos pueden estar en partes distantes.</li>
+      </ul>
+      <p>Un código aplicado muchas veces en el mismo documento cuenta una sola vez. Para saber lo que aparece en el <strong>mismo fragmento</strong>, usa Coocurrencias de códigos. La coocurrencia compara de dos en dos, y por eso no dice si alguien reúne tres códigos. La tabla se puede exportar a Excel, Word o CSV, y el análisis se puede guardar e incluir en un informe.</p>
 
       <h4 id="codigos-novos">Códigos nuevos por documento</h4>
       <p>Muestra cuántos códigos aparecen por primera vez en cada documento, en el orden en que se codificaron los documentos.</p>
@@ -646,7 +685,7 @@
         </li>
         <li>
           <strong>Ajusta las opciones de cada análisis</strong>
-          <p>Los análisis de tabla tienen las opciones <span class="botao-ui f-analises">Solo totales</span>, <span class="botao-ui f-analises">Binario</span> y <span class="botao-ui f-analises">Visual</span>. Frecuencias de palabras tiene <span class="botao-ui f-analises">Gráfico de barras</span> y <span class="botao-ui f-analises">Nube de palabras</span>. En las consultas, <span class="botao-ui f-analises">Incluir mapa</span> añade el mapa de los lugares de donde vienen los documentos. Matriz de marco, Frecuencias de códigos, Orden de los códigos y Relaciones no tienen opciones.</p>
+          <p>Los análisis de tabla tienen las opciones <span class="botao-ui f-analises">Solo totales</span>, <span class="botao-ui f-analises">Binario</span> y <span class="botao-ui f-analises">Visual</span>. Un análisis de Códigos en documentos guardado en binario ya entra con Binario marcado, y puedes cambiarlo solo en ese informe. Frecuencias de palabras tiene <span class="botao-ui f-analises">Gráfico de barras</span> y <span class="botao-ui f-analises">Nube de palabras</span>. En las consultas, <span class="botao-ui f-analises">Incluir mapa</span> añade el mapa de los lugares de donde vienen los documentos. Matriz de marco tiene <span class="botao-ui f-analises">Citas de los resúmenes</span>. Frecuencias de códigos, Orden de los códigos y Relaciones no tienen opciones.</p>
         </li>
         <li>
           <strong>Cambia el orden</strong>

@@ -15,7 +15,6 @@
 import { t } from '../../i18n'
 import { useCodeStore } from '../../stores/code-store'
 import { useDocumentStore } from '../../stores/document-store'
-import { useProjectStore } from '../../stores/project-store'
 import { useTagStore } from '../../stores/tag-store'
 import type { SurveyFormatData, TextSource } from '../../models/types'
 import { buildAnalysisInitData } from '../../utils/build-analysis-init-data'
@@ -36,7 +35,7 @@ import { labiiaData } from '../state/store'
 import { systemCodes } from '../system-codes'
 import { buildUnits } from '../units'
 import type { AnalysisLanguage } from './analysis-language'
-import { projectKey } from './ai-project-state'
+import { askJobs, type AskOutcome, type RunControls } from './ask-jobs'
 import { deliver } from './deliver'
 import { FILL_WORDS } from './fill-prompts'
 import { roughTokens, type SendSize, type SentDocument } from './send-preview'
@@ -45,8 +44,6 @@ import type { ModelConfig } from './types'
 /** Code points of text in one call; a longer text goes in parts. */
 export const PART_CHARS = 24000
 const MAX_SYSTEM = 20000
-/** Stops a run whose service keeps failing. */
-const MAX_FAILED_CALLS = 3
 const REPLY_TOKENS_PER_FIELD = 60
 
 export type FillTargets =
@@ -68,7 +65,7 @@ interface AskedField {
   absent: boolean
 }
 
-interface Part {
+export interface Part {
   pieces: SentPiece[]
   text: string
 }
@@ -123,7 +120,7 @@ function chunks(piece: SentPiece): SentPiece[] {
 }
 
 /** Pieces, each with its heading, gathered into parts. */
-function pack(pieces: readonly { piece: SentPiece; head: string }[]): Part[] {
+export function pack(pieces: readonly { piece: SentPiece; head: string }[]): Part[] {
   const parts: Part[] = []
   let size = 0
   for (const { piece, head } of pieces) {
@@ -458,16 +455,11 @@ export function proposalsFor(plan: FillPlan, job: FillJob, replies: (Map<string,
   return out
 }
 
-export interface FillReport {
+export interface FillReport extends AskOutcome {
   proposals: number
   flagged: number
   notStated: number
   unanswered: number
-  cancelled: boolean
-  /** The service's own words, when it kept failing. */
-  error?: string
-  /** Another project was opened meanwhile: nothing was delivered. */
-  discarded: boolean
 }
 
 const flagged = (c: AiChange): boolean =>
@@ -475,47 +467,22 @@ const flagged = (c: AiChange): boolean =>
 
 /** Asks the service, subject by subject, and delivers what came of it. */
 export async function runFill(
-  plan: FillPlan, model: ModelConfig, on: { progress: (done: number, total: number) => void; cancelled: () => boolean }
+  plan: FillPlan, model: ModelConfig, on: RunControls
 ): Promise<FillReport> {
-  const owner = projectKey(useProjectStore.getState())
   const items: { change: AiChange; reason: string }[] = []
   const report: FillReport = { proposals: 0, flagged: 0, notStated: 0, unanswered: 0, cancelled: false, discarded: false }
-  let done = 0
-  let failures = 0
-  on.progress(0, plan.calls)
-
-  jobs: for (const job of plan.jobs) {
-    const system = systemPrompt(plan, job)
-    const replies: (Map<string, Answer> | null)[] = []
-    for (let part = 0; part < job.parts.length; part++) {
-      let reply: Map<string, Answer> | null = null
-      for (let attempt = 0; attempt < 2 && !reply; attempt++) {
-        if (on.cancelled()) break
-        try {
-          reply = parseReply(await window.api.ai.complete(model, system, userPrompt(plan, job, part)))
-          failures = 0
-        } catch (err) {
-          if (++failures >= MAX_FAILED_CALLS) {
-            report.error = err instanceof Error ? err.message : String(err)
-            break jobs
-          }
-        }
-      }
-      if (on.cancelled()) {
-        report.cancelled = true
-        break jobs
-      }
-      replies.push(reply)
-      on.progress(++done, plan.calls)
+  const outcome = await askJobs({
+    jobs: plan.jobs, calls: plan.calls, system: (job) => systemPrompt(plan, job), user: (job, part) => userPrompt(plan, job, part), parse: parseReply,
+    answered: (job, replies) => {
+      const found = proposalsFor(plan, job, replies)
+      report.notStated += found.notStated
+      report.unanswered += found.unanswered
+      const reason = t('labiia.ai.fill.reason', { name: job.name })
+      for (const change of found.changes) items.push({ change, reason })
     }
-    const found = proposalsFor(plan, job, replies)
-    report.notStated += found.notStated
-    report.unanswered += found.unanswered
-    const reason = t('labiia.ai.fill.reason', { name: job.name })
-    for (const change of found.changes) items.push({ change, reason })
-  }
-
-  if (projectKey(useProjectStore.getState()) !== owner) return { ...report, discarded: true }
+  }, model, on)
+  Object.assign(report, outcome)
+  if (report.discarded) return report
   report.proposals = items.length
   report.flagged = items.filter((i) => flagged(i.change)).length
   deliver(t('labiia.ai.fill.session'), model.model, items)

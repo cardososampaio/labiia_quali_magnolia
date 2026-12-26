@@ -422,7 +422,7 @@
             </tr>
             <tr>
               <td><strong>Values</strong></td>
-              <td><strong>Counts</strong> shows how many passages there are in each cell. <strong>Binary</strong> shows 1 if there is at least one passage and 0 if there is none.</td>
+              <td><strong>Counts</strong> shows how many passages there are in each cell. <strong>Binary</strong> shows 1 if there is at least one passage and 0 if there is none. In Codes in Documents, the choice is saved with the analysis and also applies in the report. If the project has cases, there is also <strong>Participants</strong>, which counts people. See <a href="casos.html#contar">Counting participants</a>.</td>
             </tr>
             <tr>
               <td><strong>Save Analysis</strong></td>
@@ -476,6 +476,7 @@
       <ul>
         <li><strong>Question it answers:</strong> which themes appear in each document, and how often?</li>
         <li><strong>How to read it:</strong> drag codes to the rows and documents (or characteristics and folders, through the grouping area) to the columns. High numbers show where a theme is concentrated. Use the button <span class="botao-ui f-analises">Open as Framework Matrix</span> to take the same codes and documents to the Framework Matrix.</li>
+        <li id="comparar-trechos"><strong>Compare passages:</strong> the <span class="botao-ui f-analises">Compare passages</span> button shows what each column says about the same code, one beside the other. Check two or more columns and one or more codes. Each passage says who speaks and which document it is from. What someone else says in the same passage is lighter. <span class="botao-ui f-analises">See around it</span> shows the text before and after, with the passage highlighted, and <span class="botao-ui f-analises">Open in the document</span> takes you to it. This screen only reads: nothing in the project changes. The choice of columns is not saved. The table can be exported to Excel, Word or CSV.</li>
       </ul>
 
       <h4>Framework Matrix</h4>
@@ -485,6 +486,33 @@
         <li><strong>How to read it:</strong> the matrix is for qualitative reading, not for counting. Click a cell to see the coded passages in the results, and write the summary with them beside you. Drag documents, characteristics, attributes, folders, or respondents to the rows, and codes to the columns. Use <span class="botao-ui f-analises">Remove row</span>, <span class="botao-ui f-analises">Remove column</span>, and <span class="botao-ui f-analises">Discard this row</span> to adjust the table.</li>
       </ul>
       <p><span class="botao-ui f-analises">Export CSV</span> includes the summaries.</p>
+      <p><strong>Rows by case.</strong> Each row can be one person, with only what they say in every document. When you open the matrix from Codes in Documents grouped by cases, the rows already come this way. In the matrix, the <span class="botao-ui f-analises">Cases</span> button adds all participants, participants with a row for each document, moderators, or the cases of a characteristic.</p>
+      <ul>
+        <li>A passage in which two people speak counts once for each of them. In the results, the part that isn’t the row’s person is lighter.</li>
+        <li>The summary belongs to the person. It stays in place if you rename the case, and the row is marked if you delete the case.</li>
+        <li>If you merge two cases, the row of the one that stays shows both texts. Click <span class="botao-ui f-analises">Add to the text above</span> when you want a single text.</li>
+        <li>A large matrix opens with its groups folded. Open the ones you want to read.</li>
+      </ul>
+      <p id="citacoes-do-resumo"><strong>Cite the passages behind a summary.</strong> Click a cell, then the button with quotation marks that appears in it. The passages of the cell open beside the matrix, and the summary stays in view.</p>
+      <ul>
+        <li>For each passage, choose whether it <span class="botao-ui f-analises">Supports</span>, <span class="botao-ui f-analises">Qualifies</span>, or <span class="botao-ui f-analises">Contradicts</span> what you wrote. A note is optional. The program never changes the text of the summary.</li>
+        <li><span class="botao-ui f-analises">Only the cited ones</span> shows just what you chose. <span class="botao-ui f-analises">All passages</span> shows the whole cell.</li>
+        <li>The number beside the quotation marks says how many passages the cell cites. A colored dot warns that the passages changed since the summary was written: one came in, left, or has a different text. Read it again and click <span class="botao-ui f-analises">The summary still stands</span>, or change the text.</li>
+        <li>If a cited passage is uncoded or deleted, the citation stays, with the text it had and its status.</li>
+        <li>The <span class="botao-ui f-analises">Export</span> button of that panel writes the citations of the whole matrix to Excel, Word, or CSV. In a report, check <span class="botao-ui f-analises">Passages cited in the summaries</span> on the matrix item.</li>
+        <li>A project with citations opens read-only in labiia_quali 0.5.3 and earlier.</li>
+        <li><strong>Summary with citations, or record?</strong> Use the matrix to compare people or documents theme by theme. Use a <a href="fichas.html">record</a> when every item has the same fields to fill in, such as a policy or an event.</li>
+      </ul>
+      <p id="rascunho-do-resumo"><strong>Draft with AI.</strong> In the same panel, <span class="botao-ui f-analises">Draft with AI…</span> asks a <a href="analises-ia.html#conexoes">connected AI service</a> to propose a summary. The project must be saved.</p>
+      <ul>
+        <li>Ask for the cell, or for every cell of the row that has passages. <span class="botao-ui f-analises">Only cells with no summary</span> comes checked.</li>
+        <li>Only the passages of the cell are sent. In a row by case, only what that person said. The row and the theme go as context, and what you already wrote is not sent. <span class="botao-ui f-analises">See what will be sent</span> shows all of it, with the <a href="protecao.html">sensitive passages and terms</a> hidden.</li>
+        <li>The draft waits beside the cell, with the words it rests on. The program looks for each quote in the passages sent and points out any that is not there. It also tells you when the AI says the passages are not enough.</li>
+        <li><span class="botao-ui f-analises">Use this draft</span> takes the text to the cell and cites its passages. If you already have text there, the button is <span class="botao-ui f-analises">Add to my text</span>, and the draft goes after it. <span class="botao-ui f-analises">Refuse</span> changes nothing.</li>
+        <li>Undo (Ctrl+Z) takes back the citations, but not the text. To remove the text, delete it in the cell.</li>
+        <li>The draft is also in the AI Assistance Viewer. Approving it there does not write in the cell.</li>
+        <li>The panel and the report say that the cell has AI text until you edit that text.</li>
+      </ul>
 
       <h4>Code Co-Occurrences</h4>
       <p>A matrix of codes against codes. Each cell counts the passages in which the two codes appear together: the same passage with both codes, or different passages that overlap. It is not a count of documents.</p>
@@ -522,6 +550,17 @@
         <img src="imagens/agrupamento-por-codificacao.png" alt="Coding clusters of the interviews: the dendrogram brings together the ones given similar codes." loading="lazy">
         <figcaption>Coding clusters of the interviews: the dendrogram brings together the ones given similar codes.</figcaption>
       </figure>
+
+      <h4 id="padroes-de-codigos">Code patterns</h4>
+      <p>Shows which combinations of the chosen codes exist, in how many documents or cases, and who they are.</p>
+      <ul>
+        <li><strong>Question it answers:</strong> do those who talk about opening hours also talk about medicine and transport? How many people bring the three themes together?</li>
+        <li><strong>How to do it:</strong> choose the codes with <span class="botao-ui f-analises">Select codes</span>. In <strong>Compare</strong>, choose <strong>Documents</strong> or <strong>Cases</strong> (when the project has cases). A case brings together what belongs to it in all the chosen documents, and moderators are left out.</li>
+        <li><strong>Exact combination</strong> counts those with these codes and no other of those chosen. Each document or case is in one row only. <strong>Contains</strong> counts those with these codes, with or without others. Whoever has more codes is in more than one row, and the percentages add up to more than 100%. The column heading says which one is in use, also in the exported file and in the report.</li>
+        <li><strong>Who is counted:</strong> <strong>Show those with none of the chosen codes</strong> and <strong>Count what has no coding yet</strong> change the total and the percentages. Above the table, a notice says how many were counted and how many were left out, and why. What nobody has coded may just not have been read yet.</li>
+        <li><strong>See the passages:</strong> click a combination to see who has it, and a name to open the passages with those codes in the results. Each passage is shown on its own, because the codes may be in distant parts.</li>
+      </ul>
+      <p>A code applied many times in the same document counts only once. To know what appears in the <strong>same passage</strong>, use Code Co-Occurrences. Co-occurrence compares codes two by two, so it doesn’t say whether anyone has three codes together. The table can be exported to Excel, Word or CSV, and the analysis can be saved and included in a report.</p>
 
       <h4 id="codigos-novos">New codes per document</h4>
       <p>Shows how many codes appear for the first time in each document, in the order the documents were coded.</p>
@@ -646,7 +685,7 @@
         </li>
         <li>
           <strong>Set the options for each analysis</strong>
-          <p>Table analyses have the options <span class="botao-ui f-analises">Totals only</span>, <span class="botao-ui f-analises">Binary</span>, and <span class="botao-ui f-analises">Visual</span>. Word Frequencies has <span class="botao-ui f-analises">Bar chart</span> and <span class="botao-ui f-analises">Word cloud</span>. For queries, <span class="botao-ui f-analises">Include Map</span> adds the map of where the documents come from. Framework Matrix, Code Frequencies, Code Orders, and Relationships have no options.</p>
+          <p>Table analyses have the options <span class="botao-ui f-analises">Totals only</span>, <span class="botao-ui f-analises">Binary</span>, and <span class="botao-ui f-analises">Visual</span>. A Codes in Documents analysis saved as binary comes in with Binary already ticked, and you can change it for that report only. Word Frequencies has <span class="botao-ui f-analises">Bar chart</span> and <span class="botao-ui f-analises">Word cloud</span>. For queries, <span class="botao-ui f-analises">Include Map</span> adds the map of where the documents come from. Framework Matrix has <span class="botao-ui f-analises">Passages cited in the summaries</span>. Code Frequencies, Code Orders, and Relationships have no options.</p>
         </li>
         <li>
           <strong>Reorder</strong>

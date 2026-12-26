@@ -1,0 +1,26 @@
+.labiia-compare h3, .labiia-compare h4, .labiia-compare h5, .labiia-compare h6 { margin: 0; color: var(--text-secondary); }
+.labiia-compare h3 { flex: 1; font-size: var(--font-size-lg); }
+.labiia-compare h4 { display: flex; align-items: center; gap: 6px; margin: 16px 0 8px; font-size: var(--font-size-md); }
+.labiia-compare h5 { font-size: var(--font-size-sm); }
+.labiia-compare h5 span, .labiia-compare h6 span { font-weight: 400; color: var(--text-muted); }
+.labiia-compare h6 { display: flex; flex-wrap: wrap; gap: 2px 8px; margin: 12px 0 4px; font-size: 11px; }
+.labiia-compare-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.labiia-compare-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.labiia-compare-choices fieldset { min-width: 0; margin: 0; padding: 6px 10px; border: 1px solid var(--border-color); border-radius: var(--radius-md); }
+.labiia-compare-choices legend { padding: 0 4px; font-size: 11px; color: var(--text-secondary); }
+.labiia-compare-choices fieldset > div { max-height: 96px; overflow-y: auto; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.labiia-compare-choices label { display: inline-flex; align-items: center; gap: 5px; font-size: var(--font-size-sm); }
+/* As wide as each other, and scrolled sideways when they don't fit. */
+.labiia-compare-row { display: flex; gap: 10px; overflow-x: auto; align-items: flex-start; }
+.labiia-compare-cell { flex: 1 0 260px; min-width: 260px; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: var(--radius-md); }
+.labiia-compare-group ul { list-style: none; margin: 0; padding: 0; }
+.labiia-compare-group li { padding: 6px 0; border-top: 1px solid var(--border-color); }
+.labiia-compare-group p { margin: 0; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.labiia-compare-group li:not(.expanded) p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 12; line-clamp: 12; overflow: hidden; }
+.labiia-compare-group mark { background: none; color: var(--text-primary); }
+.labiia-compare-group .expanded mark { background: var(--selection-bg); }
+.labiia-compare-group .context { color: var(--text-muted); }
+.labiia-compare-group .others { opacity: 0.6; }
+.labiia-compare-actions { display: flex; align-items: center; gap: 8px; margin-top: 3px; font-size: 10px; color: var(--text-muted); }
+.labiia-compare-actions button { padding: 1px 6px; font-size: 10px; }
+.labiia-compare-empty { color: var(--text-muted); font-size: var(--font-size-sm); }

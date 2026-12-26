@@ -2835,7 +2835,8 @@
         "approveAllNote": "Proposals with a problem are left out: decide them one by one.",
         "kind": {
           "attribute": "Attribute",
-          "record": "Record"
+          "record": "Record",
+          "draft": "Summary draft"
         },
         "problem": {
           "option": "Not one of the list’s options. Approving adds it to the list.",
@@ -2856,11 +2857,13 @@
           "date": "Not a valid date.",
           "number": "Not a valid number.",
           "hidden": "Holds text hidden before sending.",
-          "unknownType": "A kind of proposal this version doesn’t know: nothing was changed."
+          "unknownType": "A kind of proposal this version doesn’t know: nothing was changed.",
+          "noMatrix": "The matrix of this draft no longer exists."
         },
         "log": {
           "attribute": "{{attribute}} of {{subject}}: {{value}}",
-          "record": "“{{type}}” record about {{subject}}"
+          "record": "“{{type}}” record about {{subject}}",
+          "draft": "Summary draft of {{row}} · {{code}}"
         }
       },
       "coder": {
@@ -2905,6 +2908,42 @@
         "on": "Allowed",
         "off": "Off",
         "firstSend": "The text of the analysis goes to the AI service of the app that does the steps, under that service’s terms."
+      },
+      "draft": {
+        "open": "Draft with AI…",
+        "title": "Draft the summary with AI",
+        "intro": "The AI reads only the passages of the cell and proposes a text, which waits beside it. What you already wrote is neither sent nor changed.",
+        "scope": "What to draft",
+        "cell": "Only this cell",
+        "row": "Every cell with passages in “{{name}}”",
+        "onlyEmpty": "Only cells with no summary",
+        "previewNote": "What goes is the instructions below, the row and theme of each cell, as context, and its passages.",
+        "run": "Ask for a draft",
+        "written_one": "{{count}} cell is left out: it already has a summary.",
+        "written_other": "{{count}} cells are left out: they already have a summary.",
+        "done_one": "{{count}} draft, beside the cell and in the Viewer",
+        "done_other": "{{count}} drafts, beside the cells and in the Viewer",
+        "doneFlagged_one": "{{count}} has a problem: check it before using it",
+        "doneFlagged_other": "{{count}} have a problem: check them before using them",
+        "doneInsufficient_one": "In {{count}}, the AI says the passages are not enough",
+        "doneInsufficient_other": "In {{count}}, the AI says the passages are not enough",
+        "doneUnanswered_one": "{{count}} cell got no usable answer",
+        "doneUnanswered_other": "{{count}} cells got no usable answer",
+        "session": "Matrix drafts",
+        "heading": "AI draft",
+        "use": "Use this draft",
+        "add": "Add to my text",
+        "refuse": "Refuse",
+        "insufficient": "The AI says the passages are not enough for a summary.",
+        "lost": "The passages this draft rests on changed or left the cell. None will be cited.",
+        "waiting": "There is an AI draft",
+        "fromAi": "Has AI text, not yet edited",
+        "fromModel": "Has AI text ({{model}}), not yet edited by you.",
+        "whereToUse": "Approving does not write in the cell. The draft waits beside it, in the matrix “{{matrix}}”, row “{{row}}”.",
+        "used": "Already used in the cell.",
+        "restsOn": "It rests on",
+        "someUnfound": "Not every quote is in the passages. Check before using it.",
+        "noQuote": "No quote that is in the passages. Check before using it."
       }
     },
     "codeMerge": {
@@ -2989,6 +3028,28 @@
       "answers": "{{count}} answers"
     },
     "lexical": {
+      "groups": {
+        "label": "Characteristic Vocabulary",
+        "description": "Words each group uses more, or less, than the others, with a test that tells a real difference from chance",
+        "by": "Compare by",
+        "choose": "Choose an attribute…",
+        "option_one": "{{name}} ({{count}} group)",
+        "option_other": "{{name}} ({{count}} groups)",
+        "noAttribute": "No attribute splits these texts in two groups or more. Give the documents, rows or cases an attribute first.",
+        "needsTwo": "Two groups or more are needed to compare.",
+        "without_one": "{{count}} text without a value is left out",
+        "without_other": "{{count}} texts without a value are left out",
+        "topN": "Words per group",
+        "minWords": "Minimum words per group",
+        "minWordsHelp": "A group with fewer words gets a notice instead of numbers",
+        "openWord": "See the passages in this group",
+        "table": "Words of each group",
+        "sizes": "Size of each group",
+        "tooSmall": "Too little text to compare: {{names}}.",
+        "notDrawn_one": "{{count}} group is only in the table, for lack of room in the figure.",
+        "notDrawn_other": "{{count}} groups are only in the table, for lack of room in the figure.",
+        "reading": "A positive G² means the group uses the word more than the others; a negative one, less. Below 0.05, the corrected p says the difference is unlikely to be chance in these texts. It does not say it holds for a population: check how many people use the word, and read the passages."
+      },
       "drawing": "Drawing…",
       "exportPng": "Export PNG",
       "exportSvg": "Export SVG",
@@ -4690,7 +4751,48 @@
         "totalHint": "The total counts what the columns show, each once: a passage with the speech of two cases is in both columns and once in the total.",
         "percentOfSpeech": "In case columns, the percentage is of what the case says, not of the whole document.",
         "positionInSpeech": "In case rows, positions are within what the case says.",
-        "matrixByDocument": "In the Framework Matrix, cases become a row per document, with the whole document."
+        "matrixByCase": "In the Framework Matrix, each case becomes a row, with only what it says."
+      },
+      "matrix": {
+        "add": "Add cases as rows",
+        "participants": "All participants",
+        "participantsHint": "A row per case, with what it says in every document",
+        "byDocument": "All participants, by document",
+        "byDocumentHint": "Under each case, a row for each document it speaks in",
+        "moderators": "Moderators",
+        "valueHint": "A group per value, with its cases",
+        "deletedCase": "Deleted case",
+        "notHeard": "No longer speaks here",
+        "absorbed": "Written for a case merged into this one:",
+        "join": "Add to the text above",
+        "othersSpeech": "Someone else speaks here"
+      },
+      "count": {
+        "measure": "Participants",
+        "title": "How many participants, of those who speak there",
+        "of": "{{n}} of {{total}}",
+        "participants": "Participants with the code: {{of}}",
+        "passages_one": "{{count}} passage",
+        "passages_other": "{{count}} passages",
+        "without": "Without it: {{names}}",
+        "notePresence": "Each cell says whether the code is there (1) or not (0).",
+        "noteCases": "Each cell says how many participants have the code, of those who speak there. Someone in more than one column counts once in the total.",
+        "outside": "{{name}}, left out of the columns: {{who}}.",
+        "missing_one": "{{count}} participant not informed",
+        "missing_other": "{{count}} participants not informed",
+        "notApplicable_one": "{{count}} it does not apply to",
+        "notApplicable_other": "{{count}} it does not apply to",
+        "stateMissing": "Not informed",
+        "stateNotApplicable": "Not applicable",
+        "identifier": "Identifier",
+        "name": "Name",
+        "presence": "Presence",
+        "passagesColumn": "Passages",
+        "exportButton": "Export by case",
+        "exportTitle": "Participants by code",
+        "exportHint": "A table with a row for each participant and code, to use in another program",
+        "exportAbout": "One row for each participant and code: identifier, characteristics, whether the code is there, and in how many passages. It has no passages of text. The identifiers follow the order of the cases today: if you add or remove cases, export again.",
+        "withNames": "Include the names"
       }
     },
     "codeTools": {
@@ -5262,6 +5364,69 @@
       "deleteConfirm_other": "Delete {{count}} restore points? This can’t be undone.",
       "kilobytes": "{{size}} KB"
     },
+    "compare": {
+      "title": "Compare passages",
+      "hint": "Read side by side what each column says about the same code",
+      "columns": "Columns side by side",
+      "column": "Column",
+      "who": "Who speaks",
+      "chooseMore": "Choose at least two columns and one code.",
+      "nothing": "No passage with this code.",
+      "noText": "(area of a page, image or recording, with no text)",
+      "line": "line {{line}}",
+      "showContext": "See around it",
+      "hideContext": "Only the passage",
+      "open": "Open in the document",
+      "back": "Back to the table",
+      "more_one": "Show more ({{count}} passage)",
+      "more_other": "Show more ({{count}} passages)"
+    },
+    "patterns": {
+      "label": "Code patterns",
+      "description": "Which combinations of codes occur, in how many documents or cases, and who they are",
+      "pattern": "Combination",
+      "none": "None of those chosen",
+      "percent": "%",
+      "members": "Who they are",
+      "member": "Document or case",
+      "passages": "Passages with these codes",
+      "documentsExact": "Documents with exactly these codes",
+      "documentsContaining": "Documents containing these codes",
+      "casesExact": "Cases with exactly these codes",
+      "casesContaining": "Cases containing these codes",
+      "unit": "Compare",
+      "unitDocument": "Documents",
+      "unitCase": "Cases",
+      "mode": "Count",
+      "modeExact": "Exact combination (these codes and no other of those chosen)",
+      "modeContains": "Contains (these codes, with or without others)",
+      "respondents": "Each spreadsheet row on its own",
+      "showNone": "Show those with none of the chosen codes",
+      "includeUncoded": "Count what has no coding yet",
+      "documentHelp": "A document has the combination when the codes appear anywhere in it, even far apart.",
+      "caseHelp": "A case has the combination when the codes appear in what belongs to it, even in different documents. Moderators are left out.",
+      "chooseFirst": "Choose the codes you want to see combined.",
+      "nothing": "No combination in the chosen documents.",
+      "counted_one": "{{count}} counted in all.",
+      "counted_other": "{{count}} counted in all.",
+      "containsNote": "Whoever has more codes is in more than one row, so the percentages add up to more than 100%.",
+      "noneLeftOut_one": "{{count}} with none of the chosen codes is left out of the count and the percentages.",
+      "noneLeftOut_other": "{{count}} with none of the chosen codes are left out of the count and the percentages.",
+      "uncodedCounted_one": "{{count}} of those counted has no coding at all.",
+      "uncodedCounted_other": "{{count}} of those counted have no coding at all.",
+      "uncodedLeftOut_one": "{{count}} without any coding is left out.",
+      "uncodedLeftOut_other": "{{count}} without any coding are left out.",
+      "withoutText_one": "{{count}} document with neither text nor passages is left out.",
+      "withoutText_other": "{{count}} documents with neither text nor passages are left out.",
+      "outsideDocuments_one": "{{count}} document of the project is not among those chosen.",
+      "outsideDocuments_other": "{{count}} documents of the project are not among those chosen.",
+      "outsideCases_one": "{{count}} participant does not speak in the chosen documents.",
+      "outsideCases_other": "{{count}} participants do not speak in the chosen documents.",
+      "parentAndChild": "A code and its subcode were chosen together: {{pairs}}. With subcodes included, whoever has the second always has the first.",
+      "codesChosen": "Codes: {{names}}.",
+      "membersOf": "Who has: {{name}}",
+      "openHelp": "Click a name to see its passages with these codes. Each passage is shown on its own."
+    },
     "newCodes": {
       "label": "New codes per document",
       "description": "How many codes were first used in each document, in the order the documents were coded",
@@ -5380,6 +5545,11 @@
         },
         "text-edit": {
           "edit": "Text edited"
+        },
+        "citation": {
+          "create": "Passage cited in a summary",
+          "properties": "Citation changed",
+          "delete": "Citation removed"
         }
       },
       "scope": {
@@ -5396,7 +5566,8 @@
         "reconcile": "Reconciliation",
         "snapshot": "Restore points",
         "ai": "AI",
-        "redaction": "Sensitive content"
+        "redaction": "Sensitive content",
+        "citation": "Citations of summaries"
       },
       "value": {
         "participant": "Participant",
@@ -5676,7 +5847,9 @@
         "codeAltered_one": "{{count}} changed",
         "codeAltered_other": "{{count}} changed",
         "more_one": "and {{count}} more",
-        "more_other": "and {{count}} more"
+        "more_other": "and {{count}} more",
+        "citations_one": "{{count}} citation of a matrix summary has its passage affected.",
+        "citations_other": "{{count}} citations of matrix summaries have their passages affected."
       }
     },
     "redaction": {
@@ -6223,6 +6396,45 @@
           "text": "YAKE and associations bring out key terms; sentiment and emotions measure the tone; the dictionary counts the words you choose."
         }
       }
+    },
+    "citations": {
+      "title": "Passages cited in the summary",
+      "openFor": "Passages and citations of {{name}}",
+      "changedShort": "The passages changed since the summary was written",
+      "count_one": "{{count}} citation",
+      "count_other": "{{count}} citations",
+      "which": "Passages shown",
+      "all": "All passages ({{count}})",
+      "onlyCited": "Only the cited ones ({{count}})",
+      "role": "What the passage does",
+      "roles": {
+        "supports": "Supports",
+        "qualifies": "Qualifies",
+        "contradicts": "Contradicts"
+      },
+      "notCited": "Not cited",
+      "remove": "Remove the citation",
+      "note": "Note on the citation",
+      "notePlaceholder": "Note (optional)",
+      "noneCited": "No passage cited in this summary. Under “All passages”, choose what each one does.",
+      "state": {
+        "outside": "No longer among the passages of this cell",
+        "lost": "Lost link: the passage is no longer in the document"
+      },
+      "stateHeading": "Status",
+      "gone": "This passage is no longer in the document.",
+      "same": "Summary of {{date}}. The passages are the same.",
+      "changed": "The passages changed since the summary, of {{date}}:",
+      "entered_one": "{{count}} came in",
+      "entered_other": "{{count}} came in",
+      "left_one": "{{count}} left",
+      "left_other": "{{count}} left",
+      "altered_one": "{{count}} has a different text",
+      "altered_other": "{{count}} have a different text",
+      "noDate": "There is no record of the passages this summary was written with.",
+      "reviewed": "The summary still stands",
+      "reviewedHint": "Keeps today’s date and the passages as they are now. The text of the summary does not change.",
+      "inReport": "Passages cited in the summaries"
     }
   }
 }

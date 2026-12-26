@@ -2956,7 +2956,8 @@
         "approveAllNote": "Propostas com problema não entram: decida uma a uma.",
         "kind": {
           "attribute": "Atributo",
-          "record": "Ficha"
+          "record": "Ficha",
+          "draft": "Rascunho do resumo"
         },
         "problem": {
           "option": "Fora das opções da lista. Aprovar acrescenta a opção à lista.",
@@ -2977,11 +2978,13 @@
           "date": "Não é uma data válida.",
           "number": "Não é um número válido.",
           "hidden": "Traz trechos ocultados antes do envio.",
-          "unknownType": "Tipo de proposta desconhecido nesta versão: nada foi alterado."
+          "unknownType": "Tipo de proposta desconhecido nesta versão: nada foi alterado.",
+          "noMatrix": "A matriz deste rascunho não existe mais."
         },
         "log": {
           "attribute": "{{attribute}} de {{subject}}: {{value}}",
-          "record": "Ficha “{{type}}” sobre {{subject}}"
+          "record": "Ficha “{{type}}” sobre {{subject}}",
+          "draft": "Rascunho do resumo de {{row}} · {{code}}"
         }
       },
       "coder": {
@@ -3029,6 +3032,47 @@
         "on": "Permitido",
         "off": "Desligado",
         "firstSend": "O texto da análise vai para o serviço de IA do aplicativo que fizer as etapas, nas condições dele."
+      },
+      "draft": {
+        "open": "Rascunho com IA…",
+        "title": "Rascunho do resumo com IA",
+        "intro": "A IA lê só os trechos da célula e propõe um texto, que espera ao lado dela. O que você já escreveu não é enviado nem alterado.",
+        "scope": "O que rascunhar",
+        "cell": "Só esta célula",
+        "row": "Todas as células com trechos em “{{name}}”",
+        "onlyEmpty": "Só as células sem resumo",
+        "previewNote": "Vão as instruções abaixo, a linha e o tema de cada célula, como contexto, e os trechos dela.",
+        "run": "Pedir rascunho",
+        "written_one": "{{count}} célula fica de fora: já tem resumo.",
+        "written_many": "{{count}} células ficam de fora: já têm resumo.",
+        "written_other": "{{count}} células ficam de fora: já têm resumo.",
+        "done_one": "{{count}} rascunho, ao lado da célula e no Visualizador",
+        "done_many": "{{count}} rascunhos, ao lado das células e no Visualizador",
+        "done_other": "{{count}} rascunhos, ao lado das células e no Visualizador",
+        "doneFlagged_one": "{{count}} tem problema: confira antes de usar",
+        "doneFlagged_many": "{{count}} têm problema: confira antes de usar",
+        "doneFlagged_other": "{{count}} têm problema: confira antes de usar",
+        "doneInsufficient_one": "Em {{count}}, a IA diz que os trechos não bastam",
+        "doneInsufficient_many": "Em {{count}}, a IA diz que os trechos não bastam",
+        "doneInsufficient_other": "Em {{count}}, a IA diz que os trechos não bastam",
+        "doneUnanswered_one": "{{count}} célula ficou sem resposta utilizável",
+        "doneUnanswered_many": "{{count}} células ficaram sem resposta utilizável",
+        "doneUnanswered_other": "{{count}} células ficaram sem resposta utilizável",
+        "session": "Rascunhos da matriz",
+        "heading": "Rascunho da IA",
+        "use": "Usar este rascunho",
+        "add": "Acrescentar ao meu texto",
+        "refuse": "Recusar",
+        "insufficient": "A IA diz que os trechos não bastam para um resumo.",
+        "lost": "Os trechos em que este rascunho se apoia mudaram ou saíram da célula. Nenhum será citado.",
+        "waiting": "Há um rascunho da IA",
+        "fromAi": "Tem texto da IA, ainda não editado",
+        "fromModel": "Tem texto da IA ({{model}}), ainda não editado por você.",
+        "whereToUse": "Aprovar não escreve na célula. O rascunho espera ao lado dela, na matriz “{{matrix}}”, linha “{{row}}”.",
+        "used": "Já usado na célula.",
+        "restsOn": "Apoia-se em",
+        "someUnfound": "Nem todas as citações estão nos trechos. Confira antes de usar.",
+        "noQuote": "Nenhuma citação que esteja nos trechos. Confira antes de usar."
       }
     },
     "codeMerge": {
@@ -3117,6 +3161,31 @@
       "answers": "{{count}} respostas"
     },
     "lexical": {
+      "groups": {
+        "label": "Vocabulário característico",
+        "description": "Palavras que cada grupo usa mais, ou menos, do que os outros, com um teste que separa diferença real de acaso",
+        "by": "Comparar por",
+        "choose": "Escolha um atributo…",
+        "option_one": "{{name}} ({{count}} grupo)",
+        "option_many": "{{name}} ({{count}} grupos)",
+        "option_other": "{{name}} ({{count}} grupos)",
+        "noAttribute": "Nenhum atributo divide estes textos em dois grupos ou mais. Dê antes um atributo aos documentos, linhas ou casos.",
+        "needsTwo": "É preciso ter dois grupos ou mais para comparar.",
+        "without_one": "{{count}} texto sem valor fica de fora",
+        "without_many": "{{count}} textos sem valor ficam de fora",
+        "without_other": "{{count}} textos sem valor ficam de fora",
+        "topN": "Palavras por grupo",
+        "minWords": "Mínimo de palavras por grupo",
+        "minWordsHelp": "Um grupo com menos palavras recebe um aviso em vez de números",
+        "openWord": "Ver os trechos neste grupo",
+        "table": "Palavras de cada grupo",
+        "sizes": "Tamanho de cada grupo",
+        "tooSmall": "Pouco texto para comparar: {{names}}.",
+        "notDrawn_one": "{{count}} grupo está só na tabela, por falta de espaço na figura.",
+        "notDrawn_many": "{{count}} grupos estão só na tabela, por falta de espaço na figura.",
+        "notDrawn_other": "{{count}} grupos estão só na tabela, por falta de espaço na figura.",
+        "reading": "Um G² positivo quer dizer que o grupo usa a palavra mais do que os outros; negativo, menos. Abaixo de 0,05, o p corrigido diz que a diferença dificilmente é acaso nestes textos. Ele não diz que vale para uma população: veja quantas pessoas usam a palavra e leia os trechos."
+      },
       "drawing": "Desenhando…",
       "exportPng": "Exportar PNG",
       "exportSvg": "Exportar SVG",
@@ -4905,7 +4974,51 @@
         "totalHint": "O total conta o que as colunas mostram, sem repetir: um trecho com a fala de dois casos entra nas duas colunas e uma vez no total.",
         "percentOfSpeech": "Nas colunas de caso, o percentual é sobre a fala do caso, não sobre o documento inteiro.",
         "positionInSpeech": "Nas linhas de caso, as posições são dentro da fala do caso.",
-        "matrixByDocument": "Na matriz de estrutura, os casos viram uma linha por documento, com o documento inteiro."
+        "matrixByCase": "Na matriz de estrutura, cada caso vira uma linha, só com a fala dele."
+      },
+      "matrix": {
+        "add": "Acrescentar casos como linhas",
+        "participants": "Todos os participantes",
+        "participantsHint": "Uma linha por caso, com a fala dele em todos os documentos",
+        "byDocument": "Todos os participantes, por documento",
+        "byDocumentHint": "Dentro de cada caso, uma linha para cada documento em que ele fala",
+        "moderators": "Moderadores",
+        "valueHint": "Um grupo por valor, com os casos dele",
+        "deletedCase": "Caso apagado",
+        "notHeard": "Não fala mais aqui",
+        "absorbed": "Escrito para um caso fundido com este:",
+        "join": "Juntar ao texto acima",
+        "othersSpeech": "Aqui fala outra pessoa"
+      },
+      "count": {
+        "measure": "Participantes",
+        "title": "Quantos participantes, entre os que falam ali",
+        "of": "{{n}} de {{total}}",
+        "participants": "Participantes com o código: {{of}}",
+        "passages_one": "{{count}} trecho",
+        "passages_many": "{{count}} trechos",
+        "passages_other": "{{count}} trechos",
+        "without": "Sem ele: {{names}}",
+        "notePresence": "Cada célula diz se o código aparece (1) ou não (0).",
+        "noteCases": "Cada célula diz quantos participantes têm o código, entre os que falam ali. Quem está em mais de uma coluna conta uma vez no total.",
+        "outside": "{{name}}, fora das colunas: {{who}}.",
+        "missing_one": "{{count}} participante não informado",
+        "missing_many": "{{count}} participantes não informados",
+        "missing_other": "{{count}} participantes não informados",
+        "notApplicable_one": "{{count}} a quem não se aplica",
+        "notApplicable_many": "{{count}} a quem não se aplica",
+        "notApplicable_other": "{{count}} a quem não se aplica",
+        "stateMissing": "Não informado",
+        "stateNotApplicable": "Não se aplica",
+        "identifier": "Identificador",
+        "name": "Nome",
+        "presence": "Presença",
+        "passagesColumn": "Trechos",
+        "exportButton": "Exportar por caso",
+        "exportTitle": "Participantes por código",
+        "exportHint": "Uma tabela com uma linha para cada participante e código, para usar em outro programa",
+        "exportAbout": "Uma linha para cada participante e código: identificador, características, se o código aparece e em quantos trechos. A tabela não leva trechos de texto. Os identificadores seguem a ordem atual dos casos: se você acrescentar ou tirar casos, exporte de novo.",
+        "withNames": "Incluir os nomes"
       }
     },
     "codeTools": {
@@ -5515,6 +5628,77 @@
       "deleteConfirm_many": "Excluir {{count}} pontos de restauração? Não dá para desfazer.",
       "kilobytes": "{{size}} KB"
     },
+    "compare": {
+      "title": "Comparar trechos",
+      "hint": "Ler lado a lado o que cada coluna diz sobre o mesmo código",
+      "columns": "Colunas lado a lado",
+      "column": "Coluna",
+      "who": "Quem fala",
+      "chooseMore": "Escolha pelo menos duas colunas e um código.",
+      "nothing": "Nenhum trecho com este código.",
+      "noText": "(área de página, imagem ou gravação, sem texto)",
+      "line": "linha {{line}}",
+      "showContext": "Ver em volta",
+      "hideContext": "Só o trecho",
+      "open": "Abrir no documento",
+      "back": "Voltar à tabela",
+      "more_one": "Mostrar mais ({{count}} trecho)",
+      "more_many": "Mostrar mais ({{count}} trechos)",
+      "more_other": "Mostrar mais ({{count}} trechos)"
+    },
+    "patterns": {
+      "label": "Padrões de códigos",
+      "description": "Quais combinações de códigos ocorrem, em quantos documentos ou casos, e quem são eles",
+      "pattern": "Combinação",
+      "none": "Nenhum dos escolhidos",
+      "percent": "%",
+      "members": "Quem são",
+      "member": "Documento ou caso",
+      "passages": "Trechos com esses códigos",
+      "documentsExact": "Documentos com exatamente estes códigos",
+      "documentsContaining": "Documentos que contêm estes códigos",
+      "casesExact": "Casos com exatamente estes códigos",
+      "casesContaining": "Casos que contêm estes códigos",
+      "unit": "Comparar",
+      "unitDocument": "Documentos",
+      "unitCase": "Casos",
+      "mode": "Contagem",
+      "modeExact": "Combinação exata (estes códigos e nenhum outro dos escolhidos)",
+      "modeContains": "Contém (estes códigos, com ou sem outros)",
+      "respondents": "Cada linha de planilha separada",
+      "showNone": "Mostrar quem não tem nenhum dos escolhidos",
+      "includeUncoded": "Contar o que ainda não tem nenhuma codificação",
+      "documentHelp": "Um documento tem a combinação quando os códigos aparecem em qualquer parte dele, mesmo longe um do outro.",
+      "caseHelp": "Um caso tem a combinação quando os códigos aparecem no que é dele, mesmo em documentos diferentes. Moderadores ficam de fora.",
+      "chooseFirst": "Escolha os códigos que quer ver combinados.",
+      "nothing": "Nenhuma combinação nos documentos escolhidos.",
+      "counted_one": "{{count}} contado no total.",
+      "counted_many": "{{count}} contados no total.",
+      "counted_other": "{{count}} contados no total.",
+      "containsNote": "Quem tem mais códigos entra em mais de uma linha, por isso as porcentagens somam mais de 100%.",
+      "noneLeftOut_one": "{{count}} sem nenhum dos escolhidos fica fora da conta e das porcentagens.",
+      "noneLeftOut_many": "{{count}} sem nenhum dos escolhidos ficam fora da conta e das porcentagens.",
+      "noneLeftOut_other": "{{count}} sem nenhum dos escolhidos ficam fora da conta e das porcentagens.",
+      "uncodedCounted_one": "{{count}} contado não tem nenhuma codificação.",
+      "uncodedCounted_many": "{{count}} contados não têm nenhuma codificação.",
+      "uncodedCounted_other": "{{count}} contados não têm nenhuma codificação.",
+      "uncodedLeftOut_one": "{{count}} sem nenhuma codificação fica de fora.",
+      "uncodedLeftOut_many": "{{count}} sem nenhuma codificação ficam de fora.",
+      "uncodedLeftOut_other": "{{count}} sem nenhuma codificação ficam de fora.",
+      "withoutText_one": "{{count}} documento sem texto nem trechos fica de fora.",
+      "withoutText_many": "{{count}} documentos sem texto nem trechos ficam de fora.",
+      "withoutText_other": "{{count}} documentos sem texto nem trechos ficam de fora.",
+      "outsideDocuments_one": "{{count}} documento do projeto não está entre os escolhidos.",
+      "outsideDocuments_many": "{{count}} documentos do projeto não estão entre os escolhidos.",
+      "outsideDocuments_other": "{{count}} documentos do projeto não estão entre os escolhidos.",
+      "outsideCases_one": "{{count}} participante não fala nos documentos escolhidos.",
+      "outsideCases_many": "{{count}} participantes não falam nos documentos escolhidos.",
+      "outsideCases_other": "{{count}} participantes não falam nos documentos escolhidos.",
+      "parentAndChild": "Um código e o seu subcódigo foram escolhidos juntos: {{pairs}}. Com os subcódigos incluídos, quem tem o segundo sempre tem o primeiro.",
+      "codesChosen": "Códigos: {{names}}.",
+      "membersOf": "Quem tem: {{name}}",
+      "openHelp": "Clique num nome para ver os trechos dele com esses códigos. Cada trecho aparece separado."
+    },
     "newCodes": {
       "label": "Códigos novos por documento",
       "description": "Quantos códigos foram usados pela primeira vez em cada documento, na ordem em que os documentos foram codificados",
@@ -5635,6 +5819,11 @@
         },
         "text-edit": {
           "edit": "Texto editado"
+        },
+        "citation": {
+          "create": "Trecho citado num resumo",
+          "properties": "Citação alterada",
+          "delete": "Citação retirada"
         }
       },
       "scope": {
@@ -5651,7 +5840,8 @@
         "reconcile": "Reconciliação",
         "snapshot": "Pontos de restauração",
         "ai": "IA",
-        "redaction": "Conteúdo sensível"
+        "redaction": "Conteúdo sensível",
+        "citation": "Citações dos resumos"
       },
       "value": {
         "participant": "Participante",
@@ -5974,7 +6164,10 @@
         "codeAltered_many": "{{count}} alterados",
         "more_one": "e mais {{count}}",
         "more_other": "e mais {{count}}",
-        "more_many": "e mais {{count}}"
+        "more_many": "e mais {{count}}",
+        "citations_one": "{{count}} citação de resumo da matriz tem o trecho atingido.",
+        "citations_other": "{{count}} citações de resumos da matriz têm o trecho atingido.",
+        "citations_many": "{{count}} citações de resumos da matriz têm o trecho atingido."
       }
     },
     "redaction": {
@@ -6549,6 +6742,49 @@
           "text": "YAKE e associações destacam termos; sentimento e emoções medem o tom; o dicionário conta as palavras que você escolher."
         }
       }
+    },
+    "citations": {
+      "title": "Citações do resumo",
+      "openFor": "Trechos e citações de {{name}}",
+      "changedShort": "Os trechos mudaram desde que o resumo foi escrito",
+      "count_one": "{{count}} citação",
+      "count_many": "{{count}} citações",
+      "count_other": "{{count}} citações",
+      "which": "Trechos mostrados",
+      "all": "Todos os trechos ({{count}})",
+      "onlyCited": "Só os citados ({{count}})",
+      "role": "O que o trecho faz",
+      "roles": {
+        "supports": "Sustenta",
+        "qualifies": "Qualifica",
+        "contradicts": "Contradiz"
+      },
+      "notCited": "Não citado",
+      "remove": "Tirar a citação",
+      "note": "Nota da citação",
+      "notePlaceholder": "Nota (opcional)",
+      "noneCited": "Nenhum trecho citado neste resumo. Em “Todos os trechos”, escolha o que cada um faz.",
+      "state": {
+        "outside": "Não está mais entre os trechos desta célula",
+        "lost": "Vínculo perdido: o trecho não está mais no documento"
+      },
+      "stateHeading": "Situação",
+      "gone": "Este trecho não está mais no documento.",
+      "same": "Resumo de {{date}}. Os trechos são os mesmos.",
+      "changed": "Os trechos mudaram desde o resumo, de {{date}}:",
+      "entered_one": "{{count}} entrou",
+      "entered_many": "{{count}} entraram",
+      "entered_other": "{{count}} entraram",
+      "left_one": "{{count}} saiu",
+      "left_many": "{{count}} saíram",
+      "left_other": "{{count}} saíram",
+      "altered_one": "{{count}} teve o texto alterado",
+      "altered_many": "{{count}} tiveram o texto alterado",
+      "altered_other": "{{count}} tiveram o texto alterado",
+      "noDate": "Não se sabe com que trechos este resumo foi escrito.",
+      "reviewed": "O resumo continua valendo",
+      "reviewedHint": "Guarda a data de hoje e os trechos de agora. O texto do resumo não muda.",
+      "inReport": "Citações dos resumos"
     }
   }
 }

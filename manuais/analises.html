@@ -461,7 +461,7 @@
             </tr>
             <tr>
               <td><strong>Valores</strong></td>
-              <td><strong>Contagens</strong> mostra quantos trechos há em cada célula. <strong>Binário</strong> mostra 1 se houver pelo menos um trecho e 0 se não houver.</td>
+              <td><strong>Contagens</strong> mostra quantos trechos há em cada célula. <strong>Binário</strong> mostra 1 se houver pelo menos um trecho e 0 se não houver. Em Códigos nos documentos, a escolha é salva com a análise e vale também no relatório. Se o projeto tem casos, há também <strong>Participantes</strong>, que conta pessoas. Veja <a href="casos.html#contar">Contar participantes</a>.</td>
             </tr>
             <tr>
               <td><strong>Salvar análise</strong></td>
@@ -515,6 +515,7 @@
       <ul>
         <li><strong>Pergunta que responde:</strong> quais temas aparecem em cada documento, e com que peso?</li>
         <li><strong>Como ler:</strong> arraste os códigos para as linhas e os documentos (ou características e pastas, pela zona de agrupamento) para as colunas. Números altos indicam concentração do tema. Use o botão <span class="botao-ui f-analises">Abrir como matriz de estrutura</span> para levar os mesmos códigos e documentos para a Matriz de estrutura.</li>
+        <li id="comparar-trechos"><strong>Comparar trechos:</strong> o botão <span class="botao-ui f-analises">Comparar trechos</span> mostra o que cada coluna diz sobre o mesmo código, uma ao lado da outra. Marque duas ou mais colunas e um ou mais códigos. Cada trecho traz quem fala e de que documento vem. O que outra pessoa diz no mesmo trecho aparece mais claro. <span class="botao-ui f-analises">Ver em volta</span> mostra o texto antes e depois, com o trecho destacado, e <span class="botao-ui f-analises">Abrir no documento</span> leva até ele. Esta tela só lê: nada muda no projeto. A escolha das colunas não é salva. A tabela pode ser exportada para Excel, Word ou CSV.</li>
       </ul>
 
       <h4>Matriz de estrutura</h4>
@@ -524,6 +525,33 @@
         <li><strong>Como ler:</strong> a matriz é para leitura qualitativa, não para contagem. Clique numa célula para ver os trechos codificados nos resultados e escreva o resumo com eles ao lado. Arraste documentos, características, atributos, pastas ou respondentes para as linhas, e códigos para as colunas. Use <span class="botao-ui f-analises">Remover linha</span>, <span class="botao-ui f-analises">Remover coluna</span> e <span class="botao-ui f-analises">Descartar esta linha</span> para ajustar a tabela.</li>
       </ul>
       <p>O <span class="botao-ui f-analises">Exportar CSV</span> inclui os resumos.</p>
+      <p><strong>Linhas por caso.</strong> Cada linha pode ser uma pessoa, só com a fala dela em todos os documentos. Ao abrir a matriz a partir de Códigos nos documentos agrupado por casos, as linhas já vêm assim. Na matriz, o botão <span class="botao-ui f-analises">Casos</span> acrescenta todos os participantes, os participantes com uma linha para cada documento, os moderadores ou os casos de uma característica.</p>
+      <ul>
+        <li>Um trecho com a fala de duas pessoas conta uma vez para cada uma. Nos resultados, a parte de quem não é da linha aparece mais clara.</li>
+        <li>O resumo é da pessoa. Ele continua no lugar se você renomear o caso, e a linha fica marcada se você apagar o caso.</li>
+        <li>Se você fundir dois casos, a linha do que ficou mostra os textos dos dois. Clique em <span class="botao-ui f-analises">Juntar ao texto acima</span> quando quiser um texto só.</li>
+        <li>Uma matriz grande abre com os grupos fechados. Abra os que quiser ler.</li>
+      </ul>
+      <p id="citacoes-do-resumo"><strong>Citar os trechos que sustentam o resumo.</strong> Clique numa célula e depois no botão com aspas que aparece nela. Os trechos da célula abrem ao lado, e o resumo continua à vista.</p>
+      <ul>
+        <li>Em cada trecho, escolha se ele <span class="botao-ui f-analises">Sustenta</span>, <span class="botao-ui f-analises">Qualifica</span> ou <span class="botao-ui f-analises">Contradiz</span> o que você escreveu. Uma nota é opcional. O programa nunca muda o texto do resumo.</li>
+        <li><span class="botao-ui f-analises">Só os citados</span> mostra apenas o que você escolheu. <span class="botao-ui f-analises">Todos os trechos</span> mostra a célula inteira.</li>
+        <li>O número ao lado das aspas diz quantos trechos a célula cita. Um ponto colorido avisa que os trechos mudaram desde que o resumo foi escrito: algum entrou, saiu ou teve o texto alterado. Releia e clique em <span class="botao-ui f-analises">O resumo continua valendo</span>, ou mude o texto.</li>
+        <li>Se o trecho citado for descodificado ou apagado, a citação fica, com o texto que tinha e a situação dela.</li>
+        <li>O botão <span class="botao-ui f-analises">Exportar</span> desse painel grava as citações da matriz inteira em Excel, Word ou CSV. Num relatório, marque <span class="botao-ui f-analises">Citações dos resumos</span> no item da matriz.</li>
+        <li>Um projeto com citações abre só para leitura no labiia_quali 0.5.3 e anteriores.</li>
+        <li><strong>Resumo com citações ou ficha?</strong> Use a matriz para comparar pessoas ou documentos tema por tema. Use uma <a href="fichas.html">ficha</a> quando cada item tem os mesmos campos para preencher, como uma política ou um acontecimento.</li>
+      </ul>
+      <p id="rascunho-do-resumo"><strong>Rascunho com IA.</strong> No mesmo painel, <span class="botao-ui f-analises">Rascunho com IA…</span> pede a um <a href="analises-ia.html#conexoes">serviço de IA conectado</a> uma proposta de resumo. O projeto precisa estar salvo.</p>
+      <ul>
+        <li>Peça para a célula ou para todas as células com trechos da linha. <span class="botao-ui f-analises">Só as células sem resumo</span> vem marcada.</li>
+        <li>Vão só os trechos da célula. Numa linha por caso, vai só o que aquela pessoa disse. A linha e o tema vão como contexto, e o que você já escreveu não vai. <span class="botao-ui f-analises">Ver o que será enviado</span> mostra tudo, com os <a href="protecao.html">trechos sensíveis e termos</a> ocultos.</li>
+        <li>O rascunho espera ao lado da célula, com as frases em que se apoia. O programa procura cada citação nos trechos enviados e aponta a que não existe. Ele também avisa quando a IA diz que os trechos não bastam.</li>
+        <li><span class="botao-ui f-analises">Usar este rascunho</span> leva o texto para a célula e cita os trechos dele. Se já houver texto seu, o botão é <span class="botao-ui f-analises">Acrescentar ao meu texto</span>, e o rascunho entra depois dele. <span class="botao-ui f-analises">Recusar</span> não muda nada.</li>
+        <li>Desfazer (Ctrl+Z) tira as citações, mas não o texto. Para tirar o texto, apague-o na célula.</li>
+        <li>O rascunho também aparece no Visualizador da Assistência de IA. Aprovar lá não escreve na célula.</li>
+        <li>O painel e o relatório dizem que a célula tem texto da IA até você editar esse texto.</li>
+      </ul>
 
       <h4>Coocorrências de códigos</h4>
       <p>Uma matriz de códigos contra códigos. Cada célula conta os trechos em que os dois códigos aparecem juntos: o mesmo trecho com os dois códigos, ou trechos diferentes que se sobrepõem. Não é contagem por documento.</p>
@@ -561,6 +589,17 @@
         <img src="imagens/agrupamento-por-codificacao.png" alt="Agrupamento por codificação das entrevistas: o dendrograma aproxima as que receberam códigos parecidos." loading="lazy">
         <figcaption>Agrupamento por codificação das entrevistas: o dendrograma aproxima as que receberam códigos parecidos.</figcaption>
       </figure>
+
+      <h4 id="padroes-de-codigos">Padrões de códigos</h4>
+      <p>Mostra quais combinações dos códigos escolhidos existem, em quantos documentos ou casos, e quem são eles.</p>
+      <ul>
+        <li><strong>Pergunta que responde:</strong> quem fala de horário também fala de remédio e de transporte? Quantas pessoas reúnem os três temas?</li>
+        <li><strong>Como fazer:</strong> escolha os códigos em <span class="botao-ui f-analises">Selecionar códigos</span>. Em <strong>Comparar</strong>, escolha <strong>Documentos</strong> ou <strong>Casos</strong> (quando o projeto tem casos). Um caso reúne o que é dele em todos os documentos escolhidos, e moderadores ficam de fora.</li>
+        <li><strong>Combinação exata</strong> conta quem tem estes códigos e nenhum outro dos escolhidos. Cada documento ou caso entra numa linha só. <strong>Contém</strong> conta quem tem estes códigos, com ou sem outros. Quem tem mais códigos entra em mais de uma linha, e as porcentagens somam mais de 100%. O título da coluna diz qual está em uso, também no arquivo exportado e no relatório.</li>
+        <li><strong>Quem entra na conta:</strong> <strong>Mostrar quem não tem nenhum dos escolhidos</strong> e <strong>Contar o que ainda não tem nenhuma codificação</strong> mudam o total e as porcentagens. Acima da tabela, um aviso diz quantos foram contados e quantos ficaram de fora, e por quê. O que ninguém codificou talvez só não tenha sido lido ainda.</li>
+        <li><strong>Ver os trechos:</strong> clique na combinação para ver quem a tem, e num nome para abrir os trechos com aqueles códigos nos resultados. Cada trecho aparece separado, porque os códigos podem estar em partes distantes.</li>
+      </ul>
+      <p>Um código aplicado muitas vezes no mesmo documento conta uma vez só. Para saber o que aparece no <strong>mesmo trecho</strong>, use Coocorrências de códigos. A coocorrência compara de dois em dois, e por isso não diz se alguém reúne três códigos. A tabela pode ser exportada para Excel, Word ou CSV, e a análise pode ser salva e incluída num relatório.</p>
 
       <h4 id="codigos-novos">Códigos novos por documento</h4>
       <p>Mostra quantos códigos aparecem pela primeira vez em cada documento, na ordem em que os documentos foram codificados.</p>
@@ -685,7 +724,7 @@
         </li>
         <li>
           <strong>Ajuste as opções de cada análise</strong>
-          <p>Análises de tabela têm as opções <span class="botao-ui f-analises">Só totais</span>, <span class="botao-ui f-analises">Binário</span> e <span class="botao-ui f-analises">Visual</span>. Frequências de palavras tem <span class="botao-ui f-analises">Gráfico de barras</span> e <span class="botao-ui f-analises">Nuvem de palavras</span>. Nas consultas, <span class="botao-ui f-analises">Incluir mapa</span> acrescenta o mapa de onde vêm os documentos. Matriz de estrutura, Frequências de códigos, Ordem dos códigos e Relações não têm opções.</p>
+          <p>Análises de tabela têm as opções <span class="botao-ui f-analises">Só totais</span>, <span class="botao-ui f-analises">Binário</span> e <span class="botao-ui f-analises">Visual</span>. Uma análise de Códigos nos documentos salva em binário já entra com Binário marcado, e você pode mudar só naquele relatório. Frequências de palavras tem <span class="botao-ui f-analises">Gráfico de barras</span> e <span class="botao-ui f-analises">Nuvem de palavras</span>. Nas consultas, <span class="botao-ui f-analises">Incluir mapa</span> acrescenta o mapa de onde vêm os documentos. Matriz de estrutura tem <span class="botao-ui f-analises">Citações dos resumos</span>. Frequências de códigos, Ordem dos códigos e Relações não têm opções.</p>
         </li>
         <li>
           <strong>Reordene</strong>

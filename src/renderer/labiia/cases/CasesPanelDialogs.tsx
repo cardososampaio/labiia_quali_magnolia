@@ -1,6 +1,5 @@
 /** The dialogs of the Cases panel. */
-import { useId, useMemo, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
-import { createPortal } from 'react-dom'
+import { useMemo, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useDocumentStore } from '../../stores/document-store'
 import { useQueryStore } from '../../stores/query-store'
@@ -10,6 +9,7 @@ import { keyActivate } from '../../utils/key-activate'
 import type { CaseRole } from '../state/model'
 import { WindowedList } from '../windowed-list'
 import { lostWith, wholeDocumentsOf, type CaseIndex } from './cases-panel-model'
+import { CasesDialogFrame as Dialog } from './CasesDialogFrame'
 import { createCase, deleteCases, mergeCases, nameKey, recolorCase, setCaseAliases, setWholeDocuments, type ProjectCase } from './edit'
 import { beforeBulkChange } from '../snapshots/auto'
 
@@ -69,27 +69,6 @@ export function showPassages(guids: readonly string[]): void {
     documentFilter: {},
     codeCondition: conditions.length === 1 ? conditions[0] : { type: 'or', conditions }
   })
-}
-
-function Dialog({ title, onClose, width = 420, children }: { title: string; onClose: () => void; width?: number; children: ReactNode }) {
-  const id = useId()
-  const onKeyDown = (e: KeyboardEvent): void => {
-    // Keys typed in a dialog never reach the panels behind it.
-    if (e.key === 'Delete' || e.key === 'Backspace') e.stopPropagation()
-    if (e.key === 'Escape') {
-      e.stopPropagation()
-      onClose()
-    }
-  }
-  return createPortal(
-    <div className="modal-overlay" onClick={(e) => e.stopPropagation()}>
-      <div className="modal labiia-cases-dialog" role="dialog" aria-modal="true" aria-labelledby={id} onKeyDown={onKeyDown} style={{ width }}>
-        <h2 id={id}>{title}</h2>
-        {children}
-      </div>
-    </div>,
-    document.body
-  )
 }
 
 function Buttons({ onClose, label, danger, disabled, onConfirm }: {

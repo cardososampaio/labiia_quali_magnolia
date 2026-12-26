@@ -15,7 +15,7 @@ import type { Measure } from '../components/Analysis/intercoder/intercoder-model
 import type { FrameworkMatrixConfig } from '../components/Analysis/framework-matrix-model'
 import type { WordQueryCodes } from '../components/Analysis/word-counts'
 import type { CellScope } from '../utils/narrow-query'
-import type { AnalysisToolType, Code, LogbookEntry, Memo, Query, SavedAnalysis, SurveyCellScopeArgs } from './types'
+import type { AnalysisToolType, Code, CodeCondition, LogbookEntry, Memo, Query, SavedAnalysis, SurveyCellScopeArgs } from './types'
 
 /** A conversation's actions, each with the values it carries. (Keyed by
  *  its own actions, not by any string, so an unknown action is an error.) */
@@ -99,6 +99,8 @@ export interface AnalysisMessages {
   'run-query-in-docs': [query: Query, sourceGuids: string[], scope?: SurveyCellScopeArgs]
   'run-word-query': [word: string, filteredGuids?: string[], scope?: CellScope, codes?: WordQueryCodes, queryGuids?: string[]]
   'run-sentence-query': [word1: string, word2: string, filteredGuids?: string[], scope?: CellScope, codes?: WordQueryCodes, queryGuids?: string[]]
+  /** labiia_quali: a text condition in some documents, shown with what comes before and after each occurrence. */
+  'open-concordance': [condition: CodeCondition, sourceGuids: string[], scope?: CellScope]
   'open-document': [sourceGuid: string]
   'view-document-at': [sourceGuid: string, startPosition: number, endPosition: number]
   'run-code-query': [codeGuid: string]

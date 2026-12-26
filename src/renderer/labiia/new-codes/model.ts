@@ -40,7 +40,7 @@ type Data = Pick<AnalysisInitData, 'codes' | 'sources' | 'sourceSelections'>
 
 const PATH = ' › '
 
-function codePaths(codes: Data['codes']): Map<string, string> {
+export function codePaths(codes: Data['codes']): Map<string, string> {
   const byGuid = new Map(codes.map((c) => [c.guid, c]))
   const paths = new Map<string, string>()
   const pathOf = (guid: string, seen: Set<string>): string => {

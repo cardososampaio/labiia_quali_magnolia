@@ -1,0 +1,4 @@
+.labiia-patterns-table { height: 340px; margin-top: 10px; }
+.labiia-patterns-members { height: 260px; }
+.labiia-patterns-notices { margin: 10px 0; padding: 0; list-style: none; color: var(--text-secondary); font-size: var(--font-size-sm); }
+.labiia-patterns-notices li { margin: 3px 0; }

@@ -78,7 +78,9 @@ A aba **Análises léxicas** da faixa reúne treze testes vindos do
 [labiia_lex](https://github.com/cardososampaio/labiia_lex): Nuvem de palavras,
 CHD (método Reinert), Análise de similitude, Emoções, Associações de
 palavras-chave, Tópicos LDA, Mapa temático, Rede textual, YAKE, Sentimento,
-Word Tree, Bigramas e Trigramas. A mesma aba traz a **Análise por
+Word Tree, Bigramas e Trigramas. A mesma aba traz o
+**Vocabulário característico**, que mostra as palavras que cada grupo usa mais ou
+menos do que os outros, e a **Análise por
 dicionário**, que conta palavras e expressões de categorias escritas por você,
 mostra cada trecho para revisão e codifica os que você aceitar. Cada teste
 abre numa aba com o seletor de documentos, o idioma do corpus (português,

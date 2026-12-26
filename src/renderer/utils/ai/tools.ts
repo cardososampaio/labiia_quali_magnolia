@@ -29,7 +29,7 @@ import { analyticCodes, isSystemCode } from '../../labiia/system-codes' // labii
 import { projectAiMask, projectMasker } from '../../labiia/redaction' // labiia_quali
 import { onlyHidden, type AiMask } from '../../labiia/redaction/ai' // labiia_quali
 import { FILL_TOOLS } from './fill-tools' // labiia_quali: cases, records and attributes
-import type { FillRecordChange, SetAttributeChange } from './fill' // labiia_quali
+import type { FillChange } from './fill' // labiia_quali
 
 /** A passage a chat has shown the AI (cited as [P12]). */
 export interface PassageRef {
@@ -67,8 +67,7 @@ export type AiChange =
   | { type: 'editCode'; codeGuid: string; name?: string; description?: string; move?: { parentGuid?: string; parentRef?: string } }
   | { type: 'addCoding'; sourceGuid: string; start: number; end: number; surveyCell?: { respondentId: string; questionId: string }; codeGuid?: string; codeRef?: string; text: string }
   | { type: 'removeCoding'; sourceGuid: string; selectionGuid: string; codingGuid: string; codeGuid: string; text: string }
-  | SetAttributeChange // labiia_quali
-  | FillRecordChange // labiia_quali
+  | FillChange // labiia_quali
 
 /** What a tool did: its answer for the AI, and any proposals it made. */
 export interface ToolOutcome {

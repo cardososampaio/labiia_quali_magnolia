@@ -46,7 +46,8 @@ import {
   SquareCheck,
   FileSpreadsheet,
   Compass,
-  RotateCcw
+  RotateCcw,
+  Puzzle
 } from 'lucide-react'
 
 export const faPen = Pencil
@@ -69,6 +70,8 @@ export const faWorkflow = Workflow
 
 /** Coding clusters: a tree joining what is alike. */
 export const faNetwork = Network
+/** Code patterns: pieces that are found together. */
+export const faPuzzle = Puzzle
 
 // Windows shell: title bar, Start menu and ribbon.
 export const faFilePlus = FilePlus

@@ -109,3 +109,103 @@ fn how_an_attribute_works_does_not_close_the_project_but_what_was_said_of_it_doe
     assert!(format(json!({ "cardinality": "one", "absent": { "document:D1": "missing" } })) > u64::from(FORMAT));
     assert!(format(json!({ "cardinality": "one", "description": "idade em anos" })) > u64::from(FORMAT));
 }
+
+/// Rows by case are in the Framework Matrix, saved or only open in a tab.
+/// Versions up to 0.5.3 read format 1, and must not save over them; without
+/// such a row the project stays theirs to edit.
+#[test]
+fn a_matrix_with_rows_by_case_asks_for_a_newer_version_and_nothing_else_does() {
+    let written = |rows: Value, saved: bool| {
+        let d = tempfile::tempdir().unwrap();
+        let path = d.path().join("matriz.qdpx");
+        let config = json!({ "rows": rows, "codeGuids": ["C"], "summaries": {}, "collapsed": [] });
+        let mut p = project(full());
+        if saved {
+            p["savedAnalyses"] = json!([{ "guid": "A", "name": "M", "toolType": "framework-matrix", "config": config }]);
+        } else {
+            p["tabState"] = json!({ "openTabs": [{ "id": "t", "kind": "analysis", "toolType": "framework-matrix", "title": "M", "adhocConfig": config }], "activeTabId": null, "perToolCounters": {} });
+        }
+        write_qdpx(&path, &mut p, &Map::new(), &WriteOptions { app_version: "0.6.0", ..Default::default() }).unwrap();
+        // This version goes on editing what it wrote.
+        assert!(read_qdpx(&path, None).unwrap().get("newerFormat").is_none());
+        let format = |name: &str, key: &str| entry(&path, name).unwrap()[key].as_u64().unwrap();
+        assert_eq!(format("magnolia-format.json", "labiiaFormat"), format("labiia-projeto/formato.json", "format"));
+        format("magnolia-format.json", "labiiaFormat")
+    };
+    for saved in [true, false] {
+        for kind in ["case", "caseTag", "caseCategory"] {
+            assert_eq!(written(json!([{ "kind": "doc", "sourceGuid": "S" }, { "kind": kind }]), saved), 2, "{kind} {saved}");
+        }
+        assert_eq!(written(json!([{ "kind": "doc", "sourceGuid": "S" }, { "kind": "category", "categoryGuid": "K" }]), saved), 1);
+    }
+}
+
+/// The rows can outlive the cases: the texts are still there to lose.
+#[test]
+fn rows_by_case_are_protected_even_without_a_case_left() {
+    let d = tempfile::tempdir().unwrap();
+    let path = d.path().join("matriz.qdpx");
+    let mut p = project(Value::Null);
+    p["savedAnalyses"] = json!([{ "guid": "A", "name": "M", "toolType": "framework-matrix", "config": { "rows": [{ "kind": "case", "caseGuid": ANA }], "codeGuids": [], "summaries": {} } }]);
+    write_qdpx(&path, &mut p, &Map::new(), &WriteOptions { app_version: "0.6.0", ..Default::default() }).unwrap();
+    let format = entry(&path, "magnolia-format.json").unwrap();
+    assert!(format["format"].as_u64().unwrap() > FORMAT);
+    assert_eq!(format["labiiaFormat"], 2);
+}
+
+/// A text the AI proposes for a cell waits among the proposals, which older
+/// versions keep as they are; and whose words a text has is only a note on it.
+/// Neither closes the project to them.
+#[test]
+fn a_draft_waiting_and_the_origin_of_a_text_close_the_project_to_nobody() {
+    let d = tempfile::tempdir().unwrap();
+    let path = d.path().join("rascunho.qdpx");
+    let mut p = project(json!({}));
+    let ai = json!({ "sessions": [], "refs": {}, "createdCodes": {}, "proposals": [{
+        "id": "1", "sessionId": "s", "app": "Rascunhos", "model": "modelo-x", "createdAt": "2026-12-26T00:00:00Z", "status": "pending", "reason": "",
+        "change": { "type": "draftSummary", "matrixGuid": "A", "cell": "doc:S|C", "row": "Relato", "codeGuid": "C", "text": "Falta ônibus.", "language": "pt",
+            "quotes": [{ "sourceGuid": "S", "start": 3, "end": 9, "text": "ônibus", "selectionGuid": "P" }], "unfound": ["não está lá"], "problem": "quote" }
+    }] });
+    let matrix = json!([{ "guid": "A", "name": "M", "toolType": "framework-matrix", "config": {
+        "rows": [{ "kind": "doc", "sourceGuid": "S" }], "codeGuids": ["C"], "summaries": { "doc:S|C": "Falta ônibus." }, "collapsed": [],
+        "written": { "doc:S|C": { "at": "2026-12-26T00:00:00Z", "passages": {}, "ai": "modelo-x" } }
+    } }]);
+    p["ai"] = ai.clone();
+    p["savedAnalyses"] = matrix.clone();
+    write_qdpx(&path, &mut p, &Map::new(), &WriteOptions { app_version: "0.6.0", ..Default::default() }).unwrap();
+    assert_eq!(entry(&path, "magnolia-format.json").unwrap()["format"].as_u64().unwrap(), u64::from(FORMAT));
+    let back = read_qdpx(&path, None).unwrap();
+    assert_eq!(back["ai"]["proposals"], ai["proposals"]);
+    assert_eq!(back["savedAnalyses"][0]["config"], matrix[0]["config"]);
+}
+
+/// Versions up to 0.5.3 drop the passages cited in a matrix's cells when they
+/// save. The date and the passages a text was written with are in the matrix
+/// itself: losing them loses no work, so they close the project to nobody.
+#[test]
+fn passages_cited_in_a_matrix_ask_for_a_newer_version_and_the_date_of_a_text_does_not() {
+    let citation = json!({
+        "guid": "Q", "matrixGuid": "A", "cell": "doc:S|C", "role": "contradicts", "note": "só aqui", "createdAt": "2026-12-26T00:00:00Z",
+        "evidence": { "sourceGuid": "S", "selectionGuid": "P", "start": 3, "end": 9, "text": "ônibus" }
+    });
+    let matrix = json!([{ "guid": "A", "name": "M", "toolType": "framework-matrix", "config": {
+        "rows": [{ "kind": "doc", "sourceGuid": "S" }], "codeGuids": ["C"], "summaries": { "doc:S|C": "Falta transporte" }, "collapsed": [],
+        "written": { "doc:S|C": { "at": "2026-12-26T00:00:00Z", "passages": { "S": ["P@3-9"] } } }
+    } }]);
+    for (citations, format) in [(json!([citation]), 2), (json!([]), 1)] {
+        let d = tempfile::tempdir().unwrap();
+        let path = d.path().join("citacoes.qdpx");
+        let mut p = project(json!({ "citations": citations }));
+        p["savedAnalyses"] = matrix.clone();
+        write_qdpx(&path, &mut p, &Map::new(), &WriteOptions { app_version: "0.6.0", ..Default::default() }).unwrap();
+        assert_eq!(entry(&path, "magnolia-format.json").unwrap()["format"].as_u64().unwrap() > FORMAT, format == 2);
+        let back = read_qdpx(&path, None).unwrap();
+        assert!(back.get("newerFormat").is_none());
+        assert_eq!(back["savedAnalyses"][0]["config"], matrix[0]["config"]);
+        if format == 2 {
+            assert_eq!(back["labiiaState"]["citations"], citations);
+            assert_eq!(entry(&path, "magnolia-format.json").unwrap()["labiiaFormat"], 2);
+            assert_eq!(entry(&path, "labiia-projeto/formato.json").unwrap()["format"], 2);
+        }
+    }
+}

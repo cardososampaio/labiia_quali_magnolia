@@ -573,6 +573,8 @@ export interface QueryResult {
   /** labiia_quali: for a text match, what was searched and the text found. */
   matchedPattern?: string
   matchedForm?: string
+  /** labiia_quali: under a limit of cases, the parts of the passage they say, when it isn't all theirs. */
+  said?: { start: number; end: number }[]
 }
 
 // Data sent to the query builder window
@@ -1194,6 +1196,7 @@ export type AnalysisToolType =
   | 'results-in-documents'
   | 'code-frequencies'
   | 'coding-clusters' // labiia_quali
+  | 'code-patterns' // labiia_quali
   | 'new-codes' // labiia_quali
   | 'dictionary' // labiia_quali
   | 'code-orders'

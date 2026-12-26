@@ -92,6 +92,8 @@ npm run build               # instalador em <pasta de compilação>/release/bund
 | Versão para Mac: configuração, ícones, Node do ajudante | `src-tauri/tauri.macos.conf.json`, `src-tauri/icons/*.icns`, `scripts/helper-node.json` |
 | Versão para Linux: configuração, tipos de arquivo, bibliotecas do sistema para o que o programa abre | `src-tauri/tauri.linux.conf.json`, `src-tauri/linux/`, `src-tauri/src/labiia/system_env.rs` |
 | Compilação e testes do Linux no GitHub | `.github/workflows/linux.yml` |
+| Instalador de teste para Windows, feito a pedido no GitHub: instala ao lado do programa lançado, com outro nome, e usa as mesmas preferências; não abra os dois ao mesmo tempo | `.github/workflows/instalador-teste.yml`, `src-tauri/tauri.teste.conf.json` |
+| Projetos inventados que os testes compartilham | `test/renderer/fixtures/projects.ts` |
 | Testes nos Macs do GitHub: corpus de teste, teste na tela, comparação Mac × Windows | `.github/workflows/mac.yml`, `scripts/mac-check/` |
 | Testes | `test/renderer/`, `test/helper/`, `crates/magnolia-core/tests/` |
 
@@ -164,6 +166,10 @@ npm run build               # instalador em <pasta de compilação>/release/bund
 - Licença do programa: EUPL-1.2.
 - Os recursos léxicos têm licenças próprias (`resources/lexical/README.md` e `credits.ts`).
 - Não remova créditos do Magnolia.
+
+### Nomes de outros programas
+- Nomes de outros programas de análise qualitativa, de seus fabricantes e de recursos com nome próprio não entram em código, testes, telas, manual nem commits. O recurso é descrito pelo que faz. O teste `other-programs-names.test.ts` acusa.
+- Ficam os créditos do Magnolia, os formatos de arquivo e as páginas do manual que ensinam a abrir projetos vindos de outros programas.
 
 ### Comentários e testes
 - Comentários e nomes de teste dizem a regra que o programa segue e por quê.

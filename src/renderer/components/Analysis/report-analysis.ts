@@ -28,8 +28,9 @@ import {
 import { anyCodeRow } from '../../labiia/any-code-frequency' // labiia_quali
 import { columnForQuery, readWhole, totalOfCaseColumns } from '../../labiia/cases/group-choices' // labiia_quali
 import { buildSurveyAwareColumns, type AnalysisColumn } from './survey-grouping'
-import { buildDisplayRows, fullLabel, summaryKey } from './framework-matrix-model'
+import { buildDisplayRows, fullLabel } from './framework-matrix-model'
 import { buildExportSvg } from './RelationshipMap/svg-export'
+import { citationsHtml } from '../../labiia/cell-citations/report-html' // labiia_quali
 import { maskMapElements, reportMask } from '../../labiia/redaction/report' // labiia_quali
 import {
   metricColumns,
@@ -51,6 +52,11 @@ import { buildPhraseNetwork, layoutPhraseNetwork, phraseNetworkSvg } from './phr
 import { documentFilterFromConfig } from './documents-filter'
 import { runResultsQueries } from './ResultsInDocuments'
 import { codingClustersReportHtml } from '../../labiia/clustering/report-html' // labiia_quali
+import { cellText } from '../../labiia/cases/matrix-rows' // labiia_quali
+import { countCases, withoutValue, type CasesCell, type CasesGrid } from '../../labiia/cases/count-cases' // labiia_quali
+import { shortCount, withoutValueLines } from '../../labiia/cases/count-cases-text' // labiia_quali
+import { measureNote, reportMeasure } from '../../labiia/crosstab-measure' // labiia_quali
+import { codePatternsReportHtml } from '../../labiia/code-patterns/report-html' // labiia_quali
 import { newCodesReportHtml } from '../../labiia/new-codes/report-html' // labiia_quali
 import { dictionaryReportHtml } from '../../labiia/dictionary/report-html' // labiia_quali
 import { escHtml } from '../../utils/pdf-export'
@@ -167,14 +173,18 @@ function renderGridTableHtml(
   rowDepths?: number[],
   /** Counts mode: each row's total with every item counted once (see
    *  codeRowTotal / resultRowTotal). Binary sums the columns' 0s and 1s. */
-  distinctRowTotals?: number[]
+  distinctRowTotals?: number[],
+  /** labiia_quali: a count of people, whose cells say of how many. */
+  people?: CasesGrid
 ): string {
   const { binary, visual, totalsOnly } = opts
-  const rowTotals = !binary && distinctRowTotals
+  const rowTotals = people ? people.rowTotals.map((c) => c.people.length) : !binary && distinctRowTotals
     ? distinctRowTotals
     : grid.map((row) => row.reduce((s, v, j) => (columns[j].isSubtotal ? s : s + v), 0))
   const colTotals = columns.map((_, j) => grid.reduce((s, row) => s + row[j], 0))
   const grandTotal = rowTotals.reduce((a, b) => a + b, 0)
+  const written = (v: number, cell: CasesCell | undefined): string => (cell ? shortCount(cell) : formatNumber(v)) // labiia_quali
+  const share = (v: number, total: number): string => (people ? '–' : pctOf(v, total) || '–') // labiia_quali
   let maxVal = 1
   for (let i = 0; i < grid.length; i++) for (let j = 0; j < columns.length; j++) if (!columns[j].isSubtotal && grid[i][j] > maxVal) maxVal = grid[i][j]
 
@@ -227,25 +237,25 @@ function renderGridTableHtml(
         .map((j) => {
           const v = grid[i][j]
           const zero = v === 0 && !columns[j].isSubtotal
-          const inner = visual ? visualBox(v, maxVal) : formatNumber(v)
+          const inner = visual ? visualBox(v, maxVal) : written(v, people?.cells[i][j])
           const cell = `<td class="cell${colCls(j)}${zero ? ' zero' : ''}"><div class="cw">${inner}</div></td>`
-          const pctCell = columns[j].isSubtotal ? `<td class="pctcell">${binary ? '–' : pctOf(v, rowTotals[i]) || '–'}</td>` : ''
+          const pctCell = columns[j].isSubtotal ? `<td class="pctcell">${binary ? '–' : share(v, rowTotals[i])}</td>` : ''
           return cell + pctCell
         })
         .join('')
-      return `<tr><td class="rowname">${codeIndent(rowDepths?.[i])}${escHtml(name)}</td>${cells}<td class="totalcell">${formatNumber(rowTotals[i])}</td><td class="pctcell">${pctOf(rowTotals[i], grandTotal) || '–'}</td></tr>`
+      return `<tr><td class="rowname">${codeIndent(rowDepths?.[i])}${escHtml(name)}</td>${cells}<td class="totalcell">${written(rowTotals[i], people?.rowTotals[i])}</td><td class="pctcell">${share(rowTotals[i], grandTotal)}</td></tr>`
     })
     .join('')
 
   // Total row is always numeric (the on-screen margins never become boxes).
   const totalCells = visIdx
     .map((j) => {
-      const cell = `<td class="cell${colCls(j)}"><div class="cw">${formatNumber(colTotals[j])}</div></td>`
-      const pctCell = columns[j].isSubtotal ? `<td class="pctcell">${binary ? '–' : pctOf(colTotals[j], grandTotal) || '–'}</td>` : ''
+      const cell = `<td class="cell${colCls(j)}"><div class="cw">${written(colTotals[j], people?.columnTotals[j])}</div></td>`
+      const pctCell = columns[j].isSubtotal ? `<td class="pctcell">${binary ? '–' : share(colTotals[j], grandTotal)}</td>` : ''
       return cell + pctCell
     })
     .join('')
-  const totalRow = `<tr class="total"><td class="rowname">${escHtml(t('analysis.total'))}</td>${totalCells}<td class="totalcell">${formatNumber(grandTotal)}</td><td class="pctcell">${grandTotal ? formatPercent(100) : '–'}</td></tr>`
+  const totalRow = `<tr class="total"><td class="rowname">${escHtml(t('analysis.total'))}</td>${totalCells}<td class="totalcell">${written(grandTotal, people?.total)}</td><td class="pctcell">${grandTotal && !people ? formatPercent(100) : '–'}</td></tr>`
 
   const wide = visIdx.length > 12
   return `<div class="report-wide${wide ? ' report-wide-rotate' : ''}"><table class="report-grid">${groupedRow}${headerRow}${body}${totalRow}</table></div>`
@@ -313,12 +323,18 @@ function codesInDocumentsHtml(config: any, options: AnalysisItemOptions): string
       return col.sourceGuids.reduce((sum, sg) => sum + countCodeInSource(cd, sg, cg), 0)
     })
   )
-  if (options.binary) grid = binarizeGrid(grid)
+  const measure = reportMeasure(config, options) // labiia_quali: the analysis's own measure, unless the item says otherwise
+  const binary = measure === 'presence'
+  if (binary) grid = binarizeGrid(grid)
+  const people = measure === 'cases' ? countCases(data, columns, colData, codeGuids) : undefined // labiia_quali
+  if (people) grid = people.cells.map((row) => row.map((c) => c.people.length))
   const names = codeGuids.map((cg) => codeMap.get(cg)?.name ?? t('analysis.code'))
   const depths = codeRowDepths(codeGuids, codeMap)
   const totals = codeGuids.map((cg) => codeRowTotal(columns, colData, data, cg))
-  return renderGridTableHtml(t('analysis.code'), names, columns, headerGroups, grid, { binary: !!options.binary, visual: !!options.visual, totalsOnly: !!options.totalsOnly }, depths, totals)
-    + caseNote(columns, t('labiia.cases.groupBy.totalHint')) // labiia_quali
+  return renderGridTableHtml(t('analysis.code'), names, columns, headerGroups, grid, { binary, visual: !!options.visual, totalsOnly: !!options.totalsOnly }, depths, totals, people)
+    + (people ? '' : caseNote(columns, t('labiia.cases.groupBy.totalHint'))) // labiia_quali
+    + [measureNote(measure), ...(people ? withoutValueLines(withoutValue(data, config?.groupBy ?? [], filtered)) : [])] // labiia_quali
+      .map((line) => (line ? `<p class="report-note">${escHtml(line)}</p>` : '')).join('')
 }
 
 // ── Results in Documents ───────────────────────────────────────────
@@ -788,7 +804,7 @@ function summaryMatrixHtml(config: any): string {
     .join('')}</tr>`
   const body = rows
     .map((r) => {
-      const cells = codeGuids.map((cg) => `<td>${escHtml(summaries[summaryKey(r.key, cg)] ?? '')}</td>`).join('')
+      const cells = codeGuids.map((cg) => `<td>${escHtml(cellText(summaries, r, cg))}${config?.written?.[`${r.key}|${cg}`]?.ai ? `<div class="src">${escHtml(t('labiia.ai.draft.fromAi'))}</div>` : ''}</td>`).join('')
       // Indent with padding (not a spacer) so wrapped labels stay indented.
       return `<tr${r.isGroup ? ' class="group"' : ''}><td class="rowname${r.orphanOf ? ' orphan' : ''}" style="padding-inline-start:${6 + r.depth * 14}px">${escHtml(fullLabel(r))}</td>${cells}</tr>`
     })
@@ -850,13 +866,16 @@ export function renderAnalysisItemHtml(
         inner = codesInDocumentsHtml(sa.config, item.options)
         break
       case 'framework-matrix':
-        inner = summaryMatrixHtml(sa.config)
+        inner = summaryMatrixHtml(sa.config) + (item.options?.citations ? citationsHtml(sa) : '') // labiia_quali
         break
       case 'results-in-documents':
         inner = resultsInDocumentsHtml(sa.config, item.options)
         break
       case 'code-frequencies':
         inner = codeFrequenciesHtml(sa.config, item.options)
+        break
+      case 'code-patterns': // labiia_quali
+        inner = codePatternsReportHtml(sa.config)
         break
       case 'new-codes': // labiia_quali
         inner = newCodesReportHtml(sa.config)

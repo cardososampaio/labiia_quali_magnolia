@@ -20,6 +20,7 @@ import { runBigrams, runTrigrams } from './tests/ngrams'
 import { runWordTree } from './tests/word-tree'
 import { runYake } from './tests/yake'
 import { runKeywordAssociations } from './tests/keyword-associations'
+import { runGroupVocabulary } from './tests/group-vocabulary'
 import { runSentiment } from './tests/sentiment'
 import { runEmotions } from './tests/emotions'
 import { runSimilitude } from './tests/similitude'
@@ -88,6 +89,7 @@ export interface TestContext {
   resourcesDir: string
   params: Record<string, number | string | boolean>
   language: PrepareOptions['language']
+  groups?: LexicalRunRequest['groups']
   r: RInstallation | null
   worker: <T>(req: WorkerCall) => Promise<T>
   progress: (p: Omit<LexicalRunProgress, 'runId'>) => void
@@ -103,6 +105,7 @@ const TESTS: Record<string, { runner: TestRunner; rPackages: string[] }> = {
   'word-tree': { runner: runWordTree, rPackages: [] },
   yake: { runner: runYake, rPackages: [] },
   'keyword-associations': { runner: runKeywordAssociations, rPackages: [] },
+  'group-vocabulary': { runner: runGroupVocabulary, rPackages: [] },
   sentiment: { runner: runSentiment, rPackages: [] },
   emotions: { runner: runEmotions, rPackages: LEXICAL_R_PACKAGES.emotions },
   similitude: { runner: runSimilitude, rPackages: LEXICAL_R_PACKAGES.similitude },
@@ -177,6 +180,7 @@ export async function runLexicalTest(req: LexicalRunRequest, send: (p: LexicalRu
       resourcesDir,
       params: req.params,
       language: req.language,
+      groups: req.groups,
       r,
       worker: (wr) => callWorker(wr),
       progress,

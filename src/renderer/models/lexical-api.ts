@@ -18,6 +18,7 @@ export type LexicalTestId =
   | 'bigrams'
   | 'trigrams'
   | 'network-text'
+  | 'group-vocabulary'
 
 export type LexicalToolType = `lexical-${LexicalTestId}`
 
@@ -35,7 +36,8 @@ export const LEXICAL_R_PACKAGES: Record<LexicalTestId, string[]> = {
   'word-tree': [],
   bigrams: [],
   trigrams: [],
-  'network-text': []
+  'network-text': [],
+  'group-vocabulary': []
 }
 
 /** labiia_lex's community colours for the text network (Gephi-like, strong on white). */
@@ -116,6 +118,16 @@ export interface SimilarTerms {
   forms: Record<string, string[]>
 }
 
+/** The groups a test compares, by the id of each text (built by labiia/lexical/text-groups). */
+export interface LexicalGroups {
+  /** In the order the project has them. */
+  names: string[]
+  /** A text in no group is left out. `who`: the person or document it is of. */
+  of: Record<string, { groups: string[]; who: string }>
+  /** Whether each `who` is a person. */
+  people: boolean
+}
+
 export interface LexicalRunRequest {
   runId: string
   testId: LexicalTestId
@@ -124,6 +136,8 @@ export interface LexicalRunRequest {
   units: LexicalUnit[]
   /** The project's corpus preparation for this run (built by prepBuild); absent = none. */
   preparation?: PreparationTable
+  /** For the tests that compare groups. */
+  groups?: LexicalGroups
 }
 
 /**

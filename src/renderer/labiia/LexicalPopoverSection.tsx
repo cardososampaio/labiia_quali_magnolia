@@ -8,7 +8,7 @@
  */
 import { useTranslation } from 'react-i18next'
 import { Icon, type IconComponent } from '../components/Icon'
-import { LEXICAL_TESTS, lexicalToolType } from '../components/Lexical/lexical-catalog'
+import { ALL_LEXICAL_TESTS, lexicalToolType } from '../components/Lexical/lexical-catalog'
 import { PALETTE_ICON_CLASS } from '../utils/icon-tint'
 import { TOOL_REGISTRY } from '../utils/tool-registry'
 import type { AnalysisToolType } from '../models/types'
@@ -18,7 +18,7 @@ import type { LexicalTestId } from '../models/lexical-api'
 const ORDER: LexicalTestId[] = [
   'wordcloud', 'word-tree', 'bigrams', 'trigrams',
   'chd', 'similitude', 'network-text', 'thematic-map', 'lda',
-  'yake', 'keyword-associations', 'sentiment', 'emotions'
+  'yake', 'keyword-associations', 'group-vocabulary', 'sentiment', 'emotions'
 ]
 
 export function LexicalPopoverSection({ onSelect }: { onSelect: (toolType: AnalysisToolType) => void }) {
@@ -28,7 +28,7 @@ export function LexicalPopoverSection({ onSelect }: { onSelect: (toolType: Analy
     <>
       <div className="analysis-popover-title" style={{ marginTop: 14 }}>{t('labiia.ribbon.tabLexical')}</div>
       <div className="analysis-popover-grid">
-        {ORDER.map((id) => LEXICAL_TESTS.find((d) => d.id === id)).map((def) => {
+        {ORDER.map((id) => ALL_LEXICAL_TESTS.find((d) => d.id === id)).map((def) => {
           if (!def) return null
           const ToolIcon: IconComponent = def.icon
           return (

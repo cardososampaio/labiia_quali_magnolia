@@ -39,6 +39,7 @@ import { useToolDirtyState } from '../../hooks/use-tool-dirty-state'
 import { useRegisterToolSave } from '../../hooks/use-register-tool-save'
 import { useAnalysisTabsStore } from '../../stores/analysis-tabs-store'
 import { useQueryStore } from '../../stores/query-store'
+import { reportAsPresence } from '../../labiia/crosstab-measure' // labiia_quali
 import { useProjectStore } from '../../stores/project-store'
 import { useQuoteStore } from '../../stores/quote-store'
 import { useMemoStore } from '../../stores/memo-store'
@@ -78,13 +79,14 @@ const REORDER_MIME = 'application/x-magnolia-report-reorder'
 
 /** Which display options each analysis tool exposes (the toggles the
  *  tool itself shows). Drives the per-item options row. */
-const ANALYSIS_CAPS: Record<string, { totalsOnly?: boolean; binary?: boolean; visual?: boolean; barChart?: boolean; wordCloud?: boolean }> = {
+const ANALYSIS_CAPS: Record<string, { totalsOnly?: boolean; binary?: boolean; visual?: boolean; barChart?: boolean; wordCloud?: boolean; citations?: boolean }> = {
   'codes-in-documents': { totalsOnly: true, binary: true, visual: true },
-  'framework-matrix': {},
+  'framework-matrix': { citations: true }, // labiia_quali
   'results-in-documents': { totalsOnly: true, binary: true, visual: true },
   'code-cooccurrences': { totalsOnly: true, binary: true, visual: true },
   'code-frequencies': {},
   'coding-clusters': {}, // labiia_quali
+  'code-patterns': {}, // labiia_quali
   'new-codes': {}, // labiia_quali
   'dictionary': {}, // labiia_quali
   'code-orders': {},
@@ -629,6 +631,8 @@ function ReportRow({
 }) {
   const { t } = useTranslation()
   const caps = item.kind === 'analysis' ? ANALYSIS_CAPS[item.toolType] ?? {} : {}
+  // labiia_quali: a crosstab saved as presence starts ticked, as the report shows it.
+  const binary = useProjectStore((s) => item.kind === 'analysis' && reportAsPresence(s.savedAnalyses?.find((a) => a.guid === item.refGuid)?.config, item.options))
   return (
     <div style={{ border: '1px solid var(--border-color)', borderRadius: 'var(--radius-md)', background: 'var(--bg-secondary)', marginBottom: 2, padding: '8px 10px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -712,13 +716,13 @@ function ReportRow({
       )}
 
       {/* Analysis: display options. */}
-      {item.kind === 'analysis' && (caps.totalsOnly || caps.binary || caps.visual || caps.barChart || caps.wordCloud) && (
+      {item.kind === 'analysis' && (caps.totalsOnly || caps.binary || caps.visual || caps.barChart || caps.wordCloud || caps.citations) && (
         <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginTop: 8, paddingInlineStart: 28, flexWrap: 'wrap' }}>
           {caps.totalsOnly && (
             <OptionToggle label={t('reports.totalsOnly')} checked={!!item.options.totalsOnly} onChange={(v) => onSetOption('totalsOnly', v)} />
           )}
           {caps.binary && (
-            <OptionToggle label={t('reports.binary')} checked={!!item.options.binary} onChange={(v) => onSetOption('binary', v)} />
+            <OptionToggle label={t('reports.binary')} checked={binary} onChange={(v) => onSetOption('binary', v)} />
           )}
           {caps.visual && (
             <OptionToggle label={t('reports.visual')} checked={!!item.options.visual} onChange={(v) => onSetOption('visual', v)} />
@@ -728,6 +732,9 @@ function ReportRow({
           )}
           {caps.wordCloud && (
             <OptionToggle label={t('reports.wordCloud')} checked={!!item.options.wordCloud} onChange={(v) => onSetOption('wordCloud', v)} />
+          )}
+          {caps.citations && ( // labiia_quali
+            <OptionToggle label={t('labiia.citations.inReport')} checked={!!item.options.citations} onChange={(v) => onSetOption('citations', v)} />
           )}
         </div>
       )}

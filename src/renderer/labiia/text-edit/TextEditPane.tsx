@@ -110,6 +110,7 @@ function ReviewDialog({ impact, concluding }: { impact: Impact; concluding: bool
     impact.altered > 0 && t('labiia.textEdit.review.altered', { count: impact.altered }),
     impact.records > 0 && t('labiia.textEdit.review.records', { count: impact.records }),
     impact.links > 0 && t('labiia.textEdit.review.links', { count: impact.links }),
+    impact.citations > 0 && t('labiia.textEdit.review.citations', { count: impact.citations }),
     impact.quotesLost > 0 && t('labiia.textEdit.review.quotesLost', { count: impact.quotesLost }),
     impact.quotesAltered > 0 && t('labiia.textEdit.review.quotesAltered', { count: impact.quotesAltered }),
     impact.memosLost > 0 && t('labiia.textEdit.review.memosLost', { count: impact.memosLost })

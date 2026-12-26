@@ -9,7 +9,7 @@ import type { Code, Memo, PlainTextSelection, Quote, TextSource } from '../../mo
 import type { MapElement } from '../../components/Analysis/RelationshipMap/types'
 import type { AiProposal } from '../../stores/ai-store'
 import type { PassageRef } from '../../utils/ai/tools'
-import type { EvidenceRef, ExtractionRecord, Link } from '../state/model'
+import type { CellCitation, EvidenceRef, ExtractionRecord, Link } from '../state/model'
 import { systemFamilies } from '../system-codes'
 import { compareTexts, type Span } from './diff'
 
@@ -27,6 +27,8 @@ export interface Impact {
   cases: string[]
   records: number
   links: number
+  /** Passages cited in summaries of a matrix. */
+  citations: number
   quotesLost: number
   quotesAltered: number
   /** Memos left without their passage (they stay, at the place). */
@@ -43,6 +45,7 @@ export interface EditPlan {
   passages: Change<Span>[]
   records: ExtractionRecord[]
   links: Link[]
+  citations: CellCitation[]
   impact: Impact
   added: number
   removed: number
@@ -60,6 +63,7 @@ export interface EditInput {
   memos: Memo[]
   records: ExtractionRecord[]
   links: Link[]
+  citations: CellCitation[]
   proposals: readonly AiProposal[]
   passages: Readonly<Record<string, PassageRef>>
   elements: readonly MapElement[]
@@ -114,7 +118,7 @@ export function planEdit(input: EditInput): EditPlan {
   const { content, mapping } = compareTexts(before, input.edited)
   const oldAt = slicer(before)
   const newAt = slicer(content)
-  const impact: Impact = { lost: 0, altered: 0, codes: [], cases: [], records: 0, links: 0, quotesLost: 0, quotesAltered: 0, memosLost: 0 }
+  const impact: Impact = { lost: 0, altered: 0, codes: [], cases: [], records: 0, links: 0, citations: 0, quotesLost: 0, quotesAltered: 0, memosLost: 0 }
 
   // ── Coded passages ──
   const families = systemFamilies(codes)
@@ -187,7 +191,7 @@ export function planEdit(input: EditInput): EditPlan {
     memos.push({ id: m.guid, before: { startPosition: m.startPosition, endPosition: m.endPosition }, after: { startPosition: span.start, endPosition: span.end } })
   }
 
-  // ── Evidence of records and relations ──
+  // ── Evidence of records, relations and citations ──
   const evidence = (e: EvidenceRef): EvidenceRef => {
     if (e.sourceGuid !== guid || e.surveyCell) return e
     // The passage it was marked on says where it went; failing that, its own place.
@@ -217,6 +221,15 @@ export function planEdit(input: EditInput): EditPlan {
     if (next === l.evidence) return l
     linksChanged = true
     return { ...l, evidence: next }
+  })
+
+  let citationsChanged = false
+  const citations = input.citations.map((c) => {
+    if (touches(c.evidence)) impact.citations++
+    const next = evidence(c.evidence)
+    if (next === c.evidence) return c
+    citationsChanged = true
+    return { ...c, evidence: next }
   })
 
   // ── AI proposals and the passages AI apps refer to ──
@@ -269,9 +282,10 @@ export function planEdit(input: EditInput): EditPlan {
     passages,
     records: recordsChanged ? records : input.records,
     links: linksChanged ? links : input.links,
+    citations: citationsChanged ? citations : input.citations,
     impact,
     added: mapping.added,
     removed: mapping.removed,
-    warn: impact.lost + impact.altered + impact.cases.length + impact.records + impact.links + impact.quotesLost + impact.quotesAltered + impact.memosLost > 0
+    warn: impact.lost + impact.altered + impact.cases.length + impact.records + impact.links + impact.citations + impact.quotesLost + impact.quotesAltered + impact.memosLost > 0
   }
 }

@@ -14,7 +14,7 @@ import { makeMapTabId } from '../../utils/tab-ids'
 import { useClampedMenuPosition } from '../../utils/use-clamped-menu-position'
 import { useTranslation } from 'react-i18next'
 import { compareText, formatNumber } from '../../i18n'
-import { LEXICAL_TESTS, lexicalToolType } from '../Lexical/lexical-catalog'
+import { ALL_LEXICAL_TESTS, lexicalToolType } from '../Lexical/lexical-catalog'
 import { useTreeKeyboard } from '../../utils/use-tree-keyboard'
 
 interface Props {
@@ -41,6 +41,7 @@ const TOOL_ORDER: AnalysisToolType[] = [
   'code-cooccurrences',
   'code-frequencies',
   'coding-clusters', // labiia_quali
+  'code-patterns', // labiia_quali
   'new-codes', // labiia_quali
   'dictionary', // labiia_quali
   'code-orders',
@@ -49,7 +50,7 @@ const TOOL_ORDER: AnalysisToolType[] = [
   'intercoder-agreement',
   'relationship-map',
   // labiia_quali: saved lexical analyses, in the catalogue's order.
-  ...LEXICAL_TESTS.map((d) => lexicalToolType(d.id))
+  ...ALL_LEXICAL_TESTS.map((d) => lexicalToolType(d.id))
 ]
 
 /** One empty list, so "no analyses" is the same value every render. */

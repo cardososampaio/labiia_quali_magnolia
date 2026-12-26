@@ -11,7 +11,7 @@
 import type { RibbonButtonDef, RibbonFamily, RibbonMenuItem, RibbonTabDef } from '../components/Toolbar/Ribbon'
 import type { AnalysisToolType } from '../models/types'
 import type { LexicalTestId } from '../models/lexical-api'
-import { LEXICAL_TESTS, lexicalToolType } from '../components/Lexical/lexical-catalog'
+import { ALL_LEXICAL_TESTS, lexicalToolType } from '../components/Lexical/lexical-catalog'
 import { TOOL_REGISTRY } from '../utils/tool-registry'
 import {
   faBook,
@@ -146,7 +146,7 @@ export function labiiaRibbonTabs(a: RibbonActions): RibbonTabDef[] {
     return { id: toolType, label: def.label, title: def.description, icon: def.icon, family, onClick: () => a.openAnalysis(toolType) }
   }
   const lexicalButton = (family: RibbonFamily) => (id: LexicalTestId): RibbonButtonDef => {
-    const def = LEXICAL_TESTS.find((d) => d.id === id)!
+    const def = ALL_LEXICAL_TESTS.find((d) => d.id === id)!
     // Ribbon labels stay short: "CHD (Classificação …)" shows as "CHD", the full name in the tooltip.
     const label = def.label.split(' (')[0]
     return {
@@ -237,7 +237,7 @@ export function labiiaRibbonTabs(a: RibbonActions): RibbonTabDef[] {
       id: 'analyses',
       label: t('labiia.ribbon.tabAnalyses'),
       groups: [
-        { label: t('toolbar.groupCodes'), buttons: (['codes-in-documents', 'framework-matrix', 'code-cooccurrences', 'code-orders', 'code-frequencies', 'coding-clusters', 'new-codes'] as AnalysisToolType[]).map(analysisButton('codes')) },
+        { label: t('toolbar.groupCodes'), buttons: (['codes-in-documents', 'framework-matrix', 'code-cooccurrences', 'code-orders', 'code-frequencies', 'code-patterns', 'coding-clusters', 'new-codes'] as AnalysisToolType[]).map(analysisButton('codes')) },
         { label: t('labiia.ribbon.groupResultsWords'), buttons: (['results-in-documents', 'word-frequencies', 'word-combinations', 'relationship-map'] as AnalysisToolType[]).map(analysisButton('results')) },
         { label: t('toolbar.groupTeam'), buttons: (['intercoder-agreement'] as AnalysisToolType[]).map(analysisButton('codes')) },
         {
@@ -280,7 +280,7 @@ export function labiiaRibbonTabs(a: RibbonActions): RibbonTabDef[] {
       groups: [
         { label: t('labiia.ribbon.groupExploration'), buttons: (['wordcloud', 'word-tree', 'bigrams', 'trigrams'] as LexicalTestId[]).map(lexicalButton('explore')) },
         { label: t('labiia.ribbon.groupStructure'), buttons: (['chd', 'similitude', 'network-text', 'thematic-map', 'lda'] as LexicalTestId[]).map(lexicalButton('structure')) },
-        { label: t('labiia.ribbon.groupKeywords'), buttons: [...(['yake', 'keyword-associations', 'sentiment', 'emotions'] as LexicalTestId[]).map(lexicalButton('keywords')), { ...analysisButton('keywords')('dictionary'), label: t('labiia.dictionary.short') }] }
+        { label: t('labiia.ribbon.groupKeywords'), buttons: [...(['yake', 'keyword-associations', 'group-vocabulary', 'sentiment', 'emotions'] as LexicalTestId[]).map(lexicalButton('keywords')), { ...analysisButton('keywords')('dictionary'), label: t('labiia.dictionary.short') }] }
       ]
     },
     {

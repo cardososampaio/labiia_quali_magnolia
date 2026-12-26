@@ -22,10 +22,12 @@ import {
   faSpline,
   faWorkflow,
   faChartNetwork,
+  faScale,
   type IconComponent
 } from '../Icon'
 import { i18n, t } from '../../i18n'
 
+import { GROUP_BY } from '../../labiia/lexical/group-by'
 import { LEXICAL_R_PACKAGES, type LexicalTestId, type LexicalToolType } from '../../models/lexical-api'
 
 export type { LexicalTestId, LexicalToolType }
@@ -326,8 +328,37 @@ export const LEXICAL_TESTS: LexicalTestDef[] = [
   }
 ]
 
+/**
+ * The analyses that are labiia_quali's own, not labiia_lex's: they have no
+ * defaults to keep equal to another program's.
+ */
+const OWN_LEXICAL_TESTS: LexicalTestDef[] = [
+  {
+    id: 'group-vocabulary',
+    get label() { return t('labiia.lexical.groups.label') },
+    get description() { return t('labiia.lexical.groups.description') },
+    icon: faScale,
+    color: '#B7472A',
+    engine: 'app',
+    rPackages: LEXICAL_R_PACKAGES['group-vocabulary'],
+    params: [
+      // Chosen in its own field (labiia/lexical/GroupChoice): the project's attributes.
+      { key: GROUP_BY, get label() { return t('labiia.lexical.groups.by') }, kind: 'text', default: '' },
+      { key: 'top_n', get label() { return t('labiia.lexical.groups.topN') }, kind: 'int', default: 20, min: 5, max: 200 },
+      { key: 'min_freq', get label() { return t('labiia.lexical.minimumFrequency') }, kind: 'int', default: 3, min: 1, max: 1000 },
+      { key: 'min_group_words', get label() { return t('labiia.lexical.groups.minWords') }, kind: 'int', default: 200, min: 50, max: 100000, step: 50, get help() { return t('labiia.lexical.groups.minWordsHelp') } },
+      USE_LEMMAS,
+      ACTIVE_ONLY
+    ],
+    advanced: ['min_group_words', 'use_lemmas', 'active_only']
+  }
+]
+
+/** Every lexical analysis the program has. */
+export const ALL_LEXICAL_TESTS: LexicalTestDef[] = [...LEXICAL_TESTS, ...OWN_LEXICAL_TESTS]
+
 /** Tests whose engine is connected; the others show their settings but cannot run yet. */
-export const CONNECTED_TESTS = new Set<LexicalTestId>(['wordcloud', 'bigrams', 'trigrams', 'word-tree', 'yake', 'keyword-associations', 'sentiment', 'emotions', 'similitude', 'lda', 'thematic-map', 'chd', 'network-text'])
+export const CONNECTED_TESTS = new Set<LexicalTestId>(['wordcloud', 'bigrams', 'trigrams', 'word-tree', 'yake', 'keyword-associations', 'sentiment', 'emotions', 'similitude', 'lda', 'thematic-map', 'chd', 'network-text', 'group-vocabulary'])
 
 export const LEXICAL_TOOL_PREFIX = 'lexical-'
 
@@ -341,7 +372,7 @@ export function lexicalToolType(id: LexicalTestId): LexicalToolType {
 
 export function lexicalTestFor(toolType: string): LexicalTestDef | undefined {
   const id = toolType.slice(LEXICAL_TOOL_PREFIX.length)
-  return LEXICAL_TESTS.find((d) => d.id === id)
+  return ALL_LEXICAL_TESTS.find((d) => d.id === id)
 }
 
 /** Settings for a test: labiia_lex defaults, overlaid with what was saved. */

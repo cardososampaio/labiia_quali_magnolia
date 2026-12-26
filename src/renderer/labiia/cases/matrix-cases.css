@@ -1,0 +1,10 @@
+.labiia-absorbed-texts { padding: 4px 8px 6px; border-top: 1px dashed var(--border-color); font-size: var(--font-size-sm); }
+.labiia-absorbed-texts span { font-size: 10px; color: var(--text-muted); }
+.labiia-absorbed-texts p { margin: 2px 0 4px; white-space: pre-wrap; }
+.labiia-absorbed-texts button { font-size: 10px; padding: 1px 6px; }
+
+.labiia-cell-people { list-style: none; margin: 0 0 8px; padding: 0; }
+.labiia-cell-people button { display: flex; justify-content: space-between; gap: 12px; width: 100%; margin-bottom: 4px; text-align: start; }
+.labiia-cell-people button span:last-child { color: var(--text-muted); flex-shrink: 0; }
+.labiia-cell-others { color: var(--text-muted); }
+.labiia-measure-note { margin: 8px 0 0; font-size: 11px; color: var(--text-muted); }

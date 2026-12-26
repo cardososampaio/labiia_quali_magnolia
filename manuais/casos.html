@@ -222,11 +222,27 @@
         <li><strong>Percentual:</strong> nas colunas de caso, ele é sobre a fala do caso, não sobre o documento inteiro.</li>
         <li><strong>Total:</strong> conta o que as colunas mostram, sem repetir. Um trecho com a fala de duas pessoas entra nas duas colunas e uma vez no total.</li>
       </ul>
-      <p>Na <strong>Ordem dos códigos</strong>, as posições são contadas dentro da fala do caso. Na <strong>Matriz de estrutura</strong>, os casos viram uma linha por documento, com o documento inteiro.</p>
+      <p>Na <strong>Ordem dos códigos</strong>, as posições são contadas dentro da fala do caso. Na <strong>Matriz de estrutura</strong>, cada caso vira uma linha, só com a fala dele: os números são os mesmos da tabela.</p>
       <figure class="tela">
         <img src="imagens/casos-agrupar.png" alt="Códigos nos documentos agrupado por Gênero dos casos: uma coluna para cada valor." loading="lazy">
         <figcaption><strong>Códigos nos documentos</strong> agrupado pelo <em>Gênero</em> dos casos: cada coluna conta só a fala daquele grupo.</figcaption>
       </figure>
+
+      <h3 id="contar">Contar participantes</h3>
+
+      <p>Em <strong>Códigos nos documentos</strong>, a opção <strong>Participantes</strong>, em Valores, conta pessoas em vez de trechos. A célula <em>3/8</em> diz que 3 dos 8 participantes que falam ali têm o código. Uma pessoa que repete muito um assunto conta uma vez só.</p>
+
+      <ul>
+        <li>Quem tem o papel de moderador não entra na conta.</li>
+        <li>Duas pessoas com o mesmo nome contam como duas.</li>
+        <li>Quem está em duas colunas aparece nas duas e conta uma vez no total.</li>
+        <li>Quem não tem valor na característica do agrupamento fica fora das colunas, e uma linha abaixo da tabela diz quantas pessoas são.</li>
+        <li>Um traço quer dizer que ninguém fala ali. É diferente de 0/8, em que oito pessoas falam e nenhuma tem o código.</li>
+      </ul>
+
+      <p>Clique numa célula para ver quem são as pessoas. Clique numa pessoa para ler as falas dela.</p>
+
+      <p>O botão <span class="botao-ui f-analises">Exportar por caso</span> gera uma tabela com uma linha para cada participante e código, com as características, a presença do código e o número de trechos. Ela serve para usar em outro programa e não leva trechos de texto. No lugar do nome vai um identificador, como C01, e você pode pedir os nomes. Os identificadores seguem a ordem atual dos casos: se você acrescentar ou tirar casos, exporte de novo. As características também podem identificar alguém. Confira a tabela antes de compartilhá-la.</p>
 
       <h3 id="outras-analises">Nas outras análises</h3>
       <ul>

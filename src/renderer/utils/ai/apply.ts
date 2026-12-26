@@ -32,6 +32,7 @@ import { documentText } from './tools'
 import { onUndoRestore } from '../../stores/undo-store'
 import { formatDate, formatDateTime } from '../../i18n'
 import { recordAiApproval } from '../../labiia/history/record' // labiia_quali
+import { isFillChange } from './fill' // labiia_quali
 import { applyFills, describeFill, fillInProject } from './apply-fill' // labiia_quali: values of attributes and records
 
 const t = (key: string, vars?: Record<string, unknown>) => i18n.t(key, vars) as string
@@ -132,8 +133,8 @@ function textAt(source: TextSource, start: number, end: number, cell?: { respond
   return Array.from(container).slice(start, end).join('')
 }
 
-/** labiia_quali: the changes that write values of attributes and records. */
-const isFill = (p: AiProposal): boolean => p.change.type === 'setAttribute' || p.change.type === 'fillRecord'
+/** labiia_quali: values of attributes and records, and drafts of summaries. */
+const isFill = (p: AiProposal): boolean => isFillChange(p.change)
 
 /** A line for the Logbook about one change. */
 function describe(p: AiProposal, codeName: (guid?: string, ref?: string) => string): string {
@@ -295,6 +296,7 @@ function inProject(p: AiProposal, created: Record<string, string>, filled: Retur
       return !sources.find((s) => s.guid === c.sourceGuid)?.selections.find((s) => s.guid === c.selectionGuid)?.codings.some((x) => x.guid === c.codingGuid)
     case 'setAttribute':
     case 'fillRecord':
+    case 'draftSummary':
       return filled(c) // labiia_quali
     default:
       return true

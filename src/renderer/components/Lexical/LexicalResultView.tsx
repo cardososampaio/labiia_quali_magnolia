@@ -111,7 +111,7 @@ function splitCsvLine(line: string): string[] {
   return out
 }
 
-function CsvPreview({ file, limit = 30 }: { file: LexicalFile; limit?: number }) {
+function CsvPreview({ file, limit = 30, open }: { file: LexicalFile; limit?: number; open?: { column: number; title: string; onOpen: (row: string[]) => void } }) {
   const rows = useMemo(() => {
     if (!file.data) return []
     return decodeText(file.data).split(/\r?\n/).filter(Boolean).map(splitCsvLine)
@@ -120,11 +120,11 @@ function CsvPreview({ file, limit = 30 }: { file: LexicalFile; limit?: number })
   const [head, ...body] = rows
   return (
     <div className="lex-table-wrap">
-      <table className="lex-table">
+      <table className={open ? 'lex-table lex-table-wide' : 'lex-table'}>
         <thead><tr>{head.map((h, i) => <th key={i}>{columnLabel(h)}</th>)}</tr></thead>
         <tbody>
           {body.slice(0, limit).map((r, i) => (
-            <tr key={i}>{r.map((c, j) => <td key={j} className={/^-?\d+([.,]\d+)?$/.test(c) ? 'num' : undefined}>{/^-?\d+$/.test(c) ? formatNumber(Number(c)) : head[j] === 'type' ? termType(c) : c}</td>)}</tr>
+            <tr key={i}>{r.map((c, j) => <td key={j} className={/^[-<]?\d+([.,]\d+)?$/.test(c) ? 'num' : undefined}>{open?.column === j ? <button type="button" className="lex-word-link" title={open.title} onClick={() => open.onOpen(r)}>{c}</button> : /^-?\d+$/.test(c) ? formatNumber(Number(c)) : head[j] === 'type' ? termType(c) : c}</td>)}</tr>
           ))}
         </tbody>
       </table>
@@ -178,7 +178,7 @@ function columnLabel(h: string): string {
   return h
 }
 
-export function LexicalResultView({ result, stale, title, onChangeFile }: { result: StoredLexicalResult; stale: boolean; title: string; onChangeFile?: (name: string, data: string) => void }) {
+export function LexicalResultView({ result, stale, title, onChangeFile, onOpenWord }: { result: StoredLexicalResult; stale: boolean; title: string; onChangeFile?: (name: string, data: string) => void; onOpenWord?: (group: string, term: string, forms: string[] | undefined) => void }) {
   // Pictures (R images and window-drawn figures) in the order the test lists them.
   type Visual = { kind: 'image'; file: LexicalFile } | { kind: 'figure'; file: LexicalFile; name: string; figure: LexicalFigure }
   const visuals = useMemo(() => result.files.flatMap<Visual>((f) => {
@@ -194,6 +194,12 @@ export function LexicalResultView({ result, stale, title, onChangeFile }: { resu
     try { return JSON.parse(decodeText(networkFile.data)) as NetworkData } catch { return null }
   }, [networkFile?.data])
   const masked = !!result.read?.masked // labiia_quali
+  // labiia_quali: the words of the groups' table open their passages.
+  const formsFile = result.files.find((f) => f.name === 'group_vocabulary_forms.json')?.data
+  const forms = useMemo(() => {
+    try { return formsFile ? JSON.parse(decodeText(formsFile)) as Record<string, string[]> : {} } catch { return {} }
+  }, [formsFile])
+  const openWord = onOpenWord && { column: 3, title: t('labiia.lexical.groups.openWord'), onOpen: (row: string[]) => onOpenWord(row[0], row[3], forms[row[3]]) }
   const save = (f: LexicalFile): void => { void saveResultFile(masked, { name: f.name, mime: f.mime, data: f.data! }) }
 
   return (
@@ -210,6 +216,9 @@ export function LexicalResultView({ result, stale, title, onChangeFile }: { resu
           {[result.read.participantsOnly && t('labiia.lexical.unit.participantsOnly'), result.read.ignoreLabels && t('labiia.lexical.unit.ignoreLabels'), result.read.masked && t('labiia.redaction.lexical.masked')].filter(Boolean).join(' · ')}
         </div>
       )}
+      {result.summary?.tooSmall && <div className="lex-note lex-note-warn">{t('labiia.lexical.groups.tooSmall', { names: result.summary.tooSmall })}</div>}
+      {Number(result.summary?.notDrawn) > 0 && <div className="lex-note">{t('labiia.lexical.groups.notDrawn', { count: Number(result.summary!.notDrawn) })}</div>}
+      {result.summary?.comparisons !== undefined && <div className="lex-note">{t('labiia.lexical.groups.reading')}</div>}
       {Number(result.summary?.textsWithoutTerms) > 0 && <div className="lex-note">{t('labiia.lexical.unit.textsWithoutTerms', { count: Number(result.summary!.textsWithoutTerms) })}</div>}
 
       {visuals.map((v) => v.kind === 'figure' ? <FigureView key={v.file.name} figure={v.figure} baseName={v.name} /> : (
@@ -229,7 +238,7 @@ export function LexicalResultView({ result, stale, title, onChangeFile }: { resu
             <div style={{ flex: 1 }} />
             <button className="secondary lex-small-btn" onClick={() => save(f)}>{t('labiia.lexical.exportCsv')}</button>
           </div>
-          <CsvPreview file={f} />
+          {f.title === 'GroupVocabulary' ? <CsvPreview file={f} limit={1000} open={openWord} /> : <CsvPreview file={f} />}
         </div>
       ))}
     </div>
@@ -245,6 +254,8 @@ function tableTitle(f: LexicalFile): string {
   if (f.title === 'Branches') return t('labiia.lexical.branches')
   if (f.title === 'Keyphrases') return t('labiia.lexical.keyExpressions')
   if (f.title === 'Associations') return t('labiia.lexical.associations')
+  if (f.title === 'GroupVocabulary') return t('labiia.lexical.groups.table')
+  if (f.title === 'GroupSizes') return t('labiia.lexical.groups.sizes')
   if (f.title === 'Examples') return t('labiia.lexical.examples')
   if (f.title === 'Distribution') return t('labiia.lexical.distribution')
   if (f.title === 'Emotions') return t('labiia.lexical.emotions')
@@ -267,6 +278,7 @@ function tableTitle(f: LexicalFile): string {
 export function runErrorText(error: string, detail?: string, missing?: string[]): string {
   switch (error) {
     case 'no-text': return t('labiia.lexical.theChosenDocumentsHaveNo')
+    case 'no-groups': return t('labiia.lexical.groups.needsTwo')
     case 'no-words': return t('labiia.lexical.noWordReachesTheMinimum')
     case 'no-vocabulary': return t('labiia.lexical.noWordReachesTheMinimum')
     case 'keyword-not-found': return t('labiia.lexical.doesNotAppearInThe', { word: detail ?? '' })

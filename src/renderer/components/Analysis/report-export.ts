@@ -60,6 +60,8 @@ export interface AnalysisItemOptions {
   barChart?: boolean
   /** Word Frequencies: also include a word cloud below the table. */
   wordCloud?: boolean
+  /** labiia_quali: Framework Matrix: the passages cited in each cell, below the table. */
+  citations?: boolean
 }
 
 export type ReportItem =

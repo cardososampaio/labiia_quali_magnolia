@@ -34,6 +34,7 @@ import type { Memo } from '../models/types'
 import { analyticCodes, analyticSelections } from '../labiia/system-codes' // labiia_quali
 import { onQueryWindowView, queryWindowTable, useQueryWindowStamp } from '../labiia/tables/query-table-data' // labiia_quali
 import { flattenCodes } from '../utils/code-tree' // labiia_quali
+import { useQueryTableState } from '../labiia/tables/query-table-state' // labiia_quali
 
 /** Act on what the logbook window does: add, edit and remove entries. */
 export function useLogbookMessages(): void {
@@ -539,6 +540,10 @@ export function useAnalysisMessages(
         // to saved queries' results, when the tool counted those.
         const [word, filteredGuids, scope, codes, queryGuids] = args
         runCellQuery(wordCondition(word, codes), filteredGuids, scope, withinQueries(queryGuids))
+      } else if (action === 'open-concordance') { // labiia_quali
+        const [condition, sourceGuids, scope] = args
+        useQueryTableState.getState().set({ mode: 'table', concordance: true })
+        runCellQuery(condition, sourceGuids, scope)
       } else if (action === 'run-sentence-query') {
         // The sentences containing both words (Word Combinations' associations).
         const [word1, word2, filteredGuids, scope, codes, queryGuids] = args
