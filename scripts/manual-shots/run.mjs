@@ -24,6 +24,9 @@ const ROOT = path.resolve(import.meta.dirname, '../..')
 const LANGUAGES = { pt: { locale: 'pt-BR', folder: '' }, es: { locale: 'es', folder: 'es' }, en: { locale: 'en', folder: 'en' } }
 const chosen = process.argv.slice(2).filter((a) => LANGUAGES[a])
 const only = process.argv.find((a) => a.startsWith('--only='))?.slice(7).split(',')
+// Pictures that need the program just opened, without the tabs and panels of the others.
+const FRESH = [['code frequencies', 'coding clusters'], ['dictionary'], ['captions']]
+const walks = only ? [only] : [null, ...FRESH]
 const WORK = fs.mkdtempSync(path.join(os.tmpdir(), 'labiia-manual-'))
 const PORT = 9334
 const exe = process.platform === 'win32' ? '.exe' : ''
@@ -72,6 +75,9 @@ async function capture(name, out) {
   // keep one size and stay sharp when enlarged.
   const { result } = await send('Runtime.evaluate', { expression: 'JSON.stringify([innerWidth, innerHeight, devicePixelRatio])', returnByValue: true })
   const [width, height, ratio] = JSON.parse(result.value)
+  // Wherever the mouse is on this computer, no button looks pointed at.
+  await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: width / 2, y: height - 4 })
+  await sleep(300)
   const { data } = await send('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, width, height, scale: 1.5 / ratio } })
   fs.writeFileSync(path.join(out, `${name}.png`), Buffer.from(data, 'base64'))
   ws.close()
@@ -79,6 +85,7 @@ async function capture(name, out) {
 }
 
 // MAGNOLIA_BIN: a build kept elsewhere, with the qdpx_tool example beside it.
+// MANUAL_VERSION: the version the manual is for, when the program still has the previous number.
 const BIN = process.env.MAGNOLIA_BIN
 const targetDir = BIN ? null : JSON.parse(execFileSync('cargo', ['metadata', '--format-version', '1', '--no-deps'], { cwd: ROOT, maxBuffer: 64 << 20 }).toString()).target_directory
 if (!BIN && !process.argv.includes('--skip-build')) {
@@ -88,9 +95,10 @@ if (!BIN && !process.argv.includes('--skip-build')) {
   execFileSync('cargo', ['build', '--example', 'qdpx_tool', '-p', 'magnolia-core'], { cwd: ROOT, stdio: 'inherit' })
 }
 /** A data folder, a project and a walk of the language's own. */
-function prepare(language) {
+function prepare(language, only) {
   const { locale, folder } = LANGUAGES[language]
   const work = path.join(WORK, language)
+  fs.rmSync(work, { recursive: true, force: true })
   const data = path.join(work, 'dados')
   const out = path.join(ROOT, 'manuais', folder, 'imagens')
   fs.mkdirSync(data, { recursive: true })
@@ -104,11 +112,13 @@ function prepare(language) {
   const { file, text } = sheet(language)
   const sheetPath = path.join(work, file)
   fs.writeFileSync(sheetPath, text)
-  const { file: soundFile, sound, speech } = recording(language)
+  const { file: soundFile, video, sound, speech } = recording(language)
   const recordingPath = path.join(work, soundFile)
   fs.writeFileSync(recordingPath, sound)
+  const videoPath = path.join(work, video)
+  fs.copyFileSync(path.join(import.meta.dirname, 'interview.mp4'), videoPath)
   const script = path.join(work, 'shots.js')
-  const words = { ...screenWords(language), firstInterview: names.firstInterview, firstCode: names.firstCode, folder: names.user.toLowerCase(), search: names.search, group: names.group, tools: names.tools, sheetPath, recordingPath, speech, only: only ?? null }
+  const words = { ...screenWords(language), firstInterview: names.firstInterview, firstCode: names.firstCode, folder: names.user.toLowerCase(), search: names.search, group: names.group, tools: names.tools, sheetPath, recordingPath, videoPath, speech, only, alone: FRESH.flat(), appFolder: BIN ? path.dirname(path.resolve(BIN)) : null, version: process.env.MANUAL_VERSION ?? null }
   fs.writeFileSync(script, `window.__manualWords = ${JSON.stringify(words)}\n${fs.readFileSync(path.join(import.meta.dirname, 'shots.js'), 'utf8')}`)
   return { data, out, project, script }
 }
@@ -122,8 +132,9 @@ if (!(await portOpen(5173))) {
 let issues = 0
 try {
  for (const language of chosen.length ? chosen : Object.keys(LANGUAGES)) {
-  const { data, out, project, script } = prepare(language)
   console.log(language)
+  for (const walk of walks) {
+  const { data, out, project, script } = prepare(language, walk)
   await new Promise((resolve) => {
     const child = spawn(BIN ?? path.join(targetDir, 'debug', `magnolia${exe}`), [project], {
       env: {
@@ -131,6 +142,8 @@ try {
         MAGNOLIA_AUTOMATION: script,
         MAGNOLIA_AUTOMATION_DATA: data,
         LABIIA_DATA_DIR: data,
+        // What the window remembers (table choices, times learnt) starts empty, and the program someone has open keeps its own.
+        WEBVIEW2_USER_DATA_FOLDER: path.join(data, 'webview'),
         WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PORT}`
       },
       stdio: ['ignore', 'ignore', 'pipe']
@@ -151,6 +164,7 @@ try {
     child.on('exit', () => { clearTimeout(timer); resolve() })
   })
   await sleep(2000)
+  }
  }
 } finally {
   if (vite) {

@@ -2,6 +2,7 @@
  * The recording the manual's pictures transcribe, in each of its languages:
  * a silent sound file and a made-up conversation, so the pictures can be
  * published and no speech model has to be on the computer that takes them.
+ * The video (interview.mp4) is a drawn scene, for the same reason.
  */
 const CONVERSATIONS = {
   pt: {
@@ -69,6 +70,7 @@ export function recording(language) {
   }
   return {
     file,
+    video: file.replace('.wav', '.mp4'),
     // Silence in 8 bits is the middle value.
     sound: Buffer.concat([header, Buffer.alloc(samples, 128)]),
     speech: { names, result: { blocks, turns, duration: MINUTES * 60, speech: at, seconds: 540 } }
