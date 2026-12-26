@@ -366,6 +366,12 @@ export function respondentUnitId(sourceGuid: string, respondentId: string): stri
   return `${sourceGuid}${SEP}resp${SEP}${respondentId}`
 }
 
+/** What respondentUnitId was given; without a respondent, the id is a document's. */
+export function sourceOfUnit(id: string): { sourceGuid: string; respondentId?: string } {
+  const at = id.indexOf(`${SEP}resp${SEP}`)
+  return at < 0 ? { sourceGuid: id } : { sourceGuid: id.slice(0, at), respondentId: id.slice(at + 6) }
+}
+
 /** The chosen codes, plus all their subcodes when `includeSubcodes`. */
 export function expandCodes(data: Pick<AnalysisInitData, 'codes'>, codeGuids: string[], includeSubcodes: boolean): Set<string> {
   const chosen = new Set(codeGuids)

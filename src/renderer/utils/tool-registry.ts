@@ -11,6 +11,7 @@ import {
   faChartColumn,
   faBarsStaggered,
   faNetwork, // labiia_quali
+  faPuzzle, // labiia_quali
   faBook, // labiia_quali
   faChartSimple, // labiia_quali
   faFont,
@@ -68,6 +69,12 @@ export const TOOL_REGISTRY: Record<string, ToolDef> = {
     color: '#4659A6',
     get label() { return t('labiia.clustering.label') },
     get description() { return t('labiia.clustering.description') }
+  },
+  'code-patterns': { // labiia_quali
+    icon: faPuzzle,
+    color: '#2F7D6B',
+    get label() { return t('labiia.patterns.label') },
+    get description() { return t('labiia.patterns.description') }
   },
   'new-codes': { // labiia_quali
     icon: faChartSimple,

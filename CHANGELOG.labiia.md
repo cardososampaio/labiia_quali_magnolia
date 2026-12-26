@@ -22,6 +22,11 @@ As novidades do Magnolia, em que o labiia_quali se baseia, estão em
   os outros. Diz também quantas pessoas usam cada palavra e avisa quando ela vem
   de uma só, ou quando o grupo tem pouco texto. Clicar na palavra abre os
   trechos daquele grupo. Não usa o R.
+- **Padrões de códigos**, na aba Análises: quais combinações dos códigos
+  escolhidos existem, em quantos documentos ou pessoas, e quem são. Conta a
+  combinação exata ou quem contém os códigos, e a tela diz qual das duas. Vê o
+  que a pessoa reúne em documentos diferentes. Clicar na combinação mostra quem
+  a tem e, de cada um, os trechos. Sai em Excel, Word, CSV e relatório.
 - Nos resultados de uma consulta por caso, a parte do trecho que é de outra
   pessoa aparece mais clara.
 

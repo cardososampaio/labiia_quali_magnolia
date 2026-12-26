@@ -55,6 +55,7 @@ import { cellText } from '../../labiia/cases/matrix-rows' // labiia_quali
 import { countCases, withoutValue, type CasesCell, type CasesGrid } from '../../labiia/cases/count-cases' // labiia_quali
 import { shortCount, withoutValueLines } from '../../labiia/cases/count-cases-text' // labiia_quali
 import { measureNote, reportMeasure } from '../../labiia/crosstab-measure' // labiia_quali
+import { codePatternsReportHtml } from '../../labiia/code-patterns/report-html' // labiia_quali
 import { newCodesReportHtml } from '../../labiia/new-codes/report-html' // labiia_quali
 import { dictionaryReportHtml } from '../../labiia/dictionary/report-html' // labiia_quali
 import { escHtml } from '../../utils/pdf-export'
@@ -871,6 +872,9 @@ export function renderAnalysisItemHtml(
         break
       case 'code-frequencies':
         inner = codeFrequenciesHtml(sa.config, item.options)
+        break
+      case 'code-patterns': // labiia_quali
+        inner = codePatternsReportHtml(sa.config)
         break
       case 'new-codes': // labiia_quali
         inner = newCodesReportHtml(sa.config)

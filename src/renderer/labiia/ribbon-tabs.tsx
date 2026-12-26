@@ -237,7 +237,7 @@ export function labiiaRibbonTabs(a: RibbonActions): RibbonTabDef[] {
       id: 'analyses',
       label: t('labiia.ribbon.tabAnalyses'),
       groups: [
-        { label: t('toolbar.groupCodes'), buttons: (['codes-in-documents', 'framework-matrix', 'code-cooccurrences', 'code-orders', 'code-frequencies', 'coding-clusters', 'new-codes'] as AnalysisToolType[]).map(analysisButton('codes')) },
+        { label: t('toolbar.groupCodes'), buttons: (['codes-in-documents', 'framework-matrix', 'code-cooccurrences', 'code-orders', 'code-frequencies', 'code-patterns', 'coding-clusters', 'new-codes'] as AnalysisToolType[]).map(analysisButton('codes')) },
         { label: t('labiia.ribbon.groupResultsWords'), buttons: (['results-in-documents', 'word-frequencies', 'word-combinations', 'relationship-map'] as AnalysisToolType[]).map(analysisButton('results')) },
         { label: t('toolbar.groupTeam'), buttons: (['intercoder-agreement'] as AnalysisToolType[]).map(analysisButton('codes')) },
         {

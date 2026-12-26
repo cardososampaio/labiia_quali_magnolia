@@ -44,7 +44,7 @@ export const STOPS: readonly Stop[] = [
   { id: 'codes', chapter: 'code', family: 'coding', tab: 'home', panel: 'codes', lights: [panel('codes')], placement: 'right' },
   { id: 'notes', chapter: 'code', family: 'coding', tab: 'home', lights: [buttons('codebook', 'tags', 'attribute-grid', 'records', 'logbook', 'memos'), TAB], placement: 'bottom' },
   { id: 'query', chapter: 'analyse', family: 'query', tab: 'home', lights: [buttons('query'), TAB], placement: 'bottom' },
-  { id: 'analyses', chapter: 'analyse', family: 'analysis', tab: 'analyses', lights: [buttons('codes-in-documents', 'framework-matrix', 'code-cooccurrences', 'code-orders', 'code-frequencies', 'coding-clusters', 'new-codes', 'results-in-documents', 'word-frequencies', 'word-combinations', 'relationship-map'), TAB], placement: 'bottom' },
+  { id: 'analyses', chapter: 'analyse', family: 'analysis', tab: 'analyses', lights: [buttons('codes-in-documents', 'framework-matrix', 'code-cooccurrences', 'code-orders', 'code-frequencies', 'code-patterns', 'coding-clusters', 'new-codes', 'results-in-documents', 'word-frequencies', 'word-combinations', 'relationship-map'), TAB], placement: 'bottom' },
   { id: 'lexical', chapter: 'analyse', family: 'lexical', tab: 'lexical', lights: ['.ribbon-group', TAB], placement: 'bottom', points: ['exploration', 'structure', 'keywords'] },
   { id: 'ai', chapter: 'analyse', family: 'query', tab: 'ai', lights: ['.ribbon-group', TAB], placement: 'bottom' },
   { id: 'team', chapter: 'conclude', family: 'reports', tab: 'analyses', lights: [buttons('intercoder-agreement', 'reports', 'transparency', 'code-history'), TAB], placement: 'bottom' },

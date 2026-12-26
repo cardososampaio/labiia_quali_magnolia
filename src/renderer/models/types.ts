@@ -1196,6 +1196,7 @@ export type AnalysisToolType =
   | 'results-in-documents'
   | 'code-frequencies'
   | 'coding-clusters' // labiia_quali
+  | 'code-patterns' // labiia_quali
   | 'new-codes' // labiia_quali
   | 'dictionary' // labiia_quali
   | 'code-orders'
