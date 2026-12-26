@@ -262,6 +262,23 @@ describe('ATR first message and run', () => {
     expect(local.minutes.max).toBeGreaterThan(sized.minutes.max)
   })
 
+  it('the quick analysis reads each block once, goes back to the corpus once and asks three more things', () => {
+    const quick = estimateAtr(spec({ depth: 'rapida' }), corpus)
+    expect(quick).toMatchObject({ blocks: 2, calls: 6 })
+    expect(quick.minutes.max).toBeLessThan(estimateAtr(spec(), corpus).minutes.min)
+    // A return to a large corpus is split.
+    const text = Array.from({ length: 60 }, () => 'palavra '.repeat(500).trim()).join('\n\n')
+    const big = estimateAtr(spec({ depth: 'rapida' }), { files: [{ path: 'corpus/D001.txt', text }] })
+    expect(big.calls).toBe(3 + Math.ceil(text.length / 100_000) + big.blocks)
+  })
+
+  it('a quick run has one report to deliver and no independent evaluator', () => {
+    const run = atrRunSpec(spec({ depth: 'rapida', secondary: { service: 'anthropic', model: 'm2', effort: 'medium' } }), 'a3', corpus)
+    expect(run).toMatchObject({ atrFlow: 3, atr: { depth: 'rapida' }, doneFiles: ['saida/analise-tematica-rapida.md'] })
+    expect('secondary' in run).toBe(false)
+    expect(run.firstMessage).not.toContain('F0')
+  })
+
   it('the anonymisation calls of the estimate are the chunks the helper sends', () => {
     const main = { service: 'openai' as const, model: 'm', effort: 'high' as const, contextTokens: 40 }
     const big = {

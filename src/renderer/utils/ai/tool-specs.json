@@ -409,8 +409,9 @@
         },
         "depth": {
           "type": "string",
-          "description": "Thematic analysis: how far it goes. Default essential.",
+          "description": "Thematic analysis: how far it goes. quick is a preliminary analysis in one short report, without a rival reading or evaluations; essential and deep follow the whole reflexive method. Default essential.",
           "enum": [
+            "quick",
             "essential",
             "deep"
           ]

@@ -51,7 +51,7 @@ export interface RunSpec {
   /** The language the analysis was created in; none is Portuguese. Mirrors
    *  `RunSpec.language` in src/helper/ai/run.ts. */
   language?: 'es' | 'en'
-  atr?: { question: string; depth: 'essencial' | 'aprofundada'; source: 'documents' | 'codes'; context?: string }
+  atr?: { question: string; depth: 'rapida' | 'essencial' | 'aprofundada'; source: 'documents' | 'codes'; context?: string }
 }
 
 /** A file the program writes into a new analysis folder (`ai_run_start`'s

@@ -94,7 +94,8 @@ export interface RunSummary {
   errorKey?: string
   /** When the run state was last saved (ISO time). */
   updatedAt?: string
-  /** The content analysis's mode (`ai` or `codebook`). */
+  /** The content analysis's mode (`ai` or `codebook`) or the thematic
+   *  analysis's depth (`rapida`, `essencial` or `aprofundada`). */
   mode?: string
   /** What the run was doing when last saved, and its counts and time. */
   detail?: RunDetail

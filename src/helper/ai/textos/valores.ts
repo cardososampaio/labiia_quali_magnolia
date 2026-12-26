@@ -127,5 +127,16 @@ export const VALORES: Readonly<Record<string, { es: string; en: string }>> = {
   relacoes: { es: 'relaciones', en: 'relations' },
   limites: { es: 'límites', en: 'limits' },
   conclusao: { es: 'conclusión', en: 'conclusion' },
-  titulo: { es: 'título', en: 'title' }
+  titulo: { es: 'título', en: 'title' },
+  // Quick analysis: outcomes of a candidate theme, the support of a final one
+  // and what the return to the corpus found.
+  ampliar: { es: 'ampliar', en: 'extend' },
+  'virar subtema': { es: 'pasar a subtema', en: 'turn into a subtheme' },
+  reformular: { es: 'reformular', en: 'reframe' },
+  descartar: { es: 'descartar', en: 'drop' },
+  denso: { es: 'denso', en: 'rich' },
+  moderado: { es: 'moderado', en: 'moderate' },
+  restrito: { es: 'restringido', en: 'limited' },
+  contradiz: { es: 'contradice', en: 'contradicts' },
+  sem_codigo: { es: 'sin_codigo', en: 'no_code' }
 }

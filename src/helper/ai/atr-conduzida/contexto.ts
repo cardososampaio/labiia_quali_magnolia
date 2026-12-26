@@ -18,7 +18,8 @@ import { Registro, type Documento } from './registro'
 /** What the researcher chose, in fields of its own. */
 export interface AtrPedido {
   question: string
-  depth: 'essencial' | 'aprofundada'
+  /** `rapida` follows a method of its own (`rapida.ts`), not F0 to F6. */
+  depth: 'rapida' | 'essencial' | 'aprofundada'
   /** Whole documents, or only the passages of the chosen codes. */
   source: 'documents' | 'codes'
   context?: string
@@ -92,6 +93,9 @@ export interface Cx {
   avisos: string[]
   escritos: Set<string>
   estadosBloco: Record<string, unknown>[]
+  /** Quick analysis: the step in progress, by its name under
+   *  `labiia.ai.results.steps` in the window. */
+  etapa?: string
 }
 
 export const doc = (cx: Cx, arquivo: string): Documento => cx.docs.find((d) => d.arquivo === arquivo)!
@@ -169,8 +173,21 @@ const regras = (): string[] => [
 ]
 
 /** The system text of a step: who the model is, the rules and the skill's
- *  sections for this step. */
+ *  sections for this step. The quick analysis's method is one short file,
+ *  which goes whole in every step. */
 export async function sistema(cx: Cx, papel: Papel, secoes: [arquivo: string, titulo: string][]): Promise<string> {
+  if (cx.pedido.depth === 'rapida') {
+    return [
+      tx('Você faz uma análise temática rápida no labiia_quali, com o método abaixo.'),
+      '',
+      ...regras().map((r) => `- ${r}`),
+      `- ${tx('O método abaixo descreve a análise inteira. Faça só o que este passo pede: a pergunta e o corpus já foram dados, e o programa monta as tabelas e o relatório com as suas respostas.')}`,
+      '',
+      tx('# Do método'),
+      '',
+      await cx.skill.inteiro('SKILL.md')
+    ].join('\n')
+  }
   const textos: string[] = []
   for (const [arquivo, titulo] of [['SKILL.md', 'Invariantes'] as [string, string], ...secoes]) {
     const t = titulo ? await cx.skill.secao(arquivo, titulo) : await cx.skill.inteiro(arquivo)

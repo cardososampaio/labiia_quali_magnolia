@@ -294,7 +294,7 @@ function modelOf(value: unknown, field: string): ModelConfig {
 function parseAtr(raw: unknown): AtrPedido {
   const a = (raw ?? {}) as Record<string, unknown>
   if (typeof a.question !== 'string' || !a.question.trim()) invalid('atr.question')
-  if (a.depth !== 'essencial' && a.depth !== 'aprofundada') invalid('atr.depth')
+  if (a.depth !== 'rapida' && a.depth !== 'essencial' && a.depth !== 'aprofundada') invalid('atr.depth')
   if (a.source !== 'documents' && a.source !== 'codes') invalid('atr.source')
   return { question: a.question, depth: a.depth, source: a.source, ...(typeof a.context === 'string' && a.context.trim() ? { context: a.context } : {}) }
 }
@@ -535,8 +535,9 @@ async function execute(run: Active, spec: RunSpec, resume?: RunState): Promise<v
         files.add(p.lastFile)
         lastFile = p.lastFile
       }
-      // The content analysis names its step in every note; the thematic
-      // analysis only while it anonymises, so its phase ends with that.
+      // The content analysis and the quick thematic one name their step in
+      // every note; the full thematic analysis only while it anonymises, so
+      // its phase ends with that.
       if (p.phase) detail.phase = p.phase
       else delete detail.phase
       if (p.activity) {

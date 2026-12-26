@@ -2531,6 +2531,7 @@
       },
       "spec": {
         "atrTitle": "Análise temática com IA",
+        "atrQuickIntro": "Análise temática rápida, com um método próprio e mais curto que o da análise reflexiva: a análise roda sem parar para perguntar a você.",
         "atrIntro": "Análise Temática Reflexiva com a skill ATR, fases F0 a F6, na rota Autônoma: a análise roda sem parar para perguntar a você.",
         "acTitle": "Análise de conteúdo com IA",
         "acIntro": "Análise de conteúdo qualitativa, parágrafo por parágrafo: cada parágrafo é classificado três vezes, e a categoria escolhida pela maioria vira uma proposta de codificação.",
@@ -2558,6 +2559,8 @@
         "attachNoText": "O arquivo não tem texto para ler.",
         "attachNoTextPdf": "O PDF não tem texto para ler. Se for uma digitalização, passe-o antes por um reconhecimento de texto (OCR).",
         "depth": "Profundidade",
+        "depthQuick": "Rápida",
+        "depthQuickHelp": "Uma primeira leitura do material: códigos, temas candidatos e temas finais justificados, em um relatório curto. A IA codifica todos os documentos e volta a eles antes de fechar os temas. Não há avaliadores independentes nem dossiê de auditoria.",
         "depthEssential": "Essencial",
         "depthDeep": "Aprofundada",
         "model": "Serviço e modelo",
@@ -2665,6 +2668,7 @@
         "empty": "Este projeto ainda não tem análises com IA.",
         "refresh": "Atualizar",
         "kind": {
+          "atrQuick": "Análise temática rápida",
           "atr": "Análise temática",
           "ac": "Análise de conteúdo"
         },
@@ -2687,6 +2691,8 @@
         "stepStopped": "{{name}}: parou aqui",
         "steps": {
           "anonymize": "Anonimização",
+          "quickCode": "Leitura e codificação",
+          "quickReview": "Revisão e temas finais",
           "f0": "Constituição analítica",
           "f1": "Familiarização",
           "f2": "Codificação",

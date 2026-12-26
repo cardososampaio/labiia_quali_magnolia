@@ -21,6 +21,7 @@ import { atrOutgoing } from '../../../src/renderer/labiia/ai/outgoing'
 import { Masker } from '../../../src/renderer/labiia/redaction/mask'
 
 const SKILL = join(__dirname, '../../../resources/ai/analise-tematica-reflexiva')
+const RAPIDA = join(__dirname, '../../../resources/ai/analise-tematica-rapida')
 const D1 = ['Pergunta: como foi?', 'Eu cheguei cedo e fiquei com medo de falar na frente de todos.', 'Depois eu falei e ninguém riu de mim naquele dia.', 'A coordenadora dizia que a palavra era nossa, mas cortava.'].join('\n')
 const D2 = ['Pergunta: e na sua turma?', 'Na minha turma quem falava mais eram sempre os mesmos dois.', 'Eu só falava quando alguém me perguntava pelo nome.', 'Um dia parei de ir, e ninguém notou a minha falta.'].join('\n')
 const FALAS: Record<string, [linha: number, texto: string][]> = {
@@ -51,11 +52,59 @@ let lento: RegExp
 let lingua: Idioma
 const T = (texto: string): string => noIdioma(lingua, () => tx(texto))
 
+/** The same for the quick analysis's steps. */
+function responderRapida(r: Req, bloco: string, ids: (re: RegExp, t?: string) => string[]): any {
+  const c = r.chave
+  if (c.startsWith('RP-cod-')) {
+    const falas = FALAS[bloco]!
+    return {
+      impressoes: `IMPRESSAO ${bloco}: ${LONGO}`,
+      decisao: 'codificado',
+      razao: 'o bloco fala de quem pode falar',
+      excertos: falas.map(([linha, texto], i) => ({ id: `e${i + 1}`, linha, texto, falante: '', provocacao: '' })),
+      codigos: falas.map((_f, i) => ({ rotulo: `CODIGO ${bloco} ${i}`, nota: 'o excerto mostra a condição de falar', excertos: [`e${i + 1}`] }))
+    }
+  }
+  const registro = r.texto.slice(r.texto.indexOf(`# ${T('Códigos e excertos')}`))
+  const codigos = ids(/^(C\d{3}) — /gm, registro)
+  const candidatos = ids(/^## (TC\d+) — /gm)
+  if (c === 'RP-candidatos')
+    return {
+      fundir: [],
+      renomear: [],
+      candidatos: [
+        { nome: 'CANDIDATO A', conceito: 'falar custa a quem não tem lugar garantido', codigos: codigos.slice(0, 2) },
+        { nome: 'CANDIDATO B', conceito: 'a palavra circula entre os mesmos de sempre', codigos: codigos.slice(2, 3) }
+      ],
+      sem_encaixe: codigos.slice(3).map((codigo) => ({ codigo, razao: 'é um caso à parte dos outros' }))
+    }
+  if (c.startsWith('RP-releitura'))
+    return { leitura: LONGO, achados: [{ tipo: 'contradiz', tema: candidatos[0], bloco: 'B01', linha: 3, texto: 'ninguém riu de mim naquele dia', falante: '', provocacao: '', codigo: '', rotulo: 'CODIGO DA RELEITURA', nota: 'a fala mostra um dia sem custo nenhum' }] }
+  if (c === 'RP-finais')
+    return {
+      destinos: [{ candidato: candidatos[0], destinos: ['manter', 'ampliar'], motivo: 'os trechos sustentam a mesma ideia' }, { candidato: candidatos[1], destinos: ['descartar'], motivo: 'poucos dados para sustentar sozinho' }],
+      temas: [{ nome: 'TEMA UNICO', ideia_central: 'falar é uma conquista cobrada de cada um', abrange: 'o custo de tomar a palavra', nao_abrange: 'a forma das reuniões do grupo', subtemas: [], codigos: codigos.filter((x) => x !== 'C004'), origem: [candidatos[0]], excertos_tensao: [] }],
+      compartilhados: [],
+      sem_encaixe: [{ codigo: 'C004', razao: 'fala de outra situação do grupo' }]
+    }
+  if (c === 'RP-relatorio')
+    return {
+      assunto: 'quem pode falar',
+      em_resumo: LONGO,
+      orientacao: LONGO,
+      temas: ids(/^## (TF\d+) — /gm).map((tema) => ({ tema, analise: `${LONGO} {{Q001}} ${LONGO} {{Q003}} ${LONGO}`, divergencias: 'Há um dia sem custo: {{Q005}}.', por_que_tema: LONGO, como_responde: LONGO, apoio: 'denso', sustentacao: LONGO, como_chegou: LONGO })),
+      relacoes: LONGO,
+      limites: LONGO
+    }
+  throw new Error(`passo sem resposta no teste: ${c}`)
+}
+
 /** A valid answer of every step, made from what the request shows. */
 function responder(r: Req): any {
   const ids = (re: RegExp, t = r.texto): string[] => [...new Set([...t.matchAll(re)].map((m) => m[1]!))]
   const c = r.chave
   const bloco = /B\d\d$/.exec(c)?.[0] ?? ''
+  if (c.startsWith('RP-')) return responderRapida(r, bloco, ids)
   const nota = (criterio: string, alvo = '') => ({ criterio, alvo, nota: 'adequado', trecho: 'Pergunta', razao: 'compatível com a âncora de adequado' })
   if (c === 'F0-aptidao') return { citacoes: [1, 2, 3].map((linha) => ({ texto: 'x', linha })), classificacao: Object.fromEntries('ABCDEF'.split('').map((k) => [k, 'tema'])), nao_literais: ['X1'] }
   if (c === 'F0-constituicao') {
@@ -764,24 +813,24 @@ describe('lotes de leitura', () => {
   })
 })
 
-describe('análise temática em espanhol e em inglês', () => {
-  // Words Portuguese has and the other two languages do not.
-  const PORTUGUES = /(?<![\p{L}_/-])(não|nao|são|uma|umas|você|também|então|pelo|pela|pelos|pelas|ao|à|às|das|nas|em|num|numa|foi|foram|seu|sua|seus|suas|isso|análise|excerto|excertos|rótulo da|dossiê|portão|leitura|nenhum|nenhuma|trecho|linha|linhas|bloco|blocos|\p{L}+(?:ção|ções|ância|ência))(?![\p{L}_/-])/iu
-  // Names of files and of steps are the same in every language.
-  /** Every text that came from the model or from the corpus: what is left of
-   *  a file without them was written by the program. */
-  function doPrograma(texto: string, respostas: Set<string>): string {
-    let t = texto
-    for (const r of [...respostas].sort((a, b) => b.length - a.length)) t = t.split(r).join('§')
-    return t
-  }
-  const RESPOSTAS = (v: unknown, para: Set<string>): Set<string> => {
-    if (typeof v === 'string') {
-      if (v.length > 12) para.add(v)
-    } else if (v && typeof v === 'object') for (const x of Object.values(v)) RESPOSTAS(x, para)
-    return para
-  }
+// Words Portuguese has and the other two languages do not.
+const PORTUGUES = /(?<![\p{L}_/-])(não|nao|são|uma|umas|você|também|então|pelo|pela|pelos|pelas|ao|à|às|das|nas|em|num|numa|foi|foram|seu|sua|seus|suas|isso|análise|excerto|excertos|rótulo da|dossiê|portão|leitura|nenhum|nenhuma|trecho|linha|linhas|bloco|blocos|\p{L}+(?:ção|ções|ância|ência))(?![\p{L}_/-])/iu
+// Names of files and of steps are the same in every language.
+/** Every text that came from the model or from the corpus: what is left of
+ *  a file without them was written by the program. */
+function doPrograma(texto: string, respostas: Set<string>): string {
+  let t = texto
+  for (const r of [...respostas].sort((a, b) => b.length - a.length)) t = t.split(r).join('§')
+  return t
+}
+const RESPOSTAS = (v: unknown, para: Set<string>): Set<string> => {
+  if (typeof v === 'string') {
+    if (v.length > 12) para.add(v)
+  } else if (v && typeof v === 'object') for (const x of Object.values(v)) RESPOSTAS(x, para)
+  return para
+}
 
+describe('análise temática em espanhol e em inglês', () => {
   for (const l of ['es', 'en'] as const) {
     it(`em ${l}, pedidos, relatório e dossiê saem na língua da análise, e as citações como estão no corpus`, async () => {
       emOutraLingua(l)
@@ -849,4 +898,185 @@ describe('o que a análise temática recebe com mascaramento', () => {
     for (const oculto of ['joaquim', 'araujo', 'propina', 'prefeito recebe']) expect(tudo).not.toContain(oculto)
     expect(tudo).toContain('fiquei com medo de falar')
   })
+})
+
+describe('análise temática rápida', () => {
+  const RELATORIO = 'saida/analise-tematica-rapida.md'
+  const PASSOS = ['RP-cod-B01', 'RP-cod-B02', 'RP-candidatos', 'RP-releitura-1', 'RP-finais', 'RP-relatorio']
+  const metodo = (l = ''): void => {
+    for (const f of [...files.keys()]) if (f.startsWith('skill/')) files.delete(f)
+    files.set('skill/SKILL.md', readFileSync(join(`${RAPIDA}${l}`, 'SKILL.md'), 'utf8'))
+  }
+  const rapida = (over = {}): Promise<void> => rodar({ secondary: undefined, ...over }, { depth: 'rapida' })
+  beforeEach(() => metodo())
+
+  it('codifica, propõe temas, volta ao corpus, define os finais e entrega um relatório só', async () => {
+    await rapida()
+    expect(state!.error).toBeUndefined()
+    expect(state!.status).toBe('done')
+    expect([...new Set(requests.map((r) => r.chave))].sort()).toEqual([...PASSOS].sort())
+    expect([...files.keys()].filter((f) => f.startsWith('saida/') && f.endsWith('.md'))).toEqual([RELATORIO])
+    const texto = lido(RELATORIO)
+    const titulos = texto.split('\n').filter((x) => /^#+ /.test(x))
+    expect(titulos).toEqual(['# Análise temática preliminar: quem pode falar', '## Em resumo', '## 1. Enquadramento', '## 2. Codificação inicial', '## 3. Temas candidatos', '## 4. Temas finais', '### Tema 1. TEMA UNICO', '## 5. Como os temas se relacionam', '## 6. Limites e pontos para o pesquisador'])
+    expect(texto).toContain('| C001 | CODIGO B01 0 | “fiquei com medo de falar na frente de todos” | D001.txt, linha 2 |')
+    expect(texto).toContain('manter, ampliar: os trechos sustentam a mesma ideia')
+    expect(texto).toContain('C004 (CODIGO B02 1): fala de outra situação do grupo')
+    expect(texto).toMatch(/ninguém riu de mim naquele dia/)
+    // The extract that contradicts the theme is not counted as its support.
+    expect(texto).toContain('Trechos: 3. Fontes: D001.txt, D002.txt.')
+    expect(texto).not.toMatch(/undefined|\{\{|\[object/)
+  })
+
+  it('todo passo segue o método rápido inteiro, e nenhum o da análise reflexiva', async () => {
+    await rapida()
+    for (const r of requests) {
+      expect(r.system, r.chave).toContain('# Análise temática rápida')
+      expect(r.system, r.chave).toContain('## Base metodológica')
+      expect(r.effort).toBe('xhigh')
+    }
+  })
+
+  it('os identificadores do programa que o modelo escreve viram o que o leitor encontra', async () => {
+    troca = (r, p) => {
+      if (r.chave === 'RP-finais') return { ...p, temas: [{ ...p.temas[0], abrange: 'O medo de falar (P1, Q001 e Q099) e o bloco B02.' }] }
+      if (r.chave === 'RP-relatorio') return { ...p, relacoes: `Tudo passa pelo TF1. ${LONGO} Alguém diz: {{Q001}} Outra pessoa concorda. ${LONGO}` }
+      return p
+    }
+    await rapida()
+    const texto = lido(RELATORIO)
+    expect(texto).toContain('**Abrange:** O medo de falar (P1, D001.txt, linha 2) e o D002.txt.')
+    expect(texto).toContain('Tudo passa pelo tema 1.')
+    expect(texto).toContain('(D001.txt, linha 2). Outra pessoa concorda.')
+    expect(texto).not.toMatch(/\b(?:Q\d{3}|TF\d)\b/)
+  })
+
+  it('o que contradiz o tema chega à decisão final, com o trecho do corpus', async () => {
+    await rapida()
+    expect(requests.find((r) => r.chave === 'RP-finais')!.texto).toContain('ninguém riu de mim naquele dia')
+  })
+
+  it('os temas finais ficam no registro que os leva ao projeto', async () => {
+    await rapida()
+    const linhas = lido('evidencias.jsonl').split('\n').filter(Boolean).map((l) => JSON.parse(l))
+    expect(linhas.filter((l) => l.tipo === 'tema' && l.fase === 'final')).toMatchObject([{ nome: 'TEMA UNICO', codigos: ['C001', 'C002', 'C003', 'C005'], tensoes: ['Q005'] }])
+  })
+
+  it('a tela sabe em que etapa a análise está', async () => {
+    await rapida()
+    const etapas = vi.mocked(emit).mock.calls.map(([, p]) => (p as { phase?: string }).phase).filter(Boolean)
+    expect([...new Set(etapas)]).toEqual(['quickCode', 'f3', 'quickReview', 'write'])
+  })
+
+  it('um trecho que não está no corpus nunca aparece no relatório', async () => {
+    troca = (r, p) => (r.chave === 'RP-cod-B01' ? { ...p, excertos: [p.excertos[0], { ...p.excertos[1], texto: 'uma frase que ninguém disse nas entrevistas' }] } : p)
+    await rapida()
+    expect(lido(RELATORIO)).not.toContain('uma frase que ninguém disse')
+  })
+
+  it('pede de novo quando falta o destino de um candidato ou uma citação não existe', async () => {
+    troca = (r, p) => {
+      if (r.chave === 'RP-finais' && r.tentativa === 1) return { ...p, destinos: p.destinos.slice(0, 1) }
+      if (r.chave === 'RP-relatorio' && r.tentativa === 1) return { ...p, em_resumo: `${LONGO} {{Q099}}` }
+      return p
+    }
+    await rapida()
+    expect(state!.status).toBe('done')
+    expect(vezes('RP-finais')).toBe(2)
+    expect(vezes('RP-relatorio')).toBe(2)
+  })
+
+  it('não aceita de primeira que os temas “emergiram”, e diz restrito quando há uma fonte só', async () => {
+    troca = (r, p) => {
+      if (r.chave === 'RP-finais') return { ...p, temas: [{ ...p.temas[0], codigos: ['C001', 'C002'] }], sem_encaixe: ['C003', 'C004', 'C005'].map((codigo) => ({ codigo, razao: 'fala de outra situação do grupo' })) }
+      if (r.chave === 'RP-relatorio') {
+        const temas = p.temas.map((t: any) => ({ ...t, analise: `${LONGO} {{Q001}} ${LONGO} {{Q002}}` }))
+        return { ...p, temas, relacoes: r.tentativa === 1 ? `Os temas que emergiram dos dados. ${LONGO}` : p.relacoes }
+      }
+      return p
+    }
+    await rapida()
+    expect(vezes('RP-relatorio')).toBe(2)
+    expect(lido(RELATORIO)).not.toContain('emergiram')
+    expect(lido(RELATORIO)).toContain('**Sustentação:** apoio restrito.')
+  })
+
+  it('sem nada relevante no corpus, para e diz por quê', async () => {
+    troca = (r, p) => (r.chave.startsWith('RP-cod') ? { ...p, decisao: 'sem_material', excertos: [], codigos: [] } : p)
+    await rapida()
+    expect(state!.status).toBe('error')
+    expect(JSON.stringify(state!.error)).toContain('nothing-relevant')
+    expect(files.has(RELATORIO)).toBe(false)
+  })
+
+  it('parar em qualquer passo e retomar dá o mesmo relatório, sem repetir passo concluído', async () => {
+    await rapida()
+    const inteiro = lido(RELATORIO)
+    const corpo = [...files].filter(([k]) => /^(corpus|skill|programa\/blocos)/.test(k))
+    for (const alvo of PASSOS) {
+      files = new Map(corpo)
+      state = null
+      requests = []
+      let parou = false
+      troca = (r, p) => {
+        if (r.chave !== alvo || parou) return p
+        parou = true
+        return new LimitError('chatgpt: usage_limit_exceeded')
+      }
+      await rapida()
+      expect(state!.status, alvo).toBe('limit')
+      await resumeRun('run1')
+      await settled()
+      expect(state!.status, alvo).toBe('done')
+      for (const c of PASSOS) expect(vezes(c), `${alvo} → ${c}`).toBe(c === alvo ? 2 : 1)
+      expect(lido(RELATORIO), alvo).toBe(inteiro)
+    }
+  }, 30000)
+
+  it('com mais de 40 códigos, a tabela mostra os dos temas e a lista completa vai à parte', async () => {
+    troca = (r, p) => {
+      if (r.chave === 'RP-cod-B02') return { ...p, codigos: Array.from({ length: 45 }, (_x, i) => ({ ...p.codigos[i % 2], rotulo: `CODIGO NUMERO ${i}` })) }
+      if (r.chave === 'RP-finais') {
+        const todos = [...new Set([...r.texto.matchAll(/^(C\d{3}) — /gm)].map((m) => m[1]!))]
+        return { ...p, temas: [{ ...p.temas[0], codigos: ['C001', 'C002', 'C003'] }], sem_encaixe: todos.filter((x) => !['C001', 'C002', 'C003'].includes(x)).map((codigo) => ({ codigo, razao: 'fala de outra situação do grupo' })) }
+      }
+      return p
+    }
+    await rapida()
+    expect(state!.status).toBe('done')
+    const tabela = lido(RELATORIO).split('## 2.')[1]!.split('## 3.')[0]!
+    // Three of the theme and the divergent one found on the way back.
+    expect(tabela.match(/^\| C\d{3} /gm)).toHaveLength(4)
+    expect(tabela).toContain('Outros 44 ficaram fora dela')
+    expect(lido('saida/lista-completa-de-codigos.md').match(/^\| C\d{3} /gm)).toHaveLength(48)
+  })
+
+  for (const l of ['es', 'en'] as const) {
+    it(`em ${l}, o relatório e os pedidos saem na língua da análise, e as citações como estão no corpus`, async () => {
+      emOutraLingua(l)
+      metodo(`-${l}`)
+      const traduzida = troca
+      const deles = new Set<string>([...`${D1}\n${D2}`.split('\n'), ...Object.values(FALAS).flat().map((x) => x[1]), 'ninguém riu de mim naquele dia', 'Quem pode falar no grupo?', 'Há um dia sem custo: '])
+      troca = (r, p) => {
+        const v = traduzida(r, p)
+        RESPOSTAS(v, deles)
+        return v
+      }
+      await rapida({ language: l })
+      expect(state!.error).toBeUndefined()
+      expect(state!.status).toBe('done')
+      expect(lido(RELATORIO)).toContain(`“fiquei com medo de falar na frente de todos” | D001.txt, ${l === 'es' ? 'línea' : 'line'} 2`)
+      const sobras: string[] = []
+      const conferir = (onde: string, texto: string): void => {
+        // The reference in Portuguese is the title of the work.
+        for (const linha of doPrograma(texto, deles).split('\n').filter((x) => !x.startsWith('- SOUZA'))) {
+          const m = PORTUGUES.exec(linha.replace(/`[^`]*`/g, ''))
+          if (m) sobras.push(`${onde} [${m[0]}]: ${linha.slice(0, 160)}`)
+        }
+      }
+      conferir(RELATORIO, lido(RELATORIO))
+      for (const r of requests) conferir(r.chave, `${r.system}\n${r.texto}`)
+      expect([...new Set(sobras)]).toEqual([])
+    })
+  }
 })

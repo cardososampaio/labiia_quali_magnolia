@@ -50,6 +50,7 @@ describe('the settings an app gives', () => {
     expect(specFromApp({ kind: 'content', question: 'q', codes: ['c1'], documents: ['D2'], anonymize: false }, refs(), DATA)).toMatchObject({ spec: { mode: 'project', categoryCodes: ['a'], documents: ['d2'], anonymize: false } })
     expect(specFromApp({ kind: 'thematic', question: 'q', depth: 'deep', context: 'c' }, refs(), DATA)).toMatchObject({ kind: 'atr', spec: { depth: 'aprofundada', context: 'c' } })
     expect(specFromApp({ kind: 'thematic', question: 'q' }, refs(), DATA)).toMatchObject({ spec: { depth: 'essencial' } })
+    expect(specFromApp({ kind: 'thematic', question: 'q', depth: 'quick' }, refs(), DATA)).toMatchObject({ kind: 'atr', spec: { depth: 'rapida' } })
   })
 
   it('refuses what it cannot understand instead of guessing', () => {

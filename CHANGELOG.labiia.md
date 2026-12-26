@@ -26,6 +26,12 @@ As novidades do Magnolia, em que o labiia_quali se baseia, estão em
   um caso que foi juntado a um daqui.
 
 ### Novidades
+- **Análise temática rápida.** Em Profundidade, a opção **Rápida** faz uma
+  primeira leitura do material com um método próprio, mais curto: codifica todos
+  os documentos, propõe temas candidatos, volta ao corpus para procurar o que os
+  contradiz e entrega um relatório só, com cada tema final justificado. Não tem
+  analista rival, avaliadores independentes nem dossiê de auditoria. Funciona em
+  português, espanhol e inglês, e os temas podem ser trazidos para o projeto.
 - Na Matriz de estrutura, o botão **Casos** acrescenta linhas de casos ou de uma
   característica deles, e dá para arrastar casos do painel.
 

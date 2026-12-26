@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { t } from '../../../src/renderer/i18n'
-import { acSteps, activityLines, activityText, atrSteps, formatElapsed } from '../../../src/renderer/labiia/ai/run-steps'
+import { acSteps, activityLines, activityText, atrSteps, formatElapsed, isQuick, quickSteps } from '../../../src/renderer/labiia/ai/run-steps'
 
 // The AI Results screen shows where a long analysis is without a made-up
 // percentage: the method's steps, what the run is doing and its running time.
@@ -37,6 +37,19 @@ describe('thematic analysis steps', () => {
 
   it('a finished run has every step done', () => {
     expect(atrSteps([], { anonymize: true, finished: true }).every((s) => s.state === 'done')).toBe(true)
+  })
+})
+
+describe('quick thematic analysis steps', () => {
+  it('follow the step the engine records, with anonymisation first when it is on', () => {
+    expect(states(quickSteps({ phase: 'f3', anonymize: true, finished: false }))).toEqual(['anonymize:done', 'quickCode:done', 'f3:current', 'quickReview:pending', 'write:pending'])
+    expect(states(quickSteps({ anonymize: false, finished: true }))).toEqual(['quickCode:done', 'f3:done', 'quickReview:done', 'write:done'])
+  })
+
+  it('only a thematic analysis of quick depth is one', () => {
+    expect(isQuick({ kind: 'atr', mode: 'rapida' })).toBe(true)
+    expect(isQuick({ kind: 'atr', mode: 'essencial' })).toBe(false)
+    expect(isQuick({ kind: 'ac', mode: 'ai' })).toBe(false)
   })
 })
 

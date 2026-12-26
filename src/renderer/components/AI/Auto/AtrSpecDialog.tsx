@@ -50,6 +50,9 @@ export function AtrSpecDialog({ onClose, data: dataProp, onStart, initial }: Pro
   const [contextFile, setContextFile] = useState<AtrSpec['contextFile']>(initial?.contextFile)
   const [attachError, setAttachError] = useState<string | null>(null)
   const [depth, setDepth] = useState<AtrSpec['depth']>(initial?.depth ?? 'essencial')
+  // The quick analysis has one analyst and its own method, so it shows and
+  // sends nothing about independent evaluators.
+  const quick = depth === 'rapida'
   const [main, setMain] = useState<ModelConfig | null>(initial?.main ?? null)
   // The evaluators' model is on by default: the main analyst keeps its
   // effort, and the independent evaluators run faster at high effort. Settings
@@ -78,7 +81,7 @@ export function AtrSpecDialog({ onClose, data: dataProp, onStart, initial }: Pro
         ...(contextFile ? { contextFile } : {}),
         depth,
         main,
-        ...(useSecondary && secondary?.model.trim() ? { secondary } : {}),
+        ...(!quick && useSecondary && secondary?.model.trim() ? { secondary } : {}),
         anonymize
       }
     : null
@@ -104,12 +107,12 @@ export function AtrSpecDialog({ onClose, data: dataProp, onStart, initial }: Pro
   const blockers = runBlockers({
     anyConnected: ctx.anyConnected,
     main,
-    secondaryMissing: useSecondary && !secondary?.model.trim(),
+    secondaryMissing: !quick && useSecondary && !secondary?.model.trim(),
     question,
     corpusEmpty: sizing.files === 0,
     running: ctx.running,
     saved: ctx.saved,
-    appNotAllowed: usesConnectedApp(main, useSecondary ? secondary : null) && !appsAllowed
+    appNotAllowed: usesConnectedApp(main, !quick && useSecondary ? secondary : null) && !appsAllowed
   })
 
   const attach = async (file: File | undefined): Promise<void> => {
@@ -121,7 +124,7 @@ export function AtrSpecDialog({ onClose, data: dataProp, onStart, initial }: Pro
   }
 
   return (
-    <SpecFrame title={t('labiia.ai.spec.atrTitle')} intro={t('labiia.ai.spec.atrIntro')} onClose={onClose}>
+    <SpecFrame title={t('labiia.ai.spec.atrTitle')} intro={t(quick ? 'labiia.ai.spec.atrQuickIntro' : 'labiia.ai.spec.atrIntro')} onClose={onClose}>
       <QuestionField value={question} onChange={setQuestion} />
       <CorpusPicker
         data={data}
@@ -163,25 +166,31 @@ export function AtrSpecDialog({ onClose, data: dataProp, onStart, initial }: Pro
             label={t('labiia.ai.spec.depth')}
             onChange={(v) => setDepth(v as AtrSpec['depth'])}
             options={[
+              { value: 'rapida', label: t('labiia.ai.spec.depthQuick') },
               { value: 'essencial', label: t('labiia.ai.spec.depthEssential') },
               { value: 'aprofundada', label: t('labiia.ai.spec.depthDeep') }
             ]}
           />
         </div>
+        {quick && <p className="labiia-ai-muted">{t('labiia.ai.spec.depthQuickHelp')}</p>}
       </section>
       <section className="labiia-ai-spec-section">
         <span className="lex-section-title">{t('labiia.ai.spec.model')}</span>
         {/* A first thematic run at high effort gives a result in
             reasonable time; extra high can take several times longer. */}
         <ModelPicker analysis value={main} onChange={setMain} defaultEffort="high" />
-        <label className="lex-field-check">
-          <input type="checkbox" checked={useSecondary} onChange={(e) => setUseSecondary(e.target.checked)} />
-          <span>{t('labiia.ai.spec.secondaryUse')}</span>
-        </label>
-        <p className="labiia-ai-muted">{t('labiia.ai.spec.secondaryHelp')}</p>
-        {/* Shown once the main model is known, so the picker starts from it
-            and does not fill in a model of its own first. */}
-        {useSecondary && main?.model.trim() && <ModelPicker analysis value={secondary} onChange={setSecondary} label={t('labiia.ai.spec.secondaryTitle')} />}
+        {!quick && (
+          <>
+            <label className="lex-field-check">
+              <input type="checkbox" checked={useSecondary} onChange={(e) => setUseSecondary(e.target.checked)} />
+              <span>{t('labiia.ai.spec.secondaryUse')}</span>
+            </label>
+            <p className="labiia-ai-muted">{t('labiia.ai.spec.secondaryHelp')}</p>
+            {/* Shown once the main model is known, so the picker starts from it
+                and does not fill in a model of its own first. */}
+            {useSecondary && main?.model.trim() && <ModelPicker analysis value={secondary} onChange={setSecondary} label={t('labiia.ai.spec.secondaryTitle')} />}
+          </>
+        )}
       </section>
       <AnonymizeBox checked={anonymize} onChange={setAnonymize} />
       {withheld.map((line) => (
