@@ -259,7 +259,8 @@ async function spec(t) {
   // The AI apps are set up in the Viewer's own tab, not in Preferences:
   // folded into a line while an app may use the project, "Manage" opens it.
   ;[...review.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Manage')?.click()
-  const setup = await t.until(() => { const s = review.querySelector('section[aria-label="AI apps on this computer"]'); return s?.querySelectorAll('[data-ai-app]').length === 2 && s }, 5000)
+  const { AI_APPS } = await t.module('labiia/mcp-status')
+  const setup = await t.until(() => { const s = review.querySelector('section[aria-label="AI apps on this computer"]'); return s?.querySelectorAll('[data-ai-app]').length === AI_APPS.length && s }, 5000)
   t.check('the Viewer has the AI apps\' settings', !!setup)
   if (setup) {
     const v3 = await axeThemes(setup.parentElement)

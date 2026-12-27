@@ -145,6 +145,13 @@ function report(name, lines) {
   const failed = checks.filter((l) => l.startsWith('CHECK FAIL'))
   const errors = lines.filter((l) => l.startsWith('ERROR '))
   const done = lines.includes('DONE')
+  // A spec whose data isn't on this computer (language or speech models)
+  // says so and checks nothing: that is not a failure, but it is shown.
+  const skipped = lines.find((l) => l.startsWith('SKIP '))
+  if (skipped && done && checks.length === 0 && errors.length === 0) {
+    console.log(`SKIP ${name}: ${skipped.slice(5)}`)
+    return true
+  }
   const ok = done && failed.length === 0 && errors.length === 0 && checks.length > 0
   console.log(`${ok ? 'PASS' : 'FAIL'} ${name}: ${checks.length - failed.length}/${checks.length} checks${errors.length ? `, ${errors.length} errors` : ''}${done ? '' : ', did not finish'}`)
   for (const l of [...failed, ...errors]) console.log('    ' + l)
