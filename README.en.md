@@ -46,9 +46,11 @@ artificial intelligence, without human review, and it is in Portuguese.
   in your computer's language (in English, if it is none of the three), and you
   can switch in Preferences → General → Language. The terms Characteristics and
   Attributes replace Tags and Categories.
-- **AI analyses** (thematic and content analysis) in all three languages, and
-  connections to Claude Desktop, Claude Code, ChatGPT, Codex, and Antigravity on
-  a single screen.
+- **AI analyses** in all three languages: thematic (full or quick), content
+  analysis, **grounded theory**, and **discourse analysis**. Each one delivers a
+  report with the passages that support it, and two can run at the same time.
+  Connections to Claude Desktop, Claude Code, ChatGPT, Codex, and Antigravity are
+  on a single screen.
 - **Automatic transcription of audio and video**, in English, Spanish, and
   Portuguese, done on your own computer: no recording is sent to anyone. It tells
   voices apart, marks the time of each line, and shows the speech as captions,

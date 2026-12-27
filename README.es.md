@@ -48,9 +48,11 @@ artificial, sin revisión humana, y el proyecto está en portugués.
   el idioma de la computadora (en inglés, si no es ninguno de los tres), y se
   cambia en Preferencias → General → Idioma. Los términos Características y
   Atributos reemplazan a Etiquetas y Categorías.
-- **Análisis con IA** (temático y de contenido) en los tres idiomas, y conexión
-  con Claude Desktop, Claude Code, ChatGPT, Codex y Antigravity en una sola
-  pantalla.
+- **Análisis con IA** en los tres idiomas: temático, completo o rápido, de
+  contenido, **teoría fundamentada** y **análisis del discurso**. Cada uno
+  entrega un informe con los fragmentos que lo sustentan, y dos pueden hacerse al
+  mismo tiempo. La conexión con Claude Desktop, Claude Code, ChatGPT, Codex y
+  Antigravity está en una sola pantalla.
 - **Transcripción automática de audio y video**, en español, portugués e inglés,
   hecha en la propia computadora: ninguna grabación se envía a nadie. Separa las
   voces, marca el tiempo de cada línea y muestra lo que se dice como subtítulos,

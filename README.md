@@ -46,9 +46,11 @@ codificação do exemplo foi feita por inteligência artificial, sem revisão hu
   idioma do computador (em inglês, se não for nenhum dos três), e a troca fica
   em Preferências → Geral → Idioma. Os termos Características e Atributos
   ficam no lugar de Etiquetas e Categorias.
-- **Análises com IA** (temática e de conteúdo) nos três idiomas, e conexão com
-  o Claude Desktop, o Claude Code, o ChatGPT, o Codex e o Antigravity numa tela
-  só.
+- **Análises com IA** nos três idiomas: temática, completa ou rápida, de
+  conteúdo, **teoria fundamentada** e **análise do discurso**. Cada uma entrega
+  relatório com os trechos que a sustentam, e duas podem rodar ao mesmo tempo. A
+  conexão com o Claude Desktop, o Claude Code, o ChatGPT, o Codex e o
+  Antigravity fica numa tela só.
 - **Transcrição automática de áudio e vídeo**, em português, espanhol e inglês,
   feita no próprio computador: nenhuma gravação é enviada a ninguém. Separa as
   vozes, marca o tempo de cada linha e mostra as falas como legendas, que podem

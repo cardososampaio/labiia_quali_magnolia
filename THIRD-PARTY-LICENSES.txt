@@ -4905,7 +4905,7 @@ THIS SOFTWARE.
 
 
 ────────────────────────────────────────────────────────────────────────
-labiia_quali@0.5.4
+labiia_quali@1.0.0
   Publisher: labiia_quali
   License:   EUPL-1.2
 

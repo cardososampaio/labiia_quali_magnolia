@@ -28,9 +28,9 @@ const ENDERECO = 'https://cardososampaio.github.io/labiia_quali/manual/'
 const CODIGO = 'https://github.com/cardososampaio/labiia_quali_magnolia'
 const VIDEO = 'QVVkoND5OUU'
 const VERSAO = JSON.parse(fs.readFileSync(path.join(RAIZ, 'package.json'), 'utf8')).version
-/** The version people can download. While the manual is about a later one,
- *  every page says so; change it when a version is released. */
-const LANCADA = '0.5.3'
+/** The version of the PDF manuals, which are made by hand and live in the
+ *  site's repository: this script links to them and never writes them. */
+const PDF = '0.5.3'
 
 const PAGINAS = ['index', 'instalacao', 'interface', 'exemplo', 'projetos', 'fontes', 'codificacao', 'casos', 'fichas', 'livro-de-codigos', 'analises', 'analises-lexicas', 'analises-ia', 'equipe', 'protecao', 'problemas', 'glossario', 'sobre']
 
@@ -43,7 +43,8 @@ const TEXTOS = {
     sumario: 'Sumário do manual', buscar: 'Buscar no manual', exemplo: 'Ex.: codificar, Zotero, CHD', nada: 'Nada encontrado com esse termo.',
     rotulo: 'manual', paginas: 'Páginas do manual', nesta: 'nesta página', secoes: 'Seções desta página', idioma: 'Idioma do manual',
     entre: 'Navegação entre páginas', anterior: 'Anterior', proxima: 'Próxima',
-    rodape: `Manual da versão ${VERSAO}.`, inicial: 'Página inicial', aviso: `Este manual descreve a versão ${VERSAO}, ainda não lançada. Na ${LANCADA}, a que está para baixar, algumas telas e funções são diferentes.`, baixarPrograma: 'Baixar o programa', sobre: 'Sobre e créditos',
+    rodape: `Manual da versão ${VERSAO}.`, inicial: 'Página inicial', baixarPrograma: 'Baixar o programa', sobre: 'Sobre e créditos',
+    pdf: { sufixo: '', lateral: 'Baixar manual em PDF', inicio: `Baixar manual em PDF (v${PDF})` },
     projeto: 'Projeto de Rafael Cardoso Sampaio no <a href="https://labiialab.com.br">Labiia Lab</a>. É um fork do Magnolia, criado por Cale Davis.',
     video: { titulo: 'Veja o programa em uso', id: 'veja-o-programa-em-uso', texto: 'Antes de ler, você pode assistir ao tutorial em vídeo, que mostra o programa em uso. O vídeo toca nesta página e só carrega depois do clique.', aria: 'Assistir ao vídeo tutorial do labiia_quali nesta página', botao: 'Assistir ao tutorial', legenda: 'Tutorial em vídeo do labiia_quali.', abrir: 'Abrir no YouTube' }
   },
@@ -55,7 +56,8 @@ const TEXTOS = {
     sumario: 'Índice del manual', buscar: 'Buscar en el manual', exemplo: 'Ej.: codificar, Zotero, CHD', nada: 'No hay resultados para esa búsqueda.',
     rotulo: 'manual', paginas: 'Páginas del manual', nesta: 'en esta página', secoes: 'Secciones de esta página', idioma: 'Idioma del manual',
     entre: 'Navegación entre páginas', anterior: 'Anterior', proxima: 'Siguiente',
-    rodape: `Manual de la versión ${VERSAO}.`, inicial: 'Página de inicio', aviso: `Este manual describe la versión ${VERSAO}, que aún no se ha publicado. En la ${LANCADA}, la que se puede descargar, algunas pantallas y funciones son distintas.`, baixarPrograma: 'Descargar el programa', sobre: 'Acerca del programa y créditos',
+    rodape: `Manual de la versión ${VERSAO}.`, inicial: 'Página de inicio', baixarPrograma: 'Descargar el programa', sobre: 'Acerca del programa y créditos',
+    pdf: { sufixo: '-es', lateral: 'Descargar manual en PDF', inicio: `Descargar manual en PDF (v${PDF})` },
     projeto: 'Proyecto de Rafael Cardoso Sampaio en el <a href="https://labiialab.com.br">Labiia Lab</a>. Es un fork de Magnolia, creado por Cale Davis.',
     video: { titulo: 'El programa en uso', id: 'el-programa-en-uso', texto: 'Hay un tutorial en video, en portugués, que muestra el programa en uso. Se reproduce en esta página y solo se carga al hacer clic.', aria: 'Ver en esta página el video tutorial de labiia_quali, en portugués', botao: 'Ver el tutorial (en portugués)', legenda: 'Tutorial en video de labiia_quali, en portugués.', abrir: 'Abrir en YouTube' }
   },
@@ -67,7 +69,8 @@ const TEXTOS = {
     sumario: 'Manual contents', buscar: 'Search the manual', exemplo: 'E.g., coding, Zotero, CHD', nada: 'No results for that search.',
     rotulo: 'manual', paginas: 'Pages of the manual', nesta: 'on this page', secoes: 'Sections of this page', idioma: 'Manual language',
     entre: 'Page navigation', anterior: 'Previous', proxima: 'Next',
-    rodape: `Manual for version ${VERSAO}.`, inicial: 'Home page', aviso: `This manual describes version ${VERSAO}, which has not been released yet. In ${LANCADA}, the one you can download, some screens and features are different.`, baixarPrograma: 'Download the program', sobre: 'About and credits',
+    rodape: `Manual for version ${VERSAO}.`, inicial: 'Home page', baixarPrograma: 'Download the program', sobre: 'About and credits',
+    pdf: { sufixo: '-en', lateral: 'Download manual as PDF', inicio: `Download manual as PDF (v${PDF})` },
     projeto: 'A project by Rafael Cardoso Sampaio at <a href="https://labiialab.com.br">Labiia Lab</a>. It is a fork of Magnolia, created by Cale Davis.',
     video: { titulo: 'See the program in use', id: 'see-the-program-in-use', texto: 'There is a video tutorial, in Portuguese, that shows the program in use. It plays on this page and only loads when you click it.', aria: 'Watch the labiia_quali video tutorial, in Portuguese, on this page', botao: 'Watch the tutorial (in Portuguese)', legenda: 'labiia_quali video tutorial, in Portuguese.', abrir: 'Open on YouTube' }
   }
@@ -144,11 +147,19 @@ for (const l of LINGUAS) {
     let { corpo } = lida
     if (p === 'index') {
       corpo = corpo.replace(/<h1>[\s\S]*?<\/h1>/, `<h1>${TEXTOS[l].titulo}</h1>`)
+      corpo = corpo.replace(/(<p class="lead">[\s\S]*?<\/p>)/, (lead) => `${lead}\n      <p class="baixar-manual-acao">${botaoPdf(l, 'botao-pdf', TEXTOS[l].pdf.inicio)}</p>`)
+      if (!corpo.includes('baixar-manual-acao')) problemas.push(`${l}: o início do manual não tem onde pôr o botão do PDF`)
       const i = corpo.indexOf('<h2')
       corpo = `${corpo.slice(0, i)}${blocoDoVideo(l)}\n      ${corpo.slice(i)}`
     }
     site[l][p] = { nome: lida.nome, ...comIds(corpo, `${l}/${p}`) }
   }
+}
+
+/** The link to the PDF of the manual, in the side column and on the first page. */
+function botaoPdf(l, classe, rotulo) {
+  const { sufixo } = TEXTOS[l].pdf
+  return `<a class="${classe}" href="manual-labiia-quali-${PDF}${sufixo}.pdf" download="Manual_labiia_quali_v${PDF}${sufixo.replace('-', '_').toUpperCase()}.pdf"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span>${rotulo}</span></a>`
 }
 
 function pagina(l, p) {
@@ -201,6 +212,7 @@ ${ICONE}
         <input id="busca-manual" type="search" placeholder="${t.exemplo}" autocomplete="off" data-nada="${t.nada}">
         <ul id="resultados-busca" aria-live="polite"></ul>
       </div>
+      ${botaoPdf(l, 'botao-pdf-lateral', t.pdf.lateral)}
       <p class="rotulo">${t.rotulo}</p>
       <nav aria-label="${t.paginas}">
         <ul>
@@ -216,7 +228,7 @@ ${x.secoes.filter((s) => s.nivel === 2).map((s) => `          <li><a href="#${s.
     </details>
   </aside>
   <main class="artigo" id="conteudo">
-${VERSAO === LANCADA ? '' : `      <p class="aviso-versao">${t.aviso}</p>\n`}      ${x.corpo}
+      ${x.corpo}
     <nav class="anterior-proxima" aria-label="${t.entre}">
       ${vizinha(i - 1, 'anterior', 'prev', t.anterior)}
       ${vizinha(i + 1, 'proxima', 'next', t.proxima)}
@@ -242,7 +254,7 @@ for (const l of LINGUAS) {
   for (const p of Object.keys(site[l])) {
     const { corpo, ids } = site[l][p]
     for (const [, href] of corpo.matchAll(/\shref="([^"]+)"/g)) {
-      if (/^(https?:|mailto:)/.test(href)) continue
+      if (/^(https?:|mailto:)|^manual-labiia-quali-.*\.pdf$/.test(href)) continue
       const [alvo, ancora] = href.split('#')
       const q = alvo ? alvo.replace(/\.html$/, '') : p
       const destino = q === p ? { ids } : site[l][q]

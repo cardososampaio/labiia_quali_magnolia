@@ -3,7 +3,7 @@
 As novidades do Magnolia, em que o labiia_quali se baseia, estão em
 [CHANGELOG.md](CHANGELOG.md).
 
-## 0.5.4 (em desenvolvimento, ainda sem instalador)
+## 1.0.0
 
 ### Correções
 - **Matriz de estrutura por casos.** Ao abrir como matriz de estrutura uma
