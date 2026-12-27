@@ -85,6 +85,8 @@ export interface RunSummary {
   status: string | null
   createdAt: string | null
   service: string | null
+  /** The evaluators' service, when they have a model of their own. */
+  secondaryService?: string
   model: string | null
   question: string | null
   calls: number
@@ -94,8 +96,10 @@ export interface RunSummary {
   errorKey?: string
   /** When the run state was last saved (ISO time). */
   updatedAt?: string
-  /** The content analysis's mode (`ai` or `codebook`) or the thematic
-   *  analysis's depth (`rapida`, `essencial` or `aprofundada`). */
+  /** The content analysis's mode (`ai` or `codebook`), the depth of the
+   *  thematic analysis (`rapida`, `essencial` or `aprofundada`) and of the
+   *  grounded theory, or the discourse analysis's reading (`panoramica` or
+   *  `intensiva`). */
   mode?: string
   /** What the run was doing when last saved, and its counts and time. */
   detail?: RunDetail

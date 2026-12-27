@@ -56,8 +56,14 @@ const HIDDEN_FROM_MODEL: [&str; 5] = [STATE, STATE_TEMP, CALLS, "anonimizacao.js
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum AnalysisKind {
+    /// Thematic analysis.
     Atr,
+    /// Content analysis.
     Ac,
+    /// Grounded theory.
+    Tf,
+    /// Discourse analysis.
+    Ad,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

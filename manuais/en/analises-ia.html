@@ -1,6 +1,6 @@
 <!-- pagina: AI analyses -->
       <h1>AI analyses</h1>
-      <p class="lead">On the <strong>AI</strong> tab, labiia_quali connects directly to an artificial intelligence service and carries out two analyses of your material: <strong>Thematic analysis</strong> and <strong>Content analysis</strong>. The results are kept in the project and become proposals for codes and codings, which you approve or reject one by one.</p>
+      <p class="lead">On the <strong>AI</strong> tab, labiia_quali connects directly to an artificial intelligence service and carries out four analyses of your material: <strong>Thematic analysis</strong>, <strong>Content analysis</strong>, <strong>Grounded theory</strong> and <strong>Discourse analysis</strong>. The results are kept in the project and become proposals for codes and codings, which you approve or reject one by one.</p>
 
       <div class="cuidado">
         <strong>Before you start</strong>
@@ -11,7 +11,7 @@
       <p>The tab has four groups:</p>
       <ul>
         <li><strong>Recordings:</strong> <span class="botao-ui f-fontes">Transcribe</span>, which turns audio and video into text on this computer, without sending the recording to anyone. See <a href="fontes.html#transcrever-sozinho">Automatic transcription</a>;</li>
-        <li><strong>AI analyses:</strong> <span class="botao-ui f-analises">Thematic analysis</span> and <span class="botao-ui f-analises">Content analysis</span>;</li>
+        <li><strong>AI analyses:</strong> <span class="botao-ui f-analises">Thematic analysis</span>, <span class="botao-ui f-analises">Content analysis</span>, <span class="botao-ui f-analises">Grounded theory</span> and <span class="botao-ui f-analises">Discourse analysis</span>;</li>
         <li><strong>Connections:</strong> <span class="botao-ui">AI connections</span>, where you sign in to ChatGPT or save the keys for the services;</li>
         <li><strong>Results:</strong> <span class="botao-ui">AI results</span>, with the progress and files of each analysis, and <span class="botao-ui">AI Assistance</span>, where the proposals wait for you to approve or reject them.</li>
       </ul>
@@ -79,13 +79,13 @@
       </div>
 
       <h2 id="idioma">Which language the analysis is done in</h2>
-      <p>Thematic analysis and content analysis are done in the interface language at the moment you create them: Portuguese, Spanish, or English. This applies to the method, the instructions to the model, the names of the codes and themes, the report, and the dossier. The language is stored with the analysis. If you change the program’s language and resume an analysis that had stopped, it continues in the language it started in. Analyses created before version 0.5.0 stay in Portuguese.</p>
+      <p>The analyses are done in the interface language at the moment you create them: Portuguese, Spanish, or English. This applies to the method, the instructions to the model, the names of the codes and themes, the report, and the dossier. The language is stored with the analysis. If you change the program’s language and resume an analysis that had stopped, it continues in the language it started in. Analyses created before version 0.5.0 stay in Portuguese.</p>
       <p><strong>Quotations are never translated:</strong> they appear exactly as they are in the document. With interviews in Spanish and the program in English, the report is in English, with the participants’ words in Spanish.</p>
       <p>To do an analysis in another language, change the <strong>Language</strong> in <a href="interface.html#preferencias">Preferences</a>, open the program again, and create the analysis.</p>
 
       <div class="cuidado">
         <strong>The method in Spanish and in English</strong>
-        <p>The thematic analysis method was written in Portuguese. The Spanish and English versions are translations made for labiia_quali, and they are new. Read the results with extra care. If there is any doubt about the method, the Portuguese original prevails.</p>
+        <p>The methods of thematic analysis, grounded theory and discourse analysis were written in Portuguese. The Spanish and English versions are translations made for labiia_quali, and they are new. Read the results with extra care. If there is any doubt about the method, the Portuguese original prevails.</p>
       </div>
 
       <h2 id="tematica">Thematic analysis</h2>
@@ -168,8 +168,59 @@
       <p>Under <strong>Categories per paragraph</strong>, choose <strong>One (exclusive)</strong> or <strong>Several (multiple)</strong>. With several, every category that appears in at least two of the three rounds is kept. Write the question, choose the service and the model, decide on anonymization, and click <span class="botao-ui">Run</span>.</p>
       <p>When it finishes, the analysis writes <code>classificacoes.csv</code>, the set of categories, and a report that says what the program does differently from acR. The proposals go to AI Assistance on their own (see <a href="#propostas">Proposals for the project</a>).</p>
 
+      <h2 id="teoria-fundamentada">Grounded theory</h2>
+      <p><span class="botao-ui f-analises">Grounded theory</span> builds, from the material itself, an explanation of how a process happens: what people do, under what conditions and with what consequences. Use it when the question is about a process, such as “How do families decide which school to enrol their children in?”. To describe recurring subjects or meanings, choose <a href="#tematica">Thematic analysis</a> instead.</p>
+      <p>The screen has the question, the corpus, the context, the model and the anonymization, as in Thematic analysis. The choices of its own are:</p>
+      <ul>
+        <li><strong>Strand.</strong> <strong>Constructivist</strong> (Charmaz) treats the theory as an interpretation and states what the analyst brought to the reading. <strong>Classic</strong> (Glaser) looks for the main concern of those who speak and a core category that shows how it keeps being resolved. <strong>Straussian</strong> (Strauss and Corbin) adds axial coding, which links conditions, actions and consequences.</li>
+        <li><strong>Depth.</strong> <strong>Essential</strong> reads the corpus in two waves. <strong>In depth</strong> reads it in three, and a second analyst codes part of the material without seeing the first one’s codes.</li>
+        <li><strong>Concepts under watch (optional).</strong> Ready-made explanations of your subject, such as “resilience”. The analysis uses one of them only if a passage calls for it.</li>
+      </ul>
+      <figure class="tela">
+        <img src="imagens/teoria-fundamentada.png" alt="Grounded theory with AI window, with the strand, the depth and the concepts under watch." loading="lazy">
+        <figcaption>The <strong>strand</strong>, the <strong>depth</strong> and the <strong>concepts under watch</strong>, with how far the analysis goes right below.</figcaption>
+      </figure>
+      <h3>How the analysis is done</h3>
+      <ol class="passos">
+        <li><strong>It reads and compares at the same time</strong><p>The documents are read in waves. After each one, the AI writes a memo about what surprised it and what is missing, and that guides the next wave. What the interviewer says does not count as evidence.</p></li>
+        <li><strong>It gathers the codes into categories</strong><p>It chooses the codes that explain the most, goes back to all the documents to look for what contradicts them, and describes each category by its properties, conditions and consequences.</p></li>
+        <li><strong>It links the categories</strong><p>It compares candidates for the core category, writes propositions and, for each one, a rival explanation.</p></li>
+        <li><strong>It tries to bring the explanation down</strong><p>An independent reader, in another conversation, challenges the propositions with passages from the corpus. The AI answers each point and may change or withdraw propositions and categories. At the end, the independent reader compares each final proposition with the corpus: one the corpus denies is removed, one that holds only in part is corrected, and each opposing passage is marked as going against the proposition or only limiting it. It then reads the whole report against the corpus and corrects the sentences that are wrong; the notebook shows the before and after.</p></li>
+      </ol>
+      <h3>What it delivers</h3>
+      <ul>
+        <li><strong>The report</strong> (<code>saida/teoria-fundamentada.md</code>): the explanation, the categories with their properties and a passage from each end, the propositions with the strength of each one and the passages against it, the rival explanations, the saturation and the limits.</li>
+        <li><strong>The analysis notebook</strong> (<code>saida/caderno-de-analise.md</code>): codes, memos, decisions, challenge, answers and the list of passages.</li>
+      </ul>
+      <p><strong>Strength and saturation have a ceiling.</strong> The program counts how many documents each proposition rests on and does not let the AI call a proposition with a narrow basis supported. As the corpus is already closed, no new data is collected: saturation holds only for these documents, and the result is, at most, a tentative theory about this material. When not even that holds, the report says so.</p>
+
+      <h2 id="discurso">Discourse analysis</h2>
+      <p><span class="botao-ui f-analises">Discourse analysis</span> examines how choices of language make something seem fair, compulsory or open to dispute, following <strong>Norman Fairclough</strong>’s critical discourse analysis. It does not follow French materialist discourse analysis (Pêcheux, Orlandi), which works with other concepts. It suits interviews, minutes, laws, news, speeches and institutional documents.</p>
+      <p>The choices of its own are:</p>
+      <ul>
+        <li><strong>Reading.</strong> <strong>Panoramic</strong> analyses up to 8 episodes, as varied as possible. <strong>Intensive</strong> analyses up to 14, with more observations about each one. In both, the whole corpus is mapped before the choice.</li>
+        <li><strong>Normative criterion (optional).</strong> The value from which you call something a problem, such as “those affected by a decision have the right to take part in it”. If you leave it blank, the AI proposes one. The report always states it, so that readers can disagree.</li>
+      </ul>
+      <figure class="tela">
+        <img src="imagens/analise-do-discurso.png" alt="Discourse analysis with AI window, with the reading and the normative criterion." loading="lazy">
+        <figcaption>The <strong>reading</strong> and the <strong>normative criterion</strong>, with how far the analysis goes right below.</figcaption>
+      </figure>
+      <h3>How the analysis is done</h3>
+      <ol class="passos">
+        <li><strong>It maps the corpus</strong><p>It records who speaks, to whom and in what situation, and lists candidate episodes: complete exchanges, with the question, the answer and what comes next.</p></li>
+        <li><strong>It chooses the episodes</strong><p>It chooses by variation and contrast, and not only those that confirm an idea. While there is room, every document has at least one episode read. The notebook says why each one went in or stayed out.</p></li>
+        <li><strong>It reads the language of each one</strong><p>For each formulation, it records the linguistic mark, what it does, what it leaves out, another way of saying it, a rival reading and the limit of the interpretation. Every voice counts, including that of whoever asks the questions.</p></li>
+        <li><strong>It defends and challenges the theses</strong><p>It compares the episodes, writes theses with passages for and against, and rereads the whole corpus for what goes against them or what none of them reaches. It then hands them to an independent reader, who tries to bring them down. After the answer, that reader compares each final thesis with the corpus: one the corpus denies is removed, one that holds only in part is corrected, and each opposing passage is marked as going against the thesis or only limiting it.</p></li>
+      </ol>
+      <h3>What it delivers</h3>
+      <p>The <strong>report</strong> (<code>saida/analise-do-discurso.md</code>) answers the question with the theses, the passages and the limits of each one. The <strong>analysis notebook</strong> (<code>saida/caderno-de-analise.md</code>) holds the map, the choice of episodes, the reading cards, what the rereading of the corpus found and the challenge.</p>
+      <p><strong>What it does not say.</strong> The analysis shows how something is made to seem fair. It does not say whether it is true, what the speakers’ intentions were or what effect it had on those who heard it. Claims about ideology or hegemony never come out with the highest strength, because they depend on information the texts do not hold.</p>
+
+      <h2 id="repetir">Repeating a grounded theory or a discourse analysis</h2>
+      <p>The notebook of both ends with <strong>To repeat the analysis</strong>: the question, the options, the models and a fingerprint of the method and of each document, which changes if a single letter of the text changes. With it, another person can check that they are using the same material and the same method. AI does not repeat an answer word for word. Run the analysis twice, or with two models, and compare what holds: it is a good test of how much the explanation depends on the material.</p>
+
       <h2 id="o-que-sera-enviado">See what will be sent</h2>
-      <p>At the foot of the Thematic analysis and Content analysis screens, the <strong>See what will be sent</strong> button shows the material and the instructions as they will leave your computer, with the <a href="protecao.html">sensitive passages and terms</a> already hidden. Opening this screen sends nothing, and it works even with no service connected.</p>
+      <p>At the foot of the analysis screens, the <strong>See what will be sent</strong> button shows the material and the instructions as they will leave your computer, with the <a href="protecao.html">sensitive passages and terms</a> already hidden. Opening this screen sends nothing, and it works even with no service connected.</p>
       <figure class="tela">
         <img src="imagens/o-que-sera-enviado.png" alt="What will be sent window, with the material by document, the hidden passages and the estimate of calls and tokens." loading="lazy">
         <figcaption>The material as it will be sent, with the estimate below.</figcaption>
@@ -187,7 +238,7 @@
       <h3 id="acompanhar">Following the analysis</h3>
       <p>An analysis can take hours. So that you know it is moving and where it is, the screen shows:</p>
       <ul>
-        <li><strong>The steps of the method</strong>, with the finished ones marked (✓) and the current one highlighted (●). In thematic analysis, the steps run from Analytic constitution to Report (in Quick, they are Reading and coding, Candidate themes, Review and final themes, and Report); a step counts as written when its file appears in <code>saida/</code>. The method goes back to earlier steps on purpose, to revise them: that shows up in the activity, not in the steps. In content analysis, the steps are the program’s own: Building the categories, Pilot, and Review (only when the AI builds the categories), Classification, and Report. With anonymization on, it is the first step of both analyses.</li>
+        <li><strong>The steps of the method</strong>, with the finished ones marked (✓) and the current one highlighted (●). In thematic analysis, the steps run from Analytic constitution to Report (in Quick, they are Reading and coding, Candidate themes, Review and final themes, and Report); a step counts as written when its file appears in <code>saida/</code>. The method goes back to earlier steps on purpose, to revise them: that shows up in the activity, not in the steps. In content analysis, the steps are the program’s own: Building the categories, Pilot, and Review (only when the AI builds the categories), Classification, and Report. In grounded theory, they are Framing, Coding in waves, Focused coding, Categories, Integration, Saturation and challenge, and Report. In discourse analysis, they are Preparation, Map of the corpus, Reading the episodes, Discursive movements, Theses, Challenge, and Report. With anonymization on, it is the first step.</li>
         <li><strong>What is happening now</strong>, for example “Coding the corpus: 3 of 12” or “An independent evaluator is assessing phase F2,” and how long ago the last activity was. While the rival analyst works at the same time as the main analyst, there is a line for each. If that time gets very long, the model may be slow to answer.</li>
         <li><strong>Counts with a known total</strong>: documents in the corpus that the AI opened (opening does not guarantee it read everything), quotations found in the last check, units classified, and parts anonymized.</li>
         <li><strong>The running time</strong>, not counting pauses or the time the program was closed. There is no overall percentage or estimated finishing time, because the amount of work in each step depends on the model.</li>
@@ -217,6 +268,11 @@
           </tbody>
         </table>
       </div>
+
+      <h3 id="duas-ao-mesmo-tempo">Two analyses at the same time</h3>
+      <p>You can run up to two AI analyses at the same time, in the same project or in different ones. The result of each stays the same: they do not communicate, and each has its own files. In <span class="botao-ui">AI results</span>, each analysis is listed with its own status, and <span class="botao-ui">Pause</span> and <span class="botao-ui">Cancel</span> apply only to the one that is open. To start a third, wait for one to end or pause one of them.</p>
+      <p>If both use the same service, the window says so before you run: they share your account’s usage limit, so they may be slower or reach the limit sooner. With Ollama, both share the computer it runs on and will be slower.</p>
+      <p>The connected AI app does one analysis at a time. The other one can use another service.</p>
 
       <h3>Pausing, resuming, and closing the program</h3>
       <p>A paused analysis continues where it stopped: what was already done is kept, and nothing is done twice. When you pause, thematic analysis waits for the requests already with the model to finish, so it can keep the answers; this can take a minute or two. If you close labiia_quali while an analysis is running, the program tells you that it will be paused and can be resumed later. If the program is forced to close, the analysis is marked as Interrupted and can also be resumed.</p>
@@ -277,6 +333,9 @@
         <li>If the themes have already been brought in, the button tells you and asks whether to bring them again.</li>
       </ul>
 
+      <h3>Bringing categories or theses (Grounded theory and Discourse analysis)</h3>
+      <p>It works in the same way: <span class="botao-ui">Bring categories into the project</span>, in grounded theory, and <span class="botao-ui">Bring theses into the project</span>, in discourse analysis. Each category or thesis becomes the proposal of a code, and the passages that support it become coding proposals. The passages against it do not become codings; read them in the report.</p>
+
       <h3>Proposals from Content analysis</h3>
       <p>Content analysis sends its proposals to AI Assistance <strong>on its own</strong> when it finishes, if the project it started in is open; otherwise, the next time that project is opened. Each classified paragraph becomes a coding proposal, with the model’s reasoning and the confidence (the share of the three rounds that agreed). The results screen counts what was left out: paragraphs that already had the code, units that fit no category, units without a majority, and units with an invalid answer.</p>
       <p>An analysis made with the project’s codebook can also be compared with the team’s coding. See <a href="equipe.html#ia-codificadora">The AI as one more coder</a>.</p>
@@ -305,4 +364,4 @@
       <p>No key, sign-in, or text from the corpus is written to the program’s logs or to the Program diagnostics report.</p>
 
       <h2>Where these analyses come from</h2>
-      <p>Thematic analysis follows the skill <strong>Análise Temática Reflexiva</strong> (Reflexive Thematic Analysis) 2.0.0, by Rafael Cardoso Sampaio / labiia-lab (CC BY 4.0 license), distributed unchanged; its scripts for checking quotations and auditing were rewritten inside the program. Content analysis adapts the system prompt of the <strong>acR</strong> package 0.6.1, by Anderson Henrique (CEM-Cepid/USP, MIT license). The credits are under Help → Licence &amp; Attributions and on the page <a href="sobre.html">About and credits</a>.</p>
+      <p>Thematic analysis follows the skill <strong>Análise Temática Reflexiva</strong> (Reflexive Thematic Analysis) 2.0.0, by Rafael Cardoso Sampaio / labiia-lab (CC BY 4.0 license), distributed unchanged; its scripts for checking quotations and auditing were rewritten inside the program. Grounded theory and Discourse analysis follow methods written for labiia_quali: the first draws on Glaser, on Strauss and Corbin and on Charmaz; the second, on Norman Fairclough’s critical discourse analysis. The method used goes with each analysis, in the <code>skill</code> folder. Content analysis adapts the system prompt of the <strong>acR</strong> package 0.6.1, by Anderson Henrique (CEM-Cepid/USP, MIT license). The credits are under Help → Licence &amp; Attributions and on the page <a href="sobre.html">About and credits</a>.</p>

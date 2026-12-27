@@ -60,7 +60,7 @@ const quote = (guid: string, words: string): Quote => {
 
 beforeEach(() => {
   useTextEdit.setState({ editing: null, changed: false, review: null, concluding: false })
-  useAiRunState.setState({ runningId: null })
+  useAiRunState.setState({ running: {} })
   useProjectStore.getState().loadProject({ name: 'P', origin: '', users: [] })
   useProjectStore.setState({ newerFormat: null, checkoutMarker: null })
   useDocumentStore.setState({
@@ -251,12 +251,12 @@ describe('when the text can’t be changed', () => {
   })
 
   it('refuses while an AI analysis runs, at the start and at the end', () => {
-    useAiRunState.setState({ runningId: 'atr-1' })
+    useAiRunState.setState({ running: { 'atr-1': [] } })
     refused()
     expect(messages).toHaveLength(1)
-    useAiRunState.setState({ runningId: null })
+    useAiRunState.setState({ running: {} })
     edit('x ' + TEXT)
-    useAiRunState.setState({ runningId: 'atr-1' })
+    useAiRunState.setState({ running: { 'atr-1': [] } })
     concludeEdit()
     expect(content()).toBe(TEXT)
     expect(useTextEdit.getState().editing).not.toBeNull()

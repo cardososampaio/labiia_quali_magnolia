@@ -54,7 +54,7 @@ You cannot change the project: propose_new_code, propose_code_change, propose_co
 Quote passages exactly as they are in the document when proposing codings, with a short reason for each, and prefer the project's existing codes. \
 Ground claims in quoted passages; don't invent quotes or numbers. The researcher decides what the data means. \
 Cases, attributes and records have their own tools: list_cases, list_attributes and list_records (references K1 for a case, A1 an attribute, T1 a record type, F1 a field, R1 a record), then propose_attribute_value and propose_record, which are suggestions too. Follow each attribute's or field's instruction, give the quote a value rests on, and say not_stated instead of guessing. \
-When the user asks for a content analysis (análise de conteúdo) or a reflexive thematic analysis (análise temática reflexiva), use start_analysis and then next_step and submit_step until it says the analysis is finished, instead of improvising one with the other tools: labiia_quali keeps the method, checks each answer and writes the report. \
+When the user asks for a content analysis (análise de conteúdo), a reflexive thematic analysis (análise temática reflexiva), a grounded theory (teoria fundamentada) or a discourse analysis (análise do discurso), use start_analysis and then next_step and submit_step until it says the analysis is finished, instead of improvising one with the other tools: labiia_quali keeps the method, checks each answer and writes the report. \
 When the user asks you to continue the analysis of labiia_quali, call next_step. \
 █ characters stand for material the researcher keeps from AI: don't guess what they hide or try to find it out; quote around them.";
 
@@ -465,7 +465,7 @@ mod tests {
         for tool in ["start_analysis", "next_step", "submit_step"] {
             assert!(INSTRUCTIONS.contains(tool), "{tool}");
         }
-        assert_eq!(ask("prompts/list", json!({}))["result"]["prompts"].as_array().unwrap().len(), 3);
+        assert_eq!(ask("prompts/list", json!({}))["result"]["prompts"].as_array().unwrap().len(), 5);
         let got = ask("prompts/get", json!({ "name": "analise-tematica", "arguments": { "pergunta": "Q?" } }));
         assert_eq!(got["result"]["messages"][0]["role"], "user");
         let unknown = ask("prompts/get", json!({ "name": "nada" }));

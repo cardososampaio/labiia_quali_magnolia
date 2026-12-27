@@ -8,7 +8,8 @@
  * - A conversation goes on through the steps of its role until there is none
  *   for `IDLE_MS` or it has read `MAX_CHARS`; then it ends and a new one takes
  *   what comes next, so no conversation grows until its app summarises it.
- * - At most `MAX_CONVERSATIONS` at once: each one is a whole program running.
+ * - At most `MAX_CONVERSATIONS` at once, or `SHARED_CONVERSATIONS` for each of
+ *   two analyses done this way: each one is a whole program running.
  * - A conversation that ends with a step not answered gives it back. After
  *   `MAX_FAILURES` in a row, or at once for a limit or a lost sign-in, the
  *   step fails and the run stops with the reason, to be resumed later.
@@ -19,7 +20,7 @@ import { join } from 'node:path'
 import { randomBytes } from 'node:crypto'
 import { tx } from '../idioma'
 import { paths } from '../../paths'
-import { APP_NAMES, isStarted, type StartedService } from '../providers/hosted'
+import { APP_NAMES, STARTED_SERVICES, isStarted, type StartedService } from '../providers/hosted'
 import { AuthError, LimitError, ProviderError } from '../providers/errors'
 import type { ModelConfig } from '../providers/types'
 import { appPath, cleanEnv, effortsOf, endedWith, launch } from './apps'
@@ -28,6 +29,7 @@ import { SUBMIT_STEP, callStepTool } from './step-tools'
 import type { Caller, StepQueue } from './steps'
 
 export const MAX_CONVERSATIONS = 3
+export const SHARED_CONVERSATIONS = 2
 export const MAX_FAILURES = 3
 /** How long a conversation waits for the next step of its role. */
 export const IDLE_MS = 45_000
@@ -59,6 +61,14 @@ export const starting = {
   effortsOf
 }
 
+/** The groups of conversations of the analyses, one for each. */
+const groups = new Set<Workers>()
+
+/** Ends every conversation, when the helper itself ends. */
+export function stopEveryConversation(): void {
+  for (const g of groups) g.stopAll(true)
+}
+
 const LEAVE = 'Your part is done for now. End this conversation: answer only OK.'
 
 export class Workers {
@@ -69,6 +79,7 @@ export class Workers {
   private number = 0
 
   constructor(private readonly queue: StepQueue) {
+    groups.add(this)
     queue.onStep = (cfg) => {
       if (!isStarted(cfg.service)) return
       // Written while the engine asks, in the language of the analysis.
@@ -79,6 +90,17 @@ export class Workers {
 
   get running(): number {
     return this.workers.size
+  }
+
+  /** How many conversations this analysis may have now. */
+  private get room(): number {
+    const others = [...groups].some((g) => g !== this && g.queue.activeRun && STARTED_SERVICES.some((s) => g.queue.serves(s)))
+    return others ? SHARED_CONVERSATIONS : MAX_CONVERSATIONS
+  }
+
+  /** The analysis is over: forgotten once its last conversation ends. */
+  retire(): void {
+    if (!this.queue.activeRun && this.workers.size === 0) groups.delete(this)
   }
 
   /** Starts a conversation for each step that no conversation of its role is
@@ -95,7 +117,7 @@ export class Workers {
     for (const [role, { n, cfg, service }] of wanted) {
       const ready = [...this.workers].filter((w) => w.role === role && (w.state === 'starting' || w.state === 'waiting')).length
       for (let missing = n - ready; missing > 0; missing--) {
-        if (this.workers.size >= MAX_CONVERSATIONS) {
+        if (this.workers.size >= this.room) {
           // Room is made by one waiting for a role that has nothing to do.
           const spare = [...this.workers].find((w) => w.state === 'waiting' && Date.now() - w.seenAt >= SETTLE_MS && !wanted.has(w.role))
           if (!spare) return
@@ -116,7 +138,8 @@ export class Workers {
     this.workers.add(w)
     const folder = join(paths.dataDir, 'ai', 'conversas')
     // What an earlier run could not remove (the program was closed in the middle).
-    if (this.workers.size === 1) remove(folder)
+    // Never while another analysis has conversations there.
+    if ([...groups].reduce((n, g) => n + g.running, 0) === 1) remove(folder)
     const dir = join(folder, randomBytes(6).toString('hex'))
     let out = ''
     let error: Error | null = null
@@ -150,6 +173,7 @@ export class Workers {
       if (w.token) this.door.end(w.token)
       // The key of the conversation is in it.
       remove(dir)
+      this.retire()
     }
     this.queue.release(w.caller)
     if (over()) return

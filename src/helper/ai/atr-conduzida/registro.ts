@@ -136,6 +136,20 @@ export class Registro {
   }
 
   /** Adds an excerpt, or gives back the one with the same text and place. */
+  /** An extract of the same lines that already holds these words, or is held by them. */
+  mesmaFala(e: { arquivo: string; texto: string; localizador: string }): string | undefined {
+    const fala = (t: string): string => semForma(t.replace(/^[^:\n]{1,40}:[ \t]+/gm, ''))
+    const linhas = (loc: string): [number, number] => {
+      const ns = (loc.match(/\d+/g) ?? ['0']).map(Number)
+      return [ns[0]!, ns.at(-1)!]
+    }
+    const [fonte, texto, [de, ate]] = [this.fonteDe(e.arquivo)?.id, fala(e.texto), linhas(e.localizador)]
+    return this.excertos.find((x) => {
+      const [a, z] = linhas(x.localizador)
+      return x.fonte === fonte && x.forma === 'literal' && a <= ate && z >= de && (fala(x.texto).includes(texto) || texto.includes(fala(x.texto)))
+    })?.id
+  }
+
   novoExcerto(e: { arquivo: string } & Omit<Excerto, 'id' | 'fonte' | 'voz'>): Excerto {
     const fonte = this.fonteDe(e.arquivo)!
     const igual = this.excertos.find((x) => x.fonte === fonte.id && x.texto === e.texto && x.localizador === e.localizador)

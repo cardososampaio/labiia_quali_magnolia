@@ -550,6 +550,20 @@
     press(button(t('labiia.ai.spec.cancel'), spec))
     await sleep(500)
   })
+  // Each guided method, on the choices only it has.
+  const method = async (id, lead, picture) => {
+    const t = await words()
+    await ribbonButton(W.ai, id)
+    const reach = await waitFor(() => leaf(t(lead)), 'the choices of the method')
+    const spec = reach.closest('.modal-overlay') ?? document
+    // The service and model below depend on the computer: the picture ends at how far the method goes.
+    reach.scrollIntoView({ block: 'end' })
+    await shot(picture)
+    press(button(t('labiia.ai.spec.cancel'), spec))
+    await sleep(500)
+  }
+  await step('grounded theory', () => method('ai-grounded', 'labiia.ai.spec.tf.reach', 'teoria-fundamentada'))
+  await step('discourse analysis', () => method('ai-discourse', 'labiia.ai.spec.ad.reach', 'analise-do-discurso'))
   await step('transparency', async () => {
     const t = await words()
     await ribbonButton(W.analyses, 'transparency')

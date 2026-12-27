@@ -15,7 +15,15 @@ vi.mock('@tauri-apps/api/core', () => ({
     try { return Promise.resolve(answer(command, args)) } catch (e) { return Promise.reject(e) }
   })
 }))
-vi.mock('@tauri-apps/api/webviewWindow', () => ({ getCurrentWebviewWindow: () => ({ listen: () => Promise.resolve(() => {}) }) }))
+let progress: (event: { payload: unknown }) => void
+vi.mock('@tauri-apps/api/webviewWindow', () => ({
+  getCurrentWebviewWindow: () => ({
+    listen: (event: string, callback: typeof progress) => {
+      if (event === 'labiia-transcription-progress') progress = callback
+      return Promise.resolve(() => {})
+    }
+  })
+}))
 vi.mock('../../src/renderer/labiia/transcription/audio', () => ({
   sendSpeech: async (_: unknown, send: (s: Int16Array, first: boolean) => Promise<void>) => {
     await send(new Int16Array(4), true)
@@ -151,6 +159,25 @@ describe('the transcription window', () => {
     expect(host.querySelector('.speech-aside')!.textContent).toMatch(/ready/)
     await click(button(/check/i))
     expect(host.querySelectorAll('.speech-lines [role="listitem"]')).toHaveLength(2)
+  })
+
+  it('opens again, with the text heard so far, from a click anywhere on the notice', async () => {
+    const before = answer
+    answer = (c, a) => (c === 'labiia_speech_run' ? new Promise(() => {}) : before(c, a))
+    await open('A')
+    await click(button(/download and transcribe/i))
+    const id = (calls.find(([c]) => c === 'labiia_speech_run')![1] as { job: { jobId: string } }).job.jobId
+    await act(async () => { progress({ payload: { jobId: id, stage: 'listening', progress: 0.5, text: 'Where were you born?' } }) })
+    for (const place of ['.speech-aside', '.speech-aside strong', '.speech-aside progress', '.speech-aside button']) {
+      await click(button(/go on working/i))
+      expect(host.querySelector('[role="dialog"]')).toBeNull()
+      await click(host.querySelector(place)!)
+      expect(host.querySelector('.speech-aside')).toBeNull()
+      expect(host.querySelector('[role="dialog"] .speech-heard')!.textContent).toContain('Where were you born?')
+    }
+    // The same transcription all along: neither started over nor stopped.
+    expect(commands().filter((c) => c === 'labiia_speech_run')).toHaveLength(1)
+    expect(commands()).not.toContain('labiia_speech_cancel')
   })
 
   it('stops when cancelled or when the project is closed, and puts nothing in it', async () => {

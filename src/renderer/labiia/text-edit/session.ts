@@ -69,7 +69,7 @@ export function isEditableText(source: TextSource, sourceType: string | undefine
 const say = (message: string): void => { void window.api.showMessage(message, 'info') }
 
 function aiRunning(): boolean {
-  return !!useAiRunState.getState().runningId || Object.values(useAiRunsStore.getState().live).some((run) => run.status === 'running')
+  return Object.keys(useAiRunState.getState().running).length > 0 || Object.values(useAiRunsStore.getState().live).some((run) => run.status === 'running')
 }
 
 function end(): void {

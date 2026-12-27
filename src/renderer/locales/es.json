@@ -269,7 +269,9 @@
           "body": "Abre Resultados de IA en labiia_quali para ver cómo va.",
           "kindAtr": "Análisis temático",
           "kindAc": "Análisis de contenido",
-          "kindOther": "Análisis con IA"
+          "kindOther": "Análisis con IA",
+          "kindTf": "Teoría fundamentada",
+          "kindAd": "Análisis del discurso"
         }
       },
       "updatesUnavailableTitle": "Las actualizaciones automáticas todavía no están disponibles",
@@ -2446,7 +2448,11 @@
         "results": "Resultados de IA",
         "resultsTitle": "Los análisis con IA de este proyecto: avance, archivos y resultados",
         "notYet": "Todavía no disponible en esta versión.",
-        "groupRecordings": "Grabaciones"
+        "groupRecordings": "Grabaciones",
+        "grounded": "Teoría fundamentada",
+        "groundedTitle": "Teoría fundamentada con IA: de lo que las personas hacen y dicen a una explicación del proceso",
+        "discourse": "Análisis del discurso",
+        "discourseTitle": "Análisis del discurso (Fairclough) con IA: cómo el lenguaje hace que algo parezca justo, obligatorio o discutible"
       },
       "connections": {
         "title": "Conexiones de IA",
@@ -2508,7 +2514,8 @@
         "appSignIn": "La aplicación de IA elegida no tiene la sesión iniciada. Ábrela, inicia sesión en tu cuenta e inténtalo de nuevo.",
         "appFailed": "La aplicación de IA se cerró antes de terminar la etapa. Lo que ya se hizo está guardado: intenta reanudar el análisis."
       },
-      "oneRunAtATime": "Hay otro análisis con IA en curso. Espera a que termine, o ponlo en pausa, antes de empezar este.",
+      "tooManyRuns": "Ya hay dos análisis con IA en curso, el máximo al mismo tiempo. Espera a que uno termine, o ponlo en pausa, antes de empezar este.",
+      "oneConnectedApp": "La aplicación en la que trabajas ya hace otro análisis, y hace uno a la vez. Elige otro servicio, o espera a que ese termine.",
       "export": {
         "notExportable": "Este archivo no se puede exportar.",
         "export": "Exportar",
@@ -2599,6 +2606,8 @@
         "openConnections": "Abrir Conexiones de IA",
         "startFailed": "No se pudo iniciar el análisis.",
         "missingDefinition": "Hay categorías sin definición: {{names}}. Escribe la descripción del código o aprueba un borrador antes de ejecutar.",
+        "sharesPlan": "Hay otro análisis en curso con {{service}}. Puedes ejecutar los dos: el resultado de cada uno no cambia. Comparten el límite de uso de tu cuenta, así que pueden ir más lentos o llegar antes al límite.",
+        "sharesComputer": "Hay otro análisis en curso con {{service}}, que funciona en esta computadora. Puedes ejecutar los dos: el resultado de cada uno no cambia, pero ambos irán más lentos.",
         "blocked": {
           "noService": "Conecta un servicio de IA en Conexiones de IA.",
           "noModel": "Elige el modelo.",
@@ -2615,7 +2624,51 @@
         "withheldHidden_other": "{{count}} fragmentos quedan totalmente ocultos por el enmascaramiento y no se enviarán.",
         "withheldDocuments_one": "No se enviará, por tener una marca sensible en una página, imagen o grabación: {{names}}.",
         "withheldDocuments_many": "{{count}} documentos no se enviarán, por tener marcas sensibles en páginas, imágenes o grabaciones: {{names}}.",
-        "withheldDocuments_other": "{{count}} documentos no se enviarán, por tener marcas sensibles en páginas, imágenes o grabaciones: {{names}}."
+        "withheldDocuments_other": "{{count}} documentos no se enviarán, por tener marcas sensibles en páginas, imágenes o grabaciones: {{names}}.",
+        "tf": {
+          "title": "Teoría fundamentada con IA",
+          "intro": "Construye, a partir del propio material, una explicación de cómo ocurre un proceso: codifica lo que las personas hacen y dicen, compara fragmento con fragmento, reúne los códigos en categorías y las relaciona. El análisis avanza sin detenerse a preguntarte.",
+          "questionPlaceholder": "Por ejemplo: ¿cómo deciden las familias en qué escuela inscribir a sus hijos?",
+          "questionHelp": "Pregunta por un proceso o una acción: cómo las personas hacen, deciden, manejan o atraviesan algo. Evita una pregunta que ya traiga la respuesta.",
+          "strand": "Vertiente",
+          "strands": {
+            "construtivista": "Constructivista",
+            "classica": "Clásica",
+            "straussiana": "Straussiana"
+          },
+          "strandHelp": {
+            "construtivista": "Charmaz: la teoría es una interpretación, construida entre quien habla y quien analiza. El informe declara qué aportó el analista a la lectura. Es una buena opción cuando no tienes motivo para preferir otra.",
+            "classica": "Glaser: busca la preocupación principal de quien habla y cómo la va resolviendo, y organiza todo en torno a una sola categoría central.",
+            "straussiana": "Strauss y Corbin: relaciona cada categoría con las condiciones en que ocurre, las acciones de las personas y las consecuencias. Tiene una etapa más, la codificación axial."
+          },
+          "depthEssentialHelp": "Lee el material en dos olas: lo que muestra la primera orienta la lectura de la segunda.",
+          "depthDeepHelp": "Lee el material en tres olas, y un segundo analista codifica una parte sin ver los códigos del primero. Tarda y consume más.",
+          "watch": "Conceptos bajo vigilancia (opcional)",
+          "watchPlaceholder": "Por ejemplo: resiliencia, empoderamiento, falta de motivación",
+          "watchHelp": "Explicaciones ya hechas sobre tu tema. El análisis solo usa una cuando un fragmento la pide, para que la teoría surja del material y no de lo que ya se pensaba sobre él.",
+          "reach": "Lo máximo a lo que llega este análisis es una teoría sustantiva tentativa: una explicación anclada en los fragmentos y válida para este material. El corpus ya está cerrado, así que no se recolectan datos nuevos, y la saturación que indica el informe vale solo para estos documentos. Si ninguna proposición se sostiene después de cuestionada, con apoyo en más de un documento, el informe dice que es un análisis con procedimientos de teoría fundamentada, todavía no una teoría.",
+          "secondaryHelp": "Los evaluadores independientes (quien cuestiona la teoría y, en Profunda, el segundo analista) usan este modelo. De forma predeterminada, es el modelo del analista principal con esfuerzo Alto. Un modelo distinto da más independencia a la evaluación. Si no marcas la opción, usan el modelo y el esfuerzo del analista principal."
+        },
+        "ad": {
+          "title": "Análisis del discurso con IA",
+          "intro": "Análisis crítico del discurso en la línea de Norman Fairclough: examina cómo las elecciones de lenguaje hacen que algo parezca justo, obligatorio o discutible. No es el análisis de discurso materialista francés (Pêcheux, Orlandi), que trabaja con otros conceptos. El análisis avanza sin detenerse a preguntarte.",
+          "questionPlaceholder": "Por ejemplo: ¿cómo se vuelve justificable el cierre de la escuela en los debates del concejo?",
+          "questionHelp": "Pregunta cómo algo se vuelve justificable, obligatorio o discutible en estos textos, y no solo qué dicen sobre el tema.",
+          "reading": "Lectura",
+          "readings": {
+            "panoramica": "Panorámica",
+            "intensiva": "Intensiva"
+          },
+          "readingHelp": {
+            "panoramica": "Mapea todo el corpus y analiza hasta {{max}} episodios, lo más variados posible. Un episodio es un tramo completo: quién dice algo, la respuesta y lo que sigue.",
+            "intensiva": "Mapea todo el corpus y analiza hasta {{max}} episodios, con más observaciones sobre el lenguaje de cada uno. Tarda y consume más."
+          },
+          "criterion": "Criterio normativo (opcional)",
+          "criterionPlaceholder": "Por ejemplo: quien se ve afectado por una decisión tiene derecho a participar en ella",
+          "criterionHelp": "El valor desde el cual llamas problema a algo. El informe lo declara, para que quien lee pueda estar en desacuerdo. Si lo dejas vacío, la IA propone uno y el informe también lo declara.",
+          "reach": "El resultado es un conjunto de tesis sobre cómo funciona el lenguaje en estos textos, cada una con fragmentos a favor y en contra. Muestra cómo se hace que algo parezca justo, no si es verdad, ni las intenciones de quien habla o el efecto en quien escucha.",
+          "secondaryHelp": "El evaluador independiente, que cuestiona las tesis, usa este modelo. De forma predeterminada, es el modelo del analista principal con esfuerzo Alto. Un modelo distinto da más independencia a la evaluación. Si no marcas la opción, el evaluador usa el modelo y el esfuerzo del analista principal."
+        }
       },
       "model": {
         "service": "Servicio",
@@ -2637,7 +2690,7 @@
         "title": "Antes de ejecutar",
         "long": "El análisis suele tardar bastante y consumir muchos créditos o buena parte del plan.",
         "recommend": "Recomendamos un modelo más pequeño, con esfuerzo de razonamiento extra alto como mínimo.",
-        "recommendAtr": "En el primer análisis temático, recomendamos el esfuerzo de razonamiento Alto. Extra alto profundiza la codificación, pero puede tardar varias veces más.",
+        "recommendAtr": "En el primer análisis, recomendamos el esfuerzo de razonamiento Alto. Extra alto profundiza el análisis, pero puede tardar varias veces más.",
         "words": "Palabras: {{count}}",
         "calls": "Llamadas aproximadas: {{count}}",
         "callsRange": "Llamadas aproximadas: {{min}} a {{max}}",
@@ -2671,7 +2724,9 @@
         "kind": {
           "atrQuick": "Análisis temático rápido",
           "atr": "Análisis temático",
-          "ac": "Análisis de contenido"
+          "ac": "Análisis de contenido",
+          "tf": "Teoría fundamentada",
+          "ad": "Análisis del discurso"
         },
         "status": {
           "running": "En curso",
@@ -2705,7 +2760,19 @@
           "pilot": "Prueba piloto",
           "review": "Revisión",
           "classify": "Clasificación",
-          "write": "Informe"
+          "write": "Informe",
+          "tfFrame": "Encuadre",
+          "tfWaves": "Codificación en olas",
+          "tfFocus": "Codificación focalizada",
+          "tfCategories": "Categorías",
+          "tfIntegration": "Integración",
+          "tfAudit": "Saturación y cuestionamiento",
+          "adPrepare": "Preparación",
+          "adMap": "Mapa del corpus",
+          "adEpisodes": "Lectura de los episodios",
+          "adMovements": "Movimientos discursivos",
+          "adTheses": "Tesis",
+          "adAudit": "Cuestionamiento"
         },
         "activity": {
           "model": "Esperando la respuesta del modelo",
@@ -2740,16 +2807,33 @@
             "review": "Revisando los códigos en conjunto",
             "themes": "Construyendo los temas candidatos",
             "defeat": "Definiendo qué refutaría cada tema",
-            "challenge": "Cuestionando los temas con el corpus",
+            "challenge": "Cuestionando el análisis con el corpus",
             "guardian": "Buscando qué parte de la experiencia quedó fuera de los temas",
             "decide": "Decidiendo sobre cada tema",
-            "reread": "Releyendo el corpus con los temas revisados",
+            "reread": "Releyendo el corpus después de la revisión",
             "passports": "Escribiendo los temas finales",
             "adequacy": "Comprobando si lo dicho en el corpus sustenta las afirmaciones",
             "adjust": "Corrigiendo afirmaciones que lo dicho en el corpus no sustenta",
             "report": "Escribiendo el informe",
             "close": "Respondiendo a las alertas de la auditoría",
-            "counted": "{{text}}: {{done}} de {{total}}"
+            "counted": "{{text}}: {{done}} de {{total}}",
+            "frame": "Delimitando la pregunta y lo que aporta el analista",
+            "memo": "Escribiendo el memo de lo que mostró la ola",
+            "focus": "Eligiendo los códigos que más explican",
+            "axial": "Relacionando condiciones, acciones y consecuencias",
+            "categories": "Construyendo las categorías y sus propiedades",
+            "integrate": "Relacionando las categorías en una explicación",
+            "saturation": "Evaluando la saturación de cada propiedad",
+            "blind": "Un segundo analista está codificando sin ver los códigos del primero",
+            "answer": "Respondiendo al cuestionamiento",
+            "map": "Mapeando quién habla, a quién y sobre qué",
+            "select": "Eligiendo los episodios que se analizarán",
+            "episode": "Analizando el lenguaje de los episodios",
+            "movements": "Comparando los episodios para encontrar los movimientos",
+            "theses": "Escribiendo las tesis, con lo que apoya y lo que contradice cada una",
+            "proofread": "Comprobando que la redacción no afirme más de lo que muestran los fragmentos",
+            "verify": "Comprobando las afirmaciones finales con el corpus",
+            "counter": "Releyendo el corpus en busca de lo que va en contra de las tesis"
           },
           "tool": "Usando una herramienta",
           "bySub": "Evaluador independiente {{n}}: {{text}}",
@@ -2848,7 +2932,29 @@
         "skippedInvalid_other": "{{count}} unidades no válidas (falló la respuesta o la llamada), no propuestas",
         "loadFailed": "No se pudieron leer los resultados del análisis.",
         "noneSent": "No se propuso ninguna codificación: todas las unidades o fragmentos quedaron fuera (ver abajo).",
-        "retry": "Intentar de nuevo"
+        "retry": "Intentar de nuevo",
+        "tf": {
+          "app": "labiia_quali · Teoría fundamentada",
+          "themeReason": "Categoría {{id}} de la teoría fundamentada; su concepto va como descripción.",
+          "excerptReason": "El fragmento {{id}} sustenta la categoría «{{theme}}» (cita textual verificada).",
+          "bringThemes": "Traer categorías al proyecto",
+          "broughtBefore": "Las categorías de este análisis ya se trajeron al proyecto.",
+          "alreadyBrought": "Las categorías de este análisis ya se trajeron al proyecto. ¿Traerlas de nuevo? Las propuestas entrarán otra vez en Asistencia de IA.",
+          "counterEvidence_one": "{{count}} fragmento que limita una categoría contado, no propuesto",
+          "counterEvidence_many": "{{count}} de fragmentos que limitan una categoría contados, no propuestos",
+          "counterEvidence_other": "{{count}} fragmentos que limitan una categoría contados, no propuestos"
+        },
+        "ad": {
+          "app": "labiia_quali · Análisis del discurso",
+          "themeReason": "Tesis {{id}} del análisis del discurso; su texto completo va como descripción.",
+          "excerptReason": "El fragmento {{id}} sustenta la tesis «{{theme}}» (cita textual verificada).",
+          "bringThemes": "Traer tesis al proyecto",
+          "broughtBefore": "Las tesis de este análisis ya se trajeron al proyecto.",
+          "alreadyBrought": "Las tesis de este análisis ya se trajeron al proyecto. ¿Traerlas de nuevo? Las propuestas entrarán otra vez en Asistencia de IA.",
+          "counterEvidence_one": "{{count}} fragmento en contra de una tesis contado, no propuesto",
+          "counterEvidence_many": "{{count}} de fragmentos en contra de una tesis contados, no propuestos",
+          "counterEvidence_other": "{{count}} fragmentos en contra de una tesis contados, no propuestos"
+        }
       },
       "credits": {
         "title": "Análisis con IA",
@@ -5930,7 +6036,9 @@
         "withSubcodes_other": "{{count}} fragmentos con los subcódigos",
         "passagesOfDocument_one": "Fragmento codificado de este documento ({{count}})",
         "passagesOfDocument_many": "Fragmentos codificados de este documento ({{count}})",
-        "passagesOfDocument_other": "Fragmentos codificados de este documento ({{count}})"
+        "passagesOfDocument_other": "Fragmentos codificados de este documento ({{count}})",
+        "grounded": "Teoría fundamentada",
+        "discourse": "Análisis del discurso (Fairclough)"
       },
       "sensitiveCodes_one": "{{count}} código sensible",
       "sensitiveCodes_many": "{{count}} códigos sensibles",

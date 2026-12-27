@@ -24,11 +24,13 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::{AppHandle, Emitter};
 
-/// The packaged skill of the thematic analysis, under the resources; the
-/// translations are beside it, with `-es` and `-en`.
+/// The packaged skill of each method, under the resources; the translations
+/// are beside it, with `-es` and `-en`.
 const SKILL_FOLDER: &str = "ai/analise-tematica-reflexiva";
 /// The quick thematic analysis follows a shorter method of its own.
 const QUICK_SKILL_FOLDER: &str = "ai/analise-tematica-rapida";
+const GROUNDED_SKILL_FOLDER: &str = "ai/teoria-fundamentada";
+const DISCOURSE_SKILL_FOLDER: &str = "ai/analise-discurso";
 /// Largest manifest read when listing.
 const MANIFEST_LIMIT: u64 = 1024 * 1024;
 /// The window's event for a run's progress (the helper's `ai:run-progress`).
@@ -90,6 +92,9 @@ pub struct RunSummary {
     pub status: Option<String>,
     pub created_at: Option<String>,
     pub service: Option<String>,
+    /// The evaluators' service, when they have a model of their own.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub secondary_service: Option<String>,
     pub model: Option<String>,
     pub question: Option<String>,
     pub calls: u64,
@@ -103,8 +108,9 @@ pub struct RunSummary {
     /// ago the run last did something.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub updated_at: Option<String>,
-    /// The content analysis's mode (`ai` or `codebook`) or the thematic
-    /// analysis's depth, which decide the steps shown.
+    /// The content analysis's mode (`ai` or `codebook`), the depth of the
+    /// thematic analysis and of the grounded theory, or the discourse
+    /// analysis's reading.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub mode: Option<String>,
     /// What the window shows of the run (phase, activity, counts, time), as
@@ -166,10 +172,11 @@ pub(crate) fn prepare_in(
         .cloned()
         .and_then(|k| serde_json::from_value(k).ok())
         .ok_or("invalid-run-spec")?;
-    // The thematic analysis follows the skill: without it there is nothing
-    // to follow, and the start fails before any folder is made.
+    // Every analysis but the content analysis follows a skill: without it
+    // there is nothing to follow, and the start fails before any folder is
+    // made.
     let mut skill_files = Vec::new();
-    if kind == AnalysisKind::Atr {
+    if kind != AnalysisKind::Ac {
         let folder = skill.filter(|s| s.is_dir()).ok_or("skill-missing")?;
         walk_files(folder, folder, &mut skill_files)?;
         if skill_files.is_empty() {
@@ -414,6 +421,7 @@ pub(crate) fn list_in(data_dir: &Path, project_id: &str) -> Vec<RunSummary> {
                 },
                 created_at: str_field(&manifest, "createdAt"),
                 service: str_field(&manifest, "service"),
+                secondary_service: str_field(&manifest, "secondaryService"),
                 model: str_field(&manifest, "model"),
                 question: str_field(&manifest, "question"),
                 calls: number(state.and_then(|s| s.get("calls"))),
@@ -428,7 +436,7 @@ pub(crate) fn list_in(data_dir: &Path, project_id: &str) -> Vec<RunSummary> {
                     .filter(|k| is_i18n_key(k))
                     .map(str::to_string),
                 updated_at: state.and_then(|s| str_field(s, "updatedAt")),
-                mode: str_field(&manifest, "mode").or_else(|| str_field(&manifest, "depth")),
+                mode: ["mode", "depth", "leitura"].iter().find_map(|field| str_field(&manifest, field)),
                 detail: state
                     .and_then(|s| s.get("detail"))
                     .filter(|d| d.is_object())
@@ -523,8 +531,8 @@ pub fn any_running() -> bool {
     RUN_ASKED.load(Ordering::SeqCst) && running_in(data_dir())
 }
 
-/// When the program closes: pauses the run in progress and waits up to 5 s
-/// for it to save. Returns the ids paused.
+/// When the program closes: pauses the runs in progress and waits up to 5 s
+/// for them to save. Returns the ids paused.
 pub async fn pause_all(app: &AppHandle) -> Vec<String> {
     if !RUN_ASKED.load(Ordering::SeqCst) {
         return Vec::new();
@@ -552,11 +560,16 @@ fn skill_source(app: &AppHandle, spec: &Value) -> Option<PathBuf> {
     crate::labiia::helper::resource_folder(app, &skill_folder(spec))
 }
 
-/// The skill of the chosen depth, in the analysis's language. An analysis without one is in
-/// Portuguese, the language the method was written in.
+/// The skill of the analysis's method, in the analysis's language. An analysis
+/// without a language is in Portuguese, the language the methods were written in.
 fn skill_folder(spec: &Value) -> String {
     let quick = spec.pointer("/atr/depth").and_then(Value::as_str) == Some("rapida");
-    let folder = if quick { QUICK_SKILL_FOLDER } else { SKILL_FOLDER };
+    let folder = match spec.get("kind").and_then(Value::as_str) {
+        Some("tf") => GROUNDED_SKILL_FOLDER,
+        Some("ad") => DISCOURSE_SKILL_FOLDER,
+        _ if quick => QUICK_SKILL_FOLDER,
+        _ => SKILL_FOLDER,
+    };
     match spec.get("language").and_then(Value::as_str) {
         Some(lang @ ("es" | "en")) => format!("{folder}-{lang}"),
         _ => folder.to_string(),
@@ -570,7 +583,7 @@ fn id_params(id: &str) -> Result<Value, String> {
 
 /// Prepares the folder and starts the run in the helper, which answers at
 /// once; progress arrives as `ai-run-progress` events. A refused start
-/// (another run in progress) leaves no folder behind.
+/// (too many runs in progress) leaves no folder behind.
 #[tauri::command]
 pub async fn ai_run_start(
     app: AppHandle,
@@ -916,6 +929,7 @@ mod tests {
                 status: Some("limit".into()),
                 created_at: Some("2026-12-05T10:00:00Z".into()),
                 service: Some("openai".into()),
+                secondary_service: None,
                 model: Some("m".into()),
                 question: Some("Q?".into()),
                 calls: 4,
@@ -1003,7 +1017,7 @@ mod tests {
     // The analysis follows the method in its own language; one created
     // before the translations has none and stays in Portuguese.
     #[test]
-    fn skill_folder_follows_the_depth_and_the_language_of_the_analysis() {
+    fn skill_folder_follows_the_method_and_the_language_of_the_analysis() {
         for (spec, folder) in [
             (json!({}), SKILL_FOLDER.to_string()),
             (json!({ "language": "fr" }), SKILL_FOLDER.to_string()),
@@ -1013,6 +1027,12 @@ mod tests {
             (json!({ "atr": { "depth": "rapida" } }), QUICK_SKILL_FOLDER.to_string()),
             (json!({ "atr": { "depth": "rapida" }, "language": "es" }), format!("{QUICK_SKILL_FOLDER}-es")),
             (json!({ "atr": { "depth": "rapida" }, "language": "en" }), format!("{QUICK_SKILL_FOLDER}-en")),
+            (json!({ "kind": "tf", "tf": { "depth": "essencial" } }), GROUNDED_SKILL_FOLDER.to_string()),
+            (json!({ "kind": "tf", "language": "es" }), format!("{GROUNDED_SKILL_FOLDER}-es")),
+            (json!({ "kind": "tf", "language": "en" }), format!("{GROUNDED_SKILL_FOLDER}-en")),
+            (json!({ "kind": "ad" }), DISCOURSE_SKILL_FOLDER.to_string()),
+            (json!({ "kind": "ad", "language": "es" }), format!("{DISCOURSE_SKILL_FOLDER}-es")),
+            (json!({ "kind": "ad", "language": "en" }), format!("{DISCOURSE_SKILL_FOLDER}-en")),
         ] {
             assert_eq!(skill_folder(&spec), folder);
             let skill = Path::new(env!("CARGO_MANIFEST_DIR")).join("../resources").join(&folder);
@@ -1133,6 +1153,24 @@ mod tests {
         assert_eq!(std::fs::read_to_string(dir.join("programa/unidades.jsonl")).unwrap(), "{}\n");
         assert!(!dir.join("unidades.jsonl").exists());
         assert!(!dir.join("corpus/unidades.jsonl").exists());
+    }
+
+    #[test]
+    fn runs_grounded_theory_and_discourse_take_their_method_along_and_say_how_deep_they_go() {
+        let root = tempfile::tempdir().unwrap();
+        for (kind, choice, mode) in [
+            ("tf", json!({ "projectId": "p", "vertente": "classica", "depth": "aprofundada" }), "aprofundada"),
+            ("ad", json!({ "projectId": "p", "leitura": "intensiva" }), "intensiva"),
+        ] {
+            let spec = json!({ "id": kind, "kind": kind });
+            assert_eq!(prepare_in(root.path(), &spec, &choice, &[], None).unwrap_err(), "skill-missing");
+            let skill = Path::new(env!("CARGO_MANIFEST_DIR")).join("../resources").join(skill_folder(&spec));
+            prepare_in(root.path(), &spec, &choice, &[], Some(&skill)).unwrap();
+            assert!(root.path().join("ia-analises").join(kind).join("skill/SKILL.md").is_file());
+            let listed = list_in(root.path(), "p");
+            let run = listed.iter().find(|r| r.id == kind).unwrap();
+            assert_eq!((run.kind.as_deref(), run.mode.as_deref()), (Some(kind), Some(mode)));
+        }
     }
 
     #[test]

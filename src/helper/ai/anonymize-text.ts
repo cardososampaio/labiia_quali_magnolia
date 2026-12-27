@@ -136,16 +136,23 @@ export function fileChunks(files: { path: string; text: string }[], budget: numb
   return packChunks(pieces, budget)
 }
 
-const intro = (): Record<'ac' | 'atr', string[]> => ({
+/** The analyses whose corpus is anonymised; all but the content analysis send
+ *  whole files. */
+export type AnonymizedKind = 'ac' | 'atr' | 'tf' | 'ad'
+
+const linhasDoArquivo = (): string => tx('Cada mensagem traz um trecho do corpus. Cada parte começa com uma linha [arquivo D001.txt]; essa linha e as outras ' +
+  'linhas entre colchetes que abrem trechos ([resposta ...], [código: ...]) foram escritas pelo programa e não são identificadores.')
+const intro = (): Record<AnonymizedKind, string[]> => ({
   ac: [
     tx('Você prepara a anonimização do corpus de uma análise de conteúdo feita pelo labiia_quali.'),
     tx('Cada mensagem traz um trecho do corpus, dividido em unidades marcadas como [U12]; as marcas não são identificadores.')
   ],
   atr: [
     tx('Você prepara a anonimização do corpus de uma análise temática feita pelo labiia_quali.'),
-    tx('Cada mensagem traz um trecho do corpus. Cada parte começa com uma linha [arquivo D001.txt]; essa linha e as outras ' +
-      'linhas entre colchetes que abrem trechos ([resposta ...], [código: ...]) foram escritas pelo programa e não são identificadores.')
-  ]
+    linhasDoArquivo()
+  ],
+  tf: [tx('Você prepara a anonimização do corpus de uma análise por teoria fundamentada feita pelo labiia_quali.'), linhasDoArquivo()],
+  ad: [tx('Você prepara a anonimização do corpus de uma análise do discurso feita pelo labiia_quali.'), linhasDoArquivo()]
 })
 
 /** How the program uses the list, for an analysis not in Portuguese; in
@@ -158,7 +165,7 @@ const comoUsa = (): string => tx(
 
 /** The instructions of an anonymisation call: what counts, from the
  *  anonymising tool's own description, and the answer asked. */
-export function anonymizeSystem(toolDescription: string, kind: 'ac' | 'atr'): string {
+export function anonymizeSystem(toolDescription: string, kind: AnonymizedKind): string {
   return [
     ...intro()[kind],
     tx('Liste os identificadores pessoais do trecho: nomes de pessoas (PESSOA), lugares que identifiquem alguém (LOCAL), ' +

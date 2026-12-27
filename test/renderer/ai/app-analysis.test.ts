@@ -53,6 +53,22 @@ describe('the settings an app gives', () => {
     expect(specFromApp({ kind: 'thematic', question: 'q', depth: 'quick' }, refs(), DATA)).toMatchObject({ kind: 'atr', spec: { depth: 'rapida' } })
   })
 
+  it('a grounded theory and a discourse analysis take their own choices, each with a default', () => {
+    expect(specFromApp({ kind: 'grounded', question: 'q' }, refs(), DATA)).toMatchObject({ kind: 'tf', spec: { vertente: 'construtivista', depth: 'essencial', documents: ['d1', 'd2'], anonymize: true } })
+    expect(specFromApp({ kind: 'grounded', question: 'q', strand: 'straussian', depth: 'deep', watch_concepts: ' resiliência ', context: 'c' }, refs(), DATA)).toMatchObject({ kind: 'tf', spec: { vertente: 'straussiana', depth: 'aprofundada', vigilancia: 'resiliência', context: 'c' } })
+    expect(specFromApp({ kind: 'grounded', question: 'q', strand: 'classic' }, refs(), DATA)).toMatchObject({ spec: { vertente: 'classica' } })
+    expect(specFromApp({ kind: 'discourse', question: 'q' }, refs(), DATA)).toMatchObject({ kind: 'ad', spec: { leitura: 'panoramica' } })
+    expect(specFromApp({ kind: 'discourse', question: 'q', reading: 'intensive', criterion: 'participação' }, refs(), DATA)).toMatchObject({ kind: 'ad', spec: { leitura: 'intensiva', criterio: 'participação' } })
+  })
+
+  it('understands every kind and choice the connector offers', () => {
+    const props = (specs as unknown as { name: string; schema: { properties: Record<string, { enum?: string[] }> } }[]).find((s) => s.name === 'start_analysis')!.schema.properties
+    const kinds = props.kind.enum!.map((kind) => specFromApp({ kind, question: 'q' }, refs(), DATA))
+    expect(kinds.map((k) => 'kind' in k && k.kind)).toEqual(['ac', 'atr', 'tf', 'ad'])
+    const strands = props.strand.enum!.map((strand) => specFromApp({ kind: 'grounded', question: 'q', strand }, refs(), DATA) as { spec: { vertente: string } })
+    expect(new Set(strands.map((s) => s.spec.vertente)).size).toBe(3)
+  })
+
   it('refuses what it cannot understand instead of guessing', () => {
     for (const input of [{ kind: 'content' }, { kind: 'other', question: 'q' }, { kind: 'content', question: 'q', documents: ['D7'] }, { kind: 'content', question: 'q', documents: ['D9'] }, { kind: 'content', question: 'q', codes: ['C7'] }]) {
       expect(specFromApp(input, refs(), DATA)).toHaveProperty('error')
@@ -79,12 +95,15 @@ describe('the analysis tools', () => {
     expect(JSON.stringify(ai.runStart!.mock.calls[0])).toContain('connected-app')
   })
 
-  it('one analysis at a time', async () => {
+  it('one analysis at a time in the app, beside one that another service does', async () => {
     const input = { kind: 'content', question: 'q', documents: ['D1'], codes: ['C1'] }
     await call('start_analysis', input)
-    ai.runList!.mockResolvedValue([{ id: 'r', status: 'running' }])
+    ai.runList!.mockResolvedValue([{ id: 'r', status: 'running', service: 'connected-app' }])
     expect(await call('start_analysis', input)).toMatchObject({ isError: true })
     expect(ai.runStart).toHaveBeenCalledOnce()
+    ai.runList!.mockResolvedValue([{ id: 'r', status: 'running', service: 'openai' }])
+    expect(await call('start_analysis', input)).toMatchObject({ isError: false })
+    expect(ai.runStart).toHaveBeenCalledTimes(2)
   })
 
   it('goes on with an analysis left in the middle when the app asks for a step', async () => {

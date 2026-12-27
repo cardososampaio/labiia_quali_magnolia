@@ -281,6 +281,13 @@ sentence.
 | palavras vazias | palabras vacías | stopwords |
 | análise temática reflexiva | análisis temático reflexivo | reflexive thematic analysis |
 | análise de conteúdo | análisis de contenido | content analysis |
+| teoria fundamentada | teoría fundamentada | grounded theory |
+| teoria substantiva tentativa | teoría sustantiva tentativa | tentative substantive theory |
+| vertente (construtivista, clássica, straussiana) | vertiente (constructivista, clásica, straussiana) | strand (constructivist, classic, Straussian) |
+| onda (de codificação) | ola | wave |
+| memo (da teoria fundamentada) | memo | memo |
+| análise do discurso (Fairclough) | análisis del discurso | critical discourse analysis; "discourse analysis" on buttons |
+| critério normativo | criterio normativo | normative criterion |
 | excerto | fragmento | extract |
 | contestação, contestador | cuestionamiento, cuestionador | challenge, challenger |
 | portão (de fase) | punto de control | gate |

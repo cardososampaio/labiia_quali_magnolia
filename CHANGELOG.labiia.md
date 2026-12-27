@@ -33,6 +33,8 @@ As novidades do Magnolia, em que o labiia_quali se baseia, estão em
   previsto para a gravação, e o programa indica o melhor para o computador. As
   vozes são separadas, a pessoa ouve uma amostra de cada uma e escreve os nomes.
   Uma transcrição que já tem códigos, citações ou memos não é alterada.
+  Durante a espera, a janela pode virar um aviso no canto; um clique nele abre
+  de novo a janela, com o texto que vai saindo.
   Os modelos baixados podem ser apagados na própria janela ou, no Windows, ao
   desinstalar o programa, que diz quanto espaço eles ocupam e pergunta.
 - **Texto que acompanha a fala e legendas.** Em áudio e vídeo com tempos, a linha
@@ -44,6 +46,33 @@ As novidades do Magnolia, em que o labiia_quali se baseia, estão em
   contradiz e entrega um relatório só, com cada tema final justificado. Não tem
   analista rival, avaliadores independentes nem dossiê de auditoria. Funciona em
   português, espanhol e inglês, e os temas podem ser trazidos para o projeto.
+- **Teoria fundamentada**, na aba IA. Constrói, a partir das falas, uma
+  explicação de como as pessoas lidam com um problema. A pessoa escolhe a
+  vertente (construtivista, clássica ou straussiana), a profundidade e os
+  conceitos que quer manter sob vigilância. A IA lê o corpus em ondas, escreve
+  memos, volta aos documentos atrás do que contradiz a explicação e responde a
+  um leitor independente que tenta derrubá-la. Cada proposição sai com os
+  trechos a favor e contra, a explicação rival e a força, que o programa limita
+  pelo que os trechos sustentam.
+- **Análise do discurso**, na aba IA, na orientação crítica de Norman
+  Fairclough. Mapeia o material inteiro, escolhe episódios por variação e
+  contraste, faz uma ficha para cada formulação lida e defende teses que ligam
+  escolhas de linguagem a práticas e poder. Com as teses escritas, relê o corpus
+  inteiro atrás do que as contraria. Há a leitura panorâmica e a
+  intensiva, e um campo para o critério normativo da pesquisa.
+- Nas duas, o leitor independente compara cada afirmação final com o corpus.
+  A que o corpus desmente sai, a que vale só em parte é corrigida, e cada trecho
+  contrário aparece como algo que contraria ou só limita a afirmação. O texto do
+  relatório também é lido contra o corpus, e o caderno mostra cada frase mudada.
+- As duas entregam o relatório e um **caderno de análise** com o caminho até
+  cada trecho e o que outra pessoa precisa para repetir a análise. Funcionam em
+  português, espanhol e inglês, e as categorias e teses podem ser trazidas para
+  o projeto como propostas.
+- **Duas análises de IA ao mesmo tempo.** Dá para começar uma segunda análise
+  enquanto a primeira roda, com o mesmo serviço ou com outro. O resultado de cada
+  uma não muda, e cada uma tem o próprio Pausar e Cancelar. Se as duas usarem o
+  mesmo serviço, a janela avisa que elas dividem o limite de uso da conta. O
+  aplicativo de IA conectado continua fazendo uma por vez.
 - Na Matriz de estrutura, o botão **Casos** acrescenta linhas de casos ou de uma
   característica deles, e dá para arrastar casos do painel.
 

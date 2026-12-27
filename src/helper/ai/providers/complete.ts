@@ -35,7 +35,7 @@ import { buildChatBody, readChatReply } from './chat-completions'
 import { ANTHROPIC_FALLBACK_MAX_TOKENS, anthropicHeaders, buildAnthropicBody, readAnthropicReply } from './anthropic'
 import { buildOllamaBody, ollamaChatUrl, readOllamaReply } from './ollama'
 import { noRedirect, refuseRedirect } from './no-redirect'
-import { stepQueue } from '../hosted'
+import { stepsHere } from '../hosted'
 
 /** Pauses between retries; replaceable so tests do not wait. */
 export const timing = {
@@ -276,7 +276,11 @@ export async function complete(
   let secret: string | undefined
   try {
     const preset = presetFor(cfg.service)
-    if (preset.format === 'hosted') return await stepQueue.ask(cfg, system, turns, tools, opts)
+    if (preset.format === 'hosted') {
+      const steps = stepsHere()
+      if (!steps) throw new ProviderError(`${cfg.service}: no_analysis`, { code: 'no_analysis' })
+      return await steps.ask(cfg, system, turns, tools, opts)
+    }
     if (preset.format !== 'ollama' && !preset.url) {
       throw new ProviderError(`${cfg.service} not configured`, { code: 'not_configured' })
     }

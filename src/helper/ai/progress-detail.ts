@@ -62,6 +62,24 @@ export type GuidedStep =
   | 'adjust'
   | 'report'
   | 'close'
+  // Grounded theory and discourse analysis
+  | 'frame'
+  | 'memo'
+  | 'focus'
+  | 'axial'
+  | 'categories'
+  | 'integrate'
+  | 'saturation'
+  | 'blind'
+  | 'answer'
+  | 'map'
+  | 'select'
+  | 'episode'
+  | 'movements'
+  | 'theses'
+  | 'proofread'
+  | 'verify'
+  | 'counter'
 
 export interface Activity {
   kind: ActivityKind

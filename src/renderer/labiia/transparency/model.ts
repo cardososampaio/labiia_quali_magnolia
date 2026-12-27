@@ -110,7 +110,7 @@ export interface ReportCode {
 export interface ReportCase { name: string; role: CaseRole; passages: number; documents: string[] }
 
 export interface ReportAnalysis {
-  kind: 'atr' | 'ac'
+  kind: AnalysisIndex['kind']
   date: string
   service: string
   model: string

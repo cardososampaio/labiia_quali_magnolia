@@ -1,5 +1,8 @@
 /**
- * A finished thematic analysis as proposals for the AI Assistance Viewer.
+ * A finished thematic analysis as proposals for the AI Assistance Viewer. A
+ * grounded theory and a discourse analysis keep the same record, so they come
+ * the same way: the final themes are the categories of the first and the
+ * theses of the second.
  *
  * - Only final themes become codes (`fase: "final"`), named by the theme and
  *   described by its organising concept. The skill's register has no
@@ -9,7 +12,9 @@
  *   citation check found exactly (`verified_exact`) is proposed: anything
  *   else is listed, never placed by guesswork.
  * - Excerpts in `tensoes` are counter-evidence: they are counted, never coded
- *   under the theme they complicate.
+ *   under the theme they complicate. In a category or a thesis they never are,
+ *   even when one of its codes holds them too: the method names them as what
+ *   the category does not explain or what goes against the thesis.
  * - Each excerpt is found again in the document's original text (or survey
  *   cell): the corpus manifest gives the document of its corpus file and the
  *   block holding its declared line. First the exact text (with the spacing
@@ -33,6 +38,7 @@ import { unanonymizeAll } from './ai-bridge'
 import { projectMasker } from '../redaction'
 import { maskAnalysisData, onlyHidden } from '../redaction/ai'
 import type { AtrBlock, AtrManifest } from './atr-corpus'
+import type { AnalysisKind } from './types'
 
 /** One proposal, before it is handed to the Viewer. */
 export interface ProposalItem {
@@ -47,6 +53,13 @@ export interface NotFoundExcerpt {
   file: string
   reason: NotFoundReason
 }
+
+/** The analyses that keep the record of codes, extracts and final themes. */
+export type RecordKind = Exclude<AnalysisKind, 'ac'>
+
+/** A text of `labiia.ai.proposals` in the words of each analysis: themes,
+ *  categories or theses. */
+export const proposalKey = (kind: RecordKind, name: string): string => (kind === 'atr' ? `labiia.ai.proposals.${name}` : `labiia.ai.proposals.${kind}.${name}`)
 
 export interface AtrProposals {
   items: ProposalItem[]
@@ -222,7 +235,8 @@ export function themesToProposals(
   texts: Record<string, string>,
   refs: NewCodeRefs,
   /** The same texts with what is hidden now taken out, when something is. */
-  sentTexts?: Record<string, string>
+  sentTexts?: Record<string, string>,
+  kind: RecordKind = 'atr'
 ): AtrProposals {
   const recs = records(registro)
   const byType = (tipo: string) => recs.filter((r) => r.tipo === tipo)
@@ -262,7 +276,7 @@ export function themesToProposals(
     const description = str(theme.conceito).trim()
     items.push({
       change: { type: 'newCode', ref, name, ...(description ? { description } : {}) },
-      reason: t('labiia.ai.proposals.themeReason', { id: str(theme.id) })
+      reason: t(proposalKey(kind, 'themeReason'), { id: str(theme.id) })
     })
     const support: string[] = []
     for (const codeId of ids(theme.codigos)) {
@@ -271,8 +285,9 @@ export function themesToProposals(
       support.push(...ids(code.excertos))
     }
     support.push(...ids(theme.ancoras), ...ids(theme.evidencia_decisiva))
-    const supportSet = new Set(support)
-    counterEvidence += new Set(ids(theme.tensoes).filter((id) => !supportSet.has(id))).size
+    const against = new Set(ids(theme.tensoes))
+    const supportSet = new Set(kind === 'atr' ? support : support.filter((id) => !against.has(id)))
+    counterEvidence += [...against].filter((id) => !supportSet.has(id)).length
     const placed = new Set<string>()
     for (const id of supportSet) {
       const excerpt = excerpts.get(id)
@@ -305,7 +320,7 @@ export function themesToProposals(
       placed.add(key)
       items.push({
         change: { type: 'addCoding', ...where, codeRef: ref },
-        reason: t('labiia.ai.proposals.excerptReason', { id, theme: name })
+        reason: t(proposalKey(kind, 'excerptReason'), { id, theme: name })
       })
     }
   }
@@ -344,11 +359,11 @@ async function unanonymizeRegister(id: string, registro: unknown[]): Promise<unk
 }
 
 /**
- * Reads a finished thematic analysis and turns it into proposals for the
+ * Reads a finished thematic analysis, grounded theory or discourse analysis and turns it into proposals for the
  * project as it is now (`data`). Rejects when the register or the manifest
  * cannot be read; a missing citation check leaves every excerpt unverified.
  */
-export async function loadAtrProposals(id: string, data: AnalysisInitData, refs: NewCodeRefs): Promise<AtrProposals> {
+export async function loadAtrProposals(id: string, data: AnalysisInitData, refs: NewCodeRefs, kind: RecordKind = 'atr'): Promise<AtrProposals> {
   const api = window.api.ai
   const [registerText, checkText, manifestText] = await Promise.all([
     api.analysisReadAll(id, 'evidencias.jsonl'),
@@ -363,5 +378,5 @@ export async function loadAtrProposals(id: string, data: AnalysisInitData, refs:
   const named: AtrManifest = { sources: (manifest.sources ?? []).map((s) => ({ ...s, name: names.get(s.sourceGuid) ?? s.name })) }
   const masker = projectMasker()
   const hidden = masker.active ? sourceTexts(maskAnalysisData(data, masker).data) : undefined
-  return themesToProposals(registro, parseJsonl(checkText), named, sourceTexts(data), refs, hidden)
+  return themesToProposals(registro, parseJsonl(checkText), named, sourceTexts(data), refs, hidden, kind)
 }

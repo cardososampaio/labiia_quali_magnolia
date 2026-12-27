@@ -40,6 +40,18 @@ export function idEm(texto: string): string {
 
 export const semForma = (s: string): string => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\d]+/gu, ' ').trim()
 
+/** The text without what some models leave of the format in it: line breaks
+ *  written as \\n, and the end of the field closed twice (a last quotation mark
+ *  with no pair, alone or with the brace that follows it), or closed and
+ *  followed by the next field of the answer. */
+export function semSobras(texto: string): string {
+  const t = texto.replace(/(?:\\n)+(?=[\s\p{Lu}"“‘'«{*#-]|\d+[.)]|$)/gu, (m) => (m.length > 2 ? '\n\n' : '\n'))
+    .replace(/"\s*(?:[}\]]\s*)*,\s*(?:\{\s*)?"\w+"\s*:[\s\S]*$/, '')
+    .trim()
+  const fim = /"\s*(?:\}\s*)?$/.exec(t)
+  return fim && t.split('"').length % 2 === 0 ? t.slice(0, fim.index).trimEnd() : t
+}
+
 /** One object of the answer, read field by field. */
 export class Leitor {
   constructor(
@@ -60,7 +72,8 @@ export class Leitor {
   /** A text field that must be there, with at least `min` characters. */
   texto(k: string, min = 1): string {
     const v = this.o[k]
-    const s = typeof v === 'string' ? v.trim() : typeof v === 'number' ? String(v) : ''
+    const lido = typeof v === 'string' ? v.trim() : typeof v === 'number' ? String(v) : ''
+    const s = semSobras(lido)
     if (s.length < min) {
       // Short is a limitation; empty, or next to nothing, is a missing answer.
       if (s && s.length >= min / 3) this.p.leve(tx`${this.nome(k)}: curto demais; desenvolva`)

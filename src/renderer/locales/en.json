@@ -266,7 +266,9 @@
           "body": "Open AI results in labiia_quali to see where it stands.",
           "kindAtr": "Thematic analysis",
           "kindAc": "Content analysis",
-          "kindOther": "AI analysis"
+          "kindOther": "AI analysis",
+          "kindTf": "Grounded theory",
+          "kindAd": "Discourse analysis"
         }
       },
       "updatesUnavailableTitle": "Automatic updates are not available yet",
@@ -2351,7 +2353,11 @@
         "results": "AI results",
         "resultsTitle": "This project's AI analyses: progress, files and results",
         "notYet": "Not available in this version yet.",
-        "groupRecordings": "Recordings"
+        "groupRecordings": "Recordings",
+        "grounded": "Grounded theory",
+        "groundedTitle": "Grounded theory with AI: from what people do and say to an explanation of the process",
+        "discourse": "Discourse analysis",
+        "discourseTitle": "Critical discourse analysis (Fairclough) with AI: how language makes something seem right, required or open to dispute"
       },
       "connections": {
         "title": "AI connections",
@@ -2413,7 +2419,8 @@
         "appSignIn": "The chosen AI app is not signed in. Open it, sign in to your account and try again.",
         "appFailed": "The AI app closed before finishing the step. What was already done is saved: try resuming the analysis."
       },
-      "oneRunAtATime": "Another AI analysis is running. Wait for it to end, or pause it, before starting this one.",
+      "tooManyRuns": "Two AI analyses are already running, the most at the same time. Wait for one to end, or pause it, before starting this one.",
+      "oneConnectedApp": "The app you work in is already doing another analysis, and it does one at a time. Choose another service, or wait for that one to end.",
       "export": {
         "notExportable": "This file cannot be exported.",
         "export": "Export",
@@ -2500,6 +2507,8 @@
         "openConnections": "Open AI connections",
         "startFailed": "The analysis could not be started.",
         "missingDefinition": "Some categories have no definition: {{names}}. Write the code's description or approve a draft before running.",
+        "sharesPlan": "Another analysis is running with {{service}}. You can run both: the result of each stays the same. They share your account's usage limit, so they may be slower or reach the limit sooner.",
+        "sharesComputer": "Another analysis is running with {{service}}, which runs on this computer. You can run both: the result of each stays the same, but both will be slower.",
         "blocked": {
           "noService": "Connect an AI service in AI connections.",
           "noModel": "Choose the model.",
@@ -2514,7 +2523,51 @@
         "withheldHidden_one": "{{count}} passage is entirely hidden by masking and will not be sent.",
         "withheldHidden_other": "{{count}} passages are entirely hidden by masking and will not be sent.",
         "withheldDocuments_one": "Not sent, for having a sensitive mark on a page, image or recording: {{names}}.",
-        "withheldDocuments_other": "{{count}} documents not sent, for having sensitive marks on pages, images or recordings: {{names}}."
+        "withheldDocuments_other": "{{count}} documents not sent, for having sensitive marks on pages, images or recordings: {{names}}.",
+        "tf": {
+          "title": "Grounded theory with AI",
+          "intro": "Builds an explanation of a process from the material itself: it codes what people do and say, compares extract with extract, groups the codes into categories and links them. The analysis runs without stopping to ask you.",
+          "questionPlaceholder": "For example: how do families decide which school to choose?",
+          "questionHelp": "Ask about a process or an action: how people do, decide, deal with or go through something. Avoid a question that already contains the answer.",
+          "strand": "Strand",
+          "strands": {
+            "construtivista": "Constructivist",
+            "classica": "Classic",
+            "straussiana": "Straussian"
+          },
+          "strandHelp": {
+            "construtivista": "Charmaz: the theory is one interpretation, built between those who speak and those who analyse. The report says what the analyst brought to the reading. A good choice when you have no reason to prefer another.",
+            "classica": "Glaser: looks for the main concern of those who speak and how they keep resolving it, and organises everything around a single core category.",
+            "straussiana": "Strauss and Corbin: links each category to the conditions in which it happens, the actions people take and the consequences. It has one more step, axial coding."
+          },
+          "depthEssentialHelp": "Reads the material in two waves: what the first one shows guides the reading of the second.",
+          "depthDeepHelp": "Reads the material in three waves, and a second analyst codes part of it without seeing the first one's codes. It takes longer and uses more.",
+          "watch": "Concepts under watch (optional)",
+          "watchPlaceholder": "For example: resilience, empowerment, lack of motivation",
+          "watchHelp": "Ready-made explanations about your subject. The analysis only uses one when an extract calls for it, so the theory comes from the material and not from what was already thought about it.",
+          "reach": "The most this analysis reaches is a tentative substantive theory: an explanation grounded in the extracts and valid for this material. The corpus is already closed, so no new data is collected, and the saturation in the report holds only for these documents. If no proposition is still sustained after being challenged, with support in more than one document, the report says it is an analysis with grounded theory procedures, not yet a theory.",
+          "secondaryHelp": "The independent evaluators (the reader who challenges the theory and, in In depth, the second analyst) use this model. It starts as the main analyst's model at high effort. A different model makes the evaluation more independent. Unticked, they use the main analyst's model and effort."
+        },
+        "ad": {
+          "title": "Discourse analysis with AI",
+          "intro": "Critical discourse analysis after Norman Fairclough: looks at how choices of language make something seem right, required or open to dispute. It is not the French materialist discourse analysis (Pêcheux, Orlandi), which has other concepts. The analysis runs without stopping to ask you.",
+          "questionPlaceholder": "For example: how does closing the school become justifiable in the council's debates?",
+          "questionHelp": "Ask how something becomes justifiable, obligatory or contestable in these texts, and not only what they say about it.",
+          "reading": "Reading",
+          "readings": {
+            "panoramica": "Panoramic",
+            "intensiva": "Intensive"
+          },
+          "readingHelp": {
+            "panoramica": "Maps the whole corpus and analyses up to {{max}} episodes, as varied as possible. An episode is a complete stretch: who says something, the reply and what follows.",
+            "intensiva": "Maps the whole corpus and analyses up to {{max}} episodes, with more observations about the language of each one. It takes longer and uses more."
+          },
+          "criterion": "Normative criterion (optional)",
+          "criterionPlaceholder": "For example: whoever is affected by a decision has the right to take part in it",
+          "criterionHelp": "The value from which you call something a problem. The report states it, so readers can disagree. Left empty, the AI proposes one and the report states it too.",
+          "reach": "The result is a set of theses about how the language works in these texts, each with extracts in favour and against. It shows how something is made to seem right, not whether it is true, nor the intentions of those who speak or the effect on those who listen.",
+          "secondaryHelp": "The independent evaluator, who challenges the theses, uses this model. It starts as the main analyst's model at high effort. A different model makes the evaluation more independent. Unticked, the evaluator uses the main analyst's model and effort."
+        }
       },
       "model": {
         "service": "Service",
@@ -2536,7 +2589,7 @@
         "title": "Before running",
         "long": "The analysis tends to take a long time and to use many credits or much of your plan.",
         "recommend": "We recommend a smaller model, with reasoning effort at extra high at least.",
-        "recommendAtr": "For your first thematic analysis, we recommend High reasoning effort. Extra high codes in more depth but can take several times longer.",
+        "recommendAtr": "For a first analysis, we recommend High reasoning effort. Extra high goes into more depth but can take several times longer.",
         "words": "Words: {{count}}",
         "calls": "Approximate calls: {{count}}",
         "callsRange": "Approximate calls: {{min}} to {{max}}",
@@ -2568,7 +2621,9 @@
         "kind": {
           "atrQuick": "Quick thematic analysis",
           "atr": "Thematic analysis",
-          "ac": "Content analysis"
+          "ac": "Content analysis",
+          "tf": "Grounded theory",
+          "ad": "Discourse analysis"
         },
         "status": {
           "running": "Running",
@@ -2602,7 +2657,19 @@
           "pilot": "Pilot",
           "review": "Review",
           "classify": "Classification",
-          "write": "Report"
+          "write": "Report",
+          "tfFrame": "Framing",
+          "tfWaves": "Coding in waves",
+          "tfFocus": "Focused coding",
+          "tfCategories": "Categories",
+          "tfIntegration": "Integration",
+          "tfAudit": "Saturation and challenge",
+          "adPrepare": "Preparation",
+          "adMap": "Map of the corpus",
+          "adEpisodes": "Reading the episodes",
+          "adMovements": "Discursive movements",
+          "adTheses": "Theses",
+          "adAudit": "Challenge"
         },
         "activity": {
           "model": "Waiting for the model's answer",
@@ -2637,16 +2704,33 @@
             "review": "Reviewing the codes together",
             "themes": "Building the candidate themes",
             "defeat": "Setting out what would defeat each theme",
-            "challenge": "Challenging the themes against the corpus",
+            "challenge": "Challenging the analysis against the corpus",
             "guardian": "Looking for experience the themes left out",
             "decide": "Deciding on each theme",
-            "reread": "Rereading the corpus with the revised themes",
+            "reread": "Rereading the corpus after the revision",
             "passports": "Writing the final themes",
             "adequacy": "Checking that the quotes support the claims",
             "adjust": "Correcting claims the quotes do not support",
             "report": "Writing the report",
             "close": "Answering the audit alerts",
-            "counted": "{{text}}: {{done}} of {{total}}"
+            "counted": "{{text}}: {{done}} of {{total}}",
+            "frame": "Setting out the question and what the analyst brings to it",
+            "memo": "Writing the memo of what the wave showed",
+            "focus": "Choosing the codes that explain the most",
+            "axial": "Linking conditions, actions and consequences",
+            "categories": "Building the categories and their properties",
+            "integrate": "Linking the categories into one explanation",
+            "saturation": "Assessing the saturation of each property",
+            "blind": "A second analyst is coding without seeing the first one's codes",
+            "answer": "Answering the challenge",
+            "map": "Mapping who speaks, to whom and about what",
+            "select": "Choosing the episodes to analyse",
+            "episode": "Analysing the language of the episodes",
+            "movements": "Comparing the episodes to find the movements",
+            "theses": "Writing the theses, with what supports and what goes against each",
+            "proofread": "Checking that the wording claims no more than the extracts show",
+            "verify": "Checking the final claims against the corpus",
+            "counter": "Rereading the corpus for what goes against the theses"
           },
           "tool": "Using a tool",
           "bySub": "Independent reader {{n}}: {{text}}",
@@ -2738,7 +2822,27 @@
         "skippedInvalid_other": "{{count}} invalid units (failed answer or call), not proposed",
         "loadFailed": "The analysis's results could not be read.",
         "noneSent": "No coding was proposed: every unit or excerpt was left out (see below).",
-        "retry": "Try again"
+        "retry": "Try again",
+        "tf": {
+          "app": "labiia_quali · Grounded theory",
+          "themeReason": "Category {{id}} of the grounded theory; its concept is the description.",
+          "excerptReason": "Extract {{id}} supports the category “{{theme}}” (citation checked word for word).",
+          "bringThemes": "Bring categories into the project",
+          "broughtBefore": "The categories of this analysis were already brought into the project.",
+          "alreadyBrought": "The categories of this analysis were already brought into the project. Bring them again? The proposals are added to AI Assistance once more.",
+          "counterEvidence_one": "{{count}} extract that limits a category counted, not proposed",
+          "counterEvidence_other": "{{count}} extracts that limit a category counted, not proposed"
+        },
+        "ad": {
+          "app": "labiia_quali · Discourse analysis",
+          "themeReason": "Thesis {{id}} of the discourse analysis; its full text is the description.",
+          "excerptReason": "Extract {{id}} supports the thesis “{{theme}}” (citation checked word for word).",
+          "bringThemes": "Bring theses into the project",
+          "broughtBefore": "The theses of this analysis were already brought into the project.",
+          "alreadyBrought": "The theses of this analysis were already brought into the project. Bring them again? The proposals are added to AI Assistance once more.",
+          "counterEvidence_one": "{{count}} extract against a thesis counted, not proposed",
+          "counterEvidence_other": "{{count}} extracts against a thesis counted, not proposed"
+        }
       },
       "credits": {
         "title": "AI analyses",
@@ -5645,7 +5749,9 @@
         "withSubcodes_one": "{{count}} passage with subcodes",
         "withSubcodes_other": "{{count}} passages with subcodes",
         "passagesOfDocument_one": "Coded passage of this document ({{count}})",
-        "passagesOfDocument_other": "Coded passages of this document ({{count}})"
+        "passagesOfDocument_other": "Coded passages of this document ({{count}})",
+        "grounded": "Grounded theory",
+        "discourse": "Critical discourse analysis (Fairclough)"
       },
       "sensitiveCodes_one": "{{count}} sensitive code",
       "sensitiveCodes_other": "{{count}} sensitive codes",

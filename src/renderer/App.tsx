@@ -2083,6 +2083,8 @@ function App() {
     openAiReview: () => useDocumentStore.getState().openToolTab(AI_REVIEW_TAB_ID),
     openAiThematic: () => openAiSpec('atr'), // labiia_quali: settings of the AI thematic analysis
     openAiContent: () => openAiSpec('ac'), // labiia_quali: settings of the AI content analysis
+    openAiGrounded: () => openAiSpec('tf'), // labiia_quali: settings of the AI grounded theory
+    openAiDiscourse: () => openAiSpec('ad'), // labiia_quali: settings of the AI discourse analysis
     openAiResults: () => openAiResults(), // labiia_quali: AI Results
     openQuery: () => openQueryBuilder(),
     openAnalysis: (toolType) => openAnalysis(toolType),

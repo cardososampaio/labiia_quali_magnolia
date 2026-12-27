@@ -108,7 +108,7 @@ describe('AI ribbon tab', () => {
       t('labiia.ai.ribbon.groupConnections'),
       t('labiia.ai.ribbon.groupResults')
     ])
-    expect(aiTab.groups.flatMap((g) => g.buttons.map((b) => b.id))).toEqual(['ai-transcribe', 'ai-thematic', 'ai-content', 'ai-connections', 'ai-results', 'ai-review'])
+    expect(aiTab.groups.flatMap((g) => g.buttons.map((b) => b.id))).toEqual(['ai-transcribe', 'ai-thematic', 'ai-content', 'ai-grounded', 'ai-discourse', 'ai-connections', 'ai-results', 'ai-review'])
     const analyses = tabs.find((tab) => tab.id === 'analyses')!
     expect(analyses.groups.flatMap((g) => g.buttons.map((b) => b.id))).not.toContain('ai-review')
     expect(analyses.groups.map((g) => g.label)).not.toContain(t('toolbar.groupAi'))

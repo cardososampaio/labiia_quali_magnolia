@@ -101,7 +101,7 @@ interface Candidatos {
   temas: TemaProposto[]
 }
 
-const proposto = (t: Pick<TemaProposto, 'nome' | 'conceito' | 'codigos'> & Partial<TemaProposto>): TemaProposto => ({ afirmacao: '', fronteira: '', variacao: '', aposta: '', origem: [], tensoes: [], ...t })
+export const proposto = (t: Pick<TemaProposto, 'nome' | 'conceito' | 'codigos'> & Partial<TemaProposto>): TemaProposto => ({ afirmacao: '', fronteira: '', variacao: '', aposta: '', origem: [], tensoes: [], ...t })
 
 /** The report is read by who never saw the program's identifiers. */
 const regraLeitor = (): string =>
@@ -177,9 +177,21 @@ interface Achado {
   nota: string
 }
 
-/** Back to the corpus with the candidate themes in hand: what denies them and
- *  what no code holds. The corpus goes in parts, so it always goes whole. */
-async function voltarAoCorpus(cx: Cx): Promise<number> {
+/** What a method asks for when it goes back to the corpus. */
+export interface Volta {
+  /** The steps' name, without the number of the part. */
+  chave: string
+  pedido: string
+  /** The title over what was built so far. */
+  titulo: string
+  leitura: string
+  item: string
+}
+
+/** Back to the corpus with what was built from it in hand (the candidates of
+ *  the record): what denies it and what no code holds. The corpus goes in
+ *  parts, so it always goes whole. */
+export async function voltarAoCorpus(cx: Cx, volta: Volta): Promise<number> {
   const reg = cx.reg
   const cands = reg.temasDe('candidato')
   const mapa = mapaTexto(reg, cands)
@@ -192,28 +204,24 @@ async function voltarAoCorpus(cx: Cx): Promise<number> {
   const lidos = await juntos(
     grupos.map((grupo: CorpusBlock[], i) => async () => {
       const r = await cx.passos.pedir<Achado[]>({
-        chave: `RP.releitura.${i + 1}`,
+        chave: `${volta.chave}.${i + 1}`,
         quem: 'principal',
         funcao: 'releitura',
         fase: 'F4',
         sistema: instrucoes,
         texto: partes(
-          [
-            tx('O que fazer'),
-            tx('Etapa 4 do método, no nível do conjunto: volte ao corpus com os temas candidatos em mãos. Procure os trechos que contradizem ou complicam um tema e os que importam para a pergunta e nenhum código alcança. ' +
-              'Traga só o que muda ou limita a leitura; se não houver nada, devolva a lista vazia e diga o que procurou.')
-          ],
+          [tx('O que fazer'), volta.pedido],
           [tx('Pergunta de pesquisa'), cx.pedido.question],
-          [tx('Temas candidatos'), mapa],
+          [volta.titulo, mapa],
           [tx('Códigos ativos'), lista],
           [tx('Corpus'), grupo.map((b) => blocoTexto(cx, b)).join('\n\n')]
         ),
         campos: obj({
-          leitura: s(tx('Se os temas representam este material e o que você procurou nele.')),
+          leitura: s(volta.leitura),
           achados: arr(
             obj({
               tipo: um(['contradiz', 'sem_codigo']),
-              tema: s(tx('Se contradiz: o ID do tema candidato que o trecho contradiz ou complica. Vazio no outro caso.')),
+              tema: s(volta.item),
               bloco: s(tx('ID do bloco.')),
               ...Object.fromEntries(Object.entries(excertoCampos()).filter(([k]) => k !== 'id')),
               codigo: s(tx('ID de um código ativo que o trecho recebe; vazio se precisa de um código novo.')),
@@ -251,14 +259,18 @@ async function voltarAoCorpus(cx: Cx): Promise<number> {
     })
   )
   const achados = lidos.flat()
+  let novos = 0
   for (const a of achados) {
-    const q = reg.novoExcerto(a.excerto).id
+    // The same words with the speaker's name in front are not a new extract.
+    const visto = reg.mesmaFala(a.excerto)
+    if (!visto) novos++
+    const q = visto ?? reg.novoExcerto(a.excerto).id
     const codigo = a.codigo ? reg.codigo(a.codigo)! : reg.novoCodigo({ rotulo: a.rotulo, nota: a.nota, excertos: [q] })
     if (!codigo.excertos.includes(q)) codigo.excertos.push(q)
     const tema = a.tema ? reg.tema(a.tema) : undefined
     if (tema && !tema.tensoes.includes(q)) tema.tensoes.push(q)
   }
-  return achados.length
+  return novos
 }
 
 interface Destino {
@@ -658,7 +670,14 @@ export async function sequenciaRapida(cx: Cx): Promise<void> {
   await gravarRegistro(cx, reg)
 
   cx.etapa = 'quickReview'
-  await voltarAoCorpus(cx)
+  await voltarAoCorpus(cx, {
+    chave: 'RP.releitura',
+    pedido: tx('Etapa 4 do método, no nível do conjunto: volte ao corpus com os temas candidatos em mãos. Procure os trechos que contradizem ou complicam um tema e os que importam para a pergunta e nenhum código alcança. ' +
+      'Traga só o que muda ou limita a leitura; se não houver nada, devolva a lista vazia e diga o que procurou.'),
+    titulo: tx('Temas candidatos'),
+    leitura: tx('Se os temas representam este material e o que você procurou nele.'),
+    item: tx('Se contradiz: o ID do tema candidato que o trecho contradiz ou complica. Vazio no outro caso.')
+  })
   const { finais, temas } = await definirTemas(cx)
   await gravarRegistro(cx, reg)
 

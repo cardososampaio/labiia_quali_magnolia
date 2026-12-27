@@ -8,8 +8,8 @@
  *   `saida/` (`00-…` to `05-…`; the report needs both `06-…` and `07-…`). The
  *   current step is the first without its file. The method goes back to
  *   earlier steps on purpose; that shows in the activity, not here.
- * - Quick thematic analysis and content analysis: the step is the one the
- *   engine records.
+ * - Quick thematic analysis, content analysis, grounded theory and discourse
+ *   analysis: the step is the one the engine records.
  */
 import { t } from '../../i18n'
 import type { Activity, AnalysisFile, RunDetail } from './ai-bridge'
@@ -39,6 +39,13 @@ const AC_PHASES = ['anonymize', 'induce', 'pilot', 'review', 'classify', 'write'
 /** The quick thematic analysis's steps, in the engine's order
  *  (`src/helper/ai/atr-conduzida/rapida.ts`). */
 const QUICK_PHASES = ['anonymize', 'quickCode', 'f3', 'quickReview', 'write'] as const
+
+/** The steps of the grounded theory and of the discourse analysis, in the
+ *  engine's order (`src/helper/ai/metodos/teoria.ts` and `discurso.ts`). */
+const METHOD_PHASES = {
+  tf: ['anonymize', 'tfFrame', 'tfWaves', 'tfFocus', 'tfCategories', 'tfIntegration', 'tfAudit', 'write'],
+  ad: ['anonymize', 'adPrepare', 'adMap', 'adEpisodes', 'adMovements', 'adTheses', 'adAudit', 'write']
+} as const
 
 /** Marks the first step not done as current, unless the run finished. */
 function withCurrent(done: boolean[], keys: string[], finished: boolean): Step[] {
@@ -73,6 +80,11 @@ export const isQuick = (run: { kind?: string | null; mode?: string }): boolean =
 /** The quick thematic analysis's steps, from the step its engine records. */
 export function quickSteps(o: { phase?: string; anonymize: boolean; finished: boolean }): Step[] {
   return recorded(QUICK_PHASES.filter((k) => k !== 'anonymize' || o.anonymize), o)
+}
+
+/** The steps of a grounded theory or a discourse analysis, from the step its engine records. */
+export function methodSteps(kind: keyof typeof METHOD_PHASES, o: { phase?: string; anonymize: boolean; finished: boolean }): Step[] {
+  return recorded(METHOD_PHASES[kind].filter((k) => k !== 'anonymize' || o.anonymize), o)
 }
 
 function recorded(keys: readonly string[], o: { phase?: string; finished: boolean }): Step[] {

@@ -112,7 +112,7 @@ export function atrFirstMessage(spec: AtrSpec, corpus: { files: { path: string }
   return lines.join('\n')
 }
 
-function words(text: string): number {
+export function words(text: string): number {
   return text.split(/\s+/).filter(Boolean).length
 }
 
@@ -141,13 +141,13 @@ export const ATR_READINGS = { rapida: 2, ...ATR_CALLS_PER_BLOCK } as const
 export const ATR_QUICK_CALLS_BASE = 3
 /** Characters of corpus one call of that return reads. Mirrors
  *  `RELEITURA_MAX` in src/helper/ai/atr-conduzida/rapida.ts. */
-const ATR_QUICK_REREAD_CHARS = 100_000
+export const ATR_QUICK_REREAD_CHARS = 100_000
 /** Calls beyond one per step: a correction and a new evaluation of a gate,
  *  answers asked again, second readings. */
 export const ATR_CALLS_SPREAD = 1.8
 /** Block requests that go at the same time. Mirrors `SIMULTANEOS` in
  *  src/helper/ai/atr-conduzida/pedido.ts. */
-const ATR_AT_ONCE = 6
+export const ATR_AT_ONCE = 6
 /** Seconds a step takes, from high effort (minimum) to extra high with
  *  corrections (maximum). */
 export const ATR_SECONDS_PER_STEP = { min: 45, max: 100 } as const

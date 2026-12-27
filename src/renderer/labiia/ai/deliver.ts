@@ -9,8 +9,9 @@
  *   the next time its own project opens. The run's event and the project's
  *   opening may both ask: a delivery in progress is never started twice,
  *   and a delivered analysis is never delivered again.
- * - Thematic analysis: only from AI Results ("Bring themes into the
- *   project"); bringing them again asks first.
+ * - Thematic analysis, grounded theory and discourse analysis: only from AI
+ *   Results ("Bring themes into the project", or categories, or theses);
+ *   bringing them again asks first.
  * - A project still being opened is skipped: its documents and its own
  *   proposals are not loaded yet. The opening's end asks again
  *   (`aiProjectOpened`).
@@ -36,7 +37,7 @@ import type { AiChange } from '../../utils/ai/tools'
 import { AnalysisFileMissing, loadAcProposals, type AcSkipped } from './ac-to-project'
 import { updateAiAnalyses } from './ai-project'
 import { aiFor, aiProjectLoading, projectKey, type DeliveryCounts } from './ai-project-state'
-import { loadAtrProposals, type NotFoundExcerpt, type ProposalItem } from './atr-to-project'
+import { loadAtrProposals, proposalKey, type NotFoundExcerpt, type ProposalItem } from './atr-to-project'
 
 /** What a delivery sent and what it left out, for AI Results. */
 export interface DeliveryReport {
@@ -215,27 +216,29 @@ export async function deliverPendingAc(present?: ReadonlySet<string>): Promise<v
 }
 
 /**
- * "Bring themes into the project": the finished thematic analysis `id` as
- * proposals. Asks first when they were brought before. Returns whether
+ * "Bring themes into the project": the finished analysis `id` as proposals
+ * (themes, or the categories of a grounded theory, or the theses of a
+ * discourse analysis). Asks first when they were brought before. Returns whether
  * anything was delivered.
  */
 export async function bringThemes(id: string): Promise<boolean> {
   const project = useProjectStore.getState()
   const ai = aiFor(project)
   const entry = ai?.analyses.find((a) => a.id === id)
-  if (!ai || !entry || entry.kind !== 'atr' || entry.status !== 'done' || aiProjectLoading(project)) return false
-  if (entry.proposalsDelivered && !(await window.api.askConfirm(t('labiia.ai.proposals.alreadyBrought'), t('labiia.ai.proposals.bringAgain')))) return false
+  if (!ai || !entry || entry.kind === 'ac' || entry.status !== 'done' || aiProjectLoading(project)) return false
+  const kind = entry.kind
+  if (entry.proposalsDelivered && !(await window.api.askConfirm(t(proposalKey(kind, 'alreadyBrought')), t('labiia.ai.proposals.bringAgain')))) return false
   const owner = { key: projectKey(project), projectId: ai.projectId }
   const key = `${ai.projectId}|${id}`
   if (preparing.has(key)) return false
   preparing.add(key)
   try {
-    const result = await loadAtrProposals(id, buildAnalysisInitData('word-frequencies'), useAiStore.getState().refs)
+    const result = await loadAtrProposals(id, buildAnalysisInitData('word-frequencies'), useAiStore.getState().refs, kind)
     const now = entryNow(id, owner)
     if (!now) return false
     let added = false
     try {
-      deliver(t('labiia.ai.proposals.appAtr'), now.model, result.items, () => {
+      deliver(t(kind === 'atr' ? 'labiia.ai.proposals.appAtr' : proposalKey(kind, 'app')), now.model, result.items, () => {
         added = true
         markDelivered(id, report(id, result.items, { notFound: result.notFound, counterEvidence: result.counterEvidence }))
       })

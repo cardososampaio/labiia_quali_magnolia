@@ -13,7 +13,7 @@ import { useTranslation } from 'react-i18next'
 import type { AnalysisFile, Count, RunDetail } from '../../../labiia/ai/ai-bridge'
 import { appName } from '../../../utils/ai/apps'
 import type { AiRun } from '../../../labiia/ai/ai-runs-store'
-import { acSteps, activityLines, atrSteps, formatElapsed, isQuick, quickSteps, type Step } from '../../../labiia/ai/run-steps'
+import { acSteps, activityLines, atrSteps, formatElapsed, isQuick, methodSteps, quickSteps, type Step } from '../../../labiia/ai/run-steps'
 
 /** Re-renders every second while `on`, so the times move. */
 function useClock(on: boolean): number {
@@ -67,6 +67,8 @@ export function RunProgressView({ run, files }: { run: AiRun; files: AnalysisFil
   let steps: Step[] = []
   if (isQuick(run)) {
     if (detail?.phase || finished) steps = quickSteps({ ...(detail?.phase ? { phase: detail.phase } : {}), anonymize: run.anonymize, finished })
+  } else if (run.kind === 'tf' || run.kind === 'ad') {
+    if (detail?.phase || finished) steps = methodSteps(run.kind, { ...(detail?.phase ? { phase: detail.phase } : {}), anonymize: run.anonymize, finished })
   } else if (run.kind === 'atr' && (files || detail)) steps = atrSteps(files ?? [], { anonymize: run.anonymize, ...(detail ? { detail } : {}), finished })
   else if (run.kind === 'ac' && (detail?.phase || finished))
     steps = acSteps({ ...(detail?.phase ? { phase: detail.phase } : {}), ...(run.mode ? { mode: run.mode } : {}), anonymize: run.anonymize, finished })

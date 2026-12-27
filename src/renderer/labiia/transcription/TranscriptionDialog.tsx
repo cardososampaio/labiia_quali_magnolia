@@ -214,11 +214,12 @@ export function TranscriptionDialog({ target }: { target: TranscriptionTarget })
 
   if (aside && stage !== 'setup') {
     return (
-      <div className="speech-aside" role="status">
+      // All of it opens the window again; the button, whose click also gets here, is for the keyboard.
+      <div className="speech-aside" role="status" onClick={() => useTranscription.setState({ aside: false })}>
         <strong>{source?.name}</strong>
         <span>{stage === 'review' ? t('labiia.transcription.ready') : left ?? doing}</span>
         {stage !== 'review' && <progress max={1} value={share} aria-label={doing} />}
-        <button type="button" className={stage === 'review' ? 'primary' : 'secondary'} onClick={() => useTranscription.setState({ aside: false })}>
+        <button type="button" className={stage === 'review' ? 'primary' : 'secondary'}>
           {stage === 'review' ? t('labiia.transcription.check') : t('labiia.transcription.show')}
         </button>
       </div>

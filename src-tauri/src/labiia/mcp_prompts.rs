@@ -1,6 +1,7 @@
 //! The ready-made requests the connector offers an AI app (MCP prompts),
 //! which apps show as commands to choose: a content analysis, a reflexive
-//! thematic analysis, and going on with the one in progress. Each is one
+//! thematic analysis, a grounded theory, a discourse analysis, and going on
+//! with the one in progress. Each is one
 //! message in the person's name, telling the app to work with the analysis
 //! tools instead of improvising a method of its own.
 
@@ -8,6 +9,8 @@ use serde_json::{Value, json};
 
 const CONTENT: &str = "analise-de-conteudo";
 const THEMATIC: &str = "analise-tematica";
+const GROUNDED: &str = "teoria-fundamentada";
+const DISCOURSE: &str = "analise-do-discurso";
 const CONTINUE: &str = "continuar-analise";
 
 const WORK: &str = "Depois chame next_step, faça você mesmo o que a etapa pede, lendo todo o material dela, e entregue a resposta com submit_step, que já traz a etapa seguinte. \
@@ -30,6 +33,18 @@ pub fn list() -> Value {
             "name": THEMATIC,
             "title": "Análise temática reflexiva",
             "description": "Faz uma análise temática reflexiva dos documentos do projeto aberto no labiia_quali, com leitura rival e avaliações.",
+            "arguments": question,
+        },
+        {
+            "name": GROUNDED,
+            "title": "Teoria fundamentada",
+            "description": "Faz uma teoria fundamentada dos documentos do projeto aberto no labiia_quali, com codificação em ondas, comparação constante e contestação.",
+            "arguments": question,
+        },
+        {
+            "name": DISCOURSE,
+            "title": "Análise do discurso",
+            "description": "Faz uma análise do discurso, na linha de Fairclough, dos documentos do projeto aberto no labiia_quali, com contestação das teses.",
             "arguments": question,
         },
         {
@@ -61,6 +76,24 @@ pub fn get(params: &Value) -> Result<Value, String> {
                 "thematic",
                 question,
                 "uma para a preparação (preparo), uma para a análise principal (principal), uma para a leitura rival (rival) e uma para as avaliações (avaliador)",
+            ),
+        ),
+        GROUNDED => (
+            "Teoria fundamentada no labiia_quali",
+            start(
+                "uma teoria fundamentada",
+                "grounded",
+                question,
+                "uma para a preparação (preparo), uma para a análise principal (principal), uma para a leitura cega da profundidade deep (rival) e uma para a contestação (avaliador)",
+            ),
+        ),
+        DISCOURSE => (
+            "Análise do discurso no labiia_quali",
+            start(
+                "uma análise do discurso, na linha de Fairclough,",
+                "discourse",
+                question,
+                "uma para a preparação (preparo), uma para a análise principal (principal) e uma para a contestação (avaliador)",
             ),
         ),
         CONTINUE => (
@@ -104,13 +137,13 @@ mod tests {
     fn every_prompt_listed_can_be_asked_for() {
         let listed = list();
         let names: Vec<&str> = listed["prompts"].as_array().unwrap().iter().map(|p| p["name"].as_str().unwrap()).collect();
-        assert_eq!(names, [CONTENT, THEMATIC, CONTINUE]);
+        assert_eq!(names, [CONTENT, THEMATIC, GROUNDED, DISCOURSE, CONTINUE]);
         for p in listed["prompts"].as_array().unwrap() {
             assert!(!p["title"].as_str().unwrap().is_empty() && !p["description"].as_str().unwrap().is_empty());
             assert!(text(json!({ "name": p["name"] })).contains("next_step"));
         }
         assert_eq!(listed["prompts"][0]["arguments"][0]["required"], false);
-        assert!(listed["prompts"][2].get("arguments").is_none());
+        assert!(listed["prompts"][4].get("arguments").is_none());
     }
 
     #[test]
@@ -132,14 +165,24 @@ mod tests {
         let next = spec("next_step")["description"].as_str().unwrap().to_string();
         let content = text(json!({ "name": CONTENT }));
         let thematic = text(json!({ "name": THEMATIC }));
-        for (prompt, parts) in [(&content, &["rodada-1", "rodada-2", "rodada-3", "preparo"][..]), (&thematic, &["preparo", "principal", "rival", "avaliador"][..])] {
+        let grounded = text(json!({ "name": GROUNDED }));
+        let discourse = text(json!({ "name": DISCOURSE }));
+        for (prompt, parts) in [
+            (&content, &["rodada-1", "rodada-2", "rodada-3", "preparo"][..]),
+            (&thematic, &["preparo", "principal", "rival", "avaliador"][..]),
+            (&grounded, &["preparo", "principal", "rival", "avaliador"][..]),
+            (&discourse, &["preparo", "principal", "avaliador"][..]),
+        ] {
             for part in parts {
                 assert!(prompt.contains(part) && next.contains(part), "{part}");
             }
         }
         let kinds = spec("start_analysis")["schema"]["properties"]["kind"]["enum"].clone();
-        assert_eq!(kinds, json!(["content", "thematic"]));
+        assert_eq!(kinds, json!(["content", "thematic", "grounded", "discourse"]));
         assert!(content.contains("kind \"content\"") && thematic.contains("kind \"thematic\""));
+        assert!(grounded.contains("kind \"grounded\"") && discourse.contains("kind \"discourse\""));
+        // The discourse analysis has no rival reading, so none is asked for.
+        assert!(!discourse.contains("rival"));
         for tool in ["read_step", "submit_step"] {
             spec(tool);
             assert!(content.contains(tool));

@@ -24,6 +24,7 @@ import {
   faGitMerge,
   faCircleInfo,
   faMagnifyingGlass,
+  faMessageSquare,
   faMoon,
   faNotebookPen,
   faHistory,
@@ -31,6 +32,7 @@ import {
   faLightbulb,
   faClipboardList,
   faCompass,
+  faDiagramProject,
   faFolder,
   faPanelsTopLeft,
   faScale,
@@ -77,6 +79,8 @@ export interface RibbonActions {
    *  button stays dimmed and says the screen is not available yet. */
   openAiThematic?: () => void
   openAiContent?: () => void
+  openAiGrounded?: () => void
+  openAiDiscourse?: () => void
   openAiResults?: () => void
   openQuery: () => void
   openAnalysis: (toolType: AnalysisToolType) => void
@@ -264,7 +268,9 @@ export function labiiaRibbonTabs(a: RibbonActions): RibbonTabDef[] {
           label: t('labiia.ai.ribbon.groupAnalyses'),
           buttons: [
             aiButton('ai-thematic', 'labiia.ai.ribbon.thematic', 'labiia.ai.ribbon.thematicTitle', faLightbulb, 'analysis', a.openAiThematic),
-            aiButton('ai-content', 'labiia.ai.ribbon.content', 'labiia.ai.ribbon.contentTitle', faClipboardList, 'analysis', a.openAiContent)
+            aiButton('ai-content', 'labiia.ai.ribbon.content', 'labiia.ai.ribbon.contentTitle', faClipboardList, 'analysis', a.openAiContent),
+            aiButton('ai-grounded', 'labiia.ai.ribbon.grounded', 'labiia.ai.ribbon.groundedTitle', faDiagramProject, 'analysis', a.openAiGrounded),
+            aiButton('ai-discourse', 'labiia.ai.ribbon.discourse', 'labiia.ai.ribbon.discourseTitle', faMessageSquare, 'analysis', a.openAiDiscourse)
           ]
         },
         {

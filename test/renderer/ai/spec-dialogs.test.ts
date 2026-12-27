@@ -9,7 +9,7 @@ import { useAiStore } from '../../../src/renderer/stores/ai-store'
 import { usePreferencesStore } from '../../../src/renderer/stores/preferences-store'
 import { useCodeStore } from '../../../src/renderer/stores/code-store'
 import { useAiConnectionsStore } from '../../../src/renderer/labiia/ai/ai-connections-store'
-import { useAiState } from '../../../src/renderer/labiia/ai/ai-project-state'
+import { projectKey, useAiState } from '../../../src/renderer/labiia/ai/ai-project-state'
 import type { AiSettings, KeyStatus, RunProgress } from '../../../src/renderer/labiia/ai/ai-bridge'
 import type { AcSpec } from '../../../src/renderer/labiia/ai/ac-run'
 import type { AtrSpec } from '../../../src/renderer/labiia/ai/atr-corpus'
@@ -18,12 +18,16 @@ import { paragraphUnits } from '../../../src/renderer/labiia/ai/ac-units'
 import {
   StartRunError,
   acExtraCalls,
+  alongside,
   startErrorText,
   startRun,
   stopWatchingRuns,
   useAiResultsRequest
 } from '../../../src/renderer/labiia/ai/start-run'
 import { AtrSpecDialog } from '../../../src/renderer/components/AI/Auto/AtrSpecDialog'
+import { AdSpecDialog } from '../../../src/renderer/components/AI/Auto/AdSpecDialog'
+import { TfSpecDialog } from '../../../src/renderer/components/AI/Auto/TfSpecDialog'
+import type { AdSpec, TfSpec } from '../../../src/renderer/labiia/ai/atr-corpus'
 import { AcSpecDialog } from '../../../src/renderer/components/AI/Auto/AcSpecDialog'
 import { RunWarningDialog } from '../../../src/renderer/components/AI/Auto/RunWarningDialog'
 
@@ -171,16 +175,40 @@ describe('AI analysis settings: Run and its reasons', () => {
     expect(button(t('labiia.ai.spec.openConnections'))).toBeDefined()
   })
 
-  it('run is disabled while another analysis is running', async () => {
+  it('a second analysis may run beside another, and a third may not', async () => {
     await render(createElement(AtrSpecDialog, { onClose: () => {}, data: projectData(), onStart: vi.fn(), initial: atrInitial }))
-    expect(runButton().disabled).toBe(false)
     act(() => progress!({ id: 'outra', status: 'running', calls: 1, files: 0 }))
     await flush()
+    expect(runButton().disabled).toBe(false)
+    act(() => progress!({ id: 'mais-uma', status: 'running', calls: 1, files: 0 }))
+    await flush()
     expect(runButton().disabled).toBe(true)
-    expect(text()).toContain(t('labiia.ai.oneRunAtATime'))
+    expect(text()).toContain(t('labiia.ai.tooManyRuns'))
     act(() => progress!({ id: 'outra', status: 'done', calls: 9, files: 3 }))
     await flush()
     expect(runButton().disabled).toBe(false)
+  })
+
+  it('says that two analyses on the same service share its limit, and lets both run', async () => {
+    const shared = () => host.querySelector('[data-testid="ai-shared-service"]')?.textContent
+    act(() => useAiState.setState({ owner: projectKey(useProjectStore.getState()), ai: { projectId: 'p1', analyses: [] } }))
+    const other = { id: 'outra', kind: 'tf', status: 'running', createdAt: null, model: 'm', question: null, calls: 1, files: 0 }
+    const open = () => render(createElement(AtrSpecDialog, { onClose: () => {}, data: projectData(), onStart: vi.fn(), initial: atrInitial }))
+    ai.runList.mockResolvedValue([{ ...other, service: 'gemini' }] as never)
+    await open()
+    expect(shared()).toBeUndefined()
+    act(() => root.unmount())
+    // The evaluators' service counts too.
+    ai.runList.mockResolvedValue([{ ...other, service: 'gemini', secondaryService: 'openai' }] as never)
+    await open()
+    expect(shared()).toBe(t('labiia.ai.spec.sharesPlan', { service: 'OpenAI' }))
+    expect(runButton().disabled).toBe(false)
+  })
+
+  it('the app the researcher works in takes one analysis at a time', () => {
+    const app = { service: 'connected-app', model: 'connected-app', effort: 'high' } as const
+    expect(alongside({ a: ['connected-app'] }, app)).toEqual({ tooMany: false, appBusy: true, shared: null })
+    expect(alongside({ a: ['connected-app'] }, { service: 'openai', model: 'm', effort: 'high' })).toEqual({ tooMany: false, appBusy: false, shared: null })
   })
 
   it('unsaved project must be saved first', async () => {
@@ -321,7 +349,7 @@ describe('AI analysis settings: warning and first send', () => {
         minutes: { min: 9, max: 17 },
         service: 'openai',
         model: 'm',
-        thematic: true,
+        guided: true,
         onRun: () => {},
         onBack: () => {}
       })
@@ -477,6 +505,45 @@ describe('AI analysis settings: the other model and closing', () => {
     expect(sent.secondary).toBeUndefined()
   })
 
+  it('a grounded theory explains the chosen strand, says how far the result goes and sends the choices', async () => {
+    const onStart = vi.fn(async () => 'id')
+    await render(createElement(TfSpecDialog, { onClose: () => {}, data: projectData(), onStart, initial: { question: 'Como decidem?' } }))
+    expect(text()).toContain(t('labiia.ai.spec.tf.strandHelp.construtivista'))
+    expect(text()).toContain(t('labiia.ai.spec.tf.reach'))
+    await click(button(t('labiia.ai.spec.tf.strands.straussiana'))!)
+    expect(text()).toContain(t('labiia.ai.spec.tf.strandHelp.straussiana'))
+    expect(text()).not.toContain(t('labiia.ai.spec.tf.strandHelp.construtivista'))
+    await click(button(t('labiia.ai.spec.depthDeep'))!)
+    type(document.querySelector<HTMLTextAreaElement>(`textarea[placeholder="${t('labiia.ai.spec.tf.watchPlaceholder')}"]`)!, 'resiliência')
+    // What will be sent shows the field too.
+    await click(button(t('labiia.ai.preview.open'))!)
+    expect(text()).toContain('resiliência')
+    await click(button(t('labiia.ai.preview.close'))!)
+    await runThroughWarning()
+    const [kind, sent] = onStart.mock.calls[0] as unknown as ['tf', TfSpec]
+    expect(kind).toBe('tf')
+    expect(sent).toMatchObject({ question: 'Como decidem?', vertente: 'straussiana', depth: 'aprofundada', vigilancia: 'resiliência', documents: ['d1'], secondary: { effort: 'high' } })
+  })
+
+  it('a discourse analysis names its approach, starts panoramic and sends the choices', async () => {
+    const onStart = vi.fn(async () => 'id')
+    await render(createElement(AdSpecDialog, { onClose: () => {}, data: projectData(), onStart, initial: {} }))
+    expect(text()).toMatch(/Fairclough/)
+    expect(text()).toContain(t('labiia.ai.spec.ad.questionHelp'))
+    expect(text()).toContain(t('labiia.ai.spec.ad.readingHelp.panoramica', { max: 8 }))
+    // Without a question there is nothing to run.
+    expect(runButton().disabled).toBe(true)
+    type(document.querySelector<HTMLTextAreaElement>(`textarea[placeholder="${t('labiia.ai.spec.ad.questionPlaceholder')}"]`)!, 'Como se justifica o fechamento?')
+    await click(button(t('labiia.ai.spec.ad.readings.intensiva'))!)
+    expect(text()).toContain(t('labiia.ai.spec.ad.readingHelp.intensiva', { max: 14 }))
+    await runThroughWarning()
+    const [kind, sent] = onStart.mock.calls[0] as unknown as ['ad', AdSpec]
+    expect(kind).toBe('ad')
+    expect(sent).toMatchObject({ question: 'Como se justifica o fechamento?', leitura: 'intensiva' })
+    // An empty criterion is not sent.
+    expect(sent).not.toHaveProperty('criterio')
+  })
+
   it('thematic warning declares the name-finding calls when anonymising', async () => {
     await render(createElement(AtrSpecDialog, { onClose: () => {}, data: projectData(), onStart: vi.fn(), initial: { ...atrInitial, anonymize: true } }))
     await click(runButton())
@@ -583,9 +650,9 @@ describe('startRun', () => {
   })
 
   it('a refused start adds nothing to the project and shows the helper reason', async () => {
-    ai.runStart.mockRejectedValueOnce('labiia.ai.oneRunAtATime')
+    ai.runStart.mockRejectedValueOnce('labiia.ai.tooManyRuns')
     const error = await startRun('ac', acSpec(), projectData()).catch((e) => e)
-    expect(startErrorText(error)).toBe(t('labiia.ai.oneRunAtATime'))
+    expect(startErrorText(error)).toBe(t('labiia.ai.tooManyRuns'))
     expect(useAiState.getState().ai?.analyses ?? []).toEqual([])
     // A backend text that is not a message key is never shown as is.
     expect(startErrorText(new Error('io-error: C:/x'))).toBe(t('labiia.ai.spec.startFailed'))

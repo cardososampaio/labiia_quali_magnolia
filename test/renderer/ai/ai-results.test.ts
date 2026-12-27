@@ -285,6 +285,49 @@ describe('AI Results: statuses and actions', () => {
     expect(aiFor(PROJECT)!.analyses[0].status).toBe('paused')
   })
 
+  it('two analyses at once each show their own progress, and pause or cancel acts on the one open', async () => {
+    openProject([entry('t1', { kind: 'tf', status: 'running' }), entry('d1', { kind: 'ad', status: 'running' })])
+    summaries = [summary('t1', { kind: 'tf', status: 'running' }), summary('d1', { kind: 'ad', status: 'running' })]
+    await render()
+    act(() => {
+      progress!({ id: 't1', status: 'running', calls: 7, files: 2 })
+      progress!({ id: 'd1', status: 'running', calls: 31, files: 5 })
+    })
+    await flush()
+    const badges = () => [...document.querySelectorAll('.labiia-ai-results-badge')].map((b) => b.textContent)
+    expect(badges()).toEqual([t('labiia.ai.results.status.running'), t('labiia.ai.results.status.running')])
+    await chooseRun('t1')
+    await click(button(t('labiia.ai.results.pause'))!)
+    expect(ai.runPause.mock.calls).toEqual([['t1']])
+    await chooseRun('d1')
+    await click(button(t('labiia.ai.results.cancel'))!)
+    expect(ai.runCancel.mock.calls).toEqual([['d1']])
+    // One ends: only its own entry in the project changes.
+    act(() => progress!({ id: 't1', status: 'paused', calls: 7, files: 2 }))
+    const saved = useAiState.getState().ai!.analyses
+    expect(saved.map((a) => [a.id, a.status])).toEqual([['t1', 'paused'], ['d1', 'running']])
+  })
+
+  it('a grounded theory and a discourse analysis show their own steps and bring in categories and theses', async () => {
+    openProject([entry('t1', { status: 'done', kind: 'tf' }), entry('d1', { status: 'paused', kind: 'ad' }), entry('d2', { status: 'done', kind: 'ad' })])
+    summaries = [
+      summary('t1', { kind: 'tf', status: 'done', mode: 'essencial' }),
+      summary('d1', { kind: 'ad', status: 'paused', mode: 'intensiva', detail: { phase: 'adEpisodes', activeMs: 1000 } }),
+      summary('d2', { kind: 'ad', status: 'done', mode: 'panoramica' })
+    ]
+    await render()
+    await chooseRun('t1')
+    expect(document.querySelector('[data-run="t1"]')!.textContent).toContain(t('labiia.ai.results.kind.tf'))
+    expect(button(t('labiia.ai.proposals.tf.bringThemes'))).toBeDefined()
+    expect(button(t('labiia.ai.proposals.bringThemes'))).toBeUndefined()
+    await chooseRun('d1')
+    expect(document.querySelector('.labiia-ai-steps li[data-state="current"]')!.textContent).toContain(t('labiia.ai.results.steps.adEpisodes'))
+    // Only a finished analysis has theses to bring in.
+    expect(button(t('labiia.ai.proposals.ad.bringThemes'))).toBeUndefined()
+    await chooseRun('d2')
+    expect(button(t('labiia.ai.proposals.ad.bringThemes'))).toBeDefined()
+  })
+
   it('a paused or finished run still shows where it stopped and how long it ran', async () => {
     openProject([entry('p1', { status: 'paused', kind: 'ac' }), entry('d1', { status: 'done' })])
     summaries = [
@@ -320,6 +363,20 @@ describe('AI Results: statuses and actions', () => {
     vi.advanceTimersByTime(2_000)
     expect(ai.runResume).toHaveBeenCalledWith('l1')
     expect(ai.runResume).toHaveBeenCalledTimes(1)
+  })
+
+  it('a limit that comes back with no room beside two analyses tries again later', async () => {
+    const resetsAt = new Date(Date.now() + 1000).toISOString()
+    openProject([entry('l4', { status: 'limit', service: 'opencode-go' })])
+    summaries = [summary('l4', { status: 'limit', service: 'opencode-go', resetsAt })]
+    ai.runResume.mockRejectedValueOnce('labiia.ai.tooManyRuns')
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+    watchAiRuns()
+    await refreshAiRuns()
+    await vi.advanceTimersByTimeAsync(62_000)
+    expect(ai.runResume).toHaveBeenCalledTimes(1)
+    await vi.advanceTimersByTimeAsync(61_000)
+    expect(ai.runResume).toHaveBeenCalledTimes(2)
   })
 
   it('a limit resumes by itself only once, whatever refreshes before the next event', async () => {
