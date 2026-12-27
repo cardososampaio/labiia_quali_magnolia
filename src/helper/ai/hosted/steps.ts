@@ -4,7 +4,7 @@
  * that waits until a conversation of the app takes it (`next`), reads it and
  * hands in the answer (`submit`).
  *
- * - One queue, two ways in: the conversations the program starts in the
+ * - One queue for each analysis, two ways in: the conversations the program starts in the
  *   background (`workers.ts`) and the app the researcher works in, through
  *   the connector (`ai.step`).
  * - A step has a role: a round of the content analysis, the main analyst, the
@@ -472,6 +472,3 @@ const ENDED: Record<Ending, string> = {
   paused: 'The analysis is paused in labiia_quali. What was handed in is saved. Tell the researcher: it goes on from here when they resume it in AI Results (Resultados da IA) and ask you to continue.',
   failed: 'The analysis stopped with an error; labiia_quali shows the reason in AI Results (Resultados da IA). What was handed in is saved. Tell the researcher.'
 }
-
-/** The program runs one analysis at a time, so there is one queue. */
-export const stepQueue = new StepQueue()

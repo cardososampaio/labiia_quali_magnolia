@@ -1,5 +1,5 @@
 /**
- * What a thematic or a content analysis sends: the settings and the files as
+ * What an automatic analysis sends: the settings and the files as
  * they leave the program, with everything sensitive taken out. Starting an
  * analysis and "what will be sent" both take it from here, so the preview
  * shows exactly what goes.
@@ -12,7 +12,7 @@ import { codebookFromProject, type AcCategory } from './ac-codebook'
 import { paragraphUnits, type Paragraph } from './ac-units'
 import type { AcSpec } from './ac-run'
 import { atrBlocks, blocksFile } from './atr-blocks'
-import { buildAtrCorpus, type AtrFile, type AtrManifest, type AtrSpec } from './atr-corpus'
+import { buildAtrCorpus, type AtrFile, type AtrManifest, type AtrSpec, type GuidedSpec } from './atr-corpus'
 import type { AnalysisLanguage } from './analysis-language'
 
 /** What was kept from going. */
@@ -34,16 +34,23 @@ function masked(data: AnalysisInitData, documents: string[], masker: Masker) {
   return { data: out.data, mask, stays, excluded }
 }
 
-export interface AtrOutgoing extends Withheld {
-  spec: AtrSpec
+export interface AtrOutgoing<S extends GuidedSpec = AtrSpec> extends Withheld {
+  spec: S
   corpus: { files: AtrFile[]; manifest: AtrManifest }
 }
 
-export function atrOutgoing(data: AnalysisInitData, spec: AtrSpec, language: AnalysisLanguage, masker: Masker): AtrOutgoing {
+/** What the researcher writes for one method only: free text, masked like the question. */
+const OWN_TEXTS = ['vigilancia', 'criterio'] as const
+
+/** What an analysis led by the program sends: thematic, grounded theory or discourse. */
+export function atrOutgoing<S extends GuidedSpec>(data: AnalysisInitData, spec: S, language: AnalysisLanguage, masker: Masker): AtrOutgoing<S> {
   const m = masked(data, spec.documents, masker)
   const context = spec.context === undefined ? undefined : m.mask.free(spec.context)
-  const sent: AtrSpec = {
+  const written = spec as Partial<Record<(typeof OWN_TEXTS)[number], string>>
+  const own = Object.fromEntries(OWN_TEXTS.flatMap((k) => (typeof written[k] === 'string' ? [[k, m.mask.free(written[k])]] : [])))
+  const sent: S = {
     ...spec,
+    ...own,
     question: m.mask.free(spec.question ?? ''),
     ...(context === undefined ? {} : { context }),
     ...(spec.contextFile ? { contextFile: { name: m.mask.free(spec.contextFile.name), text: m.mask.free(spec.contextFile.text) } } : {})

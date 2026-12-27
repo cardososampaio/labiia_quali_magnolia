@@ -18,7 +18,7 @@ import type { Registro } from './registro'
 import { mapaTexto } from './textos'
 import { esquemaCorrecao, lerCorrecao, type Alcance, type Correcao } from './mudancas'
 
-const REFERENCIA = /\{\{\s*(Q\d+)\s*(?:\|([^{}]*))?\}\}/g
+export const REFERENCIA = /\{\{\s*(Q\d+)\s*(?:\|([^{}]*))?\}\}/g
 
 /** The words of the excerpt a quotation asks for, as they are in the corpus.
  *  A capital letter or a final point put in to fit the sentence is not a
@@ -88,7 +88,7 @@ const secoes = (): [campo: string, titulo: string, descricao: string, min: numbe
   ['conclusao', tx('9. Conclusão'), tx('Proporcional ao corpus: o que se construiu e o que fica aberto.'), 100]
 ]
 
-const regraCitar = () => tx('Cite os excertos só pelo identificador: {{Q012}} para o excerto inteiro, ou {{Q012|trecho}} para uma parte contínua dele. O programa põe o texto, as aspas, a fonte e a linha. ' +
+export const regraCitar = () => tx('Cite os excertos só pelo identificador: {{Q012}} para o excerto inteiro, ou {{Q012|trecho}} para uma parte contínua dele. O programa põe o texto, as aspas, a fonte e a linha. ' +
   'Nunca digite uma fala entre aspas. Excerto longo fica sozinho em um parágrafo; o parágrafo seguinte diz o que ele faz.')
 
 export async function relatar(cx: Cx, f0: string, f5: F5, efeito: string): Promise<Relatorio> {

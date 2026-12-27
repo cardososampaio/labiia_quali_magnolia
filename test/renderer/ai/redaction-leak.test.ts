@@ -116,7 +116,7 @@ beforeEach(() => {
   }
   useProjectStore.setState({ filePath: 'C:/projetos/inventado.qdpx', name: `Projeto ${TERM}` } as never)
   useAiStore.getState().setProjectAi(undefined)
-  useAiRunState.setState({ runningId: null })
+  useAiRunState.setState({ running: {} })
   stopWatchingRuns()
   load()
 })
@@ -137,6 +137,25 @@ describe('automatic analyses', () => {
     expect(written).toContain('A feira do bairro')
     expect(written).toContain('O posto de saúde')
     expect(written).not.toContain('Ofício')
+  })
+
+  it('the grounded theory and the discourse analysis hand over neither, also in the fields only they have', async () => {
+    const common = { question, source: 'documents' as const, documents: ['d1', 's1', 'p1'], codes: [], includeSubcodes: true, main, anonymize: false, context: `Dizem que ${SECRET}.` }
+    await startRun('tf', { ...common, vertente: 'construtivista', depth: 'essencial', vigilancia: `a liderança de ${TERM}` }, analysisData())
+    useAiRunState.setState({ running: {} })
+    await startRun('ad', { ...common, leitura: 'panoramica', criterio: `${TERM} deve ouvir a escola` }, analysisData())
+    expect(ai.runStart).toHaveBeenCalledTimes(2)
+    for (const call of ai.runStart.mock.calls) {
+      expectClean(call)
+      expect(JSON.stringify(call[2])).toContain('A feira do bairro')
+    }
+    // The rest of what was typed goes, only the term is hidden.
+    expect(JSON.stringify(ai.runStart.mock.calls[0][0])).toContain('a liderança de')
+    expect(JSON.stringify(ai.runStart.mock.calls[1][0])).toContain('deve ouvir a escola')
+    expect(ai.runStart.mock.calls.map((c) => c[1])).toEqual([
+      expect.objectContaining({ vertente: 'construtivista', depth: 'essencial' }),
+      expect.objectContaining({ leitura: 'panoramica' })
+    ])
   })
 
   it('the content analysis hands over neither, keeps the codebook and leaves out what is hidden whole', async () => {

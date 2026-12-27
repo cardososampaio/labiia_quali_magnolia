@@ -4,6 +4,10 @@
  * engines'.
  */
 
+/** Analyses in progress at the same time, at most: the window says so before
+ *  the engine refuses one more. */
+export const MAX_RUNS = 2
+
 /** A model's context when the service does not say it. */
 export const DEFAULT_CONTEXT_TOKENS = 200_000
 /**

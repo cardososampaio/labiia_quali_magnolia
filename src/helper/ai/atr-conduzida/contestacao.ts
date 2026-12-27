@@ -228,7 +228,7 @@ const QUESTOES = ['resposta à pergunta', 'riqueza interpretativa', 'conservaç�
 
 /** Every active code in a theme or left out with a reason; a code in two
  *  themes with a reason. The auditor asks the same of the record. */
-function conferirAlocacao(l: Leitor, reg: Registro, temas: TemaProposto[], fora: { codigo: string; razao: string }[], compartilhados: { codigo: string; razao: string }[]): void {
+export function conferirAlocacao(l: Leitor, reg: Registro, temas: TemaProposto[], fora: { codigo: string; razao: string }[], compartilhados: { codigo: string; razao: string }[]): void {
   const usos = new Map<string, number>()
   for (const t of temas) for (const c of t.codigos) usos.set(c, (usos.get(c) ?? 0) + 1)
   const faltam = reg.ativos.filter((c) => !usos.has(c.id) && !fora.some((x) => x.codigo === c.id)).map((c) => c.id)

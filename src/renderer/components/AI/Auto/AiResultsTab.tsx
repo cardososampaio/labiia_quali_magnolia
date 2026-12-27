@@ -19,7 +19,8 @@
  * - Delete (asks first): the folder goes and the analysis leaves the project.
  * - Export all (to a new folder or a zip), except while it runs; the open
  *   file has its own Export (AiExportActions.tsx).
- * - Finished: a thematic analysis offers "Bring themes into the project"; a
+ * - Finished: a thematic analysis offers "Bring themes into the project" (a
+ *   grounded theory, its categories; a discourse analysis, its theses); a
  *   content analysis's proposals go to the Viewer by themselves (deliver.ts).
  *   What was left out is counted on screen.
  */
@@ -33,7 +34,9 @@ import { corpusBeforeMask, deleteAnalysis, refreshAiRuns, runAction, useAiRuns, 
 import { useAiProject } from '../../../labiia/ai/ai-project'
 import { bringThemes, retryDelivery, useAiDeliveryStore } from '../../../labiia/ai/deliver'
 import type { DeliveryCounts } from '../../../labiia/ai/ai-project-state'
-import type { NotFoundReason } from '../../../labiia/ai/atr-to-project'
+import { proposalKey, type NotFoundReason } from '../../../labiia/ai/atr-to-project'
+import type { AnalysisKind } from '../../../labiia/ai/types'
+import { isQuick } from '../../../labiia/ai/run-steps'
 import { serviceAndModel } from '../../../labiia/ai/ai-connections-store'
 import { useDocumentStore } from '../../../stores/document-store'
 import { AI_REVIEW_TAB_ID } from '../../../utils/tab-ids'
@@ -44,6 +47,8 @@ import './ai-results.css'
 
 /** The warnings the analysis leaves for the researcher, shown above everything else. */
 export const WARNINGS_FILE = 'saida/AVISOS.md'
+
+const kindName = (run: AiRun): string => i18n.t(`labiia.ai.results.kind.${isQuick(run) ? 'atrQuick' : run.kind}`)
 
 /** A time of return: the hour today, else the date and hour. */
 export function formatReturn(iso: string, now = new Date()): string {
@@ -206,12 +211,12 @@ function shortQuote(text: string): string {
 }
 
 /** The numbers of a delivery: this session's, else those kept with the project. */
-function DeliveryCountsView({ counts }: { counts: DeliveryCounts }) {
+function DeliveryCountsView({ counts, kind }: { counts: DeliveryCounts; kind: AnalysisKind }) {
   const { t } = useTranslation()
   return (
     <>
       <div>{counts.codings > 0 ? t('labiia.ai.proposals.sent', { count: counts.codings }) : t('labiia.ai.proposals.noneSent')}</div>
-      {counts.counterEvidence !== undefined && <div>{t('labiia.ai.proposals.counterEvidence', { count: counts.counterEvidence })}</div>}
+      {counts.counterEvidence !== undefined && <div>{t(kind === 'ac' ? 'labiia.ai.proposals.counterEvidence' : proposalKey(kind, 'counterEvidence'), { count: counts.counterEvidence })}</div>}
       {counts.skipped && (
         <>
           <div>{t('labiia.ai.proposals.skippedAlreadyCoded', { count: counts.skipped.alreadyCoded })}</div>
@@ -226,8 +231,8 @@ function DeliveryCountsView({ counts }: { counts: DeliveryCounts }) {
 }
 
 /**
- * A finished analysis and the project: the thematic analysis's button to
- * bring its themes in, the content analysis's delivery (or why it failed,
+ * A finished analysis and the project: the button to bring in the themes,
+ * categories or theses, the content analysis's delivery (or why it failed,
  * with a way to try again), and what each left out (excerpts not found,
  * counter-evidence, units skipped).
  */
@@ -258,11 +263,11 @@ function ProposalsBlock({ run }: { run: AiRun }) {
   return (
     <section className="labiia-ai-results-proposals" data-testid="ai-proposals">
       <h3>{t('labiia.ai.proposals.title')}</h3>
-      {run.kind === 'atr' && (
+      {run.kind !== 'ac' && (
         <>
-          {delivered && <p className="labiia-ai-muted">{t('labiia.ai.proposals.broughtBefore')}</p>}
+          {delivered && <p className="labiia-ai-muted">{t(proposalKey(run.kind, 'broughtBefore'))}</p>}
           <div className="labiia-ai-results-actions">
-            <button className="primary" disabled={busy} onClick={() => void act(() => bringThemes(run.id))}>{t('labiia.ai.proposals.bringThemes')}</button>
+            <button className="primary" disabled={busy} onClick={() => void act(() => bringThemes(run.id))}>{t(proposalKey(run.kind, 'bringThemes'))}</button>
             {delivered && <button onClick={openViewer}>{t('labiia.ai.proposals.openViewer')}</button>}
           </div>
         </>
@@ -287,7 +292,7 @@ function ProposalsBlock({ run }: { run: AiRun }) {
       )}
       {counts && (
         <div className="labiia-ai-results-report">
-          <DeliveryCountsView counts={counts} />
+          <DeliveryCountsView counts={counts} kind={run.kind} />
           {report?.notFound && report.notFound.length > 0 && (
             <ul className="labiia-ai-results-notfound">
               {report.notFound.slice(0, NOT_FOUND_SHOWN).map((n, i) => (
@@ -356,7 +361,7 @@ function RunDetail({ run }: { run: AiRun }) {
       )}
       <header className="labiia-ai-results-head">
         <h2>
-          {run.kind ? t(`labiia.ai.results.kind.${run.kind}`) : ''} · {t(`labiia.ai.results.status.${run.view}`)}
+          {run.kind ? kindName(run) : ''} · {t(`labiia.ai.results.status.${run.view}`)}
         </h2>
         {run.question && <p className="labiia-ai-results-question">{run.question}</p>}
         <p className="labiia-ai-muted">
@@ -417,7 +422,7 @@ export function AiResultsTab() {
                 onClick={() => useAiRunsStore.setState({ selected: r.id })}
               >
                 <span className="labiia-ai-results-item-title">
-                  {r.kind ? t(`labiia.ai.results.kind.${r.kind}`) : r.id}
+                  {r.kind ? kindName(r) : r.id}
                   <span className={`labiia-ai-results-badge ${r.view}`}>{t(`labiia.ai.results.status.${r.view}`)}</span>
                 </span>
                 {r.question && <span className="labiia-ai-results-item-question">{r.question}</span>}

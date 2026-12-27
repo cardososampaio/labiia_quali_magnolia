@@ -183,11 +183,23 @@
         <li><strong>Porcentaje:</strong> en las columnas de caso, es sobre el habla del caso, no sobre el documento entero.</li>
         <li><strong>Total:</strong> cuenta lo que muestran las columnas, sin repetir. Un fragmento con habla de dos personas entra en las dos columnas y una vez en el total.</li>
       </ul>
-      <p>En <strong>Orden de los códigos</strong>, las posiciones se cuentan dentro del habla del caso. En la <strong>Matriz de marco</strong>, los casos pasan a una fila por documento, con el documento entero.</p>
+      <p>En <strong>Orden de los códigos</strong>, las posiciones se cuentan dentro del habla del caso.</p>
       <figure class="tela">
         <img src="imagens/casos-agrupar.png" alt="Códigos en documentos agrupado por el Género de los casos: una columna para cada valor." loading="lazy">
         <figcaption><strong>Códigos en documentos</strong> agrupado por el <em>Género</em> de los casos: cada columna cuenta solo lo que dice ese grupo.</figcaption>
       </figure>
+
+      <h3 id="matriz">Matriz de marco por casos</h3>
+      <p>En la <strong>Matriz de marco</strong>, cada caso puede ser una fila, para que escribas la síntesis de lo que esa persona dijo sobre cada código. La fila reúne su habla en todos los documentos, y nunca la de otras personas. Hay tres caminos:</p>
+      <ul>
+        <li><strong>Desde la tabla:</strong> en <strong>Códigos en documentos</strong> agrupado por casos, haz clic en <span class="botao-ui f-analises">Abrir como matriz de marco</span>. Cada caso pasa a ser una fila, también quien no tiene ningún fragmento con el código. Agrupado por una característica, cada valor es una fila, con sus casos dentro.</li>
+        <li><strong>En la propia matriz:</strong> el botón <strong>Casos</strong> añade todos los casos o los de una característica.</li>
+        <li><strong>Arrastrando</strong> casos del panel <strong>Casos</strong> a la matriz.</li>
+      </ul>
+      <p>Haz clic en una celda para ver los fragmentos que sostienen la síntesis. El número es de <strong>fragmentos codificados</strong>, no de personas. Un fragmento que cruza el habla de dos personas cuenta para las dos y aparece entero.</p>
+      <p>Los documentos en los que no se reconoció a nadie siguen como filas de documento.</p>
+      <p>Si la tabla leía solo parte de los documentos, por ejemplo sin la moderación, la matriz también lee solo esa parte y lo avisa arriba. <strong>Leer documentos enteros</strong> lo deshace.</p>
+      <p>Si cambias el nombre de un caso, la síntesis sigue con él. Si eliminas un caso o lo unes a otro, su fila queda marcada como eliminada, con lo que escribiste, hasta que la quites. En ese caso, copia el texto a la fila del caso que quedó.</p>
 
       <h3 id="outras-analises">En los demás análisis</h3>
       <ul>
@@ -203,3 +215,4 @@
         <p>En las versiones 0.4.0 a 0.5.0 de labiia_quali y en Magnolia 2.3, se abre como <strong>Solo lectura</strong>, para que los casos no se pierdan. Las versiones 0.3.x y anteriores no tienen esa protección: no guardes con ellas un proyecto con casos.</p>
       </div>
       <p>En otros programas que leen el formato REFI-QDA, los casos aparecen como códigos, dentro de un código llamado <strong>Casos</strong>. El rol, los otros nombres y los documentos enteros no pasan. Guarda una copia del proyecto antes de llevarlo a otro programa.</p>
+      <p>La versión 1.0.0 es la primera con filas de casos en la Matriz de marco. En las versiones 0.5.1 a 0.5.3, esas filas no aparecen, aunque las síntesis siguen guardadas. No quites filas de la matriz en esas versiones: borrarían también las síntesis de los casos.</p>

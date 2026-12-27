@@ -28,6 +28,8 @@
     el.click()
     if (double) el.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, cancelable: true, detail: 2 }))
   }
+  // The walk clicks without a mouse, so the web view marks where the keyboard is: a reader would not see that ring.
+  document.head.append(Object.assign(document.createElement('style'), { textContent: ':focus-visible:not(input, textarea, select) { outline: none !important; box-shadow: none !important; } .labiia-grid::after { display: none !important; }' }))
   async function shot(name) {
     await sleep(1200)
     await log('SHOT ' + name)
@@ -39,13 +41,18 @@
   // of whoever took the pictures.
   function hidePaths(root) {
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+    // A build kept elsewhere: show where an installed one is.
+    const built = W.appFolder?.split('\\AppData\\Local\\').pop()
     for (let n = walker.nextNode(); n; n = walker.nextNode()) {
       n.nodeValue = n.nodeValue
         .replace(/\\Packages\\Claude_[^\\]+\\LocalCache\\Local/g, '')
+        .replace(built ? '\\Local\\' + built : '\0', '\\Local\\labiia_quali')
         // A development build runs from the sources: show where an installed one is.
         .replace(/([A-Z]:\\Users\\[^\\]+)\\.+\\src-tauri\\\.\.\\/g, '$1\\AppData\\Local\\labiia_quali\\')
         .replace(/([A-Z]:\\Users\\)[^\\]+/g, '$1' + W.folder)
         .replace(/\\Temp\\labiia-manual-[^\\]+/g, '\\Temp\\labiia')
+        // The manual of a version is made before its number changes in the program.
+        .replace(/^labiia_quali \d+\.\d+\.\d+/, (now) => (W.version ? `labiia_quali ${W.version}` : now))
     }
   }
   async function ribbonTab(name) {
@@ -53,7 +60,7 @@
     await sleep(500)
   }
   async function step(name, fn) {
-    if (W.only && !W.only.includes(name)) return
+    if (W.only ? !W.only.includes(name) : W.alone.includes(name)) return
     try { await fn() } catch (e) { await log('ISSUE ' + name + ': ' + (e && e.message ? e.message : e)) }
   }
 
@@ -234,7 +241,7 @@
     window.fetch = async (url, ...rest) => {
       const answer = await real(url, ...rest)
       if (!String(url).includes('mcp_status')) return answer
-      const state = { ...(await answer.json()), claude: 'missing', codex: 'missing', antigravity: 'missing', devBuild: false }
+      const state = { ...(await answer.json()), claude: 'missing', claudeCode: 'missing', codex: 'missing', antigravity: 'missing', devBuild: false }
       return new Response(JSON.stringify(state), { status: answer.status, headers: answer.headers })
     }
     try {
@@ -530,6 +537,33 @@
     press(button(t('labiia.ai.spec.cancel'), spec))
     await sleep(500)
   })
+  await step('ai quick', async () => {
+    const t = await words()
+    await ribbonButton(W.ai, 'ai-thematic')
+    const quick = await waitFor(() => button(t('labiia.ai.spec.depthQuick')), 'the Quick depth')
+    const spec = quick.closest('.modal-overlay') ?? document
+    press(quick)
+    // The service and model below depend on the computer: the picture ends at what Quick does.
+    const help = await waitFor(() => leaf(t('labiia.ai.spec.depthQuickHelp')), 'what Quick does')
+    help.scrollIntoView({ block: 'end' })
+    await shot('analise-tematica-rapida')
+    press(button(t('labiia.ai.spec.cancel'), spec))
+    await sleep(500)
+  })
+  // Each guided method, on the choices only it has.
+  const method = async (id, lead, picture) => {
+    const t = await words()
+    await ribbonButton(W.ai, id)
+    const reach = await waitFor(() => leaf(t(lead)), 'the choices of the method')
+    const spec = reach.closest('.modal-overlay') ?? document
+    // The service and model below depend on the computer: the picture ends at how far the method goes.
+    reach.scrollIntoView({ block: 'end' })
+    await shot(picture)
+    press(button(t('labiia.ai.spec.cancel'), spec))
+    await sleep(500)
+  }
+  await step('grounded theory', () => method('ai-grounded', 'labiia.ai.spec.tf.reach', 'teoria-fundamentada'))
+  await step('discourse analysis', () => method('ai-discourse', 'labiia.ai.spec.ad.reach', 'analise-do-discurso'))
   await step('transparency', async () => {
     const t = await words()
     await ribbonButton(W.analyses, 'transparency')
@@ -561,6 +595,68 @@
     await shot('pontos-de-restauracao')
     press(button(t('common.close'), dialog))
     await sleep(500)
+  })
+  // Last: it adds a recording to the project.
+  await step('transcription', async () => {
+    const t = await words()
+    const { speechApi } = await appModule('labiia/transcription/api.ts')
+    const { sourceTypeFromExtension } = await appModule('utils/format-registry.ts')
+    const docs = (await appModule('stores/document-store.ts')).useDocumentStore
+    await call('automation_grant', { path: W.recordingPath })
+    const [file] = await window.api.readTextFiles([W.recordingPath])
+    if (file.error) throw new Error(file.error)
+    const guid = docs.getState().addSource(file.name, file.content, sourceTypeFromExtension(file.extension), file.formatting)
+    docs.getState().viewDocument(guid)
+    // The same computer in every picture, and answers written beforehand:
+    // no model is downloaded, and nobody's voice is needed.
+    const real = await speechApi.status()
+    const computer = { memory: 16e9, cores: 10, free: 200e9 }
+    let installed = false
+    speechApi.status = async () => ({ computer, models: real.models.map((m) => ({ ...m, installed, download: installed ? 0 : m.download })) })
+    speechApi.download = async () => { installed = true }
+    speechApi.run = async () => W.speech.result
+    // Times as a reader sees them the first time, not as learnt from earlier runs here.
+    const paceKey = 'labiia.transcription.pace'
+    const pace = localStorage.getItem(paceKey)
+    localStorage.removeItem(paceKey)
+    await ribbonButton(W.ai, 'ai-transcribe')
+    const dialog = await dialogOf('.labiia-speech', 'the transcription window')
+    await waitFor(() => dialog.querySelector('.speech-badge'), 'the recommended model')
+    await shot('transcrever-gravacao')
+    press(await waitFor(() => button(t('labiia.transcription.downloadAndTranscribe'), dialog), 'Download and transcribe'))
+    await waitFor(() => dialog.querySelectorAll('.speech-person input').length === 2, 'the two voices', 3 * 60 * 1000)
+    for (const [i, name] of W.speech.names.entries()) type(dialog.querySelectorAll('.speech-person input')[i], name)
+    await shot('transcrever-conferir')
+    if (pace === null) localStorage.removeItem(paceKey)
+    else localStorage.setItem(paceKey, pace)
+    press(button(t('labiia.transcription.use'), dialog))
+    await sleep(500)
+  })
+  await step('captions', async () => {
+    const { sourceTypeFromExtension } = await appModule('utils/format-registry.ts')
+    const { toLines, toTranscript } = await appModule('labiia/transcription/lines.ts')
+    const docs = (await appModule('stores/document-store.ts')).useDocumentStore
+    await call('automation_grant', { path: W.videoPath })
+    const [file] = await window.api.readTextFiles([W.videoPath])
+    if (file.error) throw new Error(file.error)
+    const guid = docs.getState().addSource(file.name, file.content, sourceTypeFromExtension(file.extension), file.formatting)
+    const { content, lineTimes } = toTranscript(toLines(W.speech.result.blocks, W.speech.result.turns), W.speech.names)
+    docs.getState().updateSourceContent(guid, content)
+    docs.getState().updateLineTimes(guid, lineTimes)
+    docs.getState().viewDocument(guid)
+    const player = await waitFor(() => [...document.querySelectorAll('.video-frame video')].find((v) => visible(v) && v.readyState >= 2), 'the video')
+    player.muted = true
+    // Once open, the viewer goes to where the video was last left: move only after that.
+    await sleep(2000)
+    const at = Object.values(lineTimes)[5]
+    player.currentTime = at + 0.3
+    // Played, not only moved: the line being said is marked as the recording goes.
+    await player.play()
+    await waitFor(() => player.currentTime > at + 0.8 && document.querySelector('.speech-caption') && document.querySelector('.transcript-coding-area [data-playing="true"]'), 'the caption and its line')
+    player.pause()
+    await sleep(500)
+    if (player.currentTime < at || !document.querySelector('.speech-caption')) throw new Error(`the video went to ${player.currentTime}`)
+    await shot('legenda-e-texto')
   })
   await log('DONE')
   await call('automation_quit')

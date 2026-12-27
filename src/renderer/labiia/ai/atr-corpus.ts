@@ -1,5 +1,6 @@
 /**
- * The corpus of a thematic analysis: the files the program writes into the
+ * The corpus of an analysis led by the program (thematic analysis, grounded
+ * theory, discourse analysis): the files the program writes into the
  * analysis's `corpus/` folder, and the manifest that ties every block of
  * those files back to its place in the project.
  *
@@ -30,9 +31,10 @@ import { sourceTypeFromFilename } from '../../utils/format-registry'
 import { codepointLength, codepointSlice } from '../../utils/unicode'
 import { onlyHidden } from '../redaction/ai'
 import type { AnalysisLanguage } from './analysis-language'
-import type { ModelConfig, RunFile } from './types'
+import type { AdRequest, ModelConfig, RunFile, TfRequest } from './types'
 
-export interface AtrSpec {
+/** What the settings of every analysis led by the program have. */
+export interface GuidedSpec {
   question: string
   source: LexicalSource
   documents: string[]
@@ -40,11 +42,18 @@ export interface AtrSpec {
   includeSubcodes: boolean
   context?: string
   contextFile?: { name: string; text: string }
-  depth: 'essencial' | 'aprofundada'
   main: ModelConfig
   secondary?: ModelConfig
   anonymize: boolean
 }
+
+export interface AtrSpec extends GuidedSpec {
+  /** `rapida` is the quick analysis, with a method of its own. */
+  depth: 'rapida' | 'essencial' | 'aprofundada'
+}
+
+export type TfSpec = GuidedSpec & Pick<TfRequest, 'vertente' | 'depth' | 'vigilancia'>
+export type AdSpec = GuidedSpec & Pick<AdRequest, 'leitura' | 'criterio'>
 
 export interface AtrBlock {
   /** First line of the block's text in the written file (1-based); a
@@ -232,7 +241,7 @@ export function contextFileName(name: string): string {
 
 export function buildAtrCorpus(
   data: AnalysisInitData,
-  spec: AtrSpec,
+  spec: GuidedSpec,
   language: AnalysisLanguage = 'pt'
 ): { files: AtrFile[]; manifest: AtrManifest; hidden?: number } {
   const byGuid = new Map(data.sources.map((s) => [s.guid, s]))

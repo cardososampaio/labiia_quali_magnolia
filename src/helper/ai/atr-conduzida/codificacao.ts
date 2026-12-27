@@ -32,7 +32,7 @@ export interface Codificado {
   codigos: CodigoLido[]
 }
 
-const excertoCampos = () => ({
+export const excertoCampos = () => ({
   id: s(tx('Um nome curto para ligar aos códigos: e1, e2…')),
   linha: n(tx('A linha em que o excerto começa.')),
   texto: s(tx('Cópia exata e contínua do corpus.')),
@@ -58,7 +58,7 @@ export function lerExcertoNovo(cx: Cx, l: Leitor, arquivo: string, de: number, a
   return { ...base, forma: 'parafrase', texto, localizador: `linha ${perto}`, contexto: janela(d, { linha: perto, linhaFim: perto }) }
 }
 
-const camposBloco = () => obj({
+export const camposBloco = () => obj({
   decisao: um(['codificado', 'sem_material']),
   razao: s(tx('Se sem_material: por que nada no bloco importa para a pergunta. Se codificado: o que o bloco traz.')),
   excertos: arr(obj(excertoCampos())),
@@ -71,7 +71,7 @@ const camposBloco = () => obj({
   )
 })
 
-function lerBloco(cx: Cx, b: CorpusBlock) {
+export function lerBloco(cx: Cx, b: CorpusBlock) {
   return (v: unknown, p: Problemas): Codificado => {
     const l = Leitor.de(v, p)
     const decisao = l.umDe('decisao', ['codificado', 'sem_material'] as const)
@@ -99,7 +99,7 @@ function lerBloco(cx: Cx, b: CorpusBlock) {
   }
 }
 
-function vizinhanca(cx: Cx, b: CorpusBlock): string {
+export function vizinhanca(cx: Cx, b: CorpusBlock): string {
   const d = doc(cx, b.arquivo)
   const antes = numeradas(d, b.linha_inicio - VIZINHAS, b.linha_inicio - 1)
   const depois = numeradas(d, b.linha_fim + 1, b.linha_fim + VIZINHAS)

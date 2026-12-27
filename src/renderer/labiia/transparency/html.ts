@@ -180,13 +180,15 @@ function table(headers: string[], rows: string[][]): string {
 
 const yesNo = (v: boolean | undefined): string => L(v === undefined ? 'notRecorded' : v ? 'yes' : 'no')
 
+const ANALYSES = { atr: 'thematic', ac: 'content', tf: 'grounded', ad: 'discourse' } as const
+
 function aiSection(ai: NonNullable<ReportModel['ai']>): string {
   if (ai.analyses.length === 0 && ai.proposals.length === 0) return `<p>${L('noAi')}</p>`
   const languages: Record<string, string> = { pt: 'Português', es: 'Español', en: 'English' }
   const analyses = ai.analyses.length === 0 ? '' : `<h3>${L('analyses')}</h3>` + table(
     ['analysisKind', 'date', 'model', 'question', 'language', 'anonymized', 'masked', 'status', 'delivered'].map((k) => L(k)),
     ai.analyses.map((a) => [
-      L(a.kind === 'atr' ? 'thematic' : 'content'), esc(day(a.date)), esc(serviceAndModel(a.service, a.model)), esc(a.question),
+      L(ANALYSES[a.kind]), esc(day(a.date)), esc(serviceAndModel(a.service, a.model)), esc(a.question),
       a.language ? esc(languages[a.language] ?? a.language) : L('notRecorded'), yesNo(a.anonymized), yesNo(a.masked),
       esc(t(`labiia.transparency.page.run.${a.status}`)),
       a.delivery ? L('deliveredCounts', { codes: a.delivery.codes, codings: a.delivery.codings }) : '—'

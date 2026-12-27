@@ -30,6 +30,8 @@ pub(crate) fn kind_key(kind: Option<&str>) -> &'static str {
     match kind {
         Some("atr") => "labiia.ai.notify.kindAtr",
         Some("ac") => "labiia.ai.notify.kindAc",
+        Some("tf") => "labiia.ai.notify.kindTf",
+        Some("ad") => "labiia.ai.notify.kindAd",
         _ => "labiia.ai.notify.kindOther",
     }
 }
@@ -83,6 +85,8 @@ mod tests {
     fn the_notification_names_the_analysis_kind_or_a_generic_name() {
         assert_eq!(kind_key(Some("atr")), "labiia.ai.notify.kindAtr");
         assert_eq!(kind_key(Some("ac")), "labiia.ai.notify.kindAc");
+        assert_eq!(kind_key(Some("tf")), "labiia.ai.notify.kindTf");
+        assert_eq!(kind_key(Some("ad")), "labiia.ai.notify.kindAd");
         assert_eq!(kind_key(None), "labiia.ai.notify.kindOther");
     }
 }

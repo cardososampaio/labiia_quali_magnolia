@@ -12,9 +12,9 @@ import { callRust } from '../../../src/helper/protocol'
 import { paths } from '../../../src/helper/paths'
 import { inParts, PART_CHARS, StepQueue, type Caller } from '../../../src/helper/ai/hosted/steps'
 import { callStepTool } from '../../../src/helper/ai/hosted/step-tools'
-import { MAX_CONVERSATIONS, MAX_FAILURES, Workers, starting } from '../../../src/helper/ai/hosted/workers'
+import { MAX_CONVERSATIONS, MAX_FAILURES, SHARED_CONVERSATIONS, Workers, starting } from '../../../src/helper/ai/hosted/workers'
 import { antigravityModels, cleanEnv, endedWith, launch, nearestEffort } from '../../../src/helper/ai/hosted/apps'
-import { connectedStep, stepQueue } from '../../../src/helper/ai/hosted'
+import { closeSteps, connectedStep, openSteps, withSteps } from '../../../src/helper/ai/hosted'
 import { AuthError, LimitError, ProviderError } from '../../../src/helper/ai/providers/errors'
 import { agentDeps, type AgentHooks } from '../../../src/helper/ai/agent'
 import { classifyRun } from '../../../src/helper/ai/ac'
@@ -167,21 +167,21 @@ describe('the steps', () => {
 })
 
 describe('an app the researcher works in', () => {
-  afterEach(() => stepQueue.close('r1', 'cancelled'))
+  afterEach(() => closeSteps('r1', 'cancelled'))
   const next = () => connectedStep({ session: 'x', client: 'Claude', name: 'next_step', input: {} })
 
   it('gets nothing while no analysis waits for it', async () => {
     expect((await next()).status).toBe('none')
     // One done by another service: its material is not for this app.
-    stepQueue.open('r1', ['openai'])
+    openSteps('r1', ['claude-code'])
     expect((await next()).status).toBe('none')
   })
 
   it('never gets a step meant for a conversation the program started', async () => {
     const start = vi.spyOn(starting, 'appPath').mockRejectedValue(new AuthError('claude-code: app_not_found', 'app_not_found'))
-    stepQueue.open('r1', ['connected-app', 'claude-code'])
-    const theirs = stepQueue.ask(CLAUDE, 's', [{ role: 'user', content: 'do programa' }], [], { sessionId: 'b-t1', role: 'avaliador:x' }).catch((e) => e)
-    void stepQueue.ask(APP, 's', [{ role: 'user', content: 'do aplicativo' }], [], { sessionId: 'a-t1' }).catch(() => {})
+    const q = openSteps('r1', ['connected-app', 'claude-code'])
+    const theirs = q.ask(CLAUDE, 's', [{ role: 'user', content: 'do programa' }], [], { sessionId: 'b-t1', role: 'avaliador:x' }).catch((e) => e)
+    void q.ask(APP, 's', [{ role: 'user', content: 'do aplicativo' }], [], { sessionId: 'a-t1' }).catch(() => {})
     const got = await next()
     expect(got.text).toContain('do aplicativo')
     await theirs
@@ -290,6 +290,40 @@ describe('the conversations the program starts', () => {
     expect(new Set(replies.map((r) => r.by!.conversation)).size).toBe(8)
   })
 
+  it('two analyses at once keep their steps apart and share the room for conversations', async () => {
+    const other = new StepQueue()
+    const theirs = new Workers(other)
+    behaviour = (n) => work(n, (text) => `resposta a ${/(?:outra-)?avaliador:p\d/.exec(text)![0]}`)
+    // The same steps, with the same names, in both.
+    const roles = Array.from({ length: 5 }, (_, i) => `avaliador:p${i}`)
+    let most = 0
+    const count = (): void => void (most = Math.max(most, workers.running, theirs.running))
+    other.open('r2', ['claude-code'])
+    const mine = roles.map((r) => claude(r).then((x) => (count(), x)))
+    const yours = roles.map((r) => ask(other, { cfg: CLAUDE, role: r, session: `${r}-t1`, text: `outra-${r}` }).then((x) => (count(), x)))
+    expect((await Promise.all(mine)).map((x) => x.turn.content)).toEqual(roles.map((r) => `resposta a ${r}`))
+    expect((await Promise.all(yours)).map((x) => x.turn.content)).toEqual(roles.map((r) => `resposta a outra-${r}`))
+    expect(most).toBeLessThanOrEqual(SHARED_CONVERSATIONS)
+    other.close('r2', 'finished')
+  })
+
+  it('one analysis that stops leaves the conversations and the folder of the other alone', async () => {
+    behaviour = async () => {}
+    const other = new StepQueue()
+    const theirs = new Workers(other)
+    other.open('r2', ['claude-code'])
+    const kept = claude('principal')
+    void ask(other, { cfg: CLAUDE, role: 'principal', session: 'x-t1', text: 'outra' }).catch(() => {})
+    await vi.waitFor(() => expect(started).toHaveLength(2))
+    other.close('r2', 'cancelled')
+    theirs.stopAll(true)
+    await vi.waitFor(() => expect(theirs.running).toBe(0))
+    expect(workers.running).toBe(1)
+    expect(readdirSync(join(paths.dataDir, 'ai', 'conversas'))).toHaveLength(1)
+    void work(started.findIndex((s) => s.app.exitCode === null), () => 'pronto').catch(() => {})
+    expect((await kept).turn.content).toBe('pronto')
+  })
+
   it('a conversation that dies with a step gives it to a new one', async () => {
     behaviour = async (n) => {
       if (n > 0) return work(n)
@@ -396,7 +430,7 @@ describe('a content analysis done by an app', () => {
   })
   afterEach(() => {
     agentDeps.complete = was
-    stepQueue.close('ac1', 'cancelled')
+    closeSteps('ac1', 'cancelled')
   })
 
   function prepare(mode: 'project' | 'ai'): RunSpec {
@@ -421,11 +455,10 @@ describe('a content analysis done by an app', () => {
 
   it('with a conversation per round, the report says they were independent', async () => {
     const spec = prepare('project')
-    stepQueue.open('ac1', ['connected-app'])
-    const run = classifyRun(spec, hooks)
+    const run = withSteps(openSteps('ac1', ['connected-app']), () => classifyRun(spec, hooks))
     const apps = ['rodada-1', 'rodada-2', 'rodada-3'].map((c) => conversation({ conversation: c }))
     expect((await run).status).toBe('done')
-    stepQueue.close('ac1', 'finished')
+    closeSteps('ac1', 'finished')
     expect(await Promise.all(apps)).toEqual(['finished', 'finished', 'finished'])
     expect(files.get('relatorio.md')).toContain('Feita por aplicativo de IA conectado: Claude Desktop')
     expect(files.get('relatorio.md')).toContain('cada rodada foi feita em conversas próprias')
@@ -433,11 +466,10 @@ describe('a content analysis done by an app', () => {
 
   it('with a single conversation, the report says the rounds may not be independent', async () => {
     const spec = prepare('ai')
-    stepQueue.open('ac1', ['connected-app'])
-    const run = classifyRun(spec, hooks)
+    const run = withSteps(openSteps('ac1', ['connected-app']), () => classifyRun(spec, hooks))
     const app = conversation({})
     expect((await run).status).toBe('done')
-    stepQueue.close('ac1', 'finished')
+    closeSteps('ac1', 'finished')
     expect(await app).toBe('finished')
     const report = files.get('relatorio.md')!
     expect(report).toContain('não garantida')

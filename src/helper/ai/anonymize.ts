@@ -16,7 +16,7 @@
  */
 import { callRust } from '../protocol'
 import { agentDeps, type AgentHooks, type AgentResult } from './agent'
-import { anonymizeSystem, parseNames, type AnonName } from './anonymize-text'
+import { anonymizeSystem, parseNames, type AnonName, type AnonymizedKind } from './anonymize-text'
 import { AuthError, LimitError } from './providers/errors'
 import type { ModelConfig } from './providers/types'
 import { loadToolDescriptions } from './tools'
@@ -48,7 +48,7 @@ export interface AnonProgress {
 
 export interface AnonymizeInput {
   runId: string
-  kind: 'ac' | 'atr'
+  kind: AnonymizedKind
   model: ModelConfig
   chunks: string[]
   hooks: AgentHooks

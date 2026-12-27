@@ -50,7 +50,8 @@ const MAX_PART_CHARS: usize = 120;
 pub const MAX_ENTRIES_EXAMINED: usize = 4 * MAX_FILES;
 const MAX_REL_CHARS: usize = 400;
 const MAX_PROJECT_ID_CHARS: usize = 128;
-const KINDS: [&str; 2] = ["atr", "ac"];
+/// Thematic, content, grounded theory and discourse analyses.
+const KINDS: [&str; 4] = ["atr", "ac", "tf", "ad"];
 /// Root entries of a working folder that are never saved (compared folded).
 /// The anonymisation's own temporary and previous copies are working files
 /// of one run, like the state.

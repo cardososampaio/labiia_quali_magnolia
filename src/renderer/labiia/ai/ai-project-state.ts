@@ -13,10 +13,11 @@
  */
 import { create } from 'zustand'
 import { invoke } from '@tauri-apps/api/core'
+import type { AnalysisKind } from './types'
 
 export const AI_FIELD = 'labiiaAi'
 
-export type AnalysisKind = 'atr' | 'ac'
+export type { AnalysisKind }
 export type AnalysisStatus = 'running' | 'paused' | 'limit' | 'interrupted' | 'done' | 'error' | 'cancelled'
 
 export interface AnalysisIndex {
@@ -79,7 +80,9 @@ export function projectKey(p: ProjectLike): string {
 }
 
 const ID = /^[A-Za-z0-9_-]{1,64}$/
-const KINDS: readonly string[] = ['atr', 'ac']
+const KINDS: readonly string[] = ['atr', 'ac', 'tf', 'ad'] satisfies AnalysisKind[]
+/** A kind this version knows, or none. */
+export const knownKind = (kind: unknown): AnalysisKind | null => (typeof kind === 'string' && KINDS.includes(kind) ? (kind as AnalysisKind) : null)
 const STATUSES: readonly string[] = ['running', 'paused', 'limit', 'interrupted', 'done', 'error', 'cancelled']
 
 /** An index read from a project file, keeping only well-formed analyses (each id once). */
@@ -93,7 +96,8 @@ export function normalizeAi(v: unknown): LabiiaAi | null {
     if (!a || typeof a !== 'object') continue
     const x = a as Record<string, unknown>
     if (typeof x.id !== 'string' || !ID.test(x.id) || seen.has(x.id)) continue
-    if (typeof x.kind !== 'string' || !KINDS.includes(x.kind)) continue
+    const kind = knownKind(x.kind)
+    if (!kind) continue
     seen.add(x.id)
     const text = (k: string) => (typeof x[k] === 'string' ? (x[k] as string) : '')
     const delivery = normalizeDelivery(x.delivery)
@@ -102,7 +106,7 @@ export function normalizeAi(v: unknown): LabiiaAi | null {
       ...(typeof x.mask === 'string' ? { mask: x.mask } : {}),
       ...(x.language === 'pt' || x.language === 'es' || x.language === 'en' ? { language: x.language } : {}),
       id: x.id,
-      kind: x.kind as AnalysisKind,
+      kind,
       createdAt: text('createdAt'),
       service: text('service'),
       model: text('model'),

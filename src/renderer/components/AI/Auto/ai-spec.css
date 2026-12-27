@@ -11,6 +11,8 @@
 .labiia-ai-spec-body { flex: 1; min-height: 0; overflow: auto; padding-right: 4px; }
 .labiia-ai-spec-section { margin-bottom: 14px; display: flex; flex-direction: column; gap: 6px; }
 .labiia-ai-spec-section textarea { width: 100%; resize: vertical; font: inherit; padding: 6px 8px; box-sizing: border-box; }
+/* How far the method goes, set apart from the model below. */
+.labiia-ai-spec-body > .labiia-ai-note { margin: 0 0 14px; }
 .labiia-ai-spec-toggle { margin-top: 6px; }
 .labiia-ai-spec-documents { min-height: 160px; max-height: 300px; overflow: auto; }
 .labiia-ai-model-picker { display: flex; flex-direction: column; gap: 4px; }

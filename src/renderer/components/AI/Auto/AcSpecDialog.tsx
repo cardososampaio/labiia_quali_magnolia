@@ -129,13 +129,15 @@ export function AcSpecDialog({ onClose, data: dataProp, onStart, initial }: Prop
     : null
 
   const flow = useRunFlow('ac', onStart ?? ((kind, s) => startRun(kind, s, scoped)), onClose)
+  const beside = ctx.alongside(main)
   const blockers = runBlockers({
     anyConnected: ctx.anyConnected,
     main,
     question,
     corpusEmpty: units.length === 0,
     noCategories: mode === 'project' && codebook.categories.length === 0,
-    running: ctx.running,
+    tooMany: beside.tooMany,
+    appBusy: beside.appBusy,
     saved: ctx.saved,
     reading,
     appNotAllowed: usesConnectedApp(main) && !appsAllowed
@@ -282,7 +284,7 @@ export function AcSpecDialog({ onClose, data: dataProp, onStart, initial }: Prop
       {withheld.map((line) => (
         <p key={line} className="labiia-ai-note" data-testid="withheld">{line}</p>
       ))}
-      <RunBar blockers={blockers} error={flow.error} starting={flow.stage === 'starting'} onCancel={onClose} onRun={() => spec && flow.begin(spec)} onPreview={() => setPreview(true)} />
+      <RunBar blockers={blockers} shared={beside.tooMany ? null : beside.shared} error={flow.error} starting={flow.stage === 'starting'} onCancel={onClose} onRun={() => spec && flow.begin(spec)} onPreview={() => setPreview(true)} />
       {preview && (() => {
         const language = analysisLanguage()
         const draft = { question, mode, source: corpus.source, documents, codes: corpusCodes, includeSubcodes: corpus.includeSubcodes, categoryCodes: mode === 'project' ? codebook.categories.flatMap((c) => (c.codeGuid ? [c.codeGuid] : [])) : [], multilabel, anonymize } as unknown as AcSpec

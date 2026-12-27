@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { t } from '../../../src/renderer/i18n'
-import { acSteps, activityLines, activityText, atrSteps, formatElapsed } from '../../../src/renderer/labiia/ai/run-steps'
+import { acSteps, activityLines, activityText, atrSteps, formatElapsed, isQuick, methodSteps, quickSteps } from '../../../src/renderer/labiia/ai/run-steps'
 
 // The AI Results screen shows where a long analysis is without a made-up
 // percentage: the method's steps, what the run is doing and its running time.
@@ -37,6 +37,37 @@ describe('thematic analysis steps', () => {
 
   it('a finished run has every step done', () => {
     expect(atrSteps([], { anonymize: true, finished: true }).every((s) => s.state === 'done')).toBe(true)
+  })
+})
+
+describe('quick thematic analysis steps', () => {
+  it('follow the step the engine records, with anonymisation first when it is on', () => {
+    expect(states(quickSteps({ phase: 'f3', anonymize: true, finished: false }))).toEqual(['anonymize:done', 'quickCode:done', 'f3:current', 'quickReview:pending', 'write:pending'])
+    expect(states(quickSteps({ anonymize: false, finished: true }))).toEqual(['quickCode:done', 'f3:done', 'quickReview:done', 'write:done'])
+  })
+
+  it('only a thematic analysis of quick depth is one', () => {
+    expect(isQuick({ kind: 'atr', mode: 'rapida' })).toBe(true)
+    expect(isQuick({ kind: 'atr', mode: 'essencial' })).toBe(false)
+    expect(isQuick({ kind: 'ac', mode: 'ai' })).toBe(false)
+  })
+})
+
+describe('grounded theory and discourse analysis steps', () => {
+  it('follow the step the engine records, with anonymisation first only when it is on', () => {
+    expect(states(methodSteps('tf', { phase: 'tfFocus', anonymize: true, finished: false }))).toEqual([
+      'anonymize:done', 'tfFrame:done', 'tfWaves:done', 'tfFocus:current', 'tfCategories:pending', 'tfIntegration:pending', 'tfAudit:pending', 'write:pending'
+    ])
+    expect(states(methodSteps('ad', { phase: 'adPrepare', anonymize: false, finished: false }))[0]).toBe('adPrepare:current')
+    expect(methodSteps('ad', { anonymize: false, finished: true }).every((s) => s.state === 'done')).toBe(true)
+  })
+
+  it('are every step the engines record, in their order, and each has a name', () => {
+    for (const [kind, file] of [['tf', 'teoria'], ['ad', 'discurso']] as const) {
+      const recorded = [...readFileSync(`src/helper/ai/metodos/${file}.ts`, 'utf8').matchAll(/cx\.etapa = '(\w+)'/g)].map((m) => m[1])
+      expect(methodSteps(kind, { anonymize: false, finished: false }).map((s) => s.key)).toEqual(recorded)
+      for (const step of recorded) expect(t(`labiia.ai.results.steps.${step}`)).not.toMatch(/labiia\./)
+    }
   })
 })
 

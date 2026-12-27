@@ -20,7 +20,7 @@ export const EVENT_ACTIONS: Record<EventScope, readonly string[]> = {
   link: ['create', 'properties', 'delete', 'type-create'],
   'coding-batch': ['split', 'code-results', 'dictionary'],
   'text-edit': ['edit'],
-  import: ['merged', 'documents', 'table', 'table-append', 'ocr'],
+  import: ['merged', 'documents', 'table', 'table-append', 'ocr', 'transcription'],
   export: ['transparency', 'annotations', 'table', 'figure', 'pdf', 'report', 'coded-pdf', 'codebook', 'corpus', 'ai-files', 'network', 'file'],
   reconcile: ['keep', 'union', 'intersection', 'adjusted', 'remove'],
   snapshot: ['created', 'restored'],

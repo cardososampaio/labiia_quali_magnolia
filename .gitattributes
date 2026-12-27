@@ -22,6 +22,15 @@ crates/labiia-atr/tests/fixtures/analise-exemplo/** -text
 resources/ai/analise-tematica-reflexiva/** -text
 resources/ai/analise-tematica-reflexiva-es/** -text
 resources/ai/analise-tematica-reflexiva-en/** -text
+resources/ai/analise-tematica-rapida/** -text
+resources/ai/analise-tematica-rapida-es/** -text
+resources/ai/analise-tematica-rapida-en/** -text
+resources/ai/teoria-fundamentada/** -text
+resources/ai/teoria-fundamentada-es/** -text
+resources/ai/teoria-fundamentada-en/** -text
+resources/ai/analise-discurso/** -text
+resources/ai/analise-discurso-es/** -text
+resources/ai/analise-discurso-en/** -text
 
 # Installer scripts: byte for byte (the PowerShell scripts need their UTF-8 BOM).
 build/installer/** -text

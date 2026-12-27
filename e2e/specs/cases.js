@@ -39,6 +39,9 @@ async function spec(t) {
     return docs.getState().sources.find((s) => s.guid === sourceGuid).selections.filter((s) => s.codings.some((c) => c.codeGuid === guid))
   }
 
+  // The window remembers a panel closed in an earlier run; a new computer has it open.
+  ;(await t.module('labiia/cases/cases-panel-store')).useCasesPanel.setState({ closed: false, opened: false })
+
   // ── The focus group ──
   const plainCodes = () => document.querySelector('.code-tree, .code-browser')?.textContent ?? ''
   t.check('no Cases panel in a project without cases', !panel())
@@ -142,11 +145,66 @@ async function spec(t) {
     }
   }
 
+  // ── The table opened as a Framework Matrix keeps the people apart ──
+  const openMatrix = async (from) => {
+    t.press(button('Open as Framework Matrix', from))
+    return t.until(() => {
+      const h = [...document.querySelectorAll('h2')].filter(t.visible).pop()
+      if (!h || !/Framework Matrix/.test(h.textContent)) return null
+      let root = h
+      while (root && root.offsetHeight < 300) root = root.parentElement
+      return root?.querySelector('textarea') ? root : null
+    }, 8000)
+  }
+  const matrixRows = (root) => [...root.querySelectorAll('tbody tr')].filter((r) => t.visible(r) && r.querySelector('textarea') && !/Respondent/.test(r.firstElementChild.textContent)).map((tr) => ({
+    tr,
+    // The name, without the arrow of a group or its number of members.
+    name: ['Moderadora', 'Ana', 'Bruno', 'Célia', 'Davi', 'Eva', 'Fábio', 'Gender'].find((n) => tr.firstElementChild.textContent.includes(n)) ?? tr.firstElementChild.textContent.trim().replace(/[^A-Za-z]/g, ''),
+    count: Number([...tr.querySelectorAll('td *')].find((e) => e.children.length === 0 && /^\d+$/.test(e.textContent.trim()) && !tr.firstElementChild.contains(e))?.textContent ?? 0)
+  }))
+  const byGender = await openMatrix(grid)
+  t.check('the table opens as a matrix', !!byGender)
+  const women = matrixRows(byGender)
+  t.check('a row for each value, with its people and what they say', women.map((r) => `${r.name}:${r.count}`).join().startsWith('Gender:6,F:3,Ana:3,Célia:0,Eva:0,M:3,Bruno:3'), women.map((r) => `${r.name}:${r.count}`).join())
+
+  const everyone = await tabOf('codes-in-documents', { codeGuids: [code], groupBy: [{ kind: 'cases' }] })
+  const matrix = await openMatrix(everyone)
+  // Documents nobody was recognised in are rows of their own, after the people.
+  const people = matrixRows(matrix).filter((r) => !r.tr.firstElementChild.textContent.includes('Interview - '))
+  const line = people.map((r) => `${r.name}:${r.count}`).join()
+  t.check('a row for each case, also with nothing coded', people.length === 7 && ['Ana:3', 'Bruno:3', 'Moderadora:4', 'Célia:0', 'Fábio:0'].every((x) => line.includes(x)), line)
+  const said = (name) => new Set(caseSpeech(group, name).map((s) => s.startPosition))
+  for (const name of ['Ana', 'Bruno', 'Célia']) {
+    const r = people.find((x) => x.name === name)
+    const found = await resultsOf(() => r.tr.querySelector('textarea').focus())
+    const starts = queries.getState().results.map((x) => x.startPosition)
+    t.check(`the cell of ${name} brings only what ${name} says`, Math.max(found, 0) === r.count && starts.every((x) => said(name).has(x)), `${found}`)
+    document.activeElement?.blur()
+  }
+  const box = people.find((r) => r.name === 'Ana').tr.querySelector('textarea')
+  box.focus()
+  Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(box, 'Ana espera.')
+  box.dispatchEvent(new Event('input', { bubbles: true }))
+  box.blur()
+  await t.sleep(1500)
+  const matrixTab = Object.values(tabs.getState().instances).filter((x) => x.toolType === 'framework-matrix').pop()
+  t.check('the summary is kept under the case', matrixTab?.config.summaries[`case:${caseOf('Ana').codeGuid}|${code}`] === 'Ana espera.', JSON.stringify(matrixTab?.config.summaries))
+  window.api.sendAnalysisAction('save-analysis', { guid: 'e2e-matrix', toolType: 'framework-matrix', name: 'People', config: matrixTab.config })
+
   // The same by the box of the Document Selector.
   const filtered = { ...emptyDocumentFilter(), graph: { nodes, conns } }
   const only = await tabOf('codes-in-documents', { codeGuids: [code], docFilter: filtered })
   const count = [...only.querySelectorAll('td')].map((c) => c.textContent.trim()).filter((x) => /^[1-9]\d*$/.test(x))
   t.check('only what women say is counted', count.length > 0 && count.every((x) => x === '3'), count.join())
+
+  // A table that leaves the men and the moderator out opens as a matrix that does too.
+  const partial = await openMatrix(only)
+  const partialCounts = matrixRows(partial).map((r) => r.count)
+  t.check('the matrix goes on reading only what women say, and says so', partialCounts.reduce((a, b) => a + b, 0) === 3 && !!partial.querySelector('[role="note"]') && partial.textContent.includes('reads only part'), partialCounts.join())
+  const whole = button('Read whole documents', partial)
+  t.press(whole)
+  await t.sleep(800)
+  t.check('unless asked to read everything', matrixRows(partial).reduce((a, r) => a + r.count, 0) === 10, matrixRows(partial).map((r) => r.count).join())
 
   // ── The reader ──
   docs.getState().viewDocument(group)

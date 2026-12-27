@@ -97,6 +97,22 @@ export const OCR_CREDITS: CreditRow[] = [
   { name: 'OpenLibm', get role() { return t('labiia.ocr.credits.math') }, licence: 'MIT, ISC, BSD' }
 ]
 
+/** Transcription: the library, in helper/asr with the full texts, and the models,
+ *  downloaded when used (src-tauri/src/labiia/speech_models.rs). */
+export const SPEECH_CREDITS: CreditRow[] = [
+  { name: 'sherpa-onnx 2.0.4', get role() { return t('labiia.transcription.credits.engine') }, licence: 'Apache-2.0' },
+  { name: 'ONNX Runtime', get role() { return t('labiia.transcription.credits.runtime') }, licence: 'MIT' },
+  { name: 'Silero VAD', get role() { return t('labiia.transcription.credits.speech') }, licence: 'MIT' },
+  { name: '3D-Speaker CAM++', get role() { return t('labiia.transcription.credits.voices') }, licence: 'Apache-2.0' },
+  { name: 'NVIDIA stt_pt_fastconformer_hybrid_large_pc', get role() { return t('labiia.transcription.credits.pt') }, licence: 'CC BY-NC 4.0', get note() { return t('labiia.transcription.credits.nonCommercial') } },
+  { name: 'Parakeet TDT 0.6B v3 pt-BR (alexandreacff, joaorura)', get role() { return t('labiia.transcription.credits.pt') }, licence: 'CC BY 4.0' },
+  { name: 'NVIDIA stt_es_fastconformer_hybrid_large_pc', get role() { return t('labiia.transcription.credits.es') }, licence: 'CC BY 4.0' },
+  { name: 'NVIDIA stt_en_conformer_ctc_small', get role() { return t('labiia.transcription.credits.en') }, licence: 'CC BY 4.0' },
+  { name: 'NVIDIA parakeet-tdt_ctc-110m', get role() { return t('labiia.transcription.credits.en') }, licence: 'CC BY 4.0' },
+  { name: 'QVAC TranscribePsy 250M', get role() { return t('labiia.transcription.credits.es') }, licence: 'Apache-2.0' },
+  { name: 'Moondream Parakeet Ultra, NVIDIA parakeet-tdt-0.6b-v3', get role() { return t('labiia.transcription.credits.many') }, licence: 'CC BY 4.0' }
+]
+
 /** Versions and licences as in resources/ai/analise-tematica-reflexiva/VERSAO.txt,
  *  the header of labiia/ai/prompts/ac-sistema.md and Cargo.lock. */
 export const AI_CREDITS: CreditRow[] = [

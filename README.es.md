@@ -48,9 +48,17 @@ artificial, sin revisión humana, y el proyecto está en portugués.
   el idioma de la computadora (en inglés, si no es ninguno de los tres), y se
   cambia en Preferencias → General → Idioma. Los términos Características y
   Atributos reemplazan a Etiquetas y Categorías.
-- **Análisis con IA** (temático y de contenido) en los tres idiomas, y conexión
-  con Claude Desktop, Claude Code, ChatGPT, Codex y Antigravity en una sola
-  pantalla.
+- **Análisis con IA** en los tres idiomas: temático, completo o rápido, de
+  contenido, **teoría fundamentada** y **análisis del discurso**. Cada uno
+  entrega un informe con los fragmentos que lo sustentan, y dos pueden hacerse al
+  mismo tiempo. La conexión con Claude Desktop, Claude Code, ChatGPT, Codex y
+  Antigravity está en una sola pantalla.
+- **Transcripción automática de audio y video**, en español, portugués e inglés,
+  hecha en la propia computadora: ninguna grabación se envía a nadie. Separa las
+  voces, marca el tiempo de cada línea y muestra lo que se dice como subtítulos,
+  que se pueden exportar en SRT y WebVTT. Hay un modelo pequeño, uno mediano y
+  uno grande por idioma, que se descargan la primera vez. El texto se debe
+  revisar con la grabación.
 - **Casos y hablantes, fichas y cuadrícula de atributos**, para organizar quién
   dijo qué y comparar personas y grupos.
 - **Código sensible y enmascaramiento** de lo que sale del programa.
@@ -199,7 +207,9 @@ no se leen.
 Desde la versión 0.2.0, labiia_quali funciona sobre la base de Magnolia 2: Tauri,
 con el núcleo escrito en Rust, y la interfaz en React. El motor de los análisis
 léxicos sigue en TypeScript, sin cambios de lógica, y se ejecuta en un programa
-auxiliar Node incluido en el instalador, que llama a R. Los proyectos de la
+auxiliar Node incluido en el instalador, que llama a R. El mismo programa auxiliar
+transcribe las grabaciones, en un proceso aparte, con
+[sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) y ONNX Runtime. Los proyectos de la
 versión 0.1 se abren en la 0.2.0 con todo, incluidos los resultados léxicos
 guardados, y al revés también.
 
@@ -261,3 +271,8 @@ NRC, que usa el paquete de R syuzhet en la prueba Emociones, es libre para
 investigación y enseñanza; el uso comercial requiere una licencia del National
 Research Council Canada. R y los paquetes de CRAN no vienen dentro del programa y
 cada uno tiene su licencia (la lista está en Ayuda → Licencia).
+
+Los modelos de transcripción tampoco vienen dentro del programa: se descargan de
+huggingface.co y github.com cuando la persona elige uno, y cada uno tiene su
+licencia. El modelo pequeño de portugués es CC BY-NC 4.0, solo para uso no
+comercial, y la ventana lo avisa; los demás son CC BY 4.0 o Apache-2.0.

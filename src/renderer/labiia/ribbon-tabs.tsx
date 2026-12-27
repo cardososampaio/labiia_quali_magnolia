@@ -24,6 +24,7 @@ import {
   faGitMerge,
   faCircleInfo,
   faMagnifyingGlass,
+  faMessageSquare,
   faMoon,
   faNotebookPen,
   faHistory,
@@ -31,6 +32,7 @@ import {
   faLightbulb,
   faClipboardList,
   faCompass,
+  faDiagramProject,
   faFolder,
   faPanelsTopLeft,
   faScale,
@@ -40,6 +42,7 @@ import {
   faTable,
   faUsers,
   faTags,
+  faAudioLines,
   faZoomIn,
   faZoomOut,
   type IconComponent
@@ -51,6 +54,7 @@ import { openAiConnections } from './ai/ai-connections-store'
 import { openAttributeGrid } from './attributes/attribute-grid-store'
 import { openRecordsTable } from './records/records-store'
 import { openTour } from './tour/tour-store'
+import { openTranscription } from './transcription/store'
 import { openTransparencyReport } from './transparency/TransparencyReport'
 import type { ThemeId } from '../utils/theme-id'
 
@@ -75,6 +79,8 @@ export interface RibbonActions {
    *  button stays dimmed and says the screen is not available yet. */
   openAiThematic?: () => void
   openAiContent?: () => void
+  openAiGrounded?: () => void
+  openAiDiscourse?: () => void
   openAiResults?: () => void
   openQuery: () => void
   openAnalysis: (toolType: AnalysisToolType) => void
@@ -255,10 +261,16 @@ export function labiiaRibbonTabs(a: RibbonActions): RibbonTabDef[] {
       label: t('labiia.ai.tab'),
       groups: [
         {
+          label: t('labiia.ai.ribbon.groupRecordings'),
+          buttons: [{ id: 'ai-transcribe', label: t('labiia.transcription.ribbon'), title: t('labiia.transcription.ribbonHint'), icon: faAudioLines, family: 'sources', disabledReason: a.lockedReason, onClick: () => openTranscription() }]
+        },
+        {
           label: t('labiia.ai.ribbon.groupAnalyses'),
           buttons: [
             aiButton('ai-thematic', 'labiia.ai.ribbon.thematic', 'labiia.ai.ribbon.thematicTitle', faLightbulb, 'analysis', a.openAiThematic),
-            aiButton('ai-content', 'labiia.ai.ribbon.content', 'labiia.ai.ribbon.contentTitle', faClipboardList, 'analysis', a.openAiContent)
+            aiButton('ai-content', 'labiia.ai.ribbon.content', 'labiia.ai.ribbon.contentTitle', faClipboardList, 'analysis', a.openAiContent),
+            aiButton('ai-grounded', 'labiia.ai.ribbon.grounded', 'labiia.ai.ribbon.groundedTitle', faDiagramProject, 'analysis', a.openAiGrounded),
+            aiButton('ai-discourse', 'labiia.ai.ribbon.discourse', 'labiia.ai.ribbon.discourseTitle', faMessageSquare, 'analysis', a.openAiDiscourse)
           ]
         },
         {

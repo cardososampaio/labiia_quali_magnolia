@@ -11,6 +11,8 @@
  * replaces only where the two disagree: nothing filled in on this copy
  * alone is lost.
  */
+import type { FrameworkMatrixConfig } from '../../components/Analysis/framework-matrix-model'
+import { matrixWithJoinedCases } from '../cases/matrix-rows'
 import type { Code, PlainTextSelection, TextSource } from '../../models/types'
 import type { ApplyPlan } from '../../utils/project-diff-apply'
 import { anchorKey } from '../../utils/project-diff'
@@ -296,6 +298,7 @@ export function finishStateMerge(plan: ApplyPlan): void {
 
   unmarkUnused(removed.flatMap((r) => r.evidence.map((evidence) => ({ evidence, codeGuid: codeOfType.get(r.typeGuid) ?? '' }))), labiiaData().records, codeOfType)
   repointReports(typeJoin)
+  repointMatrices(joined)
 
   const { labiia: _own, ...rest } = plan
   recordEvent({
@@ -471,6 +474,23 @@ function placeEvidence(
       return selection ? { ...e, selectionGuid: selection.guid } : e
     })
   }))
+}
+
+/** Matrices that came with the other copy keep the rows and summaries of a
+ *  case that was joined with one here. */
+function repointMatrices(caseJoin: ReadonlyMap<string, string>): void {
+  if (caseJoin.size === 0) return
+  const saved = useProjectStore.getState().savedAnalyses ?? []
+  let changed = false
+  const next = saved.map((a) => {
+    if (a.toolType !== 'framework-matrix') return a
+    const before = a.config as unknown as FrameworkMatrixConfig
+    const config = matrixWithJoinedCases(before, caseJoin)
+    if (config === before) return a
+    changed = true
+    return { ...a, config: config as unknown as typeof a.config }
+  })
+  if (changed) useProjectStore.getState().setSavedAnalyses(next)
 }
 
 /** Reports that came with the other copy keep showing the records of a type

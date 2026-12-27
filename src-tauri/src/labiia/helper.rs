@@ -331,6 +331,12 @@ fn dispatch(app: &AppHandle, pending: &Pending, generation: u64, line: &str) {
     match classify(&msg) {
         Line::Call { call, method, params } => super::ai::callbacks::spawn_call(app, generation, call, method, params),
         Line::Event { name, payload } => {
+            if name == "labiia-transcription-started" {
+                if let Some(pid) = payload.get("pid").and_then(Value::as_u64).and_then(|p| u32::try_from(p).ok()) {
+                    super::awake::full_speed(pid);
+                }
+                return;
+            }
             if name == "ai-run-progress" {
                 super::ai::notify::on_progress(app, &payload);
             }

@@ -62,6 +62,24 @@ export type GuidedStep =
   | 'adjust'
   | 'report'
   | 'close'
+  // Grounded theory and discourse analysis
+  | 'frame'
+  | 'memo'
+  | 'focus'
+  | 'axial'
+  | 'categories'
+  | 'integrate'
+  | 'saturation'
+  | 'blind'
+  | 'answer'
+  | 'map'
+  | 'select'
+  | 'episode'
+  | 'movements'
+  | 'theses'
+  | 'proofread'
+  | 'verify'
+  | 'counter'
 
 export interface Activity {
   kind: ActivityKind
@@ -87,7 +105,8 @@ export interface Count {
 }
 
 export interface RunDetail {
-  /** The phase the engine records: the content analysis's steps, or
+  /** The phase the engine records: the steps of the content analysis and
+   *  of the quick thematic one, or
    *  `anonymize` while either analysis anonymises its corpus. */
   phase?: string
   activity?: Activity

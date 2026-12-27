@@ -11,9 +11,11 @@ import type { GroupByEntry } from '../../components/Analysis/group-by'
 import type { AnalysisInitData } from '../../models/types'
 import { caseCategories } from './group-choices'
 
-export function CaseGroupByButton({ data, onPick }: {
+export function CaseGroupByButton({ data, onPick, rows }: {
   data: Pick<AnalysisInitData, 'labiia' | 'tags' | 'categories'>
   onPick: (entry: GroupByEntry) => void
+  /** In the Framework Matrix the choice adds rows. */
+  rows?: boolean
 }): JSX.Element | null {
   const { t } = useTranslation()
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null)
@@ -64,12 +66,13 @@ export function CaseGroupByButton({ data, onPick }: {
     const r = buttonRef.current!.getBoundingClientRect()
     setPos({ left: Math.max(8, Math.min(r.left, window.innerWidth - 268)), top: r.bottom + 4 })
   }
+  const name = t(rows ? 'labiia.cases.matrix.button' : 'labiia.cases.groupBy.button')
   const choices: { key: string; label: string; hint: string; entry: GroupByEntry }[] = [
-    { key: 'cases', label: t('labiia.cases.title'), hint: t('labiia.cases.groupBy.eachHint'), entry: { kind: 'cases' } },
+    { key: 'cases', label: t('labiia.cases.title'), hint: t(rows ? 'labiia.cases.matrix.eachHint' : 'labiia.cases.groupBy.eachHint'), entry: { kind: 'cases' } },
     ...caseCategories(data).map((c) => ({
       key: c.guid,
       label: c.name,
-      hint: t('labiia.cases.groupBy.valueHint'),
+      hint: t(rows ? 'labiia.cases.matrix.valueHint' : 'labiia.cases.groupBy.valueHint'),
       entry: { kind: 'caseCategory' as const, categoryGuid: c.guid, name: c.name }
     }))
   ]
@@ -83,14 +86,14 @@ export function CaseGroupByButton({ data, onPick }: {
         style={{ fontSize: 11, padding: '1px 8px' }}
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label={t('labiia.cases.groupBy.button')}
-        title={t('labiia.cases.groupBy.button')}
+        aria-label={name}
+        title={name}
         onClick={toggle}
       >
         {t('labiia.cases.title')} <Icon icon={faChevronDown} style={{ fontSize: 9 }} />
       </button>
       {open && createPortal(
-        <div ref={menuRef} className="ribbon-menu" role="menu" aria-label={t('labiia.cases.groupBy.button')} style={{ ...pos, width: 260, maxHeight: `calc(100vh - ${pos.top + 8}px)`, overflowY: 'auto', zIndex: 10000 }}>
+        <div ref={menuRef} className="ribbon-menu" role="menu" aria-label={name} style={{ ...pos, width: 260, maxHeight: `calc(100vh - ${pos.top + 8}px)`, overflowY: 'auto', zIndex: 10000 }}>
           {choices.map((c) => (
             <button key={c.key} type="button" role="menuitem" className="ribbon-menu-item" onClick={() => { close(true); onPick(c.entry) }}>
               <span className="ribbon-menu-text">

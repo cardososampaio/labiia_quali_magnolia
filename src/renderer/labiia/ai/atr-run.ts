@@ -23,6 +23,10 @@ export type { AtrSpec } from './atr-corpus'
 /** The run is done when both of the skill's deliverables exist. */
 export const ATR_DONE_FILES = ['saida/06-relatorio-final.md', 'saida/07-dossie-de-auditoria.md']
 
+/** The quick analysis writes a single report. Mirrors `RELATORIO` in
+ *  src/helper/ai/atr-conduzida/rapida.ts. */
+export const ATR_QUICK_DONE_FILES = ['saida/analise-tematica-rapida.md']
+
 export function atrSystem(): string {
   return normalizeLines(systemText).trim()
 }
@@ -37,7 +41,7 @@ export function atrAdaptation(anonymize: boolean): string {
     .trim()
 }
 
-const DEPTH = { essencial: '1, Essencial', aprofundada: '2, Aprofundada' } as const
+const DEPTH = { rapida: 'Rápida', essencial: '1, Essencial', aprofundada: '2, Aprofundada' } as const
 
 const UNIT_TEXT = {
   documents:
@@ -108,7 +112,7 @@ export function atrFirstMessage(spec: AtrSpec, corpus: { files: { path: string }
   return lines.join('\n')
 }
 
-function words(text: string): number {
+export function words(text: string): number {
   return text.split(/\s+/).filter(Boolean).length
 }
 
@@ -129,12 +133,21 @@ const ATR_CALLS_BESIDE = 8
 /** Calls each corpus block adds: coded by both analysts and reread with the
  *  revised themes; the deep analysis codes it once more. */
 export const ATR_CALLS_PER_BLOCK = { essencial: 3, aprofundada: 4 } as const
+/** Times the material is read. The quick analysis codes it once and goes back
+ *  to it once, with the candidate themes. */
+export const ATR_READINGS = { rapida: 2, ...ATR_CALLS_PER_BLOCK } as const
+/** Calls of the quick analysis besides the blocks and the return to the
+ *  corpus: candidate themes, final themes and report. */
+export const ATR_QUICK_CALLS_BASE = 3
+/** Characters of corpus one call of that return reads. Mirrors
+ *  `RELEITURA_MAX` in src/helper/ai/atr-conduzida/rapida.ts. */
+export const ATR_QUICK_REREAD_CHARS = 100_000
 /** Calls beyond one per step: a correction and a new evaluation of a gate,
  *  answers asked again, second readings. */
 export const ATR_CALLS_SPREAD = 1.8
 /** Block requests that go at the same time. Mirrors `SIMULTANEOS` in
  *  src/helper/ai/atr-conduzida/pedido.ts. */
-const ATR_AT_ONCE = 6
+export const ATR_AT_ONCE = 6
 /** Seconds a step takes, from high effort (minimum) to extra high with
  *  corrections (maximum). */
 export const ATR_SECONDS_PER_STEP = { min: 45, max: 100 } as const
@@ -153,12 +166,18 @@ export function estimateAtr(
 ): { words: number; blocks: number; calls: number; callsMax: number; minutes: { min: number; max: number }; anonymize: number } {
   const files = corpusFiles(corpus.files)
   const blocks = atrBlocks(corpus.files, corpus.manifest ?? { sources: [] }).length
+  const quick = spec.depth === 'rapida'
   const depth = spec.depth === 'aprofundada' ? 'aprofundada' : 'essencial'
-  const blockCalls = ATR_CALLS_PER_BLOCK[depth] * blocks
-  const calls = ATR_CALLS_BASE[depth] + blockCalls
+  const rereads = Math.max(1, Math.ceil(files.reduce((n, f) => n + f.text.length, 0) / ATR_QUICK_REREAD_CHARS))
+  const blockCalls = quick ? blocks : ATR_CALLS_PER_BLOCK[depth] * blocks
+  const base = quick ? ATR_QUICK_CALLS_BASE + rereads : ATR_CALLS_BASE[depth]
+  const calls = base + blockCalls
   const callsMax = Math.ceil(ATR_CALLS_SPREAD * calls)
   const atOnce = spec.main?.service === 'ollama' ? 1 : ATR_AT_ONCE
-  const steps = ATR_CALLS_BASE[depth] - (atOnce > 1 ? ATR_CALLS_BESIDE : 0) + Math.ceil(blockCalls / atOnce)
+  // The quick analysis has no conversation beside the main one.
+  const steps = quick
+    ? ATR_QUICK_CALLS_BASE + Math.ceil(rereads / atOnce) + Math.ceil(blockCalls / atOnce)
+    : base - (atOnce > 1 ? ATR_CALLS_BESIDE : 0) + Math.ceil(blockCalls / atOnce)
   const minutesOf = (seconds: number): number => Math.max(1, Math.round((steps * seconds) / 60))
   return {
     words: files.reduce((n, f) => n + words(f.text), 0),
@@ -172,15 +191,17 @@ export function estimateAtr(
 
 /** The helper's run spec. `corpus` gives the file list of the first message. */
 export function atrRunSpec(spec: AtrSpec, id: string, corpus: { files: { path: string }[] }, language: AnalysisLanguage = 'pt'): RunSpec {
+  const quick = spec.depth === 'rapida'
   return {
     id,
     kind: 'atr',
     main: { ...spec.main },
-    ...(spec.secondary ? { secondary: { ...spec.secondary } } : {}),
+    // The quick analysis has no independent evaluators.
+    ...(spec.secondary && !quick ? { secondary: { ...spec.secondary } } : {}),
     anonymize: spec.anonymize,
     system: atrSystem(),
-    firstMessage: atrFirstMessage(spec, corpus),
-    doneFiles: [...ATR_DONE_FILES],
+    firstMessage: quick ? spec.question.trim() : atrFirstMessage(spec, corpus),
+    doneFiles: [...(quick ? ATR_QUICK_DONE_FILES : ATR_DONE_FILES)],
     atrFlow: 3,
     ...(language === 'pt' ? {} : { language }),
     atr: {

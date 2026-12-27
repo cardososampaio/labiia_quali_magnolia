@@ -21,10 +21,10 @@ import { useProjectStore } from '../../stores/project-store'
 import type { ChatRefs } from '../../utils/ai/tools'
 import { isSystemCode } from '../system-codes'
 import type { AcSpec } from './ac-run'
-import type { AtrSpec } from './atr-corpus'
+import type { AdSpec, AtrSpec, TfSpec } from './atr-corpus'
 import { aiFor } from './ai-project-state'
-import { analysisData, projectHasRunningAnalysis, startErrorText, startRun, watchRuns } from './start-run'
-import type { ModelConfig } from './types'
+import { analysisData, listedRunning, startErrorText, startRun, watchRuns } from './start-run'
+import type { ModelConfig, Vertente } from './types'
 
 export const START_ANALYSIS = 'start_analysis'
 const TOOLS = new Set([START_ANALYSIS, 'next_step', 'read_step', 'submit_step'])
@@ -49,7 +49,11 @@ function guidsOf(list: unknown, map: Record<string, string>): string[] | { unkno
   return out
 }
 
-export type AppSpec = { kind: 'ac'; spec: AcSpec } | { kind: 'atr'; spec: AtrSpec }
+export type AppSpec = { kind: 'ac'; spec: AcSpec } | { kind: 'atr'; spec: AtrSpec } | { kind: 'tf'; spec: TfSpec } | { kind: 'ad'; spec: AdSpec }
+
+const STRANDS: Record<string, Vertente> = { constructivist: 'construtivista', classic: 'classica', straussian: 'straussiana' }
+/** How the app is told each analysis has started. */
+const NAMES = { ac: 'content', atr: 'thematic', tf: 'grounded theory', ad: 'discourse' } as const
 
 /** The settings of an analysis from the app's words, or why they cannot be used. */
 export function specFromApp(input: Record<string, unknown>, refs: ChatRefs, data: AnalysisInitData): AppSpec | { error: string } {
@@ -68,11 +72,23 @@ export function specFromApp(input: Record<string, unknown>, refs: ChatRefs, data
     main: MAIN,
     anonymize: input.anonymize !== false
   }
+  const text = (key: string): string => (typeof input[key] === 'string' ? input[key].trim() : '')
+  const context = text('context') ? { context: text('context') } : {}
   if (input.kind === 'thematic') {
-    const context = typeof input.context === 'string' ? input.context.trim() : ''
-    return { kind: 'atr', spec: { ...common, depth: input.depth === 'deep' ? 'aprofundada' : 'essencial', ...(context ? { context } : {}) } }
+    return { kind: 'atr', spec: { ...common, depth: input.depth === 'deep' ? 'aprofundada' : input.depth === 'quick' ? 'rapida' : 'essencial', ...context } }
   }
-  if (input.kind !== 'content') return { error: 'kind must be content or thematic.' }
+  if (input.kind === 'grounded') {
+    const vigilancia = text('watch_concepts')
+    return {
+      kind: 'tf',
+      spec: { ...common, vertente: STRANDS[text('strand')] ?? 'construtivista', depth: input.depth === 'deep' ? 'aprofundada' : 'essencial', ...(vigilancia ? { vigilancia } : {}), ...context }
+    }
+  }
+  if (input.kind === 'discourse') {
+    const criterio = text('criterion')
+    return { kind: 'ad', spec: { ...common, leitura: input.reading === 'intensive' ? 'intensiva' : 'panoramica', ...(criterio ? { criterio } : {}), ...context } }
+  }
+  if (input.kind !== 'content') return { error: 'kind must be content, thematic, grounded or discourse.' }
   const codes = guidsOf(input.codes, refs.codes)
   if ('unknown' in codes) return { error: `No code ${codes.unknown}. Call list_codes for the references.` }
   const tree = useCodeStore.getState()
@@ -81,7 +97,8 @@ export function specFromApp(input: Record<string, unknown>, refs: ChatRefs, data
 }
 
 async function start(input: Record<string, unknown>): Promise<AppAnswer> {
-  if (await projectHasRunningAnalysis()) return failed('An analysis is already in progress in this project. Call next_step to go on with it, or ask the user to cancel it in AI Results (Resultados da IA).')
+  // One done by another service may go on beside it.
+  if (Object.values(await listedRunning()).some((services) => services.includes('connected-app'))) return failed('An analysis is already in progress in this project. Call next_step to go on with it, or ask the user to cancel it in AI Results (Resultados da IA).')
   const data = analysisData()
   const chosen = specFromApp(input, useAiStore.getState().refs, data)
   if ('error' in chosen) return failed(chosen.error)
@@ -91,7 +108,7 @@ async function start(input: Record<string, unknown>): Promise<AppAnswer> {
     return failed(`labiia_quali could not start the analysis: ${startErrorText(e)}`)
   }
   return {
-    text: `The ${chosen.kind === 'ac' ? 'content' : 'thematic'} analysis has started, and its progress shows in labiia_quali, in AI Results (Resultados da IA).${chosen.spec.anonymize ? ' Personal names will be replaced first.' : ''} Now call next_step and go on until it says the analysis is finished.`,
+    text: `The ${NAMES[chosen.kind]} analysis has started, and its progress shows in labiia_quali, in AI Results (Resultados da IA).${chosen.spec.anonymize ? ' Personal names will be replaced first.' : ''} Now call next_step and go on until it says the analysis is finished.`,
     isError: false
   }
 }

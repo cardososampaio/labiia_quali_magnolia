@@ -5,16 +5,19 @@ vi.mock('../../../src/helper/protocol', () => ({ callRust: vi.fn(), emit: vi.fn(
 import { callRust, emit } from '../../../src/helper/protocol'
 import { agentDeps } from '../../../src/helper/ai/agent'
 import { callTools, fakeProvider, say, type FakeStep } from '../../../src/helper/ai/fake-provider'
+import { MAX_RUNS } from '../../../src/helper/ai/budget'
 import { AuthError, LimitError, ProviderError } from '../../../src/helper/ai/providers/errors'
 import {
   CALL_CAP_DEFAULT,
   CALL_LIMIT_KEY,
-  ONE_RUN_AT_A_TIME,
+  ONE_CONNECTED_APP,
+  TOO_MANY_RUNS,
   PROGRESS_EVENT,
   callCap,
   cancelRun,
   outcomeOf,
   pauseAll,
+  pauseRun,
   resumeRun,
   settled,
   startRun,
@@ -152,24 +155,62 @@ describe('analysis run', () => {
     expect(state!.calls).toBe(2)
   })
 
-  it('second run while one is active is refused', async () => {
+  it('two runs go on at once, each with its own state, and a third is refused', async () => {
     let release!: () => void
     const gate = new Promise<void>((resolve) => (release = resolve))
-    const fake = fakeProvider([callTools([write('relatorio.md')]), say('fim')])
-    agentDeps.complete = async (...args) => {
+    // Each run is answered from its own conversation, one step of each in turn.
+    const calls = new Map<string, number>()
+    agentDeps.complete = async (cfg, _system, _turns, _tools, opts) => {
       await gate
-      return fake.complete(...args)
+      const id = opts.sessionId
+      const n = (calls.get(id) ?? 0) + 1
+      calls.set(id, n)
+      await new Promise((r) => setTimeout(r, 1))
+      return fakeProvider([n === 1 ? callTools([write('relatorio.md', `de ${id} por ${cfg.model}`)]) : say('fim')]).complete(cfg, '', [], [], opts)
     }
     startRun(spec())
-    expect(() => startRun(spec({ id: 'run2' }))).toThrow(ONE_RUN_AT_A_TIME)
-    await expect(resumeRun('run2')).rejects.toThrow(ONE_RUN_AT_A_TIME)
+    startRun(spec({ id: 'run2', main: { service: 'anthropic', model: 'outro', effort: 'low' } }))
+    expect(MAX_RUNS).toBe(2)
+    expect(() => startRun(spec({ id: 'run3' }))).toThrow(TOO_MANY_RUNS)
+    await expect(resumeRun('run3')).rejects.toThrow(TOO_MANY_RUNS)
     release()
     await settled()
-    expect(final().status).toBe('done')
-    // Once it ended, a new run starts.
+    for (const [id, model] of [['run1', 'principal'], ['run2', 'outro']] as const) {
+      expect(events.filter((e) => e.id === id).at(-1)).toMatchObject({ status: 'done', calls: 2, files: 1 })
+      const saves = rustCalls.filter((c) => c.method === 'ai.state.save' && c.params.id === id)
+      expect(saves.at(-1)!.params.state).toMatchObject({ status: 'done', calls: 2, spec: { id, main: { model } } })
+      // Nothing of one is written in the folder of the other.
+      expect(rustCalls.filter((c) => c.method === 'ai.workspace.write' && c.params.id === id).map((c) => c.params.text)).toEqual([`de ${id} por ${model}`])
+    }
+    // Once they ended, a new run starts.
     script([callTools([write('relatorio.md')]), say('fim')])
-    expect(startRun(spec({ id: 'run2' }))).toEqual({ started: true })
+    expect(startRun(spec({ id: 'run3' }))).toEqual({ started: true })
     await settled()
+  })
+
+  it('pausing one run leaves the other going, and closing the program pauses both', async () => {
+    agentDeps.complete = (_cfg, _system, _turns, _tools, opts) =>
+      new Promise((_, reject) => opts.signal?.addEventListener('abort', () => reject(Object.assign(new Error('aborted'), { name: 'AbortError' })), { once: true }))
+    const last = (id: string) => events.filter((e) => e.id === id).at(-1)?.status
+    startRun(spec())
+    startRun(spec({ id: 'run2' }))
+    await new Promise((r) => setTimeout(r, 10))
+    expect(pauseRun('run1')).toEqual({ pausing: true })
+    await vi.waitFor(() => expect(last('run1')).toBe('paused'))
+    expect(last('run2')).toBe('running')
+    await vi.waitFor(() => expect(startRun(spec({ id: 'run4' }))).toEqual({ started: true }))
+    expect((await pauseAll()).paused.sort()).toEqual(['run2', 'run4'])
+    expect([last('run2'), last('run4')]).toEqual(['paused', 'paused'])
+  })
+
+  it('the app the researcher works in does one analysis at a time', async () => {
+    const app = { service: 'connected-app', model: 'connected-app', effort: 'high' }
+    agentDeps.complete = (_cfg, _system, _turns, _tools, opts) =>
+      new Promise((_, reject) => opts.signal?.addEventListener('abort', () => reject(Object.assign(new Error('aborted'), { name: 'AbortError' })), { once: true }))
+    startRun(spec({ main: app }))
+    expect(() => startRun(spec({ id: 'run2', main: app }))).toThrow(ONE_CONNECTED_APP)
+    // The refused one took no place: another service still starts.
+    expect(startRun(spec({ id: 'run3' }))).toEqual({ started: true })
   })
 
   it('LimitError sets status limit with resetsAt', async () => {
@@ -309,7 +350,7 @@ describe('analysis run', () => {
     })
     const fake = script([callTools([write('relatorio.md')]), say('fim')])
     const cancelling = cancelRun('run1')
-    await expect(resumeRun('run1')).rejects.toThrow(ONE_RUN_AT_A_TIME)
+    await expect(resumeRun('run1')).rejects.toThrow('already-running')
     release()
     await cancelling
     await settled()

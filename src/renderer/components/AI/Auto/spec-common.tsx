@@ -1,5 +1,5 @@
 /**
- * What the two settings screens of the automatic AI analyses share: the
+ * What the settings screens of the automatic AI analyses share: the
  * project data and the state Run depends on, the corpus choice (the same as
  * the lexical analyses'), the anonymisation box, the reasons Run is
  * disabled, and the way from Run to a started analysis (warning, then the
@@ -16,32 +16,33 @@ import { applySurveyCellScope, filteredSourcesOf } from '../../Analysis/analysis
 import type { LexicalSource } from '../../Lexical/lexical-units'
 import { useCodeStore } from '../../../stores/code-store'
 import { useProjectStore } from '../../../stores/project-store'
-import { openAiConnections, useAiConnections } from '../../../labiia/ai/ai-connections-store'
+import { SERVICE_NAMES, openAiConnections, useAiConnections } from '../../../labiia/ai/ai-connections-store'
 import {
   BLOCKER_KEYS,
+  alongside,
   analysisData,
   firstSendPending,
   markFirstSendSeen,
-  projectHasRunningAnalysis,
+  listedRunning,
   startErrorText,
   useAiRunState,
   watchRuns,
   type AnalysisSpec,
   type RunBlocker
 } from '../../../labiia/ai/start-run'
-import type { ServiceId } from '../../../labiia/ai/types'
+import type { AnalysisKind, ModelConfig, ServiceId } from '../../../labiia/ai/types'
 import { FirstSendNotice } from './FirstSendNotice'
 import '../../Lexical/Lexical.css'
 import '../../../labiia/ai/ai-connections.css'
 import './ai-spec.css'
 
-export type StartFn = (kind: 'atr' | 'ac', spec: AnalysisSpec) => Promise<string>
+export type StartFn = (kind: AnalysisKind, spec: AnalysisSpec) => Promise<string>
 
 /** The project data and what Run depends on outside the screen's own fields. */
 export function useSpecContext(dataProp?: AnalysisInitData) {
   const { services, refresh } = useAiConnections()
-  const runningId = useAiRunState((s) => s.runningId)
-  const [listedRunning, setListedRunning] = useState(false)
+  const known = useAiRunState((s) => s.running)
+  const [listed, setListed] = useState<Record<string, string[]>>({})
   const saved = useProjectStore((s) => !!s.filePath)
   // Read again when the codes change (an approved draft becomes a description).
   const codes = useCodeStore((s) => s.codes)
@@ -53,13 +54,13 @@ export function useSpecContext(dataProp?: AnalysisInitData) {
 
   useEffect(() => {
     let alive = true
-    void projectHasRunningAnalysis().then((running) => {
-      if (alive) setListedRunning(running)
+    void listedRunning().then((running) => {
+      if (alive) setListed(running)
     })
     return () => {
       alive = false
     }
-  }, [runningId])
+  }, [known])
 
   // `codes` is not read here: it only says when the project data changed.
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -67,9 +68,17 @@ export function useSpecContext(dataProp?: AnalysisInitData) {
   return {
     data,
     anyConnected: services.some((s) => s.connected),
-    running: !!runningId || listedRunning,
+    /** What the analyses in progress mean for a new one with these models. */
+    alongside: (...models: (ModelConfig | null)[]) => alongside(joined(known, listed), ...models),
     saved
   }
+}
+
+/** The analyses in progress from both sources: the services come from the one that knows them. */
+function joined(known: Record<string, string[]>, listed: Record<string, string[]>): Record<string, string[]> {
+  const out = { ...listed }
+  for (const [id, services] of Object.entries(known)) if (services.length || !out[id]) out[id] = services
+  return out
 }
 
 export interface CorpusChoice {
@@ -220,6 +229,7 @@ export function useWithheld(withheld: { hidden: number; excluded: string[] }): s
 export function RunBar({
   blockers,
   extraReasons = [],
+  shared = null,
   error,
   starting,
   onRun,
@@ -229,6 +239,8 @@ export function RunBar({
   blockers: RunBlocker[]
   /** Reasons already in the interface language. */
   extraReasons?: string[]
+  /** The service another analysis in progress also uses. It does not stop this one. */
+  shared?: ServiceId | null
   error: string | null
   starting: boolean
   onRun: () => void
@@ -246,6 +258,11 @@ export function RunBar({
             <li key={r}>{r}</li>
           ))}
         </ul>
+      )}
+      {shared && (
+        <p className="labiia-ai-warning" role="status" data-testid="ai-shared-service">
+          {t(shared === 'ollama' ? 'labiia.ai.spec.sharesComputer' : 'labiia.ai.spec.sharesPlan', { service: SERVICE_NAMES[shared] })}
+        </p>
       )}
       {error && <p className="labiia-ai-error" role="alert">{error}</p>}
       <div className="modal-actions">
@@ -268,7 +285,7 @@ type Stage = { at: 'idle' } | { at: 'warning' } | { at: 'notice'; service: Servi
  * The settings are taken when Run is clicked. `askFirstSend` also guards
  * other sends of project text (draft definitions).
  */
-export function useRunFlow(kind: 'atr' | 'ac', onStart: StartFn, onClose: () => void) {
+export function useRunFlow(kind: AnalysisKind, onStart: StartFn, onClose: () => void) {
   const [stage, setStage] = useState<Stage>({ at: 'idle' })
   const [error, setError] = useState<string | null>(null)
   const pending = useRef<AnalysisSpec | null>(null)
@@ -352,15 +369,44 @@ export function SpecFrame({ title, intro, onClose, children }: { title: string; 
   )
 }
 
-/** The research question field. */
-export function QuestionField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+/** One choice among a few, with what the chosen option means. */
+export function ChoiceField<V extends string>({ label, value, options, onChange }: { label: string; value: V; options: { value: V; label: string; help?: string }[]; onChange: (value: V) => void }) {
+  const help = options.find((o) => o.value === value)?.help
+  return (
+    <section className="labiia-ai-spec-section">
+      <div className="lex-field">
+        <span className="lex-label">{label}</span>
+        <SegmentedControl value={value} label={label} onChange={(v) => onChange(v as V)} options={options.map((o) => ({ value: o.value, label: o.label }))} />
+      </div>
+      {help && <p className="labiia-ai-muted" aria-live="polite">{help}</p>}
+    </section>
+  )
+}
+
+/** An optional text of one method only, with what it is for. */
+export function OptionalText({ label, placeholder, help, value, onChange }: { label: string; placeholder: string; help: string; value: string; onChange: (value: string) => void }) {
+  return (
+    <section className="labiia-ai-spec-section">
+      <label className="lex-field">
+        <span className="lex-label">{label}</span>
+        <textarea rows={2} value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />
+      </label>
+      <p className="labiia-ai-muted">{help}</p>
+    </section>
+  )
+}
+
+/** The research question field. A method that asks its question in a way of
+ *  its own gives an example and a help line. */
+export function QuestionField({ value, onChange, placeholder, help }: { value: string; onChange: (value: string) => void; placeholder?: string; help?: string }) {
   const { t } = useTranslation()
   return (
     <section className="labiia-ai-spec-section">
       <label className="lex-field">
         <span className="lex-label">{t('labiia.ai.spec.question')}</span>
-        <textarea rows={3} value={value} placeholder={t('labiia.ai.spec.questionPlaceholder')} onChange={(e) => onChange(e.target.value)} />
+        <textarea rows={3} value={value} placeholder={placeholder ?? t('labiia.ai.spec.questionPlaceholder')} onChange={(e) => onChange(e.target.value)} />
       </label>
+      {help && <p className="labiia-ai-muted">{help}</p>}
     </section>
   )
 }

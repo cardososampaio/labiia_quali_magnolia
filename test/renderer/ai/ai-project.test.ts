@@ -56,8 +56,8 @@ describe('AI analyses in the project', () => {
 
   it('reads only well-formed analyses from a file', () => {
     expect(normalizeAi({ analyses: [] })).toBeNull()
-    const ai = normalizeAi({ projectId: 'p', analyses: [analysis('a1', 'done'), analysis('a1', 'done'), { id: '../x', kind: 'atr' }, { id: 'k', kind: 'x' }, 3] })
-    expect(ai?.analyses.map((a) => a.id)).toEqual(['a1'])
+    const ai = normalizeAi({ projectId: 'p', analyses: [analysis('a1', 'done'), analysis('a1', 'done'), { id: '../x', kind: 'atr' }, { id: 'k', kind: 'x' }, 3, { ...analysis('t1', 'done'), kind: 'tf' }, { ...analysis('d1', 'done'), kind: 'ad' }] })
+    expect(ai?.analyses.map((a) => `${a.id} ${a.kind}`)).toEqual(['a1 atr', 't1 tf', 'd1 ad'])
   })
 
   it('a restored analysis that was running becomes interrupted', async () => {

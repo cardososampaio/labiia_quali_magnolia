@@ -156,6 +156,42 @@ describe('thematic analysis to proposals', () => {
     expect(codings(items)).toEqual([{ type: 'addCoding', sourceGuid: 'd1', ...range(text, original), codeRef: 'N1', text: original }])
   })
 
+  it('in a grounded theory and a discourse analysis, what goes against the result never supports it', () => {
+    // The code holds the negative case too, and the record also lists it as a tension.
+    const register = [
+      { tipo: 'fonte', id: 'F01', arquivo: 'p1.txt', estatuto: 'fala_primaria' },
+      { tipo: 'excerto', id: 'Q1', fonte: 'F01', forma: 'literal', texto: 'a terra é dura', localizador: 'linha 6' },
+      { tipo: 'excerto', id: 'Q2', fonte: 'F01', forma: 'literal', texto: 'e o sol forte', localizador: 'linha 7' },
+      { tipo: 'codigo', id: 'C1', rotulo: 'c', excertos: ['Q1', 'Q2'] },
+      { tipo: 'tema', id: 'TF1', fase: 'final', nome: 'Resultado', conceito: 'conceito', codigos: ['C1'], ancoras: ['Q1'], tensoes: ['Q2'] }
+    ]
+    const checks = [...VERIFIED, { citation_id: 'Q2', status: 'verified_exact' }]
+    const bring = (kind?: 'tf' | 'ad') => themesToProposals(register, checks, MANIFEST, TEXTS, emptyRefs(), undefined, kind)
+    for (const kind of ['tf', 'ad'] as const) {
+      const { items, counterEvidence } = bring(kind)
+      expect(codings(items).map((c) => c.text)).toEqual(['a terra é dura'])
+      expect(counterEvidence).toBe(1)
+      expect(items.map((i) => i.reason)).toEqual([
+        i18n.t(`labiia.ai.proposals.${kind}.themeReason`, { id: 'TF1' }),
+        i18n.t(`labiia.ai.proposals.${kind}.excerptReason`, { id: 'Q1', theme: 'Resultado' })
+      ])
+      // Its count is told in the words of the analysis: only the thematic one speaks of tensions.
+      expect(i18n.exists(`labiia.ai.proposals.${kind}.counterEvidence`, { count: 1 })).toBe(true)
+    }
+    // In a thematic analysis an excerpt of the theme's own code stays its support.
+    expect(codings(bring().items)).toHaveLength(2)
+  })
+
+  it('a thesis has no codes: its extracts in favour come from its anchors', () => {
+    const register = [
+      ...oneExcerpt('a terra é dura', 'linha 6').slice(0, 2),
+      { tipo: 'tema', id: 'T1', fase: 'final', nome: 'Tese', conceito: 'texto da tese', codigos: [], ancoras: ['Q1'], tensoes: [] }
+    ]
+    const { items } = themesToProposals(register, VERIFIED, MANIFEST, TEXTS, emptyRefs(), undefined, 'ad')
+    expect(newCodes(items)).toEqual([expect.objectContaining({ name: 'Tese', description: 'texto da tese' })])
+    expect(codings(items)).toEqual([expect.objectContaining(range(P1, 'a terra é dura'))])
+  })
+
   it('repeated quote is placed by its declared line', () => {
     const text = ['início', 'a horta é de todos', 'meio', 'outra fala', 'P2: a horta é de todos, disse', 'fim'].join('\n')
     const manifest = manifestOf([{ file: 'p1.txt', guid: 'd1', name: 'Doc', text }])
@@ -433,6 +469,25 @@ describe('delivery', () => {
     await flush()
     expect(useAiStore.getState().proposals).toHaveLength(2)
     expect(useAiRunsStore.getState().projectId).toBe('pA')
+  })
+
+  it('two analyses that end together both reach the project, without taking each other’s place', async () => {
+    summaries.push({ ...summaries[0], id: 'ac-2', model: 'outro' })
+    open(A, 'pA')
+    useAiState.setState({ owner: projectKey(A), ai: { projectId: 'pA', analyses: ['ac-1', 'ac-2'].map((id) => ({ id, kind: 'ac', createdAt: '', service: 'openai', model: id === 'ac-1' ? 'gpt-x' : 'outro', question: 'q', status: 'running', anonymize: false, proposalsDelivered: false })) } })
+    await Promise.all([refreshAiRuns(), refreshAiRuns(), deliverPendingAc()])
+    await flush()
+    const { proposals, sessions, refs } = useAiStore.getState()
+    expect(sessions).toHaveLength(2)
+    for (const model of ['gpt-x', 'outro']) {
+      const [code, coding] = proposals.filter((p) => p.model === model).map((p) => p.change)
+      expect(code.type).toBe('newCode')
+      // Each coding goes to the code its own analysis proposed.
+      expect((coding as { codeRef?: string }).codeRef).toBe((code as { ref: string }).ref)
+    }
+    expect(Object.keys(refs.newCodes)).toEqual(['N1', 'N2'])
+    const saved = aiFor(useProjectStore.getState())!.analyses
+    expect(saved.map((a) => [a.id, a.status, a.proposalsDelivered])).toEqual([['ac-1', 'done', true], ['ac-2', 'done', true]])
   })
 
   it('results written in parts are read whole', async () => {

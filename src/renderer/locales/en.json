@@ -266,7 +266,9 @@
           "body": "Open AI results in labiia_quali to see where it stands.",
           "kindAtr": "Thematic analysis",
           "kindAc": "Content analysis",
-          "kindOther": "AI analysis"
+          "kindOther": "AI analysis",
+          "kindTf": "Grounded theory",
+          "kindAd": "Discourse analysis"
         }
       },
       "updatesUnavailableTitle": "Automatic updates are not available yet",
@@ -2350,7 +2352,12 @@
         "connectionsTitle": "Sign in to ChatGPT or save the API keys of the AI services",
         "results": "AI results",
         "resultsTitle": "This project's AI analyses: progress, files and results",
-        "notYet": "Not available in this version yet."
+        "notYet": "Not available in this version yet.",
+        "groupRecordings": "Recordings",
+        "grounded": "Grounded theory",
+        "groundedTitle": "Grounded theory with AI: from what people do and say to an explanation of the process",
+        "discourse": "Discourse analysis",
+        "discourseTitle": "Critical discourse analysis (Fairclough) with AI: how language makes something seem right, required or open to dispute"
       },
       "connections": {
         "title": "AI connections",
@@ -2412,7 +2419,8 @@
         "appSignIn": "The chosen AI app is not signed in. Open it, sign in to your account and try again.",
         "appFailed": "The AI app closed before finishing the step. What was already done is saved: try resuming the analysis."
       },
-      "oneRunAtATime": "Another AI analysis is running. Wait for it to end, or pause it, before starting this one.",
+      "tooManyRuns": "Two AI analyses are already running, the most at the same time. Wait for one to end, or pause it, before starting this one.",
+      "oneConnectedApp": "The app you work in is already doing another analysis, and it does one at a time. Choose another service, or wait for that one to end.",
       "export": {
         "notExportable": "This file cannot be exported.",
         "export": "Export",
@@ -2436,6 +2444,7 @@
       },
       "spec": {
         "atrTitle": "Thematic analysis with AI",
+        "atrQuickIntro": "Quick thematic analysis, with a method of its own, shorter than the reflexive one: the analysis runs without stopping to ask you anything.",
         "atrIntro": "Reflexive thematic analysis with the ATR skill, phases F0 to F6, in the Autonomous route: the analysis runs without stopping to ask you.",
         "acTitle": "Content analysis with AI",
         "acIntro": "Qualitative content analysis, paragraph by paragraph: each paragraph is classified three times and the category chosen by the majority becomes a coding proposal.",
@@ -2460,6 +2469,8 @@
         "attachNoText": "The file has no text to read.",
         "attachNoTextPdf": "The PDF has no text to read. If it is a scan, run it through text recognition (OCR) first.",
         "depth": "Depth",
+        "depthQuick": "Quick",
+        "depthQuickHelp": "A first reading of the material: codes, candidate themes and justified final themes, in a short report. The AI codes every document and goes back to them before settling the themes. There are no independent evaluators and no audit dossier.",
         "depthEssential": "Essential",
         "depthDeep": "In depth",
         "model": "Service and model",
@@ -2496,6 +2507,8 @@
         "openConnections": "Open AI connections",
         "startFailed": "The analysis could not be started.",
         "missingDefinition": "Some categories have no definition: {{names}}. Write the code's description or approve a draft before running.",
+        "sharesPlan": "Another analysis is running with {{service}}. You can run both: the result of each stays the same. They share your account's usage limit, so they may be slower or reach the limit sooner.",
+        "sharesComputer": "Another analysis is running with {{service}}, which runs on this computer. You can run both: the result of each stays the same, but both will be slower.",
         "blocked": {
           "noService": "Connect an AI service in AI connections.",
           "noModel": "Choose the model.",
@@ -2510,7 +2523,51 @@
         "withheldHidden_one": "{{count}} passage is entirely hidden by masking and will not be sent.",
         "withheldHidden_other": "{{count}} passages are entirely hidden by masking and will not be sent.",
         "withheldDocuments_one": "Not sent, for having a sensitive mark on a page, image or recording: {{names}}.",
-        "withheldDocuments_other": "{{count}} documents not sent, for having sensitive marks on pages, images or recordings: {{names}}."
+        "withheldDocuments_other": "{{count}} documents not sent, for having sensitive marks on pages, images or recordings: {{names}}.",
+        "tf": {
+          "title": "Grounded theory with AI",
+          "intro": "Builds an explanation of a process from the material itself: it codes what people do and say, compares extract with extract, groups the codes into categories and links them. The analysis runs without stopping to ask you.",
+          "questionPlaceholder": "For example: how do families decide which school to choose?",
+          "questionHelp": "Ask about a process or an action: how people do, decide, deal with or go through something. Avoid a question that already contains the answer.",
+          "strand": "Strand",
+          "strands": {
+            "construtivista": "Constructivist",
+            "classica": "Classic",
+            "straussiana": "Straussian"
+          },
+          "strandHelp": {
+            "construtivista": "Charmaz: the theory is one interpretation, built between those who speak and those who analyse. The report says what the analyst brought to the reading. A good choice when you have no reason to prefer another.",
+            "classica": "Glaser: looks for the main concern of those who speak and how they keep resolving it, and organises everything around a single core category.",
+            "straussiana": "Strauss and Corbin: links each category to the conditions in which it happens, the actions people take and the consequences. It has one more step, axial coding."
+          },
+          "depthEssentialHelp": "Reads the material in two waves: what the first one shows guides the reading of the second.",
+          "depthDeepHelp": "Reads the material in three waves, and a second analyst codes part of it without seeing the first one's codes. It takes longer and uses more.",
+          "watch": "Concepts under watch (optional)",
+          "watchPlaceholder": "For example: resilience, empowerment, lack of motivation",
+          "watchHelp": "Ready-made explanations about your subject. The analysis only uses one when an extract calls for it, so the theory comes from the material and not from what was already thought about it.",
+          "reach": "The most this analysis reaches is a tentative substantive theory: an explanation grounded in the extracts and valid for this material. The corpus is already closed, so no new data is collected, and the saturation in the report holds only for these documents. If no proposition is still sustained after being challenged, with support in more than one document, the report says it is an analysis with grounded theory procedures, not yet a theory.",
+          "secondaryHelp": "The independent evaluators (the reader who challenges the theory and, in In depth, the second analyst) use this model. It starts as the main analyst's model at high effort. A different model makes the evaluation more independent. Unticked, they use the main analyst's model and effort."
+        },
+        "ad": {
+          "title": "Discourse analysis with AI",
+          "intro": "Critical discourse analysis after Norman Fairclough: looks at how choices of language make something seem right, required or open to dispute. It is not the French materialist discourse analysis (Pêcheux, Orlandi), which has other concepts. The analysis runs without stopping to ask you.",
+          "questionPlaceholder": "For example: how does closing the school become justifiable in the council's debates?",
+          "questionHelp": "Ask how something becomes justifiable, obligatory or contestable in these texts, and not only what they say about it.",
+          "reading": "Reading",
+          "readings": {
+            "panoramica": "Panoramic",
+            "intensiva": "Intensive"
+          },
+          "readingHelp": {
+            "panoramica": "Maps the whole corpus and analyses up to {{max}} episodes, as varied as possible. An episode is a complete stretch: who says something, the reply and what follows.",
+            "intensiva": "Maps the whole corpus and analyses up to {{max}} episodes, with more observations about the language of each one. It takes longer and uses more."
+          },
+          "criterion": "Normative criterion (optional)",
+          "criterionPlaceholder": "For example: whoever is affected by a decision has the right to take part in it",
+          "criterionHelp": "The value from which you call something a problem. The report states it, so readers can disagree. Left empty, the AI proposes one and the report states it too.",
+          "reach": "The result is a set of theses about how the language works in these texts, each with extracts in favour and against. It shows how something is made to seem right, not whether it is true, nor the intentions of those who speak or the effect on those who listen.",
+          "secondaryHelp": "The independent evaluator, who challenges the theses, uses this model. It starts as the main analyst's model at high effort. A different model makes the evaluation more independent. Unticked, the evaluator uses the main analyst's model and effort."
+        }
       },
       "model": {
         "service": "Service",
@@ -2532,7 +2589,7 @@
         "title": "Before running",
         "long": "The analysis tends to take a long time and to use many credits or much of your plan.",
         "recommend": "We recommend a smaller model, with reasoning effort at extra high at least.",
-        "recommendAtr": "For your first thematic analysis, we recommend High reasoning effort. Extra high codes in more depth but can take several times longer.",
+        "recommendAtr": "For a first analysis, we recommend High reasoning effort. Extra high goes into more depth but can take several times longer.",
         "words": "Words: {{count}}",
         "calls": "Approximate calls: {{count}}",
         "callsRange": "Approximate calls: {{min}} to {{max}}",
@@ -2562,8 +2619,11 @@
         "empty": "This project has no AI analyses yet.",
         "refresh": "Refresh",
         "kind": {
+          "atrQuick": "Quick thematic analysis",
           "atr": "Thematic analysis",
-          "ac": "Content analysis"
+          "ac": "Content analysis",
+          "tf": "Grounded theory",
+          "ad": "Discourse analysis"
         },
         "status": {
           "running": "Running",
@@ -2584,6 +2644,8 @@
         "stepStopped": "{{name}}: stopped here",
         "steps": {
           "anonymize": "Anonymisation",
+          "quickCode": "Reading and coding",
+          "quickReview": "Review and final themes",
           "f0": "Analytic constitution",
           "f1": "Familiarisation",
           "f2": "Coding",
@@ -2595,7 +2657,19 @@
           "pilot": "Pilot",
           "review": "Review",
           "classify": "Classification",
-          "write": "Report"
+          "write": "Report",
+          "tfFrame": "Framing",
+          "tfWaves": "Coding in waves",
+          "tfFocus": "Focused coding",
+          "tfCategories": "Categories",
+          "tfIntegration": "Integration",
+          "tfAudit": "Saturation and challenge",
+          "adPrepare": "Preparation",
+          "adMap": "Map of the corpus",
+          "adEpisodes": "Reading the episodes",
+          "adMovements": "Discursive movements",
+          "adTheses": "Theses",
+          "adAudit": "Challenge"
         },
         "activity": {
           "model": "Waiting for the model's answer",
@@ -2630,16 +2704,33 @@
             "review": "Reviewing the codes together",
             "themes": "Building the candidate themes",
             "defeat": "Setting out what would defeat each theme",
-            "challenge": "Challenging the themes against the corpus",
+            "challenge": "Challenging the analysis against the corpus",
             "guardian": "Looking for experience the themes left out",
             "decide": "Deciding on each theme",
-            "reread": "Rereading the corpus with the revised themes",
+            "reread": "Rereading the corpus after the revision",
             "passports": "Writing the final themes",
             "adequacy": "Checking that the quotes support the claims",
             "adjust": "Correcting claims the quotes do not support",
             "report": "Writing the report",
             "close": "Answering the audit alerts",
-            "counted": "{{text}}: {{done}} of {{total}}"
+            "counted": "{{text}}: {{done}} of {{total}}",
+            "frame": "Setting out the question and what the analyst brings to it",
+            "memo": "Writing the memo of what the wave showed",
+            "focus": "Choosing the codes that explain the most",
+            "axial": "Linking conditions, actions and consequences",
+            "categories": "Building the categories and their properties",
+            "integrate": "Linking the categories into one explanation",
+            "saturation": "Assessing the saturation of each property",
+            "blind": "A second analyst is coding without seeing the first one's codes",
+            "answer": "Answering the challenge",
+            "map": "Mapping who speaks, to whom and about what",
+            "select": "Choosing the episodes to analyse",
+            "episode": "Analysing the language of the episodes",
+            "movements": "Comparing the episodes to find the movements",
+            "theses": "Writing the theses, with what supports and what goes against each",
+            "proofread": "Checking that the wording claims no more than the extracts show",
+            "verify": "Checking the final claims against the corpus",
+            "counter": "Rereading the corpus for what goes against the theses"
           },
           "tool": "Using a tool",
           "bySub": "Independent reader {{n}}: {{text}}",
@@ -2731,7 +2822,27 @@
         "skippedInvalid_other": "{{count}} invalid units (failed answer or call), not proposed",
         "loadFailed": "The analysis's results could not be read.",
         "noneSent": "No coding was proposed: every unit or excerpt was left out (see below).",
-        "retry": "Try again"
+        "retry": "Try again",
+        "tf": {
+          "app": "labiia_quali · Grounded theory",
+          "themeReason": "Category {{id}} of the grounded theory; its concept is the description.",
+          "excerptReason": "Extract {{id}} supports the category “{{theme}}” (citation checked word for word).",
+          "bringThemes": "Bring categories into the project",
+          "broughtBefore": "The categories of this analysis were already brought into the project.",
+          "alreadyBrought": "The categories of this analysis were already brought into the project. Bring them again? The proposals are added to AI Assistance once more.",
+          "counterEvidence_one": "{{count}} extract that limits a category counted, not proposed",
+          "counterEvidence_other": "{{count}} extracts that limit a category counted, not proposed"
+        },
+        "ad": {
+          "app": "labiia_quali · Discourse analysis",
+          "themeReason": "Thesis {{id}} of the discourse analysis; its full text is the description.",
+          "excerptReason": "Extract {{id}} supports the thesis “{{theme}}” (citation checked word for word).",
+          "bringThemes": "Bring theses into the project",
+          "broughtBefore": "The theses of this analysis were already brought into the project.",
+          "alreadyBrought": "The theses of this analysis were already brought into the project. Bring them again? The proposals are added to AI Assistance once more.",
+          "counterEvidence_one": "{{count}} extract against a thesis counted, not proposed",
+          "counterEvidence_other": "{{count}} extracts against a thesis counted, not proposed"
+        }
       },
       "credits": {
         "title": "AI analyses",
@@ -4689,8 +4800,18 @@
         "columnHint": "{{name}}: only what the case says",
         "totalHint": "The total counts what the columns show, each once: a passage with the speech of two cases is in both columns and once in the total.",
         "percentOfSpeech": "In case columns, the percentage is of what the case says, not of the whole document.",
-        "positionInSpeech": "In case rows, positions are within what the case says.",
-        "matrixByDocument": "In the Framework Matrix, cases become a row per document, with the whole document."
+        "positionInSpeech": "In case rows, positions are within what the case says."
+      },
+      "matrix": {
+        "button": "Add rows of cases",
+        "eachHint": "A row per case, with only what the case says",
+        "valueHint": "A row per value, with its cases inside",
+        "deletedCase": "Deleted case",
+        "fromTable": "In the Framework Matrix, each case becomes a row, with only what it says",
+        "partial": "This matrix reads only part of the documents, like the table it came from: {{what}}",
+        "partialPlain": "This matrix reads only part of the documents, like the table it came from",
+        "byCharacteristic": "only the answers with the chosen characteristics",
+        "readWhole": "Read whole documents"
       }
     },
     "codeTools": {
@@ -5360,7 +5481,8 @@
           "documents": "Documents imported",
           "table": "Spreadsheet imported",
           "table-append": "Rows added from a spreadsheet",
-          "ocr": "Text recognized"
+          "ocr": "Text recognized",
+          "transcription": "Recording transcribed automatically"
         },
         "reconcile": {
           "keep": "Disagreement resolved: one coding kept",
@@ -5627,7 +5749,9 @@
         "withSubcodes_one": "{{count}} passage with subcodes",
         "withSubcodes_other": "{{count}} passages with subcodes",
         "passagesOfDocument_one": "Coded passage of this document ({{count}})",
-        "passagesOfDocument_other": "Coded passages of this document ({{count}})"
+        "passagesOfDocument_other": "Coded passages of this document ({{count}})",
+        "grounded": "Grounded theory",
+        "discourse": "Critical discourse analysis (Fairclough)"
       },
       "sensitiveCodes_one": "{{count}} sensitive code",
       "sensitiveCodes_other": "{{count}} sensitive codes",
@@ -5824,6 +5948,118 @@
         "formats": "Reading image formats",
         "math": "Mathematical functions",
         "ijg": "This software is based in part on the work of the Independent JPEG Group."
+      }
+    },
+    "transcription": {
+      "menu": "Transcribe…",
+      "ribbon": "Transcribe",
+      "ribbonHint": "Turn the speech of an audio or video into text, with the times and who speaks, on this computer",
+      "title": "Transcribe a recording",
+      "titleOf": "Transcribe: {{name}}",
+      "noRecordings": "This project has no recordings. Import an audio or video file and open this window again.",
+      "recording": "Recording",
+      "language": "Language spoken",
+      "model": "Transcription model",
+      "size": {
+        "small": "Small",
+        "medium": "Medium",
+        "large": "Large"
+      },
+      "recommended": "Recommended for this computer",
+      "errors_one": "about {{count}} word in 100 wrong",
+      "errors_other": "about {{count}} words in 100 wrong",
+      "errorsNote": "Errors measured on recorded interviews. Clear speech has fewer; noise, distance from the microphone and people talking at once cause more.",
+      "takes": "this recording: {{time}}",
+      "installed": "already on this computer",
+      "toDownload": "{{size}} MB to download",
+      "manyLanguages": "The same download reads {{languages}}.",
+      "noPunctuation": "Writes without punctuation or capital letters.",
+      "nonCommercial": "Licence for non-commercial use only (CC BY-NC 4.0).",
+      "littleMemory": "This computer has little memory for this model: close other programs before using it.",
+      "remove": "Delete from this computer",
+      "removeConfirm": "Delete the {{name}} model and free {{size}} MB? It can be downloaded again.",
+      "whoSpeaks": "Who speaks",
+      "tellApart": "Tell people apart and find out how many there are (less certain)",
+      "tellNumber": "Tell people apart. How many speak:",
+      "howMany": "How many people speak",
+      "tellNobody": "Don't tell people apart",
+      "local": "The transcription is made on this computer. No recording is sent to anyone.",
+      "downloadNeeded": "The first time, the program downloads the model ({{size}} MB) from huggingface.co or github.com. Only this download uses the internet.",
+      "destination": {
+        "replace": "This recording already has a transcript. It will be replaced; Undo brings it back.",
+        "beside": "This recording's transcript has codes, quotes or memos and won't be changed. The new one will be a separate text document."
+      },
+      "downloadAndTranscribe": "Download and transcribe",
+      "transcribe": "Transcribe",
+      "downloading": "Downloading the model: {{received}} of {{total}} MB",
+      "stage": {
+        "sound": "Reading the sound of the file",
+        "listening": "Finding where there is speech",
+        "voices": "Telling the voices apart",
+        "reading": "Writing what is said"
+      },
+      "progress": "Progress of the transcription",
+      "timeLeft": "About {{time}} left",
+      "goOnWorking": "You can go on using the program meanwhile. Keep it open and the computer plugged in: transcribing uses a lot of battery.",
+      "keepWorking": "Go on working",
+      "show": "Show",
+      "ready": "The transcription is ready.",
+      "check": "Check",
+      "reviewWarning": "Automatic transcription makes mistakes, including in names, numbers and “no”. Check it against the recording before analysing or quoting. Words are corrected in the document, in transcribing mode.",
+      "unread": "Part of the file is damaged and couldn't be read, so its speech is missing from the text: {{places}}.",
+      "person": "Person {{number}}",
+      "people_one": "{{count}} voice found",
+      "people_other": "{{count}} voices found",
+      "peopleFewer": "You said {{count}} people speak. The others spoke too little, or sound too much alike, to be told apart.",
+      "peopleHint": "Listen and write who each one is. The same name on two voices joins them. The percentage is each one's share of the speech.",
+      "listenTo": "Listen to {{name}}",
+      "nameOf": "Name of voice {{number}}",
+      "reviewHint": "Click a time to listen from there.",
+      "text": "Transcript",
+      "use": "Use this transcript",
+      "discardConfirm": "Discard the transcription? It would have to be made again.",
+      "documentName": "{{name}} (automatic transcript)",
+      "time": {
+        "minutes": "{{minutes}} min",
+        "hours": "{{hours}} h",
+        "hoursMinutes": "{{hours}} h {{minutes}} min",
+        "underMinute": "less than a minute",
+        "about": "about {{time}}",
+        "between": "{{from}} to {{to}}"
+      },
+      "captions": {
+        "show": "Show captions",
+        "hide": "Hide captions",
+        "srt": "Export captions as SRT",
+        "vtt": "Export captions as WebVTT"
+      },
+      "error": {
+        "network": "The model couldn't be downloaded. Check the internet connection and try again; what already arrived is kept.",
+        "blocked": "Writing the model or the recording's sound was blocked. The antivirus or folder protection may be stopping labiia_quali: allow the program and try again.",
+        "space": "There isn't enough free space on this computer for this model. Free some space or choose a smaller one.",
+        "disk": "The files couldn't be written on this computer.",
+        "hash": "The downloaded file isn't the expected one and was discarded. Try again.",
+        "no-model": "The model isn't on this computer. Close this window and open it again to download it.",
+        "no-sound": "The sound of this file couldn't be read. It may have no sound, or be in a format the program doesn't open: convert it to MP3, M4A, WAV or MP4 and import it again.",
+        "no-speech": "No speech was found in this recording. Check that the language is right and that the voices can be heard.",
+        "memory": "There wasn't enough memory. Close other programs or use a smaller model.",
+        "library": "The transcription component couldn't be opened. The antivirus may have blocked it: allow labiia_quali or install the program again.",
+        "engine": "The transcription failed. Try again; if it fails once more, copy the report from Program diagnostics.",
+        "busy": "Another transcription is under way. Wait for it to finish.",
+        "other": "Something went wrong: {{detail}}"
+      },
+      "credits": {
+        "title": "Transcription of recordings",
+        "intro": "Recordings are transcribed on this computer. The models are downloaded the first time each one is used. The full texts of the licences are in helper/asr/LICENSES.txt, in the program's folder.",
+        "engine": "Speech recognition library",
+        "runtime": "Runs the models",
+        "speech": "Finds where there is speech (downloaded)",
+        "voices": "Tells voices apart (downloaded)",
+        "pt": "Portuguese model (downloaded)",
+        "es": "Spanish model (downloaded)",
+        "en": "English model (downloaded)",
+        "many": "Model of several languages (downloaded)",
+        "nonCommercial": "For non-commercial use only."
       }
     },
     "similar": {

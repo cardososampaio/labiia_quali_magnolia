@@ -12,6 +12,11 @@
 ; Command line (silent installs and tests):
 ;   /R=install-r | packages | skip   what to do about R (default with /S: skip)
 ;   /SIMULARSEMR                     behave as if this computer had no R
+;
+; When uninstalling, it offers to delete the downloaded transcription models,
+; hundreds of megabytes that nobody would look for in the user's folders.
+; Command line of the uninstaller:
+;   /MODELOS=apagar | manter         what to do about them (default with /S or /P: manter)
 
 ; Every message is in Portuguese, Spanish and English, in the language the
 ; installer opened in (Windows' own; English when it is none of the three).
@@ -128,6 +133,57 @@
   Pop $6
   Pop $5
   Pop $4
+  Pop $3
+  Pop $2
+  Pop $1
+  Pop $0
+!macroend
+
+; Where the program keeps the models (speech_dir, in labiia/speech.rs). Nothing
+; of the researcher's is in it: projects and preferences are elsewhere.
+!define /ifndef LABIIA_TRANSCRIPTION "$APPDATA\labiia_quali\transcription"
+
+; Asked after the program is gone, so a cancelled uninstall deletes nothing.
+; An update never gets here: it would make people download everything again.
+!macro NSIS_HOOK_POSTUNINSTALL
+  Push $0
+  Push $1
+  Push $2
+  Push $3
+  SetShellVarContext current
+  ${If} $UpdateMode <> 1
+  ${AndIf} ${FileExists} "${LABIIA_TRANSCRIPTION}\models\*.*"
+    ${GetParameters} $0
+    ClearErrors
+    ${GetOptions} $0 "/MODELOS=" $1
+    ${If} ${Errors}
+      StrCpy $1 ""
+    ${EndIf}
+    ${If} $1 == ""
+      StrCpy $1 "manter"
+      ${IfNot} ${Silent}
+      ${AndIf} $PassiveMode <> 1
+        ${GetSize} "${LABIIA_TRANSCRIPTION}" "/S=0M" $0 $2 $3
+        !insertmacro LABIIA_T $2 "Modelos de transcrição$\r$\n$\r$\nOs modelos de inteligência artificial baixados para transcrever áudios e vídeos ocupam $0 MB neste computador.$\r$\n$\r$\nApagar esses modelos também?$\r$\n$\r$\nSeus projetos, gravações e transcrições não são apagados. Se for instalar o labiia_quali de novo, responda Não para não precisar baixá-los outra vez." "Modelos de transcripción$\r$\n$\r$\nLos modelos de inteligencia artificial descargados para transcribir audios y videos ocupan $0 MB en esta computadora.$\r$\n$\r$\n¿Eliminar también esos modelos?$\r$\n$\r$\nTus proyectos, grabaciones y transcripciones no se eliminan. Si vas a instalar labiia_quali de nuevo, responde No para no tener que descargarlos otra vez." "Transcription models$\r$\n$\r$\nThe artificial intelligence models downloaded to transcribe audio and video take up $0 MB on this computer.$\r$\n$\r$\nDelete these models too?$\r$\n$\r$\nYour projects, recordings, and transcripts are not deleted. If you are going to install labiia_quali again, answer No so you don't have to download them again."
+        MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "$2" IDNO labiia_models_decided
+        StrCpy $1 "apagar"
+        labiia_models_decided:
+      ${EndIf}
+    ${EndIf}
+    ${If} $1 == "apagar"
+      RMDir /r "${LABIIA_TRANSCRIPTION}"
+      ${If} ${FileExists} "${LABIIA_TRANSCRIPTION}\models\*.*"
+        !insertmacro LABIIA_T $2 "Alguns modelos de transcrição não puderam ser apagados. Eles estão nesta pasta:" "Algunos modelos de transcripción no se pudieron eliminar. Están en esta carpeta:" "Some transcription models could not be deleted. They are in this folder:"
+        DetailPrint "$2 ${LABIIA_TRANSCRIPTION}"
+        ${IfNot} ${Silent}
+          MessageBox MB_OK|MB_ICONEXCLAMATION "$2$\r$\n$\r$\n${LABIIA_TRANSCRIPTION}"
+        ${EndIf}
+      ${Else}
+        !insertmacro LABIIA_T $2 "Modelos de transcrição apagados." "Modelos de transcripción eliminados." "Transcription models deleted."
+        DetailPrint "$2"
+      ${EndIf}
+    ${EndIf}
+  ${EndIf}
   Pop $3
   Pop $2
   Pop $1

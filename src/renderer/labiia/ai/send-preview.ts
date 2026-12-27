@@ -7,7 +7,7 @@
 import { AC_BATCH, AC_RUNS } from './ac-units'
 import { sentText } from './ac-run'
 import { corpusFiles } from './atr-corpus'
-import { ATR_CALLS_PER_BLOCK } from './atr-run'
+import type { GuidedSpec } from './atr-corpus'
 import type { AcOutgoing, AtrOutgoing } from './outgoing'
 
 export interface SentDocument {
@@ -17,7 +17,7 @@ export interface SentDocument {
   text: string
 }
 
-export function atrDocuments(out: AtrOutgoing): SentDocument[] {
+export function atrDocuments(out: AtrOutgoing<GuidedSpec>): SentDocument[] {
   const names = new Map(out.corpus.manifest.sources.map((s) => [s.file, s.name]))
   return corpusFiles(out.corpus.files).map((f) => ({ key: f.path, name: names.get(f.path) ?? f.path, text: f.text }))
 }
@@ -35,10 +35,13 @@ export function acDocuments(out: AcOutgoing): SentDocument[] {
 /** About four characters a token; it varies with the language and the model. */
 export const roughTokens = (text: string): number => Math.ceil(text.length / 4)
 
-/** Assumed, per call of a thematic analysis: the method's instructions with
+/** Assumed, per call of an analysis led by the program: the method's instructions with
  *  what earlier steps wrote, and the reply. */
 export const ATR_STEP_TOKENS = 3000
 export const ATR_REPLY_TOKENS = 2500
+/** The same for a grounded theory or a discourse analysis at high effort, where
+ *  the model's reasoning, billed as received, is several times the reply. */
+export const METHOD_REPLY_TOKENS_MAX = 20_000
 /** Assumed, per paragraph classified once, and per call of another kind. */
 export const AC_REPLY_TOKENS = 40
 export const AC_EXTRA_REPLY_TOKENS = 800
@@ -54,24 +57,29 @@ export interface SendSize {
   output: Range
 }
 
-export function atrSize(o: {
+/** The size of an analysis led by the program. */
+export function guidedSize(o: {
   material: number
   /** The question, the context and the attachment, which go with every step. */
   researcher: number
-  depth: 'essencial' | 'aprofundada'
+  /** Times the material is read, the record of codes and extracts included. */
+  reads: number
+  /** Tokens that go again and again whatever the size of the material. */
+  carried?: number
   calls: number
   callsMax: number
+  /** The largest a reply gets with its reasoning, when it is known. */
+  replyMax?: number
   /** Calls that find the names to anonymise, which read the material once. */
   anonymize: number
 }): SendSize {
-  const passes = ATR_CALLS_PER_BLOCK[o.depth]
   const anonymize = o.anonymize ? o.material + o.anonymize * 200 : 0
-  const input = (calls: number, reads: number): number => Math.round(reads * o.material + calls * (ATR_STEP_TOKENS + o.researcher) + anonymize)
+  const input = (calls: number, reads: number): number => Math.round(reads * o.material + calls * (ATR_STEP_TOKENS + o.researcher) + (o.carried ?? 0) + anonymize)
   const spread = o.calls ? o.callsMax / o.calls : 1
   return {
     calls: { min: o.calls + o.anonymize, max: o.callsMax + o.anonymize },
-    input: { min: input(o.calls, passes), max: input(o.callsMax, passes * spread) },
-    output: { min: o.calls * ATR_REPLY_TOKENS, max: o.callsMax * ATR_REPLY_TOKENS }
+    input: { min: input(o.calls, o.reads), max: input(o.callsMax, o.reads * spread) },
+    output: { min: o.calls * ATR_REPLY_TOKENS, max: o.replyMax ? o.calls * o.replyMax : o.callsMax * ATR_REPLY_TOKENS }
   }
 }
 

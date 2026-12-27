@@ -303,15 +303,97 @@
       </ol>
 
       <h2 id="transcricao">Transcribir audio y video</h2>
+      <p>Transcribir es pasar el habla a texto, para poder leerla, codificarla y buscar en ella. Hay tres caminos: el programa transcribe solo, tú escribes mientras escuchas o importas una transcripción ya hecha.</p>
+
+      <h3 id="transcrever-sozinho">Transcripción automática</h3>
+      <p>El programa escucha la grabación y escribe lo que se dijo, con el momento de cada línea y quién habla. Funciona en portugués, español e inglés. Todo ocurre en esta computadora: <strong>ninguna grabación se envía a nadie</strong>.</p>
+      <ol class="passos">
+        <li>
+          <strong>Abre la ventana</strong>
+          <p>Usa <span class="botao-ui f-fontes">Transcribir</span> en la pestaña <strong>IA</strong>, el menú del botón derecho sobre la grabación en el panel <strong>Documentos</strong> o el botón que está encima de ella.</p>
+        </li>
+        <li>
+          <strong>Revisa el idioma hablado</strong>
+          <p>Empieza en el idioma del programa. Cámbialo si la grabación está en otro.</p>
+        </li>
+        <li>
+          <strong>Elige el modelo</strong>
+          <p>Hay uno <strong>Pequeño</strong>, uno <strong>Mediano</strong> y uno <strong>Grande</strong>. La ventana dice cuánto se equivoca cada uno, cuánto debería tardar con esta grabación y cuántos MB descarga, y marca el recomendado para tu computadora. El más grande se equivoca menos y tarda más. El modelo pequeño de portugués solo se puede usar en trabajos no comerciales.</p>
+        </li>
+        <li>
+          <strong>Di cuántas personas hablan</strong>
+          <p>Con el número correcto, la separación de las voces acierta más. Si no lo sabes, el programa intenta descubrirlo, con menos seguridad. También puedes no separarlas.</p>
+        </li>
+        <li>
+          <strong>Haz clic en Descargar y transcribir</strong>
+          <p>La descarga ocurre solo la primera vez de cada modelo. Después, la transcripción funciona sin internet. Para seguir usando el programa mientras esperas, haz clic en <strong>Seguir trabajando</strong>. La transcripción sigue en un aviso en la esquina de la pantalla; haz clic en él para volver a abrir la ventana con el texto. En Windows y Mac, la computadora no se suspende sola durante la transcripción, pero cerrar la tapa sí la interrumpe.</p>
+        </li>
+        <li>
+          <strong>Revisa</strong>
+          <p>Escucha una muestra de cada voz y escribe el nombre de la persona. El mismo nombre en dos voces las une. Haz clic en un tiempo para escuchar desde ahí y, al final, en <strong>Usar esta transcripción</strong>.</p>
+        </li>
+      </ol>
+
+      <figure class="tela">
+        <img src="imagens/transcrever-gravacao.png" alt="Ventana Transcribir una grabación: grabación, idioma hablado, tres modelos con errores, tiempo y descarga, y cuántas personas hablan." loading="lazy">
+        <figcaption>La ventana indica el modelo recomendado para tu computadora.</figcaption>
+      </figure>
+
+      <figure class="tela">
+        <img src="imagens/transcrever-conferir.png" alt="Revisión de la transcripción: dos voces con nombre y las líneas de la conversación, cada una con su tiempo." loading="lazy">
+        <figcaption>En la revisión, cada voz recibe un nombre y cada línea se puede escuchar.</figcaption>
+      </figure>
 
       <div class="atencao">
-        <strong>La transcripción es manual</strong>
-        <p>labiia_quali <strong>no</strong> transcribe el habla por su cuenta ni reconoce las palabras del audio. Quien escribe el texto eres tú (u otra persona del equipo). El programa ayuda a escribir: registra el momento del audio en que empieza cada línea.</p>
+        <strong>La transcripción automática se equivoca</strong>
+        <p>Cambia nombres, números y hasta el «no», y puede atribuir a una persona lo que dijo otra. Revísala con la grabación antes de analizar o citar. Para corregir las palabras, abre el documento en el <strong>Modo de transcripción</strong>. El ruido, el micrófono lejano y las personas que hablan a la vez aumentan los errores.</p>
       </div>
 
-      <p>Transcribir es pasar el habla a texto escrito, para poder leerla, codificarla y buscar en ella. Si ya hiciste la transcripción en otro programa, también puedes importarla.</p>
+      <p><strong>Si la grabación ya tiene transcripción:</strong> la nueva reemplaza la anterior, y <strong>Deshacer</strong> la recupera. Si la anterior ya tiene códigos, citas o memos, no se modifica, y la nueva será un documento de texto aparte.</p>
 
-      <h3>Escribir la transcripción</h3>
+      <h4 id="modelos">Qué modelo elegir</h4>
+      <p>En caso de duda, quédate con el que recomienda la ventana. El más grande tarda unos minutos más, y corregir un texto malo lleva mucho más que eso.</p>
+      <div class="tabela">
+        <table>
+          <caption>Modelos de transcripción por idioma</caption>
+          <thead>
+            <tr>
+              <th scope="col">Idioma</th>
+              <th scope="col">Modelo</th>
+              <th scope="col">Descarga</th>
+              <th scope="col">Palabras equivocadas de cada 100</th>
+              <th scope="col">Tiempo para 1 hora de grabación</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Portugués</td><td>Pequeño (solo uso no comercial)</td><td>135 MB</td><td>25</td><td>unos 5 min</td></tr>
+            <tr><td>Portugués</td><td>Mediano</td><td>672 MB</td><td>14</td><td>unos 10 min</td></tr>
+            <tr><td>Portugués</td><td>Grande</td><td>671 MB</td><td>10</td><td>unos 11 min</td></tr>
+            <tr><td>Español</td><td>Pequeño</td><td>107 MB</td><td>39</td><td>unos 5 min</td></tr>
+            <tr><td>Español</td><td>Mediano</td><td>283 MB</td><td>36</td><td>unos 7 min</td></tr>
+            <tr><td>Español</td><td>Grande</td><td>672 MB</td><td>25</td><td>unos 10 min</td></tr>
+            <tr><td>Inglés</td><td>Pequeño</td><td>46 MB</td><td>16</td><td>unos 4 min</td></tr>
+            <tr><td>Inglés</td><td>Mediano</td><td>108 MB</td><td>11</td><td>unos 5 min</td></tr>
+            <tr><td>Inglés</td><td>Grande</td><td>672 MB</td><td>8</td><td>unos 10 min</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Los errores se midieron en entrevistas grabadas. El tiempo es una estimación hecha a partir de mediciones en una laptop de 10 núcleos conectada a la corriente, separando las voces; una computadora más antigua puede tardar el doble o más. El mediano de portugués y el grande de español y de inglés son el mismo archivo, que se descarga una sola vez. La primera descarga trae 29 MB más, que usan todos. El pequeño de inglés escribe sin puntuación ni mayúsculas.</p>
+      <p>Para liberar espacio, usa <strong>Eliminar de esta computadora</strong>, en la lista de modelos. El modelo se puede descargar de nuevo.</p>
+
+      <h4>Grupos focales</h4>
+      <p>Cuantas más personas hablan, más confunde el programa las voces. En las pruebas, con dos personas, cerca de una quinta parte del tiempo de habla se atribuyó a otra persona o se perdió; con cuatro, fue casi la mitad. En un grupo focal, toma la separación como punto de partida y revisa quién dijo cada cosa antes de analizar por participante.</p>
+
+      <h3 id="legendas">Subtítulos y texto que sigue el habla</h3>
+      <p>Cuando la transcripción tiene tiempos, la línea que se está diciendo queda marcada en el texto, en audio y en video. En el video, lo que se dice también aparece como subtítulo; el botón de subtítulos del reproductor lo muestra o lo oculta. Esto vale para cualquier transcripción con tiempos, también las escritas a mano o importadas.</p>
+      <figure class="tela">
+        <img src="imagens/legenda-e-texto.png" alt="Video de una entrevista con lo que se dice en el subtítulo y la misma línea marcada en la transcripción, abajo." loading="lazy">
+        <figcaption>Lo que se dice aparece como subtítulo en el video y queda marcado en el texto. El botón azul del reproductor muestra u oculta el subtítulo.</figcaption>
+      </figure>
+      <p>Para usar los subtítulos en otro programa, haz clic en <strong>Exportar</strong> y elige <strong>Exportar subtítulos en SRT</strong> o <strong>Exportar subtítulos en WebVTT</strong>.</p>
+
+      <h3>Escribir la transcripción a mano</h3>
+      <p>El programa registra el momento de la grabación en que empieza cada línea.</p>
       <ol class="passos">
         <li>
           <strong>Abre el audio o el video</strong>

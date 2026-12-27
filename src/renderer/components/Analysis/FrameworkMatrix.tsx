@@ -37,7 +37,12 @@ import {
 } from '../Icon'
 import { sourceTypeFromFilename } from '../../utils/format-registry'
 import { useIconTint, iconTintKindForSourceType, PALETTE_ICON_CLASS, type IconTintKind } from '../../utils/icon-tint'
-import { toCsv } from './analysis-helpers'
+import { applySurveyCellScope, cellScopeOf, toCsv } from './analysis-helpers'
+// labiia_quali: rows of cases, and the part of the documents read.
+import { CASES_DRAG_TYPE, draggedCaseGuids } from '../../labiia/cases/drag'
+import { CaseGroupByButton } from '../../labiia/cases/CaseGroupBy'
+import { caseRowsFor, isCaseRow } from '../../labiia/cases/matrix-rows'
+import { readingNote, withinReading, type MatrixReading } from '../../labiia/cases/matrix-reading'
 import { parseGroupByDrop } from './group-by'
 import { parseQuestionDrop, parseRespondentDrop } from './survey-grouping'
 import {
@@ -84,6 +89,7 @@ interface Props {
 
 const ROW_ICONS: Record<Exclude<RowIcon, 'doc'>, IconComponent> = {
   respondent: SURVEY_RESPONDENT_ICON,
+  case: SURVEY_RESPONDENT_ICON, // labiia_quali
   question: SURVEY_QUESTION_ICON,
   tag: faTag,
   category: faTags,
@@ -138,6 +144,7 @@ function isAcceptedDrag(e: React.DragEvent): boolean {
     t.includes('application/x-magnolia-tag') ||
     t.includes('application/x-magnolia-category') ||
     t.includes('application/x-magnolia-folder') ||
+    t.includes(CASES_DRAG_TYPE) || // labiia_quali
     t.includes('application/json')
 }
 
@@ -152,10 +159,13 @@ function dropEffectFor(e: React.DragEvent): 'copy' | 'move' {
 function parseRowDrop(e: React.DragEvent, data: AnalysisInitData): SummaryRowEntry[] {
   // Tags / categories / folders, with the same precedence the Group-by
   // drop zones use (a category drag also carries its bundled tags).
-  const groups = parseGroupByDrop(e)
+  const groups = parseGroupByDrop(e, data) // labiia_quali: + data, to tell a characteristic of cases
   if (groups.length > 0) {
     const out: SummaryRowEntry[] = []
     for (const g of groups) {
+      const ofCases = caseRowsFor(g, data, g.kind === 'cases' ? draggedCaseGuids(e.dataTransfer) : undefined) // labiia_quali
+      out.push(...ofCases)
+      if (ofCases.length > 0) continue
       if (g.kind === 'tag') {
         const tag = data.tags.find((t) => t.guid === g.tagGuid)
         out.push({ kind: 'tag', tagGuid: g.tagGuid, name: tag ? (tag.value || tag.name) : g.name })
@@ -185,7 +195,9 @@ function parseRowDrop(e: React.DragEvent, data: AnalysisInitData): SummaryRowEnt
 export function FrameworkMatrix({ data: propData, savedConfig, inTab }: Props) {
   const { t } = useTranslation()
   const live = useLiveAnalysisData()
-  const data = useMemo(() => ({ ...propData, ...live }), [propData, live])
+  // labiia_quali: the part of the documents read (see labiia/cases/matrix-reading.ts).
+  const [reading, setReading] = useState<MatrixReading | undefined>(savedConfig?.reading)
+  const data = useMemo(() => applySurveyCellScope({ ...propData, ...live }, reading ?? {}), [propData, live, reading])
 
   const [rows, setRows] = useState<SummaryRowEntry[]>(savedConfig?.rows ?? [])
   const [codeGuids, setCodeGuids] = useState<string[]>(savedConfig?.codeGuids ?? [])
@@ -210,11 +222,12 @@ export function FrameworkMatrix({ data: propData, savedConfig, inTab }: Props) {
 
   // Collapse state is saved with the analysis but is view state, so it
   // doesn't count as an unsaved change.
-  const currentConfig = useMemo(() => ({ rows, codeGuids, summaries }), [rows, codeGuids, summaries])
+  const currentConfig = useMemo(() => ({ rows, codeGuids, summaries, reading }), [rows, codeGuids, summaries, reading])
   const [initialBaseline] = useState(() => ({
     rows: savedConfig?.rows ?? [],
     codeGuids: savedConfig?.codeGuids ?? [],
-    summaries: savedConfig?.summaries ?? {}
+    summaries: savedConfig?.summaries ?? {},
+    reading: savedConfig?.reading
   }))
   const { dirty, baseline, setBaseline } = useToolDirtyState(currentConfig, initialBaseline, inTab)
 
@@ -232,19 +245,19 @@ export function FrameworkMatrix({ data: propData, savedConfig, inTab }: Props) {
   )
 
   // Coded-segment counts per row × code. Kept apart from displayRows'
-  // summary dependency so typing doesn't recount — keyed by row key,
-  // which is enough because a key's scope is the same wherever it shows.
+  // summary dependency so typing doesn't recount. labiia_quali: keyed by
+  // path, because a row opened from a table limited to some documents and
+  // the same case or tag in another group don't cover the same documents.
   const counts = useMemo(() => {
     const m = new Map<string, number>()
     for (const r of displayRows) {
       for (const cg of codeGuids) {
-        const k = summaryKey(r.key, cg)
-        if (!m.has(k)) m.set(k, countInScope(data, r.scope, cg))
+        m.set(summaryKey(r.path, cg), countInScope(data, r.scope, cg))
       }
     }
     return m
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data, codeGuids, displayRows.map((r) => r.key).join('\n')])
+  }, [data, codeGuids, displayRows.map((r) => r.path).join('\n')])
 
   // ── Persistence ───────────────────────────────────────────────────
 
@@ -253,18 +266,18 @@ export function FrameworkMatrix({ data: propData, savedConfig, inTab }: Props) {
     if (persistMountRef.current) { persistMountRef.current = false; return }
     const tabId = inTab?.tabId
     if (!tabId) return
-    useAnalysisTabsStore.getState().setConfig(tabId, { rows, codeGuids, summaries, collapsed })
-  }, [rows, codeGuids, summaries, collapsed, inTab?.tabId])
+    useAnalysisTabsStore.getState().setConfig(tabId, { rows, codeGuids, summaries, collapsed, reading })
+  }, [rows, codeGuids, summaries, collapsed, reading, inTab?.tabId])
 
   const persistSaved = useCallback((name: string) => {
     window.api.sendAnalysisAction('save-analysis', {
       guid: analysisGuid,
       toolType: 'framework-matrix',
       name,
-      config: { rows, codeGuids, summaries, collapsed }
+      config: { rows, codeGuids, summaries, collapsed, reading }
     })
-    setBaseline({ rows, codeGuids, summaries })
-  }, [analysisGuid, rows, codeGuids, summaries, collapsed, setBaseline])
+    setBaseline({ rows, codeGuids, summaries, reading })
+  }, [analysisGuid, rows, codeGuids, summaries, collapsed, reading, setBaseline])
 
   const handleSave = useCallback((name: string) => {
     setAnalysisName(name)
@@ -295,6 +308,7 @@ export function FrameworkMatrix({ data: propData, savedConfig, inTab }: Props) {
     setRows(baseline.rows)
     setCodeGuids(baseline.codeGuids)
     setSummaries(baseline.summaries)
+    setReading(baseline.reading)
   }, [baseline])
 
   const handleRename = useCallback((newName: string) => {
@@ -328,7 +342,7 @@ export function FrameworkMatrix({ data: propData, savedConfig, inTab }: Props) {
     setRows((prev) => {
       let changed = false
       const next = prev.map((entry) => {
-        if (entry.kind !== 'tag' && entry.kind !== 'category' && entry.kind !== 'folder') return entry
+        if (entry.kind !== 'tag' && entry.kind !== 'category' && entry.kind !== 'folder' && entry.kind !== 'caseTag' && entry.kind !== 'caseCategory') return entry
         if (entry.kept?.includes(row.key)) return entry
         if (!liveLeafKeys(data, entry).includes(row.key)) return entry
         changed = true
@@ -340,9 +354,10 @@ export function FrameworkMatrix({ data: propData, savedConfig, inTab }: Props) {
 
   const runCellQuery = useCallback((row: DisplayRow, codeGuid: string) => {
     const args = queryArgsForScope(row.scope)
-    if (!args) return
-    window.api.sendAnalysisAction('run-code-in-doc-query', codeGuid, args.sourceGuids, undefined, args.cellScope)
-  }, [])
+    const within = args && withinReading(args.cellScope, cellScopeOf(reading ?? {}, undefined, data)) // labiia_quali
+    if (!args || !within) return
+    window.api.sendAnalysisAction('run-code-in-doc-query', codeGuid, args.sourceGuids, undefined, within.cellScope)
+  }, [reading, data])
 
   const handleCellFocus = useCallback((row: DisplayRow, codeGuid: string) => {
     if (selected?.path === row.path && selected.codeGuid === codeGuid) return
@@ -566,6 +581,7 @@ export function FrameworkMatrix({ data: propData, savedConfig, inTab }: Props) {
           {t('framework.intro')}
         </span>
         {/* labiia_quali: choose rows and columns from a list instead of dragging. */}
+        <CaseGroupByButton rows data={data} onPick={(entry) => setRows((prev) => mergeRowEntries(prev, caseRowsFor(entry, data)))} />
         <ManualSelectButton
           label={t('labiia.itemPicker.selectRows')}
           title={t('labiia.itemPicker.selectRowsTitle')}
@@ -579,6 +595,16 @@ export function FrameworkMatrix({ data: propData, savedConfig, inTab }: Props) {
           target={() => wrapperRef.current?.querySelector('[data-matrix-drop]') ?? null}
         />
       </div>
+
+      {/* labiia_quali: a matrix that leaves part of the documents out says so. */}
+      {reading && (
+        <div role="note" style={{ padding: '0 20px 8px', fontSize: 11, color: 'var(--text-secondary)', flexShrink: 0, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <span>{readingNote(reading, data)}</span>
+          <button className="secondary" style={{ fontSize: 11, padding: '1px 8px' }} onClick={() => setReading(undefined)}>
+            {t('labiia.cases.matrix.readWhole')}
+          </button>
+        </div>
+      )}
 
       {/* The whole matrix area is the drop target and the scroll
           container, so the header row and label column can stick. */}
@@ -624,7 +650,7 @@ export function FrameworkMatrix({ data: propData, savedConfig, inTab }: Props) {
             <thead>
               <tr>
                 <th style={{ ...stickyHeadStyle, insetInlineStart: 0, zIndex: 3, textAlign: 'start' }}>
-                  {rows.length === 0 ? t('framework.dropRows') : t('analysis.documents')}
+                  {rows.length === 0 ? t('framework.dropRows') : rows.some(isCaseRow) ? t('framework.row') : t('analysis.documents')}
                 </th>
                 {codeGuids.length === 0 ? (
                   <th style={{ ...stickyHeadStyle, fontWeight: 400, color: 'var(--text-muted)', textAlign: 'start' }}>{t('framework.dropCodes')}</th>
@@ -717,7 +743,7 @@ export function FrameworkMatrix({ data: propData, savedConfig, inTab }: Props) {
                     <td style={{ borderBottom: '1px solid var(--border-color)', background: row.isGroup ? GROUP_TINT : undefined }} />
                   ) : codeGuids.map((cg) => {
                     const k = summaryKey(row.key, cg)
-                    const count = counts.get(k) ?? 0
+                    const count = counts.get(summaryKey(row.path, cg)) ?? 0
                     const isSel = selected?.path === row.path && selected.codeGuid === cg
                     const textKey = `${row.path}\n${cg}`
                     return (

@@ -260,6 +260,15 @@ describe('the page', () => {
   })
 })
 
+describe('the kinds of AI analysis', () => {
+  it('each analysis is named by its method', async () => {
+    const analyses = (['atr', 'ac', 'tf', 'ad'] as const).map((kind) => ({ ...data.analyses[0], id: kind, kind }))
+    const model = buildReport({ ...data, analyses }, options(), masker())
+    const page = await renderHtml(model)
+    for (const name of ['thematic', 'content', 'grounded', 'discourse']) expect(page).toContain(i18n.t(`labiia.transparency.page.${name}`))
+  })
+})
+
 describe('a survey and a PDF', () => {
   const survey = source('doc-q', 'Questionário', [
     sel('q1', 0, 13, ['escola'], { surveyCell: { respondentId: 'r2', questionId: 'q' } }),

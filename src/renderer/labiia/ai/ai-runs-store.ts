@@ -26,9 +26,9 @@ import { projectMaskFingerprint } from '../redaction'
 import { AI_RESULTS_TAB_ID } from '../../utils/tab-ids'
 import type { RunProgress, RunSummary } from './ai-bridge'
 import { updateAiAnalyses, useAiProject } from './ai-project'
-import { aiFor, finishedOpeningAi, projectKey, useAiState, type AnalysisIndex, type AnalysisKind, type AnalysisStatus } from './ai-project-state'
+import { aiFor, finishedOpeningAi, knownKind, projectKey, useAiState, type AnalysisIndex, type AnalysisKind, type AnalysisStatus } from './ai-project-state'
 import { clearDeliveryFailures, deliverPendingAc } from './deliver'
-import { useAiResultsRequest, useAiRunState } from './start-run'
+import { refusalKey, useAiResultsRequest, useAiRunState } from './start-run'
 
 const STATUSES: readonly AnalysisStatus[] = ['running', 'paused', 'limit', 'interrupted', 'done', 'error', 'cancelled']
 /** How long after a limit's time of return the run resumes by itself. */
@@ -53,10 +53,6 @@ export interface AiRun extends RunSummary {
 
 export function narrowStatus(status: string | null | undefined): AnalysisStatus | null {
   return typeof status === 'string' && (STATUSES as readonly string[]).includes(status) ? (status as AnalysisStatus) : null
-}
-
-function narrowKind(kind: string | null | undefined): AnalysisKind | null {
-  return kind === 'atr' || kind === 'ac' ? kind : null
 }
 
 /** The status an index entry should hold, given what this machine knows. */
@@ -85,7 +81,7 @@ export function reconcileIndex(index: AnalysisIndex[], summaries: RunSummary[], 
   })
   const known = new Set(index.map((a) => a.id))
   for (const s of summaries) {
-    const kind = narrowKind(s.kind)
+    const kind = knownKind(s.kind)
     const status = narrowStatus(live[s.id]?.status) ?? narrowStatus(s.status)
     if (known.has(s.id) || !kind || !status) continue
     changed = true
@@ -165,26 +161,27 @@ export const useAiRunsStore = create<RunsState>(() => ({ projectId: null, summar
  * The progress known now. A run this window just started counts as running
  * before its first event arrives (its folder may not hold a state yet).
  */
-function withStarted(live: Record<string, RunProgress>, startedId: string | null): Record<string, RunProgress> {
-  if (!startedId || live[startedId]) return live
-  return { ...live, [startedId]: { id: startedId, status: 'running', calls: 0, files: 0 } }
+function withStarted(live: Record<string, RunProgress>, started: Record<string, unknown>): Record<string, RunProgress> {
+  const silent = Object.keys(started).filter((id) => !live[id])
+  if (!silent.length) return live
+  return { ...live, ...Object.fromEntries(silent.map((id) => [id, { id, status: 'running', calls: 0, files: 0 } as RunProgress])) }
 }
 
 function liveNow(): Record<string, RunProgress> {
-  return withStarted(useAiRunsStore.getState().live, useAiRunState.getState().runningId)
+  return withStarted(useAiRunsStore.getState().live, useAiRunState.getState().running)
 }
 
-/** The open project's analyses, and the one running now (if any). */
+/** The open project's analyses, and the last started of those running now (if any). */
 export function useAiRuns(): { runs: AiRun[]; active?: string } {
   const ai = useAiProject()
   const projectId = useAiRunsStore((s) => s.projectId)
   const summaries = useAiRunsStore((s) => s.summaries)
   const live = useAiRunsStore((s) => s.live)
-  const started = useAiRunState((s) => s.runningId)
+  const started = useAiRunState((s) => s.running)
   return useMemo(() => {
     if (!ai) return { runs: [] }
     const runs = mergeRuns(ai.analyses, projectId === ai.projectId ? summaries : [], withStarted(live, started))
-    const active = runs.find((r) => r.status === 'running')?.id
+    const active = runs.filter((r) => r.status === 'running').at(-1)?.id
     return active ? { runs, active } : { runs }
   }, [ai, projectId, summaries, live, started])
 }
@@ -273,7 +270,7 @@ export function scheduleLimitResume(id: string, resetsAt: string): void {
   clearLimitResume(id)
   const at = Date.parse(resetsAt)
   if (Number.isNaN(at) || fired.has(firedKey(id, resetsAt))) return
-  const target = at + LIMIT_RESUME_DELAY_MS
+  let target = at + LIMIT_RESUME_DELAY_MS
   const set = globalThis.setTimeout
   const clear = globalThis.clearTimeout
   const arm = (): void => {
@@ -284,7 +281,13 @@ export function scheduleLimitResume(id: string, resetsAt: string): void {
       // What is hidden has changed: the person decides whether the old corpus goes.
       if (!stillLimited(id) || corpusBeforeMask(id)) return
       fired.add(firedKey(id, resetsAt))
-      void window.api.ai.runResume(id).catch(() => {})
+      void window.api.ai.runResume(id).catch((e) => {
+        // No room beside the analyses in progress: tried again later.
+        if (refusalKey(e) !== 'labiia.ai.tooManyRuns' || !stillLimited(id) || timers.has(id)) return
+        fired.delete(firedKey(id, resetsAt))
+        target = Date.now() + LIMIT_RESUME_DELAY_MS
+        arm()
+      })
     }, wait)
     timers.set(id, () => clear(handle))
   }
@@ -405,8 +408,8 @@ export async function runAction(action: 'pause' | 'resume' | 'cancel', id: strin
     if (action === 'pause') await api.runPause(id)
     else if (action === 'resume') await api.runResume(id)
     else await api.runCancel(id)
-  } catch {
-    void window.api.showMessage?.(t('labiia.ai.results.actionFailed'), 'error')
+  } catch (e) {
+    void window.api.showMessage?.(t(refusalKey(e) ?? 'labiia.ai.results.actionFailed'), 'error')
   }
   void refreshAiRuns()
 }

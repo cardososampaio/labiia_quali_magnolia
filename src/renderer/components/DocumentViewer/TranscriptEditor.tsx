@@ -36,6 +36,10 @@ import { digitKey } from '../../utils/keys'
 import { flattenCodesWithDepth } from '../../utils/code-tree'
 import { draggedCodeGuids } from '../../utils/code-drag'
 import { analyticCodes } from '../../labiia/system-codes' // labiia_quali
+import { toCaptions } from '../../labiia/transcription/captions' // labiia_quali
+import { TranscriptionInvitation, TranscriptionToolbarButton } from '../../labiia/transcription/entry-points' // labiia_quali
+import { saveCaptions, useFollowPlayback } from '../../labiia/transcription/playback' // labiia_quali
+import { mediaOf } from '../../labiia/transcription/store' // labiia_quali
 
 interface Props {
   sourceGuid: string
@@ -48,6 +52,8 @@ interface Props {
    *  area's wording differs. Both code in CodedTextView, and both record
    *  line times silently to formatData.lineTimes while transcribing. */
   videoMode?: boolean
+  /** labiia_quali: the recording is playing, so the text follows it. */
+  playing?: boolean
   lineTimes?: Record<string, number>
   /** Pulsed highlight fed from the parent viewer when the user clicks a
    *  saved quote / memo / query result, forwarded to CodedTextView as
@@ -109,7 +115,7 @@ function buildTranscriptHtml(
 
 export function TranscriptEditor({
   sourceGuid, sourceName, content, selections, currentPlaybackTime,
-  onTimestampClick, videoMode = false, lineTimes, externalHighlight
+  onTimestampClick, videoMode = false, lineTimes, externalHighlight, playing = false
 }: Props) {
   const { t } = useTranslation()
   const transcriptSource = useDocumentStore((s) => s.sources.find((src) => src.guid === sourceGuid))
@@ -127,6 +133,19 @@ export function TranscriptEditor({
     const a = document.createElement('a'); a.href = url; a.download = name.replace(/\.[^.]+$/, '') + `-${t('transcript.fileSuffix')}.${extension}`; a.click()
     URL.revokeObjectURL(url)
   }
+  // labiia_quali: the lines with their times, as captions other programs open.
+  const downloadCaptions = async (format: 'srt' | 'vtt') => {
+    const mask = await askMask(false)
+    if (mask === undefined) return
+    // Line by line: a hidden passage over several lines would join them, and the times would go to other words.
+    let start = 0
+    const text = content.split('\n').map((line) => {
+      const shown = mask ? mask.text({ sourceGuid }, line, start) : line
+      start += [...line].length + 1
+      return shown
+    }).join('\n')
+    saveCaptions(outgoing(mask).name, toCaptions(text, lineTimes, mediaOf(transcriptSource)?.duration || undefined), format)
+  }
   // The plain PDF is the transcript's own layout, with its timestamps.
   const pdfExport = usePdfExportItems(transcriptSource, content, {
     plain: () => {
@@ -141,7 +160,11 @@ export function TranscriptEditor({
   const exportItems = [
     ...pdfExport.items,
     { label: t('transcript.exportTxt'), run: () => void download('text/plain', 'txt') },
-    { label: t('transcript.exportMarkdown'), run: () => void download('text/markdown', 'md') }
+    { label: t('transcript.exportMarkdown'), run: () => void download('text/markdown', 'md') },
+    // labiia_quali
+    ...(lineTimes && Object.keys(lineTimes).length > 0
+      ? (['srt', 'vtt'] as const).map((format) => ({ label: t(`labiia.transcription.captions.${format}`), run: () => void downloadCaptions(format) }))
+      : [])
   ]
   const [isTranscribing, setIsTranscribing] = useState(false)
   const updateSourceContent = useDocumentStore((s) => s.updateSourceContent)
@@ -221,6 +244,14 @@ export function TranscriptEditor({
   // or query-result click is highlighting a specific passage. Transcription
   // mode's textarea isn't tracked; switching back restores the position.
   const codingAreaRef = useRef<HTMLDivElement>(null)
+  // labiia_quali: the line being said is marked and kept in view while the recording plays.
+  const playingRange = useMemo(() => {
+    if (activeTimestampLine === null) return null
+    const lines = content.split('\n')
+    const startCp = lines.slice(0, activeTimestampLine).reduce((n, l) => n + [...l].length + 1, 0)
+    return { startCp, endCp: startCp + Math.max(1, [...(lines[activeTimestampLine] ?? '')].length) }
+  }, [content, activeTimestampLine])
+  useFollowPlayback(codingAreaRef, activeTimestampLine, !isTranscribing && playing)
   const rememberScroll = useRememberedScroll(sourceGuid, codingAreaRef, {
     ready: !isTranscribing && !!content,
     skipRestore: !!externalHighlight
@@ -406,6 +437,7 @@ export function TranscriptEditor({
         </span>
       </DocumentToolbarPortal>
       <DocumentToolbarPortal slot="end">
+        <TranscriptionToolbarButton sourceGuid={sourceGuid} />{/* labiia_quali */}
         <button
           style={toolbarButtonStyle}
           onClick={async () => {
@@ -515,6 +547,7 @@ export function TranscriptEditor({
               externalHighlightRange={codedHighlight}
               lineTimestamps={lineTimestampMap}
               activeTimestampLine={activeTimestampLine}
+              playbackHighlightRange={playingRange} // labiia_quali
               onTimestampClick={onTimestampClick}
               onTextSelected={handleTextSelected}
               onMemoClick={openMemo}
@@ -523,6 +556,7 @@ export function TranscriptEditor({
           ) : (
             <div style={{ padding: 20, textAlign: 'center', color: 'var(--text-muted)', fontSize: 'var(--font-size-sm)' }}>
               {t('transcript.empty')}
+              <TranscriptionInvitation sourceGuid={sourceGuid} />{/* labiia_quali */}
             </div>
           )}
 

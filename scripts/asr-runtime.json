@@ -1,0 +1,25 @@
+{
+  "version": "2.0.4",
+  "targets": {
+    "x86_64-pc-windows-msvc": {
+      "url": "https://registry.npmjs.org/sherpa-onnx-win-x64/-/sherpa-onnx-win-x64-2.0.4.tgz",
+      "sha256": "c06fd841b2b3c62b2c4f31b47a5262c4924d30872c2f4b6ba415f8cc40e44cee",
+      "files": ["sherpa-onnx.node", "sherpa-onnx-c-api.dll", "onnxruntime.dll"]
+    },
+    "x86_64-unknown-linux-gnu": {
+      "url": "https://registry.npmjs.org/sherpa-onnx-linux-x64/-/sherpa-onnx-linux-x64-2.0.4.tgz",
+      "sha256": "12ea991d3532b9f0780071e52d706ff744b3badacd54600652ea667e9a98c7ab",
+      "files": ["sherpa-onnx.node", "libsherpa-onnx-c-api.so", "libonnxruntime.so"]
+    },
+    "aarch64-apple-darwin": {
+      "url": "https://registry.npmjs.org/sherpa-onnx-darwin-arm64/-/sherpa-onnx-darwin-arm64-2.0.4.tgz",
+      "sha256": "a282cf279c5e437dc66646508952131da7f98c791bdd7c73f7031dcc406c1be0",
+      "files": ["sherpa-onnx.node", "libsherpa-onnx-c-api.dylib", "libonnxruntime.dylib"]
+    },
+    "x86_64-apple-darwin": {
+      "url": "https://registry.npmjs.org/sherpa-onnx-darwin-x64/-/sherpa-onnx-darwin-x64-2.0.4.tgz",
+      "sha256": "59357df99ecbb1ce6a665fd6e848ef8c73336e7c934e8b0078b64dbe2f5df05f",
+      "files": ["sherpa-onnx.node", "libsherpa-onnx-c-api.dylib", "libonnxruntime.dylib"]
+    }
+  }
+}

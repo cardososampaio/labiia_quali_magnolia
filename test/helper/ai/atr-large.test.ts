@@ -123,6 +123,7 @@ describe('the codes of a large study', () => {
   const comRespostas = (reg: Registro, pedidos: string[]): Cx =>
     ({
       ...cxCom(1e6, reg),
+      metodo: 'reflexiva',
       pedido: { question: 'pergunta' },
       skill: { secao: async () => '' },
       passos: {

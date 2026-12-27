@@ -4,7 +4,10 @@
  * stopped at any moment (pause, a usage limit, a lost sign-in, the helper
  * killed with the program) resumes from disk.
  *
- * - One run at a time: a second start is refused with `labiia.ai.oneRunAtATime`.
+ * - Up to `MAX_RUNS` runs at once, each with its own state, folder, language
+ *   and steps; one more is refused with `TOO_MANY_RUNS`. Only one of them may
+ *   be done by the app the researcher works in (`ONE_CONNECTED_APP`), which
+ *   asks for its steps without saying of which analysis.
  * - Pause and cancel take effect before the next model call; a call in
  *   flight is aborted. The files already written stay.
  * - A usage limit ends the run as `limit`, with the reset time and the
@@ -29,24 +32,26 @@ import { callRust, emit } from '../protocol'
 import { runAgent, type AgentHooks, type AgentResult, type AgentState, type SubagentSnapshot } from './agent'
 import { anonymizeCorpus, RunStop, type AnonProgress } from './anonymize'
 import { fileChunks } from './anonymize-text'
-import { anonymizeBudget } from './budget'
+import { anonymizeBudget, MAX_RUNS } from './budget'
 import { APP_ERROR_KEYS, AuthError, ERROR_MESSAGE_MAX, LimitError, providerErrorKey, scrub } from './providers/errors'
 import { SERVICE_PRESETS } from './providers/presets'
 import type { ModelConfig, ServiceId } from './providers/types'
 import { blockTools, loadToolDescriptions, toolsForRun } from './tools'
 import { classifyRun, parseAcSpec, type AcRunSpec } from './ac'
 import { idiomaDe, type Idioma } from './idioma'
-import { stepQueue, workers } from './hosted'
+import { closeSteps, openSteps, withSteps } from './hosted'
+import type { StepQueue } from './hosted/steps'
 import { CONNECTED_APP, isHosted } from './providers/hosted'
 import { noIdioma } from './idioma-motor'
 import { conduzir, type AtrPedido } from './atr-conduzida/motor'
+import { parseAd, parseTf, type AdPedido, type TfPedido } from './metodos/pedidos'
 import { corpusDocument, type Activity, type Count, type RunDetail } from './progress-detail'
 
 export type { AcRunSpec }
 
 export interface RunSpec {
   id: string
-  kind: 'atr' | 'ac'
+  kind: 'atr' | 'ac' | 'tf' | 'ad'
   main: ModelConfig
   secondary?: ModelConfig
   anonymize: boolean
@@ -63,6 +68,9 @@ export interface RunSpec {
   /** What the researcher chose, for the analysis led by the program
    *  (`atrFlow: 3`, `atr-conduzida/`). */
   atr?: AtrPedido
+  /** The same for a grounded theory (`tf`) and a discourse analysis (`ad`). */
+  tf?: TfPedido
+  ad?: AdPedido
   /** The language the analysis was created in: its instructions, method and
    *  files stay in it when it is resumed, whatever the interface's language
    *  is then. An analysis without it is in Portuguese. */
@@ -118,7 +126,8 @@ export interface RunState {
 }
 
 export const PROGRESS_EVENT = 'ai:run-progress'
-export const ONE_RUN_AT_A_TIME = 'labiia.ai.oneRunAtATime'
+export const TOO_MANY_RUNS = 'labiia.ai.tooManyRuns'
+export const ONE_CONNECTED_APP = 'labiia.ai.oneConnectedApp'
 export const RUN_FAILED_KEY = 'labiia.ai.run.failed'
 export const LIMIT_KEY = 'labiia.ai.connection.limitReached'
 export const CALL_LIMIT_KEY = 'labiia.ai.run.callLimit'
@@ -183,7 +192,7 @@ async function anonymizeAtr(spec: RunSpec, hooks: AgentHooks, from?: AtrState): 
     note()
     await anonymizeCorpus({
       runId: spec.id,
-      kind: 'atr',
+      kind: spec.kind,
       model: spec.main,
       chunks,
       hooks,
@@ -236,7 +245,7 @@ async function agentEngine(spec: RunSpec, hooks: AgentHooks, resume?: AgentState
     if ('status' in anonymized) return anonymized
     from = anonymized
   }
-  if (spec.atrFlow === 3) return conduzir({ ...spec, atr: spec.atr! }, hooks, from ? structuredClone(from) : { ...initialState(spec), turns: [] })
+  if (spec.atrFlow === 3 || spec.kind === 'tf' || spec.kind === 'ad') return conduzir(spec, hooks, from ? structuredClone(from) : { ...initialState(spec), turns: [] })
   const descriptions = await loadToolDescriptions()
   const tools = [...toolsForRun(descriptions, { anonymize: spec.anonymize, guided: !!spec.atrFlow }), ...(spec.atrFlow ? blockTools : [])]
   return runAgent(
@@ -294,7 +303,7 @@ function modelOf(value: unknown, field: string): ModelConfig {
 function parseAtr(raw: unknown): AtrPedido {
   const a = (raw ?? {}) as Record<string, unknown>
   if (typeof a.question !== 'string' || !a.question.trim()) invalid('atr.question')
-  if (a.depth !== 'essencial' && a.depth !== 'aprofundada') invalid('atr.depth')
+  if (a.depth !== 'rapida' && a.depth !== 'essencial' && a.depth !== 'aprofundada') invalid('atr.depth')
   if (a.source !== 'documents' && a.source !== 'codes') invalid('atr.source')
   return { question: a.question, depth: a.depth, source: a.source, ...(typeof a.context === 'string' && a.context.trim() ? { context: a.context } : {}) }
 }
@@ -303,7 +312,7 @@ function parseAtr(raw: unknown): AtrPedido {
 export function parseSpec(raw: unknown): RunSpec {
   const s = (raw ?? {}) as Record<string, unknown>
   if (typeof s.id !== 'string' || !ID.test(s.id)) invalid('id')
-  if (s.kind !== 'atr' && s.kind !== 'ac') invalid('kind')
+  if (s.kind !== 'atr' && s.kind !== 'ac' && s.kind !== 'tf' && s.kind !== 'ad') invalid('kind')
   if (typeof s.system !== 'string') invalid('system')
   if (typeof s.firstMessage !== 'string' || !s.firstMessage) invalid('firstMessage')
   if (!Array.isArray(s.doneFiles) || s.doneFiles.some((f) => typeof f !== 'string')) invalid('doneFiles')
@@ -322,6 +331,8 @@ export function parseSpec(raw: unknown): RunSpec {
   }
   if (spec.kind === 'atr' && (s.atrFlow === 2 || s.atrFlow === 3)) spec.atrFlow = s.atrFlow
   if (spec.atrFlow === 3) spec.atr = parseAtr(s.atr)
+  if (spec.kind === 'tf') spec.tf = parseTf(s.tf, invalid)
+  if (spec.kind === 'ad') spec.ad = parseAd(s.ad, invalid)
   if (idiomaDe(s.language) !== 'pt') spec.language = idiomaDe(s.language)
   // The content analysis needs its settings; another kind has none.
   if (spec.kind === 'ac') {
@@ -338,14 +349,14 @@ interface Active {
   stop: 'pause' | 'cancel' | null
   controller: AbortController
   done: Promise<void>
+  /** Done by the app the researcher works in. */
+  connected?: boolean
+  /** Held only while it is marked cancelled on disk: not a run in progress. */
+  held?: true
 }
 
-let active: Active | null = null
-
-/** The run in progress, if any. */
-export function activeRunId(): string | null {
-  return active?.id ?? null
-}
+const active = new Map<string, Active>()
+const inProgress = (): Active[] => [...active.values()].filter((r) => !r.held)
 
 /** The status, key and fields of a run that ended. */
 export function outcomeOf(result: AgentResult, service: ServiceId): { status: RunStatus; error?: RunError } {
@@ -456,7 +467,7 @@ async function execute(run: Active, spec: RunSpec, resume?: RunState): Promise<v
     since = Date.now()
     return { ...detail }
   }
-  if (spec.kind === 'atr') {
+  if (spec.kind !== 'ac') {
     try {
       const entries = (await callRust<{ path: string }[]>('ai.workspace.list', { id: spec.id })) ?? []
       const total = entries.filter((e) => e.path.startsWith(CORPUS_PREFIX)).length
@@ -535,8 +546,9 @@ async function execute(run: Active, spec: RunSpec, resume?: RunState): Promise<v
         files.add(p.lastFile)
         lastFile = p.lastFile
       }
-      // The content analysis names its step in every note; the thematic
-      // analysis only while it anonymises, so its phase ends with that.
+      // The content analysis and the quick thematic one name their step in
+      // every note; the full thematic analysis only while it anonymises, so
+      // its phase ends with that.
       if (p.phase) detail.phase = p.phase
       else delete detail.phase
       if (p.activity) {
@@ -568,12 +580,14 @@ async function execute(run: Active, spec: RunSpec, resume?: RunState): Promise<v
   const services = [spec.main.service, ...(spec.secondary ? [spec.secondary.service] : [])]
   const hosted = services.some(isHosted)
   let unwatch: (() => void) | undefined
+  let steps: StepQueue | undefined
   if (hosted) {
-    stepQueue.open(spec.id, services)
+    const queue = openSteps(spec.id, services)
+    steps = queue
     if (services.includes(CONNECTED_APP)) {
       let shown = ''
-      unwatch = stepQueue.watch(() => {
-        const app = stepQueue.state()
+      unwatch = queue.watch(() => {
+        const app = queue.state()
         const now = JSON.stringify(app)
         if (now === shown) return
         shown = now
@@ -587,7 +601,8 @@ async function execute(run: Active, spec: RunSpec, resume?: RunState): Promise<v
   try {
     await write('running')
     report('running')
-    result = await engineFor(spec.kind)(spec, hooks, resume ? main : undefined)
+    const engine = (): Promise<AgentResult> => engineFor(spec.kind)(spec, hooks, resume ? main : undefined)
+    result = await (steps ? withSteps(steps, engine) : engine())
   } catch (err) {
     const code = err instanceof Error && /^[A-Za-z0-9_.:-]{1,80}$/.test(err.message) ? err.message : 'unexpected'
     result = { status: 'error', text: '', filesWritten: [...main.filesWritten], error: code, calls }
@@ -605,30 +620,40 @@ async function execute(run: Active, spec: RunSpec, resume?: RunState): Promise<v
     // The event still goes out; the last saved step stays on disk.
   }
   report(status, errorFields(error))
-  if (hosted) {
-    stepQueue.close(spec.id, status === 'done' ? 'finished' : status === 'cancelled' ? 'cancelled' : status === 'error' ? 'failed' : 'paused')
-    if (status !== 'done') workers.stopAll()
-  }
+  if (hosted) closeSteps(spec.id, status === 'done' ? 'finished' : status === 'cancelled' ? 'cancelled' : status === 'error' ? 'failed' : 'paused')
 }
+
+function forget(run: Active): void {
+  if (active.get(run.id) === run) active.delete(run.id)
+}
+
+/** Whether the app the researcher works in does part of the analysis. */
+const byConnectedApp = (spec: RunSpec): boolean => spec.main.service === CONNECTED_APP || spec.secondary?.service === CONNECTED_APP
 
 function launch(run: Active, spec: RunSpec, resume?: RunState): void {
+  if (byConnectedApp(spec)) {
+    if (inProgress().some((r) => r !== run && r.connected)) {
+      forget(run)
+      throw new Error(ONE_CONNECTED_APP)
+    }
+    run.connected = true
+  }
   run.done = noIdioma(spec.language ?? 'pt', () => execute(run, spec, resume))
     .catch(() => {})
-    .finally(() => {
-      if (active === run) active = null
-    })
+    .finally(() => forget(run))
 }
 
-function claim(id: string): Active {
-  if (active) throw new Error(ONE_RUN_AT_A_TIME)
-  const run: Active = { id, stop: null, controller: new AbortController(), done: Promise.resolve() }
-  active = run
+function claim(id: string, held = false): Active {
+  if (active.has(id)) throw new Error('already-running')
+  if (!held && inProgress().length >= MAX_RUNS) throw new Error(TOO_MANY_RUNS)
+  const run: Active = { id, stop: null, controller: new AbortController(), done: Promise.resolve(), ...(held ? { held: true as const } : {}) }
+  active.set(id, run)
   return run
 }
 
 /** `ai.run`: answers at once; the run goes on in the background. */
 export function startRun(raw: unknown): { started: true } {
-  if (active) throw new Error(ONE_RUN_AT_A_TIME)
+  if (inProgress().length >= MAX_RUNS) throw new Error(TOO_MANY_RUNS)
   const spec = parseSpec(raw)
   launch(claim(spec.id), spec)
   return { started: true }
@@ -645,16 +670,15 @@ export async function resumeRun(id: string): Promise<{ started: true }> {
     saved = { ...saved, spec: parseSpec(saved.spec) }
     if (saved.spec.id !== id) throw new Error('no-state')
   } catch (err) {
-    if (active === run) active = null
+    forget(run)
     throw err
   }
   launch(run, saved.spec, saved)
   return { started: true }
 }
 
-function requestStop(id: string, stop: 'pause' | 'cancel'): Active | null {
-  const run = active
-  if (!run || run.id !== id) return null
+function requestStop(run: Active | undefined, stop: 'pause' | 'cancel'): Active | null {
+  if (!run) return null
   // A cancel is stronger than a pause asked before it.
   if (run.stop !== 'cancel') run.stop = stop
   run.controller.abort()
@@ -663,17 +687,16 @@ function requestStop(id: string, stop: 'pause' | 'cancel'): Active | null {
 
 /** `ai.pause`: the run stops before its next model call. */
 export function pauseRun(id: string): { pausing: boolean } {
-  return { pausing: requestStop(id, 'pause') !== null }
+  return { pausing: requestStop(active.get(id), 'pause') !== null }
 }
 
 /** `ai.cancel`: the run stops before its next model call; a run that is
  *  not in progress is marked cancelled on disk. Files stay either way. */
 export async function cancelRun(id: string): Promise<{ cancelled: true }> {
-  if (requestStop(id, 'cancel')) return { cancelled: true }
+  if (requestStop(active.get(id), 'cancel')) return { cancelled: true }
   // The run is held from reading the state to saving it, so a resume cannot
-  // load the state from before the cancel in between. With another run in
-  // progress no resume can start anyway.
-  const hold = active ? null : claim(id)
+  // load the state from before the cancel in between.
+  const hold = claim(id, true)
   try {
     const saved = await loadState(id)
     if (saved && saved.status !== 'done' && saved.status !== 'cancelled') {
@@ -682,24 +705,24 @@ export async function cancelRun(id: string): Promise<{ cancelled: true }> {
       emit(PROGRESS_EVENT, progressOf(id, 'cancelled', saved.calls ?? 0, files))
     }
   } finally {
-    if (hold && active === hold) active = null
+    forget(hold)
   }
   return { cancelled: true }
 }
 
-/** `ai.pauseAll`, when the program closes: pauses the run in progress and
- *  waits a moment for it to save. */
+/** `ai.pauseAll`, when the program closes: pauses the runs in progress and
+ *  waits a moment for them to save. */
 export async function pauseAll(waitMs = PAUSE_ALL_WAIT_MS): Promise<{ paused: string[] }> {
-  const run = active
-  if (!run) return { paused: [] }
-  requestStop(run.id, 'pause')
+  const runs = inProgress()
+  if (!runs.length) return { paused: [] }
+  for (const run of runs) requestStop(run, 'pause')
   let timer: ReturnType<typeof setTimeout> | undefined
-  await Promise.race([run.done, new Promise<void>((resolve) => (timer = setTimeout(resolve, waitMs)))])
+  await Promise.race([Promise.all(runs.map((r) => r.done)), new Promise<void>((resolve) => (timer = setTimeout(resolve, waitMs)))])
   if (timer) clearTimeout(timer)
-  return { paused: [run.id] }
+  return { paused: runs.map((r) => r.id) }
 }
 
-/** Waits for the run in progress to end; tests use it. */
+/** Waits for the runs in progress to end; tests use it. */
 export async function settled(): Promise<void> {
-  await active?.done
+  await Promise.all([...active.values()].map((r) => r.done))
 }

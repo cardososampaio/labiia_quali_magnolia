@@ -18,6 +18,7 @@ import { importZoteroItems, type ZoteroImport } from './utils/zotero-import'
 import { sourceTypeFromExtension } from './utils/format-registry'
 import { TabularImportQueue, queueTabularImport } from './labiia/tabular-import/TabularImportQueue' // labiia_quali
 import { OcrHost } from './labiia/ocr/entry-points' // labiia_quali
+import { TranscriptionHost } from './labiia/transcription/entry-points' // labiia_quali
 import { AttributeGridDialog } from './labiia/attributes/AttributeGrid' // labiia_quali
 import { SpeakersHost } from './labiia/cases/SpeakersDialog' // labiia_quali
 import { CodeToolDialogs } from './labiia/code-tools/CodeToolDialogs' // labiia_quali
@@ -2082,6 +2083,8 @@ function App() {
     openAiReview: () => useDocumentStore.getState().openToolTab(AI_REVIEW_TAB_ID),
     openAiThematic: () => openAiSpec('atr'), // labiia_quali: settings of the AI thematic analysis
     openAiContent: () => openAiSpec('ac'), // labiia_quali: settings of the AI content analysis
+    openAiGrounded: () => openAiSpec('tf'), // labiia_quali: settings of the AI grounded theory
+    openAiDiscourse: () => openAiSpec('ad'), // labiia_quali: settings of the AI discourse analysis
     openAiResults: () => openAiResults(), // labiia_quali: AI Results
     openQuery: () => openQueryBuilder(),
     openAnalysis: (toolType) => openAnalysis(toolType),
@@ -2707,6 +2710,7 @@ function App() {
       <RecordsHost />{/* labiia_quali: the form of a record, the record types and the table */}
       <TransparencyReportHost />{/* labiia_quali: the transparency report */}
       <OcrHost />{/* labiia_quali: text recognition */}
+      <TranscriptionHost />{/* labiia_quali: transcription of recordings */}
       <ExampleProjectHost />{/* labiia_quali */}
       <TourHost ribbon={ribbon} panels={panelVisibility} togglePanel={togglePanel} />{/* labiia_quali: Help → Guided tour */}
       <TourInvitation />{/* labiia_quali */}

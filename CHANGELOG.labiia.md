@@ -3,6 +3,79 @@
 As novidades do Magnolia, em que o labiia_quali se baseia, estão em
 [CHANGELOG.md](CHANGELOG.md).
 
+## 1.0.0
+
+### Correções
+- **Matriz de estrutura por casos.** Ao abrir como matriz de estrutura uma
+  tabela de Códigos nos documentos agrupada por casos, os participantes viravam
+  documentos inteiros: a linha de um grupo focal somava as falas de todos, e
+  quem não tinha trechos com o código sumia. Agora cada caso é uma linha, só com
+  a fala dele, e cada característica dos casos é um grupo com os casos dentro. A
+  tabela, a matriz e os trechos de cada célula dizem o mesmo. **Matrizes abertas
+  assim em versões anteriores continuam com linhas de documentos:** se o estudo
+  é por participante, abra a matriz de novo a partir da tabela e confira as
+  sínteses.
+- A matriz também perdia o que a tabela deixava de fora dentro dos documentos,
+  como a fala da moderação ou perguntas de um questionário, e contava trechos
+  que a tabela não contava. Agora ela lê a mesma parte e avisa no alto.
+- Um caderno mostrado como uma coluna só sumia ao abrir a matriz. Agora ele é
+  uma linha, com as notas dentro.
+- A mesma linha em dois grupos com documentos diferentes podia mostrar, nos
+  dois, o número do primeiro.
+- Ao mesclar projetos, a matriz da outra cópia mantém as linhas e as sínteses de
+  um caso que foi juntado a um daqui.
+
+### Novidades
+- **Transcrição automática de áudio e vídeo**, na aba IA, no menu da gravação e
+  acima dela, em português, espanhol e inglês. É feita no próprio computador:
+  nenhuma gravação é enviada a ninguém. Há um modelo pequeno, um médio e um
+  grande para cada idioma, com o tamanho do download, os erros medidos e o tempo
+  previsto para a gravação, e o programa indica o melhor para o computador. As
+  vozes são separadas, a pessoa ouve uma amostra de cada uma e escreve os nomes.
+  Uma transcrição que já tem códigos, citações ou memos não é alterada.
+  Durante a espera, a janela pode virar um aviso no canto; um clique nele abre
+  de novo a janela, com o texto que vai saindo.
+  Os modelos baixados podem ser apagados na própria janela ou, no Windows, ao
+  desinstalar o programa, que diz quanto espaço eles ocupam e pergunta.
+- **Texto que acompanha a fala e legendas.** Em áudio e vídeo com tempos, a linha
+  que está sendo falada fica marcada no texto; no vídeo, ela aparece como
+  legenda. As legendas podem ser exportadas em SRT e WebVTT.
+- **Análise temática rápida.** Em Profundidade, a opção **Rápida** faz uma
+  primeira leitura do material com um método próprio, mais curto: codifica todos
+  os documentos, propõe temas candidatos, volta ao corpus para procurar o que os
+  contradiz e entrega um relatório só, com cada tema final justificado. Não tem
+  analista rival, avaliadores independentes nem dossiê de auditoria. Funciona em
+  português, espanhol e inglês, e os temas podem ser trazidos para o projeto.
+- **Teoria fundamentada**, na aba IA. Constrói, a partir das falas, uma
+  explicação de como as pessoas lidam com um problema. A pessoa escolhe a
+  vertente (construtivista, clássica ou straussiana), a profundidade e os
+  conceitos que quer manter sob vigilância. A IA lê o corpus em ondas, escreve
+  memos, volta aos documentos atrás do que contradiz a explicação e responde a
+  um leitor independente que tenta derrubá-la. Cada proposição sai com os
+  trechos a favor e contra, a explicação rival e a força, que o programa limita
+  pelo que os trechos sustentam.
+- **Análise do discurso**, na aba IA, na orientação crítica de Norman
+  Fairclough. Mapeia o material inteiro, escolhe episódios por variação e
+  contraste, faz uma ficha para cada formulação lida e defende teses que ligam
+  escolhas de linguagem a práticas e poder. Com as teses escritas, relê o corpus
+  inteiro atrás do que as contraria. Há a leitura panorâmica e a
+  intensiva, e um campo para o critério normativo da pesquisa.
+- Nas duas, o leitor independente compara cada afirmação final com o corpus.
+  A que o corpus desmente sai, a que vale só em parte é corrigida, e cada trecho
+  contrário aparece como algo que contraria ou só limita a afirmação. O texto do
+  relatório também é lido contra o corpus, e o caderno mostra cada frase mudada.
+- As duas entregam o relatório e um **caderno de análise** com o caminho até
+  cada trecho e o que outra pessoa precisa para repetir a análise. Funcionam em
+  português, espanhol e inglês, e as categorias e teses podem ser trazidas para
+  o projeto como propostas.
+- **Duas análises de IA ao mesmo tempo.** Dá para começar uma segunda análise
+  enquanto a primeira roda, com o mesmo serviço ou com outro. O resultado de cada
+  uma não muda, e cada uma tem o próprio Pausar e Cancelar. Se as duas usarem o
+  mesmo serviço, a janela avisa que elas dividem o limite de uso da conta. O
+  aplicativo de IA conectado continua fazendo uma por vez.
+- Na Matriz de estrutura, o botão **Casos** acrescenta linhas de casos ou de uma
+  característica deles, e dá para arrastar casos do painel.
+
 ## 0.5.3
 
 ### Novidades

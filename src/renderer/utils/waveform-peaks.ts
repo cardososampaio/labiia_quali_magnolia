@@ -69,14 +69,37 @@ export async function decodePeaks(input: ByteSource | ArrayBuffer, opts: DecodeO
     }
   }
 
+  // labiia_quali: the reading is shared with the transcription.
+  await decodeSamples(src, (duration) => (acc = duration === null ? new PeakTimeline(buckets) : new PeakAccumulator(buckets, duration)), checkpoint)
+  return (acc as PeakAccumulator | PeakTimeline | null)!.result()
+}
+
+/** labiia_quali: what decoded sound is handed to, a stretch at a time, in order. */
+export interface SampleSink {
+  add(channels: Float32Array[], startTime: number, sampleRate: number): void
+  /** Seconds the whole should last, corrected as a sliced file is read. */
+  estimatedDuration?: number
+  /** Told of a stretch that couldn't be read, in seconds; `end` equals `start` when its length isn't known. */
+  unread?(start: number, end: number): void
+}
+
+/**
+ * labiia_quali: decodes a media file's first audio track, for the waveform
+ * and for the transcription alike. `open` is given the duration, or null
+ * when only the end of the file tells it; `checkpoint` runs between batches.
+ */
+export async function decodeSamples(
+  src: ByteSource,
+  open: (duration: number | null) => SampleSink,
+  checkpoint: () => void | Promise<void>
+): Promise<void> {
   const head = await src.read(0, Math.min(src.size, HEAD_BYTES))
   if (ascii(head, 0, 4) === 'RIFF' && ascii(head, 8, 4) === 'WAVE') {
     const wav = parseWav(new DataView(head.buffer, head.byteOffset, head.byteLength), src.size)
-    acc = new PeakAccumulator(buckets, wav.duration)
-    await accumulatePcm(src, wav, acc, checkpoint)
+    await accumulatePcm(src, wav, open(wav.duration), checkpoint)
   } else if (MP4_FIRST_BOXES.has(ascii(head, 4, 4))) {
     const audio = await demuxAudio(src)
-    acc = new PeakAccumulator(buckets, audio.duration)
+    const acc = open(audio.duration)
     if (audio.kind === 'pcm') await accumulatePcm(src, audio, acc, checkpoint)
     else await accumulateCoded(src, audio, acc, checkpoint)
   } else {
@@ -85,11 +108,8 @@ export async function decodePeaks(input: ByteSource | ArrayBuffer, opts: DecodeO
     const bytes = await src.read(0, src.size)
     const layout = sliceLayout(bytes)
     if (!layout) throw new Error('Unrecognised audio format')
-    const timeline = new PeakTimeline(buckets)
-    acc = timeline
-    await accumulateSliced(bytes, layout, timeline, checkpoint)
+    await accumulateSliced(bytes, layout, open(null), checkpoint)
   }
-  return acc.result()
 }
 
 /** An in-memory file as a ByteSource. */
@@ -133,7 +153,7 @@ function ascii(bytes: Uint8Array, offset: number, length: number): string {
   return String.fromCharCode(...bytes.subarray(offset, offset + length))
 }
 
-async function accumulateCoded(src: ByteSource, audio: CodedAudio, acc: PeakAccumulator, checkpoint: () => void): Promise<void> {
+async function accumulateCoded(src: ByteSource, audio: CodedAudio, acc: SampleSink, checkpoint: () => void | Promise<void>): Promise<void> {
   const { config, samples } = audio
   const support = await AudioDecoder.isConfigSupported(config)
   if (!support.supported) throw new Error(`Unsupported audio codec: ${config.codec}`)
@@ -162,7 +182,7 @@ async function accumulateCoded(src: ByteSource, audio: CodedAudio, acc: PeakAccu
     let next = 0
     let queued = 0
     for await (const datas of readParts(src, samples)) {
-      checkpoint()
+      await checkpoint()
       for (const data of datas) {
         const s = samples[next++]
         decoder.decode(new EncodedAudioChunk({
@@ -185,7 +205,7 @@ async function accumulateCoded(src: ByteSource, audio: CodedAudio, acc: PeakAccu
   }
 }
 
-async function accumulatePcm(src: ByteSource, audio: PcmAudio, acc: PeakAccumulator, checkpoint: () => void): Promise<void> {
+async function accumulatePcm(src: ByteSource, audio: PcmAudio, acc: SampleSink, checkpoint: () => void | Promise<void>): Promise<void> {
   const { format, chunks } = audio
   const frameBytes = format.bytes * format.channels
   const parts = chunks.map((c) => ({ offset: c.offset, size: c.frames * frameBytes }))
@@ -199,7 +219,7 @@ async function accumulatePcm(src: ByteSource, audio: PcmAudio, acc: PeakAccumula
       time += frames / format.sampleRate
     }
     await new Promise((r) => setTimeout(r, 0))
-    checkpoint()
+    await checkpoint()
   }
 }
 
@@ -210,6 +230,10 @@ interface SliceLayout {
   dataStart: number
   /** Index of the first frame boundary at or after `pos` (or length). */
   align: (pos: number) => number
+  /** labiia_quali: seconds of sound between two frame boundaries, where the
+   *  frames say it. Decoding a slice on its own may give a little more or
+   *  less than was recorded, which would add up over a long file. */
+  seconds?: (from: number, to: number) => number
 }
 
 /** Recognise MP3 / ADTS AAC / FLAC / Ogg and describe how to slice it. */
@@ -264,7 +288,31 @@ export function sliceLayout(bytes: Uint8Array): SliceLayout | null {
   const first = find(dataStart, (i) => isAdts(i) || isMpeg(i))
   if (first - dataStart > 4096 || first >= n) return null
   const isFrame = isAdts(first) ? isAdts : isMpeg
-  return { header: new Uint8Array(0), dataStart: first, align: (p) => find(p, isFrame) }
+  // labiia_quali: how long the frames of a slice play.
+  const adts = isAdts(first)
+  const seconds = (from: number, to: number): number => {
+    let total = 0
+    for (let i = from; i < to; ) {
+      const length = adts ? adtsFrameLength(bytes, i) : mpegFrameLength(bytes, i)
+      // Between frames there may be rubbish: go on to the next one.
+      if (length === 0) { i = find(i + 1, isFrame); continue }
+      total += adts ? 1024 / ADTS_RATES[(bytes[i + 2] >> 2) & 0x0f] : mpegFrameSeconds(bytes, i)
+      i += length
+    }
+    return total
+  }
+  return { header: new Uint8Array(0), dataStart: first, align: (p) => find(p, isFrame), seconds }
+}
+
+const ADTS_RATES = [96000, 88200, 64000, 48000, 44100, 32000, 24000, 22050, 16000, 12000, 11025, 8000, 7350]
+
+/** labiia_quali: how long the MPEG audio frame at `i` plays. */
+export function mpegFrameSeconds(b: Uint8Array, i: number): number {
+  const versionBits = (b[i + 1] >> 3) & 3
+  const layer = 4 - ((b[i + 1] >> 1) & 3)
+  const mpeg1 = versionBits === 3
+  const rate = [44100, 48000, 32000][(b[i + 2] >> 2) & 3] / (mpeg1 ? 1 : versionBits === 2 ? 2 : 4)
+  return (layer === 1 ? 384 : layer === 3 && !mpeg1 ? 576 : 1152) / rate
 }
 
 /** ADTS (AAC) frame length from the header at `i`, or 0 if none. */
@@ -337,8 +385,8 @@ export function isFlacFrame(b: Uint8Array, i: number): boolean {
   return crc === b[p]
 }
 
-async function accumulateSliced(bytes: Uint8Array, layout: SliceLayout, acc: PeakTimeline, checkpoint: () => void): Promise<void> {
-  const { header, dataStart, align } = layout
+async function accumulateSliced(bytes: Uint8Array, layout: SliceLayout, acc: SampleSink, checkpoint: () => void | Promise<void>): Promise<void> {
+  const { header, dataStart, align, seconds } = layout
   const total = bytes.length - dataStart
   if (total <= 0) throw new Error('No audio data')
   // decodeAudioData resamples to the context rate. 44.1 kHz is the common
@@ -351,8 +399,9 @@ async function accumulateSliced(bytes: Uint8Array, layout: SliceLayout, acc: Pea
   // (FLAC, most AAC/MP3) spend bytes unevenly over time. Slices start on
   // frame boundaries, so no audio is lost between them and time doesn't drift.
   let time = 0
+  let place = 0
   for (let start = dataStart; start < bytes.length; ) {
-    checkpoint()
+    await checkpoint()
     let end = start + SLICE_BYTES >= bytes.length ? bytes.length : align(start + SLICE_BYTES)
     if (end <= start) end = bytes.length
     // The first slice keeps its own leading tags/headers.
@@ -371,7 +420,12 @@ async function accumulateSliced(bytes: Uint8Array, layout: SliceLayout, acc: Pea
     } catch (err) {
       // One bad slice shouldn't cost the whole waveform; it shows as a gap.
       lastError = err
+      // labiia_quali: how long it was, by its frames or by how much the bytes before it held, so what follows isn't early.
+      const lost = seconds ? seconds(start, end) : (time * (end - start)) / Math.max(1, start - dataStart)
+      if (lost > 0.5 || (time === 0 && !seconds)) acc.unread?.(time, time + lost)
+      time += lost
     }
+    if (seconds) time = place += seconds(start, end) // labiia_quali: what follows stays in its place, even after a bad slice
     start = end
     // Extrapolate the total from the share of the file decoded so far.
     acc.estimatedDuration = time * (total / Math.max(1, end - dataStart))

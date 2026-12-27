@@ -7,14 +7,15 @@
  * project changed, since the index is saved with it) and asks for AI
  * Results to open on it.
  *
- * - The manifest's `projectId` and `createdAt` are set here, for both
- *   kinds: an analysis delivers its results only to the project it started
+ * - The manifest's `projectId` and `createdAt` are set here, for every
+ *   kind: an analysis delivers its results only to the project it started
  *   in, and the backend refuses a manifest without the project's id.
  * - A content analysis on the project's codebook needs a definition for
  *   every category: a code without a description is refused here, with a
  *   clear message, instead of stopping the run later.
- * - One analysis runs at a time: the screens disable Run while one is
- *   running, and the helper refuses a second start anyway.
+ * - Up to `MAX_RUNS` analyses run at once: the screens disable Run beyond
+ *   that, and the helper refuses one more anyway. Two on the same service
+ *   may run, and the screen says that they share its usage limit.
  * - The files and the settings handed over are what may be sent (outgoing.ts):
  *   nothing sensitive is in the analysis folder, which the model reads.
  */
@@ -25,20 +26,22 @@ import { useProjectStore } from '../../stores/project-store'
 import { buildAnalysisInitData } from '../../utils/build-analysis-init-data'
 import { codebookFromProject, type AcCategory } from './ac-codebook'
 import { packChunks } from '../../../helper/ai/anonymize-text'
-import { anonymizeBudget } from '../../../helper/ai/budget'
+import { anonymizeBudget, MAX_RUNS } from '../../../helper/ai/budget'
 import { analysisLanguage } from './analysis-language'
 import { acRunFiles, acRunSpec, exampleUnits, examplesAreAnonymized, sentText, type AcSpec } from './ac-run'
 import { AC_BATCH, estimateAc, type Paragraph } from './ac-units'
 import { corpusFiles, runFiles } from './atr-corpus'
 import { withParagraphs } from './document-paragraphs'
-import { acOutgoing, atrOutgoing } from './outgoing'
+import { acOutgoing, atrOutgoing, type AtrOutgoing } from './outgoing'
 import { projectMaskFingerprint, projectMasker } from '../redaction'
 import { atrRunSpec, estimateAtr, type AtrSpec } from './atr-run'
+import type { AdSpec, GuidedSpec, TfSpec } from './atr-corpus'
+import { adRunSpec, estimateAd, estimateTf, tfRunSpec } from './method-run'
 import { ensureProjectId, updateAiAnalyses } from './ai-project'
 import { aiFor, projectKey } from './ai-project-state'
-import type { ModelConfig, ServiceId } from './types'
+import type { AnalysisKind, ModelConfig, RunSpec, ServiceId } from './types'
 
-export type AnalysisSpec = AtrSpec | AcSpec
+export type AnalysisSpec = AtrSpec | AcSpec | TfSpec | AdSpec
 
 /** A start refused before anything was sent: `key` is an i18n key. */
 export class StartRunError extends Error {
@@ -52,13 +55,18 @@ export class StartRunError extends Error {
 }
 
 /** The text of a failed start, in the interface language. The helper's
- *  refusals arrive as i18n keys (`labiia.ai.oneRunAtATime`); anything else
+ *  refusals arrive as i18n keys (`labiia.ai.tooManyRuns`); anything else
  *  gets the general message, never the backend's own text. */
 export function startErrorText(e: unknown): string {
   if (e instanceof StartRunError) return t(e.key, e.params)
+  const key = refusalKey(e)
+  return key ? t(key) : t('labiia.ai.spec.startFailed')
+}
+
+/** The i18n key the helper refused with, when it gave one. */
+export function refusalKey(e: unknown): string | null {
   const text = typeof e === 'string' ? e : e instanceof Error ? e.message : ''
-  if (/^labiia\.[\w.]+$/.test(text) && i18nHas(text)) return t(text)
-  return t('labiia.ai.spec.startFailed')
+  return /^labiia\.[\w.]+$/.test(text) && i18nHas(text) ? text : null
 }
 
 function i18nHas(key: string): boolean {
@@ -66,27 +74,31 @@ function i18nHas(key: string): boolean {
 }
 
 /** A new analysis's id: its kind, the time and a random part (letters, digits and `-` only). */
-export function newRunId(kind: 'atr' | 'ac', now = new Date()): string {
+export function newRunId(kind: AnalysisKind, now = new Date()): string {
   const stamp = now.toISOString().replace(/\D/g, '').slice(0, 14)
   const random = crypto.randomUUID().replace(/-/g, '').slice(0, 8)
   return `${kind}-${stamp}-${random}`
 }
 
-// ── Which analysis is running ─────────────────────────────────────────
+// ── Which analyses are running ────────────────────────────────────────
 
-/** The analysis this window knows to be running, kept from the run's progress events. */
-export const useAiRunState = create<{ runningId: string | null }>(() => ({ runningId: null }))
+/** The analyses this window knows to be running, from their progress events,
+ *  each with the services it uses (none when this window did not start it). */
+export const useAiRunState = create<{ running: Record<string, string[]> }>(() => ({ running: {} }))
 
 let unwatch: (() => void) | null = null
 
-/** Follows the runs' progress (once per window), so Run knows when one is running. */
+/** Follows the runs' progress (once per window), so Run knows which are running. */
 export function watchRuns(): void {
   if (unwatch || typeof window === 'undefined' || !window.api?.ai?.onRunProgress) return
   unwatch = window.api.ai.onRunProgress((p) => {
-    const { runningId } = useAiRunState.getState()
+    const { running } = useAiRunState.getState()
     if (p.status === 'running') {
-      if (runningId !== p.id) useAiRunState.setState({ runningId: p.id })
-    } else if (runningId === p.id) useAiRunState.setState({ runningId: null })
+      if (!running[p.id]) useAiRunState.setState({ running: { ...running, [p.id]: [] } })
+    } else if (running[p.id]) {
+      const { [p.id]: _ended, ...rest } = running
+      useAiRunState.setState({ running: rest })
+    }
   })
 }
 
@@ -94,18 +106,33 @@ export function watchRuns(): void {
 export function stopWatchingRuns(): void {
   unwatch?.()
   unwatch = null
-  useAiRunState.setState({ runningId: null })
+  useAiRunState.setState({ running: {} })
 }
 
-/** Whether the backend lists a running analysis of the open project. Runs
- *  of other projects are caught by the helper, which refuses a second start. */
-export async function projectHasRunningAnalysis(): Promise<boolean> {
+/** The running analyses of the open project that the backend lists, with the
+ *  services each uses. Runs of other projects are known by their events, and
+ *  the helper counts them all. */
+export async function listedRunning(): Promise<Record<string, string[]>> {
   const ai = aiFor(useProjectStore.getState())
-  if (!ai) return false
+  if (!ai) return {}
   try {
-    return (await window.api.ai.runList(ai.projectId)).some((r) => r.status === 'running')
+    const runs = (await window.api.ai.runList(ai.projectId)).filter((r) => r.status === 'running')
+    return Object.fromEntries(runs.map((r) => [r.id, [r.service, r.secondaryService].filter((s): s is string => !!s)]))
   } catch {
-    return false
+    return {}
+  }
+}
+
+/** What the analyses in progress mean for a new one with these models: too
+ *  many, the app the researcher works in already taken, or a service whose
+ *  usage limit both would share. */
+export function alongside(running: Record<string, string[]>, ...models: (ModelConfig | null | undefined)[]): { tooMany: boolean; appBusy: boolean; shared: ServiceId | null } {
+  const used = new Set(Object.values(running).flat())
+  const both = models.flatMap((m) => (m && used.has(m.service) ? [m.service] : []))
+  return {
+    tooMany: Object.keys(running).length >= MAX_RUNS,
+    appBusy: both.includes('connected-app'),
+    shared: both.find((s) => s !== 'connected-app') ?? null
   }
 }
 
@@ -140,7 +167,7 @@ export async function markFirstSendSeen(service: ServiceId): Promise<void> {
 
 // ── Why Run is disabled ───────────────────────────────────────────────
 
-export type RunBlocker = 'noService' | 'noModel' | 'noSecondary' | 'noQuestion' | 'emptyCorpus' | 'noCategories' | 'running' | 'unsaved' | 'reading' | 'appNotAllowed'
+export type RunBlocker = 'noService' | 'noModel' | 'noSecondary' | 'noQuestion' | 'emptyCorpus' | 'noCategories' | 'tooMany' | 'appBusy' | 'unsaved' | 'reading' | 'appNotAllowed'
 
 export const BLOCKER_KEYS: Record<RunBlocker, string> = {
   noService: 'labiia.ai.spec.blocked.noService',
@@ -149,7 +176,8 @@ export const BLOCKER_KEYS: Record<RunBlocker, string> = {
   noQuestion: 'labiia.ai.spec.blocked.noQuestion',
   emptyCorpus: 'labiia.ai.spec.blocked.emptyCorpus',
   noCategories: 'labiia.ai.spec.blocked.noCategories',
-  running: 'labiia.ai.oneRunAtATime',
+  tooMany: 'labiia.ai.tooManyRuns',
+  appBusy: 'labiia.ai.oneConnectedApp',
   unsaved: 'labiia.ai.spec.blocked.unsaved',
   reading: 'labiia.ai.spec.blocked.reading',
   appNotAllowed: 'labiia.ai.spec.blocked.appNotAllowed'
@@ -167,7 +195,9 @@ export function runBlockers(o: {
   question: string
   corpusEmpty: boolean
   noCategories?: boolean
-  running: boolean
+  /** What the analyses in progress leave room for (`alongside`). */
+  tooMany: boolean
+  appBusy: boolean
   saved: boolean
   /** The documents' paragraphs are still being read. */
   reading?: boolean
@@ -181,7 +211,8 @@ export function runBlockers(o: {
   if (!o.question.trim()) out.push('noQuestion')
   if (o.corpusEmpty) out.push('emptyCorpus')
   if (o.noCategories) out.push('noCategories')
-  if (o.running) out.push('running')
+  if (o.tooMany) out.push('tooMany')
+  else if (o.appBusy) out.push('appBusy')
   if (!o.saved) out.push('unsaved')
   if (o.reading) out.push('reading')
   if (o.appNotAllowed) out.push('appNotAllowed')
@@ -225,26 +256,47 @@ export function analysisData(): AnalysisInitData {
   return buildAnalysisInitData('word-frequencies')
 }
 
-function prepare(kind: 'atr' | 'ac', spec: AnalysisSpec, data: AnalysisInitData, id: string) {
+/** An analysis led by the program: the same corpus files and manifest, with
+ *  each method's own run spec, size and choices. */
+function prepareGuided<S extends GuidedSpec>(
+  chosen: S,
+  data: AnalysisInitData,
+  method: {
+    runSpec: (spec: S, corpus: { files: { path: string }[] }) => RunSpec
+    estimate: (spec: S, corpus: AtrOutgoing<S>['corpus']) => { callsMax: number; anonymize: number }
+    /** The method's choices, kept in the manifest. */
+    choices: (spec: S) => Record<string, string>
+  }
+) {
+  const { spec, corpus } = atrOutgoing(data, chosen, analysisLanguage(), projectMasker())
+  if (corpusFiles(corpus.files).length === 0) throw new StartRunError(BLOCKER_KEYS.emptyCorpus)
+  const estimate = method.estimate(spec, corpus)
+  return {
+    // The estimate sizes the helper's ceiling on the run's model calls.
+    runSpec: { ...method.runSpec(spec, corpus), estimatedCalls: estimate.callsMax + estimate.anonymize },
+    manifest: {
+      ...corpus.manifest,
+      question: spec.question.trim(),
+      service: spec.main.service,
+      model: spec.main.model,
+      ...(spec.secondary ? { secondaryService: spec.secondary.service, secondaryModel: spec.secondary.model } : {}),
+      source: spec.source,
+      ...method.choices(spec)
+    } as Record<string, unknown>,
+    files: runFiles(corpus.files)
+  }
+}
+
+function prepare(kind: AnalysisKind, spec: AnalysisSpec, data: AnalysisInitData, id: string) {
   const language = analysisLanguage()
   if (kind === 'atr') {
-    const { spec: atr, corpus } = atrOutgoing(data, spec as AtrSpec, language, projectMasker())
-    if (corpusFiles(corpus.files).length === 0) throw new StartRunError(BLOCKER_KEYS.emptyCorpus)
-    const estimate = estimateAtr(atr, corpus)
-    return {
-      // The estimate sizes the helper's ceiling on the run's model calls.
-      runSpec: { ...atrRunSpec(atr, id, corpus, language), estimatedCalls: estimate.callsMax + estimate.anonymize },
-      manifest: {
-        ...corpus.manifest,
-        question: atr.question.trim(),
-        service: atr.main.service,
-        model: atr.main.model,
-        ...(atr.secondary ? { secondaryService: atr.secondary.service, secondaryModel: atr.secondary.model } : {}),
-        source: atr.source,
-        depth: atr.depth
-      } as Record<string, unknown>,
-      files: runFiles(corpus.files)
-    }
+    return prepareGuided(spec as AtrSpec, data, { runSpec: (s, corpus) => atrRunSpec(s, id, corpus, language), estimate: estimateAtr, choices: (s) => ({ depth: s.depth }) })
+  }
+  if (kind === 'tf') {
+    return prepareGuided(spec as TfSpec, data, { runSpec: (s) => tfRunSpec(s, id, language), estimate: estimateTf, choices: (s) => ({ vertente: s.vertente, depth: s.depth }) })
+  }
+  if (kind === 'ad') {
+    return prepareGuided(spec as AdSpec, data, { runSpec: (s) => adRunSpec(s, id, language), estimate: estimateAd, choices: (s) => ({ leitura: s.leitura }) })
   }
   const chosen = spec as AcSpec
   if (chosen.mode === 'project') {
@@ -270,7 +322,7 @@ function prepare(kind: 'atr' | 'ac', spec: AnalysisSpec, data: AnalysisInitData,
  * given). Rejects with a `StartRunError` when the settings cannot run, or
  * with the backend's refusal; nothing is added to the project then.
  */
-export async function startRun(kind: 'atr' | 'ac', spec: AnalysisSpec, data: AnalysisInitData = analysisData()): Promise<string> {
+export async function startRun(kind: AnalysisKind, spec: AnalysisSpec, data: AnalysisInitData = analysisData()): Promise<string> {
   const id = newRunId(kind)
   const mask = projectMaskFingerprint()
   const ready = kind === 'ac' ? await withParagraphs(data, spec.documents) : data
@@ -280,7 +332,8 @@ export async function startRun(kind: 'atr' | 'ac', spec: AnalysisSpec, data: Ana
   const createdAt = new Date().toISOString()
   watchRuns()
   await window.api.ai.runStart(runSpec, { ...manifest, projectId, createdAt }, files)
-  useAiRunState.setState({ runningId: id })
+  const services = [spec.main.service, ...('secondary' in spec && spec.secondary ? [spec.secondary.service] : [])]
+  useAiRunState.setState((s) => ({ running: { ...s.running, [id]: services } }))
   // The run belongs to the project it started in and keeps going; if
   // another project was opened meanwhile, that project's index never gets it.
   if (projectKey(useProjectStore.getState()) !== owner) return id

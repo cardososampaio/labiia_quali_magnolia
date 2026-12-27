@@ -58,6 +58,8 @@ npm run build               # instalador em <pasta de compilação>/release/bund
 | Conexão MCP com aplicativos de IA: cadastro no Claude Desktop, no Claude Code, no ChatGPT/Codex e no Antigravity, tela única da Assistência de IA, registro do conector | `src-tauri/src/mcp.rs` (Magnolia), `src-tauri/src/labiia/mcp_setup.rs`, `mcp_claude_code.rs`, `mcp_codex.rs`, `mcp_antigravity.rs`, `src/renderer/labiia/AiConnectionPanel.tsx`, `scripts/mcp-check/` |
 | Análises feitas por aplicativos de IA: fila de etapas, ferramentas, conversas em segundo plano (Claude Code e Antigravity), ponte MCP delas | `src/helper/ai/hosted/`, `src/helper/agent-steps.ts`, `src/helper/ai/providers/hosted.ts`; onde estão os aplicativos em `src-tauri/src/labiia/ai/agents.rs` |
 | Análise pedida no aplicativo conectado: início, etapas, pedidos prontos | `src/renderer/labiia/ai/app-analysis.ts`, `src-tauri/src/labiia/ai/steps.rs`, `src-tauri/src/labiia/mcp_prompts.rs`, `mcp_converse.rs`, `src/renderer/utils/ai/tool-specs.json` |
+| Análise temática rápida (Profundidade: Rápida): passos, relatório e método próprio | `src/helper/ai/atr-conduzida/rapida.ts`, `resources/ai/analise-tematica-rapida`, `-es` e `-en` |
+| Teoria fundamentada (`tf`) e Análise do discurso (`ad`): opções, passos, relatório, caderno e método próprio | `src/helper/ai/metodos/` (`comum.ts` traz a força das afirmações, a contestação e o que é preciso para repetir), `resources/ai/teoria-fundamentada` e `resources/ai/analise-discurso`, `-es` e `-en` |
 | Idioma das análises com IA: textos por idioma, método traduzido, auditoria | `src/helper/ai/idioma.ts`, `idioma-motor.ts`, `src/helper/ai/textos/`, `resources/ai/analise-tematica-reflexiva-es` e `-en`, `crates/labiia-atr/src/auditar/idioma.rs`, `src/renderer/labiia/ai/analysis-language.ts` |
 | Fechar sem salvar: cópia do último salvamento feito pela pessoa | `src-tauri/src/labiia/last_saved.rs`, `close.rs`, `src/renderer/labiia/last-saved.ts` |
 | Desfazer a última codificação de um código | `src/renderer/labiia/undo-last-coding.ts`, `UndoLastCodingItem.tsx` |
@@ -73,7 +75,7 @@ npm run build               # instalador em <pasta de compilação>/release/bund
 | Importar planilhas e corpus do IRaMuTeQ; exportar corpus | `src/renderer/labiia/tabular-import/`, `crates/labiia-sheets/`, `src-tauri/src/labiia/sheets.rs`, `corpus_export.rs` |
 | Grade de atributos e atualização por planilha; marcar como lido | `src/renderer/labiia/attributes/attribute-*`, `AttributeGrid.tsx`, `src/renderer/labiia/reading/` |
 | Agrupamento por codificação | `crates/labiia-analysis/`, `src-tauri/src/labiia/clustering.rs`, `src/renderer/labiia/clustering/`, `src/renderer/labiia/coding-units/` |
-| Casos e falantes: reconhecer quem fala, diálogo, painel, nomes no leitor, a regra de quem fala onde, filtro e colunas de casos | `src/renderer/labiia/cases/` |
+| Casos e falantes: reconhecer quem fala, diálogo, painel, nomes no leitor, a regra de quem fala onde, filtro e colunas de casos, linhas de casos na Matriz de estrutura (`matrix-*.ts`) | `src/renderer/labiia/cases/` |
 | Memo do código, dividir em subcódigos e repetir codificação | `src/renderer/labiia/code-tools/`, `split-code/`, `repeat-coding/`; o `<NoteRef>` dos memos no `.qdpx` em `crates/magnolia-core/src/qdpx/labiia_code_memos.rs` |
 | Relações entre códigos, casos e atributos, e o mapa que as mostra | `src/renderer/labiia/links/`; `<Link>` no `.qdpx` em `crates/magnolia-core/src/qdpx/labiia_links.rs` |
 | Fichas: tipos, formulário, evidências, painel, tabela, cópia para característica e item do relatório | `src/renderer/labiia/records/`, `components/Analysis/report-records.ts`, `AddRecordTable.tsx` |
@@ -85,6 +87,7 @@ npm run build               # instalador em <pasta de compilação>/release/bund
 | IA: o que vai no envio, "Ver o que será enviado" e Preencher com IA | `src/renderer/labiia/ai/outgoing.ts`, `send-preview.ts`, `fill-run.ts`, `fill-prompts.ts` |
 | Editar texto importado | `src/renderer/labiia/text-edit/` |
 | Reconhecer texto (OCR) | `src/renderer/labiia/ocr/`, `src-tauri/src/labiia/ocr.rs` |
+| Transcrição automática (modelos de fala, vozes, legendas) | `src/renderer/labiia/transcription/`, `src/helper/transcription/`, `src-tauri/src/labiia/speech.rs`, `awake.rs` (não deixa o computador entrar em espera enquanto transcreve nem deixa o Windows pôr a leitura em modo de eficiência, que a torna várias vezes mais lenta); catálogo dos modelos gerado por `benchmark-asr/scripts/catalogo.py` em `speech_models.rs`; biblioteca nativa em `scripts/asr-runtime.json` |
 | Termos parecidos (dicionários de sinônimos) | `src/renderer/labiia/similar-terms/`, `src/helper/similar-terms.ts`, `resources/lexical/synonyms/`, `scripts/build-synonyms.mjs` |
 | Tutorial guiado (Ajuda): paradas, cenas animadas, abertura e encerramento, convite da primeira vez. Parada nova pede texto nos três idiomas e uma cena; botão da faixa que mudar de `id` precisa mudar em `stops.ts` | `src/renderer/labiia/tour/` |
 | Projeto de exemplo: tela, cópia para Documentos e baixa da versão com mídia; montagem do projeto pelo próprio programa | `src/renderer/labiia/example-project/`, `src-tauri/src/labiia/example_project.rs`, `resources/example/manifest.json`, `scripts/fetch-example.mjs`, `scripts/example-project/` |
@@ -93,6 +96,7 @@ npm run build               # instalador em <pasta de compilação>/release/bund
 | Versão para Linux: configuração, tipos de arquivo, bibliotecas do sistema para o que o programa abre | `src-tauri/tauri.linux.conf.json`, `src-tauri/linux/`, `src-tauri/src/labiia/system_env.rs` |
 | Compilação e testes do Linux no GitHub | `.github/workflows/linux.yml` |
 | Testes nos Macs do GitHub: corpus de teste, teste na tela, comparação Mac × Windows | `.github/workflows/mac.yml`, `scripts/mac-check/` |
+| Problemas confirmados que ficaram para uma versão futura | `docs/backlog.md` |
 | Testes | `test/renderer/`, `test/helper/`, `crates/magnolia-core/tests/` |
 
 ## Regras do projeto
@@ -218,6 +222,7 @@ npm run build               # instalador em <pasta de compilação>/release/bund
   - se não acharem, oferecem baixar o R 4.6.1 do CRAN, conferindo o SHA-256 (`build/installer/r_runtime.json`);
   - instalam os pacotes numa pasta própria do labiia_quali.
 - Parâmetros: `/S`, `/R=install-r|packages|skip` e `/SIMULARSEMR`.
+- O desinstalador pergunta se apaga os modelos de transcrição baixados (gancho `NSIS_HOOK_POSTUNINSTALL`). Sem tela (`/S` ou `/P`), eles ficam, a não ser com `/MODELOS=apagar`; numa atualização, nunca são apagados.
 - Os scripts PowerShell do instalador precisam de UTF-8 com BOM, e o `.gitattributes` os guarda byte a byte.
 
 ## Git, GitHub e publicação

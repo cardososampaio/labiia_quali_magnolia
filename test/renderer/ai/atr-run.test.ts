@@ -1,9 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import type { AnalysisInitData } from '../../../src/renderer/models/types'
-import { buildAtrCorpus, contextFileName, runFiles, type AtrSpec } from '../../../src/renderer/labiia/ai/atr-corpus'
+import { buildAtrCorpus, contextFileName, runFiles, type AdSpec, type AtrSpec, type TfSpec } from '../../../src/renderer/labiia/ai/atr-corpus'
 import { ATR_DONE_FILES, atrAnonymizeCalls, atrFirstMessage, atrRunSpec, atrSystem, estimateAtr } from '../../../src/renderer/labiia/ai/atr-run'
 import { fileChunks } from '../../../src/helper/ai/anonymize-text'
 import { anonymizeBudget } from '../../../src/helper/ai/budget'
+import { AD_DONE_FILES, AD_MAP_CHARS, AD_READINGS, TF_DONE_FILES, adRunSpec, estimateAd, estimateTf, tfRunSpec } from '../../../src/renderer/labiia/ai/method-run'
+import { VERTENTES } from '../../../src/renderer/labiia/ai/types'
+import * as pedidos from '../../../src/helper/ai/metodos/pedidos'
+import { CADERNO_TF, RELATORIO_TF } from '../../../src/helper/ai/metodos/teoria'
+import { CADERNO_AD, LEITURAS, MAPA_MAX, RELATORIO_AD } from '../../../src/helper/ai/metodos/discurso'
+import { parseSpec } from '../../../src/helper/ai/run'
 
 // The thematic analysis reads files the program writes from the project's
 // original text, and a manifest ties each block back to its place in the
@@ -262,6 +268,23 @@ describe('ATR first message and run', () => {
     expect(local.minutes.max).toBeGreaterThan(sized.minutes.max)
   })
 
+  it('the quick analysis reads each block once, goes back to the corpus once and asks three more things', () => {
+    const quick = estimateAtr(spec({ depth: 'rapida' }), corpus)
+    expect(quick).toMatchObject({ blocks: 2, calls: 6 })
+    expect(quick.minutes.max).toBeLessThan(estimateAtr(spec(), corpus).minutes.min)
+    // A return to a large corpus is split.
+    const text = Array.from({ length: 60 }, () => 'palavra '.repeat(500).trim()).join('\n\n')
+    const big = estimateAtr(spec({ depth: 'rapida' }), { files: [{ path: 'corpus/D001.txt', text }] })
+    expect(big.calls).toBe(3 + Math.ceil(text.length / 100_000) + big.blocks)
+  })
+
+  it('a quick run has one report to deliver and no independent evaluator', () => {
+    const run = atrRunSpec(spec({ depth: 'rapida', secondary: { service: 'anthropic', model: 'm2', effort: 'medium' } }), 'a3', corpus)
+    expect(run).toMatchObject({ atrFlow: 3, atr: { depth: 'rapida' }, doneFiles: ['saida/analise-tematica-rapida.md'] })
+    expect('secondary' in run).toBe(false)
+    expect(run.firstMessage).not.toContain('F0')
+  })
+
   it('the anonymisation calls of the estimate are the chunks the helper sends', () => {
     const main = { service: 'openai' as const, model: 'm', effort: 'high' as const, contextTokens: 40 }
     const big = {
@@ -304,5 +327,70 @@ describe('ATR first message and run', () => {
     expect(run.atrFlow).toBe(3)
     expect(run.atr).toEqual({ question: spec().question.trim(), depth: 'aprofundada', source: spec().source, context: 'roda de conversa' })
     expect('context' in atrRunSpec(spec({ context: ' ' }), 'a1', corpus).atr!).toBe(false)
+  })
+})
+
+// The window sends what the helper reads: a choice the helper does not know
+// would stop the analysis at its start.
+describe('grounded theory and discourse analysis runs', () => {
+  const corpus = { files: [{ path: 'corpus/D001.txt', text: 'um dois três' }, { path: 'corpus/D002.txt', text: 'quatro' }] }
+  const base = (): Omit<AtrSpec, 'depth'> => {
+    const { depth: _depth, ...common } = spec({ question: ' Como decidem? ', context: ' Bairro rural ' })
+    return common
+  }
+  const tf = (over: Partial<TfSpec> = {}): TfSpec => ({ ...base(), vertente: 'construtivista', depth: 'essencial', ...over })
+  const ad = (over: Partial<AdSpec> = {}): AdSpec => ({ ...base(), leitura: 'panoramica', ...over })
+  const paragraphs = (n: number): string => Array.from({ length: n }, () => 'palavra '.repeat(500).trim()).join('\n\n')
+
+  it('every choice of the settings is one the helper accepts, and reaches it as chosen', () => {
+    expect(VERTENTES).toEqual(pedidos.VERTENTES)
+    for (const vertente of VERTENTES)
+      for (const depth of ['essencial', 'aprofundada'] as const) {
+        expect(parseSpec(tfRunSpec(tf({ vertente, depth, vigilancia: ' resiliência ' }), 'a1', 'es'))).toMatchObject({
+          kind: 'tf', language: 'es', tf: { question: 'Como decidem?', source: 'documents', context: 'Bairro rural', vertente, depth, vigilancia: 'resiliência' }
+        })
+      }
+    for (const leitura of ['panoramica', 'intensiva'] as const)
+      expect(parseSpec(adRunSpec(ad({ leitura, criterio: 'participação' }), 'a2'))).toMatchObject({ kind: 'ad', ad: { question: 'Como decidem?', leitura, criterio: 'participação' } })
+    // An empty optional field is not sent as an answer.
+    expect(tfRunSpec(tf({ vigilancia: '  ' }), 'a3').tf).not.toHaveProperty('vigilancia')
+    expect(adRunSpec(ad(), 'a4').ad).not.toHaveProperty('criterio')
+  })
+
+  it('a run is done with the report and the notebook its engine writes, and keeps the evaluators model', () => {
+    expect(TF_DONE_FILES).toEqual([RELATORIO_TF, CADERNO_TF])
+    expect(AD_DONE_FILES).toEqual([RELATORIO_AD, CADERNO_AD])
+    const secondary = { service: 'anthropic' as const, model: 'm2', effort: 'medium' as const }
+    expect(tfRunSpec(tf({ secondary }), 'a5')).toMatchObject({ doneFiles: TF_DONE_FILES, secondary })
+    expect(adRunSpec(ad({ secondary }), 'a6')).toMatchObject({ doneFiles: AD_DONE_FILES, secondary })
+  })
+
+  it('the grounded theory estimate counts its waves, the axial coding and the blind reading', () => {
+    // 8 fixed steps, 2 waves with their memos, 2 blocks and one return to the corpus.
+    expect(estimateTf(tf(), corpus)).toMatchObject({ words: 4, blocks: 2, calls: 15 })
+    expect(estimateTf(tf({ vertente: 'straussiana' }), corpus).calls).toBe(16)
+    // Two documents allow two waves at most; the blind reading fits both blocks.
+    expect(estimateTf(tf({ depth: 'aprofundada' }), corpus).calls).toBe(17)
+    const three = { files: [...corpus.files, { path: 'corpus/D003.txt', text: 'cinco' }] }
+    expect(estimateTf(tf({ depth: 'aprofundada' }), three).calls).toBe(10 + 3 + 3 + 1 + 3)
+    // One short document has a single part, so a single wave.
+    expect(estimateTf(tf(), { files: [corpus.files[0]] }).calls).toBe(10 + 1 + 1 + 1)
+    const big = estimateTf(tf(), { files: [{ path: 'corpus/D001.txt', text: paragraphs(60) }] })
+    expect(big.callsMax).toBeGreaterThan(big.calls)
+    expect(big.minutes.max).toBeGreaterThan(estimateTf(tf(), corpus).minutes.max)
+  })
+
+  it('the discourse estimate counts the parts of the map and the episodes of the reading', () => {
+    expect(AD_READINGS).toEqual(LEITURAS)
+    expect(AD_MAP_CHARS).toBe(MAPA_MAX)
+    const text = paragraphs(60)
+    const big = { files: [{ path: 'corpus/D001.txt', text }] }
+    const map = Math.ceil(text.length / MAPA_MAX)
+    expect(estimateAd(ad(), big).calls).toBe(9 + 2 * map + 8)
+    expect(estimateAd(ad({ leitura: 'intensiva' }), big).calls).toBe(9 + 2 * map + 14)
+    // A short corpus has fewer episodes than the reading takes, one for each document at least.
+    expect(estimateAd(ad({ leitura: 'intensiva' }), corpus).calls).toBe(9 + 2 + 2)
+    const local = estimateAd(ad({ main: { service: 'ollama', model: 'm', effort: 'high' } }), big)
+    expect(local.minutes.max).toBeGreaterThan(estimateAd(ad(), big).minutes.max)
   })
 })

@@ -22,6 +22,7 @@ import { editRefused } from '../state/edit'
 import { useLabiiaState } from '../state/store'
 import { systemCodes } from '../system-codes'
 import { useWindowedRows, ROW_BOX } from '../windowed-rows'
+import { CASES_DRAG_TYPE, draggedCaseGuids } from './drag'
 import { CasesDialog, showPassages, type CasesDialogState } from './CasesPanelDialogs'
 import {
   caseIndex, createTraits, homonyms, listedCases, speechTurns, wholeDocumentsOf,
@@ -31,20 +32,8 @@ import { markSpeech, projectCases, renameCase, setCaseRole, type ProjectCase } f
 import { recogniseSpeakers } from './speakers-actions'
 import './cases-panel.css'
 
-/** Cases being dragged: a JSON list of `{ guid, name }`. */
-export const CASES_DRAG_TYPE = 'application/x-labiia-cases'
-
 const ROW_HEIGHT = 40
 const rowId = (guid: string): string => `labiia-case-${guid}`
-
-function draggedCaseGuids(data: DataTransfer): string[] {
-  try {
-    const parsed: unknown = JSON.parse(data.getData(CASES_DRAG_TYPE))
-    return Array.isArray(parsed) ? parsed.flatMap((c) => (typeof c?.guid === 'string' ? [c.guid] : [])) : []
-  } catch {
-    return []
-  }
-}
 
 const NO_CODES: Code[] = []
 

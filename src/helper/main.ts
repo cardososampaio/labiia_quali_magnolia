@@ -9,7 +9,8 @@ import { register, serve } from './protocol'
 import { registerLexicalMethods } from './methods'
 import { registerAiMethods } from './ai/methods' // labiia_quali: AI requests
 import { registerOcrMethods } from './ocr/methods'
-import { workers } from './ai/hosted'
+import { registerTranscriptionMethods } from './transcription/methods'
+import { stopEveryConversation } from './ai/hosted/workers'
 import { stopAllRuns } from './lexical/r-runner'
 import { missingResources, selfCheck } from './diagnostics'
 
@@ -26,6 +27,7 @@ register('diagnostics.selfCheck', selfCheck)
 registerLexicalMethods()
 registerAiMethods()
 registerOcrMethods()
+registerTranscriptionMethods()
 
 // The app asks the helper to stop with SIGTERM when it quits (outside
 // Windows, where it stops the whole process tree itself): any R still
@@ -38,6 +40,6 @@ for (const signal of ['SIGTERM', 'SIGHUP', 'SIGINT'] as const) {
 }
 
 // The conversations the helper started in an AI app end with it.
-process.on('exit', () => workers.stopAll(true))
+process.on('exit', () => stopEveryConversation())
 
 serve()

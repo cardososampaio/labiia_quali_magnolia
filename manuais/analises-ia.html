@@ -11,7 +11,7 @@
   <nav class="lateral" aria-label="Páginas do manual">
     <div class="marca">
       <strong>labiia_quali — Manual</strong>
-      <span>Versão 0.5.3 · Windows, Mac e Linux</span>
+      <span>Versão 1.0.0 · Windows, Mac e Linux</span>
     </div>
     <ul>
       <li><a href="index.html">Início</a></li>
@@ -39,7 +39,7 @@
     <div class="artigo">
 
       <h1>Análises com IA</h1>
-      <p class="lead">Na aba <strong>IA</strong>, o labiia_quali conversa sozinho com um serviço de inteligência artificial e faz duas análises do seu material: a <strong>Análise temática</strong> e a <strong>Análise de conteúdo</strong>. Os resultados ficam guardados no projeto e viram propostas de códigos e codificações, que você aprova ou recusa uma a uma.</p>
+      <p class="lead">Na aba <strong>IA</strong>, o labiia_quali conversa sozinho com um serviço de inteligência artificial e faz quatro análises do seu material: a <strong>Análise temática</strong>, a <strong>Análise de conteúdo</strong>, a <strong>Teoria fundamentada</strong> e a <strong>Análise do discurso</strong>. Os resultados ficam guardados no projeto e viram propostas de códigos e codificações, que você aprova ou recusa uma a uma.</p>
 
       <div class="cuidado">
         <strong>Antes de começar</strong>
@@ -47,9 +47,10 @@
       </div>
 
       <h2>A aba IA</h2>
-      <p>A aba tem três grupos:</p>
+      <p>A aba tem quatro grupos:</p>
       <ul>
-        <li><strong>Análises com IA:</strong> <span class="botao-ui f-analises">Análise temática</span> e <span class="botao-ui f-analises">Análise de conteúdo</span>;</li>
+        <li><strong>Gravações:</strong> <span class="botao-ui f-fontes">Transcrever</span>, que passa áudio e vídeo para texto neste computador, sem enviar a gravação a ninguém. Veja <a href="fontes.html#transcrever-sozinho">Transcrição automática</a>;</li>
+        <li><strong>Análises com IA:</strong> <span class="botao-ui f-analises">Análise temática</span>, <span class="botao-ui f-analises">Análise de conteúdo</span>, <span class="botao-ui f-analises">Teoria fundamentada</span> e <span class="botao-ui f-analises">Análise do discurso</span>;</li>
         <li><strong>Conexões:</strong> <span class="botao-ui">Conexões de IA</span>, onde você entra no ChatGPT ou salva as chaves dos serviços;</li>
         <li><strong>Resultados:</strong> <span class="botao-ui">Resultados de IA</span>, com o andamento e os arquivos de cada análise, e <span class="botao-ui">Assistência de IA</span>, onde ficam as propostas para aprovar ou recusar.</li>
       </ul>
@@ -117,13 +118,13 @@
       </div>
 
       <h2 id="idioma">Em que idioma a análise é feita</h2>
-      <p>A análise temática e a análise de conteúdo são feitas no idioma da interface no momento em que você as cria: português, espanhol ou inglês. Isso vale para o método, as instruções ao modelo, os nomes dos códigos e dos temas, o relatório e o dossiê. O idioma fica gravado na análise. Se você trocar o idioma do programa e retomar uma análise parada, ela continua no idioma em que começou. As análises criadas antes da versão 0.5.0 continuam em português.</p>
+      <p>As análises são feitas no idioma da interface no momento em que você as cria: português, espanhol ou inglês. Isso vale para o método, as instruções ao modelo, os nomes dos códigos e dos temas, o relatório e o dossiê. O idioma fica gravado na análise. Se você trocar o idioma do programa e retomar uma análise parada, ela continua no idioma em que começou. As análises criadas antes da versão 0.5.0 continuam em português.</p>
       <p><strong>As citações nunca são traduzidas:</strong> saem como estão no documento. Com entrevistas em espanhol e o programa em português, o relatório sai em português, com as falas em espanhol.</p>
       <p>Para fazer uma análise em outro idioma, troque o <strong>Idioma</strong> nas <a href="interface.html#preferencias">Preferências</a>, abra o programa de novo e crie a análise.</p>
 
       <div class="cuidado">
         <strong>O método em espanhol e em inglês</strong>
-        <p>O método da análise temática foi escrito em português. As versões em espanhol e em inglês são traduções feitas para o labiia_quali e são novas. Leia os resultados com atenção redobrada. Em caso de dúvida sobre o método, vale o original em português.</p>
+        <p>Os métodos da análise temática, da teoria fundamentada e da análise do discurso foram escritos em português. As versões em espanhol e em inglês são traduções feitas para o labiia_quali e são novas. Leia os resultados com atenção redobrada. Em caso de dúvida sobre o método, vale o original em português.</p>
       </div>
 
       <h2 id="tematica">Análise temática</h2>
@@ -149,7 +150,7 @@
         </li>
         <li>
           <strong>Escolha a profundidade e o modelo</strong>
-          <p>Em <strong>Profundidade</strong>, <strong>Essencial</strong> é mais curta e <strong>Aprofundada</strong> é mais completa e demorada. Em <strong>Serviço e modelo</strong>, escolha o serviço, o modelo e o <strong>Esforço de raciocínio</strong>, de <strong>Baixo</strong> a <strong>Máximo</strong>. Se o modelo escolhido não aceitar o Máximo, o programa usa o Extra alto. O esforço já vem marcado em <strong>Alto</strong>, o recomendado na primeira análise temática: o Extra alto aprofunda a codificação, mas pode levar várias vezes mais tempo. A opção <strong>Escolher o modelo dos avaliadores independentes</strong> já vem marcada. Os avaliadores independentes são o analista rival, a contestação, o guardião experiencial, a avaliação de adequação e a avaliação de portão. Eles usam o mesmo serviço e modelo do analista principal, com esforço <strong>Alto</strong>: a análise fica mais rápida e o analista principal continua com o esforço escolhido. Você pode trocar o modelo ou o esforço; um modelo diferente torna a avaliação mais independente. Desmarcada a opção, os avaliadores usam o modelo e o esforço do analista principal. A decisão final sobre cada tema (manter, revisar, fundir ou abandonar) fica com o analista principal. O modelo e o esforço de cada avaliador ficam registrados no dossiê da análise.</p>
+          <p>Em <strong>Profundidade</strong>, <strong>Rápida</strong> dá uma primeira leitura, com um método mais curto (veja <a href="#tematica-rapida">A versão rápida</a>). <strong>Essencial</strong> e <strong>Aprofundada</strong> seguem o método reflexivo completo: Essencial é mais curta e Aprofundada é mais completa e demorada. Em <strong>Serviço e modelo</strong>, escolha o serviço, o modelo e o <strong>Esforço de raciocínio</strong>, de <strong>Baixo</strong> a <strong>Máximo</strong>. Se o modelo escolhido não aceitar o Máximo, o programa usa o Extra alto. O esforço já vem marcado em <strong>Alto</strong>, o recomendado na primeira análise temática: o Extra alto aprofunda a codificação, mas pode levar várias vezes mais tempo. A opção <strong>Escolher o modelo dos avaliadores independentes</strong> já vem marcada. Os avaliadores independentes são o analista rival, a contestação, o guardião experiencial, a avaliação de adequação e a avaliação de portão. Eles usam o mesmo serviço e modelo do analista principal, com esforço <strong>Alto</strong>: a análise fica mais rápida e o analista principal continua com o esforço escolhido. Você pode trocar o modelo ou o esforço; um modelo diferente torna a avaliação mais independente. Desmarcada a opção, os avaliadores usam o modelo e o esforço do analista principal. A decisão final sobre cada tema (manter, revisar, fundir ou abandonar) fica com o analista principal. O modelo e o esforço de cada avaliador ficam registrados no dossiê da análise.</p>
         </li>
         <li>
           <strong>Decida sobre a anonimização e rode</strong>
@@ -158,7 +159,21 @@
       </ol>
       <p>Antes de começar, a janela <strong>Antes de rodar</strong> mostra o serviço, o modelo, o número de palavras e uma faixa de chamadas e de tempo, por exemplo “Chamadas aproximadas: 37 a 67” e “Tempo aproximado: 17 a 38 minutos; depende do serviço”. A faixa cresce com o tamanho do corpus e com a profundidade. A análise tende a demorar bastante e a consumir muitos créditos ou muito do plano; a estimativa é aproximada. Na primeira vez que você usa cada serviço, o aviso <strong>Envio do corpus</strong> lembra que o texto será enviado a ele.</p>
 
+      <h3 id="tematica-rapida">A versão rápida</h3>
+      <p>Escolha <strong>Rápida</strong> para uma primeira leitura do material ou para testar uma pergunta. Ela segue um método próprio, uma versão condensada da análise temática reflexiva, e entrega um relatório só, <code>saida/analise-tematica-rapida.md</code>, com o caminho à vista: códigos iniciais, temas candidatos e temas finais justificados.</p>
+      <figure class="tela">
+        <img src="imagens/analise-tematica-rapida.png" alt="Janela Análise temática com IA, com a pergunta, os documentos e a opção Rápida marcada em Profundidade." loading="lazy">
+        <figcaption>Em <strong>Profundidade</strong>, a opção <strong>Rápida</strong> e o que ela faz.</figcaption>
+      </figure>
+      <ul>
+        <li><strong>O que continua igual:</strong> todos os documentos são lidos e codificados, a IA volta ao corpus com os temas em mãos para procurar o que os contradiz, cada citação é conferida palavra por palavra e você pode trazer os temas para o projeto.</li>
+        <li><strong>O que fica de fora:</strong> analista rival, avaliadores independentes, portões de fase, novas rodadas de codificação e dossiê de auditoria. Por isso a escolha do modelo dos avaliadores não aparece.</li>
+        <li><strong>O que cada tema final traz:</strong> a ideia central, o que abrange e o que não abrange, a análise com trechos, as divergências e a justificação. Um tema apoiado em um ou dois trechos, ou em uma fonte só, aparece sempre com apoio <strong>restrito</strong>.</li>
+      </ul>
+      <p>O resultado é um ponto de partida para você, e não equivale a uma análise temática reflexiva completa. O relatório diz isso na seção de limites. Com mais de 40 códigos, a tabela mostra os que alimentaram temas e os divergentes; a lista inteira fica em <code>saida/lista-completa-de-codigos.md</code>.</p>
+
       <h3>Como o programa conduz a análise</h3>
+      <p>O que segue descreve a Essencial e a Aprofundada.</p>
       <p>O programa conduz a análise passo a passo, na ordem do método, e pede ao modelo só a interpretação de cada passo. Cada pedido abre uma conversa nova, com o material de que aquele passo precisa. Assim a análise não depende de o modelo lembrar o método, e o modelo não gasta tempo lendo e gravando arquivos. Não há número mínimo de citações nem de temas.</p>
       <ul>
         <li><strong>Corpus inteiro.</strong> O programa divide o corpus em blocos de cerca de 9.000 caracteres, sempre em linhas inteiras e, em pesquisas e códigos, sem cortar uma resposta ou um trecho. Todo bloco é lido na familiarização (F1), codificado (F2) e relido com os temas revisados (F4). Um bloco só é dado como sem material para a pergunta depois de uma segunda leitura, feita por um avaliador que não conhece a primeira decisão.</li>
@@ -192,8 +207,59 @@
       <p>Em <strong>Categorias por parágrafo</strong>, escolha <strong>Uma (exclusivas)</strong> ou <strong>Várias (múltiplas)</strong>. Com várias, fica cada categoria que aparece em pelo menos duas das três rodadas. Escreva a pergunta, escolha o serviço e o modelo, decida sobre a anonimização e clique em <span class="botao-ui">Rodar</span>.</p>
       <p>Ao terminar, a análise grava <code>classificacoes.csv</code>, o livro de categorias e um relatório que diz o que o programa faz diferente do acR. As propostas vão sozinhas para a Assistência de IA (veja <a href="#propostas">Propostas para o projeto</a>).</p>
 
+      <h2 id="teoria-fundamentada">Teoria fundamentada</h2>
+      <p>A <span class="botao-ui f-analises">Teoria fundamentada</span> constrói, a partir do material, uma explicação de como um processo acontece: o que as pessoas fazem, em que condições e com que consequências. Use quando a pergunta for sobre um processo, como “Como as famílias decidem em que escola matricular os filhos?”. Para descrever assuntos ou sentidos recorrentes, prefira a <a href="#tematica">Análise temática</a>.</p>
+      <p>A tela tem a pergunta, o corpus, o contexto, o modelo e a anonimização, como na Análise temática. As escolhas próprias são:</p>
+      <ul>
+        <li><strong>Vertente.</strong> <strong>Construtivista</strong> (Charmaz) trata a teoria como uma interpretação e declara o que o analista trouxe para a leitura. <strong>Clássica</strong> (Glaser) procura a preocupação principal de quem fala e uma categoria central que mostre como ela vai sendo resolvida. <strong>Straussiana</strong> (Strauss e Corbin) acrescenta a codificação axial, que liga condições, ações e consequências.</li>
+        <li><strong>Profundidade.</strong> <strong>Essencial</strong> lê o corpus em duas ondas. <strong>Aprofundada</strong> lê em três, e um segundo analista codifica uma parte do material sem ver os códigos do primeiro.</li>
+        <li><strong>Conceitos sob vigilância (opcional).</strong> Explicações prontas sobre o seu assunto, como “resiliência”. A análise só usa uma delas se um trecho a pedir.</li>
+      </ul>
+      <figure class="tela">
+        <img src="imagens/teoria-fundamentada.png" alt="Janela Teoria fundamentada com IA, com a vertente, a profundidade e os conceitos sob vigilância." loading="lazy">
+        <figcaption>A <strong>vertente</strong>, a <strong>profundidade</strong> e os <strong>conceitos sob vigilância</strong>, com o alcance da análise logo abaixo.</figcaption>
+      </figure>
+      <h3>Como a análise é feita</h3>
+      <ol class="passos">
+        <li><strong>Lê e compara ao mesmo tempo</strong><p>Os documentos são lidos em ondas. Depois de cada uma, a IA escreve um memo com o que a surpreendeu e o que falta, e isso orienta a onda seguinte. A fala de quem entrevista não conta como evidência.</p></li>
+        <li><strong>Reúne os códigos em categorias</strong><p>Escolhe os códigos que mais explicam, volta a todos os documentos para procurar o que os contradiz e descreve cada categoria por propriedades, condições e consequências.</p></li>
+        <li><strong>Liga as categorias</strong><p>Compara candidatas a categoria central, escreve proposições e, para cada uma, uma explicação rival.</p></li>
+        <li><strong>Tenta derrubar a explicação</strong><p>Um leitor independente, em outra conversa, contesta as proposições com trechos do corpus. A IA responde a cada ponto e pode mudar ou retirar proposições e categorias. No fim, o leitor independente compara cada proposição final com o corpus: a que o corpus desmente sai, a que vale só em parte é corrigida, e cada trecho contrário é marcado como algo que contraria ou só limita a proposição. Depois, ele lê o relatório inteiro contra o corpus e corrige as frases com erro; o caderno mostra o antes e o depois.</p></li>
+      </ol>
+      <h3>O que ela entrega</h3>
+      <ul>
+        <li><strong>O relatório</strong> (<code>saida/teoria-fundamentada.md</code>): a explicação, as categorias com suas propriedades e um trecho de cada extremo, as proposições com a força de cada uma e os trechos contrários, as explicações rivais, a saturação e os limites.</li>
+        <li><strong>O caderno de análise</strong> (<code>saida/caderno-de-analise.md</code>): códigos, memos, decisões, contestação, respostas e a lista de trechos.</li>
+      </ul>
+      <p><strong>Força e saturação têm um teto.</strong> O programa conta em quantos documentos cada proposição se apoia e não deixa a IA chamar de sustentada uma proposição com base estreita. Como o corpus já está fechado, não há coleta de dados novos: a saturação vale só para estes documentos, e o resultado é, no máximo, uma teoria tentativa sobre este material. Quando nem isso se sustenta, o relatório diz.</p>
+
+      <h2 id="discurso">Análise do discurso</h2>
+      <p>A <span class="botao-ui f-analises">Análise do discurso</span> examina como as escolhas de linguagem fazem algo parecer justo, obrigatório ou discutível, na linha da análise crítica do discurso de <strong>Norman Fairclough</strong>. Ela não segue a análise de discurso materialista francesa (Pêcheux, Orlandi), que trabalha com outros conceitos. Serve para entrevistas, atas, leis, notícias, discursos e documentos institucionais.</p>
+      <p>As escolhas próprias são:</p>
+      <ul>
+        <li><strong>Leitura.</strong> <strong>Panorâmica</strong> analisa até 8 episódios, os mais variados possíveis. <strong>Intensiva</strong> analisa até 14, com mais observações sobre cada um. Nas duas, o corpus inteiro é mapeado antes da escolha.</li>
+        <li><strong>Critério normativo (opcional).</strong> O valor a partir do qual você chama algo de problema, como “quem é afetado por uma decisão tem direito de participar dela”. Em branco, a IA propõe um. O relatório sempre o declara, para que o leitor possa discordar.</li>
+      </ul>
+      <figure class="tela">
+        <img src="imagens/analise-do-discurso.png" alt="Janela Análise do discurso com IA, com a leitura e o critério normativo." loading="lazy">
+        <figcaption>A <strong>leitura</strong> e o <strong>critério normativo</strong>, com o alcance da análise logo abaixo.</figcaption>
+      </figure>
+      <h3>Como a análise é feita</h3>
+      <ol class="passos">
+        <li><strong>Mapeia o corpus</strong><p>Registra quem fala, para quem e em que situação, e lista episódios candidatos: trocas completas, com a pergunta, a resposta e o que vem depois.</p></li>
+        <li><strong>Escolhe os episódios</strong><p>Escolhe por variação e contraste, e não só os que confirmam uma ideia. Enquanto há lugar, todo documento tem ao menos um episódio lido. O caderno diz por que cada um entrou ou ficou de fora.</p></li>
+        <li><strong>Lê a linguagem de cada um</strong><p>Para cada formulação, registra a marca linguística, o que ela faz, o que deixa de fora, uma forma alternativa de dizer, uma leitura rival e o limite da interpretação. Todas as vozes contam, inclusive a de quem pergunta.</p></li>
+        <li><strong>Defende e contesta as teses</strong><p>Compara os episódios, escreve teses com trechos a favor e contra e relê o corpus inteiro à procura do que as contraria ou do que nenhuma alcança. Depois as entrega a um leitor independente, que tenta derrubá-las. Depois da resposta, ele compara cada tese final com o corpus: a que o corpus desmente sai, a que vale só em parte é corrigida, e cada trecho contrário é marcado como algo que contraria ou só limita a tese.</p></li>
+      </ol>
+      <h3>O que ela entrega</h3>
+      <p>O <strong>relatório</strong> (<code>saida/analise-do-discurso.md</code>) responde à pergunta com as teses, os trechos e os limites de cada uma. O <strong>caderno de análise</strong> (<code>saida/caderno-de-analise.md</code>) traz o mapa, a escolha dos episódios, as fichas de leitura, o que a releitura do corpus encontrou e a contestação.</p>
+      <p><strong>O que ela não diz.</strong> A análise mostra como algo é feito para parecer justo. Ela não diz se é verdade, quais eram as intenções de quem falou nem que efeito teve em quem ouviu. Afirmações sobre ideologia ou hegemonia nunca saem com a força máxima, porque dependem de informações que os textos não trazem.</p>
+
+      <h2 id="repetir">Repetir uma teoria fundamentada ou uma análise do discurso</h2>
+      <p>O caderno das duas termina com <strong>Para repetir a análise</strong>: a pergunta, as opções, os modelos e uma impressão digital do método e de cada documento, que muda se uma letra do texto mudar. Com isso, outra pessoa confere se está usando o mesmo material e o mesmo método. A IA não repete uma resposta palavra por palavra. Rode a análise duas vezes, ou com dois modelos, e compare o que se mantém: é um bom teste de quanto a explicação depende do material.</p>
+
       <h2 id="o-que-sera-enviado">Ver o que será enviado</h2>
-      <p>No rodapé das telas da Análise temática e da Análise de conteúdo, o botão <strong>Ver o que será enviado</strong> mostra o material e as instruções como vão sair do computador, já com os <a href="protecao.html">trechos sensíveis e termos</a> ocultos. Abrir essa tela não envia nada e funciona mesmo sem um serviço conectado.</p>
+      <p>No rodapé das telas das análises, o botão <strong>Ver o que será enviado</strong> mostra o material e as instruções como vão sair do computador, já com os <a href="protecao.html">trechos sensíveis e termos</a> ocultos. Abrir essa tela não envia nada e funciona mesmo sem um serviço conectado.</p>
       <figure class="tela">
         <img src="imagens/o-que-sera-enviado.png" alt="Janela O que será enviado, com o material por documento, os trechos ocultos e a estimativa de chamadas e de tokens." loading="lazy">
         <figcaption>O material como ele será enviado, com a estimativa embaixo.</figcaption>
@@ -211,7 +277,7 @@
       <h3 id="acompanhar">Acompanhar a análise</h3>
       <p>Uma análise pode levar horas. Para você saber que ela está andando e em que ponto está, a tela mostra:</p>
       <ul>
-        <li><strong>As etapas do método</strong>, com as concluídas marcadas (✓) e a atual em destaque (●). Na análise temática, as etapas vão da Constituição analítica ao Relato; uma etapa conta como escrita quando o arquivo dela aparece em <code>saida/</code>. O método volta a etapas anteriores de propósito, para revisá-las: isso aparece na atividade, não nas etapas. Na análise de conteúdo, as etapas são as do programa: Criação das categorias, Piloto e Revisão (só quando a IA cria as categorias), Classificação e Relatório. Com a anonimização ligada, ela é a primeira etapa das duas análises.</li>
+        <li><strong>As etapas do método</strong>, com as concluídas marcadas (✓) e a atual em destaque (●). Na análise temática, as etapas vão da Constituição analítica ao Relato (na Rápida, são Leitura e codificação, Temas candidatos, Revisão e temas finais e Relatório); uma etapa conta como escrita quando o arquivo dela aparece em <code>saida/</code>. O método volta a etapas anteriores de propósito, para revisá-las: isso aparece na atividade, não nas etapas. Na análise de conteúdo, as etapas são as do programa: Criação das categorias, Piloto e Revisão (só quando a IA cria as categorias), Classificação e Relatório. Na teoria fundamentada, são Enquadramento, Codificação em ondas, Codificação focalizada, Categorias, Integração, Saturação e contestação e Relatório. Na análise do discurso, são Preparação, Mapa do corpus, Leitura dos episódios, Movimentos discursivos, Teses, Contestação e Relatório. Com a anonimização ligada, ela é a primeira etapa.</li>
         <li><strong>O que está acontecendo agora</strong>, por exemplo “Codificando o corpus: 3 de 12” ou “Avaliando a fase F2 com um avaliador independente”, e há quanto tempo foi a última atividade. Enquanto o analista rival trabalha ao mesmo tempo que o analista principal, aparece uma linha para cada um. Se esse tempo ficar muito longo, o modelo pode estar demorando a responder.</li>
         <li><strong>Contagens com total conhecido</strong>: documentos do corpus que a IA abriu (abrir não garante que leu tudo), citações localizadas na última conferência, unidades classificadas e trechos anonimizados.</li>
         <li><strong>O tempo em execução</strong>, sem contar pausas nem o tempo com o programa fechado. Não há porcentagem geral nem previsão de término, porque a quantidade de trabalho de cada etapa depende do modelo.</li>
@@ -241,6 +307,11 @@
           </tbody>
         </table>
       </div>
+
+      <h3 id="duas-ao-mesmo-tempo">Duas análises ao mesmo tempo</h3>
+      <p>Você pode rodar até duas análises de IA ao mesmo tempo, no mesmo projeto ou em projetos diferentes. O resultado de cada uma não muda: elas não se comunicam, e cada uma tem os próprios arquivos. Em <span class="botao-ui">Resultados de IA</span>, cada análise aparece na lista com a própria situação, e <span class="botao-ui">Pausar</span> e <span class="botao-ui">Cancelar</span> valem só para a que está aberta. Para começar uma terceira, espere uma terminar ou pause uma delas.</p>
+      <p>Se as duas usarem o mesmo serviço, a janela avisa antes de rodar: elas dividem o limite de uso da sua conta, então podem ficar mais lentas ou chegar antes ao limite. No Ollama, as duas dividem o computador em que ele roda e ficam mais lentas.</p>
+      <p>Pelo aplicativo de IA conectado, roda uma análise por vez. A outra pode usar outro serviço.</p>
 
       <h3>Pausar, retomar e fechar o programa</h3>
       <p>Uma análise pausada continua de onde parou: o que já foi feito é mantido, e nada é feito duas vezes. Ao pausar, a análise temática espera terminarem os pedidos que já estavam com o modelo, para guardar as respostas; isso pode levar um ou dois minutos. Se você fechar o labiia_quali com uma análise rodando, o programa avisa que ela será pausada e pode ser retomada depois. Se o programa for fechado à força, a análise fica como Interrompida e também pode ser retomada.</p>
@@ -301,6 +372,9 @@
         <li>Se os temas já foram trazidos antes, o botão avisa e pergunta se deve trazer de novo.</li>
       </ul>
 
+      <h3>Trazer categorias ou teses (Teoria fundamentada e Análise do discurso)</h3>
+      <p>Funciona do mesmo jeito: <span class="botao-ui">Trazer categorias para o projeto</span>, na teoria fundamentada, e <span class="botao-ui">Trazer teses para o projeto</span>, na análise do discurso. Cada categoria ou tese vira a proposta de um código, e os trechos que a sustentam viram propostas de codificação. Os trechos que a contrariam não viram codificação; leia-os no relatório.</p>
+
       <h3>Propostas da Análise de conteúdo</h3>
       <p>As propostas da análise de conteúdo vão <strong>sozinhas</strong> para a Assistência de IA quando a análise termina, se o projeto em que ela começou estiver aberto; senão, na próxima vez que ele for aberto. Cada parágrafo classificado vira uma proposta de codificação, com a justificativa do modelo e a confiança (a parte das três rodadas que concordou). A tela de Resultados conta o que ficou de fora: parágrafos que já tinham o código, unidades que não cabem em nenhuma categoria, unidades sem maioria e unidades com resposta inválida.</p>
       <p>A análise feita com o livro de códigos do projeto também pode ser comparada com a codificação da equipe. Veja <a href="equipe.html#ia-codificadora">A IA como mais um codificador</a>.</p>
@@ -329,7 +403,7 @@
       <p>Nenhuma chave, login ou texto do corpus é gravado nos registros do programa nem no relatório do Diagnóstico do programa.</p>
 
       <h2>De onde vêm estas análises</h2>
-      <p>A Análise temática segue a skill <strong>Análise Temática Reflexiva</strong> 2.0.0, de Rafael Cardoso Sampaio / labiia-lab (licença CC BY 4.0), distribuída sem alteração; os scripts de verificação de citações e de auditoria dela foram reescritos dentro do programa. A Análise de conteúdo adapta o pedido de sistema do pacote <strong>acR</strong> 0.6.1, de Anderson Henrique (CEM-Cepid/USP, licença MIT). Os créditos estão em Ajuda → Licença e atribuições e na página <a href="sobre.html">Sobre e créditos</a>.</p>
+      <p>A Análise temática segue a skill <strong>Análise Temática Reflexiva</strong> 2.0.0, de Rafael Cardoso Sampaio / labiia-lab (licença CC BY 4.0), distribuída sem alteração; os scripts de verificação de citações e de auditoria dela foram reescritos dentro do programa. A Teoria fundamentada e a Análise do discurso seguem métodos escritos para o labiia_quali: a primeira parte de Glaser, de Strauss e Corbin e de Charmaz; a segunda, da análise crítica do discurso de Norman Fairclough. O método usado acompanha cada análise, na pasta <code>skill</code>. A Análise de conteúdo adapta o pedido de sistema do pacote <strong>acR</strong> 0.6.1, de Anderson Henrique (CEM-Cepid/USP, licença MIT). Os créditos estão em Ajuda → Licença e atribuições e na página <a href="sobre.html">Sobre e créditos</a>.</p>
 
       <nav class="navegacao-rodape" aria-label="Navegação entre páginas">
         <a href="analises-lexicas.html" rel="prev">

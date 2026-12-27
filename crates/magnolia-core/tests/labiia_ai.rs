@@ -174,6 +174,8 @@ fn tampered_entries_are_ignored() {
         index_entry("a/b", None),
         index_entry("../x", None),
         { "id": "k", "kind": "other" },
+        { "id": "t", "kind": "tf" },
+        { "id": "d", "kind": "ad" },
         "not an object"
     ] });
     make_zip(
@@ -196,7 +198,7 @@ fn tampered_entries_are_ignored() {
     let mut zip = Archive::open(&path).unwrap();
     let back = labiia_ai::unpack(&mut zip).unwrap();
     let ids: Vec<&str> = back["analyses"].as_array().unwrap().iter().map(|a| a["id"].as_str().unwrap()).collect();
-    assert_eq!(ids, ["a"]);
+    assert_eq!(ids, ["a", "t", "d"]);
 
     let dest = d.path().join("box").join("dest");
     std::fs::create_dir_all(&dest).unwrap();

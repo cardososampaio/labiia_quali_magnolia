@@ -46,9 +46,16 @@ codificação do exemplo foi feita por inteligência artificial, sem revisão hu
   idioma do computador (em inglês, se não for nenhum dos três), e a troca fica
   em Preferências → Geral → Idioma. Os termos Características e Atributos
   ficam no lugar de Etiquetas e Categorias.
-- **Análises com IA** (temática e de conteúdo) nos três idiomas, e conexão com
-  o Claude Desktop, o Claude Code, o ChatGPT, o Codex e o Antigravity numa tela
-  só.
+- **Análises com IA** nos três idiomas: temática, completa ou rápida, de
+  conteúdo, **teoria fundamentada** e **análise do discurso**. Cada uma entrega
+  relatório com os trechos que a sustentam, e duas podem rodar ao mesmo tempo. A
+  conexão com o Claude Desktop, o Claude Code, o ChatGPT, o Codex e o
+  Antigravity fica numa tela só.
+- **Transcrição automática de áudio e vídeo**, em português, espanhol e inglês,
+  feita no próprio computador: nenhuma gravação é enviada a ninguém. Separa as
+  vozes, marca o tempo de cada linha e mostra as falas como legendas, que podem
+  ser exportadas em SRT e WebVTT. Há um modelo pequeno, um médio e um grande por
+  idioma, baixados na primeira vez. O texto precisa ser conferido com a gravação.
 - **Casos e falantes, fichas e grade de atributos**, para organizar quem disse
   o quê e comparar pessoas e grupos.
 - **Código sensível e mascaramento** do que sai do programa.
@@ -191,7 +198,9 @@ pelo LibreOffice; sem nenhum dos dois, o programa pede para salvá-lo como
 Desde a versão 0.2.0 o labiia_quali roda sobre a base do Magnolia 2: Tauri,
 com o núcleo escrito em Rust, e a interface em React. O motor das
 análises léxicas continua em TypeScript, sem mudança de lógica, e roda num
-programa auxiliar Node embutido no instalador, que chama o R. Os projetos
+programa auxiliar Node embutido no instalador, que chama o R. O mesmo programa
+auxiliar transcreve as gravações, num processo à parte, com o
+[sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) e o ONNX Runtime. Os projetos
 da versão 0.1 abrem na 0.2.0 com tudo, inclusive os resultados léxicos
 salvos, e o contrário também vale.
 
@@ -253,3 +262,8 @@ léxico de emoções NRC, usado pelo pacote R syuzhet no teste Emoções, é liv
 para pesquisa e ensino; o uso comercial exige licença do National Research
 Council Canada. O R e os pacotes do CRAN não vão dentro do programa e têm
 cada um a sua licença (a lista está em Ajuda → Licença).
+
+Os modelos de transcrição também não vão dentro do programa: são baixados de
+huggingface.co e github.com quando a pessoa escolhe um, e cada um tem a sua
+licença. O modelo pequeno de português é CC BY-NC 4.0, só para uso não
+comercial, e a janela avisa; os outros são CC BY 4.0 ou Apache-2.0.

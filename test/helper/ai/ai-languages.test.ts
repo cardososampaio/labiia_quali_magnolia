@@ -70,8 +70,15 @@ describe('textos das análises com IA em cada língua', () => {
       }
     })
 
+    // These methods go whole in every request: each language needs the same
+    // sections, tables and report template as the original.
+    it.each(['analise-tematica-rapida', 'teoria-fundamentada', 'analise-discurso'])(`%s em ${l} tem a mesma estrutura do original`, (pasta) => {
+      const forma = (s: string): string[] => readFileSync(join(RAIZ, `resources/ai/${pasta}${s}`, 'SKILL.md'), 'utf8').split('\n').map((x) => /^(#+ |\|(?=.)|- |```|\*\*|\d)/.exec(x)?.[0] ?? (x.trim() ? 'texto' : ''))
+      expect(forma(`-${l}`)).toEqual(forma(''))
+    })
+
     it(`em ${l}, dois valores diferentes de uma lista nunca têm o mesmo nome`, () => {
-      for (const lista of [['manter', 'revisar', 'dividir', 'fundir', 'abandonar'], ['forte', 'adequado', 'frágil', 'insuficiente'], ['restringir', 'cortar', 'manter'], ['ativo', 'fundido', 'renomeado', 'dividido', 'recusado', 'residuo']]) {
+      for (const lista of [['manter', 'revisar', 'dividir', 'fundir', 'abandonar'], ['forte', 'adequado', 'frágil', 'insuficiente'], ['restringir', 'cortar', 'manter'], ['manter', 'ampliar', 'fundir', 'dividir', 'virar subtema', 'reformular', 'descartar'], ['denso', 'moderado', 'restrito'], ['ativo', 'fundido', 'renomeado', 'dividido', 'recusado', 'residuo'], ['sustentada', 'plausível', 'conjectura'], ['derruba', 'limita', 'detalhe'], ['contraria', 'limita', 'não alcançada'], ['aceita', 'aceita em parte', 'recusa'], ['desenvolvida', 'parcial', 'frágil'], ['saturada no corpus', 'parcial', 'não saturada'], ['observada', 'relatada', 'inferida', 'desconhecida'], ['citação', 'repetição', 'reformulação', 'restrição', 'deslocamento', 'eco'], ['fala de quem pergunta', 'fora do assunto', 'concordância mínima', 'repetição', 'ininteligível']]) {
         const vistos = lista.map((v) => VALORES[v]?.[l] ?? v)
         expect(new Set(vistos).size, vistos.join()).toBe(lista.length)
       }
