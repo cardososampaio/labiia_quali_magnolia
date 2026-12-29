@@ -10,7 +10,7 @@ import { join } from 'path'
 import { arch, platform, release, tmpdir } from 'os'
 import { paths } from './paths'
 import { resolveR } from './lexical/r-runtime'
-import { checkPackages } from './lexical/r-packages'
+import { locatePackages } from './lexical/r-packages'
 
 /** Files every analysis reads: without them the program cannot run one. */
 export const REQUIRED_RESOURCES = [
@@ -46,10 +46,13 @@ export async function selfCheck(params: unknown): Promise<unknown> {
   const packages = Array.isArray(wanted) ? wanted.filter((p): p is string => typeof p === 'string') : []
   const r = await resolveR(true)
   let packageStatus: Record<string, boolean> | null = null
+  let packageFolders: string[] | null = null
   let packageError: string | null = null
   if (r.found && r.installation && packages.length) {
     try {
-      packageStatus = await checkPackages(r.installation, packages)
+      const located = await locatePackages(r.installation, packages)
+      packageStatus = located.packages
+      packageFolders = located.installation.packageFolders ?? null
     } catch (err) {
       packageError = err instanceof Error ? err.message : String(err)
     }
@@ -66,6 +69,7 @@ export async function selfCheck(params: unknown): Promise<unknown> {
     locale: { LANG: process.env.LANG ?? null, LC_ALL: process.env.LC_ALL ?? null },
     r,
     packages: packageStatus,
+    packageFolders,
     packageError
   }
 }

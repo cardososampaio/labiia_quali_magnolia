@@ -10,7 +10,7 @@
 import { join } from 'path'
 import { register, emit } from './protocol'
 import { resolveR, writeConfiguredRPath } from './lexical/r-runtime'
-import { checkPackages, installPackages, cancelInstall } from './lexical/r-packages'
+import { locatePackages, installPackages, cancelInstall } from './lexical/r-packages'
 import { cancelLexicalRun, lexicalResourcesDir } from './lexical/engine'
 import { runLexical } from './lda-rows'
 import { wordForms } from './word-forms'
@@ -34,7 +34,7 @@ export function registerLexicalMethods(): void {
     const r = await resolveR()
     if (!r.found || !r.installation) return { error: 'r-not-found' }
     try {
-      return { status: await checkPackages(r.installation, asList((p as { packages?: unknown } | null)?.packages)) }
+      return { status: (await locatePackages(r.installation, asList((p as { packages?: unknown } | null)?.packages))).packages }
     } catch (err) {
       return { error: String(err) }
     }

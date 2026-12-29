@@ -109,11 +109,11 @@
 
         <details>
           <summary>O programa diz que faltam pacotes do R, e o botão <span class="botao-ui f-lexicas">Executar</span> continua desligado.</summary>
-          <p><strong>Causa.</strong> Pacotes são pequenas peças extras que o R usa. Os testes precisam de alguns deles, e eles ainda não foram instalados na pasta do labiia_quali.</p>
+          <p><strong>Causa.</strong> Pacotes são pequenas peças extras que o R usa. Os testes precisam de alguns deles, e o programa não os encontrou na pasta do labiia_quali nem nas pastas em que o próprio R instala pacotes.</p>
           <p><strong>Solução.</strong> No painel de R, clique em <span class="botao-ui f-lexicas">Instalar pacotes que faltam</span> e confirme. A instalação precisa de internet e pode levar alguns minutos. Os pacotes ficam numa pasta própria do labiia_quali, dentro de <code>AppData\Local\labiia_quali\R\library</code>, sem mexer nos outros R que você tenha.</p>
           <div class="cuidado">
             <strong>Se der “Não foi possível instalar”</strong>
-            <p>Confira a conexão com a internet e tente de novo. Se a internet estiver boa e o erro continuar, veja o texto em <strong>Detalhes do R</strong>, que é mais técnico, e leve essa mensagem a quem cuida do seu computador.</p>
+            <p>Confira a conexão com a internet e tente de novo. Você também pode instalar os pacotes no próprio R e depois clicar em <span class="botao-ui f-lexicas">Procurar de novo</span>: o programa usa os que estiverem nas pastas padrão do R. Use a mesma versão do R que aparece em Preferências → R. Se a internet estiver boa e o erro continuar, veja o texto em <strong>Detalhes do R</strong>, que é mais técnico, e leve essa mensagem a quem cuida do seu computador.</p>
           </div>
         </details>
 

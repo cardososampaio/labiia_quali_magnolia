@@ -76203,7 +76203,7 @@
     "labiia.lexical.anotherInstallationIsAlreadyRunning": "Another installation is already running.",
     "labiia.lexical.theInstallationCouldNotStart": "The installation could not start: {{error}}",
     "labiia.lexical.installationCancelled": "Installation cancelled.",
-    "labiia.lexical.thesePackagesCouldNotBe": "These packages could not be installed: {{list}}. Check the internet connection and try again.",
+    "labiia.lexical.thesePackagesCouldNotBe": "These packages could not be installed: {{list}}. They are not in R's own folders either. Check the internet connection and try again, or install them in R and click Look again.",
     "labiia.lexical.lookingForR": "Looking for R…",
     "labiia.lexical.downloadR": "Download R",
     "labiia.lexical.chooseWhereRIs": "Choose where R is…",

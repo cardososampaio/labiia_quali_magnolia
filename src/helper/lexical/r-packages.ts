@@ -7,7 +7,7 @@ import { app } from 'electron'
 import { mkdtempSync, writeFileSync, rmSync, mkdirSync } from 'fs'
 import { join } from 'path'
 import { runRScript, cancelRun } from './r-runner'
-import type { RInstallation } from './r-runtime'
+import { standardLibraries, type RInstallation } from './r-runtime'
 
 const CRAN = 'https://cloud.r-project.org'
 /**
@@ -39,7 +39,7 @@ export function validPackages(packages: string[]): string[] {
   return [...new Set(packages)].filter((p) => VALID_NAME.test(p))
 }
 
-/** Which of the packages can be loaded, looking in labiia_quali's library first. */
+/** Which of the packages can be loaded from the installation's package folders. */
 export async function checkPackages(r: RInstallation, packages: string[]): Promise<Record<string, boolean>> {
   const pkgs = validPackages(packages)
   const result: Record<string, boolean> = {}
@@ -48,7 +48,6 @@ export async function checkPackages(r: RInstallation, packages: string[]): Promi
   try {
     const script = join(dir, 'check.R')
     writeFileSync(script, [
-      `.libPaths(c(${rString(r.libDir)}, .libPaths()))`,
       `for (p in ${packageVector(pkgs)}) cat("@@PKG", p, if (requireNamespace(p, quietly = TRUE)) "1" else "0", "\\n")`
     ].join('\n'), 'utf-8')
     const run = await runRScript(r, `check-${Date.now()}`, { script, cwd: dir, timeoutMs: 120_000 })
@@ -58,6 +57,31 @@ export async function checkPackages(r: RInstallation, packages: string[]): Promi
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
+}
+
+export interface LocatedPackages {
+  packages: Record<string, boolean>
+  /** The installation with the folders to run with, so an analysis loads what was found. */
+  installation: RInstallation
+}
+
+/**
+ * Which of the packages can be loaded from labiia_quali's folder or, for the
+ * ones it lacks, from the folders R itself installs in. When some still cannot,
+ * R's folders are tried first: a damaged or old package in labiia_quali's
+ * folder would otherwise hide a good one. The order that loads more is used.
+ */
+export async function locatePackages(r: RInstallation, packages: string[]): Promise<LocatedPackages> {
+  const standard = await standardLibraries(r.rscript)
+  const ownFirst = { ...r, packageFolders: [r.libDir, ...standard] }
+  const first = await checkPackages(ownFirst, packages)
+  const count = (found: Record<string, boolean>): number => Object.values(found).filter(Boolean).length
+  if (standard.length === 0 || count(first) === Object.keys(first).length) return { packages: first, installation: ownFirst }
+  const standardFirst = { ...r, packageFolders: [...standard, r.libDir] }
+  const second = await checkPackages(standardFirst, packages)
+  return count(second) > count(first)
+    ? { packages: second, installation: standardFirst }
+    : { packages: first, installation: ownFirst }
 }
 
 export interface InstallProgress {
@@ -81,7 +105,8 @@ const INSTALL_RUN_ID = 'install-packages'
 /**
  * Installs the packages from CRAN (Windows and macOS binaries, so no
  * compiler is needed), with the packages they depend on. Takes several
- * minutes on a first install and needs internet.
+ * minutes on a first install and needs internet. A package that could not be
+ * installed is looked for in R's own folders before it counts as failed.
  */
 export async function installPackages(
   r: RInstallation,
@@ -130,10 +155,13 @@ export async function installPackages(
       }
     })
     const unreported = pkgs.filter((p) => !installed.includes(p) && !failed.includes(p))
+    const notInstalled = [...failed, ...unreported]
+    const elsewhere = notInstalled.length > 0 && !run.cancelled ? (await locatePackages(r, notInstalled)).packages : {}
+    const stillMissing = notInstalled.filter((p) => !elsewhere[p])
     return {
-      ok: run.ok && failed.length === 0 && unreported.length === 0,
-      installed,
-      failed: [...failed, ...unreported],
+      ok: run.ok && stillMissing.length === 0,
+      installed: [...installed, ...notInstalled.filter((p) => elsewhere[p])],
+      failed: stillMissing,
       cancelled: run.cancelled,
       log: (run.stdout + '\n' + run.stderr).slice(-20_000)
     }

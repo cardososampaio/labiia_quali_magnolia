@@ -3391,7 +3391,7 @@
       "anotherInstallationIsAlreadyRunning": "Ya hay una instalación en curso.",
       "theInstallationCouldNotStart": "No se pudo iniciar la instalación: {{error}}",
       "installationCancelled": "Instalación cancelada.",
-      "thesePackagesCouldNotBe": "No se pudieron instalar estos paquetes: {{list}}. Revisa la conexión a internet e inténtalo de nuevo.",
+      "thesePackagesCouldNotBe": "No se pudieron instalar estos paquetes: {{list}}. Tampoco están en las carpetas del propio R. Revisa la conexión a internet e inténtalo de nuevo, o instálalos en R y haz clic en Buscar de nuevo.",
       "lookingForR": "Buscando R…",
       "downloadR": "Descargar R",
       "chooseWhereRIs": "Indicar dónde está R…",

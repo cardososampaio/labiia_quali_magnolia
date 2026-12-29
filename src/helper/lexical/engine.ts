@@ -13,7 +13,7 @@ import { hasPreparation, sortByDocumentName, type PrepareOptions, type TextUnitI
 import type { WorkerMessage, WorkerRequest, PrepareResult } from './lexical-worker'
 import { cancelRun } from './r-runner'
 import { resolveR, type RInstallation } from './r-runtime'
-import { checkPackages } from './r-packages'
+import { locatePackages } from './r-packages'
 import { LEXICAL_R_PACKAGES, type LexicalRunRequest, type LexicalRunResult, type LexicalRunProgress } from '../../renderer/models/lexical-api'
 import { runWordcloud } from './tests/wordcloud'
 import { runBigrams, runTrigrams } from './tests/ngrams'
@@ -138,8 +138,9 @@ export async function runLexicalTest(req: LexicalRunRequest, send: (p: LexicalRu
   if (test.rPackages.length > 0) {
     const status = await resolveR()
     if (!status.found || !status.installation) return { ok: false, error: 'r-not-found' }
-    r = status.installation
-    const pkgs = await checkPackages(r, test.rPackages)
+    const located = await locatePackages(status.installation, test.rPackages)
+    r = located.installation
+    const pkgs = located.packages
     const missing = test.rPackages.filter((p) => !pkgs[p])
     if (missing.length > 0) return { ok: false, error: 'r-packages-missing', missingPackages: missing }
   }

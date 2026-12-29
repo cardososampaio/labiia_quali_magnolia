@@ -3,6 +3,18 @@
 As novidades do Magnolia, em que o labiia_quali se baseia, estão em
 [CHANGELOG.md](CHANGELOG.md).
 
+## 1.0.1 (ainda sem instalador)
+
+### Correções
+- **Pacotes do R instalados no próprio R.** O programa só reconhecia os pacotes
+  da pasta dele: quem instalava no R os pacotes da Similitude, por exemplo,
+  continuava vendo o aviso de que faltavam. Agora o que não estiver na pasta do
+  labiia_quali, ou não puder ser instalado ou aberto ali, é procurado nas pastas
+  em que o R instala pacotes, no Windows, no Mac e no Linux. Nada é gravado
+  nessas pastas.
+- O aviso de pacotes que faltam ganhou o botão **Procurar de novo**, para usar
+  sem reabrir o programa o que acabou de ser instalado no R.
+
 ## 1.0.0
 
 ### Correções
