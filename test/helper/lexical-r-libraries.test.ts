@@ -99,6 +99,20 @@ describe('packages in R\'s standard folders', () => {
     expect(located.installation.packageFolders?.[0]).toBe(lib)
   }, 60_000)
 
+  withR('prefers its own folder to packages of an older R that R_LIBS still points to', async () => {
+    const lib = own('atual', ['labiiaAux', 'labiiaTeste'])
+    const old = own('antiga', ['labiiaAux', 'labiiaTeste'])
+    rmSync(join(old, 'labiiaAux', 'R'), { recursive: true })
+    const saved = process.env.R_LIBS
+    process.env.R_LIBS = old
+    try {
+      expect((await locatePackages(using(lib), ['labiiaTeste'])).packages.labiiaTeste).toBe(true)
+    } finally {
+      if (saved === undefined) delete process.env.R_LIBS
+      else process.env.R_LIBS = saved
+    }
+  }, 60_000)
+
   withR('counts a package that could not be downloaded as present when R already has it', async () => {
     const proxy = { http_proxy: process.env.http_proxy, https_proxy: process.env.https_proxy }
     process.env.http_proxy = process.env.https_proxy = 'http://127.0.0.1:9'

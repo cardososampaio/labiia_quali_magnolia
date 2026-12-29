@@ -260,6 +260,9 @@ export function rEnvironment(folders?: string | string[], platform: NodeJS.Platf
   if (list.length > 0) {
     env.R_LIBS_USER = list.join(delimiter)
     env.LABIIA_R_LIBS = list[0]
+    // R puts R_LIBS before R_LIBS_USER: packages of an older R left there would
+    // come before the right ones. Its folders are in the list (standardLibraries).
+    delete env.R_LIBS
   }
   return env
 }
