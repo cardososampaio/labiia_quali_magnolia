@@ -90,7 +90,6 @@ jobs:
       - name: The small transcription model reads speech
         if: ${{ !cancelled() }}
         run: |
-          sudo apt-get install -y espeak-ng ffmpeg
           "$NODE_FILE" scripts/mac-check/small-model.mjs helper/dist
 
       - name: Lexical analyses through the helper (installs the R packages first)

@@ -4,8 +4,8 @@
 //
 // node scripts/mac-check/small-model.mjs <the program's helper folder>
 // Run it with the program's own Node. The model is the pinned one of
-// speech_models.rs; the speech is spoken by the system itself.
-import { execFileSync } from 'child_process'
+// speech_models.rs. Every system reads the same recording, of a person: the
+// voices that systems have to speak differ, and the robot's of Linux isn't read.
 import { createHash } from 'crypto'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'fs'
 import { createRequire } from 'module'
@@ -18,39 +18,39 @@ const helper = resolve(process.argv[2] ?? 'helper/dist')
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const catalog = readFileSync(join(root, 'src-tauri/src/labiia/speech_models.rs'), 'utf-8')
 const [, url, sha256] = catalog.match(/kind: "tinyasr"[\s\S]*?url: "([^"]+)"[\s\S]*?sha256: "([0-9a-f]{64})"/)
-const SAID = 'The researcher asked the teacher about the school and the students.'
+// Part of a speech of a president of the United States, in the public domain.
+const RECORDING = 'https://raw.githubusercontent.com/ggml-org/whisper.cpp/b0a11594aec50892a02cd8d129eee2dfe93a8bb8/samples/jfk.wav'
+const RECORDING_SHA256 = '59dfb9a4acb36fe2a2affc14bacbee2920ff435cb13cc314a08c13f66ba7860e'
+const SAID = 'And so my fellow Americans ask not what your country can do for you ask what you can do for your country'
 const dir = mkdtempSync(join(tmpdir(), 'small-model-'))
 
-/** The sentence at 16 kHz, in one channel. */
-function speech() {
-  const wav = join(dir, 'speech.wav')
-  if (process.platform === 'darwin') execFileSync('say', ['-o', wav, '--data-format=LEI16@16000', SAID])
-  else if (process.platform === 'win32') {
-    execFileSync('powershell.exe', ['-NoProfile', '-Command', `Add-Type -AssemblyName System.Speech; $s = New-Object System.Speech.Synthesis.SpeechSynthesizer; $s.SelectVoiceByHints('NotSet', 'NotSet', 0, 'en-US'); $f = New-Object System.Speech.AudioFormat.SpeechAudioFormatInfo(16000, 'Sixteen', 'Mono'); $s.SetOutputToWaveFile('${wav}', $f); $s.Speak('${SAID}'); $s.Dispose()`])
-  } else {
-    execFileSync('espeak-ng', ['-v', 'en-us', '-s', '140', '-w', join(dir, 'raw.wav'), SAID])
-    execFileSync('ffmpeg', ['-loglevel', 'error', '-i', join(dir, 'raw.wav'), '-ar', '16000', '-ac', '1', wav])
-  }
-  const bytes = readFileSync(wav)
+/** What a pinned address gives, checked. */
+async function download(from, sum) {
+  const bytes = Buffer.from(await (await fetch(from)).arrayBuffer())
+  if (createHash('sha256').update(bytes).digest('hex') !== sum) throw new Error(`not the pinned file: ${from}`)
+  return bytes
+}
+
+/** The recording at 16 kHz, in one channel. */
+async function speech() {
+  const bytes = await download(RECORDING, RECORDING_SHA256)
   const at = bytes.indexOf('data') + 8
   return Float32Array.from({ length: Math.floor((bytes.length - at) / 2) }, (_, i) => bytes.readInt16LE(at + i * 2) / 32768)
 }
 
 try {
-  const packed = Buffer.from(await (await fetch(url)).arrayBuffer())
-  if (createHash('sha256').update(packed).digest('hex') !== sha256) throw new Error('the downloaded model is not the pinned one')
+  const packed = await download(url, sha256)
   const file = join(dir, 'model.tzf')
   writeFileSync(file, gunzipSync(packed))
   const { SmallModel } = createRequire(import.meta.url)(join(helper, 'asr', 'tinyasr.node'))
-  const samples = speech()
+  const samples = await speech()
   const start = Date.now()
   const words = new SmallModel(file, 2).read(samples, 'en')
   const read = words.map((w) => w.text).join(' ')
   console.log(`small model on ${process.platform} ${process.arch}: ${(samples.length / 16000).toFixed(1)} s of speech in ${Date.now() - start} ms: ${read}`)
   const clean = (s) => s.toLowerCase().replace(/[^a-z ]/g, '').split(/\s+/)
   const found = clean(SAID).filter((w) => clean(read).includes(w)).length / clean(SAID).length
-  // The voice of Linux is a robot's: there it is enough that something was read.
-  if (process.platform === 'linux' ? words.length === 0 : found < 0.7) throw new Error(`expected: ${SAID}`)
+  if (found < 0.8) throw new Error(`expected: ${SAID}`)
 } finally {
   // On Windows the library may still hold the model open.
   try { rmSync(dir, { recursive: true, force: true }) } catch { /* the system's temporary folder */ }
