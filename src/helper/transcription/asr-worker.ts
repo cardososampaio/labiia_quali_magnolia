@@ -14,9 +14,8 @@ import { runInNewContext } from 'vm'
 import { SPEECH_RATE, type SpeakerTurn, type SpokenBlock } from '../../renderer/labiia/transcription/protocol'
 import { loadAddon } from './addon'
 import { loudness, missedSpeech, splitLong, toBlocks, type Span } from './blocks'
-import { recognizerConfig } from './models'
+import { openReader } from './models'
 import { scoreVoices, toTurns, voiceWindows } from './voices'
-import { toWords, type ModelResult } from './words'
 import type { SpeechJob, SpeechMessage } from './job'
 
 const say = (message: SpeechMessage): void => { process.stdout.write(JSON.stringify(message) + '\n') }
@@ -123,15 +122,12 @@ async function run(job: SpeechJob): Promise<void> {
   // ── What is said ─────────────────────────────────────────────────────
   const blocks: SpokenBlock[] = []
   if (speech.length > 0) {
-    const recognizer = addon.createOfflineRecognizer(recognizerConfig(job.folder, job.kind, job.language, job.threads))
+    const read = openReader(addon, job)
     const spans = toBlocks(speech, duration)
     const total = spans.reduce((n, s) => n + s.end - s.start, 0)
     let done = 0
     for (const span of spans) {
-      const stream = addon.createOfflineStream(recognizer)
-      addon.acceptWaveformOffline(stream, { samples: recording.between(span.start, span.end), sampleRate: SPEECH_RATE })
-      addon.decodeOfflineStream(recognizer, stream)
-      const words = toWords(JSON.parse(addon.getOfflineStreamResultAsJson(stream)) as ModelResult, span.start, span.end)
+      const words = read(recording.between(span.start, span.end), span)
       blocks.push({ ...span, words })
       done += span.end - span.start
       say({ stage: 'reading', done: done / total, text: words.map((w) => w.text).join(' ') })

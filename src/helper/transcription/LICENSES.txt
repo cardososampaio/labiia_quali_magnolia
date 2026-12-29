@@ -227,3 +227,6 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+----------------------------------------------------------------
+tinyasr (https://github.com/dkaraush/tinyasr), modified by labiia_quali, Apache License 2.0 (the full text is above, under sherpa-onnx). The changes are listed in crates/tinyasr/README.md.

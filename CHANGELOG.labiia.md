@@ -5,6 +5,16 @@ As novidades do Magnolia, em que o labiia_quali se baseia, estão em
 
 ## 1.0.1 (ainda sem instalador)
 
+### Novidades
+- **Modelo pequeno de transcrição novo.** Um arquivo só, de 32 MB, lê português,
+  espanhol e inglês, no lugar de três modelos maiores, um por idioma. Nas
+  entrevistas medidas, errou 19 palavras em 100 em português (o anterior, 25),
+  35 em espanhol (39) e 14 em inglês (16), e usa bem menos memória. Agora também
+  escreve inglês com pontuação e pode ser usado em trabalho comercial. Os
+  modelos médios e grandes, que erram menos em português e inglês, continuam
+  iguais. Quem usava o pequeno baixa o novo uma vez, e o antigo é apagado para
+  liberar espaço.
+
 ### Correções
 - **Pacotes do R instalados no próprio R.** O programa só reconhecia os pacotes
   da pasta dele: quem instalava no R os pacotes da Similitude, por exemplo,

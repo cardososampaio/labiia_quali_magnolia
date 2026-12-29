@@ -30,7 +30,18 @@ export interface Addon {
   inputFinished(stream: Handle): void
 }
 
+const beside = (name: string): string => join(__dirname, 'asr', name)
+
 export function loadAddon(): Addon {
-  const path = process.env.LABIIA_ASR_ADDON ?? join(__dirname, 'asr', 'sherpa-onnx.node')
-  return require(path) as Addon
+  return require(process.env.LABIIA_ASR_ADDON ?? beside('sherpa-onnx.node')) as Addon
+}
+
+/** The reader of the small model (crates/labiia-fala), which sherpa-onnx can't open. */
+export interface SmallModel {
+  read(samples: Float32Array, language: string): { text: string; start: number; end: number }[]
+}
+
+export function loadSmallModel(path: string, threads: number): SmallModel {
+  const { SmallModel } = require(beside('tinyasr.node')) as { SmallModel: new (path: string, threads: number) => SmallModel }
+  return new SmallModel(path, threads)
 }

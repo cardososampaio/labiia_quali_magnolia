@@ -106,8 +106,9 @@ for (const file of readdirSync(fontDir).filter((f) => f.startsWith('LICENSE_')).
 }
 
 // ── Rust crates ──
-// Normal (non-dev, non-build) dependencies of the app on every target.
-const tree = execSync('cargo tree -p magnolia -e normal --target all --prefix none --format "{p}"', {
+// Normal (non-dev, non-build) dependencies of the app, and of its reader of the
+// small transcription model, on every target.
+const tree = execSync('cargo tree -p magnolia -p labiia-fala -e normal --target all --prefix none --format "{p}"', {
   encoding: 'utf8',
   maxBuffer: 32 * 1024 * 1024
 })

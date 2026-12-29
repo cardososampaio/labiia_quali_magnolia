@@ -1,0 +1,21 @@
+[package]
+name = "labiia-fala"
+version = "0.1.0"
+edition = "2024"
+license = "EUPL-1.2"
+publish = false
+description = "The small transcription model (tinyasr) as a Node addon, for labiia_quali's speech process."
+
+[lib]
+crate-type = ["cdylib"]
+# Node gives the addon its functions when it loads it; a test program would have none to link with.
+test = false
+doctest = false
+
+[dependencies]
+napi = { version = "3", default-features = false, features = ["napi8"] }
+napi-derive = { version = "3", default-features = false }
+tinyasr = { path = "../tinyasr" }
+
+[build-dependencies]
+napi-build = "2"

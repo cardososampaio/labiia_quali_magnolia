@@ -87,6 +87,12 @@ jobs:
         if: ${{ !cancelled() }}
         run: cargo test --workspace
 
+      - name: The small transcription model reads speech
+        if: ${{ !cancelled() }}
+        run: |
+          sudo apt-get install -y espeak-ng ffmpeg
+          "$NODE_FILE" scripts/mac-check/small-model.mjs helper/dist
+
       - name: Lexical analyses through the helper (installs the R packages first)
         if: ${{ !cancelled() }}
         run: |
@@ -268,6 +274,8 @@ jobs:
           test -x /usr/bin/labiia_quali; /usr/bin/labiia-node --version
           find /usr/lib/labiia_quali -maxdepth 2 | sort | head -40
           test -f /usr/lib/labiia_quali/helper/labiia-helper.cjs
+          # Loads the reader of the small transcription model on this system.
+          /usr/bin/labiia-node -e "if (!require('/usr/lib/labiia_quali/helper/asr/tinyasr.node').SmallModel) process.exit(1)"
           test -f /usr/lib/labiia_quali/lexical/dictionaries/lexique_pt.txt
           test -f /usr/lib/labiia_quali/ai/analise-tematica-reflexiva/SKILL.md
           # The example project opens without a connection: it must come along.

@@ -7,7 +7,7 @@ pub struct Source {
     pub url: &'static str,
     pub size: u64,
     pub sha256: &'static str,
-    /// A `.tar.bz2` with the files inside it, instead of the file itself.
+    /// A `.tar.bz2` with the files inside it, or a `.gz` of a single file, instead of the file itself.
     pub archive: bool,
     /// Name in the source, name it is saved under.
     pub files: &'static [(&'static str, &'static str)],
@@ -43,38 +43,21 @@ pub const COMMON: Model = Model {
     ],
 };
 
+/// Models earlier versions offered and this one can't read. Their folders go
+/// when the small model takes their place.
+pub const RETIRED: &[&str] = &["pt-small", "es-small", "en-small"];
+
 pub const MODELS: &[Model] = &[
     Model {
-        id: "pt-small",
-        kind: "nemo-transducer",
+        id: "multi-small",
+        kind: "tinyasr",
         sources: &[
             Source {
-                url: "https://huggingface.co/csukuangfj/sherpa-onnx-nemo-transducer-stt_pt_fastconformer_hybrid_large_pc-int8/resolve/8f00b3b3689a0899c9a0fb84aaf28a534e104432/tokens.txt",
-                size: 795,
-                sha256: "c79cd022b6b04e090901e1acce380ad9476bb6a3694112199b835256bb079b9b",
-                archive: false,
-                files: &[("tokens.txt", "tokens.txt")],
-            },
-            Source {
-                url: "https://huggingface.co/csukuangfj/sherpa-onnx-nemo-transducer-stt_pt_fastconformer_hybrid_large_pc-int8/resolve/8f00b3b3689a0899c9a0fb84aaf28a534e104432/encoder.int8.onnx",
-                size: 131_201_478,
-                sha256: "6765b0fbe07f9912b8cc6d330c6cf6a7f98473b08df4d6054c43295da9b48d69",
-                archive: false,
-                files: &[("encoder.int8.onnx", "encoder.onnx")],
-            },
-            Source {
-                url: "https://huggingface.co/csukuangfj/sherpa-onnx-nemo-transducer-stt_pt_fastconformer_hybrid_large_pc-int8/resolve/8f00b3b3689a0899c9a0fb84aaf28a534e104432/decoder.int8.onnx",
-                size: 3_382_423,
-                sha256: "cbb4384f315043caec22a44e76739cd727a24ff61e0045f9cacf42e4f5e937f6",
-                archive: false,
-                files: &[("decoder.int8.onnx", "decoder.onnx")],
-            },
-            Source {
-                url: "https://huggingface.co/csukuangfj/sherpa-onnx-nemo-transducer-stt_pt_fastconformer_hybrid_large_pc-int8/resolve/8f00b3b3689a0899c9a0fb84aaf28a534e104432/joiner.int8.onnx",
-                size: 831_155,
-                sha256: "51cc441a2289bf281850106ebdc2d5226caa459fde1510f6f936cc94198369b5",
-                archive: false,
-                files: &[("joiner.int8.onnx", "joiner.onnx")],
+                url: "https://huggingface.co/TelegramMessenger/TinyASR/resolve/0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239/models/en-es-it-pt.tzf.gz",
+                size: 32_201_841,
+                sha256: "7f2dcfcf16abd076769291aff538afa48ae08697c1ec69b90c7b9896f28b2e20",
+                archive: true,
+                files: &[("en-es-it-pt.tzf", "model.tzf")],
             },
         ],
     },
@@ -113,19 +96,6 @@ pub const MODELS: &[Model] = &[
         ],
     },
     Model {
-        id: "es-small",
-        kind: "nemo-transducer",
-        sources: &[
-            Source {
-                url: "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-fast-conformer-transducer-es-1424-int8.tar.bz2",
-                size: 107_246_685,
-                sha256: "d6d29ffd560c366da1b177b71e79d8733a9a9910dd1ace282d9bfae94e056210",
-                archive: true,
-                files: &[("tokens.txt", "tokens.txt"), ("encoder.int8.onnx", "encoder.onnx"), ("decoder.int8.onnx", "decoder.onnx"), ("joiner.int8.onnx", "joiner.onnx")],
-            },
-        ],
-    },
-    Model {
         id: "es-medium",
         kind: "nemo-transducer",
         sources: &[
@@ -156,26 +126,6 @@ pub const MODELS: &[Model] = &[
                 sha256: "ecb0148b20a1f10c68c208e6d44262143707abf788ed14920dc510867c3ce071",
                 archive: false,
                 files: &[("joiner.int8.onnx", "joiner.onnx")],
-            },
-        ],
-    },
-    Model {
-        id: "en-small",
-        kind: "nemo-ctc",
-        sources: &[
-            Source {
-                url: "https://huggingface.co/csukuangfj/sherpa-onnx-nemo-ctc-en-conformer-small/resolve/808a1d9d688b060b008b4fb50817e0b1cb51e572/tokens.txt",
-                size: 11_611,
-                sha256: "1adce7866285e6a4aac6208b120d5b8e4302b7cae5f2ae541c343097773fd988",
-                archive: false,
-                files: &[("tokens.txt", "tokens.txt")],
-            },
-            Source {
-                url: "https://huggingface.co/csukuangfj/sherpa-onnx-nemo-ctc-en-conformer-small/resolve/808a1d9d688b060b008b4fb50817e0b1cb51e572/model.int8.onnx",
-                size: 46_419_854,
-                sha256: "66cfde4ce0b6da9e1a4352e58f0c968f87da23070cf229c81ae0d520cddad2a2",
-                archive: false,
-                files: &[("model.int8.onnx", "model.onnx")],
             },
         ],
     },

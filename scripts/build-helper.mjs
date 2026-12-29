@@ -5,7 +5,8 @@
 //   helper/dist/lexical-worker.cjs  the lexical engine's background thread
 //   helper/dist/ocr-worker.cjs      the text recognition thread
 //   helper/dist/asr-worker.cjs      the speech process
-//   helper/dist/asr/                the speech library for this system (scripts/fetch-asr-runtime.mjs)
+//   helper/dist/asr/                the speech libraries for this system (scripts/fetch-asr-runtime.mjs,
+//                                  scripts/build-speech-addon.mjs)
 //   helper/dist/agent-steps.cjs     the connector of the AI apps the program starts
 //   helper/dist/ocr-core/           Tesseract compiled to WebAssembly, with its licences
 //

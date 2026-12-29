@@ -1,6 +1,6 @@
 // The speech models transcription.js reads with, put where the program looks
 // for them, so the test downloads nothing. E2E_SPEECH names a folder with
-// `models/common` and `models/pt-small`, as the program downloads them, and
+// `models/common` and `models/multi-small`, as the program downloads them, and
 // the recordings the spec imports.
 import { cpSync, existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -10,10 +10,10 @@ const CATALOGUE = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'src
 
 export default function prepare(project) {
   const from = process.env.E2E_SPEECH && join(process.env.E2E_SPEECH, 'models')
-  if (!from || !existsSync(join(from, 'pt-small', 'tokens.txt'))) return
+  if (!from || !existsSync(join(from, 'multi-small', 'model.tzf'))) return
   const to = join(dirname(project), 'userdata', 'transcription', 'models')
   const catalogue = readFileSync(CATALOGUE, 'utf8')
-  for (const id of ['common', 'pt-small']) {
+  for (const id of ['common', 'multi-small']) {
     cpSync(join(from, id), join(to, id), { recursive: true })
     // What the program writes after checking a download.
     const entry = catalogue.slice(catalogue.indexOf(`id: "${id}"`)).split('Model {')[0]

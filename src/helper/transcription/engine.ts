@@ -37,7 +37,7 @@ export function transcribe(
   onStart: (pid: number) => void = () => {}
 ): Promise<TranscriptionResult> {
   if (running) return Promise.reject(new Error('speech-busy'))
-  if (!existsSync(join(modelsDir, job.folder, 'tokens.txt'))) return Promise.reject(new Error('speech-no-model'))
+  if (!existsSync(join(modelsDir, job.folder, job.kind === 'tinyasr' ? 'model.tzf' : 'tokens.txt'))) return Promise.reject(new Error('speech-no-model'))
   const child = spawn(process.execPath, [script], { cwd: modelsDir, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true })
   const mine = { jobId, child, cancelled: false }
   running = mine

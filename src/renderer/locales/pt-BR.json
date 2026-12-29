@@ -6283,8 +6283,6 @@
       "installed": "já está neste computador",
       "toDownload": "{{size}} MB para baixar",
       "manyLanguages": "O mesmo download serve para {{languages}}.",
-      "noPunctuation": "Escreve sem pontuação nem maiúsculas.",
-      "nonCommercial": "Licença só para uso não comercial (CC BY-NC 4.0).",
       "littleMemory": "Este computador tem pouca memória para este modelo: feche outros programas antes de usar.",
       "remove": "Excluir deste computador",
       "removeConfirm": "Excluir o modelo {{name}} e liberar {{size}} MB? Ele pode ser baixado de novo.",
@@ -6369,8 +6367,7 @@
         "pt": "Modelo de português (baixado)",
         "es": "Modelo de espanhol (baixado)",
         "en": "Modelo de inglês (baixado)",
-        "many": "Modelo de vários idiomas (baixado)",
-        "nonCommercial": "Só para uso não comercial."
+        "many": "Modelo de vários idiomas (baixado)"
       }
     },
     "similar": {

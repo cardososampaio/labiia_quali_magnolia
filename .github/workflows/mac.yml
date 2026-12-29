@@ -146,6 +146,12 @@ jobs:
           test ! -e "$APP/Contents/Resources/installer"
           "$APP/Contents/MacOS/labiia-node" --version
 
+      - name: The small transcription model reads speech with the .app's own library
+        run: |
+          set -o pipefail
+          APP=/Applications/labiia_quali.app
+          "$APP/Contents/MacOS/labiia-node" scripts/mac-check/small-model.mjs "$APP/Contents/Resources/helper" 2>&1 | tee "$REPORT/small-model.log"
+
       - name: Lexical analyses with the .app's own Node and files
         run: |
           APP=/Applications/labiia_quali.app

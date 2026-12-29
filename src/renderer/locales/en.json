@@ -5973,8 +5973,6 @@
       "installed": "already on this computer",
       "toDownload": "{{size}} MB to download",
       "manyLanguages": "The same download reads {{languages}}.",
-      "noPunctuation": "Writes without punctuation or capital letters.",
-      "nonCommercial": "Licence for non-commercial use only (CC BY-NC 4.0).",
       "littleMemory": "This computer has little memory for this model: close other programs before using it.",
       "remove": "Delete from this computer",
       "removeConfirm": "Delete the {{name}} model and free {{size}} MB? It can be downloaded again.",
@@ -6058,8 +6056,7 @@
         "pt": "Portuguese model (downloaded)",
         "es": "Spanish model (downloaded)",
         "en": "English model (downloaded)",
-        "many": "Model of several languages (downloaded)",
-        "nonCommercial": "For non-commercial use only."
+        "many": "Model of several languages (downloaded)"
       }
     },
     "similar": {

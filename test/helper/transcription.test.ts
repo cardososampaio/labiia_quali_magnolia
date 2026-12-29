@@ -7,6 +7,7 @@ import { join } from 'path'
 import { loudness, MAX_BLOCK, missedSpeech, splitLong, toBlocks } from '../../src/helper/transcription/blocks'
 import { cancel, failureCode, speechThreads, transcribe } from '../../src/helper/transcription/engine'
 import type { SpeechJob } from '../../src/helper/transcription/job'
+import { openReader } from '../../src/helper/transcription/models'
 import { scoreVoices, toTurns, voiceWindows } from '../../src/helper/transcription/voices'
 import { toWords } from '../../src/helper/transcription/words'
 import type { TranscriptionProgress } from '../../src/renderer/labiia/transcription/protocol'
@@ -32,6 +33,22 @@ describe('what is read at once', () => {
     expect(parts).toHaveLength(2)
     expect(parts[0].end).toBeCloseTo(quiet, 0)
     expect(parts[1]).toEqual({ start: parts[0].end, end: 30 })
+  })
+})
+
+describe('the small model', () => {
+  it('times its words in the whole recording, never after the block it was given', () => {
+    const asked: unknown[] = []
+    const job = { kind: 'tinyasr', folder: 'multi-small', language: 'es', threads: 3 } as SpeechJob
+    const read = openReader({} as never, job, (...how) => {
+      asked.push(how)
+      return { read: (_, language) => { asked.push(language); return [{ text: 'hola', start: 0.5, end: 0.9 }, { text: 'mundo.', start: 1.8, end: 2.3 }] } }
+    })
+    expect(read(new Float32Array(32000), { start: 60, end: 62 })).toEqual([
+      { text: 'hola', start: 60.5, end: 60.9 },
+      { text: 'mundo.', start: 61.8, end: 62 }
+    ])
+    expect(asked).toEqual([['multi-small/model.tzf', 3], 'es'])
   })
 })
 
