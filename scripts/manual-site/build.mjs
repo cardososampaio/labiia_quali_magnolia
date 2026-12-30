@@ -30,7 +30,7 @@ const VIDEO = 'QVVkoND5OUU'
 const VERSAO = JSON.parse(fs.readFileSync(path.join(RAIZ, 'package.json'), 'utf8')).version
 /** The version of the PDF manuals, which are made by hand and live in the
  *  site's repository: this script links to them and never writes them. */
-const PDF = '0.5.3'
+const PDF = '1.0.0'
 
 const PAGINAS = ['index', 'instalacao', 'interface', 'exemplo', 'projetos', 'fontes', 'codificacao', 'casos', 'fichas', 'livro-de-codigos', 'analises', 'analises-lexicas', 'analises-ia', 'equipe', 'protecao', 'problemas', 'glossario', 'sobre']
 
