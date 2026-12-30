@@ -77,8 +77,7 @@ export function WelcomeGuide({ onPoint }: { onPoint: (community: CommunityId | n
           })}
         </ul>
       </section>
-      <nav className="welcome-links" aria-labelledby="welcome-links-title">
-        <h2 id="welcome-links-title">{t('labiia.welcome.guide.help')}</h2>
+      <nav className="welcome-links" aria-label={t('labiia.welcome.guide.help')}>
         <ul>
           {LINKS.map(({ id, icon: Icon, page, url }) => (
             <li key={id}>

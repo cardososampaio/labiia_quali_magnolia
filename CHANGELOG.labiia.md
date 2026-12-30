@@ -14,7 +14,7 @@ As novidades do Magnolia, em que o labiia_quali se baseia, estão em
   para não ser clicado por engano. À direita, a rede de palavras fica no alto e,
   embaixo dela, nove assuntos (importar, transcrever, codificar, conectar uma IA,
   analisar com IA, aplicativos de IA, análises léxicas, proteção dos dados e
-  equipe) abrem a página do manual, no idioma do programa. Ao lado ficam o vídeo
+  equipe) abrem a página do manual, no idioma do programa. No rodapé ficam o vídeo
   tutorial, o manual, as novidades, os problemas comuns, o glossário e o site.
   A rede se move devagar e destaca o grupo do assunto apontado; quem pede menos
   movimento no sistema a vê parada. O crédito ao Magnolia, que ficava nesta tela,
