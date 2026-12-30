@@ -19,9 +19,9 @@ name: Release assets
 
 on:
   push:
-    # 0.4.2, 0.5.2, 0.5.3 and 1.0.0 carry installers built and tested beforehand, the
-    # last three for Linux too, which this workflow does not attach.
-    tags: ['v*', '!v0.4.2', '!v0.5.2', '!v0.5.3', '!v1.0.0']
+    # 0.4.2, 0.5.2, 0.5.3, 1.0.0 and 1.0.1 carry installers built and tested beforehand, the
+    # last four for Linux too, which this workflow does not attach.
+    tags: ['v*', '!v0.4.2', '!v0.5.2', '!v0.5.3', '!v1.0.0', '!v1.0.1']
     branches: [release-assets]
   workflow_dispatch:
 

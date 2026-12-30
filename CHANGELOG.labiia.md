@@ -3,7 +3,7 @@
 As novidades do Magnolia, em que o labiia_quali se baseia, estão em
 [CHANGELOG.md](CHANGELOG.md).
 
-## 1.0.1 (ainda sem instalador)
+## 1.0.1
 
 ### Novidades
 - **Tela inicial nova, em tela cheia.** O programa abre ocupando a tela inteira,
