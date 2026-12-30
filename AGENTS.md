@@ -98,6 +98,7 @@ npm run build               # instalador em <pasta de compilação>/release/bund
 | Compilação e testes do Linux no GitHub | `.github/workflows/linux.yml` |
 | Testes nos Macs do GitHub: corpus de teste, teste na tela, comparação Mac × Windows | `.github/workflows/mac.yml`, `scripts/mac-check/` |
 | Problemas confirmados que ficaram para uma versão futura | `docs/backlog.md` |
+| Instalador do Windows testado num computador limpo do GitHub (instalar, abrir, atualizar, desinstalar) | `.github/workflows/windows-installer.yml`, `scripts/windows-check/` |
 | Testes | `test/renderer/`, `test/helper/`, `crates/magnolia-core/tests/` |
 
 ## Regras do projeto
