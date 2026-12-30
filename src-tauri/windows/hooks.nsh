@@ -14,9 +14,12 @@
 ;   /SIMULARSEMR                     behave as if this computer had no R
 ;
 ; When uninstalling, it offers to delete the downloaded transcription models,
-; hundreds of megabytes that nobody would look for in the user's folders.
-; Command line of the uninstaller:
-;   /MODELOS=apagar | manter         what to do about them (default with /S or /P: manter)
+; hundreds of megabytes that nobody would look for in the user's folders, and
+; the R packages it installed in its own folder. R itself, and the packages in
+; R's own folders, serve other programs and are never touched.
+; Command line of the uninstaller (default of both with /S or /P: manter):
+;   /MODELOS=apagar | manter         what to do about the models
+;   /R=apagar | manter               what to do about the R packages
 
 ; Every message is in Portuguese, Spanish and English, in the language the
 ; installer opened in (Windows' own; English when it is none of the three).
@@ -143,6 +146,12 @@
 ; of the researcher's is in it: projects and preferences are elsewhere.
 !define /ifndef LABIIA_TRANSCRIPTION "$APPDATA\labiia_quali\transcription"
 
+; The program's own folder in LocalAppData, and the R packages in it, one
+; subfolder for each R version (libDirFor, in lexical/r-runtime.ts; $DataDir, in
+; r-setup.ps1). It is a fixed place, even when the program was installed elsewhere.
+!define /ifndef LABIIA_LOCAL "$LOCALAPPDATA\labiia_quali"
+!define LABIIA_R_PACKAGES "${LABIIA_LOCAL}\R\library"
+
 ; Asked after the program is gone, so a cancelled uninstall deletes nothing.
 ; An update never gets here: it would make people download everything again.
 !macro NSIS_HOOK_POSTUNINSTALL
@@ -180,6 +189,51 @@
         ${EndIf}
       ${Else}
         !insertmacro LABIIA_T $2 "Modelos de transcrição apagados." "Modelos de transcripción eliminados." "Transcription models deleted."
+        DetailPrint "$2"
+      ${EndIf}
+    ${EndIf}
+  ${EndIf}
+
+  ${If} $UpdateMode <> 1
+  ${AndIf} ${FileExists} "${LABIIA_R_PACKAGES}\*.*"
+    ${GetParameters} $0
+    ClearErrors
+    ${GetOptions} $0 "/R=" $1
+    ${If} ${Errors}
+      StrCpy $1 ""
+    ${EndIf}
+    ${If} $1 == ""
+      StrCpy $1 "manter"
+      ${IfNot} ${Silent}
+      ${AndIf} $PassiveMode <> 1
+        ; Thousands of small files: measuring them takes some seconds.
+        !insertmacro LABIIA_T $2 "Verificando os pacotes do R..." "Revisando los paquetes de R..." "Checking the R packages..."
+        DetailPrint "$2"
+        ${GetSize} "${LABIIA_R_PACKAGES}" "/S=0M" $0 $2 $3
+        !insertmacro LABIIA_T $2 "Pacotes do R$\r$\n$\r$\nOs pacotes que o labiia_quali instalou para os testes estatísticos ocupam $0 MB neste computador.$\r$\n$\r$\nApagar esses pacotes também?$\r$\n$\r$\nO R continua instalado, com os pacotes que você usa em outros programas. Seus projetos não são apagados. Se for instalar o labiia_quali de novo, responda Não para não precisar baixá-los outra vez." "Paquetes de R$\r$\n$\r$\nLos paquetes que labiia_quali instaló para las pruebas estadísticas ocupan $0 MB en esta computadora.$\r$\n$\r$\n¿Eliminar también esos paquetes?$\r$\n$\r$\nR sigue instalado, con los paquetes que usas en otros programas. Tus proyectos no se eliminan. Si vas a instalar labiia_quali de nuevo, responde No para no tener que descargarlos otra vez." "R packages$\r$\n$\r$\nThe packages labiia_quali installed for the statistical tests take up $0 MB on this computer.$\r$\n$\r$\nDelete these packages too?$\r$\n$\r$\nR stays installed, with the packages you use in other programs. Your projects are not deleted. If you are going to install labiia_quali again, answer No so you don't have to download them again."
+        MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "$2" IDNO labiia_r_packages_decided
+        StrCpy $1 "apagar"
+        labiia_r_packages_decided:
+      ${EndIf}
+    ${EndIf}
+    ${If} $1 == "apagar"
+      !insertmacro LABIIA_T $2 "Apagando os pacotes do R..." "Eliminando los paquetes de R..." "Deleting the R packages..."
+      DetailPrint "$2"
+      ; Windows' own rd removes a link to another folder without entering it;
+      ; NSIS's RMDir /r would delete what is on the other side.
+      nsExec::Exec '"$SYSDIR\cmd.exe" /d /s /c "rd /s /q "${LABIIA_R_PACKAGES}""'
+      Pop $0
+      ${If} ${FileExists} "${LABIIA_R_PACKAGES}\*.*"
+        !insertmacro LABIIA_T $2 "Alguns pacotes do R não puderam ser apagados. Eles estão nesta pasta:" "Algunos paquetes de R no se pudieron eliminar. Están en esta carpeta:" "Some R packages could not be deleted. They are in this folder:"
+        DetailPrint "$2 ${LABIIA_R_PACKAGES}"
+        ${IfNot} ${Silent}
+          MessageBox MB_OK|MB_ICONEXCLAMATION "$2$\r$\n$\r$\n${LABIIA_R_PACKAGES}"
+        ${EndIf}
+      ${Else}
+        ; Without /r: these folders only go when nothing else is in them.
+        RMDir "${LABIIA_LOCAL}\R"
+        RMDir "${LABIIA_LOCAL}"
+        !insertmacro LABIIA_T $2 "Pacotes do R apagados." "Paquetes de R eliminados." "R packages deleted."
         DetailPrint "$2"
       ${EndIf}
     ${EndIf}

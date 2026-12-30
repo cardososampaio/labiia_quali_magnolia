@@ -27,6 +27,10 @@ As novidades do Magnolia, em que o labiia_quali se baseia, estão em
   modelos médios e grandes, que erram menos em português e inglês, continuam
   iguais. Quem usava o pequeno baixa o novo uma vez, e o antigo é apagado para
   liberar espaço.
+- **Desinstalar sem deixar os pacotes do R.** No Windows, o desinstalador diz
+  quanto ocupam os pacotes do R que o labiia_quali instalou e pergunta se devem
+  ser apagados, como já fazia com os modelos de transcrição. O R e os pacotes
+  instalados no próprio R não são tocados, e uma atualização nunca apaga nada.
 
 ### Correções
 - **Pacotes do R instalados no próprio R.** O programa só reconhecia os pacotes

@@ -224,6 +224,7 @@ npm run build               # instalador em <pasta de compilação>/release/bund
   - instalam os pacotes numa pasta própria do labiia_quali.
 - Parâmetros: `/S`, `/R=install-r|packages|skip` e `/SIMULARSEMR`.
 - O desinstalador pergunta se apaga os modelos de transcrição baixados (gancho `NSIS_HOOK_POSTUNINSTALL`). Sem tela (`/S` ou `/P`), eles ficam, a não ser com `/MODELOS=apagar`; numa atualização, nunca são apagados.
+- Ele também pergunta se apaga os pacotes do R da pasta do labiia_quali (`%LOCALAPPDATA%\labiia_quali\R\library`), com as mesmas regras e `/R=apagar`. O R e as pastas de pacotes dele servem a outros programas e nunca são tocados. Não use em parâmetros do desinstalador nomes que comecem com `/P`: o Tauri os lê como modo passivo.
 - Os scripts PowerShell do instalador precisam de UTF-8 com BOM, e o `.gitattributes` os guarda byte a byte.
 
 ## Git, GitHub e publicação
