@@ -13,11 +13,15 @@ export const UPDATES_ENABLED = false
 
 const MANUAL_ROOT = 'https://cardososampaio.github.io/labiia_quali/manual/'
 
-/** The user manual in the interface's language; a language without its own
- *  manual reads the English one. */
-export function manualUrl(language: string): string {
+export const SITE_URL = 'https://cardososampaio.github.io/labiia_quali/'
+export const VIDEO_URL = 'https://www.youtube.com/watch?v=QVVkoND5OUU'
+
+/** A page of the user manual, with its section, in the interface's language;
+ *  a language without its own manual reads the English one. Pages and the
+ *  sections linked from the program have the same names in all of them. */
+export function manualUrl(language: string, page = 'index.html'): string {
   const base = language.toLowerCase().split('-')[0]
-  return MANUAL_ROOT + (base === 'pt' ? '' : base === 'es' ? 'es/' : 'en/') + 'index.html'
+  return MANUAL_ROOT + (base === 'pt' ? '' : base === 'es' ? 'es/' : 'en/') + page
 }
 
 /** The Pix key that receives contributions to labiia_quali. */

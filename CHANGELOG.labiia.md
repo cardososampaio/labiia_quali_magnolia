@@ -6,6 +6,19 @@ As novidades do Magnolia, em que o labiia_quali se baseia, estão em
 ## 1.0.1 (ainda sem instalador)
 
 ### Novidades
+- **Tela inicial nova, em tela cheia.** O programa abre ocupando a tela inteira,
+  com os botões de minimizar, restaurar e fechar. Os projetos ficam numa coluna
+  à esquerda, sem a segunda barra de rolagem: o nome aparece inteiro em até duas
+  linhas, com a pasta embaixo, e as setas do teclado passam de um projeto a
+  outro. **Novo** é o botão de destaque, e **Encerrar** ficou discreto e afastado,
+  para não ser clicado por engano. À direita, a rede de palavras fica no alto e,
+  embaixo dela, nove assuntos (importar, transcrever, codificar, conectar uma IA,
+  analisar com IA, aplicativos de IA, análises léxicas, proteção dos dados e
+  equipe) abrem a página do manual, no idioma do programa. No rodapé ficam o vídeo
+  tutorial, o manual, as novidades, os problemas comuns, o glossário e o site.
+  A rede se move devagar e destaca o grupo do assunto apontado; quem pede menos
+  movimento no sistema a vê parada. O crédito ao Magnolia, que ficava nesta tela,
+  continua em **Ajuda → Licença**.
 - **Modelo pequeno de transcrição novo.** Um arquivo só, de 32 MB, lê português,
   espanhol e inglês, no lugar de três modelos maiores, um por idioma. Nas
   entrevistas medidas, errou 19 palavras em 100 em português (o anterior, 25),

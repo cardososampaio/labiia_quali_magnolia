@@ -70,6 +70,8 @@ out.push(
 out.push('─'.repeat(72), readFileSync(join(import.meta.dirname, '..', 'src', 'helper', 'ocr', 'LICENSES.txt'), 'utf8').trim(), '')
 // labiia_quali: the speech library, which is downloaded for each system instead of installed as a package.
 out.push('─'.repeat(72), readFileSync(join(import.meta.dirname, '..', 'src', 'helper', 'transcription', 'LICENSES.txt'), 'utf8').trim(), '')
+// labiia_quali: the welcome screen's fonts, kept with the interface's files.
+out.push('─'.repeat(72), 'IBM Plex Sans, IBM Plex Mono (fonts)', '', readFileSync(join(import.meta.dirname, '..', 'src', 'renderer', 'assets', 'fonts', 'LICENSE_IBM_PLEX.txt'), 'utf8').trim(), '')
 
 for (const [pkgName, info] of Object.entries(packages).sort()) {
   out.push('─'.repeat(72))

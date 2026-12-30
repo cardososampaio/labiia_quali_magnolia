@@ -1,0 +1,252 @@
+/*
+ * The welcome screen: the projects in a column of fixed width; beside it, the
+ * word network in a band and, under it, what the program does and the help. Colours come from the look the person chose
+ * (light, dark, high contrast); the measures below are this screen's own.
+ */
+@font-face { font-family: 'IBM Plex Sans'; font-weight: 400; font-display: block; src: url('../assets/fonts/IBMPlexSans-400.woff2') format('woff2'); }
+@font-face { font-family: 'IBM Plex Sans'; font-weight: 500; font-display: block; src: url('../assets/fonts/IBMPlexSans-500.woff2') format('woff2'); }
+@font-face { font-family: 'IBM Plex Sans'; font-weight: 600; font-display: block; src: url('../assets/fonts/IBMPlexSans-600.woff2') format('woff2'); }
+@font-face { font-family: 'IBM Plex Mono'; font-weight: 400; font-display: block; src: url('../assets/fonts/IBMPlexMono-400.woff2') format('woff2'); }
+
+.welcome {
+  /* Letters the fonts lack (Greek, Cyrillic, Arabic) come from the system's. */
+  --font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --welcome-mono: 'IBM Plex Mono', Consolas, 'SF Mono', monospace;
+  --welcome-side: clamp(360px, 33vw, 500px);
+  --welcome-pad: clamp(28px, 2.6vw, 44px);
+  --welcome-gap: clamp(12px, 2.6vh, 28px);
+  --welcome-radius: 8px;
+  --welcome-surface: var(--bg-panel);
+  --welcome-stage: var(--shell-bg);
+  --welcome-hover: color-mix(in srgb, var(--accent) 7%, transparent);
+  --welcome-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--welcome-side) minmax(0, 1fr);
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  font-family: var(--font-family);
+  color: var(--text-primary);
+  background: var(--welcome-stage);
+  user-select: none;
+}
+
+.welcome-titlebar { position: absolute; inset: 0 0 auto 0; z-index: 2; height: 36px; display: flex; justify-content: flex-end; }
+
+/* ---------- Projects ---------- */
+.welcome-side {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100vh;
+  box-sizing: border-box;
+  padding: clamp(36px, 7vh, 76px) var(--welcome-pad) clamp(12px, 2.4vh, 26px);
+  background: var(--welcome-surface);
+  box-shadow: 1px 0 0 var(--border-color), 6px 0 24px rgba(20, 30, 50, 0.03);
+  z-index: 1;
+}
+.welcome-brand h1 { margin: 0; font-size: clamp(32px, 2.5vw, 42px); font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; }
+.welcome-brand p { margin: 8px 0 0; font-size: 11.5px; font-weight: 500; letter-spacing: 0.09em; text-transform: uppercase; color: var(--text-secondary); }
+
+.welcome-recent { flex: 1; min-height: 0; display: flex; flex-direction: column; margin-top: calc(var(--welcome-gap) * 1.6); }
+.welcome-recent-head { display: flex; align-items: center; justify-content: space-between; min-height: 30px; margin-bottom: 6px; }
+.welcome-recent-head h2 { margin: 0; font-size: 14px; font-weight: 600; color: var(--text-primary); }
+.welcome-recent-head .welcome-quiet { margin-inline-end: -11px; }
+.welcome-empty { margin: 8px 0; font-size: 14px; color: var(--text-muted); }
+
+/* The list goes a little past the column's margins, so that the names stay
+   aligned with everything else and the highlight has room around them. */
+.welcome-list {
+  list-style: none;
+  margin: 0 -14px;
+  padding: 3px 3px 18px 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* The last rows fade out where the list goes on. */
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 18px), transparent);
+}
+.welcome-list::-webkit-scrollbar { width: 8px; }
+.welcome-list::-webkit-scrollbar-track { background: transparent; }
+:root:not([data-theme="high-contrast"]) .welcome-list::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--text-muted) 38%, transparent);
+  background-clip: padding-box;
+  border: 2px solid transparent;
+  border-radius: 8px;
+}
+:root:not([data-theme="high-contrast"]) .welcome-list::-webkit-scrollbar-thumb:hover { background: var(--text-muted); background-clip: padding-box; }
+
+.welcome-list button {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 9px 14px;
+  border: none;
+  border-radius: var(--welcome-radius);
+  background: transparent;
+  color: var(--text-primary);
+  text-align: start;
+}
+.welcome-list button:hover, .welcome-list button:focus-visible { background: var(--welcome-hover); }
+/* The bar a coded passage has at its margin marks the project about to open. */
+.welcome-list button::before {
+  content: '';
+  position: absolute;
+  inset-block: 9px;
+  inset-inline-start: 3px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--accent);
+  opacity: 0;
+  transform: scaleY(0.3);
+  transition: opacity 0.16s, transform 0.22s var(--welcome-ease);
+}
+.welcome-list button:hover::before, .welcome-list button:focus-visible::before { opacity: 1; transform: none; }
+.welcome-list button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; box-shadow: none; }
+/* Two lines before cutting: projects often differ only at the end of the name. */
+.welcome-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font-size: 15px; font-weight: 500; line-height: 1.35; }
+.welcome-folder { display: block; margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: rtl; text-align: left; font-family: var(--welcome-mono); font-size: 11.5px; line-height: 1.4; color: var(--text-muted); }
+
+/* ---------- Actions ---------- */
+.welcome button.welcome-quiet { background: transparent; border-color: transparent; color: var(--text-secondary); font-weight: 500; }
+.welcome button.welcome-quiet:hover { background: var(--welcome-hover); color: var(--text-primary); }
+.welcome-example { align-self: flex-start; margin: var(--welcome-gap) -11px 0; border-radius: var(--welcome-radius); background: transparent; color: var(--accent); font-size: 14px; font-weight: 500; }
+.welcome-example:hover { background: var(--welcome-hover); color: var(--accent-hover); }
+.welcome-actions { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding-top: clamp(10px, 1.8vh, 18px); border-top: 1px solid var(--border-color); }
+.welcome-actions button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 38px; padding: 0 16px; border-radius: var(--welcome-radius); font-size: 14px; font-weight: 500; white-space: nowrap; }
+.welcome-actions .welcome-quiet { margin-inline: -11px auto; padding: 0 10px; }
+.welcome-actions .primary { padding: 0 22px 0 18px; font-weight: 600; }
+
+.welcome-credits { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; margin-top: var(--welcome-gap); font-size: 12px; line-height: 1.45; color: var(--text-muted); }
+.welcome-credits a { color: var(--text-secondary); text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); text-underline-offset: 2px; }
+.welcome-credits a:hover { color: var(--accent); text-decoration-color: currentColor; }
+
+/* ---------- Guide ---------- */
+.welcome-guide {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: var(--welcome-gap);
+  /* The network takes what is left, and never most of the screen. */
+  min-height: 62vh;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1560px;
+  margin: 0 auto;
+  padding: clamp(14px, 2.6vh, 34px) clamp(24px, 3vw, 64px) 40px;
+}
+.welcome-guide h2 { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.3; color: var(--text-primary); }
+.welcome-guide ul { list-style: none; margin: 0; padding: 0; }
+.welcome-guide a { color: var(--text-primary); text-decoration: none; border-radius: var(--welcome-radius); }
+.welcome-guide a:hover, .welcome-guide a:focus-visible { background: var(--welcome-hover); }
+.welcome-guide a:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.welcome-guide svg { width: 20px; height: 20px; flex: none; color: var(--family, var(--text-secondary)); }
+
+.welcome-topics { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.welcome-topics header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; margin-bottom: clamp(6px, 1.4vh, 16px); }
+.welcome-topics header p { margin: 0; font-size: 13px; color: var(--text-muted); }
+.welcome-topics ul { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(0, auto); align-content: space-between; gap: 4px 12px; margin-inline: -12px; max-height: 420px; }
+.welcome-topics a { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 12px; padding: clamp(7px, 1.3vh, 14px) 12px; }
+.welcome-topics svg { grid-row: 1 / 3; margin-top: 1px; }
+.welcome-topics strong { font-size: 16.5px; font-weight: 600; line-height: 1.4; }
+.welcome-topics span { font-size: 14px; line-height: 1.5; color: var(--text-secondary); }
+
+/* The help goes in a line under the subjects, in the same three columns. */
+.welcome-links { padding-top: clamp(8px, 1.4vh, 16px); border-top: 1px solid var(--border-color); }
+.welcome-links ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 12px; margin-inline: -12px; }
+.welcome-links a { display: flex; align-items: center; gap: 12px; padding: clamp(5px, 0.7vh, 9px) 12px; font-size: 15px; font-weight: 500; }
+.welcome-links svg { width: 18px; height: 18px; }
+
+/* ---------- Word network ---------- */
+.welcome-stage { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; box-sizing: border-box; min-width: 0; height: 100vh; overflow: hidden; }
+.welcome-art {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--text-muted) 26%, transparent) 1px, transparent 1.4px);
+  background-size: 22px 22px;
+  background-position: center;
+}
+.welcome-art svg { position: absolute; inset: 0; display: block; }
+.welcome-version { position: absolute; bottom: 14px; inset-inline-end: 18px; font-size: 12px; color: var(--text-muted); pointer-events: none; }
+
+.welcome-shape { fill: var(--family); stroke: var(--family); stroke-linejoin: round; pointer-events: none; opacity: 0.11; }
+.welcome-edge { fill: none; stroke: var(--family); stroke-linecap: round; pointer-events: none; opacity: 0.6; }
+.welcome-bridge { stroke: var(--text-muted); pointer-events: none; opacity: 0.7; }
+.welcome-node { fill: var(--family); }
+.welcome-ring { fill: none; stroke: color-mix(in srgb, var(--family) 45%, var(--welcome-stage)); }
+.welcome-backing { fill: var(--welcome-stage); pointer-events: none; }
+.welcome-reach { fill: transparent; }
+.welcome-word { fill: var(--text-secondary); font-weight: 500; paint-order: stroke; stroke: var(--welcome-stage); stroke-width: 3px; stroke-linejoin: round; stroke-opacity: 0.7; pointer-events: none; }
+.welcome-word.is-main { fill: var(--text-primary); font-weight: 600; }
+
+.welcome-fade { transition: opacity 0.28s; }
+.welcome-fade.is-dim { opacity: 0.2; }
+.welcome-dot { transition: transform 0.28s var(--welcome-ease); }
+.welcome-fade:hover > .welcome-pop > .welcome-dot { transform: scale(1.14); }
+
+/* Entrance: from the central word outwards. */
+.welcome-pop { animation: welcome-pop 0.6s var(--welcome-ease) backwards; }
+.welcome-grow { animation: welcome-grow 0.6s var(--welcome-ease) backwards; }
+.welcome-shape { animation: welcome-grow 0.8s var(--welcome-ease) backwards; }
+.welcome-appear { animation: welcome-appear 0.7s ease-out backwards; }
+@keyframes welcome-pop { from { opacity: 0; transform: scale(0.4); } }
+@keyframes welcome-grow { from { opacity: 0; transform: scale(0.05); } }
+@keyframes welcome-appear { from { opacity: 0; } }
+
+/* A slow sway. Each community has its own pace, and the names (is level)
+   turn back by the same amount at the same time. */
+.welcome-sway { animation: welcome-sway var(--sway-time) ease-in-out infinite alternate; }
+.welcome-level { animation-direction: alternate-reverse; }
+.welcome-sway-code { --sway: 1.1deg; --sway-time: 9s; }
+.welcome-sway-text { --sway: 0.9deg; --sway-time: 11s; }
+.welcome-sway-word { --sway: 1deg; --sway-time: 10s; }
+.welcome-sway-theme { --sway: 1.2deg; --sway-time: 12s; }
+.welcome-sway-leaf-0 { --sway: 3deg; --sway-time: 7s; }
+.welcome-sway-leaf-1 { --sway: 4deg; --sway-time: 8s; }
+@keyframes welcome-sway { from { transform: rotate(calc(var(--sway) * -1)); } to { transform: rotate(var(--sway)); } }
+.welcome-bridge { animation: welcome-travel 1.6s linear infinite; }
+@keyframes welcome-travel { to { transform: translateX(var(--welcome-dash)); } }
+.welcome-art.is-resting .welcome-sway, .welcome-art.is-resting .welcome-bridge { animation-play-state: paused; }
+
+/* Low windows: the credits' last lines and the margins give way to the projects. */
+@media (max-height: 620px) {
+  .welcome-credits { gap: 0; font-size: 11.5px; }
+  .welcome-list button { padding-block: 6px; }
+  .welcome-name { font-size: 14px; }
+}
+
+@media (max-width: 1700px) {
+  .welcome-topics ul { max-height: 330px; }
+  .welcome-topics strong { font-size: 14px; }
+  .welcome-topics span { font-size: 12.5px; }
+  .welcome-links a { font-size: 13px; }
+}
+/* A small window has room for the subjects or for the network: the subjects stay. */
+@media (max-width: 1100px), (max-height: 660px) {
+  .welcome-stage { grid-template-rows: minmax(0, 1fr); padding-top: 36px; }
+  .welcome-guide { min-height: 0; }
+  .welcome-art { display: none; }
+  .welcome-topics ul { max-height: none; align-content: start; }
+}
+@media (max-width: 1100px) { .welcome-topics ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-height: 660px) {
+  .welcome-topics span { display: none; }
+  .welcome-topics svg { grid-row: auto; width: 18px; height: 18px; margin-top: 0; }
+}
+/* A large monitor is looked at from farther away. */
+@media (min-width: 2300px) and (min-height: 1200px) {
+  .welcome-guide { max-width: 1760px; }
+  .welcome-guide h2 { font-size: 20px; }
+  .welcome-topics ul { max-height: 540px; }
+  .welcome-topics strong { font-size: 18px; }
+  .welcome-topics span, .welcome-topics header p { font-size: 15px; }
+  .welcome-links a { font-size: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome *, .welcome *::before { animation: none !important; transition: none !important; }
+  .welcome-fade:hover > .welcome-pop > .welcome-dot { transform: none; }
+}

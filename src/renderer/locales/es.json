@@ -3857,9 +3857,59 @@
     "welcome": {
       "aNetworkOfRelatedWords": "Una red de palabras relacionadas, como la que dibuja el Análisis de similitud",
       "tagline": "Análisis de datos cualitativos",
-      "basedOnMagnolia": "Basado en Magnolia, de Cale Davis",
       "developedBy": "Versión desarrollada por",
       "programmedWithClaude": "Programado con Claude. Puede contener errores.",
+      "guide": {
+        "title": "Qué puedes hacer",
+        "where": "Cada tema abre la página del manual en el navegador.",
+        "help": "Ayuda"
+      },
+      "topic": {
+        "import": {
+          "title": "Importar documentos",
+          "text": "Textos, PDF, imágenes, audios, videos y hojas de cálculo."
+        },
+        "transcribe": {
+          "title": "Transcribir audio y video",
+          "text": "El programa escribe lo que se dijo y separa quién habla. La grabación no sale de la computadora."
+        },
+        "code": {
+          "title": "Codificar el material",
+          "text": "Marca fragmentos, organiza códigos y subcódigos y escribe memos."
+        },
+        "aiConnect": {
+          "title": "Conectar una IA",
+          "text": "Usa tu plan de ChatGPT o la clave de otro servicio."
+        },
+        "aiAnalyses": {
+          "title": "Analizar con IA",
+          "text": "Análisis temático, de contenido, del discurso y teoría fundamentada."
+        },
+        "aiApps": {
+          "title": "Usar aplicaciones de IA",
+          "text": "Claude Desktop, ChatGPT y otras proponen códigos, y tú los apruebas o rechazas."
+        },
+        "lexical": {
+          "title": "Hacer análisis léxicos",
+          "text": "Nube de palabras, similitud, clases de palabras, temas y emociones."
+        },
+        "protect": {
+          "title": "Proteger los datos",
+          "text": "Marca lo que no puede ir a la IA ni aparecer en los archivos exportados."
+        },
+        "team": {
+          "title": "Trabajar en equipo",
+          "text": "Une copias del proyecto y revisa la concordancia entre quienes codificaron."
+        }
+      },
+      "link": {
+        "video": "Video tutorial (en portugués)",
+        "manual": "Manual completo",
+        "news": "Novedades de la versión",
+        "problems": "Problemas comunes",
+        "glossary": "Glosario",
+        "site": "Sitio de labiia_quali"
+      },
       "word": {
         "analysis": "análisis",
         "text": "texto",
@@ -3935,6 +3985,7 @@
       "rTitle": "R y paquetes de R",
       "rIntro": "Nube de palabras, CHD, Similitud, Emociones y LDA se ejecutan en R con estos paquetes de CRAN. No van dentro del programa: el instalador o el propio programa los descarga de CRAN, cada uno con su licencia.",
       "dejavuRole": "fuente tipográfica de las figuras léxicas",
+      "ibmPlexRole": "fuente tipográfica de la pantalla de bienvenida",
       "forceAtlas2Role": "la disposición de la red textual, ForceAtlas2 (Jacomy, Venturini, Heymann y Bastian, 2014), con los ajustes que labiia_lex usa en Gephi",
       "louvainRole": "las comunidades de la red textual (Blondel et al., 2008), adaptadas con los mismos pasos y el mismo orden aleatorio",
       "sigmaRole": "dibujo e interacción de la red textual (sigma.js, graphology, disposición ForceAtlas2)",

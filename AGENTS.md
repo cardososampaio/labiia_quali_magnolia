@@ -51,6 +51,7 @@ npm run build               # instalador em <pasta de compilação>/release/bund
 | Histórico dos códigos (registro, janela, exportação; no `.qdpx` em `labiia-codigos/historico.json`) | `src/renderer/labiia/code-history-*.ts`, `CodeHistoryDialog.tsx`, `crates/magnolia-core/src/qdpx/labiia_code_history.rs` |
 | Pré-visualização do livro de códigos | `src/renderer/components/Codebook/CodebookOutlineDialog.tsx`, `src/renderer/utils/codebook-outline.ts` |
 | Iniciar, barra de status, codificação rápida, seleção manual | `components/Toolbar/StartMenu.tsx`, `components/StatusBar.tsx`, `components/QuickCoding/`, `components/ItemPicker/` |
+| Tela inicial: projetos, rede de palavras (posições calculadas pelo tamanho da tela; animação só com transform e opacity) | `components/Welcome/`, `src/renderer/labiia/welcome.css` |
 | Traduções | `src/renderer/locales/en.json`, `pt-BR.json` e `es.json` (chaves `labiia.*` são nossas); sobreposição de termos em `src/renderer/locales/labiia/` |
 | Dicionários, léxicos e scripts R | `resources/lexical/` |
 | Instalador: etapa do R | `src-tauri/windows/hooks.nsh`, `build/installer/` |
