@@ -23,9 +23,7 @@ $script:failed = 0
 function Check([string]$What, [bool]$Ok) {
     if ($Ok) { Write-Host "ok     $What" } else { Write-Host "FAILED $What"; $script:failed++ }
 }
-# The installer's R step runs Windows PowerShell, which cannot find its own commands with the
-# module folders it would inherit from the PowerShell 7 that runs this check.
-Remove-Item Env:PSModulePath
+$env:PSModulePath = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\Modules;$env:ProgramFiles\WindowsPowerShell\Modules"
 function StopProgram {
     Get-Process labiia_quali, labiia-node -ErrorAction SilentlyContinue | Stop-Process -Force
     Start-Sleep -Seconds 3
@@ -64,6 +62,7 @@ $dir = $app.InstallLocation.Trim('"')
 Write-Host "       version $($app.DisplayVersion), in $dir"
 $igraph = @(Get-ChildItem $packages -Recurse -Depth 2 -Directory -Filter igraph -ErrorAction SilentlyContinue)
 Check 'the R packages are in the folder of labiia_quali' ($igraph.Count -gt 0)
+if (-not $igraph) { throw 'Without the packages there is nothing left to check: see the log of the R step.' }
 $rscript = @(Get-ChildItem "$env:LOCALAPPDATA\Programs\R", "$env:ProgramFiles\R" -Recurse -Depth 3 -Filter Rscript.exe -ErrorAction SilentlyContinue)
 Check 'there is an R on the computer' ($rscript.Count -gt 0)
 

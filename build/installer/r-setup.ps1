@@ -25,6 +25,9 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+# Where PowerShell 7 put its own folders first in the list of modules, Windows
+# PowerShell does not find its commands, such as Get-FileHash: its own come first.
+$env:PSModulePath = "$PSHOME\Modules;$env:ProgramFiles\WindowsPowerShell\Modules"
 if (-not $Resources) { $Resources = Split-Path -Parent $MyInvocation.MyCommand.Path }
 $ProgressPreference = 'SilentlyContinue'
 $MinVersion = [version]'4.5.0'
