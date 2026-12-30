@@ -88,8 +88,12 @@ function continues(before: OcrWord[][], after: OcrWord[][]): boolean {
   if (SENTENCE_END.test(end) || !/^\p{Ll}(?![).])/u.test(start)) return false
   const a = edges(last)
   const b = edges(first)
+  // From middle to middle: a line without tall letters is lower, not further away.
+  const apart = (x: typeof a, y: typeof a): number => (y.top + y.bottom - x.top - x.bottom) / 2
   const lineHeight = Math.max(a.bottom - a.top, b.bottom - b.top)
-  if (b.top <= a.top || b.top - a.bottom > 0.8 * lineHeight) return false
+  // The paragraph's own lines tell its spacing better than the height of letters.
+  const spacing = before.length > 1 ? apart(edges(before[before.length - 2]), a) : 0
+  if (b.top <= a.top || apart(a, b) > Math.max(1.8 * lineHeight, 1.3 * spacing)) return false
   const column = [...before, ...after].map(edges)
   const left = Math.min(...column.map((l) => l.left))
   const right = Math.max(...column.map((l) => l.right))

@@ -94,7 +94,10 @@ export const OCR_CREDITS: CreditRow[] = [
   { name: 'Leptonica', get role() { return t('labiia.ocr.credits.images') }, licence: 'BSD-2-Clause' },
   { name: 'libjpeg', get role() { return t('labiia.ocr.credits.formats') }, licence: 'IJG', get note() { return t('labiia.ocr.credits.ijg') } },
   { name: 'libpng, libtiff, libwebp, giflib, zlib', get role() { return t('labiia.ocr.credits.formats') }, licence: 'PNG, libtiff, BSD-3-Clause, MIT, Zlib' },
-  { name: 'OpenLibm', get role() { return t('labiia.ocr.credits.math') }, licence: 'MIT, ISC, BSD' }
+  { name: 'OpenLibm', get role() { return t('labiia.ocr.credits.math') }, licence: 'MIT, ISC, BSD' },
+  { name: 'PaddleOCR PP-OCRv5, RapidOCR', get role() { return t('labiia.ocr.credits.extraFind') }, licence: 'Apache-2.0' },
+  { name: 'RTen', get role() { return t('labiia.ocr.credits.extraRun') }, licence: 'MIT / Apache-2.0' },
+  { name: 'Rato de Biblioteca', get role() { return t('labiia.ocr.credits.extraMethod') }, licence: 'MIT' }
 ]
 
 /** Transcription: the library, in helper/asr with the full texts, and the models,

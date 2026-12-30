@@ -2,7 +2,7 @@
 import type { TFunction } from 'i18next'
 import { errorMessage } from '../../utils/error-message'
 
-const KNOWN = ['network', 'blocked', 'space', 'disk', 'hash', 'no-data', 'image', 'memory', 'engine', 'pdf-password', 'pdf-damaged'] as const
+const KNOWN = ['network', 'blocked', 'space', 'disk', 'hash', 'no-data', 'extra-missing', 'image', 'memory', 'engine', 'pdf-password', 'pdf-damaged'] as const
 
 /** The `ocr-…` code an error carries, without its details. */
 export function errorCode(error: unknown): string {

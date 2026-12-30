@@ -5915,10 +5915,10 @@
       },
       "poorText": "This PDF has little or no readable text. Recognize text…",
       "error": {
-        "network": "The language data could not be downloaded. Check the internet connection and try again; what had arrived is kept.",
-        "blocked": "Saving the language data was blocked. An antivirus or the folder protection may be stopping labiia_quali: allow the program and try again.",
-        "space": "There is not enough room on the disk for the language data.",
-        "disk": "The language data could not be saved on this computer.",
+        "network": "The file could not be downloaded. Check the internet connection and try again; what had arrived is kept.",
+        "blocked": "Saving the file was blocked. An antivirus or the folder protection may be stopping labiia_quali: allow the program and try again.",
+        "space": "There is not enough room on the disk for the downloaded file.",
+        "disk": "The file could not be saved or deleted on this computer.",
         "hash": "The downloaded file is not the expected one and was discarded. Try again.",
         "no-data": "The language data is not on this computer. Close this window and open it again to download it.",
         "image": "The page image could not be read.",
@@ -5926,7 +5926,8 @@
         "engine": "Text recognition failed. Try again; if it fails again, copy the report from the Program diagnostics.",
         "pdf-password": "This PDF is protected by a password. Save a copy without the password and import it again.",
         "pdf-damaged": "This PDF could not be opened. The file may be damaged.",
-        "other": "Something went wrong: {{detail}}"
+        "other": "Something went wrong: {{detail}}",
+        "extra-missing": "The reader for difficult pages is not on this computer. Close this window and open it again to download it."
       },
       "allPages_one": "All pages ({{count}} page)",
       "allPages_other": "All pages ({{count}} pages)",
@@ -5947,7 +5948,36 @@
         "images": "Image processing",
         "formats": "Reading image formats",
         "math": "Mathematical functions",
-        "ijg": "This software is based in part on the work of the Independent JPEG Group."
+        "ijg": "This software is based in part on the work of the Independent JPEG Group.",
+        "extraFind": "Models of the reader for difficult pages (downloaded)",
+        "extraRun": "Running the models of the reader for difficult pages",
+        "extraMethod": "Cutting out the lines and joining the two readings, by Bernardo Diniz Accioli de Vasconcellos"
+      },
+      "reader": {
+        "title": "Kind of reading",
+        "common": "Ordinary pages",
+        "commonHint": "Clean, straight scans. The fastest reading, with Tesseract.",
+        "difficult": "Difficult pages",
+        "difficultHint": "Photographs, stained paper, faded letters, pages that are crooked or on their side. Straightens the page and reads it with two readers, Tesseract and PaddleOCR. Takes longer."
+      },
+      "extra": {
+        "title": "Reader for difficult pages",
+        "name": "the reader for difficult pages",
+        "about": "A second reader, PaddleOCR, helps Tesseract with photographs, stained paper, faded letters and pages that are crooked or on their side. It is optional: ordinary recognition works without it.",
+        "how": "To use it, click Recognize text… on the PDF or picture and choose Difficult pages. Pages are read on this computer, without sending them to anyone. Handwriting is only partly read.",
+        "downloadNeeded": "The reader for difficult pages (PaddleOCR) is downloaded only once: {{size}} MB, from huggingface.co and modelscope.cn. Only this download uses the internet.",
+        "installed": "The reader is on this computer and takes up {{size}} MB.",
+        "download": "Download ({{size}} MB)",
+        "remove": "Remove from this computer",
+        "removeConfirm": "Remove the reader for difficult pages from this computer? This frees {{size}} MB. Texts already recognized do not change, and you can download it again whenever you like.",
+        "ribbon": "OCR reader",
+        "ribbonHint": "Download or remove the reader for difficult pages (PaddleOCR)"
+      },
+      "again": {
+        "offer_one": "{{count}} page came out with many doubts or without text. The reader for difficult pages may read it better.",
+        "offer_other": "{{count}} pages came out with many doubts or without text. The reader for difficult pages may read them better.",
+        "read": "Read again",
+        "downloadAndRead": "Download and read again"
       }
     },
     "transcription": {

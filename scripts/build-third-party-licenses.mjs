@@ -71,6 +71,9 @@ out.push('─'.repeat(72), readFileSync(join(import.meta.dirname, '..', 'src', '
 // labiia_quali: the speech library, which is downloaded for each system instead of installed as a package.
 out.push('─'.repeat(72), readFileSync(join(import.meta.dirname, '..', 'src', 'helper', 'transcription', 'LICENSES.txt'), 'utf8').trim(), '')
 
+// labiia_quali: the second text reader's method, adapted from another program, and its models, downloaded on request.
+out.push('─'.repeat(72), readFileSync(join(import.meta.dirname, '..', 'crates', 'labiia-ocr', 'LICENSES.txt'), 'utf8').trim(), '')
+
 for (const [pkgName, info] of Object.entries(packages).sort()) {
   out.push('─'.repeat(72))
   out.push(pkgName)

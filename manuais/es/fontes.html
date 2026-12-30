@@ -289,18 +289,27 @@
           <p>Elige hasta dos idiomas (portugués, español o inglés) y qué leer: la imagen completa, todas las páginas, solo las páginas sin texto, un intervalo como <em>1-3, 5</em> o un área dibujada en la página. Para letra pequeña, marca <strong>Letra pequeña (300 ppp, más lento)</strong>.</p>
         </li>
         <li>
+          <strong>Elige el tipo de lectura</strong>
+          <p><strong>Páginas comunes</strong> sirve para escaneos limpios y rectos. <strong>Páginas difíciles</strong> sirve para fotos, papel manchado, letra borrosa y páginas torcidas o giradas: endereza la página y la lee con dos lectores. Tarda más y necesita un <a href="#leitor-ocr">lector adicional</a>, que se descarga una vez.</p>
+        </li>
+        <li>
           <strong>Descarga los datos la primera vez</strong>
           <p>Cada idioma necesita un archivo de datos (de 2 a 4 MB), que se descarga de GitHub la primera vez que lo usas; el botón dice <strong>Descargar y reconocer</strong>. La lectura se hace en esta computadora: <strong>no se envía ninguna página a nadie</strong>.</p>
         </li>
         <li>
           <strong>Compara con la imagen</strong>
-          <p>La imagen de la página y el texto aparecen lado a lado, y puedes corregir. <strong>Siguiente palabra dudosa</strong> lleva a los puntos en que el reconocimiento tuvo poca seguridad. Marca <strong>Revisé esta página con la imagen</strong> en cada página revisada. Pueden faltar partes del texto aunque todo parezca correcto.</p>
+          <p>La imagen de la página y el texto aparecen lado a lado, y puedes corregir. <strong>Siguiente palabra dudosa</strong> lleva a los puntos en que el reconocimiento tuvo poca seguridad. Marca <strong>Revisé esta página con la imagen</strong> en cada página revisada. Pueden faltar partes del texto aunque todo parezca correcto. Si alguna página sale con muchas dudas o sin texto, la ventana ofrece <strong>Leer de nuevo</strong> con el lector para páginas difíciles; las páginas que ya revisaste o corregiste quedan como están.</p>
         </li>
         <li>
           <strong>Crea el documento</strong>
           <p><strong>Crear documento de texto</strong> hace un documento nuevo, con <em>(texto reconocido)</em> en el nombre, en la misma carpeta. Cada página empieza con <em>[Página N]</em>, y las no revisadas quedan señaladas. El original no cambia, y sus <a href="protecao.html#codigo-sensivel">marcas de contenido sensible</a> no pasan al nuevo.</p>
         </li>
       </ol>
+
+      <h3 id="leitor-ocr">Lector para páginas difíciles</h3>
+      <p>El segundo lector, PaddleOCR, es opcional y no viene con el programa: el reconocimiento común funciona sin él. Son 13 MB, que se descargan de huggingface.co y modelscope.cn una sola vez. Después, la lectura se hace en esta computadora y <strong>no se envía ninguna página a nadie</strong>.</p>
+      <p>El programa ofrece la descarga cuando eliges <strong>Páginas difíciles</strong>. Para descargarlo antes, o para borrarlo y liberar el espacio, usa <span class="botao-ui">Lector de OCR</span> en la pestaña <strong>Ayuda</strong>. Los textos ya reconocidos no cambian.</p>
+      <p>La letra manuscrita se lee solo en parte, incluso con los dos lectores.</p>
 
       <h2 id="transcricao">Transcribir audio y video</h2>
       <p>Transcribir es pasar el habla a texto, para poder leerla, codificarla y buscar en ella. Hay tres caminos: el programa transcribe solo, tú escribes mientras escuchas o importas una transcripción ya hecha.</p>

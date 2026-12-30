@@ -43,6 +43,7 @@ import {
   faUsers,
   faTags,
   faAudioLines,
+  faScanText,
   faZoomIn,
   faZoomOut,
   type IconComponent
@@ -52,6 +53,7 @@ import { manualUrl } from './config'
 import { isLinux, isMac } from '../utils/platform'
 import { openAiConnections } from './ai/ai-connections-store'
 import { openAttributeGrid } from './attributes/attribute-grid-store'
+import { useOcrExtra } from './ocr/store'
 import { openRecordsTable } from './records/records-store'
 import { openTour } from './tour/tour-store'
 import { openTranscription } from './transcription/store'
@@ -322,6 +324,7 @@ export function labiiaRibbonTabs(a: RibbonActions): RibbonTabDef[] {
           buttons: [
             { id: 'tutorial', label: t('labiia.tour.title'), title: t('labiia.tour.ribbonHint'), icon: faCompass, family: 'neutral', onClick: openTour },
             { id: 'manual', label: t('toolbar.manual'), title: t('labiia.ribbon.manualTitle'), icon: faFileAlt, family: 'neutral', onClick: () => window.open(manualUrl(i18n.language), '_blank') },
+            { id: 'ocr-extra', label: t('labiia.ocr.extra.ribbon'), title: t('labiia.ocr.extra.ribbonHint'), icon: faScanText, family: 'neutral', onClick: () => useOcrExtra.setState({ open: true }) },
             { id: 'preferences', label: t('toolbar.preferences'), icon: faGear, family: 'neutral', onClick: a.openPreferences },
             { id: 'licence', label: t('toolbar.licence'), title: t('toolbar.licenceAttributions'), icon: faScale, family: 'neutral', onClick: a.openLicence }
           ]

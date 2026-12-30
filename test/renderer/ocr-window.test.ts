@@ -33,13 +33,14 @@ vi.mock('../../src/renderer/labiia/ocr/pages', () => {
 
 import '../../src/renderer/i18n'
 import { OcrHost } from '../../src/renderer/labiia/ocr/entry-points'
-import { openOcr, useOcr } from '../../src/renderer/labiia/ocr/store'
+import { openOcr, useOcr, useOcrExtra } from '../../src/renderer/labiia/ocr/store'
 import { useDocumentStore } from '../../src/renderer/stores/document-store'
 import { useProjectStore } from '../../src/renderer/stores/project-store'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
 const paragraphs = [[[{ text: 'Lido.', confidence: 40, box: [0, 0, 10, 10] }]]]
+const better = [[[{ text: 'Melhor.', confidence: 95, box: [0, 0, 10, 10] }]]]
 const commands = () => calls.map(([c]) => c)
 let root: Root
 let host: HTMLDivElement
@@ -59,6 +60,11 @@ beforeEach(async () => {
   answer = (command) =>
     command === 'labiia_ocr_status' ? [{ code: 'eng', size: 4_113_088, installed: false }, { code: 'por', size: 1_982_756, installed: false }]
     : command === 'labiia_ocr_recognize' ? { paragraphs }
+    : command === 'labiia_ocr_extra_status' ? { size: 12_731_031, installed: false }
+    : command === 'labiia_ocr_extra_download' ? { size: 12_731_031, installed: true }
+    : command === 'labiia_ocr_extra_remove' ? { size: 12_731_031, installed: false }
+    : command === 'labiia_ocr_extra_turn' ? { quarters: 0, degrees: 0 }
+    : command === 'labiia_ocr_extra_read' ? { paragraphs: better }
     : null
   ;(window as unknown as { api: unknown }).api = { askConfirm: () => Promise.resolve(true) }
   useProjectStore.setState({ filePath: null, checkoutMarker: null, newerFormat: false })
@@ -95,6 +101,38 @@ describe('the recognition window', () => {
     expect(useOcr.getState().target).toBeNull()
   })
 
+  it('leaves the second reader alone unless it is chosen', async () => {
+    await click(button(/download|baixar/i))
+    expect(commands().filter((c) => c.startsWith('labiia_ocr_extra') && c !== 'labiia_ocr_extra_status')).toEqual([])
+  })
+
+  it('reads difficult pages with both readers, after bringing the second one', async () => {
+    await click(host.querySelectorAll('input[name="ocr-reader"]')[1])
+    expect(host.textContent).toContain('PaddleOCR')
+    expect(host.textContent).toContain('huggingface.co')
+    await click(button(/download|baixar/i))
+    expect(commands().filter((c) => c === 'labiia_ocr_extra_download')).toHaveLength(1)
+    expect(commands().filter((c) => c === 'labiia_ocr_extra_read')).toHaveLength(3)
+    // Turned upright before Tesseract reads it.
+    expect(commands().indexOf('labiia_ocr_extra_turn')).toBeLessThan(commands().indexOf('labiia_ocr_recognize'))
+    expect(host.querySelector('textarea')!.value).toBe('Melhor.')
+  })
+
+  it('offers the second reader for the pages that came out badly, and keeps those already checked', async () => {
+    answer = ((before) => (command: string, args?: Record<string, unknown>) =>
+      command === 'labiia_ocr_recognize' ? { paragraphs: [] } : before(command, args))(answer)
+    await click(button(/download|baixar/i))
+    const box = [...host.querySelectorAll('label.ocr-check')].find((l) => /image|imagem/i.test(l.textContent ?? ''))!.querySelector('input')!
+    await click(box)
+    expect(commands()).not.toContain('labiia_ocr_extra_download')
+    await click(button(/read again|ler de novo/i))
+    expect(commands().filter((c) => c === 'labiia_ocr_extra_read')).toHaveLength(2)
+    expect(host.querySelector('textarea')!.value).toBe('')
+    await click(button(/next$|próxima$/i))
+    expect(host.querySelector('textarea')!.value).toBe('Melhor.')
+    expect(button(/read again|ler de novo/i)).toBeUndefined()
+  })
+
   it('stops the reading when its project is closed', async () => {
     let finish!: (value: unknown) => void
     const before = answer
@@ -108,5 +146,20 @@ describe('the recognition window', () => {
     await settle()
     // No further page is read for a window that is gone.
     expect(commands().filter((c) => c === 'labiia_ocr_recognize')).toHaveLength(1)
+  })
+})
+
+describe('the second reader', () => {
+  it('is downloaded and removed from its own window', async () => {
+    await act(async () => { useOcr.setState({ target: null }); useOcrExtra.setState({ open: true }) })
+    await settle()
+    expect(commands()).not.toContain('labiia_ocr_extra_download')
+    await click(button(/download/i))
+    expect(commands()).toContain('labiia_ocr_extra_download')
+    await click(button(/remove/i))
+    expect(commands()).toContain('labiia_ocr_extra_remove')
+    expect(button(/download/i)).toBeDefined()
+    await click(button(/close/i))
+    expect(host.querySelector('[role="dialog"]')).toBeNull()
   })
 })

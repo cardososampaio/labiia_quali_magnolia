@@ -64,6 +64,8 @@ async function spec(t) {
 
   // ── Consent before a download ───────────────────────────────────────
   await only(['eng', 'spa'])
+  // What is already here takes a moment to be checked.
+  await t.until(() => shown('.ocr-consent', dialog()).length, 10000)
   const consent = shown('.ocr-consent', dialog()).map(text).join(' ')
   t.check('before a download it says what, how big and from where', consent.includes('raw.githubusercontent.com') && consent.includes('MB') && consent.includes(names.eng) && consent.includes(names.spa), consent)
   t.check('and the button says so', !!button(tr('labiia.ocr.downloadAndRead'), dialog()))
@@ -191,6 +193,8 @@ async function spec(t) {
   t.press(await t.until(() => button(tr('labiia.ocr.menu')), 10000))
   await t.until(dialog, 5000)
   await only(['por'])
+  // The button waits for the file to open.
+  await t.until(() => button(tr('labiia.ocr.read'), dialog())?.disabled === false, 10000)
   t.press(button(tr('labiia.ocr.read'), dialog()))
   await t.until(() => dialog()?.querySelector('progress'), 10000)
   await t.sleep(500)

@@ -12,6 +12,12 @@ export interface OcrWord {
   box: [x0: number, y0: number, x1: number, y1: number]
 }
 
+/** What brings a page upright: quarters of a turn first, then degrees, both clockwise. */
+export interface PageTurn {
+  quarters: number
+  degrees: number
+}
+
 /** Paragraphs of lines of words, in reading order. */
 export type OcrParagraphs = OcrWord[][][]
 
