@@ -22,6 +22,7 @@ const { checkPackages, locatePackages, installPackages } = await import('../../s
 const status = await resolveR(true)
 const withR = status.found ? it : it.skip
 const personal = join(base, 'pessoal')
+const cran = join(base, 'cran')
 const built = join(base, 'pronto')
 const savedUser = process.env.R_LIBS_USER
 
@@ -50,8 +51,29 @@ beforeAll(() => {
     execFileSync(status.installation!.rscript, ['--vanilla', script], { env: { ...process.env, R_LIBS_USER: built }, stdio: 'pipe' })
   }
   for (const p of ['labiiaAux', 'labiiaTeste']) cpSync(join(built, p), join(personal, p), { recursive: true })
+  // A small CRAN on disk with the same two packages, compiled where the program asks for compiled ones.
+  const publish = join(base, 'publica.R')
+  writeFileSync(publish, [
+    `cran <- ${JSON.stringify(cran.replace(/\\/g, '/'))}`,
+    'windows <- .Platform$OS.type == "windows"',
+    'binary <- windows || Sys.info()[["sysname"]] == "Darwin"',
+    'to <- contrib.url(cran, if (binary) "binary" else "source")',
+    'dir.create(to, recursive = TRUE)',
+    'to <- normalizePath(to, "/")',
+    // A compiled package is the installed folder in an archive; Windows' own tar writes zips.
+    'setwd(file.path(dirname(cran), if (binary) "pronto" else "src"))',
+    'for (p in c("labiiaAux", "labiiaTeste")) {',
+    '  if (windows) system2(file.path(Sys.getenv("SystemRoot"), "System32", "tar.exe"), c("-a", "-cf", paste0(p, "_1.0.zip"), p))',
+    '  else if (binary) tar(paste0(p, "_1.0.tgz"), p, compression = "gzip")',
+    '  else system2(file.path(R.home("bin"), "R"), c("CMD", "build", p))',
+    '}',
+    'files <- list.files(pattern = "_1[.]0[.]")',
+    'stopifnot(length(files) == 2, file.copy(files, to)); unlink(files); setwd(to)',
+    'tools::write_PACKAGES(".", type = if (windows) "win.binary" else if (binary) "mac.binary" else "source")'
+  ].join('\n'), 'utf-8')
+  execFileSync(status.installation!.rscript, ['--vanilla', publish], { env: { ...process.env, R_LIBS_USER: built }, stdio: 'pipe' })
   process.env.R_LIBS_USER = personal
-}, 120_000)
+}, 180_000)
 
 afterAll(() => {
   if (savedUser === undefined) delete process.env.R_LIBS_USER
@@ -128,4 +150,19 @@ describe('packages in R\'s standard folders', () => {
       }
     }
   }, 60_000)
+
+  withR('downloads again a damaged package that another one needs, which R alone leaves as it is', async () => {
+    const lib = own('reparo', ['labiiaAux', 'labiiaTeste'])
+    rmSync(join(lib, 'labiiaAux', 'R'), { recursive: true })
+    process.env.R_LIBS_USER = join(base, 'nenhuma')
+    try {
+      const url = 'file:///' + cran.replace(/\\/g, '/').replace(/^\//, '')
+      const res = await installPackages(using(lib), ['labiiaTeste', 'naoExiste123'], () => {}, [url])
+      expect(res.installed).toEqual(['labiiaTeste'])
+      expect(res.failed).toEqual(['naoExiste123'])
+      expect((await checkPackages({ ...using(lib), packageFolders: [lib] }, ['labiiaTeste'])).labiiaTeste).toBe(true)
+    } finally {
+      process.env.R_LIBS_USER = personal
+    }
+  }, 120_000)
 })

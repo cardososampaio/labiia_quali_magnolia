@@ -22,6 +22,11 @@ As novidades do Magnolia, em que o labiia_quali se baseia, estão em
   labiia_quali, ou não puder ser instalado ou aberto ali, é procurado nas pastas
   em que o R instala pacotes, no Windows, no Mac e no Linux. Nada é gravado
   nessas pastas.
+- **Pacotes do R danificados.** Quando um pacote auxiliar estava estragado,
+  **Instalar pacotes que faltam** falhava todas as vezes, porque o R não troca um
+  pacote que já está na pasta. Agora, se a instalação comum não resolver, o
+  programa baixa de novo os pacotes e tudo de que eles precisam, sem nenhum
+  comando fora dele.
 - O aviso de pacotes que faltam ganhou o botão **Procurar de novo**, para usar
   sem reabrir o programa o que acabou de ser instalado no R.
 

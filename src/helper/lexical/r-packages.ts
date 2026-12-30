@@ -102,30 +102,76 @@ export interface InstallResult {
 
 const INSTALL_RUN_ID = 'install-packages'
 
+/** First lines of every install script: the folder to install in and where the packages come from. */
+function installSetup(r: RInstallation, repos?: string[]): string[] {
+  return [
+    `lib <- ${rString(r.libDir)}`,
+    'dir.create(lib, recursive = TRUE, showWarnings = FALSE)',
+    '.libPaths(c(lib, .libPaths()))',
+    `options(repos = c(CRAN = ${JSON.stringify(CRAN)}), timeout = 600)`,
+    'type <- if (.Platform$OS.type == "windows" || Sys.info()[["sysname"]] == "Darwin") "binary" else getOption("pkgType")',
+    'linux <- Sys.info()[["sysname"]] == "Linux" && R.version[["arch"]] == "x86_64"',
+    'if (linux) options(HTTPUserAgent = sprintf("R/%s R (%s)", getRversion(), paste(getRversion(), R.version[["platform"]], R.version[["arch"]], R.version[["os"]])))',
+    repos ? `sources <- ${packageVector(repos)}` : `sources <- c(if (linux) ${JSON.stringify(LINUX_BINARIES)}, getOption("repos")[["CRAN"]])`
+  ]
+}
+
+/**
+ * Downloads the packages again with everything they need, replacing what is
+ * in labiia_quali's folder. install.packages() alone skips a needed package
+ * that is already there, even when it is damaged, blocked halfway or left by
+ * another R, and then every package that uses it keeps failing. This runs in
+ * an R of its own that loads none of them, because Windows does not let a
+ * package in use be replaced. Without internet nothing is touched.
+ */
+async function repairPackages(
+  r: RInstallation,
+  packages: string[],
+  dir: string,
+  onLine: (line: string) => void,
+  repos?: string[]
+): Promise<{ cancelled: boolean; log: string }> {
+  const script = join(dir, 'repair.R')
+  writeFileSync(script, [
+    ...installSetup(r, repos),
+    'from <- sources[[1]]',
+    'available <- available.packages(repos = from, type = type)',
+    `wanted <- intersect(${packageVector(packages)}, rownames(available))`,
+    'if (length(wanted) > 0) {',
+    '  needed <- unlist(tools::package_dependencies(wanted, db = available, which = c("Depends", "Imports", "LinkingTo"), recursive = TRUE))',
+    '  all <- setdiff(unique(c(wanted, needed)), rownames(installed.packages(priority = "base")))',
+    '  install.packages(intersect(all, rownames(available)), lib = lib, repos = from, type = type, dependencies = FALSE)',
+    '}'
+  ].join('\n'), 'utf-8')
+  const run = await runRScript(r, INSTALL_RUN_ID, {
+    script,
+    cwd: dir,
+    timeoutMs: 60 * 60_000,
+    onOutput: (line) => { if (line.trim()) onLine(line.slice(0, 300)) }
+  })
+  return { cancelled: run.cancelled, log: run.stdout + '\n' + run.stderr }
+}
+
 /**
  * Installs the packages from CRAN (Windows and macOS binaries, so no
  * compiler is needed), with the packages they depend on. Takes several
  * minutes on a first install and needs internet. A package that could not be
- * installed is looked for in R's own folders before it counts as failed.
+ * installed is looked for in R's own folders, and then downloaded again with
+ * everything it needs (see repairPackages), before it counts as failed.
+ * `repos` replaces the addresses the packages come from.
  */
 export async function installPackages(
   r: RInstallation,
   packages: string[],
-  onProgress: (p: InstallProgress) => void
+  onProgress: (p: InstallProgress) => void,
+  repos?: string[]
 ): Promise<InstallResult> {
   const pkgs = validPackages(packages)
   const dir = tempDir('install-')
   try {
     const script = join(dir, 'install.R')
     writeFileSync(script, [
-      `lib <- ${rString(r.libDir)}`,
-      'dir.create(lib, recursive = TRUE, showWarnings = FALSE)',
-      '.libPaths(c(lib, .libPaths()))',
-      `options(repos = c(CRAN = ${JSON.stringify(CRAN)}), timeout = 600)`,
-      'type <- if (.Platform$OS.type == "windows" || Sys.info()[["sysname"]] == "Darwin") "binary" else getOption("pkgType")',
-      'linux <- Sys.info()[["sysname"]] == "Linux" && R.version[["arch"]] == "x86_64"',
-      'if (linux) options(HTTPUserAgent = sprintf("R/%s R (%s)", getRversion(), paste(getRversion(), R.version[["platform"]], R.version[["arch"]], R.version[["os"]])))',
-      `sources <- c(if (linux) ${JSON.stringify(LINUX_BINARIES)}, getOption("repos")[["CRAN"]])`,
+      ...installSetup(r, repos),
       `for (p in ${packageVector(pkgs)}) {`,
       '  cat("@@START", p, "\\n"); flush.console()',
       '  for (from in sources) {',
@@ -157,13 +203,26 @@ export async function installPackages(
     const unreported = pkgs.filter((p) => !installed.includes(p) && !failed.includes(p))
     const notInstalled = [...failed, ...unreported]
     const elsewhere = notInstalled.length > 0 && !run.cancelled ? (await locatePackages(r, notInstalled)).packages : {}
-    const stillMissing = notInstalled.filter((p) => !elsewhere[p])
+    let stillMissing = notInstalled.filter((p) => !elsewhere[p])
+    let cancelled = run.cancelled
+    let log = run.stdout + '\n' + run.stderr
+    if (stillMissing.length > 0 && !cancelled && !run.timedOut) {
+      const total = stillMissing.length
+      onProgress({ current: '', done: 0, total })
+      const repair = await repairPackages(r, stillMissing, dir, (line) => onProgress({ current: '', done: 0, total, line }), repos)
+      cancelled = repair.cancelled
+      log += '\n' + repair.log
+      if (!cancelled) {
+        const repaired = (await locatePackages(r, stillMissing)).packages
+        stillMissing = stillMissing.filter((p) => !repaired[p])
+      }
+    }
     return {
-      ok: run.ok && stillMissing.length === 0,
-      installed: [...installed, ...notInstalled.filter((p) => elsewhere[p])],
+      ok: !cancelled && !run.timedOut && stillMissing.length === 0,
+      installed: pkgs.filter((p) => !stillMissing.includes(p)),
       failed: stillMissing,
-      cancelled: run.cancelled,
-      log: (run.stdout + '\n' + run.stderr).slice(-20_000)
+      cancelled,
+      log: log.slice(-20_000)
     }
   } finally {
     rmSync(dir, { recursive: true, force: true })
