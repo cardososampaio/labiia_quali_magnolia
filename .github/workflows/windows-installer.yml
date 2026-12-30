@@ -31,12 +31,9 @@ permissions:
   contents: read
   actions: read
 
-env:
-  EARLIER_RUN: ${{ inputs.run_id || '52772363433' }}
-
 jobs:
   build:
-    if: false
+    if: ${{ !inputs.run_id }}
     runs-on: windows-latest
     timeout-minutes: 90
     steps:
@@ -75,7 +72,7 @@ jobs:
         with:
           name: labiia_quali-windows-installer
           path: installer
-          run-id: ${{ env.EARLIER_RUN || github.run_id }}
+          run-id: ${{ inputs.run_id || github.run_id }}
           github-token: ${{ github.token }}
 
       - name: Install, open, update and uninstall
