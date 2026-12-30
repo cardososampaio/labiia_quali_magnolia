@@ -30,9 +30,9 @@ const LANGUAGES: [Language; 3] = [
 ];
 
 /// Raised by Cancel; a download stops when it changes.
-static CANCELLED: AtomicU64 = AtomicU64::new(0);
+pub(super) static CANCELLED: AtomicU64 = AtomicU64::new(0);
 /// One download at a time: two would write the same `.part` file.
-static DOWNLOADING: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+pub(super) static DOWNLOADING: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 
 fn data_dir() -> PathBuf {
     crate::storage::user_data_dir().join("ocr").join("tessdata")
@@ -52,7 +52,7 @@ fn file_sha256(path: &Path) -> std::io::Result<String> {
     Ok(context.finish().as_ref().iter().map(|b| format!("{b:02x}")).collect())
 }
 
-fn is_whole(path: &Path, size: u64, sha256: &str) -> bool {
+pub(super) fn is_whole(path: &Path, size: u64, sha256: &str) -> bool {
     std::fs::metadata(path).is_ok_and(|m| m.len() == size) && file_sha256(path).is_ok_and(|h| h == sha256)
 }
 
@@ -226,12 +226,14 @@ pub async fn labiia_ocr_recognize(app: AppHandle, page: Value) -> Result<Value, 
 
 #[tauri::command]
 pub async fn labiia_ocr_cancel(app: AppHandle, job_id: String) -> Result<Value, String> {
+    super::ocr_extra::cancel(&job_id);
     request(&app, "ocr.cancel", json!({ "jobId": job_id })).await
 }
 
-/// Ends the recognition thread, which gives its memory back.
+/// Ends the recognition thread, which gives its memory back, as the second reader does.
 #[tauri::command]
 pub async fn labiia_ocr_release(app: AppHandle) -> Result<Value, String> {
+    super::ocr_extra::release();
     request(&app, "ocr.release", Value::Null).await
 }
 

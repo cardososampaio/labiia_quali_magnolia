@@ -22,6 +22,7 @@ labiia-atr = { path = "../crates/labiia-atr" } # labiia_quali: the ATR skill's s
 labiia-docx = { path = "../crates/labiia-docx" } # labiia_quali: AI analysis files exported as Word (labiia/ai/export.rs)
 labiia-sheets = { path = "../crates/labiia-sheets" } # labiia_quali: spreadsheets and IRaMuTeQ corpora for the tabular import (labiia/sheets.rs)
 zip = "9.1.2" # labiia_quali: AI analysis files exported as one zip (labiia/ai/export.rs)
+labiia-ocr = { path = "../crates/labiia-ocr" } # labiia_quali: the second text reader (labiia/ocr_extra.rs)
 labiia-tables = { path = "../crates/labiia-tables" } # labiia_quali: tables saved as Excel, Word or CSV (labiia/tables.rs)
 tauri = { version = "2.12", features = [] }
 tauri-plugin-dialog = "2"

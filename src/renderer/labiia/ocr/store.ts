@@ -23,6 +23,9 @@ export function openOcr(sourceGuid: string): void {
   useOcr.setState({ target: { sourceGuid, ...(area ? { area } : {}), project: { created, path } } })
 }
 
+/** The window where the second reader is downloaded or removed. */
+export const useOcrExtra = create<{ open: boolean }>(() => ({ open: false }))
+
 export const closeOcr = (): void => useOcr.setState({ target: null })
 
 /** Whether text recognition is offered for a kind of document. */

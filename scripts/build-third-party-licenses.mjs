@@ -73,6 +73,9 @@ out.push('─'.repeat(72), readFileSync(join(import.meta.dirname, '..', 'src', '
 // labiia_quali: the welcome screen's fonts, kept with the interface's files.
 out.push('─'.repeat(72), 'IBM Plex Sans, IBM Plex Mono (fonts)', '', readFileSync(join(import.meta.dirname, '..', 'src', 'renderer', 'assets', 'fonts', 'LICENSE_IBM_PLEX.txt'), 'utf8').trim(), '')
 
+// labiia_quali: the second text reader's method, adapted from another program, and its models, downloaded on request.
+out.push('─'.repeat(72), readFileSync(join(import.meta.dirname, '..', 'crates', 'labiia-ocr', 'LICENSES.txt'), 'utf8').trim(), '')
+
 for (const [pkgName, info] of Object.entries(packages).sort()) {
   out.push('─'.repeat(72))
   out.push(pkgName)

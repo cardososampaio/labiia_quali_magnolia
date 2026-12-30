@@ -1,15 +1,18 @@
 /**
  * Checking the recognised text: each page's image beside its text, which can
- * be corrected, with the words Tesseract was unsure of marked in both.
+ * be corrected, with the words the reading was unsure of marked in both.
  */
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { shiftMarks, type Mark } from './assemble'
 import type { RecognizedPage } from './create'
 import type { Area, PageSource } from './pages'
+import { turnCanvas } from './turn'
 
 export interface ReviewPage extends RecognizedPage {
   marks: Mark[]
+  /** The person changed the text. */
+  edited?: boolean
 }
 
 interface Props {
@@ -45,14 +48,15 @@ export function OcrReview({ pageSource, pages, area, onChange, language }: Props
   const page = pages[Math.min(index, pages.length - 1)]
   const number = page.page
 
+  const { turn } = page
   // One image at a time: a long document never holds them all.
   useEffect(() => {
     let dropped = false
     void pageSource.drawForShowing(number, 1000, area).then(({ canvas }) => {
-      if (!dropped) setImage({ page: number, url: canvas.toDataURL('image/png') })
+      if (!dropped) setImage({ page: number, url: turnCanvas(canvas, turn).toDataURL('image/png') })
     }).catch(() => { if (!dropped) setImage(null) })
     return () => { dropped = true }
-  }, [pageSource, number, area])
+  }, [pageSource, number, area, turn])
 
   const update = (patch: Partial<ReviewPage>): void =>
     onChange(pages.map((p) => (p.page === number ? { ...p, ...patch } : p)))
@@ -123,7 +127,7 @@ export function OcrReview({ pageSource, pages, area, onChange, language }: Props
             onScroll={scrollBehind}
             onChange={(e) => {
               setCurrent(-1)
-              update({ text: e.target.value, marks: shiftMarks(page.marks, page.text, e.target.value) })
+              update({ text: e.target.value, edited: true, marks: shiftMarks(page.marks, page.text, e.target.value) })
             }}
           />
         </div>

@@ -37,6 +37,14 @@ describe('from words to text', () => {
     expect(assemble([[full(100, 'terminava depois')], [full(144, 'do atendimento.')]], 1000, 1000).text)
       .toBe('terminava depois do atendimento.')
     expect(assemble([[full(100, 'a obser-')], [full(144, 'vação.')]], 1000, 1000).text).toBe('a observação.')
+    // A last line without tall letters is lower, and no further away.
+    const low: OcrWord[] = [{ text: 'mesma.', confidence: 95, box: [100, 156, 160, 172] }]
+    expect(assemble([[full(100, 'permanece a')], [low]], 1000, 1000).text).toBe('permanece a mesma.')
+    // The spacing is the paragraph's own, where the letters were measured tightly.
+    const tight = (y: number, text: string, x1 = 900): OcrWord[] => [{ text, confidence: 95, box: [100, y, x1, y + 16] }]
+    const twoLines = [tight(100, 'primeira linha'), tight(131, 'as exigências de')]
+    expect(assemble([twoLines, [tight(163, 'produção.', 200)]], 1000, 1000).text).toBe('primeira linha as exigências de produção.')
+    expect(assemble([twoLines, [tight(179, 'outro trecho')]], 1000, 1000).text).toContain('\n\n')
     // A blank line, a finished sentence, a capital, a short line or a list marker keep the two apart.
     for (const [first, second] of [
       [full(100, 'sem ponto'), full(190, 'outro trecho')],

@@ -24,6 +24,11 @@
   gap: 6px;
   padding: 2px 0;
 }
+.ocr-reader { align-items: flex-start; }
+.ocr-reader .ocr-note { display: block; margin: 0 0 2px; }
+.ocr-again { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ocr-again button { flex-shrink: 0; }
+.modal.labiia-ocr.is-small { width: min(520px, 94vw); }
 .ocr-check input[type='text'] { width: 160px; }
 .ocr-check input[type='number'] { width: 80px; }
 .ocr-note { color: var(--text-muted); font-size: var(--font-size-sm); margin: 4px 0; }

@@ -6269,10 +6269,10 @@
       },
       "poorText": "Este PDF tiene poco o ningún texto legible. Reconocer texto…",
       "error": {
-        "network": "No se pudieron descargar los datos del idioma. Revisa la conexión a internet y vuelve a intentarlo; lo que ya llegó se conserva.",
-        "blocked": "Se bloqueó el guardado de los datos del idioma. El antivirus o la protección de carpetas puede estar frenando a labiia_quali: autoriza el programa y vuelve a intentarlo.",
-        "space": "No hay espacio en el disco para los datos del idioma.",
-        "disk": "No se pudieron guardar los datos del idioma en esta computadora.",
+        "network": "No se pudo descargar el archivo. Revisa la conexión a internet y vuelve a intentarlo; lo que ya llegó se conserva.",
+        "blocked": "Se bloqueó el guardado del archivo. El antivirus o la protección de carpetas puede estar frenando a labiia_quali: autoriza el programa y vuelve a intentarlo.",
+        "space": "No hay espacio en el disco para el archivo descargado.",
+        "disk": "No se pudo guardar o eliminar el archivo en esta computadora.",
         "hash": "El archivo descargado no es el esperado y se descartó. Vuelve a intentarlo.",
         "no-data": "Los datos del idioma no están en esta computadora. Cierra esta ventana y vuelve a abrirla para descargarlos.",
         "image": "No se pudo leer la imagen de la página.",
@@ -6280,7 +6280,8 @@
         "engine": "El reconocimiento de texto falló. Vuelve a intentarlo; si falla de nuevo, copia el informe del Diagnóstico del programa.",
         "pdf-password": "Este PDF está protegido con contraseña. Guarda una copia sin contraseña e impórtala de nuevo.",
         "pdf-damaged": "No se pudo abrir este PDF. El archivo puede estar dañado.",
-        "other": "Algo salió mal: {{detail}}"
+        "other": "Algo salió mal: {{detail}}",
+        "extra-missing": "El lector para páginas difíciles no está en esta computadora. Cierra esta ventana y vuelve a abrirla para descargarlo."
       },
       "allPages_one": "Todas las páginas ({{count}} página)",
       "allPages_other": "Todas las páginas ({{count}} páginas)",
@@ -6306,7 +6307,37 @@
         "images": "Procesamiento de imágenes",
         "formats": "Lectura de formatos de imagen",
         "math": "Funciones matemáticas",
-        "ijg": "Este programa se basa en parte en el trabajo del Independent JPEG Group."
+        "ijg": "Este programa se basa en parte en el trabajo del Independent JPEG Group.",
+        "extraFind": "Modelos del lector para páginas difíciles (descargados)",
+        "extraRun": "Ejecución de los modelos del lector para páginas difíciles",
+        "extraMethod": "Recorte de las líneas y unión de las dos lecturas, de Bernardo Diniz Accioli de Vasconcellos"
+      },
+      "reader": {
+        "title": "Tipo de lectura",
+        "common": "Páginas comunes",
+        "commonHint": "Escaneos limpios y rectos. Es la lectura más rápida, con Tesseract.",
+        "difficult": "Páginas difíciles",
+        "difficultHint": "Fotos, papel manchado, letra borrosa, páginas torcidas o giradas. Endereza la página y la lee con dos lectores, Tesseract y PaddleOCR. Tarda más."
+      },
+      "extra": {
+        "title": "Lector para páginas difíciles",
+        "name": "lector para páginas difíciles",
+        "about": "Un segundo lector, PaddleOCR, ayuda a Tesseract con fotos, papel manchado, letra borrosa y páginas torcidas o giradas. Es opcional: el reconocimiento común funciona sin él.",
+        "how": "Para usarlo, haz clic en Reconocer texto… en el PDF o la imagen y elige Páginas difíciles. La lectura se hace en esta computadora, sin enviar la página a nadie. La letra manuscrita se lee solo en parte.",
+        "downloadNeeded": "El lector para páginas difíciles (PaddleOCR) se descarga una sola vez: {{size}} MB, desde huggingface.co y modelscope.cn. Solo esta descarga usa internet.",
+        "installed": "El lector está en esta computadora y ocupa {{size}} MB.",
+        "download": "Descargar ({{size}} MB)",
+        "remove": "Quitar de la computadora",
+        "removeConfirm": "¿Quitar de esta computadora el lector para páginas difíciles? Esto libera {{size}} MB. Los textos ya reconocidos no cambian, y puedes descargarlo de nuevo cuando quieras.",
+        "ribbon": "Lector de OCR",
+        "ribbonHint": "Descargar o quitar el lector para páginas difíciles (PaddleOCR)"
+      },
+      "again": {
+        "offer_one": "{{count}} página salió con muchas dudas o sin texto. El lector para páginas difíciles puede leerla mejor.",
+        "offer_other": "{{count}} páginas salieron con muchas dudas o sin texto. El lector para páginas difíciles puede leerlas mejor.",
+        "offer_many": "{{count}} páginas salieron con muchas dudas o sin texto. El lector para páginas difíciles puede leerlas mejor.",
+        "read": "Leer de nuevo",
+        "downloadAndRead": "Descargar y leer de nuevo"
       }
     },
     "transcription": {

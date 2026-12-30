@@ -27,6 +27,16 @@ As novidades do Magnolia, em que o labiia_quali se baseia, estão em
   modelos médios e grandes, que erram menos em português e inglês, continuam
   iguais. Quem usava o pequeno baixa o novo uma vez, e o antigo é apagado para
   liberar espaço.
+- **Leitor opcional para páginas difíceis.** Em **Reconhecer texto…**, a opção
+  **Páginas difíceis** endireita páginas tortas ou viradas e lê fotos, papel
+  manchado e letra apagada com dois leitores, o Tesseract e o PaddleOCR. O
+  segundo leitor não vem no instalador: são 13 MB, baixados só por quem quiser,
+  quando escolhe essa opção ou em **Ajuda → Leitor de OCR**, onde também dá para
+  removê-lo. Se a leitura comum de uma página sair ruim, a janela oferece ler de
+  novo com ele. Nas oito páginas inventadas que o reconhecimento comum lia mal, as
+  palavras certas passaram de 21 para 96 em cada 100. Nenhuma página é enviada a
+  ninguém. O corte das linhas e a junção das leituras vêm do Rato de Biblioteca,
+  de Bernardo Diniz Accioli de Vasconcellos.
 - **Desinstalar sem deixar os pacotes do R.** No Windows, o desinstalador diz
   quanto ocupam os pacotes do R que o labiia_quali instalou e pergunta se devem
   ser apagados, como já fazia com os modelos de transcrição. O R e os pacotes
@@ -49,6 +59,8 @@ As novidades do Magnolia, em que o labiia_quali se baseia, estão em
   Diagnóstico do programa leva o mesmo texto.
 - O aviso de pacotes que faltam ganhou o botão **Procurar de novo**, para usar
   sem reabrir o programa o que acabou de ser instalado no R.
+- **Fim de parágrafo no texto reconhecido.** Quando a última linha de um parágrafo
+  tinha uma palavra só, ela às vezes virava outro parágrafo.
 
 ## 1.0.0
 

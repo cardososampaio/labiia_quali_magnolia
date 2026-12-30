@@ -7,6 +7,7 @@ import { useDocumentStore } from '../../stores/document-store'
 import { useTagStore } from '../../stores/tag-store'
 import { editRefused, recordEvent } from '../state/edit'
 import { uniqueNamer } from '../tabular-import/model'
+import type { PageTurn } from './protocol'
 
 export interface RecognizedPage {
   page: number
@@ -16,6 +17,8 @@ export interface RecognizedPage {
   checked: boolean
   /** Only an area of the page was read. */
   area?: boolean
+  /** How the page was turned to be read, when it came crooked or on its side. */
+  turn?: PageTurn
 }
 
 /** Each page's text under its number, saying which pages weren't checked. */
