@@ -14,6 +14,7 @@ As novidades do Magnolia, em que o labiia_quali se baseia, estão em
   para não ser clicado por engano. À direita, a rede de palavras se ajusta a
   qualquer tela, se move devagar e destaca um grupo quando o mouse passa por ele.
   Quem pede menos movimento no sistema vê a rede parada.
+  O crédito ao Magnolia, que ficava nesta tela, continua em **Ajuda → Licença**.
 - **Modelo pequeno de transcrição novo.** Um arquivo só, de 32 MB, lê português,
   espanhol e inglês, no lugar de três modelos maiores, um por idioma. Nas
   entrevistas medidas, errou 19 palavras em 100 em português (o anterior, 25),

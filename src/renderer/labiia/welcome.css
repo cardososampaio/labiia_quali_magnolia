@@ -12,7 +12,7 @@
   /* Letters the fonts lack (Greek, Cyrillic, Arabic) come from the system's. */
   --font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
   --welcome-mono: 'IBM Plex Mono', Consolas, 'SF Mono', monospace;
-  --welcome-side: clamp(340px, 30vw, 440px);
+  --welcome-side: clamp(360px, 33vw, 500px);
   --welcome-pad: clamp(28px, 2.6vw, 44px);
   --welcome-gap: clamp(12px, 2.6vh, 28px);
   --welcome-radius: 8px;

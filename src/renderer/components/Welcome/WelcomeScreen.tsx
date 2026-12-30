@@ -99,16 +99,10 @@ export function WelcomeScreen() {
           </button>
         </div>
 
-        {/* labiia_quali: credit to the original Magnolia, linking to its GitHub
-            repository, and to this version's author. Routed through welcome
-            actions, which open the default browser. */}
+        {/* labiia_quali: this program's author, through a welcome action, which
+            opens the default browser. The credit to the original Magnolia, with
+            its licence, is in Licence & Attributions (LicenceDialog). */}
         <footer className="welcome-credits">
-          <a
-            href="https://github.com/caledavis/Magnolia"
-            onClick={(e) => { e.preventDefault(); window.api.sendWelcomeAction('magnolia-github') }}
-          >
-            {t('labiia.welcome.basedOnMagnolia')}
-          </a>
           <span>
             {t('labiia.welcome.developedBy')}{' '}
             <a
