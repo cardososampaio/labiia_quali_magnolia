@@ -26,7 +26,8 @@ function curve(a: Place, b: Place, bend: number): string {
 const around = (p: Place): React.CSSProperties => ({ transformOrigin: `${p.x}px ${p.y}px` })
 const after = (ms: number, p?: Place): React.CSSProperties => ({ animationDelay: `${ms}ms`, ...(p && around(p)) })
 
-export function WelcomeArt(): JSX.Element {
+/** `pointed`: the community lit from outside, by the subject being pointed at. */
+export function WelcomeArt({ pointed }: { pointed: CommunityId | null }): JSX.Element {
   const frame = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState<{ width: number; height: number } | null>(null)
   const [resting, setResting] = useState(false)
@@ -55,14 +56,15 @@ export function WelcomeArt(): JSX.Element {
 
   return (
     <div ref={frame} className={resting ? 'welcome-art is-resting' : 'welcome-art'}>
-      {size && size.width > 0 && size.height > 0 && <Network width={size.width} height={size.height} />}
+      {size && size.width > 0 && size.height > 0 && <Network width={size.width} height={size.height} pointed={pointed} />}
     </div>
   )
 }
 
-function Network({ width, height }: { width: number; height: number }): JSX.Element {
+function Network({ width, height, pointed }: { width: number; height: number; pointed: CommunityId | null }): JSX.Element {
   const layout = useMemo(() => layoutNetwork(width, height), [width, height])
-  const [active, setActive] = useState<WordId | null>(null)
+  const [hovered, setActive] = useState<WordId | null>(null)
+  const active = hovered ?? pointed
   const lit = useMemo(() => (active ? litBy(active) : null), [active])
   const { places, scale } = layout
   const core = places.analysis
@@ -93,7 +95,7 @@ function Network({ width, height }: { width: number; height: number }): JSX.Elem
               <path
                 className="welcome-shape"
                 d={`M${hub.x},${hub.y}L${a.x},${a.y}L${b.x},${b.y}Z`}
-                strokeWidth={104 * scale}
+                strokeWidth={82 * scale}
                 style={after(760 + i * 90, hub)}
               />
             </g>

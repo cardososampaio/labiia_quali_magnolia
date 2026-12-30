@@ -3859,6 +3859,57 @@
       "tagline": "Análisis de datos cualitativos",
       "developedBy": "Versión desarrollada por",
       "programmedWithClaude": "Programado con Claude. Puede contener errores.",
+      "guide": {
+        "title": "Qué puedes hacer",
+        "where": "Cada tema abre la página del manual en el navegador.",
+        "help": "Ayuda"
+      },
+      "topic": {
+        "import": {
+          "title": "Importar documentos",
+          "text": "Textos, PDF, imágenes, audios, videos y hojas de cálculo."
+        },
+        "transcribe": {
+          "title": "Transcribir audio y video",
+          "text": "El programa escribe lo que se dijo y separa quién habla. La grabación no sale de la computadora."
+        },
+        "code": {
+          "title": "Codificar el material",
+          "text": "Marca fragmentos, organiza códigos y subcódigos y escribe memos."
+        },
+        "aiConnect": {
+          "title": "Conectar una IA",
+          "text": "Usa tu plan de ChatGPT o la clave de otro servicio."
+        },
+        "aiAnalyses": {
+          "title": "Analizar con IA",
+          "text": "Análisis temático, de contenido, del discurso y teoría fundamentada."
+        },
+        "aiApps": {
+          "title": "Usar aplicaciones de IA",
+          "text": "Claude Desktop, ChatGPT y otras proponen códigos, y tú los apruebas o rechazas."
+        },
+        "lexical": {
+          "title": "Hacer análisis léxicos",
+          "text": "Nube de palabras, similitud, clases de palabras, temas y emociones."
+        },
+        "protect": {
+          "title": "Proteger los datos",
+          "text": "Marca lo que no puede ir a la IA ni aparecer en los archivos exportados."
+        },
+        "team": {
+          "title": "Trabajar en equipo",
+          "text": "Une copias del proyecto y revisa la concordancia entre quienes codificaron."
+        }
+      },
+      "link": {
+        "video": "Video tutorial (en portugués)",
+        "manual": "Manual completo",
+        "news": "Novedades de la versión",
+        "problems": "Problemas comunes",
+        "glossary": "Glosario",
+        "site": "Sitio de labiia_quali"
+      },
       "word": {
         "analysis": "análisis",
         "text": "texto",

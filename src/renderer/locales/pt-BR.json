@@ -3860,6 +3860,57 @@
       "tagline": "Análise de dados qualitativos",
       "developedBy": "Versão desenvolvida por",
       "programmedWithClaude": "Programado com Claude. Pode conter erros.",
+      "guide": {
+        "title": "O que você pode fazer",
+        "where": "Cada assunto abre a página do manual, no navegador.",
+        "help": "Ajuda"
+      },
+      "topic": {
+        "import": {
+          "title": "Importar documentos",
+          "text": "Textos, PDFs, imagens, áudios, vídeos e planilhas."
+        },
+        "transcribe": {
+          "title": "Transcrever áudio e vídeo",
+          "text": "O programa escreve o que foi dito e separa quem fala. A gravação não sai do computador."
+        },
+        "code": {
+          "title": "Codificar o material",
+          "text": "Marque trechos, organize códigos e subcódigos e escreva memos."
+        },
+        "aiConnect": {
+          "title": "Conectar uma IA",
+          "text": "Use o seu plano do ChatGPT ou a chave de outro serviço."
+        },
+        "aiAnalyses": {
+          "title": "Analisar com IA",
+          "text": "Análise temática, de conteúdo, do discurso e teoria fundamentada."
+        },
+        "aiApps": {
+          "title": "Usar aplicativos de IA",
+          "text": "Claude Desktop, ChatGPT e outros propõem códigos, e você aprova ou recusa."
+        },
+        "lexical": {
+          "title": "Fazer análises léxicas",
+          "text": "Nuvem de palavras, similitude, classes de palavras, tópicos e emoções."
+        },
+        "protect": {
+          "title": "Proteger os dados",
+          "text": "Marque o que não pode ir para a IA nem aparecer nos arquivos exportados."
+        },
+        "team": {
+          "title": "Trabalhar em equipe",
+          "text": "Junte cópias do projeto e confira a concordância entre quem codificou."
+        }
+      },
+      "link": {
+        "video": "Vídeo tutorial",
+        "manual": "Manual completo",
+        "news": "Novidades da versão",
+        "problems": "Problemas comuns",
+        "glossary": "Glossário",
+        "site": "Site do labiia_quali"
+      },
       "word": {
         "analysis": "análise",
         "text": "texto",

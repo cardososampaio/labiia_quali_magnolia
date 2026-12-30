@@ -2,9 +2,10 @@
  * The welcome screen's word network: its words, its edges and where each
  * one goes in a panel of any size. The words are the program's own terms, in
  * the four communities of its colours (sources, coding, lexical, queries),
- * around the central word. Positions are worked out from the panel's size,
- * instead of stretching a drawing, so the network fills a notebook's screen
- * and an ultrawide monitor alike, with words that stay readable.
+ * around the central word. The panel is a band over the guide, so the network
+ * lies down: the communities open to the sides. Positions are worked out from
+ * the band's size, instead of stretching a drawing, so words stay readable on
+ * a notebook and on an ultrawide monitor alike.
  */
 export type Family = 'sources' | 'coding' | 'query' | 'lexical' | 'affect'
 export type CommunityId = 'code' | 'text' | 'word' | 'theme'
@@ -32,19 +33,19 @@ interface CommunitySpec {
 export const COMMUNITIES: CommunitySpec[] = [
   {
     id: 'code', family: 'coding', side: [-0.97, -1.04],
-    leaves: [{ id: 'category', dx: -132, dy: -58, r: 11 }, { id: 'memo', dx: 6, dy: -124, r: 8 }]
+    leaves: [{ id: 'category', dx: -186, dy: 2, r: 11 }, { id: 'memo', dx: -92, dy: -40, r: 8 }]
   },
   {
-    id: 'text', family: 'sources', side: [1.03, -0.94],
-    leaves: [{ id: 'interview', dx: -22, dy: -122, r: 10 }, { id: 'source', dx: 128, dy: -64, r: 8 }]
+    id: 'text', family: 'sources', side: [1.03, -0.96],
+    leaves: [{ id: 'interview', dx: 96, dy: -42, r: 10 }, { id: 'source', dx: 180, dy: 8, r: 8 }]
   },
   {
-    id: 'word', family: 'lexical', side: [-1.03, 0.9],
-    leaves: [{ id: 'corpus', dx: -126, dy: 66, r: 11 }, { id: 'frequency', dx: 22, dy: 118, r: 8 }]
+    id: 'word', family: 'lexical', side: [-1.03, 0.96],
+    leaves: [{ id: 'corpus', dx: -180, dy: -4, r: 11 }, { id: 'frequency', dx: -88, dy: 42, r: 8 }]
   },
   {
-    id: 'theme', family: 'query', side: [0.97, 1],
-    leaves: [{ id: 'speech', dx: -30, dy: 116, r: 8 }, { id: 'meaning', dx: 122, dy: 58, r: 11, family: 'affect' }]
+    id: 'theme', family: 'query', side: [0.97, 1.02],
+    leaves: [{ id: 'speech', dx: 94, dy: 40, r: 8 }, { id: 'meaning', dx: 184, dy: -4, r: 11, family: 'affect' }]
   }
 ]
 
@@ -53,6 +54,8 @@ export const BRIDGES: [CommunityId, CommunityId][] = [['code', 'text'], ['word',
 
 const HUB_RADIUS = 21
 const CORE_RADIUS = 32
+/** The top of the band, left to the window's buttons. */
+const TITLE_BAR = 30
 
 export interface Place {
   x: number
@@ -69,14 +72,13 @@ export interface NetworkLayout {
 const clamp = (v: number, min: number, max: number): number => Math.min(max, Math.max(min, v))
 
 export function layoutNetwork(width: number, height: number): NetworkLayout {
-  const scale = clamp(Math.min(width / 830, height / 700), 0.55, 2.6)
+  const scale = clamp(Math.min(width / 1020, (height - TITLE_BAR) / 336), 0.5, 2.6)
   const cx = width / 2
-  // A little under the middle: the window's buttons are at the top.
-  const cy = height / 2 + 4 * scale
+  const cy = (height + TITLE_BAR) / 2
   // Wider panels open the network sideways, up to the point where the
   // communities would look adrift from the centre.
-  const spreadX = Math.min(width * 0.262, 300 * scale)
-  const spreadY = height * 0.205
+  const spreadX = Math.min(width * 0.26, 330 * scale)
+  const spreadY = 80 * scale
   const places = { analysis: { x: cx, y: cy, r: CORE_RADIUS * scale } } as Record<WordId, Place>
   for (const c of COMMUNITIES) {
     const hub = { x: cx + c.side[0] * spreadX, y: cy + c.side[1] * spreadY, r: HUB_RADIUS * scale }

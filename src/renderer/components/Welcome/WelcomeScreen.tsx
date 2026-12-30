@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { FolderOpen, Plus } from 'lucide-react'
 import { WindowControls } from '../Toolbar/WindowControls'
 import { WelcomeArt } from './WelcomeArt'
+import { WelcomeGuide } from './WelcomeGuide'
+import type { CommunityId } from './welcome-network'
 import { recentProjectLabel } from '../../labiia/recent-projects' // labiia_quali
 import { ExampleProjectHost, openExampleProject } from '../../labiia/example-project/ExampleProjectDialog' // labiia_quali
 
@@ -19,6 +21,8 @@ function moveInList(e: React.KeyboardEvent<HTMLUListElement>): void {
 export function WelcomeScreen() {
   const { t } = useTranslation()
   const [recentProjects, setRecentProjects] = useState<{ name: string; path: string }[]>([])
+
+  const [pointed, setPointed] = useState<CommunityId | null>(null)
 
   useEffect(() => {
     const refresh = () => {
@@ -120,7 +124,8 @@ export function WelcomeScreen() {
       </main>
 
       <div className="welcome-stage">
-        <WelcomeArt />
+        <WelcomeArt pointed={pointed} />
+        <WelcomeGuide onPoint={setPointed} />
         <div className="welcome-version">v{__APP_VERSION__}</div>
       </div>
 

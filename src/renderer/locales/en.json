@@ -3699,6 +3699,57 @@
       "tagline": "Qualitative data analysis",
       "developedBy": "Version developed by",
       "programmedWithClaude": "Programmed with Claude. It may contain errors.",
+      "guide": {
+        "title": "What you can do",
+        "where": "Each subject opens its page of the manual in your browser.",
+        "help": "Help"
+      },
+      "topic": {
+        "import": {
+          "title": "Import documents",
+          "text": "Texts, PDFs, images, audio, video, and spreadsheets."
+        },
+        "transcribe": {
+          "title": "Transcribe audio and video",
+          "text": "The program writes down what was said and tells speakers apart. The recording stays on your computer."
+        },
+        "code": {
+          "title": "Code the material",
+          "text": "Mark passages, organize codes and subcodes, and write memos."
+        },
+        "aiConnect": {
+          "title": "Connect an AI",
+          "text": "Use your ChatGPT plan or the key of another service."
+        },
+        "aiAnalyses": {
+          "title": "Analyze with AI",
+          "text": "Thematic, content, and discourse analysis, and grounded theory."
+        },
+        "aiApps": {
+          "title": "Use AI apps",
+          "text": "Claude Desktop, ChatGPT, and others propose codes, and you approve or deny them."
+        },
+        "lexical": {
+          "title": "Run lexical analyses",
+          "text": "Word cloud, similarity, word classes, topics, and emotions."
+        },
+        "protect": {
+          "title": "Protect the data",
+          "text": "Mark what must not go to the AI or appear in exported files."
+        },
+        "team": {
+          "title": "Work as a team",
+          "text": "Merge copies of the project and check the agreement between coders."
+        }
+      },
+      "link": {
+        "video": "Video tutorial (in Portuguese)",
+        "manual": "Full manual",
+        "news": "What’s new in this version",
+        "problems": "Common problems",
+        "glossary": "Glossary",
+        "site": "labiia_quali website"
+      },
       "word": {
         "analysis": "analysis",
         "text": "text",

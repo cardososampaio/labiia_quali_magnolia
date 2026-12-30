@@ -1,11 +1,13 @@
 import { describe, it, expect } from 'vitest'
+import { existsSync, readFileSync } from 'node:fs'
+import { LINKS, TOPICS } from '../../src/renderer/components/Welcome/WelcomeGuide'
 import { BRIDGES, COMMUNITIES, layoutNetwork, litBy, type WordId } from '../../src/renderer/components/Welcome/welcome-network'
 
-// The word network of the welcome screen fills whatever is left of the
-// window, from a small notebook's to an ultrawide monitor's.
+// The word network of the welcome screen fills the band over the guide, from
+// a small notebook's to an ultrawide monitor's.
 const PANELS: [string, number, number][] = [
-  ['smallest window', 520, 460], ['notebook', 956, 720], ['full HD', 1480, 1032],
-  ['ultrawide', 3000, 1392], ['4K', 3400, 2112], ['upright monitor', 760, 1900]
+  ['smallest window with a network', 738, 190], ['notebook', 916, 250], ['full HD', 1420, 410],
+  ['ultrawide', 2940, 550], ['4K', 3340, 840], ['upright monitor', 804, 760]
 ]
 
 describe('the welcome screen network', () => {
@@ -25,7 +27,7 @@ describe('the welcome screen network', () => {
   })
 
   it('keeps the words readable in the smallest window', () => {
-    const { font } = layoutNetwork(520, 460)
+    const { font } = layoutNetwork(738, 190)
     expect(Math.min(font.core, font.hub, font.leaf)).toBeGreaterThanOrEqual(12)
   })
 
@@ -49,6 +51,28 @@ describe('the welcome screen network', () => {
     for (const lang of ['pt-BR', 'es', 'en']) {
       const { default: file } = await import(`../../src/renderer/locales/${lang}.json`)
       expect(Object.keys(file.labiia.welcome.word).sort()).toEqual([...ids].sort())
+    }
+  })
+})
+
+describe('the welcome screen guide', () => {
+  // The manual has a folder for each language, and Portuguese is at its root.
+  const pages = [...TOPICS.map((t) => t.page), ...LINKS.flatMap((l) => l.page ?? [])]
+
+  it.each(['', 'es/', 'en/'])('opens pages and sections that the manual has: manuais/%s', (folder) => {
+    for (const page of pages) {
+      const [file, section] = page.split('#')
+      const path = `manuais/${folder}${file}`
+      expect(existsSync(path), path).toBe(true)
+      if (section) expect(readFileSync(path, 'utf8'), page).toContain(`id="${section}"`)
+    }
+  })
+
+  it('has every subject and link in the three languages of the program', async () => {
+    for (const lang of ['pt-BR', 'es', 'en']) {
+      const { default: file } = await import(`../../src/renderer/locales/${lang}.json`)
+      expect(Object.keys(file.labiia.welcome.topic).sort()).toEqual(TOPICS.map((t) => t.id).sort())
+      expect(Object.keys(file.labiia.welcome.link).sort()).toEqual(LINKS.map((l) => l.id).sort())
     }
   })
 })
