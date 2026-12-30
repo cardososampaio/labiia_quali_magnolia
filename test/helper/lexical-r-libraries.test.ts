@@ -17,7 +17,7 @@ vi.mock('electron', () => ({
 
 const { resolveR, rEnvironment, standardLibraries } = await import('../../src/helper/lexical/r-runtime')
 const { runRScript } = await import('../../src/helper/lexical/r-runner')
-const { checkPackages, locatePackages, installPackages } = await import('../../src/helper/lexical/r-packages')
+const { checkPackages, locatePackages, installPackages, lastInstallFailure, packageReasons } = await import('../../src/helper/lexical/r-packages')
 
 const status = await resolveR(true)
 const withR = status.found ? it : it.skip
@@ -109,6 +109,8 @@ describe('packages in R\'s standard folders', () => {
     rmSync(join(lib, 'labiiaAux', 'R'), { recursive: true })
     const r = using(lib)
     expect((await checkPackages({ ...r, packageFolders: [lib] }, ['labiiaTeste'])).labiiaTeste).toBe(false)
+    // The reason is R's own, and names the package that was asked for.
+    expect((await packageReasons({ ...r, packageFolders: [lib] }, ['labiiaTeste']))[0]).toMatch(/^labiiaTeste: .+/)
     const located = await locatePackages(r, ['labiiaTeste'])
     expect(located.packages.labiiaTeste).toBe(true)
     expect(located.installation.packageFolders?.at(-1)).toBe(lib)
@@ -143,6 +145,11 @@ describe('packages in R\'s standard folders', () => {
       expect(res.installed).toEqual(['labiiaTeste'])
       expect(res.failed).toEqual(['naoExiste123'])
       expect(res.ok).toBe(false)
+      // The person sees why: what R says of the package, and the download that was refused.
+      expect(res.details).toMatch(/^naoExiste123: /)
+      expect(res.details).toMatch(/https?:\/\//)
+      expect(res.details).not.toContain('labiiaTeste:')
+      expect(lastInstallFailure()).toBe(res.details)
     } finally {
       for (const [k, v] of Object.entries(proxy)) {
         if (v === undefined) delete process.env[k]

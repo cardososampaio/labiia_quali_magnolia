@@ -67,6 +67,8 @@ export interface RInstallResult {
   failed: string[]
   cancelled: boolean
   log: string
+  /** Why the failed packages failed, in R's own words; '' when none failed. */
+  details: string
 }
 
 /** One document (or, later, one coded passage) sent to a lexical test. */

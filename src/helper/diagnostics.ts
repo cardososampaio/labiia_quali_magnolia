@@ -10,7 +10,7 @@ import { join } from 'path'
 import { arch, platform, release, tmpdir } from 'os'
 import { paths } from './paths'
 import { resolveR } from './lexical/r-runtime'
-import { locatePackages } from './lexical/r-packages'
+import { lastInstallFailure, locatePackages, packageReasons } from './lexical/r-packages'
 
 /** Files every analysis reads: without them the program cannot run one. */
 export const REQUIRED_RESOURCES = [
@@ -48,11 +48,18 @@ export async function selfCheck(params: unknown): Promise<unknown> {
   let packageStatus: Record<string, boolean> | null = null
   let packageFolders: string[] | null = null
   let packageError: string | null = null
+  let packageDetails = ''
   if (r.found && r.installation && packages.length) {
     try {
       const located = await locatePackages(r.installation, packages)
       packageStatus = located.packages
       packageFolders = located.installation.packageFolders ?? null
+      const missing = packages.filter((p) => located.packages[p] === false)
+      // The last installation says why a download failed, which opening the package cannot tell.
+      if (missing.length > 0) {
+        const reasons = [...await packageReasons(located.installation, missing), ...lastInstallFailure().split('\n')]
+        packageDetails = [...new Set(reasons.filter(Boolean))].join('\n')
+      }
     } catch (err) {
       packageError = err instanceof Error ? err.message : String(err)
     }
@@ -70,6 +77,7 @@ export async function selfCheck(params: unknown): Promise<unknown> {
     r,
     packages: packageStatus,
     packageFolders,
-    packageError
+    packageError,
+    packageDetails
   }
 }

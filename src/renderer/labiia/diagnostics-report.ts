@@ -40,6 +40,8 @@ interface SelfCheck {
   }
   packages?: Record<string, boolean> | null
   packageError?: string | null
+  /** Why the missing packages are missing, in R's own words. */
+  packageDetails?: string
 }
 
 export interface DiagnosticsData {
@@ -219,6 +221,8 @@ export function diagnosticReport(d: DiagnosticsData, items: DiagnosticItem[], wh
     lines.push('', t('labiia.diagnostics.rLookedIn'))
     for (const s of r.searched) lines.push(`  ${s.version ? `R ${s.version}` : '—'}  ${s.path}`)
   }
+  const details = d.selfCheck.ok?.packageDetails
+  if (details) lines.push('', `── ${t('labiia.diagnostics.rPackages')}: ${t('labiia.lexical.detailsFromR')} ──`, details)
   if (!d.node.found) {
     lines.push('', t('labiia.diagnostics.nodeLookedIn'))
     for (const p of d.node.lookedIn) lines.push(`  ${p}`)

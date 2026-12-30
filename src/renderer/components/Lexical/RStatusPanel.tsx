@@ -91,6 +91,12 @@ function InstallOutcome() {
     return (
       <div className="lex-note lex-note-error">
         {t('labiia.lexical.thesePackagesCouldNotBe', { list: install.result.failed.join(', ') })}
+        {install.result.details && (
+          <details className="lex-details">
+            <summary>{t('labiia.lexical.detailsFromR')}</summary>
+            <pre>{install.result.details}</pre>
+          </details>
+        )}
       </div>
     )
   }

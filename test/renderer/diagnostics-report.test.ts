@@ -89,6 +89,13 @@ describe('program diagnostics', () => {
     expect(p.detail).toContain('sna')
   })
 
+  it('the report says why R could not open the missing packages', () => {
+    const d = healthy()
+    d.selfCheck.ok!.packages = { igraph: false }
+    d.selfCheck.ok!.packageDetails = 'igraph: LoadLibrary failure\ncannot open URL'
+    expect(diagnosticReport(d, diagnosticItems(d))).toContain('igraph: LoadLibrary failure\ncannot open URL')
+  })
+
   it('a crash last time shows up with its cause in the report', () => {
     const d = healthy()
     d.crash = 'labiia_quali 0.2.2 (macos aarch64) closed unexpectedly\npanicked at src/x.rs:1'

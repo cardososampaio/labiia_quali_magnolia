@@ -27,6 +27,9 @@ As novidades do Magnolia, em que o labiia_quali se baseia, estão em
   pacote que já está na pasta. Agora, se a instalação comum não resolver, o
   programa baixa de novo os pacotes e tudo de que eles precisam, sem nenhum
   comando fora dele.
+- **O motivo da falha aparece.** Quando um pacote não pode ser instalado, a
+  mensagem traz **Detalhes do R**, com o que o R respondeu, e o relatório do
+  Diagnóstico do programa leva o mesmo texto.
 - O aviso de pacotes que faltam ganhou o botão **Procurar de novo**, para usar
   sem reabrir o programa o que acabou de ser instalado no R.
 
