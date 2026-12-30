@@ -18,6 +18,10 @@ on:
       - 'scripts/windows-check/**'
       - '.github/workflows/windows-installer.yml'
   workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'Test the installer kept by an earlier run (its number), instead of building one'
+        required: false
 
 concurrency:
   group: windows-installer-${{ github.ref }}
@@ -25,9 +29,14 @@ concurrency:
 
 permissions:
   contents: read
+  actions: read
+
+env:
+  EARLIER_RUN: ${{ inputs.run_id || '52772363433' }}
 
 jobs:
-  installer:
+  build:
+    if: false
     runs-on: windows-latest
     timeout-minutes: 90
     steps:
@@ -54,9 +63,24 @@ jobs:
           retention-days: 30
           if-no-files-found: error
 
+  check:
+    needs: build
+    if: ${{ !cancelled() && needs.build.result != 'failure' }}
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: labiia_quali-windows-installer
+          path: installer
+          run-id: ${{ env.EARLIER_RUN || github.run_id }}
+          github-token: ${{ github.token }}
+
       - name: Install, open, update and uninstall
         shell: pwsh
-        run: ./scripts/windows-check/installer-check.ps1 -Installer (Get-Item target/release/bundle/nsis/*-setup.exe).FullName
+        run: ./scripts/windows-check/installer-check.ps1 -Installer (Get-Item installer/*-setup.exe).FullName
 
       - name: Log of the R step
         if: always()

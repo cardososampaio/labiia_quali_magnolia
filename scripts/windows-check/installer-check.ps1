@@ -23,8 +23,22 @@ $script:failed = 0
 function Check([string]$What, [bool]$Ok) {
     if ($Ok) { Write-Host "ok     $What" } else { Write-Host "FAILED $What"; $script:failed++ }
 }
+# The installer's R step runs Windows PowerShell, which cannot find its own commands with the
+# module folders it would inherit from the PowerShell 7 that runs this check.
+Remove-Item Env:PSModulePath
+function StopProgram {
+    Get-Process labiia_quali, labiia-node -ErrorAction SilentlyContinue | Stop-Process -Force
+    Start-Sleep -Seconds 3
+}
 function Run([string]$Exe, [string]$Arguments) {
-    $p = Start-Process -FilePath $Exe -ArgumentList $Arguments -PassThru -Wait
+    # Waits only for the installer itself: with /R=..., it opens the program when it finishes.
+    $p = Start-Process -FilePath $Exe -ArgumentList $Arguments -PassThru
+    $null = $p.Handle
+    if (-not $p.WaitForExit(25 * 60 * 1000)) {
+        Get-Process | Where-Object MainWindowTitle | ForEach-Object { Write-Host "       open window: $($_.ProcessName): $($_.MainWindowTitle)" }
+        $p.Kill($true)
+        throw "$Exe $Arguments did not finish"
+    }
     Write-Host "       $(Split-Path -Leaf $Exe) $Arguments -> $($p.ExitCode)"
     $p.ExitCode
 }
@@ -53,11 +67,11 @@ Check 'the R packages are in the folder of labiia_quali' ($igraph.Count -gt 0)
 $rscript = @(Get-ChildItem "$env:LOCALAPPDATA\Programs\R", "$env:ProgramFiles\R" -Recurse -Depth 3 -Filter Rscript.exe -ErrorAction SilentlyContinue)
 Check 'there is an R on the computer' ($rscript.Count -gt 0)
 
+StopProgram
 $program = Start-Process (Join-Path $dir 'labiia_quali.exe') -PassThru
 Start-Sleep -Seconds 20
 Check 'the installed program opens and stays open' (-not $program.HasExited)
-Get-Process labiia_quali, labiia-node -ErrorAction SilentlyContinue | Stop-Process -Force
-Start-Sleep -Seconds 3
+StopProgram
 
 # What must survive: a model, a project, and a folder that a link among the packages points to.
 New-Item -ItemType Directory -Force $models, "$env:RUNNER_TEMP\outside" | Out-Null
