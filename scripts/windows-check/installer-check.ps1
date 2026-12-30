@@ -23,7 +23,6 @@ $script:failed = 0
 function Check([string]$What, [bool]$Ok) {
     if ($Ok) { Write-Host "ok     $What" } else { Write-Host "FAILED $What"; $script:failed++ }
 }
-$env:PSModulePath = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\Modules;$env:ProgramFiles\WindowsPowerShell\Modules"
 function StopProgram {
     Get-Process labiia_quali, labiia-node -ErrorAction SilentlyContinue | Stop-Process -Force
     Start-Sleep -Seconds 3
