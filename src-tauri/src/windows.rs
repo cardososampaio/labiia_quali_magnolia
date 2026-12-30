@@ -276,9 +276,12 @@ pub fn show_welcome(app: &AppHandle) {
     }
     let b = base_builder(app, WELCOME, "welcome.html")
         .title("labiia_quali") // labiia_quali: shown until the page gives its own
-        .inner_size(720.0, 520.0)
-        .resizable(false)
-        .maximizable(false)
+        // labiia_quali: it opens filling the screen; this is the size it goes
+        // to when restored. The smallest one fits a small notebook's screen
+        // with Windows enlarged to 150%.
+        .inner_size(1180.0, 760.0)
+        .min_inner_size(860.0, 460.0)
+        .maximized(true)
         .center();
     match chromeless(b, Some(20.0)).build() {
         Ok(w) => {

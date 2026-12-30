@@ -3935,6 +3935,7 @@
       "rTitle": "R y paquetes de R",
       "rIntro": "Nube de palabras, CHD, Similitud, Emociones y LDA se ejecutan en R con estos paquetes de CRAN. No van dentro del programa: el instalador o el propio programa los descarga de CRAN, cada uno con su licencia.",
       "dejavuRole": "fuente tipográfica de las figuras léxicas",
+      "ibmPlexRole": "fuente tipográfica de la pantalla de bienvenida",
       "forceAtlas2Role": "la disposición de la red textual, ForceAtlas2 (Jacomy, Venturini, Heymann y Bastian, 2014), con los ajustes que labiia_lex usa en Gephi",
       "louvainRole": "las comunidades de la red textual (Blondel et al., 2008), adaptadas con los mismos pasos y el mismo orden aleatorio",
       "sigmaRole": "dibujo e interacción de la red textual (sigma.js, graphology, disposición ForceAtlas2)",

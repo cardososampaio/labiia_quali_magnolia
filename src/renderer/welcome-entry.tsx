@@ -7,6 +7,7 @@ import { WelcomeScreen } from './components/Welcome/WelcomeScreen'
 import { applyStoredAppearance, installAppearanceListeners } from './utils/apply-theme'
 import './styles/global.css'
 import './labiia/labiia-shell.css'
+import './labiia/welcome.css'
 // Keyboard and screen-reader access to the right-click menus.
 import './utils/keyboard-access'
 

@@ -3775,6 +3775,7 @@
       "rTitle": "R and R packages",
       "rIntro": "Word cloud, CHD, Similitude, Emotions and LDA run in R with these CRAN packages. They are not bundled: the installer or the program downloads them from CRAN, each under its own licence.",
       "dejavuRole": "font of the lexical figures",
+      "ibmPlexRole": "font of the welcome screen",
       "forceAtlas2Role": "the text network layout, ForceAtlas2 (Jacomy, Venturini, Heymann & Bastian, 2014), with the settings labiia_lex uses in Gephi",
       "louvainRole": "the communities of the text network (Blondel et al., 2008), ported with the same steps and random order",
       "sigmaRole": "drawing and interaction of the text network (sigma.js, graphology, ForceAtlas2 layout)",

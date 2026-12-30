@@ -48,6 +48,7 @@ export const LEXICAL_CREDITS: CreditRow[] = [
   { name: 'bibliometrix', get role() { return t('labiia.credits.thematicMapAxesAndTheme') }, licence: 'GPL-3.0' },
   { name: 'Textometrica, Voyant Tools, Lexos', get role() { return t('labiia.credits.connectedConceptsWordTreeAnd') }, licence: '—' },
   { name: 'DejaVu Sans', get role() { return t('labiia.credits.dejavuRole') }, licence: 'Bitstream Vera' },
+  { name: 'IBM Plex Sans, IBM Plex Mono', get role() { return t('labiia.credits.ibmPlexRole') }, licence: 'OFL-1.1' },
   { name: 'Gephi, ForceAtlas2', get role() { return t('labiia.credits.forceAtlas2Role') }, licence: 'GPL-3.0 / CDDL-1.0' },
   { name: 'python-louvain', get role() { return t('labiia.credits.louvainRole') }, licence: 'BSD-3-Clause' },
   { name: 'sigma.js, graphology', get role() { return t('labiia.credits.sigmaRole') }, licence: 'MIT' },
