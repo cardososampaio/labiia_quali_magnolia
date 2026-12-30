@@ -3,6 +3,65 @@
 As novidades do Magnolia, em que o labiia_quali se baseia, estão em
 [CHANGELOG.md](CHANGELOG.md).
 
+## 1.0.1
+
+### Novidades
+- **Tela inicial nova, em tela cheia.** O programa abre ocupando a tela inteira,
+  com os botões de minimizar, restaurar e fechar. Os projetos ficam numa coluna
+  à esquerda, sem a segunda barra de rolagem: o nome aparece inteiro em até duas
+  linhas, com a pasta embaixo, e as setas do teclado passam de um projeto a
+  outro. **Novo** é o botão de destaque, e **Encerrar** ficou discreto e afastado,
+  para não ser clicado por engano. À direita, a rede de palavras fica no alto e,
+  embaixo dela, nove assuntos (importar, transcrever, codificar, conectar uma IA,
+  analisar com IA, aplicativos de IA, análises léxicas, proteção dos dados e
+  equipe) abrem a página do manual, no idioma do programa. No rodapé ficam o vídeo
+  tutorial, o manual, as novidades, os problemas comuns, o glossário e o site.
+  A rede se move devagar e destaca o grupo do assunto apontado; quem pede menos
+  movimento no sistema a vê parada. O crédito ao Magnolia, que ficava nesta tela,
+  continua em **Ajuda → Licença**.
+- **Modelo pequeno de transcrição novo.** Um arquivo só, de 32 MB, lê português,
+  espanhol e inglês, no lugar de três modelos maiores, um por idioma. Nas
+  entrevistas medidas, errou 19 palavras em 100 em português (o anterior, 25),
+  35 em espanhol (39) e 14 em inglês (16), e usa bem menos memória. Agora também
+  escreve inglês com pontuação e pode ser usado em trabalho comercial. Os
+  modelos médios e grandes, que erram menos em português e inglês, continuam
+  iguais. Quem usava o pequeno baixa o novo uma vez, e o antigo é apagado para
+  liberar espaço.
+- **Leitor opcional para páginas difíceis.** Em **Reconhecer texto…**, a opção
+  **Páginas difíceis** endireita páginas tortas ou viradas e lê fotos, papel
+  manchado e letra apagada com dois leitores, o Tesseract e o PaddleOCR. O
+  segundo leitor não vem no instalador: são 13 MB, baixados só por quem quiser,
+  quando escolhe essa opção ou em **Ajuda → Leitor de OCR**, onde também dá para
+  removê-lo. Se a leitura comum de uma página sair ruim, a janela oferece ler de
+  novo com ele. Nas oito páginas inventadas que o reconhecimento comum lia mal, as
+  palavras certas passaram de 21 para 96 em cada 100. Nenhuma página é enviada a
+  ninguém. O corte das linhas e a junção das leituras vêm do Rato de Biblioteca,
+  de Bernardo Diniz Accioli de Vasconcellos.
+- **Desinstalar sem deixar os pacotes do R.** No Windows, o desinstalador diz
+  quanto ocupam os pacotes do R que o labiia_quali instalou e pergunta se devem
+  ser apagados, como já fazia com os modelos de transcrição. O R e os pacotes
+  instalados no próprio R não são tocados, e uma atualização nunca apaga nada.
+
+### Correções
+- **Pacotes do R instalados no próprio R.** O programa só reconhecia os pacotes
+  da pasta dele: quem instalava no R os pacotes da Similitude, por exemplo,
+  continuava vendo o aviso de que faltavam. Agora o que não estiver na pasta do
+  labiia_quali, ou não puder ser instalado ou aberto ali, é procurado nas pastas
+  em que o R instala pacotes, no Windows, no Mac e no Linux. Nada é gravado
+  nessas pastas.
+- **Pacotes do R danificados.** Quando um pacote auxiliar estava estragado,
+  **Instalar pacotes que faltam** falhava todas as vezes, porque o R não troca um
+  pacote que já está na pasta. Agora, se a instalação comum não resolver, o
+  programa baixa de novo os pacotes e tudo de que eles precisam, sem nenhum
+  comando fora dele.
+- **O motivo da falha aparece.** Quando um pacote não pode ser instalado, a
+  mensagem traz **Detalhes do R**, com o que o R respondeu, e o relatório do
+  Diagnóstico do programa leva o mesmo texto.
+- O aviso de pacotes que faltam ganhou o botão **Procurar de novo**, para usar
+  sem reabrir o programa o que acabou de ser instalado no R.
+- **Fim de parágrafo no texto reconhecido.** Quando a última linha de um parágrafo
+  tinha uma palavra só, ela às vezes virava outro parágrafo.
+
 ## 1.0.0
 
 ### Correções

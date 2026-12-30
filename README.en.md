@@ -197,8 +197,8 @@ Since version 0.2.0, labiia_quali has run on the Magnolia 2 base: Tauri, with a
 core written in Rust, and an interface in React. The lexical analysis engine is
 still in TypeScript, with no change in logic, and runs in a helper Node program
 included in the installer, which calls R. The same helper transcribes recordings,
-in a separate process, with [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx)
-and ONNX Runtime. Projects from version 0.1 open in 0.2.0
+in a separate process, with [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx),
+ONNX Runtime and, for the small model, [tinyasr](https://github.com/dkaraush/tinyasr). Projects from version 0.1 open in 0.2.0
 with everything, including saved lexical results, and the other way around too.
 
 ## Running it in development
@@ -263,6 +263,4 @@ own license (the list is in Help → Licence).
 
 The transcription models are not included in the program either: they are
 downloaded from huggingface.co and github.com when someone chooses one, and each
-has its own license. The small Portuguese model is CC BY-NC 4.0, for
-non-commercial use only, and the window says so; the others are CC BY 4.0 or
-Apache-2.0.
+has its own license: CC BY 4.0 or Apache-2.0.

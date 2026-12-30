@@ -5,7 +5,7 @@
  *  1. Shell pieces every theme uses: the coloured ribbon tiles (a tile's
  *     colour says which family the action belongs to: sources, coding,
  *     queries, analyses, lexical analyses), the split button's menu, the
- *     Start menu, the status bar, the welcome artwork, the source tiles.
+ *     Start menu, the status bar, the source tiles.
  *     Button sizes and the ribbon's layout stay Magnolia's, which fit
  *     long labels in any language.
  *  2. The "windows" / "windows-dark" themes: the Windows 11 palette and
@@ -259,19 +259,6 @@
 .start-menu-text { display: flex; flex-direction: column; min-width: 0; }
 .start-menu-label { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .start-menu-hint { font-size: 11.5px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-/* ---------- Welcome artwork ---------- */
-.welcome-art { display: block; width: 100%; height: 100vh; }
-.welcome-art-bg { fill: var(--shell-bg); }
-.welcome-art-dot { fill: var(--border-color); }
-.welcome-art-halo { fill: color-mix(in srgb, var(--family) 9%, transparent); stroke: color-mix(in srgb, var(--family) 22%, transparent); stroke-width: 1; }
-.welcome-art-edge { stroke: color-mix(in srgb, var(--family) 55%, transparent); }
-.welcome-art-bridge { stroke: var(--text-muted); stroke-opacity: 0.45; stroke-dasharray: 3 4; }
-.welcome-art-ring { fill: none; stroke: color-mix(in srgb, var(--family) 30%, transparent); stroke-width: 4; }
-.welcome-art-node { fill: var(--family); stroke: var(--shell-bg); stroke-width: 2.5; }
-.welcome-art-shine { fill: #FFFFFF; opacity: 0.28; }
-.welcome-art-label { fill: var(--text-secondary); font-size: 11px; font-family: var(--font-family); paint-order: stroke; stroke: var(--shell-bg); stroke-width: 4px; stroke-linejoin: round; }
-.welcome-art-label-main { fill: var(--text-primary); font-size: 13px; font-weight: 600; }
 
 /* ---------- Source tiles and code tags ---------- */
 /* Documents panel: a small coloured tile per kind of source. */

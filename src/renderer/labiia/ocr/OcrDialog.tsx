@@ -10,13 +10,14 @@ import { useDocumentStore } from '../../stores/document-store'
 import { useTagStore } from '../../stores/tag-store'
 import { projectMasker } from '../redaction'
 import { useLabiiaState } from '../state/store'
-import { ocrApi, type LanguageData, type OcrLanguage } from './api'
+import { ocrApi, type ExtraReader, type LanguageData, type OcrLanguage } from './api'
 import { AreaPicker } from './AreaPicker'
-import { assemble, parsePages } from './assemble'
+import { parsePages } from './assemble'
 import { createRecognizedDocument } from './create'
 import { errorCode, errorText } from './errors'
 import { OcrReview, type ReviewPage } from './OcrReview'
-import { openPageSource, pngBase64, type Area, type PageSource } from './pages'
+import { openPageSource, type Area, type PageSource } from './pages'
+import { cameOutPoorly, readPage, type OcrReader } from './read-page'
 import { runPages, timeLeft } from './run'
 import { closeOcr, type OcrTarget } from './store'
 import './ocr.css'
@@ -45,17 +46,21 @@ export function OcrDialog({ target }: { target: OcrTarget }) {
     return [LANGUAGES.find((l) => l.corpus === own)?.code ?? (own === 'pt' ? 'por' : 'eng')]
   })
   const [data, setData] = useState<LanguageData[] | null>(null)
+  const [extra, setExtra] = useState<ExtraReader | null>(null)
+  const [reader, setReader] = useState<OcrReader>('common')
   const [mode, setMode] = useState<Mode>(target.area ? 'area' : 'all')
   const [range, setRange] = useState('')
   const [areaPage, setAreaPage] = useState(target.area?.page ?? 1)
   const [area, setArea] = useState<Area | null>(target.area ?? null)
   const [fine, setFine] = useState(false)
   const [textless, setTextless] = useState<number[] | null>(null)
-  const [download, setDownload] = useState<{ language: OcrLanguage; received: number; total: number } | null>(null)
+  const [download, setDownload] = useState<{ language: OcrLanguage | null; received: number; total: number } | null>(null)
   const [run, setRun] = useState({ total: 0, done: 0, page: 0, spent: 0, progress: 0, started: 0 })
   const [now, setNow] = useState(0)
   const [results, setResults] = useState<ReviewPage[]>([])
   const [readArea, setReadArea] = useState<Area | undefined>(undefined)
+  /** Pages Tesseract read badly, offered to the second reader. */
+  const [poor, setPoor] = useState<number[]>([])
   const [copy, setCopy] = useState(true)
 
   const alive = useRef(true)
@@ -99,6 +104,7 @@ export function OcrDialog({ target }: { target: OcrTarget }) {
 
   useEffect(() => {
     let dropped = false
+    ocrApi.extra.status().then((s) => { if (!dropped) setExtra(s) }).catch(() => {})
     ocrApi.status().then((s) => { if (!dropped) setData(s) }).catch((e) => { if (!dropped) setError(errorText(e, t)) })
     return () => { dropped = true }
   }, [t])
@@ -112,6 +118,7 @@ export function OcrDialog({ target }: { target: OcrTarget }) {
   }, [pageSource])
 
   useEffect(() => ocrApi.onDownloadProgress((p) => setDownload(p)), [])
+  useEffect(() => ocrApi.extra.onDownloadProgress((p) => setDownload({ language: null, ...p })), [])
   useEffect(() => ocrApi.onPageProgress((p) => {
     if (p.jobId === job.current?.id) setRun((r) => ({ ...r, progress: p.progress }))
   }), [])
@@ -123,7 +130,12 @@ export function OcrDialog({ target }: { target: OcrTarget }) {
   }, [stage])
 
   const missing = data?.filter((d) => languages.includes(d.code) && !d.installed) ?? []
+  const extraMissing = !!extra && !extra.installed
+  const needsExtra = reader === 'difficult' && extraMissing
+  const toDownload = missing.length > 0 || needsExtra
   const megabytes = (bytes: number): string => formatNumber(bytes / 1_000_000, { maximumFractionDigits: 1 })
+  // The same whole number the Help window gives.
+  const extraSize = formatNumber((extra?.size ?? 0) / 1_000_000, { maximumFractionDigits: 0 })
   const nameOf = (code: OcrLanguage): string => t(LANGUAGES.find((l) => l.code === code)!.label)
 
   const chosen: number[] | null = !pageSource ? null
@@ -132,24 +144,32 @@ export function OcrDialog({ target }: { target: OcrTarget }) {
     : mode === 'range' ? parsePages(range, pageSource.count)
     : Array.from({ length: pageSource.count }, (_, i) => i + 1)
 
-  const start = async (): Promise<void> => {
-    if (!pageSource || !chosen || !data || languages.length === 0) return
+  /** Brings what is missing and reads the pages. Null when it didn't get to read any. */
+  const read = async (pages: number[], how: OcrReader, only: Area | undefined, back: Stage): Promise<ReviewPage[] | null> => {
+    if (!pageSource) return null
     setError('')
-    if (missing.length > 0) {
+    const wanted = how === 'difficult' && extraMissing ? extra : null
+    if (missing.length > 0 || wanted) {
       setStage('downloading')
       downloading.current = true
       try {
         for (const language of missing) {
           setDownload({ language: language.code, received: 0, total: language.size })
           await ocrApi.download(language.code)
-          if (!alive.current) return
+          if (!alive.current) return null
           setData((all) => all?.map((d) => (d.code === language.code ? { ...d, installed: true } : d)) ?? all)
         }
+        if (wanted) {
+          setDownload({ language: null, received: 0, total: wanted.size })
+          const now = await ocrApi.extra.download()
+          if (!alive.current) return null
+          setExtra(now)
+        }
       } catch (e) {
-        if (!alive.current) return
-        setStage('setup')
+        if (!alive.current) return null
+        setStage(back)
         if (errorCode(e) !== 'cancelled') setError(errorText(e, t))
-        return
+        return null
       } finally {
         downloading.current = false
       }
@@ -157,35 +177,54 @@ export function OcrDialog({ target }: { target: OcrTarget }) {
 
     const current = { id: crypto.randomUUID(), stopped: false }
     job.current = current
-    const only = mode === 'area' ? area! : undefined
-    const read = [...languages]
-    setRun({ total: chosen.length, done: 0, page: chosen[0], spent: 0, progress: 0, started: performance.now() })
+    const spoken = [...languages]
+    setRun({ total: pages.length, done: 0, page: pages[0], spent: 0, progress: 0, started: performance.now() })
     setNow(performance.now())
     setStage('running')
     const outcome = await runPages(
-      chosen,
+      pages,
       async (page) => {
         setRun((r) => ({ ...r, page, progress: 0, started: performance.now() }))
-        const { canvas, dpi } = await pageSource.drawForReading(page, fine ? 300 : 200, only)
-        const { width, height } = canvas
-        const image = pngBase64(canvas)
-        canvas.width = 0
-        if (current.stopped) throw new Error('ocr-cancelled')
-        const { paragraphs } = await ocrApi.recognize({ jobId: current.id, image, languages: read, dpi })
-        return assemble(paragraphs, width, height)
+        const drawn = await pageSource.drawForReading(page, fine ? 300 : 200, only)
+        return readPage(drawn, current.id, spoken, how, () => current.stopped)
       },
       () => current.stopped,
       (done, milliseconds) => setRun((r) => ({ ...r, done, spent: r.spent + milliseconds, progress: 0, started: performance.now() }))
     )
     if (job.current === current) job.current = null
     void ocrApi.release().catch(() => {})
-    if (!alive.current) return
+    if (!alive.current) return null
     if (outcome.error !== undefined) setError(errorText(outcome.error, t))
-    if (outcome.done.length === 0) return setStage('setup')
+    if (outcome.done.length === 0) {
+      setStage(back)
+      return null
+    }
+    return outcome.done.map(({ page, result: { text, marks, turn } }) => ({
+      page, text, marks, checked: false, ...(only ? { area: true } : {}), ...(turn ? { turn } : {})
+    }))
+  }
+
+  const start = async (): Promise<void> => {
+    if (!chosen || !data || languages.length === 0) return
+    const only = mode === 'area' ? area! : undefined
+    const pages = await read(chosen, reader, only, 'setup')
+    if (!pages) return
     setReadArea(only)
-    setResults(outcome.done.map(({ page, result }) => ({
-      page, text: result.text, marks: result.marks, checked: false, ...(only ? { area: true } : {})
-    })))
+    setResults(pages)
+    setPoor(reader === 'common' ? pages.filter(cameOutPoorly).map((p) => p.page) : [])
+    setStage('review')
+  }
+
+  // The pages the person already checked or corrected are left as they are.
+  const again = poor.filter((number) => {
+    const page = results.find((p) => p.page === number)
+    return page && !page.checked && !page.edited
+  })
+  const readAgain = async (): Promise<void> => {
+    const pages = await read(again, 'difficult', readArea, 'review')
+    if (!pages) return
+    setResults((all) => all.map((p) => pages.find((n) => n.page === p.page) ?? p))
+    setPoor((all) => all.filter((number) => !pages.some((p) => p.page === number)))
     setStage('review')
   }
 
@@ -305,6 +344,18 @@ export function OcrDialog({ target }: { target: OcrTarget }) {
                 </>
               )}
             </fieldset>
+            <fieldset>
+              <legend>{t('labiia.ocr.reader.title')}</legend>
+              {(['common', 'difficult'] as const).map((r) => (
+                <label key={r} className="ocr-check ocr-reader">
+                  <input type="radio" name="ocr-reader" checked={reader === r} disabled={r === 'difficult' && !extra} onChange={() => setReader(r)} />
+                  <span>
+                    {t(`labiia.ocr.reader.${r}`)}
+                    <span className="ocr-note">{t(`labiia.ocr.reader.${r}Hint`)}</span>
+                  </span>
+                </label>
+              ))}
+            </fieldset>
             {pageSource?.kind === 'pdf' && (
               <label className="ocr-check">
                 <input type="checkbox" checked={fine} onChange={(e) => setFine(e.target.checked)} />
@@ -319,13 +370,14 @@ export function OcrDialog({ target }: { target: OcrTarget }) {
                 })}
               </p>
             )}
+            {needsExtra && <p className="ocr-consent">{t('labiia.ocr.extra.downloadNeeded', { size: extraSize })}</p>}
             {sensitive && <p className="ocr-consent">{t('labiia.ocr.sensitive')}</p>}
           </div>
         )}
 
         {stage === 'downloading' && download && (
           <div role="status">
-            <p>{t('labiia.ocr.downloading', { language: nameOf(download.language), received: megabytes(download.received), total: megabytes(download.total) })}</p>
+            <p>{t('labiia.ocr.downloading', { language: download.language ? nameOf(download.language) : t('labiia.ocr.extra.name'), received: megabytes(download.received), total: megabytes(download.total) })}</p>
             <progress className="ocr-progress" max={download.total} value={download.received} aria-label={t('labiia.ocr.downloadProgress')} />
           </div>
         )}
@@ -344,6 +396,17 @@ export function OcrDialog({ target }: { target: OcrTarget }) {
 
         {stage === 'review' && pageSource && (
           <>
+            {again.length > 0 && extra && (
+              <div className="ocr-consent ocr-again">
+                <span>
+                  {t('labiia.ocr.again.offer', { count: again.length })}
+                  {extraMissing && ` ${t('labiia.ocr.extra.downloadNeeded', { size: extraSize })}`}
+                </span>
+                <button type="button" className="secondary" onClick={() => void readAgain()}>
+                  {t(extraMissing ? 'labiia.ocr.again.downloadAndRead' : 'labiia.ocr.again.read')}
+                </button>
+              </div>
+            )}
             <OcrReview
               pageSource={pageSource}
               pages={results}
@@ -365,7 +428,7 @@ export function OcrDialog({ target }: { target: OcrTarget }) {
             <>
               <button type="button" className="secondary" onClick={closeOcr}>{t('common.cancel')}</button>
               <button type="button" className="primary" disabled={!chosen || !data || languages.length === 0} onClick={() => void start()}>
-                {missing.length > 0 ? t('labiia.ocr.downloadAndRead') : t('labiia.ocr.read')}
+                {toDownload ? t('labiia.ocr.downloadAndRead') : t('labiia.ocr.read')}
               </button>
             </>
           )}

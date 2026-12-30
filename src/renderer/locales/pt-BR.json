@@ -3391,7 +3391,7 @@
       "anotherInstallationIsAlreadyRunning": "Já há uma instalação em andamento.",
       "theInstallationCouldNotStart": "A instalação não pôde começar: {{error}}",
       "installationCancelled": "Instalação cancelada.",
-      "thesePackagesCouldNotBe": "Estes pacotes não puderam ser instalados: {{list}}. Verifique a conexão com a internet e tente de novo.",
+      "thesePackagesCouldNotBe": "Estes pacotes não puderam ser instalados: {{list}}. Eles também não estão nas pastas do próprio R. Verifique a conexão com a internet e tente de novo, ou instale-os no R e clique em Procurar de novo.",
       "lookingForR": "Procurando o R…",
       "downloadR": "Baixar o R",
       "chooseWhereRIs": "Indicar onde está o R…",
@@ -3858,9 +3858,59 @@
     "welcome": {
       "aNetworkOfRelatedWords": "Uma rede de palavras relacionadas, como a desenhada pela Análise de similitude",
       "tagline": "Análise de dados qualitativos",
-      "basedOnMagnolia": "Baseado no Magnolia, de Cale Davis",
       "developedBy": "Versão desenvolvida por",
       "programmedWithClaude": "Programado com Claude. Pode conter erros.",
+      "guide": {
+        "title": "O que você pode fazer",
+        "where": "Cada assunto abre a página do manual, no navegador.",
+        "help": "Ajuda"
+      },
+      "topic": {
+        "import": {
+          "title": "Importar documentos",
+          "text": "Textos, PDFs, imagens, áudios, vídeos e planilhas."
+        },
+        "transcribe": {
+          "title": "Transcrever áudio e vídeo",
+          "text": "O programa escreve o que foi dito e separa quem fala. A gravação não sai do computador."
+        },
+        "code": {
+          "title": "Codificar o material",
+          "text": "Marque trechos, organize códigos e subcódigos e escreva memos."
+        },
+        "aiConnect": {
+          "title": "Conectar uma IA",
+          "text": "Use o seu plano do ChatGPT ou a chave de outro serviço."
+        },
+        "aiAnalyses": {
+          "title": "Analisar com IA",
+          "text": "Análise temática, de conteúdo, do discurso e teoria fundamentada."
+        },
+        "aiApps": {
+          "title": "Usar aplicativos de IA",
+          "text": "Claude Desktop, ChatGPT e outros propõem códigos, e você aprova ou recusa."
+        },
+        "lexical": {
+          "title": "Fazer análises léxicas",
+          "text": "Nuvem de palavras, similitude, classes de palavras, tópicos e emoções."
+        },
+        "protect": {
+          "title": "Proteger os dados",
+          "text": "Marque o que não pode ir para a IA nem aparecer nos arquivos exportados."
+        },
+        "team": {
+          "title": "Trabalhar em equipe",
+          "text": "Junte cópias do projeto e confira a concordância entre quem codificou."
+        }
+      },
+      "link": {
+        "video": "Vídeo tutorial",
+        "manual": "Manual completo",
+        "news": "Novidades da versão",
+        "problems": "Problemas comuns",
+        "glossary": "Glossário",
+        "site": "Site do labiia_quali"
+      },
       "word": {
         "analysis": "análise",
         "text": "texto",
@@ -3936,6 +3986,7 @@
       "rTitle": "R e pacotes R",
       "rIntro": "Nuvem de palavras, CHD, Similitude, Emoções e LDA rodam no R com estes pacotes do CRAN. Eles não vão dentro do programa: o instalador ou o próprio programa os baixa do CRAN, cada um com sua licença.",
       "dejavuRole": "fonte das figuras léxicas",
+      "ibmPlexRole": "fonte da tela inicial",
       "forceAtlas2Role": "o layout da rede textual, ForceAtlas2 (Jacomy, Venturini, Heymann e Bastian, 2014), com os ajustes que o labiia_lex usa no Gephi",
       "louvainRole": "as comunidades da rede textual (Blondel et al., 2008), portadas com os mesmos passos e a mesma ordem aleatória",
       "sigmaRole": "desenho e interação da rede textual (sigma.js, graphology, layout ForceAtlas2)",
@@ -6219,10 +6270,10 @@
       },
       "poorText": "Este PDF tem pouco ou nenhum texto legível. Reconhecer texto…",
       "error": {
-        "network": "Não foi possível baixar os dados do idioma. Confira a conexão com a internet e tente de novo; o que já chegou fica guardado.",
-        "blocked": "A gravação dos dados do idioma foi bloqueada. O antivírus ou a proteção de pastas pode estar barrando o labiia_quali: libere o programa e tente de novo.",
-        "space": "Não há espaço no disco para os dados do idioma.",
-        "disk": "Não foi possível gravar os dados do idioma neste computador.",
+        "network": "Não foi possível baixar o arquivo. Confira a conexão com a internet e tente de novo; o que já chegou fica guardado.",
+        "blocked": "A gravação do arquivo foi bloqueada. O antivírus ou a proteção de pastas pode estar barrando o labiia_quali: libere o programa e tente de novo.",
+        "space": "Não há espaço no disco para o arquivo baixado.",
+        "disk": "Não foi possível gravar ou apagar o arquivo neste computador.",
         "hash": "O arquivo baixado não é o esperado e foi descartado. Tente de novo.",
         "no-data": "Os dados do idioma não estão neste computador. Feche esta janela e abra de novo para baixá-los.",
         "image": "Não foi possível ler a imagem da página.",
@@ -6230,7 +6281,8 @@
         "engine": "O reconhecimento de texto falhou. Tente de novo; se falhar outra vez, copie o relatório do Diagnóstico do programa.",
         "pdf-password": "Este PDF é protegido por senha. Salve uma cópia sem senha e importe de novo.",
         "pdf-damaged": "Não foi possível abrir este PDF. O arquivo pode estar corrompido.",
-        "other": "Algo deu errado: {{detail}}"
+        "other": "Algo deu errado: {{detail}}",
+        "extra-missing": "O leitor para páginas difíceis não está neste computador. Feche esta janela e abra de novo para baixá-lo."
       },
       "allPages_one": "Todas as páginas ({{count}} página)",
       "allPages_other": "Todas as páginas ({{count}} páginas)",
@@ -6256,7 +6308,37 @@
         "images": "Processamento de imagens",
         "formats": "Leitura de formatos de imagem",
         "math": "Funções matemáticas",
-        "ijg": "Este programa se baseia em parte no trabalho do Independent JPEG Group."
+        "ijg": "Este programa se baseia em parte no trabalho do Independent JPEG Group.",
+        "extraFind": "Modelos do leitor para páginas difíceis (baixados)",
+        "extraRun": "Execução dos modelos do leitor para páginas difíceis",
+        "extraMethod": "Corte das linhas e junção das duas leituras, de Bernardo Diniz Accioli de Vasconcellos"
+      },
+      "reader": {
+        "title": "Tipo de leitura",
+        "common": "Páginas comuns",
+        "commonHint": "Digitalizações limpas e retas. É a leitura mais rápida, com o Tesseract.",
+        "difficult": "Páginas difíceis",
+        "difficultHint": "Fotos, papel manchado, letra apagada, páginas tortas ou viradas. Endireita a página e a lê com dois leitores, o Tesseract e o PaddleOCR. Demora mais."
+      },
+      "extra": {
+        "title": "Leitor para páginas difíceis",
+        "name": "leitor para páginas difíceis",
+        "about": "Um segundo leitor, o PaddleOCR, ajuda o Tesseract em fotos, papel manchado, letra apagada e páginas tortas ou viradas. Ele é opcional: o reconhecimento comum funciona sem ele.",
+        "how": "Para usar, clique em Reconhecer texto… no PDF ou na imagem e escolha Páginas difíceis. A leitura é feita neste computador, sem enviar a página a ninguém. Letra à mão é lida só em parte.",
+        "downloadNeeded": "O leitor para páginas difíceis (PaddleOCR) é baixado uma vez só: {{size}} MB, de huggingface.co e modelscope.cn. Só este download usa a internet.",
+        "installed": "O leitor está neste computador e ocupa {{size}} MB.",
+        "download": "Baixar ({{size}} MB)",
+        "remove": "Remover do computador",
+        "removeConfirm": "Remover o leitor para páginas difíceis deste computador? Isso libera {{size}} MB. Os textos já reconhecidos não mudam, e você pode baixá-lo de novo quando quiser.",
+        "ribbon": "Leitor de OCR",
+        "ribbonHint": "Baixar ou remover o leitor para páginas difíceis (PaddleOCR)"
+      },
+      "again": {
+        "offer_one": "{{count}} página saiu com muitas dúvidas ou sem texto. O leitor para páginas difíceis pode ler melhor.",
+        "offer_other": "{{count}} páginas saíram com muitas dúvidas ou sem texto. O leitor para páginas difíceis pode ler melhor.",
+        "offer_many": "{{count}} páginas saíram com muitas dúvidas ou sem texto. O leitor para páginas difíceis pode ler melhor.",
+        "read": "Ler de novo",
+        "downloadAndRead": "Baixar e ler de novo"
       }
     },
     "transcription": {
@@ -6283,8 +6365,6 @@
       "installed": "já está neste computador",
       "toDownload": "{{size}} MB para baixar",
       "manyLanguages": "O mesmo download serve para {{languages}}.",
-      "noPunctuation": "Escreve sem pontuação nem maiúsculas.",
-      "nonCommercial": "Licença só para uso não comercial (CC BY-NC 4.0).",
       "littleMemory": "Este computador tem pouca memória para este modelo: feche outros programas antes de usar.",
       "remove": "Excluir deste computador",
       "removeConfirm": "Excluir o modelo {{name}} e liberar {{size}} MB? Ele pode ser baixado de novo.",
@@ -6369,8 +6449,7 @@
         "pt": "Modelo de português (baixado)",
         "es": "Modelo de espanhol (baixado)",
         "en": "Modelo de inglês (baixado)",
-        "many": "Modelo de vários idiomas (baixado)",
-        "nonCommercial": "Só para uso não comercial."
+        "many": "Modelo de vários idiomas (baixado)"
       }
     },
     "similar": {

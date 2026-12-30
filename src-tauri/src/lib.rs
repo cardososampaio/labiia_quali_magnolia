@@ -249,7 +249,7 @@ pub fn run() {
             labiia::lexical::lexical_similar_terms,
             labiia::clustering::cluster_coding_profiles,
             labiia::example_project::labiia_example_status, labiia::example_project::labiia_example_prepare, labiia::example_project::labiia_example_download, labiia::example_project::labiia_example_cancel_download, // labiia_quali: the example project
-            labiia::ocr::labiia_ocr_status, labiia::ocr::labiia_ocr_download, labiia::ocr::labiia_ocr_cancel_download, labiia::ocr::labiia_ocr_recognize, labiia::ocr::labiia_ocr_cancel, labiia::ocr::labiia_ocr_release, // labiia_quali: text recognition
+            labiia::ocr::labiia_ocr_status, labiia::ocr::labiia_ocr_download, labiia::ocr::labiia_ocr_cancel_download, labiia::ocr::labiia_ocr_recognize, labiia::ocr::labiia_ocr_cancel, labiia::ocr::labiia_ocr_release, labiia::ocr_extra::labiia_ocr_extra_status, labiia::ocr_extra::labiia_ocr_extra_download, labiia::ocr_extra::labiia_ocr_extra_remove, labiia::ocr_extra::labiia_ocr_extra_turn, labiia::ocr_extra::labiia_ocr_extra_read, // labiia_quali: text recognition
             labiia::speech::labiia_speech_status, labiia::speech::labiia_speech_download, labiia::speech::labiia_speech_cancel_download, labiia::speech::labiia_speech_remove, labiia::speech::labiia_speech_audio, labiia::speech::labiia_speech_run, labiia::speech::labiia_speech_cancel, // labiia_quali: automatic transcription
             labiia::tables::labiia_export_table,
             labiia::corpus_export::labiia_export_corpus, // labiia_quali

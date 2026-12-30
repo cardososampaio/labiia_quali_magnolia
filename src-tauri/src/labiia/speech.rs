@@ -12,7 +12,7 @@
 
 use super::helper::request;
 use super::ocr::{client, disk_error, download};
-use super::speech_models::{COMMON, MODELS, Model};
+use super::speech_models::{COMMON, MODELS, Model, RETIRED};
 use serde_json::{Value, json};
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -53,8 +53,24 @@ fn is_installed(dir: &Path, model: &Model) -> bool {
         && model.sources.iter().flat_map(|s| s.files).all(|(_, name)| folder.join(name).is_file())
 }
 
-/// Takes the wanted files out of a `.tar.bz2`; what is inside is only ever
-/// written under the names in the catalogue.
+/// Takes the wanted files out of a download, which is only ever written under
+/// the names in the catalogue.
+fn unpack_any(url: &str, archive: &Path, folder: &Path, files: &[(&str, &str)]) -> Result<(), String> {
+    if url.ends_with(".tar.bz2") { unpack(archive, folder, files) } else { ungzip(archive, &folder.join(files[0].1)) }
+}
+
+/// A `.gz` holds one file.
+fn ungzip(archive: &Path, to: &Path) -> Result<(), String> {
+    let part = to.with_extension("part");
+    let mut from = flate2::read::GzDecoder::new(std::io::BufReader::new(std::fs::File::open(archive).map_err(disk_error)?));
+    let mut out = std::fs::File::create(&part).map_err(disk_error)?;
+    std::io::copy(&mut from, &mut out).map_err(disk_error)?;
+    out.flush().map_err(disk_error)?;
+    drop(out);
+    std::fs::rename(&part, to).map_err(disk_error)
+}
+
+/// The files of a `.tar.bz2`.
 fn unpack(archive: &Path, folder: &Path, files: &[(&str, &str)]) -> Result<(), String> {
     let file = std::fs::File::open(archive).map_err(disk_error)?;
     let mut tar = tar::Archive::new(bzip2::read::BzDecoder::new(std::io::BufReader::new(file)));
@@ -84,12 +100,12 @@ async fn install(client: &reqwest::Client, dir: &Path, model: &Model, cancelled:
     let mut before = 0;
     for source in model.sources {
         // A single file is saved under its own name; an archive, under one that says so.
-        let name = if source.archive { "download.tar.bz2" } else { source.files[0].1 };
+        let name = if source.archive { "download.archive" } else { source.files[0].1 };
         download(client, source.url, &folder, name, source.size, source.sha256, cancelled, |received| progress(before + received)).await?;
         if source.archive {
-            let (archive, into, files) = (folder.join(name), folder.clone(), source.files);
+            let (url, archive, into, files) = (source.url, folder.join(name), folder.clone(), source.files);
             tauri::async_runtime::spawn_blocking(move || {
-                unpack(&archive, &into, files)?;
+                unpack_any(url, &archive, &into, files)?;
                 std::fs::remove_file(&archive).map_err(disk_error)
             })
             .await
@@ -147,7 +163,18 @@ pub async fn labiia_speech_download(app: AppHandle, model: String) -> Result<(),
         .await?;
         before += size_of(part);
     }
+    if model.kind == "tinyasr" {
+        remove_retired(&dir);
+    }
     Ok(())
+}
+
+/// The small models of earlier versions, which nothing opens any more: up to
+/// 290 MB nobody could remove from the window. One that stays does no harm.
+fn remove_retired(dir: &Path) {
+    for id in RETIRED {
+        let _ = std::fs::remove_dir_all(dir.join(id));
+    }
 }
 
 #[tauri::command]
@@ -322,6 +349,34 @@ mod tests {
         assert_eq!(std::fs::read_to_string(out.path().join("encoder.onnx")).unwrap(), "E");
         assert_eq!(std::fs::read_dir(out.path()).unwrap().count(), 2);
         assert!(unpack(&archive, out.path(), &[("missing.onnx", "x.onnx")]).is_err());
+    }
+
+    #[test]
+    fn a_gzipped_model_is_saved_under_the_name_in_the_catalogue() {
+        let dir = tempfile::tempdir().unwrap();
+        let archive = dir.path().join("download.archive");
+        let mut gz = flate2::write::GzEncoder::new(std::fs::File::create(&archive).unwrap(), flate2::Compression::fast());
+        gz.write_all(b"model").unwrap();
+        gz.finish().unwrap();
+        let files = [("a.tzf", "model.tzf")];
+        unpack_any("https://x/a.tzf.gz", &archive, dir.path(), &files).unwrap();
+        assert_eq!(std::fs::read(dir.path().join("model.tzf")).unwrap(), b"model");
+        std::fs::write(&archive, "not gzip").unwrap();
+        assert!(unpack_any("https://x/a.tzf.gz", &archive, dir.path(), &files).is_err());
+        assert_eq!(std::fs::read(dir.path().join("model.tzf")).unwrap(), b"model", "a bad download never replaces the model");
+    }
+
+    #[test]
+    fn the_replaced_small_models_go_and_the_others_stay() {
+        let dir = tempfile::tempdir().unwrap();
+        for id in ["pt-small", "es-small", "en-small", "pt-large", "multi-small", "common"] {
+            std::fs::create_dir(dir.path().join(id)).unwrap();
+        }
+        remove_retired(dir.path());
+        let mut left: Vec<_> = std::fs::read_dir(dir.path()).unwrap().map(|e| e.unwrap().file_name().into_string().unwrap()).collect();
+        left.sort();
+        assert_eq!(left, ["common", "multi-small", "pt-large"]);
+        assert!(MODELS.iter().all(|m| !RETIRED.contains(&m.id)));
     }
 
     #[test]

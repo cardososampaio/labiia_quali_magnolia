@@ -11,7 +11,7 @@
   <nav class="lateral" aria-label="Páginas do manual">
     <div class="marca">
       <strong>labiia_quali — Manual</strong>
-      <span>Versão 1.0.0 · Windows, Mac e Linux</span>
+      <span>Versão 1.0.1 · Windows, Mac e Linux</span>
     </div>
     <ul>
       <li><a href="index.html">Início</a></li>
@@ -70,7 +70,7 @@
           </thead>
           <tbody>
             <tr>
-              <td><code>labiia_quali_1.0.0_x64-setup.exe</code></td>
+              <td><code>labiia_quali_1.0.1_x64-setup.exe</code></td>
               <td>Instalador. Faz a instalação completa, com atalhos e a etapa do R.</td>
               <td>Sempre. A partir da versão 0.2.0 não há versão portátil.</td>
             </tr>
@@ -100,7 +100,7 @@
       <ol class="passos">
         <li>
           <strong>Abra o instalador</strong>
-          <p>Dê dois cliques no arquivo <code>labiia_quali_1.0.0_x64-setup.exe</code>.</p>
+          <p>Dê dois cliques no arquivo <code>labiia_quali_1.0.1_x64-setup.exe</code>.</p>
         </li>
         <li>
           <strong>Confirme o aviso do Windows, se ele aparecer</strong>
@@ -176,7 +176,7 @@
 
       <div class="dica">
         <strong>Para quem instala em vários computadores</strong>
-        <p>A instalação pode rodar sem telas, com <code>labiia_quali_1.0.0_x64-setup.exe /S /R=packages</code>. Use <code>/R=install-r</code> para instalar também o R, ou <code>/R=skip</code> para pular a etapa do R.</p>
+        <p>A instalação pode rodar sem telas, com <code>labiia_quali_1.0.1_x64-setup.exe /S /R=packages</code>. Use <code>/R=install-r</code> para instalar também o R, ou <code>/R=skip</code> para pular a etapa do R.</p>
       </div>
 
       <h2 id="se-o-r-faltar">Se o R faltar depois da instalação</h2>
@@ -356,8 +356,9 @@
       </div>
 
       <h2>Desinstalar</h2>
-      <p>Para desinstalar, use <strong>Configurações</strong> do Windows, na área de aplicativos, e escolha o labiia_quali. A desinstalação remove o programa, mas <strong>não apaga</strong> os seus dados. Os projetos (arquivos <code>.qdpx</code>) ficam onde você os salvou. Os pacotes do R ficam em <code>AppData\Local\labiia_quali</code>, dentro da pasta do seu usuário.</p>
+      <p>Para desinstalar, use <strong>Configurações</strong> do Windows, na área de aplicativos, e escolha o labiia_quali. A desinstalação remove o programa, mas <strong>não apaga</strong> os seus dados. Os projetos (arquivos <code>.qdpx</code>) ficam onde você os salvou.</p>
       <p>Se você baixou modelos de transcrição, o desinstalador mostra quanto espaço eles ocupam e pergunta se quer apagá-los também. Responda <strong>Não</strong> se for instalar o programa de novo, para não precisar baixá-los outra vez. Suas gravações e transcrições não são apagadas em nenhum dos casos. Para apagar um modelo sem desinstalar, ou no Mac e no Linux, use a opção <strong>Excluir deste computador</strong>, na janela aberta pelo botão <span class="botao-ui">Transcrever</span>.</p>
+      <p>O desinstalador também mostra quanto ocupam os pacotes do R que o labiia_quali instalou para os testes estatísticos e pergunta se quer apagá-los. O R continua no computador, com os pacotes que você usa em outros programas. Se você responder <strong>Não</strong>, os pacotes ficam em <code>AppData\Local\labiia_quali</code>, dentro da pasta do seu usuário, e são aproveitados numa nova instalação.</p>
 
       <div class="atencao">
         <strong>Atenção</strong>

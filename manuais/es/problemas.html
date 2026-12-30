@@ -70,11 +70,11 @@
 
         <details>
           <summary>El programa dice que faltan paquetes de R, y el botón <span class="botao-ui f-lexicas">Ejecutar</span> sigue desactivado.</summary>
-          <p><strong>Causa.</strong> Los paquetes son pequeñas piezas adicionales que usa R. Los análisis necesitan algunos paquetes que todavía no están instalados en la carpeta de labiia_quali.</p>
-          <p><strong>Solución.</strong> En el panel de R, haz clic en <span class="botao-ui f-lexicas">Instalar los paquetes que faltan</span> y confirma. La instalación necesita internet y puede tardar unos minutos. Los paquetes quedan en una carpeta propia de labiia_quali, dentro de <code>AppData\Local\labiia_quali\R\library</code>, sin tocar los otros R que tengas.</p>
+          <p><strong>Causa.</strong> Los paquetes son pequeñas piezas adicionales que usa R. Los análisis necesitan algunos paquetes que el programa no encontró en la carpeta de labiia_quali ni en las carpetas donde el propio R instala paquetes.</p>
+          <p><strong>Solución.</strong> En el panel de R, haz clic en <span class="botao-ui f-lexicas">Instalar los paquetes que faltan</span> y confirma. La instalación necesita internet y puede tardar unos minutos. Los paquetes quedan en una carpeta propia de labiia_quali, dentro de <code>AppData\Local\labiia_quali\R\library</code>, sin tocar los otros R que tengas. Si algún paquete sigue sin abrirse, el programa vuelve a descargarlo junto con todo lo que necesita, lo que puede tardar unos minutos más.</p>
           <div class="cuidado">
             <strong>Si aparece «No se pudieron instalar»</strong>
-            <p>Revisa la conexión a internet e inténtalo de nuevo. Si internet funciona bien y el error continúa, mira el texto de <strong>Detalles de R</strong>, que es más técnico, y llévale ese mensaje a la persona que se encarga de tu computadora.</p>
+            <p>Revisa la conexión a internet e inténtalo de nuevo. También puedes instalar los paquetes en el propio R y luego hacer clic en <span class="botao-ui f-lexicas">Buscar de nuevo</span>: el programa usa los que estén en las carpetas estándar de R. Usa la misma versión de R que aparece en Preferencias → R. Si internet funciona bien y el error continúa, mira el texto de <strong>Detalles de R</strong>, que es más técnico, y llévale ese mensaje a la persona que se encarga de tu computadora. El informe del Diagnóstico del programa incluye el mismo texto.</p>
           </div>
         </details>
 

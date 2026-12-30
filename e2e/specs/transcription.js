@@ -25,7 +25,7 @@ async function spec(t) {
   const status = await speechApi.status()
   t.log(JSON.stringify(status.computer))
   t.check('the program says what this computer has', status.computer?.memory > 1e9 && status.computer.cores > 0 && status.computer.free > 0)
-  if (!status.models.find((m) => m.id === 'pt-small')?.installed) { t.log('SKIP no speech models: set E2E_SPEECH'); return }
+  if (!status.models.find((m) => m.id === 'multi-small')?.installed) { t.log('SKIP no speech models: set E2E_SPEECH'); return }
   const folder = '__E2E_SPEECH__'
 
   const add = async (name) => {

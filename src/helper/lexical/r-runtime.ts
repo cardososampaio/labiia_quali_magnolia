@@ -6,13 +6,15 @@
  * uses the newest R (4.0 or later) on the computer, or the Rscript the user
  * picked in Preferences. CRAN packages go to a library of labiia_quali's own, so
  * installing them never changes the user's other R projects, and a new R
- * version (which needs packages rebuilt for it) gets a fresh library.
+ * version (which needs packages rebuilt for it) gets a fresh library. Packages
+ * the person installed in R itself are used too, where R keeps them, but
+ * nothing is written there.
  */
 import { app } from 'electron'
 import { execFile } from 'child_process'
 import { existsSync, readdirSync, readFileSync, writeFileSync, mkdirSync } from 'fs'
 import { homedir } from 'os'
-import { join, dirname } from 'path'
+import { join, dirname, delimiter, isAbsolute } from 'path'
 
 export interface RInstallation {
   rscript: string
@@ -20,6 +22,8 @@ export interface RInstallation {
   version: string
   /** Where labiia_quali keeps its CRAN packages for this R version. */
   libDir: string
+  /** Folders R looks for packages in, in order, before its own (see locatePackages). Only libDir when absent. */
+  packageFolders?: string[]
 }
 
 export interface RStatus {
@@ -180,6 +184,19 @@ export function libDirFor(version: string): string {
   return join(base, 'R', 'library', `${major}.${minor}`)
 }
 
+/**
+ * The folders R itself installs packages in, for the person and for the whole
+ * computer, without the one R comes with (always searched). R is asked, because
+ * each system has its own (AppData\\Local\\R\\win-library on Windows,
+ * ~/Library/R on a Mac, ~/R and /usr/local/lib/R/site-library on Linux) and a
+ * person can choose another in .Renviron. Only existing folders are given.
+ */
+export async function standardLibraries(rscript: string): Promise<string[]> {
+  const { stdout } = await run(rscript, ['--no-save', '--no-restore', '--no-site-file', '--no-init-file', '-e',
+    'writeLines(enc2utf8(setdiff(normalizePath(.libPaths()),normalizePath(.Library))),useBytes=TRUE)'], 15000)
+  return stdout.split(/\r?\n/).map((s) => s.trim()).filter((s) => isAbsolute(s) && existsSync(s))
+}
+
 let cached: RStatus | null = null
 
 /** Finds R. The result is kept until `refresh` is asked for or the path changes. */
@@ -228,9 +245,10 @@ export async function resolveR(refresh = false): Promise<RStatus> {
  * Unix-only "C.UTF-8" locale that some terminals pass down, so that value is
  * dropped there. A Mac program opened from the Finder gets no locale at
  * all, and R would then read the corpus' accents as plain bytes, so a UTF-8
- * one is set. Every other variable is kept.
+ * one is set. Every other variable is kept. The package folders are given in
+ * the order R searches them; the scripts put the first one first again.
  */
-export function rEnvironment(libDir?: string, platform: NodeJS.Platform = process.platform): NodeJS.ProcessEnv {
+export function rEnvironment(folders?: string | string[], platform: NodeJS.Platform = process.platform): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = { ...process.env }
   if (platform === 'darwin' && !env.LC_ALL && !env.LC_CTYPE && !env.LANG) env.LANG = 'en_US.UTF-8'
   if (platform === 'win32') {
@@ -238,9 +256,13 @@ export function rEnvironment(libDir?: string, platform: NodeJS.Platform = proces
       if ((k === 'LANG' || k.startsWith('LC_')) && /^c\.utf-?8$/i.test(env[k] ?? '')) delete env[k]
     }
   }
-  if (libDir) {
-    env.R_LIBS_USER = libDir
-    env.LABIIA_R_LIBS = libDir
+  const list = typeof folders === 'string' ? [folders] : folders ?? []
+  if (list.length > 0) {
+    env.R_LIBS_USER = list.join(delimiter)
+    env.LABIIA_R_LIBS = list[0]
+    // R puts R_LIBS before R_LIBS_USER: packages of an older R left there would
+    // come before the right ones. Its folders are in the list (standardLibraries).
+    delete env.R_LIBS
   }
   return env
 }

@@ -296,8 +296,6 @@ export function TranscriptionDialog({ target }: { target: TranscriptionTarget })
                           ].filter(Boolean).join(' · ')}
                         </span>
                         {Object.keys(m.languages).length > 1 && <span className="speech-facts">{t('labiia.transcription.manyLanguages', { languages: listNames(SPEECH_LANGUAGES.filter((l) => m.languages[l]).map(languageName)) })}</span>}
-                        {!m.punctuation && <span className="speech-facts">{t('labiia.transcription.noPunctuation')}</span>}
-                        {m.nonCommercial && <span className="speech-facts">{t('labiia.transcription.nonCommercial')}</span>}
                         {!fitsMemory(m, status?.computer ?? null) && <span className="speech-facts is-warning">{t('labiia.transcription.littleMemory')}</span>}
                       </span>
                     </label>

@@ -48,6 +48,7 @@ export const LEXICAL_CREDITS: CreditRow[] = [
   { name: 'bibliometrix', get role() { return t('labiia.credits.thematicMapAxesAndTheme') }, licence: 'GPL-3.0' },
   { name: 'Textometrica, Voyant Tools, Lexos', get role() { return t('labiia.credits.connectedConceptsWordTreeAnd') }, licence: '—' },
   { name: 'DejaVu Sans', get role() { return t('labiia.credits.dejavuRole') }, licence: 'Bitstream Vera' },
+  { name: 'IBM Plex Sans, IBM Plex Mono', get role() { return t('labiia.credits.ibmPlexRole') }, licence: 'OFL-1.1' },
   { name: 'Gephi, ForceAtlas2', get role() { return t('labiia.credits.forceAtlas2Role') }, licence: 'GPL-3.0 / CDDL-1.0' },
   { name: 'python-louvain', get role() { return t('labiia.credits.louvainRole') }, licence: 'BSD-3-Clause' },
   { name: 'sigma.js, graphology', get role() { return t('labiia.credits.sigmaRole') }, licence: 'MIT' },
@@ -94,20 +95,22 @@ export const OCR_CREDITS: CreditRow[] = [
   { name: 'Leptonica', get role() { return t('labiia.ocr.credits.images') }, licence: 'BSD-2-Clause' },
   { name: 'libjpeg', get role() { return t('labiia.ocr.credits.formats') }, licence: 'IJG', get note() { return t('labiia.ocr.credits.ijg') } },
   { name: 'libpng, libtiff, libwebp, giflib, zlib', get role() { return t('labiia.ocr.credits.formats') }, licence: 'PNG, libtiff, BSD-3-Clause, MIT, Zlib' },
-  { name: 'OpenLibm', get role() { return t('labiia.ocr.credits.math') }, licence: 'MIT, ISC, BSD' }
+  { name: 'OpenLibm', get role() { return t('labiia.ocr.credits.math') }, licence: 'MIT, ISC, BSD' },
+  { name: 'PaddleOCR PP-OCRv5, RapidOCR', get role() { return t('labiia.ocr.credits.extraFind') }, licence: 'Apache-2.0' },
+  { name: 'RTen', get role() { return t('labiia.ocr.credits.extraRun') }, licence: 'MIT / Apache-2.0' },
+  { name: 'Rato de Biblioteca', get role() { return t('labiia.ocr.credits.extraMethod') }, licence: 'MIT' }
 ]
 
 /** Transcription: the library, in helper/asr with the full texts, and the models,
  *  downloaded when used (src-tauri/src/labiia/speech_models.rs). */
 export const SPEECH_CREDITS: CreditRow[] = [
   { name: 'sherpa-onnx 2.0.4', get role() { return t('labiia.transcription.credits.engine') }, licence: 'Apache-2.0' },
+  { name: 'tinyasr', get role() { return t('labiia.transcription.credits.engine') }, licence: 'Apache-2.0' },
   { name: 'ONNX Runtime', get role() { return t('labiia.transcription.credits.runtime') }, licence: 'MIT' },
   { name: 'Silero VAD', get role() { return t('labiia.transcription.credits.speech') }, licence: 'MIT' },
   { name: '3D-Speaker CAM++', get role() { return t('labiia.transcription.credits.voices') }, licence: 'Apache-2.0' },
-  { name: 'NVIDIA stt_pt_fastconformer_hybrid_large_pc', get role() { return t('labiia.transcription.credits.pt') }, licence: 'CC BY-NC 4.0', get note() { return t('labiia.transcription.credits.nonCommercial') } },
+  { name: 'TinyASR en-es-it-pt', get role() { return t('labiia.transcription.credits.many') }, licence: 'Apache-2.0' },
   { name: 'Parakeet TDT 0.6B v3 pt-BR (alexandreacff, joaorura)', get role() { return t('labiia.transcription.credits.pt') }, licence: 'CC BY 4.0' },
-  { name: 'NVIDIA stt_es_fastconformer_hybrid_large_pc', get role() { return t('labiia.transcription.credits.es') }, licence: 'CC BY 4.0' },
-  { name: 'NVIDIA stt_en_conformer_ctc_small', get role() { return t('labiia.transcription.credits.en') }, licence: 'CC BY 4.0' },
   { name: 'NVIDIA parakeet-tdt_ctc-110m', get role() { return t('labiia.transcription.credits.en') }, licence: 'CC BY 4.0' },
   { name: 'QVAC TranscribePsy 250M', get role() { return t('labiia.transcription.credits.es') }, licence: 'Apache-2.0' },
   { name: 'Moondream Parakeet Ultra, NVIDIA parakeet-tdt-0.6b-v3', get role() { return t('labiia.transcription.credits.many') }, licence: 'CC BY 4.0' }

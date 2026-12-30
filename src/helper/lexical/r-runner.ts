@@ -85,7 +85,7 @@ export function runRScript(r: RInstallation, runId: string, opts: RRunOptions): 
   return new Promise((resolve) => {
     const child = spawn(r.rscript, ['--vanilla', opts.script, ...(opts.args ?? [])], {
       cwd: opts.cwd,
-      env: rEnvironment(r.libDir),
+      env: rEnvironment(r.packageFolders ?? r.libDir),
       windowsHide: true,
       // Its own process group outside Windows, so a Cancel also stops what R started.
       detached: process.platform !== 'win32'

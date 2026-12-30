@@ -70,6 +70,11 @@ out.push(
 out.push('─'.repeat(72), readFileSync(join(import.meta.dirname, '..', 'src', 'helper', 'ocr', 'LICENSES.txt'), 'utf8').trim(), '')
 // labiia_quali: the speech library, which is downloaded for each system instead of installed as a package.
 out.push('─'.repeat(72), readFileSync(join(import.meta.dirname, '..', 'src', 'helper', 'transcription', 'LICENSES.txt'), 'utf8').trim(), '')
+// labiia_quali: the welcome screen's fonts, kept with the interface's files.
+out.push('─'.repeat(72), 'IBM Plex Sans, IBM Plex Mono (fonts)', '', readFileSync(join(import.meta.dirname, '..', 'src', 'renderer', 'assets', 'fonts', 'LICENSE_IBM_PLEX.txt'), 'utf8').trim(), '')
+
+// labiia_quali: the second text reader's method, adapted from another program, and its models, downloaded on request.
+out.push('─'.repeat(72), readFileSync(join(import.meta.dirname, '..', 'crates', 'labiia-ocr', 'LICENSES.txt'), 'utf8').trim(), '')
 
 for (const [pkgName, info] of Object.entries(packages).sort()) {
   out.push('─'.repeat(72))
@@ -106,8 +111,9 @@ for (const file of readdirSync(fontDir).filter((f) => f.startsWith('LICENSE_')).
 }
 
 // ── Rust crates ──
-// Normal (non-dev, non-build) dependencies of the app on every target.
-const tree = execSync('cargo tree -p magnolia -e normal --target all --prefix none --format "{p}"', {
+// Normal (non-dev, non-build) dependencies of the app, and of its reader of the
+// small transcription model, on every target.
+const tree = execSync('cargo tree -p magnolia -p labiia-fala -e normal --target all --prefix none --format "{p}"', {
   encoding: 'utf8',
   maxBuffer: 32 * 1024 * 1024
 })

@@ -11,8 +11,9 @@ import type { TextSource } from '../../models/types'
 import { useDocumentStore } from '../../stores/document-store'
 import { isOpenProjectPath, useProjectStore } from '../../stores/project-store'
 import { OcrDialog } from './OcrDialog'
+import { OcrExtraDialog } from './OcrExtraDialog'
 import { pdfLooksPoor } from './quality'
-import { canRecognize, closeOcr, openOcr, useOcr } from './store'
+import { canRecognize, closeOcr, openOcr, useOcr, useOcrExtra } from './store'
 
 export function OcrBadge({ source }: { source: TextSource }) {
   const { t } = useTranslation()
@@ -65,5 +66,11 @@ export function OcrHost() {
   useEffect(() => {
     if (target && !stays) closeOcr()
   }, [target, stays])
-  return target && stays ? <OcrDialog key={target.sourceGuid} target={target} /> : null
+  const extra = useOcrExtra((s) => s.open)
+  return (
+    <>
+      {target && stays && <OcrDialog key={target.sourceGuid} target={target} />}
+      {extra && <OcrExtraDialog onClose={() => useOcrExtra.setState({ open: false })} />}
+    </>
+  )
 }

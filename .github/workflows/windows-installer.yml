@@ -1,0 +1,85 @@
+# Builds the Windows installer and uses it as a person would, on a clean
+# computer of GitHub's: installs the program with R and its packages, opens
+# it, updates it and uninstalls it, checking what is deleted and what stays
+# (scripts/windows-check/installer-check.ps1). On a computer in use, this
+# would remove the program the person works with.
+#
+# Runs when a pull request touches the installer, and by hand (Actions →
+# Windows installer → Run workflow). It publishes nothing: the installer is
+# kept as the run's artifact for 30 days.
+
+name: Windows installer
+
+on:
+  pull_request:
+    paths:
+      - 'src-tauri/windows/**'
+      - 'build/installer/**'
+      - 'scripts/windows-check/**'
+      - '.github/workflows/windows-installer.yml'
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'Test the installer kept by an earlier run (its number), instead of building one'
+        required: false
+
+concurrency:
+  group: windows-installer-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  build:
+    if: ${{ !inputs.run_id }}
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - run: npm ci
+
+      - name: Build the installer
+        run: npm run build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: labiia_quali-windows-installer
+          path: target/release/bundle/nsis/*-setup.exe
+          retention-days: 30
+          if-no-files-found: error
+
+  check:
+    needs: build
+    if: ${{ !cancelled() && needs.build.result != 'failure' }}
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: labiia_quali-windows-installer
+          path: installer
+          run-id: ${{ inputs.run_id || github.run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Install, open, update and uninstall
+        shell: pwsh
+        run: ./scripts/windows-check/installer-check.ps1 -Installer (Get-Item installer/*-setup.exe).FullName
+
+      - name: Log of the R step
+        if: always()
+        shell: pwsh
+        run: Get-Content "$env:LOCALAPPDATA\labiia_quali\logs\instalador-r.log" -Tail 60 -ErrorAction SilentlyContinue; exit 0

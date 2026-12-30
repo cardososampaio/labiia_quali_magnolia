@@ -35,6 +35,7 @@ import {
   AArrowDown,
   History,
   AudioLines,
+  ScanText,
   Captions,
   Network,
   EyeOff,
@@ -94,6 +95,7 @@ export const faAArrowDown = AArrowDown
 export const faHistory = History
 // Transcription of recordings, and captions over a video.
 export const faAudioLines = AudioLines
+export const faScanText = ScanText
 export const faCaptions = Captions
 export const faEyeOff = EyeOff
 

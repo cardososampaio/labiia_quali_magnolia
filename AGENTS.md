@@ -51,6 +51,7 @@ npm run build               # instalador em <pasta de compilação>/release/bund
 | Histórico dos códigos (registro, janela, exportação; no `.qdpx` em `labiia-codigos/historico.json`) | `src/renderer/labiia/code-history-*.ts`, `CodeHistoryDialog.tsx`, `crates/magnolia-core/src/qdpx/labiia_code_history.rs` |
 | Pré-visualização do livro de códigos | `src/renderer/components/Codebook/CodebookOutlineDialog.tsx`, `src/renderer/utils/codebook-outline.ts` |
 | Iniciar, barra de status, codificação rápida, seleção manual | `components/Toolbar/StartMenu.tsx`, `components/StatusBar.tsx`, `components/QuickCoding/`, `components/ItemPicker/` |
+| Tela inicial: projetos, rede de palavras (posições calculadas pelo tamanho da tela; animação só com transform e opacity) | `components/Welcome/`, `src/renderer/labiia/welcome.css` |
 | Traduções | `src/renderer/locales/en.json`, `pt-BR.json` e `es.json` (chaves `labiia.*` são nossas); sobreposição de termos em `src/renderer/locales/labiia/` |
 | Dicionários, léxicos e scripts R | `resources/lexical/` |
 | Instalador: etapa do R | `src-tauri/windows/hooks.nsh`, `build/installer/` |
@@ -86,8 +87,8 @@ npm run build               # instalador em <pasta de compilação>/release/bund
 | Código sensível, mascaramento do que sai e relatório de transparência | `src/renderer/labiia/redaction/`, `transparency/` |
 | IA: o que vai no envio, "Ver o que será enviado" e Preencher com IA | `src/renderer/labiia/ai/outgoing.ts`, `send-preview.ts`, `fill-run.ts`, `fill-prompts.ts` |
 | Editar texto importado | `src/renderer/labiia/text-edit/` |
-| Reconhecer texto (OCR) | `src/renderer/labiia/ocr/`, `src-tauri/src/labiia/ocr.rs` |
-| Transcrição automática (modelos de fala, vozes, legendas) | `src/renderer/labiia/transcription/`, `src/helper/transcription/`, `src-tauri/src/labiia/speech.rs`, `awake.rs` (não deixa o computador entrar em espera enquanto transcreve nem deixa o Windows pôr a leitura em modo de eficiência, que a torna várias vezes mais lenta); catálogo dos modelos gerado por `benchmark-asr/scripts/catalogo.py` em `speech_models.rs`; biblioteca nativa em `scripts/asr-runtime.json` |
+| Reconhecer texto (OCR) | `src/renderer/labiia/ocr/`, `src-tauri/src/labiia/ocr.rs`; leitor opcional para páginas difíceis (PaddleOCR, baixado e removido em Ajuda → Leitor de OCR): `src-tauri/src/labiia/ocr_extra.rs` (endereços e conferência dos modelos), `crates/labiia-ocr/` (endireitar, ler e juntar com o Tesseract; `examples/read.rs` lê uma imagem pela linha de comando) |
+| Transcrição automática (modelos de fala, vozes, legendas) | `src/renderer/labiia/transcription/`, `src/helper/transcription/`, `crates/labiia-fala/` (leitor do modelo pequeno, compilado por `scripts/build-speech-addon.mjs`), `crates/tinyasr/` (cópia do tinyasr com mudanças nossas; o `README.md` da pasta diz quais e como trazer outra versão), `src-tauri/src/labiia/speech.rs`, `awake.rs` (não deixa o computador entrar em espera enquanto transcreve nem deixa o Windows pôr a leitura em modo de eficiência, que a torna várias vezes mais lenta); catálogo dos modelos em `speech_models.rs` (os médios e grandes gerados por `benchmark-asr/scripts/catalogo.py`, o pequeno escrito à mão); biblioteca nativa em `scripts/asr-runtime.json` |
 | Termos parecidos (dicionários de sinônimos) | `src/renderer/labiia/similar-terms/`, `src/helper/similar-terms.ts`, `resources/lexical/synonyms/`, `scripts/build-synonyms.mjs` |
 | Tutorial guiado (Ajuda): paradas, cenas animadas, abertura e encerramento, convite da primeira vez. Parada nova pede texto nos três idiomas e uma cena; botão da faixa que mudar de `id` precisa mudar em `stops.ts` | `src/renderer/labiia/tour/` |
 | Projeto de exemplo: tela, cópia para Documentos e baixa da versão com mídia; montagem do projeto pelo próprio programa | `src/renderer/labiia/example-project/`, `src-tauri/src/labiia/example_project.rs`, `resources/example/manifest.json`, `scripts/fetch-example.mjs`, `scripts/example-project/` |
@@ -97,6 +98,7 @@ npm run build               # instalador em <pasta de compilação>/release/bund
 | Compilação e testes do Linux no GitHub | `.github/workflows/linux.yml` |
 | Testes nos Macs do GitHub: corpus de teste, teste na tela, comparação Mac × Windows | `.github/workflows/mac.yml`, `scripts/mac-check/` |
 | Problemas confirmados que ficaram para uma versão futura | `docs/backlog.md` |
+| Instalador do Windows testado num computador limpo do GitHub (instalar, abrir, atualizar, desinstalar) | `.github/workflows/windows-installer.yml`, `scripts/windows-check/` |
 | Testes | `test/renderer/`, `test/helper/`, `crates/magnolia-core/tests/` |
 
 ## Regras do projeto
@@ -223,6 +225,7 @@ npm run build               # instalador em <pasta de compilação>/release/bund
   - instalam os pacotes numa pasta própria do labiia_quali.
 - Parâmetros: `/S`, `/R=install-r|packages|skip` e `/SIMULARSEMR`.
 - O desinstalador pergunta se apaga os modelos de transcrição baixados (gancho `NSIS_HOOK_POSTUNINSTALL`). Sem tela (`/S` ou `/P`), eles ficam, a não ser com `/MODELOS=apagar`; numa atualização, nunca são apagados.
+- Ele também pergunta se apaga os pacotes do R da pasta do labiia_quali (`%LOCALAPPDATA%\labiia_quali\R\library`), com as mesmas regras e `/R=apagar`. O R e as pastas de pacotes dele servem a outros programas e nunca são tocados. Não use em parâmetros do desinstalador nomes que comecem com `/P`: o Tauri os lê como modo passivo.
 - Os scripts PowerShell do instalador precisam de UTF-8 com BOM, e o `.gitattributes` os guarda byte a byte.
 
 ## Git, GitHub e publicação

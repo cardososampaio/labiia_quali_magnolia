@@ -11,7 +11,7 @@
   <nav class="lateral" aria-label="Páginas do manual">
     <div class="marca">
       <strong>labiia_quali — Manual</strong>
-      <span>Versão 1.0.0 · Windows, Mac e Linux</span>
+      <span>Versão 1.0.1 · Windows, Mac e Linux</span>
     </div>
     <ul>
       <li><a href="index.html">Início</a></li>
@@ -328,18 +328,27 @@
           <p>Escolha até dois idiomas (português, espanhol ou inglês) e o que ler: a imagem inteira, todas as páginas, só as páginas sem texto, um intervalo como <em>1-3, 5</em> ou uma área desenhada na página. Para letra pequena, marque <strong>Letra miúda (300 dpi, mais lento)</strong>.</p>
         </li>
         <li>
+          <strong>Escolha o tipo de leitura</strong>
+          <p><strong>Páginas comuns</strong> serve para digitalizações limpas e retas. <strong>Páginas difíceis</strong> serve para fotos, papel manchado, letra apagada e páginas tortas ou viradas: endireita a página e a lê com dois leitores. Demora mais e pede um <a href="#leitor-ocr">leitor extra</a>, baixado uma vez.</p>
+        </li>
+        <li>
           <strong>Baixe os dados na primeira vez</strong>
           <p>Cada idioma precisa de um arquivo de dados (de 2 a 4 MB), baixado do GitHub na primeira vez que você o usa; o botão diz <strong>Baixar e reconhecer</strong>. A leitura é feita neste computador: <strong>nenhuma página é enviada a ninguém</strong>.</p>
         </li>
         <li>
           <strong>Confira com a imagem</strong>
-          <p>A imagem da página e o texto aparecem lado a lado, e você pode corrigir. <strong>Próxima palavra duvidosa</strong> leva aos pontos em que o reconhecimento teve pouca certeza. Marque <strong>Conferi esta página com a imagem</strong> em cada página revista. Podem faltar trechos mesmo quando tudo parece certo.</p>
+          <p>A imagem da página e o texto aparecem lado a lado, e você pode corrigir. <strong>Próxima palavra duvidosa</strong> leva aos pontos em que o reconhecimento teve pouca certeza. Marque <strong>Conferi esta página com a imagem</strong> em cada página revista. Podem faltar trechos mesmo quando tudo parece certo. Se alguma página sair com muitas dúvidas ou sem texto, a janela oferece <strong>Ler de novo</strong> com o leitor para páginas difíceis; as páginas que você já conferiu ou corrigiu ficam como estão.</p>
         </li>
         <li>
           <strong>Crie o documento</strong>
           <p><strong>Criar documento de texto</strong> faz um documento novo, com <em>(texto reconhecido)</em> no nome, na mesma pasta. Cada página começa com <em>[Página N]</em>, e as não conferidas são identificadas. O original não muda, e as <a href="protecao.html#codigo-sensivel">marcas de conteúdo sensível</a> dele não passam para o novo.</p>
         </li>
       </ol>
+
+      <h3 id="leitor-ocr">Leitor para páginas difíceis</h3>
+      <p>O segundo leitor, o PaddleOCR, é opcional e não vem com o programa: o reconhecimento comum funciona sem ele. São 13 MB, baixados de huggingface.co e modelscope.cn uma vez só. Depois disso a leitura é feita neste computador, e <strong>nenhuma página é enviada a ninguém</strong>.</p>
+      <p>O programa oferece o download quando você escolhe <strong>Páginas difíceis</strong>. Para baixar antes, ou para apagar o leitor e liberar o espaço, use <span class="botao-ui">Leitor de OCR</span> na aba <strong>Ajuda</strong>. Os textos já reconhecidos não mudam.</p>
+      <p>Letra escrita à mão é lida só em parte, mesmo com os dois leitores.</p>
 
       <h2 id="transcricao">Transcrever áudio e vídeo</h2>
       <p>Transcrever é passar a fala para texto, para poder ler, codificar e buscar. Há três caminhos: o programa transcreve sozinho, você digita enquanto ouve ou importa uma transcrição já feita.</p>
@@ -357,7 +366,7 @@
         </li>
         <li>
           <strong>Escolha o modelo</strong>
-          <p>Há um <strong>Pequeno</strong>, um <strong>Médio</strong> e um <strong>Grande</strong>. A janela diz quanto cada um erra, quanto tempo deve levar nesta gravação e quantos MB baixa, e marca o recomendado para o seu computador. O maior erra menos e demora mais. O modelo pequeno de português só pode ser usado em trabalho não comercial.</p>
+          <p>Há um <strong>Pequeno</strong>, um <strong>Médio</strong> e um <strong>Grande</strong>. A janela diz quanto cada um erra, quanto tempo deve levar nesta gravação e quantos MB baixa, e marca o recomendado para o seu computador. O maior erra menos e demora mais.</p>
         </li>
         <li>
           <strong>Diga quantas pessoas falam</strong>
@@ -405,19 +414,19 @@
             </tr>
           </thead>
           <tbody>
-            <tr><td>Português</td><td>Pequeno (só uso não comercial)</td><td>135 MB</td><td>25</td><td>cerca de 5 min</td></tr>
+            <tr><td>Português</td><td>Pequeno</td><td>32 MB</td><td>19</td><td>cerca de 5 min</td></tr>
             <tr><td>Português</td><td>Médio</td><td>672 MB</td><td>14</td><td>cerca de 10 min</td></tr>
             <tr><td>Português</td><td>Grande</td><td>671 MB</td><td>10</td><td>cerca de 11 min</td></tr>
-            <tr><td>Espanhol</td><td>Pequeno</td><td>107 MB</td><td>39</td><td>cerca de 5 min</td></tr>
+            <tr><td>Espanhol</td><td>Pequeno</td><td>32 MB</td><td>35</td><td>cerca de 5 min</td></tr>
             <tr><td>Espanhol</td><td>Médio</td><td>283 MB</td><td>36</td><td>cerca de 7 min</td></tr>
             <tr><td>Espanhol</td><td>Grande</td><td>672 MB</td><td>25</td><td>cerca de 10 min</td></tr>
-            <tr><td>Inglês</td><td>Pequeno</td><td>46 MB</td><td>16</td><td>cerca de 4 min</td></tr>
+            <tr><td>Inglês</td><td>Pequeno</td><td>32 MB</td><td>14</td><td>cerca de 5 min</td></tr>
             <tr><td>Inglês</td><td>Médio</td><td>108 MB</td><td>11</td><td>cerca de 5 min</td></tr>
             <tr><td>Inglês</td><td>Grande</td><td>672 MB</td><td>8</td><td>cerca de 10 min</td></tr>
           </tbody>
         </table>
       </div>
-      <p>Os erros foram medidos em entrevistas gravadas. O tempo é uma estimativa feita a partir de medições num notebook de 10 núcleos ligado na tomada, separando as vozes; um computador mais antigo pode levar o dobro ou mais. O médio de português e o grande de espanhol e de inglês são o mesmo arquivo, baixado uma vez só. O primeiro download traz mais 29 MB, usados por todos. O pequeno de inglês escreve sem pontuação nem maiúsculas.</p>
+      <p>Os erros foram medidos em entrevistas gravadas. O tempo é uma estimativa feita a partir de medições num notebook de 10 núcleos ligado na tomada, separando as vozes; um computador mais antigo pode levar o dobro ou mais. O pequeno é um arquivo só para os três idiomas. O médio de português e o grande de espanhol e de inglês também são o mesmo arquivo. Cada um é baixado uma vez só. O primeiro download traz mais 29 MB, usados por todos.</p>
       <p>Para liberar espaço, use <strong>Excluir deste computador</strong>, na lista de modelos. O modelo pode ser baixado de novo.</p>
 
       <h4>Grupos focais</h4>

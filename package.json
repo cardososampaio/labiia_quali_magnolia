@@ -1,6 +1,6 @@
 {
   "name": "labiia_quali",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Software livre de análise de dados qualitativos para pesquisadores brasileiros, baseado no Magnolia",
   "author": {
     "name": "labiia_quali"
@@ -33,7 +33,8 @@
     "build:helper": "node scripts/build-helper.mjs",
     "fetch:helper-node": "node scripts/fetch-helper-node.mjs",
     "fetch:asr-runtime": "node scripts/fetch-asr-runtime.mjs",
-    "prepare:helper": "npm run fetch:helper-node && npm run fetch:asr-runtime && npm run build:helper",
+    "build:speech-addon": "node scripts/build-speech-addon.mjs",
+    "prepare:helper": "npm run fetch:helper-node && npm run fetch:asr-runtime && npm run build:speech-addon && npm run build:helper",
     "e2e": "node e2e/run.mjs"
   },
   "dependencies": {

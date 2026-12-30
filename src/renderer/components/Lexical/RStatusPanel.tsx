@@ -91,6 +91,12 @@ function InstallOutcome() {
     return (
       <div className="lex-note lex-note-error">
         {t('labiia.lexical.thesePackagesCouldNotBe', { list: install.result.failed.join(', ') })}
+        {install.result.details && (
+          <details className="lex-details">
+            <summary>{t('labiia.lexical.detailsFromR')}</summary>
+            <pre>{install.result.details}</pre>
+          </details>
+        )}
       </div>
     )
   }
@@ -134,6 +140,10 @@ export function RStatusPanel({ packages }: { packages: string[] }) {
         </div>
         <InstallButton missing={missing} />
         <InstallOutcome />
+        {/* After installing a package in R itself, the person has it recognised here. */}
+        <div className="lex-r-actions">
+          <button className="secondary lex-small-btn" onClick={() => void useLexicalRStore.getState().refresh(true)}>{t('labiia.lexical.lookAgain')}</button>
+        </div>
       </>
     )
   } else {

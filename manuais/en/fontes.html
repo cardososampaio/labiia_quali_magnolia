@@ -289,18 +289,27 @@
           <p>Choose up to two languages (Portuguese, Spanish or English) and what to read: the whole image, all pages, only the pages without text, a range such as <em>1-3, 5</em> or an area drawn on the page. For small letters, tick <strong>Small print (300 dpi, slower)</strong>.</p>
         </li>
         <li>
+          <strong>Choose the kind of reading</strong>
+          <p><strong>Ordinary pages</strong> is for clean, straight scans. <strong>Difficult pages</strong> is for photos, stained paper, faded print, and crooked or turned pages: it straightens the page and reads it with two readers. It takes longer and needs an <a href="#leitor-ocr">extra reader</a>, downloaded once.</p>
+        </li>
+        <li>
           <strong>Download the data the first time</strong>
           <p>Each language needs a data file (2 to 4 MB), downloaded from GitHub the first time you use it; the button says <strong>Download and recognize</strong>. The reading happens on this computer: <strong>no page is sent to anyone</strong>.</p>
         </li>
         <li>
           <strong>Check against the image</strong>
-          <p>The page image and the text appear side by side, and you can correct it. <strong>Next doubtful word</strong> takes you to the places where recognition was unsure. Tick <strong>I checked this page against the image</strong> on each page you go over. Text can be missing even when everything looks right.</p>
+          <p>The page image and the text appear side by side, and you can correct it. <strong>Next doubtful word</strong> takes you to the places where recognition was unsure. Tick <strong>I checked this page against the image</strong> on each page you go over. Text can be missing even when everything looks right. If a page comes out with many doubts or no text, the window offers to <strong>Read again</strong> with the reader for difficult pages; pages you have already checked or corrected stay as they are.</p>
         </li>
         <li>
           <strong>Create the document</strong>
           <p><strong>Create text document</strong> makes a new document, with <em>(recognized text)</em> in its name, in the same folder. Each page begins with <em>[Page N]</em>, and unchecked pages are labelled. The original doesn’t change, and its <a href="protecao.html#codigo-sensivel">sensitive-content marks</a> don’t carry over.</p>
         </li>
       </ol>
+
+      <h3 id="leitor-ocr">Reader for difficult pages</h3>
+      <p>The second reader, PaddleOCR, is optional and does not come with the program: ordinary recognition works without it. It is 13 MB, downloaded once from huggingface.co and modelscope.cn. After that the reading happens on this computer, and <strong>no page is sent to anyone</strong>.</p>
+      <p>The program offers the download when you choose <strong>Difficult pages</strong>. To download it beforehand, or to delete it and free the space, use <span class="botao-ui">OCR reader</span> on the <strong>Help</strong> tab. Texts already recognized don’t change.</p>
+      <p>Handwriting is only partly read, even with both readers.</p>
 
       <h2 id="transcricao">Transcribing audio and video</h2>
       <p>Transcribing turns speech into text that you can read, code, and search. There are three ways: the program transcribes on its own, you type while you listen, or you import a transcript that already exists.</p>
@@ -318,7 +327,7 @@
         </li>
         <li>
           <strong>Choose the model</strong>
-          <p>There is a <strong>Small</strong>, a <strong>Medium</strong>, and a <strong>Large</strong> one. The window says how many mistakes each one makes, how long it should take with this recording, and how many MB it downloads, and marks the one recommended for your computer. The largest makes fewer mistakes and takes longer. The small Portuguese model may only be used in non-commercial work.</p>
+          <p>There is a <strong>Small</strong>, a <strong>Medium</strong>, and a <strong>Large</strong> one. The window says how many mistakes each one makes, how long it should take with this recording, and how many MB it downloads, and marks the one recommended for your computer. The largest makes fewer mistakes and takes longer.</p>
         </li>
         <li>
           <strong>Say how many people speak</strong>
@@ -366,19 +375,19 @@
             </tr>
           </thead>
           <tbody>
-            <tr><td>Portuguese</td><td>Small (non-commercial use only)</td><td>135 MB</td><td>25</td><td>about 5 min</td></tr>
+            <tr><td>Portuguese</td><td>Small</td><td>32 MB</td><td>19</td><td>about 5 min</td></tr>
             <tr><td>Portuguese</td><td>Medium</td><td>672 MB</td><td>14</td><td>about 10 min</td></tr>
             <tr><td>Portuguese</td><td>Large</td><td>671 MB</td><td>10</td><td>about 11 min</td></tr>
-            <tr><td>Spanish</td><td>Small</td><td>107 MB</td><td>39</td><td>about 5 min</td></tr>
+            <tr><td>Spanish</td><td>Small</td><td>32 MB</td><td>35</td><td>about 5 min</td></tr>
             <tr><td>Spanish</td><td>Medium</td><td>283 MB</td><td>36</td><td>about 7 min</td></tr>
             <tr><td>Spanish</td><td>Large</td><td>672 MB</td><td>25</td><td>about 10 min</td></tr>
-            <tr><td>English</td><td>Small</td><td>46 MB</td><td>16</td><td>about 4 min</td></tr>
+            <tr><td>English</td><td>Small</td><td>32 MB</td><td>14</td><td>about 5 min</td></tr>
             <tr><td>English</td><td>Medium</td><td>108 MB</td><td>11</td><td>about 5 min</td></tr>
             <tr><td>English</td><td>Large</td><td>672 MB</td><td>8</td><td>about 10 min</td></tr>
           </tbody>
         </table>
       </div>
-      <p>The mistakes were measured on recorded interviews. The time is an estimate based on measurements on a plugged-in notebook with 10 cores, telling voices apart; an older computer may take twice as long or more. The medium Portuguese model and the large Spanish and English ones are the same file, downloaded only once. The first download brings 29 MB more, used by all of them. The small English model writes without punctuation or capital letters.</p>
+      <p>The mistakes were measured on recorded interviews. The time is an estimate based on measurements on a plugged-in notebook with 10 cores, telling voices apart; an older computer may take twice as long or more. The small model is a single file for all three languages. The medium Portuguese model and the large Spanish and English ones are also the same file. Each is downloaded only once. The first download brings 29 MB more, used by all of them.</p>
       <p>To free up space, use <strong>Delete from this computer</strong> in the list of models. The model can be downloaded again.</p>
 
       <h4>Focus groups</h4>
